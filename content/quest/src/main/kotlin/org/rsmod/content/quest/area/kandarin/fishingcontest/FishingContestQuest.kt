@@ -12,6 +12,7 @@ import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestItems.
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestItems.TROPHY
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestScript
+import org.rsmod.content.quest.manager.afterQuestScroll
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.content.quest.manager.rewards
 import org.rsmod.content.quest.manager.startQuestPrompt
@@ -19,15 +20,14 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** Austri and Vestri, who guard either end of the tunnel, and the quest's overall progress. */
 class FishingContestQuest @Inject constructor(private val objRepo: ObjRepository) :
     QuestScript(
         "quest_fishingcontest",
         "varp.fishingcompo",
         rewards {
             xp("stat.fishing", FISHING_XP)
-            extra("Access to the tunnel shortcut")
-            extra("under White Wolf Mountain")
+            extra("Access to the White Wolf")
+            extra("Mountain Tunnel")
         },
         ItemRewardDisplay(TROPHY, zoom = ITEM_ZOOM),
         questVarbit = "varbit.fishing_contest_progress",
@@ -39,7 +39,7 @@ class FishingContestQuest @Inject constructor(private val objRepo: ObjRepository
         onOpNpcU(VESTRI) { offerTrophy(it.npc, it.objType.gameval) }
     }
 
-    // UNVERIFIED: the journal wording before completion (guess).
+    // UNVERIFIED: the journal wording before and during the quest (guess).
     override fun subTitle(): String =
         "I can start this quest by speaking to <red>Austri</red> or <red>Vestri</red> at the " +
             "stairs on either side of <red>White Wolf Mountain</red>. I need level " +
@@ -94,7 +94,6 @@ class FishingContestQuest @Inject constructor(private val objRepo: ObjRepository
 
     fun inContest(player: Player): Boolean = stage(player) in STAGE_WILLOW..STAGE_PIPES
 
-    /** Gives up a paid entry, so the player has to pay again to compete. */
     fun leaveContest(access: ProtectedAccess) {
         access.player.contestPaid = false
         access.player.contestCatches = 0
@@ -298,13 +297,17 @@ class FishingContestQuest @Inject constructor(private val objRepo: ObjRepository
         chatNpc(happy, "Oh! It's even more shiny and gold than I thought possible...")
         if (stage(player) != STAGE_WON || !FishingContestItems.handInTrophy(player)) return
         player.garlicInPipe = false
+        val dwarf = checkNotNull(npc)
         quest.completeQuest(access)
-        delay(SCROLL_TICKS)
+        access.afterQuestScroll { startDialogue(dwarf) { openTunnel() } }
+    }
+
+    private suspend fun Dialogue.openTunnel() {
         chatNpc(
             happy,
             "You've done us proud. Thank you. I think we can now trust you enough to let you in...",
         )
-        chatPlayer(confused, "In where?")
+        chatPlayer(quiz, "In where?")
         chatNpc(
             happy,
             "Why the tunnel of course! You may now come and go freely, avoiding the wolves and " +
@@ -353,6 +356,5 @@ class FishingContestQuest @Inject constructor(private val objRepo: ObjRepository
 
         private const val REQUIRED_FISHING = 10
         private const val FISHING_XP = 2437.0
-        private const val SCROLL_TICKS = 2
     }
 }

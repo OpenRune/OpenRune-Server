@@ -11,7 +11,6 @@ import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestQuest.
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** The sewage pipes beside the best fishing spot. */
 class FishingContestPipe
 @Inject
 constructor(private val contest: FishingContestQuest, private val bonzo: FishingContestBonzo) :

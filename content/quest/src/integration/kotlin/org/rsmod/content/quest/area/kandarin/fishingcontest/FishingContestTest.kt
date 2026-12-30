@@ -63,8 +63,7 @@ class FishingContestTest {
         playUntil { player.stage == STAGE_COMPLETE }
         advance(4)
         assertTrue(player.ui.containsModal("interface.questscroll"))
-        assertTrue(player.ui.containsModal("interface.chat_left"))
-        playUntil { !player.isModalButtonProtected }
+        assertFalse(player.ui.containsModal("interface.chat_left"))
         player.ifClose()
         assertEquals(0, player.inv.count(TROPHY))
         assertEquals(1, player.vars["varp.qp"])

@@ -20,7 +20,6 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** Morris checks passes at the gate into the contest grounds. */
 class FishingContestGate
 @Inject
 constructor(
@@ -87,7 +86,10 @@ constructor(
 
     private suspend fun Dialogue.talk() {
         chatPlayer(quiz, "What are you sitting around here for?")
-        chatNpc(neutral, CHECKING_PASSES)
+        chatNpc(
+            neutral,
+            "I'm making sure only those with a competition pass enter the fishing contest.",
+        )
         if (PASS in player.inv) {
             chatPlayer(happy, "I have one here.")
             showPass()
@@ -105,10 +107,14 @@ constructor(
             menu("I don't have one of them." to false, "What do I need that for?" to true)
         if (question) {
             chatPlayer(quiz, "What do I need that for?")
-            // UNVERIFIED: Morris's reply, taken from his Talk-to conversation (guess).
-            chatNpc(neutral, CHECKING_PASSES)
+            chatNpc(
+                neutral,
+                "This is the entrance to the Hemenster fishing competition. It's a high class " +
+                    "competition. Invitation only.",
+            )
         } else {
             chatPlayer(sad, "I don't have one of them.")
+            chatNpc(neutral, "Oh well. I can't let you past then.")
         }
         return false
     }
@@ -119,9 +125,6 @@ constructor(
         const val RIGHT_OPEN = "loc.inacfishinggateclosedr"
         const val INVISIBLE_WALL = "loc.inviswall"
         const val OPEN_TICKS = 3
-
-        const val CHECKING_PASSES =
-            "I'm making sure only those with a competition pass enter the fishing contest."
 
         val LEFT_TILE = CoordGrid(2642, 3442, 0)
         val RIGHT_TILE = CoordGrid(2642, 3441, 0)

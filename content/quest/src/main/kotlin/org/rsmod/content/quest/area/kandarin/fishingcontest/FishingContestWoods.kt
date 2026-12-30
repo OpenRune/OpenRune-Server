@@ -1,29 +1,57 @@
 package org.rsmod.content.quest.area.kandarin.fishingcontest
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import jakarta.inject.Inject
+import org.rsmod.api.player.hook.SpadeDigHook
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.forcedWalk
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestItems.SPADE
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestItems.WORM
 import org.rsmod.content.quest.util.doorCrossing
+import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** The loose railing into McGrubor's Wood and the red vines that grow there. */
-class FishingContestWoods : PluginScript() {
+class FishingContestWoods @Inject constructor(private val locRepo: LocRepository) :
+    PluginScript(), SpadeDigHook {
+    private val vineIds = VINES.map { it.asRSCM(RSCMType.LOC) }.toSet()
+
     override fun ScriptContext.startup() {
         for (vine in VINES) {
-            onOpLoc1(vine) { digVine() }
+            onOpLoc1(vine) { checkVine() }
         }
         onOpLoc1("loc.mcgruborlooserailing") { squeezeThrough(it.loc) }
     }
 
-    private suspend fun ProtectedAccess.digVine() {
+    // UNVERIFIED: a spade works up to one tile from a vine (guess).
+    override fun claims(player: Player): Boolean =
+        (-1..1).any { x ->
+            (-1..1).any { z ->
+                locRepo.findAll(player.coords.translate(x, z)).any { it.id in vineIds }
+            }
+        }
+
+    override suspend fun ProtectedAccess.beforeDig(): Boolean {
+        digWorm()
+        return false
+    }
+
+    override suspend fun ProtectedAccess.dig() = Unit
+
+    private suspend fun ProtectedAccess.checkVine() {
         if (SPADE !in player.inv) {
             mes("You need a spade to dig up this vine.")
             return
         }
+        digWorm()
+        delay(DIG_REST_TICKS)
+    }
+
+    private suspend fun ProtectedAccess.digWorm() {
         anim("seq.human_dig")
         soundSynth("synth.digspade")
         delay(1)
@@ -34,16 +62,16 @@ class FishingContestWoods : PluginScript() {
             // UNVERIFIED: the message when a worm doesn't fit (guess).
             mes("You don't have enough inventory space to hold any worms.")
         }
-        delay(DIG_REST_TICKS)
     }
 
     private suspend fun ProtectedAccess.squeezeThrough(railing: BoundLocInfo) {
         val (near, far) = doorCrossing(coords, railing.coords, railing.shape, railing.angle)
         if (coords != near) forcedWalk(near, 1)
-        val facing = if (far.x < near.x) FACE_WEST else FACE_EAST
+        // UNVERIFIED: the angle going west, as only the way east was recorded (guess).
+        val angle = if (far.x > near.x) EASTWARD_ANGLE else WESTWARD_ANGLE
         spam("You squeeze through the loose railing.")
         anim("seq.railing_squeeze")
-        exactMove(near, far, delay1 = SQUEEZE_START, delay2 = SQUEEZE_END, dir = facing)
+        exactMove(near, far, delay1 = SQUEEZE_START, delay2 = SQUEEZE_END, dir = angle)
         delay(SQUEEZE_TICKS)
     }
 
@@ -52,8 +80,8 @@ class FishingContestWoods : PluginScript() {
         const val SQUEEZE_START = 15
         const val SQUEEZE_END = 90
         const val SQUEEZE_TICKS = 3
-        const val FACE_WEST = 512
-        const val FACE_EAST = 1536
+        const val EASTWARD_ANGLE = 512
+        const val WESTWARD_ANGLE = 1536
 
         val VINES =
             listOf(

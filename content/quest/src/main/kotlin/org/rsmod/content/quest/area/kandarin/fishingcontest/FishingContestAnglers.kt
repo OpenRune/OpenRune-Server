@@ -1,6 +1,5 @@
 package org.rsmod.content.quest.area.kandarin.fishingcontest
 
-import org.rsmod.api.config.Constants
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.subjectPronoun
@@ -14,7 +13,6 @@ import org.rsmod.content.quest.manager.menu
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** The rival contestants, and Grandpa Jack who used to be one. */
 class FishingContestAnglers : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1("npc.grandpa_jack") { startDialogue(it.npc) { grandpaJack() } }
@@ -253,7 +251,6 @@ class FishingContestAnglers : PluginScript() {
                 chatNpc(neutral, "Nuh uh dude. Less talk, more fishing!")
             }
             else -> {
-                chatPlayer(quiz, "Do you have any tips for me?")
                 chatNpc(
                     neutral,
                     "Dude! Why should I help you? You like, might beat me! I'm not giving away " +
@@ -261,10 +258,10 @@ class FishingContestAnglers : PluginScript() {
                 )
                 chatPlayer(quiz, "Who's Grampa Jack?")
                 val says =
-                    if (player.appearance.bodyType == Constants.bodytype_a) {
-                        "he says"
-                    } else {
-                        "she says"
+                    when (player.subjectPronoun()) {
+                        "He" -> "he says"
+                        "She" -> "she says"
+                        else -> "they say"
                     }
                 chatNpc(neutral, "Who's Grampa Jack $says! $JACK_LIVES_NEARBY")
             }
@@ -357,10 +354,13 @@ class FishingContestAnglers : PluginScript() {
         chatNpc(neutral, "Luck haz notsing to do vith it it is all in ze technique.")
     }
 
-    // UNVERIFIED: the wording when garlic is used on him (wiki description).
     private suspend fun Dialogue.offerGarlic() {
-        chatNpc(shocked, "Get that foul thing away from me!")
-        chatPlayer(worried, "Sorry! I didn't mean any harm.")
+        chatNpc(
+            shocked,
+            "Uurrggh! Get zat horrible tsing avay from me! How do people like to eat zat stuff? " +
+                "I can't stand even to be near it for tsen zeconds!",
+        )
+        chatPlayer(worried, "Umm... sorry")
     }
 
     private enum class Topic { STORY, COMPETITION, LEAVE, ROD, REMINDER }

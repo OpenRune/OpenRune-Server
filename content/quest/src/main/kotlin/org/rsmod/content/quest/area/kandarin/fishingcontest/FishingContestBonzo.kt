@@ -24,7 +24,6 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** Bonzo takes the entrance fee, hands out the fishing spots and judges the catch. */
 class FishingContestBonzo
 @Inject
 constructor(
@@ -125,7 +124,6 @@ constructor(
         mesbox("Your fishing competition spot is beside the willow tree.")
     }
 
-    /** The stranger can't stand the garlic, so he and the player trade spots. */
     suspend fun ProtectedAccess.driveOffStranger(bonzo: Npc? = bonzo()) {
         val stranger = stranger()
         if (stranger != null) {
@@ -181,8 +179,9 @@ constructor(
         chatPlayer(happy, "I have this big fish.")
         chatPlayer(confused, "Is it enough to win?")
         chatNpc(neutral, "Well, we'll just wait till time is up.")
-        mesboxNp("You wait")
-        delay(WAIT_TICKS)
+        mesbox("You wait")
+        access.ifCloseChat()
+        delay(JUDGING_TICKS)
         judge()
     }
 
@@ -194,8 +193,10 @@ constructor(
         startDialogue(bonzo, faceFar = true) {
             chatNpc(happy, "Okay folks, time's up! Let's see who caught the biggest fish!")
             access.ifCloseChat()
+            val closedAt = player.currentMapClock
             access.walkToBonzo()
-            delay(HAND_IN_TICKS)
+            val walked = player.currentMapClock - closedAt
+            delay((JUDGING_TICKS - walked).coerceAtLeast(1))
             judge()
         }
     }
@@ -219,8 +220,7 @@ constructor(
         val won = CARP in player.inv
         if (won || SARDINE in player.inv) {
             access.anim("seq.human_pickuptable")
-            objboxNp(if (won) CARP else SARDINE, ITEM_ZOOM, "You hand over your catch.")
-            delay(HAND_IN_TICKS)
+            mesbox("You hand over your catch.")
         }
         if (won) {
             if (contest.inContest(player) && FishingContestItems.swapCarpForTrophy(player)) {
@@ -291,8 +291,7 @@ constructor(
 
         private const val STRANGER_TIMEOUT = 15
         private const val STRANGER_WALK_TICKS = 9
-        private const val WAIT_TICKS = 12
-        private const val HAND_IN_TICKS = 3
+        private const val JUDGING_TICKS = 9
         private const val LOSING_WINNERS = 2
     }
 }

@@ -101,6 +101,7 @@ constructor(
 
     private fun ProtectedAccess.canFish(): Boolean {
         if (!FishingContestItems.hasRod(player)) {
+            // UNVERIFIED: the message without a rod, taken from the Fishing skill (guess).
             mes("You need a fishing rod to fish here.")
             return false
         }
@@ -126,6 +127,7 @@ constructor(
         }
         if (!FishingContestItems.landFish(player, if (pipes) CARP else SARDINE)) {
             resetAnim()
+            // UNVERIFIED: the full inventory sound and message, from the Fishing skill (guess).
             soundSynth("synth.pillory_wrong")
             mes("Your inventory is too full to hold any more fish.")
             return
@@ -133,7 +135,6 @@ constructor(
         player.contestCatches++
         // UNVERIFIED: the sardine message, as only carp were recorded (guess).
         spam(if (pipes) "You catch a giant carp." else "You catch a sardine.")
-        anim(CAST_ANIM)
         weakQueue(CATCH_QUEUE, CATCH_TICKS)
     }
 
