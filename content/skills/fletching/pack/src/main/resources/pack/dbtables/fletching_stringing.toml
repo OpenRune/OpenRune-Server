@@ -1,0 +1,243 @@
+[[dbtable.fletching_stringing]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "String"
+
+[columns]
+ticks = "INT"
+tool = "OBJ"
+message = "STRING"
+menu = "INT"
+sound = "STRING"
+first_ticks = "INT"
+menu_slot = "INT"
+menu_label = "STRING"
+menu_title = "STRING"
+knife_after = "INT"
+output_max = "INT"
+slayer_unlock = "INT"
+quest = "STRING"
+quest_var = "STRING"
+quest_stage = "INT"
+exact_tool = "BOOLEAN"
+
+[[dbrow.fletching_shortbow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_shortbow"]
+statReq = ["stat.fletching", 5]
+xp = 50
+output = "obj.shortbow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_xbows_crossbow_bronze_from_xbows_crossbow_unstrung_bronze]]
+input = ["obj.xbows_crossbow_unstrung_bronze", "obj.xbows_crossbow_string"]
+statReq = ["stat.fletching", 9]
+xp = 60
+output = "obj.xbows_crossbow_bronze"
+ticks = 2
+message = "You add a string to the crossbow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_longbow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_longbow"]
+statReq = ["stat.fletching", 10]
+xp = 100
+output = "obj.longbow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_oak_shortbow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_oak_shortbow"]
+statReq = ["stat.fletching", 20]
+xp = 165
+output = "obj.oak_shortbow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_xbows_crossbow_blurite_from_xbows_crossbow_unstrung_blurite]]
+input = ["obj.xbows_crossbow_unstrung_blurite", "obj.xbows_crossbow_string"]
+statReq = ["stat.fletching", 24]
+xp = 160
+output = "obj.xbows_crossbow_blurite"
+ticks = 2
+message = "You add a string to the crossbow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_oak_longbow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_oak_longbow"]
+statReq = ["stat.fletching", 25]
+xp = 250
+output = "obj.oak_longbow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_zogre_bow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_zogre_bow"]
+statReq = ["stat.fletching", 30]
+xp = 450
+output = "obj.zogre_bow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_willow_shortbow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_willow_shortbow"]
+statReq = ["stat.fletching", 35]
+xp = 332
+output = "obj.willow_shortbow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_xbows_crossbow_iron_from_xbows_crossbow_string]]
+input = ["obj.xbows_crossbow_string", "obj.xbows_crossbow_unstrung_iron"]
+statReq = ["stat.fletching", 39]
+xp = 220
+output = "obj.xbows_crossbow_iron"
+ticks = 2
+message = "You add a string to the crossbow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_willow_longbow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_willow_longbow"]
+statReq = ["stat.fletching", 40]
+xp = 415
+output = "obj.willow_longbow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_xbows_crossbow_steel_from_xbows_crossbow_string]]
+input = ["obj.xbows_crossbow_string", "obj.xbows_crossbow_unstrung_steel"]
+statReq = ["stat.fletching", 46]
+xp = 270
+output = "obj.xbows_crossbow_steel"
+ticks = 2
+message = "You add a string to the crossbow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_devious_bowsword_from_bow_string]]
+input = ["obj.bow_string", "obj.devious_slenderblade"]
+statReq = ["stat.fletching", 50]
+xp = 500
+output = "obj.devious_bowsword"
+ticks = 2
+message = "You add a string to the bowsword."
+menu = 10
+
+[[dbrow.fletching_maple_shortbow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_maple_shortbow"]
+statReq = ["stat.fletching", 50]
+xp = 500
+output = "obj.maple_shortbow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_xbows_crossbow_mithril_from_xbows_crossbow_string]]
+input = ["obj.xbows_crossbow_string", "obj.xbows_crossbow_unstrung_mithril"]
+statReq = ["stat.fletching", 54]
+xp = 320
+output = "obj.xbows_crossbow_mithril"
+ticks = 2
+message = "You add a string to the crossbow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_maple_longbow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_maple_longbow"]
+statReq = ["stat.fletching", 55]
+xp = 582
+output = "obj.maple_longbow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_xbows_crossbow_adamantite_from_xbows_crossbow_unstrung_adamantite]]
+input = ["obj.xbows_crossbow_unstrung_adamantite", "obj.xbows_crossbow_string"]
+statReq = ["stat.fletching", 61]
+xp = 410
+output = "obj.xbows_crossbow_adamantite"
+ticks = 2
+message = "You add a string to the crossbow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_yew_shortbow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_yew_shortbow"]
+statReq = ["stat.fletching", 65]
+xp = 675
+output = "obj.yew_shortbow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_xbows_crossbow_runite_from_xbows_crossbow_string]]
+input = ["obj.xbows_crossbow_string", "obj.xbows_crossbow_unstrung_runite"]
+statReq = ["stat.fletching", 69]
+xp = 500
+output = "obj.xbows_crossbow_runite"
+ticks = 2
+message = "You add a string to the crossbow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_yew_longbow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_yew_longbow"]
+statReq = ["stat.fletching", 70]
+xp = 750
+output = "obj.yew_longbow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_xbows_crossbow_dragon_from_xbows_crossbow_string]]
+input = ["obj.xbows_crossbow_string", "obj.xbows_crossbow_unstrung_dragon"]
+statReq = ["stat.fletching", 78]
+xp = 700
+output = "obj.xbows_crossbow_dragon"
+ticks = 2
+message = "You add a string to the crossbow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_magic_shortbow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_magic_shortbow"]
+statReq = ["stat.fletching", 80]
+xp = 833
+output = "obj.magic_shortbow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"
+
+[[dbrow.fletching_magic_longbow_from_bow_string]]
+input = ["obj.bow_string", "obj.unstrung_magic_longbow"]
+statReq = ["stat.fletching", 85]
+xp = 915
+output = "obj.magic_longbow"
+ticks = 2
+message = "You add a string to the bow."
+menu = 10
+sound = "synth.stringing"

@@ -1,0 +1,185 @@
+[[dbtable.teleport_item]]
+isServerOnly = true
+
+[columns]
+objs = "OBJ"
+network = "STRING"
+label = "STRING"
+teleport_type = "STRING"
+uncharged = "OBJ"
+unlimited = { type = "BOOLEAN", default = false }
+charge_varbit = "VARBIT"
+max_charges = "INT"
+depart_message = "STRING"
+arrive_message = "STRING"
+
+[[dbrow.teleport_item_memoirs]]
+objs = "obj.veos_kharedsts_memoirs"
+network = "memoirs"
+label = "book"
+teleport_type = "Standard"
+charge_varbit = "varbit.veos_memoir_charges"
+max_charges = 100
+
+[[dbrow.teleport_item_book_of_the_dead]]
+objs = "obj.book_of_the_dead"
+network = "memoirs"
+label = "book"
+teleport_type = "Standard"
+charge_varbit = "varbit.veos_memoir_charges"
+max_charges = 250
+
+[[dbrow.teleport_item_drakans_medallion]]
+objs = "obj.drakans_medallion"
+network = "drakans_medallion"
+label = "medallion"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_ardougne_cloak_easy]]
+objs = "obj.ardy_cape_easy"
+network = "ardougne_cloak_easy"
+label = "cloak"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_ardougne_cloak]]
+objs = [
+    "obj.ardy_cape_medium",
+    "obj.ardy_cape_hard",
+    "obj.ardy_cape_elite",
+]
+network = "ardougne_cloak"
+label = "cloak"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_royal_seed_pod]]
+objs = "obj.mm2_royal_seed_pod"
+network = "royal_seed_pod"
+label = "seed pod"
+teleport_type = "MemberLevel30"
+unlimited = true
+arrive_message = "The Royal seed pod teleports you to the Grand Tree."
+
+[[dbrow.teleport_item_ectophial]]
+objs = "obj.ectophial"
+network = "ectophial"
+label = "ectophial"
+teleport_type = "Standard"
+unlimited = true
+depart_message = "You empty the ectoplasm onto the ground around your feet..."
+arrive_message = "...and the world changes around you."
+
+[[dbrow.teleport_item_karamja_gloves_3]]
+objs = "obj.atjun_gloves_hard"
+network = "karamja_gloves_3"
+label = "gloves"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_karamja_gloves_4]]
+objs = "obj.atjun_gloves_elite"
+network = "karamja_gloves_4"
+label = "gloves"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_desert_amulet]]
+objs = ["obj.desert_amulet_medium", "obj.desert_amulet_hard"]
+network = "desert_amulet"
+label = "amulet"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_desert_amulet_4]]
+objs = "obj.desert_amulet_elite"
+network = "desert_amulet_4"
+label = "amulet"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_morytania_legs]]
+objs = ["obj.morytania_legs_easy", "obj.morytania_legs_medium"]
+network = "morytania_legs"
+label = "legs"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_morytania_legs_3]]
+objs = ["obj.morytania_legs_hard", "obj.morytania_legs_elite"]
+network = "morytania_legs_3"
+label = "legs"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_fremennik_sea_boots]]
+objs = [
+    "obj.fremennik_boots_easy",
+    "obj.fremennik_boots_medium",
+    "obj.fremennik_boots_hard",
+    "obj.fremennik_boots_elite",
+]
+network = "fremennik_sea_boots"
+label = "boots"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_kandarin_headgear]]
+objs = ["obj.seers_headband_hard", "obj.seers_headband_elite"]
+network = "kandarin_headgear"
+label = "headgear"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_wilderness_sword]]
+objs = ["obj.wilderness_sword_hard", "obj.wilderness_sword_elite"]
+network = "wilderness_sword"
+label = "sword"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_western_banner]]
+objs = ["obj.western_banner_hard", "obj.western_banner_elite"]
+network = "western_banner"
+label = "banner"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_explorers_ring]]
+objs = [
+    "obj.lumbridge_ring_medium",
+    "obj.lumbridge_ring_hard",
+    "obj.lumbridge_ring_elite",
+]
+network = "explorers_ring"
+label = "ring"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_radas_blessing]]
+objs = ["obj.zeah_blessing_easy", "obj.zeah_blessing_medium"]
+network = "radas_blessing"
+label = "blessing"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_radas_blessing_3]]
+objs = ["obj.zeah_blessing_hard", "obj.zeah_blessing_elite"]
+network = "radas_blessing_3"
+label = "blessing"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_camulet]]
+objs = "obj.camulet"
+network = "camulet"
+label = "camulet"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_grand_seed_pod]]
+objs = "obj.aluft_seed_pod"
+network = "grand_seed_pod"
+label = "seed pod"
+teleport_type = "MemberLevel30"

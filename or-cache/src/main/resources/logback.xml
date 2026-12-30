@@ -15,13 +15,13 @@
   <statusListener class="ch.qos.logback.core.status.NopStatusListener" />
 
   <!--
-    Bar-aware, and on stderr: the progress bar also writes to stderr, so sharing the stream keeps records
-    and bar redraws in order, and the appender erases the bar's line before each record.
+    Bar-aware, and on stderr: a live progress bar also writes to stderr, so sharing the stream keeps
+    records and bar redraws in order, and the appender erases the bar's line before each record.
   -->
   <appender name="STDOUT" class="dev.openrune.BarAwareAppender">
     <target>System.err</target>
     <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
-      <pattern>%d{HH:mm:ss} [%level] - %msg%n</pattern>
+      <pattern>%d{HH:mm:ss} %-5level %msg%n</pattern>
       <charset>utf8</charset>
     </encoder>
   </appender>
