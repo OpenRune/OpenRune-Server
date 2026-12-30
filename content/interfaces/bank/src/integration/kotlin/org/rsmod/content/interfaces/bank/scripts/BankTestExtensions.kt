@@ -51,6 +51,7 @@ fun GameTestState.runBankTest(testBody: GameTestScope.() -> Unit) {
         },
         BankInvScript::class,
         BankOpenScript::class,
+        BankSettingsScript::class,
         WeaponAttackStylesScript::class,
     ) { testBody() }
 }

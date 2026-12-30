@@ -2,7 +2,7 @@ id = "Greater abyssal demon Drops"
 npcs = ["npc.superior_abyssal_demon"]
 
 [[guaranteed]]
-obj = "obj.arceuus_corpse_abyssal"
+obj = "obj.arceuus_corpse_abyssal_initial"
 count = 1
 
 [[guaranteed]]

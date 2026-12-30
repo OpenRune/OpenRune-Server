@@ -128,7 +128,8 @@ internal class OmnishopStock(private val shop: RawDbRow, private val stock: RawD
     fun description(): String {
         val param = ServerCacheManager.getParam("param.omnishop_item_info")
         val text = param?.let { obj.paramOrNull<String>(it) }
-        return text ?: obj.examine
+        // An obj with other params returns the param's empty default instead of null.
+        return if (text.isNullOrEmpty()) obj.examine else text
     }
 
     companion object {

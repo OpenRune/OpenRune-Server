@@ -1,0 +1,19 @@
+id = "Rogue Level 15"
+npcs = ["npc.rogue"]
+
+[[tertiary]]
+numerator = 1
+denominator = 10
+obj = "obj.looting_bag"
+count = 1
+should_drop_looting_bag = true
+
+[[tertiary]]
+numerator = 1
+denominator = 90
+clue = "beginner"
+
+[[tertiary]]
+numerator = 1
+denominator = 121
+clue = "easy"

@@ -3,6 +3,7 @@ package org.rsmod.content.other.gravestones
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarp
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 
@@ -23,10 +24,14 @@ enum class DeathFeeSource {
  * is always acceptable. Also, a gravestone can take it directly from your bank, in case you didn't
  * have enough with you."
  */
-fun ProtectedAccess.payDeathFee(fee: Int): DeathFeeSource? {
+fun ProtectedAccess.payDeathFee(fee: Int): DeathFeeSource? =
+    payDeathFee(fee) { from -> from == null || player.invDel(from, COINS, fee).success }
+
+fun ProtectedAccess.payDeathFee(fee: Int, exchange: (Inventory?) -> Boolean): DeathFeeSource? {
     // UNVERIFIED: whether the coffer, carried coins and the bank are combined when none covers the
     // fee alone (the wiki's wording suggests one source).
     if (player.deathCoffer >= fee) {
+        if (!exchange(null)) return null
         player.deathCoffer -= fee
         // UNVERIFIED: that coffer payments count as coins lost, like bank ones.
         player.coinsLost += fee
@@ -38,9 +43,7 @@ fun ProtectedAccess.payDeathFee(fee: Int): DeathFeeSource? {
             bank.count(COINS) >= fee -> bank to DeathFeeSource.Bank
             else -> return null
         }
-    if (player.invDel(from, COINS, fee).failure) {
-        return null
-    }
+    if (!exchange(from)) return null
     player.coinsLost += fee
     return source
 }
@@ -71,7 +74,7 @@ internal fun ProtectedAccess.payRetrievalFee(fee: Int, storage: Inventory): Bool
 }
 
 fun deathFeeMessage(source: DeathFeeSource, fee: Int): String {
-    val amount = "%,d".format(fee)
+    val amount = fee.formatAmount
     return when (source) {
         DeathFeeSource.Bank -> "Payment has been taken from your bank: $amount x Coins"
         // UNVERIFIED: the coffer and inventory messages (the bank one, reworded).

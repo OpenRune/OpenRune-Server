@@ -292,17 +292,22 @@ class PackServerConfig(
         val filesByTable = mutableMapOf<String, MutableSet<File>>()
 
         val files = (listOf(directory) + extraDirectories).flatMap { getFiles(it, "toml") }
+        val entries = LinkedHashMap<Pair<PackType, TomlValue?>, Map<String, TomlValue>>()
 
         for (file in files) {
             val blocks = mapper.decodeRuneScapeBlocks(file.toPath())
             for (block in blocks) {
                 val packType = packTypes[block.name] ?: continue
-                val def =
-                    packType.tomlMapper.decodeRuneScape(packType.kType, block.map.properties)
-                        as Definition
-                parsedDefinitions.getOrPut(packType.table) { mutableListOf() }.add(def)
+                val properties = block.map.properties
+                entries.merge(packType to properties["id"], properties, ::mergeProperties)
                 filesByTable.getOrPut(packType.table) { linkedSetOf() }.add(file)
             }
+        }
+
+        for ((key, properties) in entries) {
+            val (packType, _) = key
+            val def = packType.tomlMapper.decodeRuneScape(packType.kType, properties) as Definition
+            parsedDefinitions.getOrPut(packType.table) { mutableListOf() }.add(def)
         }
 
         val parsed: Map<String, List<Definition>> = parsedDefinitions
@@ -346,6 +351,24 @@ class PackServerConfig(
     }
 
     companion object {
+
+        /** Entries for one id may be spread over several files; on a conflict the later one wins. */
+        internal fun mergeProperties(
+            first: Map<String, TomlValue>,
+            second: Map<String, TomlValue>,
+        ): Map<String, TomlValue> {
+            val merged = LinkedHashMap(first)
+            for ((key, value) in second) {
+                val previous = merged[key]
+                merged[key] =
+                    if (previous is TomlValue.Map && value is TomlValue.Map) {
+                        TomlValue.Map(mergeProperties(previous.properties, value.properties))
+                    } else {
+                        value
+                    }
+            }
+            return merged
+        }
 
         private val tomlMapperDefault = tomlMapper {}
         private val packTypes = LinkedHashMap<String, PackType>()

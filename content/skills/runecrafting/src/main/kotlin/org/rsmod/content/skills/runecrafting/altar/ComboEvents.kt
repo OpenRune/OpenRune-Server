@@ -5,6 +5,7 @@ import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.runecrafting.RunecraftingAltarsRow
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftCombination
+import org.rsmod.content.skills.runecrafting.action.RunecraftAction.hasCombinationEssence
 import org.rsmod.content.skills.runecrafting.tiara.TiaraAction.createTiara
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -37,9 +38,7 @@ class ComboEvents @Inject constructor(
                     val selectedCombo =
                         matchingCombos.firstOrNull { candidate ->
                             val input = candidate.input?.internalName
-                            input != null &&
-                                inv.contains(input) &&
-                                (inv.contains("obj.blankrune_high") || inv.contains("obj.gotr_guardian_essence"))
+                            input != null && inv.contains(input) && hasCombinationEssence()
                         }
 
                     if (selectedCombo != null) {

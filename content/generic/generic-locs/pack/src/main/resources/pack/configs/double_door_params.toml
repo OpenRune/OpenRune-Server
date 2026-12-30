@@ -10,3 +10,9 @@ id = "param.double_door_open_sound_radius"
 isServerOnly = true
 type = "INT"
 isMembers = true
+
+[[params]]
+id = "param.double_door_open_duration"
+isServerOnly = true
+type = "INT"
+isMembers = true

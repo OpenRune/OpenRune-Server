@@ -630,10 +630,10 @@ object Cooking {
                 category("Pie")
             }
             columnRSCM(COL_BURNT, "obj.burnt_pie")
-            column(COL_STOP_BURN_FIRE, 50)
-            column(COL_STOP_BURN_RANGE, 50)
-            column(COL_LOW, 50)
-            column(COL_HIGH, 256)
+            column(COL_STOP_BURN_FIRE, 63)
+            column(COL_STOP_BURN_RANGE, 63)
+            column(COL_LOW, 59)
+            column(COL_HIGH, 371)
         }
         row("dbrow.cooking_garden_pie") {
             production {

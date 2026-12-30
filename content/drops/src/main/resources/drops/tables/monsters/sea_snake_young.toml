@@ -2,7 +2,7 @@ id = "Sea Snake Young Drops"
 npcs = ["npc.royal_sea_snake_medium"]
 
 [main]
-total = 133
+total = 147
 name = "Sea Snake Young Drops"
 
 [[main.entries]]
@@ -102,6 +102,16 @@ shared = "herb"
 [[main.entries]]
 weight = 1
 shared = "gem"
+
+[[main.entries]]
+weight = 14
+shared = "uncommonSeed"
+
+[[tertiary]]
+numerator = 1
+denominator = 64
+obj = "obj.water_sapphire"
+count = 1
 
 [[tertiary]]
 numerator = 1

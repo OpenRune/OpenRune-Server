@@ -17,6 +17,7 @@ import org.rsmod.api.player.ui.ifOpenMainModal
 import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.other.gravestones.GravestoneScript
 import org.rsmod.content.other.gravestones.Gravestones
 import org.rsmod.content.other.gravestones.deathOffice
@@ -239,6 +240,59 @@ class DeathsOfficeTest {
         }
 
     @Test
+    fun GameTestState.`take x charges for every selected charged item and preserves both groups`() =
+        runOfficeTest {
+            val item = chargedTrident
+            val fee = item.cost / 20
+            player.deathOffice[0] = InvObj(item, 3, vars = 100)
+            player.deathOffice[1] = InvObj(item, 2, vars = 200)
+            player.inv[27] = InvObj("obj.coins", fee * 3 + 1)
+            openOffice()
+
+            player.ifButton(component(ITEMS), comsub = 0)
+            advance()
+            player.ifButton(component(TAKE_X))
+            advance()
+            player.resumeCountDialog(2)
+            advance()
+
+            val recovered = player.inv.objs.filterNotNull().filter { it.id == item.id }
+            assertEquals(listOf(InvObj(item, vars = 100), InvObj(item, vars = 100)), recovered)
+            assertEquals(InvObj(item, vars = 100), player.deathOffice[0])
+            assertEquals(InvObj(item, 2, vars = 200), player.deathOffice[1])
+            assertEquals(fee + 1, player.inv.count("obj.coins"))
+        }
+
+    @Test
+    fun GameTestState.`take all charges only for the charged items that fit`() =
+        runOfficeTest {
+            val item = chargedTrident
+            val fee = item.cost / 20
+            val coins = fee * 3 + 1
+            player.deathOffice[0] = InvObj(item, 3, vars = 100)
+            player.deathOffice[1] = InvObj("obj.coins", 5)
+            player.inv[0] = InvObj("obj.coins", coins)
+            for (slot in 1 until player.inv.size - 2) {
+                player.inv[slot] = InvObj(other)
+            }
+            openOffice()
+
+            confirmTakeAll()
+
+            val recovered = player.inv.objs.filterNotNull().filter { it.id == item.id }
+            assertEquals(listOf(InvObj(item, vars = 100), InvObj(item, vars = 100)), recovered)
+            assertEquals(InvObj(item, vars = 100), player.deathOffice[0])
+            assertEquals(null, player.deathOffice[1])
+            assertEquals(coins + 5 - fee * 2, player.inv.count("obj.coins"))
+
+            confirmTakeAll()
+
+            assertEquals(2, player.inv.count(item.internalName))
+            assertEquals(InvObj(item, vars = 100), player.deathOffice[0])
+            assertEquals(coins + 5 - fee * 2, player.inv.count("obj.coins"))
+        }
+
+    @Test
     fun GameTestState.`two takes of one slot in a tick move it once`() =
         runOfficeTest {
             player.deathOffice[0] = InvObj(stack, 40)
@@ -297,7 +351,7 @@ class DeathsOfficeTest {
     private fun GameTestScope.quoteTakeAll(fee: Int) {
         player.ifButton(component(TAKE_EVERYTHING))
         advance()
-        val amount = "%,d".format(fee)
+        val amount = fee.formatAmount
         val quote = RunClientScript(
             "clientscript.[clientscript,chatbox_multi_init]".asRSCM(RSCMType.CLIENTSCRIPT),
             listOf("Death will charge $amount coins.", "Pay Death's fee.|Cancel"),
@@ -326,6 +380,15 @@ class DeathsOfficeTest {
         player.ifOpenMainModal("interface.death_office", eventBus)
         player.ifSetEvents(ITEMS, 0 until 120, IfEvent.Op1, IfEvent.Op10)
     }
+
+    private fun GameTestScope.confirmTakeAll() {
+        player.ifButton(component(TAKE_EVERYTHING))
+        advance()
+        payTakeAll()
+    }
+
+    private val chargedTrident: ItemServerType
+        get() = checkNotNull(ServerCacheManager.getItem("obj.toxic_tots_i_charged"))
 
     private val GameTestScope.cheap: ItemServerType
         get() = firstObjType { !it.isStackable && it.cost in 1 until 1000 && it.tradeable }

@@ -1,8 +1,14 @@
 id = "Killerwatt Drops"
 npcs = ["npc.slayer_killerwatt", "npc.slayer_killerwatt_ball"]
 
+[[pre_roll]]
+numerator = 1
+denominator = 512
+obj = "obj.mystic_fire_staff"
+count = 1
+
 [main]
-total = 158
+total = 139
 name = "Killerwatt Drops"
 
 [[main.entries]]
@@ -26,34 +32,9 @@ obj = "obj.air_battlestaff"
 count = 1
 
 [[main.entries]]
-weight = 3
-obj = "obj.airrune"
-count = 5
-
-[[main.entries]]
-weight = 2
-obj = "obj.airrune"
-count = 17
-
-[[main.entries]]
-weight = 5
-obj = "obj.firerune"
-count = 18
-
-[[main.entries]]
-weight = 8
-obj = "obj.firerune"
-count = 45
-
-[[main.entries]]
 weight = 11
 obj = "obj.naturerune"
 count = 8
-
-[[main.entries]]
-weight = 1
-obj = "obj.naturerune"
-count = 37
 
 [[main.entries]]
 weight = 9
@@ -61,9 +42,29 @@ obj = "obj.chaosrune"
 count = 4
 
 [[main.entries]]
+weight = 8
+obj = "obj.firerune"
+count = 45
+
+[[main.entries]]
+weight = 5
+obj = "obj.firerune"
+count = 18
+
+[[main.entries]]
+weight = 3
+obj = "obj.airrune"
+count = 5
+
+[[main.entries]]
 weight = 3
 obj = "obj.deathrune"
 count = 2
+
+[[main.entries]]
+weight = 2
+obj = "obj.airrune"
+count = 17
 
 [[main.entries]]
 weight = 2
@@ -76,19 +77,19 @@ obj = "obj.mcannonball"
 count = 3
 
 [[main.entries]]
-weight = 23
+weight = 1
+obj = "obj.naturerune"
+count = 37
+
+[[main.entries]]
+weight = 11
+obj = "obj.coins"
+count = 200
+
+[[main.entries]]
+weight = 3
 obj = "obj.coins"
 count = 11
-
-[[main.entries]]
-weight = 28
-obj = "obj.coins"
-count = 44
-
-[[main.entries]]
-weight = 1
-obj = "obj.coins"
-count = 76
 
 [[main.entries]]
 weight = 1
@@ -96,9 +97,14 @@ obj = "obj.coins"
 count = 127
 
 [[main.entries]]
-weight = 11
-obj = "obj.coins"
-count = 200
+weight = 29
+obj = "obj.4dose1energy"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.cert_4dose1energy"
+count = 10
 
 [[main.entries]]
 weight = 1
@@ -118,21 +124,9 @@ shared = "herb"
 weight = 5
 shared = "gem"
 
-[[main.separate_rolls]]
-numerator = 1
-denominator = 512
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.mystic_fire_staff"
-count = 1
-
-[[main.separate_rolls]]
+[[tertiary]]
 numerator = 1
 denominator = 64
 boosted = true
-
-[[main.separate_rolls.entries]]
-weight = 1
 obj = "obj.air_diamond"
 count = 1

@@ -14,8 +14,11 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.rsmod.api.game.process.player.PlayerTimerProcessor
-import org.rsmod.api.player.deathResetTimers
 import org.rsmod.api.player.events.PlayerWornEvents
+import org.rsmod.api.player.resetPrayersAndTimersOnDeath
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.GameRandom
+import org.rsmod.api.specials.energy.SpecialAttackEnergy
 import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
 import org.rsmod.game.cheat.CheatCommandMap
@@ -83,10 +86,22 @@ class SpecialEnergyRegenTest {
         wearLightbearer()
         advance(10)
         if (!retained) player.worn[Wearpos.Ring.slot] = null
-        player.deathResetTimers()
+        player.resetPrayersAndTimersOnDeath()
         script.cleanup(player)
 
         expectGainAfter(delay, 100)
+    }
+
+    @Test
+    fun `a special attack from full energy restarts the countdown`() {
+        login()
+        VarPlayerIntMapSetter.set(player, ENERGY, 1000)
+        advance(40)
+
+        SpecialAttackEnergy(events, mockk<GameRandom>(relaxed = true))
+            .takeSpecialEnergy(player, 550)
+
+        expectGainAfter(50, 550)
     }
 
     private fun login() {

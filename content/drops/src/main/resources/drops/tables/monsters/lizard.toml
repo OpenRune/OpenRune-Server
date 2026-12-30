@@ -2,7 +2,7 @@ id = "Lizard Drops"
 npcs = ["npc.slayer_lizard_massive"]
 
 [main]
-total = 147
+total = 128
 name = "Lizard Drops"
 
 [[main.entries]]
@@ -11,7 +11,7 @@ obj = "obj.firerune"
 count = 5
 
 [[main.entries]]
-weight = 14
+weight = 4
 obj = "obj.firerune"
 count = 42
 
@@ -19,11 +19,6 @@ count = 42
 weight = 4
 obj = "obj.naturerune"
 count = 5
-
-[[main.entries]]
-weight = 13
-obj = "obj.coal"
-count = 1
 
 [[main.entries]]
 weight = 3
@@ -62,20 +57,38 @@ count = 1
 
 [[main.entries]]
 weight = 13
-obj = "obj.water_skin0"
-count = 2
+obj = "obj.cert_2dose1energy"
+count = 6
+
+[[main.entries]]
+weight = 4
+obj = "obj.3dose1energy"
+count = 1
 
 [[main.entries]]
 weight = 10
 shared = "herb"
 
+[[main.entries.also]]
+obj = "obj.firerune"
+count = 42
+
 [[main.entries]]
-weight = 6
+weight = 4
 shared = "gem"
+
+[[main.entries]]
+weight = 2
+shared = "gem"
+rolls = 2
 
 [[main.entries]]
 weight = 9
 shared = "seed"
+
+[[main.entries.also]]
+obj = "obj.3dose1energy"
+count = 1
 
 [[main.separate_rolls]]
 numerator = 1
