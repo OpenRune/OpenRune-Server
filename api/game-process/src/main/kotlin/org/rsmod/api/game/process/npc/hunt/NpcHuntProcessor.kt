@@ -98,7 +98,7 @@ constructor(
     }
 
     private fun Npc.nonPlayerHunt(mode: HuntModeType) {
-        val huntDisabled = huntRange == 0
+        val huntDisabled = huntRange == 0 || isHuntPaused
         if (huntDisabled) {
             return
         }
@@ -276,7 +276,7 @@ constructor(
 
         resetHunt()
         if (!mode.findKeepHunting) {
-            setHunt(0)
+            pauseHunt()
         }
     }
 
