@@ -89,15 +89,10 @@ public object BoatParts {
 
     private const val BASE_ACCELERATION = BoatType.BASE_ACCELERATION
 
-    private val options: Map<Pair<BoatType, BoatPart>, List<PartOption>> by lazy {
+    private val options: Map<Pair<BoatType, BoatPart>, List<PartOption>> =
         BoatType.entries
             .flatMap { type -> BoatPart.entries.map { part -> (type to part) to load(type, part) } }
             .toMap()
-    }
-
-    private val byRow: Map<Int, List<PartOption>> by lazy {
-        options.values.flatten().groupBy { it.row }
-    }
 
     /** A type's options for a part, by tier (empty where it has none, like a raft's keel). */
     public fun options(type: BoatType, part: BoatPart): List<PartOption> = options.getValue(type to part)

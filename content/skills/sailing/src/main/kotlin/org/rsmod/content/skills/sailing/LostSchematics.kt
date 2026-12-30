@@ -250,9 +250,8 @@ public object LostSchematics {
             ),
         )
 
-    private val byRow: Map<Int, Schematic> by lazy {
+    private val byRow: Map<Int, Schematic> =
         all.flatMap { schematic -> schematic.rows.map { it.asRSCM(RSCMType.DBROW) to schematic } }.toMap()
-    }
 
     /** The schematic a part or facility row needs read before it's built, where it needs one. */
     public fun forRow(row: Int): Schematic? = byRow[row]

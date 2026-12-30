@@ -59,13 +59,9 @@ public object BoatDeck {
             else -> "down"
         }
 
-    private val helms: Map<BoatType, Set<String>> by lazy {
-        BoatType.entries.associateWith { BoatParts.helmLocs(it).toSet() }
-    }
+    private val helms: Map<BoatType, Set<String>> = BoatType.entries.associateWith { BoatParts.helmLocs(it).toSet() }
 
-    private val cloths: Map<BoatType, Set<String>> by lazy {
-        BoatType.entries.associateWith { BoatParts.sailCloths(it).toSet() }
-    }
+    private val cloths: Map<BoatType, Set<String>> = BoatType.entries.associateWith { BoatParts.sailCloths(it).toSet() }
 
     public fun isHelm(boat: Boat, loc: DeckLoc): Boolean = name(loc) in helms.getValue(boat.type)
 

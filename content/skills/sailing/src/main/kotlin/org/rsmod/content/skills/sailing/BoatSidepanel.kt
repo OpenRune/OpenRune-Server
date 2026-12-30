@@ -230,7 +230,7 @@ public object BoatSidepanel {
             BoatPart.Brazier to "varbit.sailing_sidepanel_facility_brazier",
         )
 
-    private val STAT_VARBITS: List<String> by lazy { statVarbits(BoatParts.baseLook(BoatType.Raft).stats).map { it.first } }
+    private val STAT_VARBITS: List<String> = statVarbits(BoatParts.baseLook(BoatType.Raft).stats).map { it.first }
 
     /** The sidepanel's facility rows, one per hotspot (0 to 12). */
     private val HOTSPOT_VARBITS = (0..12).map { VARBIT_SIDEPANEL_FACILITY_HOTSPOT.getValue("$it") }
