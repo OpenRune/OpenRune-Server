@@ -2,13 +2,10 @@ package org.rsmod.api.net.rsprot.websocket.tls
 
 import com.github.michaelbull.logging.InlineLogger
 import java.io.File
-import java.io.FileInputStream
 import java.io.FileReader
 import java.io.FileWriter
 import java.net.URI
 import java.security.KeyPair
-import java.security.cert.CertificateFactory
-import java.security.cert.X509Certificate
 import java.time.Duration
 import java.time.Instant
 import kotlinx.coroutines.Dispatchers
@@ -42,13 +39,16 @@ internal class AcmeCertificateProvisioner(private val config: WebSocketTlsConfig
     private val domainKeyFile = File(certDir, "domain-key.pem")
     private val certChainFile = File(certDir, "cert-chain.pem")
 
+    fun certificateFiles(): CertificateFiles = CertificateFiles(certChainFile, domainKeyFile)
+
     /** The cert chain + key files Netty needs, or null if there's nothing on disk yet, or what's there is within [RENEWAL_THRESHOLD_DAYS] of expiring. */
     fun currentCertificateFiles(): CertificateFiles? {
-        if (!certChainFile.exists() || !domainKeyFile.exists()) return null
-        val cert = readCertificate() ?: return null
-        val daysLeft = Duration.between(Instant.now(), cert.notAfter.toInstant()).toDays()
+        val files = certificateFiles()
+        if (!files.exists()) return null
+        val expiry = certificateExpiry(certChainFile) ?: return null
+        val daysLeft = Duration.between(Instant.now(), expiry).toDays()
         if (daysLeft <= RENEWAL_THRESHOLD_DAYS) return null
-        return CertificateFiles(certChainFile, domainKeyFile)
+        return files
     }
 
     /** Requests a fresh certificate from the ACME CA, overwriting whatever's on disk. */
@@ -111,7 +111,12 @@ internal class AcmeCertificateProvisioner(private val config: WebSocketTlsConfig
         if (challenge.status == Status.VALID) return
 
         val server = AcmeHttpChallengeServer()
-        server.serveWhile(challenge.token, challenge.authorization, HTTP_CHALLENGE_HOST) {
+        server.serveWhile(
+            token = challenge.token,
+            keyAuthorization = challenge.authorization,
+            host = HTTP_CHALLENGE_HOST,
+            port = config.challengePort,
+        ) {
             challenge.trigger()
             val finalStatus = challenge.waitForCompletion(CHALLENGE_TIMEOUT)
             if (finalStatus != Status.VALID) {
@@ -119,15 +124,6 @@ internal class AcmeCertificateProvisioner(private val config: WebSocketTlsConfig
             }
         }
     }
-
-    private fun readCertificate(): X509Certificate? =
-        runCatching {
-            FileInputStream(certChainFile).use {
-                CertificateFactory.getInstance("X.509").generateCertificate(it) as X509Certificate
-            }
-        }.getOrNull()
-
-    internal data class CertificateFiles(val certChainFile: File, val keyFile: File)
 
     private companion object {
         /** Renew once a certificate has this many days or fewer left — comfortably ahead of Let's Encrypt's 90-day lifetime. */

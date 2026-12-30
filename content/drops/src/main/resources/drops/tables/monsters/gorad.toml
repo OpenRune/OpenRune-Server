@@ -1,17 +1,29 @@
 id = "Gorad Drops"
 npcs = ["npc.gorad"]
 
+[main]
+total = 128
+name = "Gorad Drops"
+
+[[main.entries]]
+weight = 19
+shared = "uncommonSeed"
+
+[[main.entries]]
+weight = 109
+nothing = true
+
 [[tertiary]]
 numerator = 1
 denominator = 1
 obj = "obj.ogretooth"
 count = 1
-quest = "quest_watchtowerquest"
+quest = "quest_watchtower"
 quest_mode = "during"
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_ogre_bone"
 count = 1
 quest = "quest_ragandboneman2"
@@ -20,7 +32,7 @@ quest_mode = "during"
 [[tertiary]]
 numerator = 1
 denominator = 30
-obj = "obj.arceuus_corpse_ogre"
+obj = "obj.arceuus_corpse_ogre_initial"
 count = 1
 
 [[tertiary]]

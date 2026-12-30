@@ -64,7 +64,7 @@ public val veiledKrakenDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
             // Drops Need Manual: Tentacles and ink sacks are only dropped while on an applicable bounty task.
              true
         }
-        1 outOf 5 weight "obj.sailing_veiled_kraken_tentacle" count 1
+        1 outOf 3 weight "obj.sailing_veiled_kraken_tentacle" count 1
         1 outOf 133 chance clue(ClueTier.Elite)
     },
 )

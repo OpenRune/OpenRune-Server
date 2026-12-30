@@ -67,10 +67,14 @@ clue = "easy"
 | `[[pre_roll_separate_rolls]]` | Pre-roll `N outOf M rolls rsPlayerWeightedTable { ... }` |
 | `shared = "gem"` | `SharedDropTables.gem` (and other known shared names) |
 | `nothing = true` | Empty main-table roll |
+| `[[main.entries.table]]` | Nested weighted table: the entry picks one of these |
+| `rolls = 2` / `multiplier = 2` | Rolls the entry's item or table twice / doubles the amounts it gives |
+| `[[main.entries.also]]` | Items that always come with the entry, such as fire runes with a herb |
 | `brimstone_key_roll = true` | Tertiary `{Brimstone rarity}` roll |
 | `should_drop_looting_bag = true` | Wilderness check; neither an open nor a closed looting bag may be owned in inventory, bank or worn equipment |
 | `should_drop_brimstone_key = true` | Konar task brimstone key check |
 | `quest` / `quest_mode` | Quest gate (`during`, `completed`, `not_completed`) |
+| `area = "area.x"` | Only while the monster stands in that area |
 | `clue = "hard"` | Clue roll of a tier, in place of `obj` (`beginner` … `master`); see [Clue rolls](#clue-rolls) |
 
 | TOML omits empty defaults (`areas = []`, false booleans, etc.). String values use double quotes. Unresolved wiki drop rates and manual notes are appended as `#` comment lines at the bottom of the file.
@@ -244,7 +248,7 @@ In **Kotlin**, use `clue(ClueTier.<Tier>)`, with an optional condition:
 
 ```kotlin
 1 outOf 121 chance clue(ClueTier.Easy)
-1 outOf 60 chance clue(ClueTier.Hard) { player -> player.wearingRingOfWealth() }
+1 outOf 60 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
 1 outOf 75 separate clue(ClueTier.Elite)
 ```
 
@@ -273,8 +277,8 @@ Replace `true` with real logic when you implement the check.
 
 | Helper | Purpose |
 |--------|---------|
-| `nothing()` | Empty main-table roll; respects ring of wealth by default |
-| `ringNothing()` | Empty roll for separate-roll tables (always empty) |
+| `nothing()` | Empty roll, always in the pool. Use it for a monster's own "nothing" rows |
+| `ringNothing()` | Empty roll that leaves the pool while a ring of wealth is worn: rare and gem drop tables, TzHaar gems |
 | `onBuilder { brimstoneKeyRoll() }` | Tertiary brimstone key roll from combat level (wiki `{{Brimstone rarity}}`) |
 | `onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }` | Same, with Konar task bonus |
 | `SharedDropTables.gem` / `.herb` / `.seed` / etc. | Standard OSRS subtables in `tables/shared/` |

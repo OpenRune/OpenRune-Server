@@ -1,5 +1,5 @@
 id = "Ent Drops"
-npcs = ["npc.wcguild_ent"]
+npcs = ["npc.wilderness_ent"]
 
 [[tertiary]]
 numerator = 1

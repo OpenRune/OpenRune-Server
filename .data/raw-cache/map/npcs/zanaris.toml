@@ -10,7 +10,7 @@ coords = "0_36_69_48_41"
 
 [[spawn]]
 npc = "npc.fairyliquid_multi"
-coords = "0_36_69_49_30"
+coords = "0_36_69_49_34"
 
 [[spawn]]
 npc = "npc.fairyliquid_multi2"
@@ -211,16 +211,8 @@ npc = "npc.fairy_godfatherarmy_multi2"
 coords = "0_38_69_24_51"
 
 [[spawn]]
-npc = "npc.fairy_henchman1"
-coords = "0_38_69_17_13"
-
-[[spawn]]
 npc = "npc.fairy_henchman1_multi"
 coords = "0_38_69_16_12"
-
-[[spawn]]
-npc = "npc.fairy_henchman2"
-coords = "0_38_69_14_15"
 
 [[spawn]]
 npc = "npc.fairy_henchman2_multi"
@@ -340,7 +332,7 @@ coords = "0_37_69_59_45"
 
 [[spawn]]
 npc = "npc.fairy_multi"
-coords = "0_37_69_5_31"
+coords = "0_37_69_9_28"
 
 [[spawn]]
 npc = "npc.fairy_multi"
@@ -531,46 +523,6 @@ npc = "npc.slayer_master_4"
 coords = "0_38_69_12_15"
 
 [[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_68_44_18"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_68_48_24"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_68_51_22"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_68_52_25"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_68_53_18"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_69_44_54"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_69_46_51"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_69_47_59"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_69_51_51"
-
-[[spawn]]
-npc = "npc.slayer_mutated_zygomite_adolescent"
-coords = "0_37_69_51_58"
-
-[[spawn]]
 npc = "npc.slayer_mutated_zygomite_adolescent_cap"
 coords = "0_37_69_44_54"
 
@@ -611,4 +563,3 @@ npc = "npc.slayer_mutated_zygomite_adult_cap"
 coords = "0_37_68_53_18"
 
 ## Zanaris Main End
-

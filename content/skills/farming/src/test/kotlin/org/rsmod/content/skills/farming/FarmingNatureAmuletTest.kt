@@ -163,7 +163,7 @@ class FarmingNatureAmuletTest {
         private val random = FixedRandom()
         private val events = EventBus()
         private val writes = mutableListOf<Any>()
-        val service = FarmingService(XpModifiers(emptySet()), random, events, farmingSiteAccess())
+        val service = FarmingService(XpModifiers(emptySet()), random, events, farmingSiteAccess(), FarmingEquipment(random))
 
         @OptIn(InternalApi::class)
         val player = Player().apply {

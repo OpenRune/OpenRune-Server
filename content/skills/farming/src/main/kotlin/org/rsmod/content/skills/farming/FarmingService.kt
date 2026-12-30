@@ -36,6 +36,7 @@ constructor(
     private val random: GameRandom,
     private val eventBus: EventBus,
     private val siteAccess: FarmingSiteAccess,
+    private val equipment: FarmingEquipment,
 ) {
     private class Part(val patch: PatchDef, val varbit: String, val coord: CoordGrid)
 
@@ -161,7 +162,7 @@ constructor(
             crop.kind != patch.kind ->
                 mes("You can only plant ${crop.name} ${if (sapling) "saplings" else "seeds"} in ${article(crop.kind.label)}.")
             !state.cleared -> mes("This patch needs weeding first.")
-            state.crop != null -> mes("There is already something growing in this patch.")
+            state.crop != null || state.scarecrow -> mes("There is already something growing in this patch.")
             player.farmingLvl < crop.level -> mes("You need a Farming level of ${crop.level} to plant ${crop.name}.")
             !inv.contains(tool) -> mes(if (sapling) "You need a spade to do that." else "You need a seed dibber to plant seeds.")
             inv.count(seed) < crop.seedsPerPlant ->
@@ -182,20 +183,22 @@ constructor(
             return
         }
         val current = state(player, patch)
-        if (!current.cleared || current.crop != null || !inv.contains(tool) ||
+        if (!current.cleared || current.crop != null || current.scarecrow || !inv.contains(tool) ||
             player.farmingLvl < crop.level || inv.count(seed) < crop.seedsPerPlant ||
             (sapling && (slot !in inv.indices || inv[slot]?.id != seed.asRSCM(RSCMType.OBJ)))
         ) {
             resetAnim()
             return
         }
+        val seedCount = equipment.seedCost(player, crop)
         val paid =
             if (sapling) {
                 val pot = checkNotNull(ServerCacheManager.getItem(PLANT_POT))
                 invReplaceSlot(inv, slot, 1, pot).success
-            } else invDel(inv, seed, crop.seedsPerPlant, strict = true).success
+            } else invDel(inv, seed, seedCount, strict = true).success
         if (!paid) return
         store(player, patch, PatchState(weeds = PatchState.CLEARED, cropIndex = crop.index, compost = current.compost))
+        equipment.planted(player, crop, seedCount)
         val name = ServerCacheManager.getItem(seed)?.name?.lowercase() ?: crop.name
         val planted =
             when {
@@ -301,7 +304,9 @@ constructor(
         }
         val produce = checkNotNull(crop.produce)
         val amount =
-            if (crop.harvest == HarvestModel.BATCH) crop.harvestAmount(player.farmingLvl) { random.of(it) } else 1
+            if (crop.harvest == HarvestModel.BATCH) {
+                crop.harvestAmount(player.farmingLvl, equipment.magicSecateurs(player, crop)) { random.of(it) }
+            } else 1
         val transaction = prepareHarvest(player, produce, amount)
         if (!transaction.success) {
             mes("You don't have enough inventory space to hold any more produce.")
@@ -341,7 +346,8 @@ constructor(
     private fun ProtectedAccess.nextAfterHarvest(state: PatchState, crop: Crop, patch: PatchDef): PatchState =
         when (crop.harvest) {
             HarvestModel.LIVES -> {
-                val threshold = crop.saveThreshold(player.farmingLvl, FarmingPatches.yieldBonus(player, patch))
+                val itemPercent = equipment.harvestItemPercent(player, crop)
+                val threshold = crop.saveThreshold(player.farmingLvl, itemPercent, FarmingPatches.yieldBonus(player, patch))
                 state.harvested(random.of(SAVE_ROLL) < threshold)
             }
             HarvestModel.BATCH, HarvestModel.CHOP -> state.empty()
@@ -436,6 +442,18 @@ constructor(
         return true
     }
 
+    suspend fun ProtectedAccess.fillPot(patch: PatchDef) {
+        val state = state(player, patch)
+        if (state.crop != null || !state.cleared) return mes("The patch needs to be empty and weeded first.")
+        if (!inv.contains(TROWEL)) return mes("You need a gardening trowel to do that.")
+        anim(ANIM_COMPOST)
+        delay(FILL_TICKS)
+        resetAnim()
+        val current = state(player, patch)
+        if (current.crop != null || !current.cleared || !inv.contains(TROWEL)) return
+        invReplace(inv, PLANT_POT, 1, FILLED_POT)
+    }
+
     /** Site XP bonuses (Falador medium diary +10%) apply to every Farming action on that patch. */
     private fun ProtectedAccess.award(patch: PatchDef, xp: Double) = awardPatchXp(player, patch, xp)
 
@@ -503,12 +521,15 @@ constructor(
         const val DIG_WARNING_DISABLED = "varbit.settings_farming_dig_disable_warning"
         const val VIAL = "obj.vial_empty"
         const val PLANT_POT = "obj.plantpot_empty"
+        const val FILLED_POT = "obj.plantpot_compost"
+        const val TROWEL = "obj.gardening_trowel"
         const val ANIM_DIG = "seq.human_dig"
         const val TRANSMIT_RADIUS = 52
 
         // UNVERIFIED: live raking cycles every 4 ticks and yields a weed on roughly a third of cycles; this is a guaranteed weed every 3
         const val RAKE_TICKS = 3
         const val PLANT_TICKS = 3
+        const val FILL_TICKS = 3
         const val SAPLING_PLANT_TICKS = 1
         const val HARVEST_TICKS = 3
         const val RAKE_XP = 4.0

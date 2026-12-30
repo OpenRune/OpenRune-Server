@@ -116,7 +116,7 @@ coords = "0_43_49_51_16"
 
 [[spawn]]
 npc = "npc.deadmans_bartender"
-coords = "0_43_49_45_19"
+coords = "0_43_49_44_22"
 
 [[spawn]]
 npc = "npc.farming_gardener_calquat"
@@ -128,11 +128,11 @@ coords = "0_43_50_47_2"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_43_48_45_32"
+coords = "0_43_48_48_31"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_43_50_21_11"
+coords = "0_43_50_17_14"
 
 [[spawn]]
 npc = "npc.flytrap"
@@ -191,18 +191,6 @@ npc = "npc.guarddog"
 coords = "0_43_49_35_59"
 
 [[spawn]]
-npc = "npc.gub_musa_child_1"
-coords = "0_45_49_24_42"
-
-[[spawn]]
-npc = "npc.gub_musa_child_2"
-coords = "0_45_49_27_38"
-
-[[spawn]]
-npc = "npc.gub_musa_child_3"
-coords = "0_45_49_26_36"
-
-[[spawn]]
 npc = "npc.gub_musa_multi_child_1"
 coords = "0_45_49_24_42"
 
@@ -220,7 +208,7 @@ coords = "0_43_49_36_40"
 
 [[spawn]]
 npc = "npc.handsand_sandy_looking"
-coords = "0_43_49_35_40"
+coords = "0_43_49_36_40"
 
 [[spawn]]
 npc = "npc.hobgoblin_unarmed"
@@ -728,7 +716,7 @@ coords = "0_43_47_5_53"
 
 [[spawn]]
 npc = "npc.karamja_man"
-coords = "0_46_49_4_10"
+coords = "0_45_49_61_9"
 
 [[spawn]]
 npc = "npc.lubufu_karambwan"
@@ -744,7 +732,7 @@ coords = "0_42_49_47_52"
 
 [[spawn]]
 npc = "npc.macro_swarm"
-coords = "0_42_49_48_48"
+coords = "0_42_49_48_42"
 
 [[spawn]]
 npc = "npc.macro_swarm"
@@ -856,7 +844,7 @@ coords = "0_44_47_53_7"
 
 [[spawn]]
 npc = "npc.monkey"
-coords = "0_44_47_55_10"
+coords = "0_44_47_55_19"
 
 [[spawn]]
 npc = "npc.monkey"
@@ -1168,7 +1156,7 @@ coords = "0_43_49_40_25"
 
 [[spawn]]
 npc = "npc.pirate2"
-coords = "0_43_49_41_21"
+coords = "0_43_49_43_27"
 
 [[spawn]]
 npc = "npc.pirate2"
@@ -1300,11 +1288,11 @@ coords = "0_45_48_54_33"
 
 [[spawn]]
 npc = "npc.sailing_shipwright_brimhaven"
-coords = "0_43_50_11_27"
+coords = "0_43_50_17_28"
 
 [[spawn]]
 npc = "npc.sailing_shipwright_musa_point"
-coords = "0_46_49_2_13"
+coords = "0_46_49_2_12"
 
 [[spawn]]
 npc = "npc.sailing_transport_trader_stan_crew_man1"
@@ -1384,15 +1372,11 @@ coords = "0_44_48_17_62"
 
 [[spawn]]
 npc = "npc.seabird1"
-coords = "0_44_48_2_61"
+coords = "0_44_49_1_0"
 
 [[spawn]]
 npc = "npc.seabird1"
-coords = "0_44_48_8_61"
-
-[[spawn]]
-npc = "npc.seabird1"
-coords = "0_46_47_30_60"
+coords = "0_44_49_11_1"
 
 [[spawn]]
 npc = "npc.seabird1"
@@ -1400,7 +1384,7 @@ coords = "0_46_47_33_44"
 
 [[spawn]]
 npc = "npc.seabird1"
-coords = "0_46_47_43_26"
+coords = "0_46_47_46_22"
 
 [[spawn]]
 npc = "npc.seabird1"
@@ -1417,18 +1401,6 @@ coords = "0_45_48_51_36"
 [[spawn]]
 npc = "npc.shadow_maj_multi_scout1"
 coords = "0_44_47_19_45"
-
-[[spawn]]
-npc = "npc.shadow_maj_scout1"
-coords = "0_44_47_19_45"
-
-[[spawn]]
-npc = "npc.shark"
-coords = "0_46_47_59_61"
-
-[[spawn]]
-npc = "npc.shark"
-coords = "0_46_47_63_55"
 
 [[spawn]]
 npc = "npc.shiloantiques"
@@ -1796,7 +1768,7 @@ coords = "1_43_48_42_4"
 
 [[spawn]]
 npc = "npc.tbwt_beast"
-coords = "0_45_48_26_23"
+coords = "0_45_48_26_13"
 
 [[spawn]]
 npc = "npc.tbwt_lubufu"
@@ -1816,11 +1788,11 @@ coords = "0_43_47_29_49"
 
 [[spawn]]
 npc = "npc.tbwt_tiadeche_multinpc_shore"
-coords = "0_45_48_32_46"
+coords = "0_45_48_32_43"
 
 [[spawn]]
 npc = "npc.tbwt_timfraku"
-coords = "1_43_48_28_15"
+coords = "1_43_48_31_13"
 
 [[spawn]]
 npc = "npc.tbwt_tinsay_multinpc_house"
@@ -1947,20 +1919,12 @@ npc = "npc.uncerter_jiminua"
 coords = "0_43_48_13_48"
 
 [[spawn]]
-npc = "npc.wgs_surok_transition"
-coords = "0_45_49_45_7"
-
-[[spawn]]
 npc = "npc.wgs_thaerisk_cemphier_multinpc1_instance"
 coords = "1_44_46_53_38"
 
 [[spawn]]
-npc = "npc.zadimus_ghost"
-coords = "0_43_48_44_17"
-
-[[spawn]]
 npc = "npc.zembo"
-coords = "0_45_49_47_9"
+coords = "0_45_49_44_7"
 
 [[spawn]]
 npc = "npc.zqzombie_armed"
@@ -2002,7 +1966,7 @@ coords = "0_44_46_60_11"
 
 [[spawn]]
 npc = "npc.captain_barnaby_karamja"
-coords = "0_43_50_21_29"
+coords = "0_43_50_20_32"
 
 [[spawn]]
 npc = "npc.myarm_multi_brimhaven"
@@ -2234,3 +2198,46 @@ coords = "0_44_46_37_11"
 
 ## Shilo Village bank End
 
+[[spawn]]
+npc = "npc.firegiant_big"
+coords = "0_44_149_57_21"
+
+[[spawn]]
+npc = "npc.firegiant_big2"
+coords = "0_44_149_58_18"
+
+[[spawn]]
+npc = "npc.firegiant_big3"
+coords = "0_44_149_58_16"
+
+[[spawn]]
+npc = "npc.multicoloured_bird"
+coords = "0_44_49_35_14"
+
+[[spawn]]
+npc = "npc.multicoloured_bird"
+coords = "0_44_49_35_14"
+
+[[spawn]]
+npc = "npc.multicoloured_bird"
+coords = "0_44_49_37_10"
+
+[[spawn]]
+npc = "npc.multicoloured_bird"
+coords = "0_44_49_40_14"
+
+[[spawn]]
+npc = "npc.multicoloured_bird"
+coords = "0_44_49_41_11"
+
+[[spawn]]
+npc = "npc.multicoloured_bird"
+coords = "0_44_49_44_14"
+
+[[spawn]]
+npc = "npc.multicoloured_bird"
+coords = "0_44_49_44_16"
+
+[[spawn]]
+npc = "npc.seabird1"
+coords = "0_45_44_10_40"
