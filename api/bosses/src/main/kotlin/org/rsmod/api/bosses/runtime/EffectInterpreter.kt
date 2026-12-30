@@ -1227,6 +1227,8 @@ class EffectInterpreter internal constructor(
                 deps.accuracy.rollMagicalRangedAccuracy(npc, t, deps.random)
             AccuracyKind.Magic -> deps.accuracy.rollMagicAccuracy(npc, t, deps.random)
             AccuracyKind.Ranged -> deps.accuracy.rollRangedAccuracy(npc, t, deps.random)
+            AccuracyKind.RangedMagic ->
+                deps.accuracy.rollRangedMagicAccuracy(npc, t, deps.random)
             AccuracyKind.RangedMelee ->
                 deps.accuracy.rollRangedMeleeAccuracy(npc, t, deps.random)
             AccuracyKind.MagicalMelee ->

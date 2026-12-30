@@ -541,5 +541,6 @@ val Typeless: HitType = HitType.Typeless
 val MagicalRanged: AccuracyKind = AccuracyKind.MagicalRanged
 val MagicAccuracy: AccuracyKind = AccuracyKind.Magic
 val RangedAccuracy: AccuracyKind = AccuracyKind.Ranged
+val RangedMagic: AccuracyKind = AccuracyKind.RangedMagic
 val RangedMelee: AccuracyKind = AccuracyKind.RangedMelee
 val MagicalMelee: AccuracyKind = AccuracyKind.MagicalMelee
