@@ -127,6 +127,8 @@ sealed interface Effect {
         val resolveOnImpact: Boolean = false,
         val reactOnLanding: Boolean = false,
         val react: Boolean = true,
+        /** Played to the target when the projectile arrives; ignored for hits without one. */
+        val impactSound: String? = null,
         /** With [react] off, still lets the target auto-retaliate. */
         val retaliate: Boolean = false,
     ) : Effect

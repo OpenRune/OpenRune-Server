@@ -12,6 +12,9 @@ constructor(private val respawnHooks: Set<PlayerRespawnHook>) {
     public fun hooked(player: Player): CoordGrid? =
         respawnHooks.firstNotNullOfOrNull { it.respawnCoords(player) }
 
+    public fun announceDeath(player: Player): Boolean =
+        respawnHooks.any { it.announceDeath(player) }
+
     public fun coords(player: Player): CoordGrid = hooked(player) ?: DEFAULT
 
     public companion object {
