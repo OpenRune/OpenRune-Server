@@ -846,6 +846,30 @@ transmit = "Never"
 
 [[varp]]
 isServerOnly = true
+id = "varp.vardorvis_vestige_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.duke_sucellus_vestige_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.leviathan_vestige_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.whisperer_vestige_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
 id = "varp.drop_rate_multiplier"
 scope = "Perm"
 transmit = "Never"
