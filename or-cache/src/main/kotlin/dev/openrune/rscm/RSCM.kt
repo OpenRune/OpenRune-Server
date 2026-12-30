@@ -62,7 +62,7 @@ object RSCM {
     private val PREFIX_SET = RSCM_PREFIXES.toHashSet()
 
     // Cache for resolved mappings
-    private val cache = HashMap<String, Int>(1024)
+    private val cache = ConcurrentHashMap<String, Int>(1024)
 
     // `ConstantProvider.getReverseMapping` is a linear scan of the whole table, so id -> symbol is
     // memoised on the packed (table, id) pair the same way the symbol -> id direction is.

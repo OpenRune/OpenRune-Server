@@ -1,0 +1,127 @@
+[[dbtable.item_containers]]
+isServerOnly = true
+
+[columns]
+closed = "OBJ"
+open = "OBJ"
+capacity = "INT"
+contents = "OBJ"
+storage = "INT"
+
+[[dbrow.item_container_gem_bag]]
+closed = "obj.gem_bag"
+open = "obj.gem_bag_open"
+capacity = 60
+contents = [
+    "obj.uncut_sapphire",
+    "obj.uncut_emerald",
+    "obj.uncut_ruby",
+    "obj.uncut_diamond",
+    "obj.uncut_dragonstone",
+]
+storage = [
+    63043, 63044, 63045, 63046, 63047,
+]
+
+[[dbrow.item_container_gem_pouch]]
+closed = "obj.gem_pouch"
+open = "obj.gem_pouch_open"
+capacity = 5
+contents = [
+    "obj.uncut_opal",
+    "obj.uncut_jade",
+    "obj.uncut_red_topaz",
+]
+storage = [63040, 63041, 63042]
+
+[[dbrow.item_container_gem_satchel]]
+closed = "obj.gem_satchel"
+open = "obj.gem_satchel_open"
+capacity = 10
+contents = [
+    "obj.uncut_opal",
+    "obj.uncut_jade",
+    "obj.uncut_red_topaz",
+]
+storage = [63040, 63041, 63042]
+
+[[dbrow.item_container_gem_tote]]
+closed = "obj.gem_tote"
+open = "obj.gem_tote_open"
+capacity = 20
+contents = [
+    "obj.uncut_opal",
+    "obj.uncut_jade",
+    "obj.uncut_red_topaz",
+]
+storage = [63040, 63041, 63042]
+
+[[dbrow.item_container_gem_sack]]
+closed = "obj.gem_sack"
+open = "obj.gem_sack_open"
+capacity = 60
+contents = [
+    "obj.uncut_opal",
+    "obj.uncut_jade",
+    "obj.uncut_red_topaz",
+    "obj.uncut_sapphire",
+    "obj.uncut_emerald",
+    "obj.uncut_ruby",
+    "obj.uncut_diamond",
+    "obj.uncut_dragonstone",
+]
+storage = [
+    63040, 63041, 63042, 63043, 63044, 63045, 63046, 63047,
+]
+
+[[dbrow.item_container_herb_sack]]
+closed = "obj.slayer_herb_sack"
+open = "obj.slayer_herb_sack_open"
+capacity = 30
+contents = [
+    "obj.unidentified_guam",
+    "obj.unidentified_marentill",
+    "obj.unidentified_tarromin",
+    "obj.unidentified_harralander",
+    "obj.unidentified_ranarr",
+    "obj.unidentified_toadflax",
+    "obj.unidentified_irit",
+    "obj.unidentified_avantoe",
+    "obj.unidentified_kwuarm",
+    "obj.unidentified_huasca",
+    "obj.unidentified_snapdragon",
+    "obj.unidentified_cadantine",
+    "obj.unidentified_lantadyme",
+    "obj.unidentified_dwarf_weed",
+    "obj.unidentified_torstol",
+]
+storage = [
+    63048, 63049, 63050, 63051, 63052, 63053, 63054, 63055, 63056, 63057, 63058, 63059, 63060,
+    63061, 63062,
+]
+
+[[dbrow.item_container_herb_sack_silk]]
+closed = "obj.slayer_herb_sack_silk"
+open = "obj.slayer_herb_sack_silk_open"
+capacity = 100
+contents = [
+    "obj.unidentified_guam",
+    "obj.unidentified_marentill",
+    "obj.unidentified_tarromin",
+    "obj.unidentified_harralander",
+    "obj.unidentified_ranarr",
+    "obj.unidentified_toadflax",
+    "obj.unidentified_irit",
+    "obj.unidentified_avantoe",
+    "obj.unidentified_kwuarm",
+    "obj.unidentified_huasca",
+    "obj.unidentified_snapdragon",
+    "obj.unidentified_cadantine",
+    "obj.unidentified_lantadyme",
+    "obj.unidentified_dwarf_weed",
+    "obj.unidentified_torstol",
+]
+storage = [
+    63048, 63049, 63050, 63051, 63052, 63053, 63054, 63055, 63056, 63057, 63058, 63059, 63060,
+    63061, 63062,
+]

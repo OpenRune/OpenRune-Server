@@ -16,3 +16,4 @@ valueType = "INT"
 "varp.option_attackpriority" = 0
 "varp.option_attackpriority_npc" = 0
 "varp.follower_npc_secondary" = -1
+"varp.music_current_track" = -1

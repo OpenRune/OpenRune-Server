@@ -1,0 +1,325 @@
+[[dbtable.fishing_spot]]
+isServerOnly = true
+
+[columns]
+fish = "OBJ"
+spot = { type = "INT", default = 0 }
+method = { type = "INT", default = 0 }
+level = "INT"
+xp = "INT"
+low = "INT"
+high = "INT"
+str_xp = { type = "INT", default = 0 }
+agi_xp = { type = "INT", default = 0 }
+count = "INT"
+str_req = { type = "INT", default = 0 }
+agi_req = { type = "INT", default = 0 }
+
+[[dbrow.fishing_raw_shrimps]]
+fish = "obj.raw_shrimp"
+level = 1
+xp = 100
+low = 48
+high = 256
+count = 1
+
+[[dbrow.fishing_raw_anchovies]]
+fish = "obj.raw_anchovies"
+level = 15
+xp = 400
+low = 24
+high = 128
+count = 1
+
+[[dbrow.fishing_raw_sardine]]
+fish = "obj.raw_sardine"
+method = 1
+level = 5
+xp = 200
+low = 32
+high = 192
+count = 1
+
+[[dbrow.fishing_raw_herring]]
+fish = "obj.raw_herring"
+method = 1
+level = 10
+xp = 300
+low = 24
+high = 128
+count = 1
+
+[[dbrow.fishing_raw_trout]]
+fish = "obj.raw_trout"
+spot = 1
+method = 2
+level = 20
+xp = 500
+low = 32
+high = 192
+count = 1
+
+[[dbrow.fishing_raw_salmon]]
+fish = "obj.raw_salmon"
+spot = 1
+method = 2
+level = 30
+xp = 700
+low = 16
+high = 96
+count = 1
+
+[[dbrow.fishing_raw_pike]]
+fish = "obj.raw_pike"
+spot = 1
+method = 1
+level = 25
+xp = 600
+low = 16
+high = 96
+count = 1
+
+[[dbrow.fishing_raw_lobster]]
+fish = "obj.raw_lobster"
+spot = 2
+method = 3
+level = 40
+xp = 900
+low = 6
+high = 95
+count = 1
+
+[[dbrow.fishing_raw_tuna]]
+fish = "obj.raw_tuna"
+spot = 2
+method = 4
+level = 35
+xp = 800
+low = 8
+high = 64
+count = 1
+
+[[dbrow.fishing_raw_swordfish]]
+fish = "obj.raw_swordfish"
+spot = 2
+method = 4
+level = 50
+xp = 1000
+low = 4
+high = 48
+count = 1
+
+[[dbrow.fishing_raw_mackerel]]
+fish = "obj.raw_mackerel"
+spot = 3
+method = 5
+level = 16
+xp = 200
+low = 5
+high = 65
+count = 1
+
+[[dbrow.fishing_raw_cod]]
+fish = "obj.raw_cod"
+spot = 3
+method = 5
+level = 23
+xp = 450
+low = 4
+high = 55
+count = 1
+
+[[dbrow.fishing_raw_bass]]
+fish = "obj.raw_bass"
+spot = 3
+method = 5
+level = 46
+xp = 1000
+low = 3
+high = 40
+count = 1
+
+[[dbrow.fishing_raw_shark]]
+fish = "obj.raw_shark"
+spot = 3
+method = 4
+level = 76
+xp = 1100
+low = 3
+high = 40
+count = 1
+
+[[dbrow.fishing_raw_monkfish]]
+fish = "obj.raw_monkfish"
+spot = 4
+level = 62
+xp = 1200
+low = 48
+high = 90
+count = 1
+
+[[dbrow.fishing_raw_rainbow_fish]]
+fish = "obj.hunting_raw_fish_special"
+spot = 1
+method = 2
+level = 38
+xp = 800
+low = 8
+high = 64
+count = 1
+
+[[dbrow.fishing_raw_slimy_eel]]
+fish = "obj.mort_slimey_eel"
+spot = 5
+method = 1
+level = 28
+xp = 650
+low = 10
+high = 80
+count = 1
+
+[[dbrow.fishing_raw_cave_eel]]
+fish = "obj.raw_cave_eel"
+spot = 6
+method = 1
+level = 38
+xp = 800
+low = 10
+high = 80
+count = 1
+
+[[dbrow.fishing_raw_lava_eel]]
+fish = "obj.raw_lava_eel"
+spot = 7
+method = 6
+level = 53
+xp = 300
+low = 16
+high = 96
+count = 1
+
+[[dbrow.fishing_raw_anglerfish]]
+fish = "obj.raw_anglerfish"
+spot = 8
+method = 7
+level = 82
+xp = 1200
+low = 3
+high = 36
+count = 1
+
+[[dbrow.fishing_raw_dark_crab]]
+fish = "obj.raw_dark_crab"
+spot = 9
+method = 8
+level = 85
+xp = 1300
+low = 3
+high = 40
+count = 1
+
+[[dbrow.fishing_raw_infernal_eel]]
+fish = "obj.infernal_eel"
+spot = 10
+method = 6
+level = 80
+xp = 950
+low = 30
+high = 93
+count = 1
+
+[[dbrow.fishing_raw_karambwanji]]
+fish = "obj.tbwt_raw_karambwanji"
+spot = 11
+level = 5
+xp = 50
+low = 100
+high = 250
+count = 1
+
+[[dbrow.fishing_leaping_trout]]
+fish = "obj.brut_spawning_trout"
+spot = 12
+method = 9
+level = 48
+xp = 500
+low = 32
+high = 192
+str_xp = 50
+agi_xp = 50
+count = 1
+str_req = 15
+agi_req = 15
+
+[[dbrow.fishing_leaping_salmon]]
+fish = "obj.brut_spawning_salmon"
+spot = 12
+method = 9
+level = 58
+xp = 700
+low = 16
+high = 96
+str_xp = 60
+agi_xp = 60
+count = 1
+str_req = 30
+agi_req = 30
+
+[[dbrow.fishing_leaping_sturgeon]]
+fish = "obj.brut_sturgeon"
+spot = 12
+method = 9
+level = 70
+xp = 800
+low = 8
+high = 64
+str_xp = 70
+agi_xp = 70
+count = 1
+str_req = 45
+agi_req = 45
+
+[[dbrow.fishing_minnow]]
+fish = "obj.minnow"
+spot = 13
+level = 82
+xp = 261
+low = 140
+high = 280
+count = 10
+
+[[dbrow.fishing_barehand_tuna]]
+fish = "obj.raw_tuna"
+spot = 2
+method = 10
+level = 55
+xp = 800
+low = 8
+high = 64
+str_xp = 80
+count = 1
+str_req = 35
+
+[[dbrow.fishing_barehand_swordfish]]
+fish = "obj.raw_swordfish"
+spot = 2
+method = 10
+level = 70
+xp = 1000
+low = 4
+high = 48
+str_xp = 100
+count = 1
+str_req = 50
+
+[[dbrow.fishing_barehand_shark]]
+fish = "obj.raw_shark"
+spot = 3
+method = 10
+level = 96
+xp = 1100
+low = 3
+high = 40
+str_xp = 110
+count = 1
+str_req = 76

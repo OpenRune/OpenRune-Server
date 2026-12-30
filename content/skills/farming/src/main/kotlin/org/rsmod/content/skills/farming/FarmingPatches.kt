@@ -15,7 +15,7 @@ data class PatchDef(
     val coords: List<CoordGrid>,
 )
 
-/** A per-site rule on a varbit or varp; see `SiteRule` in the pack for the value semantics. */
+/** A per-site rule on a varbit or varp. An empty variable always applies. */
 data class SiteRule(val site: String, val variable: String, val value: Int)
 
 object FarmingPatches {

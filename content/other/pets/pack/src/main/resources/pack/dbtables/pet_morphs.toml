@@ -1,0 +1,525 @@
+[[dbtable.pet_morphs]]
+isServerOnly = true
+
+[columns]
+pet = "STRING"
+item = "OBJ"
+form = "OBJ"
+unlocks = "INT"
+requires = "INT"
+count = "INT"
+consume = { type = "BOOLEAN", default = false }
+held = { type = "BOOLEAN", default = false }
+label = "STRING"
+
+[[dbrow.pet_morph_baby_mole_mole_claw]]
+pet = "baby_mole"
+item = "obj.mole_claw"
+form = "obj.molepet_naked"
+count = 1
+consume = true
+
+[[dbrow.pet_morph_baby_mole_mole_skin]]
+pet = "baby_mole"
+item = "obj.mole_skin"
+form = "obj.molepet"
+count = 1
+consume = true
+
+[[dbrow.pet_morph_rocky_redberries]]
+pet = "rocky"
+item = "obj.redberries"
+form = "obj.skillpetthieving_panda"
+count = 1
+consume = true
+
+[[dbrow.pet_morph_rocky_poisonivy_berries]]
+pet = "rocky"
+item = "obj.poisonivy_berries"
+form = "obj.skillpetthieving_tanuki"
+count = 1
+consume = true
+
+[[dbrow.pet_morph_rocky_white_berries]]
+pet = "rocky"
+item = "obj.white_berries"
+form = "obj.skillpetthieving"
+count = 1
+consume = true
+
+[[dbrow.pet_morph_tangleroot_guam_seed]]
+pet = "tangleroot"
+item = "obj.guam_seed"
+form = "obj.skillpetfarming_herb"
+count = 1
+consume = true
+
+[[dbrow.pet_morph_tangleroot_dragonfruit_tree_seed]]
+pet = "tangleroot"
+item = "obj.dragonfruit_tree_seed"
+form = "obj.skillpetfarming_dragon"
+count = 1
+consume = true
+
+[[dbrow.pet_morph_tangleroot_redwood_tree_seed]]
+pet = "tangleroot"
+item = "obj.redwood_tree_seed"
+form = "obj.skillpetfarming_redwood"
+count = 1
+consume = true
+
+[[dbrow.pet_morph_tangleroot_white_lily_seed]]
+pet = "tangleroot"
+item = "obj.white_lily_seed"
+form = "obj.skillpetfarming_lily"
+count = 1
+consume = true
+
+[[dbrow.pet_morph_tangleroot_crystal_tree_seed]]
+pet = "tangleroot"
+item = "obj.crystal_tree_seed"
+form = "obj.skillpetfarming_crystal"
+count = 1
+consume = true
+
+[[dbrow.pet_morph_tangleroot_acorn]]
+pet = "tangleroot"
+item = "obj.acorn"
+form = "obj.skillpetfarming"
+count = 1
+consume = true
+
+[[dbrow.pet_morph_rock_golem_rock]]
+pet = "rock_golem"
+item = "obj.rock"
+form = "obj.skillpetmining"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_tin_ore]]
+pet = "rock_golem"
+item = "obj.tin_ore"
+form = "obj.skillpetmining_tin"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_copper_ore]]
+pet = "rock_golem"
+item = "obj.copper_ore"
+form = "obj.skillpetmining_copper"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_iron_ore]]
+pet = "rock_golem"
+item = "obj.iron_ore"
+form = "obj.skillpetmining_iron"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_blurite_ore]]
+pet = "rock_golem"
+item = "obj.blurite_ore"
+form = "obj.skillpetmining_blurite"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_silver_ore]]
+pet = "rock_golem"
+item = "obj.silver_ore"
+form = "obj.skillpetmining_silver"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_coal]]
+pet = "rock_golem"
+item = "obj.coal"
+form = "obj.skillpetmining_coal"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_gold_ore]]
+pet = "rock_golem"
+item = "obj.gold_ore"
+form = "obj.skillpetmining_gold"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_mithril_ore]]
+pet = "rock_golem"
+item = "obj.mithril_ore"
+form = "obj.skillpetmining_mithril"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_enakh_granite_tiny]]
+pet = "rock_golem"
+item = "obj.enakh_granite_tiny"
+form = "obj.skillpetmining_granite"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_enakh_granite_small]]
+pet = "rock_golem"
+item = "obj.enakh_granite_small"
+form = "obj.skillpetmining_granite"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_enakh_granite_medium]]
+pet = "rock_golem"
+item = "obj.enakh_granite_medium"
+form = "obj.skillpetmining_granite"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_adamantite_ore]]
+pet = "rock_golem"
+item = "obj.adamantite_ore"
+form = "obj.skillpetmining_adamantite"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_runite_ore]]
+pet = "rock_golem"
+item = "obj.runite_ore"
+form = "obj.skillpetmining_runite"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_amethyst]]
+pet = "rock_golem"
+item = "obj.amethyst"
+form = "obj.skillpetmining_amethyst"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_lovakite_ore]]
+pet = "rock_golem"
+item = "obj.lovakite_ore"
+form = "obj.skillpetmining_lovakite"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_elemental_workshop_ore]]
+pet = "rock_golem"
+item = "obj.elemental_workshop_ore"
+form = "obj.skillpetmining_elemental"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_sang_jas_ore]]
+pet = "rock_golem"
+item = "obj.sang_jas_ore"
+form = "obj.skillpetmining_daeyalt"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_lead_ore]]
+pet = "rock_golem"
+item = "obj.lead_ore"
+form = "obj.skillpetmining_lead"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_rubium_splinters]]
+pet = "rock_golem"
+item = "obj.rubium_splinters"
+form = "obj.skillpetmining_rubium"
+count = 1
+held = true
+
+[[dbrow.pet_morph_rock_golem_nickel_ore]]
+pet = "rock_golem"
+item = "obj.nickel_ore"
+form = "obj.skillpetmining_nickel"
+count = 1
+held = true
+
+[[dbrow.pet_morph_beaver_forestry_funky_shaped_log]]
+pet = "beaver"
+item = "obj.forestry_funky_shaped_log"
+unlocks = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_forestry_fox_pet_whistle]]
+pet = "beaver"
+item = "obj.forestry_fox_pet_whistle"
+form = "obj.skillpet_wc_fox"
+unlocks = 65421
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_forestry_pheasant_pet_egg]]
+pet = "beaver"
+item = "obj.forestry_pheasant_pet_egg"
+form = "obj.skillpet_wc_pheasant"
+unlocks = 65422
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_logs]]
+pet = "beaver"
+item = "obj.logs"
+form = "obj.skillpetwc"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_oak_logs]]
+pet = "beaver"
+item = "obj.oak_logs"
+form = "obj.skillpet_wc_oak"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_willow_logs]]
+pet = "beaver"
+item = "obj.willow_logs"
+form = "obj.skillpet_wc_willow"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_maple_logs]]
+pet = "beaver"
+item = "obj.maple_logs"
+form = "obj.skillpet_wc_maple"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_yew_logs]]
+pet = "beaver"
+item = "obj.yew_logs"
+form = "obj.skillpet_wc_yew"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_magic_logs]]
+pet = "beaver"
+item = "obj.magic_logs"
+form = "obj.skillpet_wc_magic"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_redwood_logs]]
+pet = "beaver"
+item = "obj.redwood_logs"
+form = "obj.skillpet_wc_redwood"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_teak_logs]]
+pet = "beaver"
+item = "obj.teak_logs"
+form = "obj.skillpet_wc_teak"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_mahogany_logs]]
+pet = "beaver"
+item = "obj.mahogany_logs"
+form = "obj.skillpet_wc_mahogany"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_arctic_pine_log]]
+pet = "beaver"
+item = "obj.arctic_pine_log"
+form = "obj.skillpet_wc_arctic"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_camphor_logs]]
+pet = "beaver"
+item = "obj.camphor_logs"
+form = "obj.skillpet_wc_camphor"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_ironwood_logs]]
+pet = "beaver"
+item = "obj.ironwood_logs"
+form = "obj.skillpet_wc_ironwood"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_jatoba_logs]]
+pet = "beaver"
+item = "obj.jatoba_logs"
+form = "obj.skillpet_wc_jatoba"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_beaver_rosewood_logs]]
+pet = "beaver"
+item = "obj.rosewood_logs"
+form = "obj.skillpet_wc_rosewood"
+requires = 65420
+count = 1
+consume = true
+
+[[dbrow.pet_morph_giant_squirrel_dark_acorn]]
+pet = "giant_squirrel"
+item = "obj.dark_acorn"
+form = "obj.skillpetagility_dark"
+unlocks = 10416
+count = 1
+consume = true
+
+[[dbrow.pet_morph_giant_squirrel_calcified_acorn]]
+pet = "giant_squirrel"
+item = "obj.calcified_acorn"
+form = "obj.skillpetagility_bone"
+unlocks = 11353
+count = 1
+consume = true
+
+[[dbrow.pet_morph_phoenix_gnomish_firelighter_blue]]
+pet = "phoenix"
+item = "obj.gnomish_firelighter_blue"
+form = "obj.phoenixpet_blue"
+unlocks = 65426
+count = 250
+consume = true
+label = "Blue"
+
+[[dbrow.pet_morph_phoenix_gnomish_firelighter_green]]
+pet = "phoenix"
+item = "obj.gnomish_firelighter_green"
+form = "obj.phoenixpet_green"
+unlocks = 65427
+count = 250
+consume = true
+label = "Green"
+
+[[dbrow.pet_morph_phoenix_trail_gnomish_firelighter_purple]]
+pet = "phoenix"
+item = "obj.trail_gnomish_firelighter_purple"
+form = "obj.phoenixpet_purple"
+unlocks = 65428
+count = 250
+consume = true
+label = "Purple"
+
+[[dbrow.pet_morph_phoenix_trail_gnomish_firelighter_white]]
+pet = "phoenix"
+item = "obj.trail_gnomish_firelighter_white"
+form = "obj.phoenixpet_white"
+unlocks = 65429
+count = 250
+consume = true
+label = "White"
+
+[[dbrow.pet_morph_sraracha_hosdun_orange_egg_sac]]
+pet = "sraracha"
+item = "obj.hosdun_orange_egg_sac"
+form = "obj.sarachnispet_orange"
+unlocks = 12432
+count = 1
+consume = true
+
+[[dbrow.pet_morph_sraracha_hosdun_blue_egg_sac]]
+pet = "sraracha"
+item = "obj.hosdun_blue_egg_sac"
+form = "obj.sarachnispet_blue"
+unlocks = 12433
+count = 1
+consume = true
+
+[[dbrow.pet_morph_muphin_muspah_pet_morph]]
+pet = "muphin"
+item = "obj.muspah_pet_morph"
+form = "obj.muspahpet_melee"
+unlocks = 65423
+count = 1
+consume = true
+
+[[dbrow.pet_morph_nid_araxxor_pet_morph]]
+pet = "nid"
+item = "obj.araxxor_pet_morph"
+form = "obj.araxxorpet_cute"
+unlocks = 65424
+count = 1
+consume = true
+
+[[dbrow.pet_morph_lil_zik_tob_hardmode_dust]]
+pet = "lil_zik"
+item = "obj.tob_hardmode_dust"
+unlocks = 65425
+count = 1
+consume = true
+
+[[dbrow.pet_morph_olmlet_raids_challenge_morph]]
+pet = "olmlet"
+item = "obj.raids_challenge_morph"
+unlocks = 65432
+count = 1
+consume = true
+
+[[dbrow.pet_morph_little_nightmare_nightmare_challenge_morph]]
+pet = "little_nightmare"
+item = "obj.nightmare_challenge_morph"
+form = "obj.nightmarepet_parasite"
+unlocks = 12417
+count = 1
+consume = true
+
+[[dbrow.pet_morph_tumeken_s_guardian_toa_pet_morph_wardens]]
+pet = "tumeken_s_guardian"
+item = "obj.toa_pet_morph_wardens"
+unlocks = [14502, 14503]
+count = 1
+consume = true
+
+[[dbrow.pet_morph_tumeken_s_guardian_toa_pet_morph_akkha]]
+pet = "tumeken_s_guardian"
+item = "obj.toa_pet_morph_akkha"
+form = "obj.wardenpet_akkha"
+unlocks = 14498
+count = 1
+consume = true
+
+[[dbrow.pet_morph_tumeken_s_guardian_toa_pet_morph_baba]]
+pet = "tumeken_s_guardian"
+item = "obj.toa_pet_morph_baba"
+form = "obj.wardenpet_baba"
+unlocks = 14499
+count = 1
+consume = true
+
+[[dbrow.pet_morph_tumeken_s_guardian_toa_pet_morph_kephri]]
+pet = "tumeken_s_guardian"
+item = "obj.toa_pet_morph_kephri"
+form = "obj.wardenpet_kephri"
+unlocks = 14500
+count = 1
+consume = true
+
+[[dbrow.pet_morph_tumeken_s_guardian_toa_pet_morph_zebak]]
+pet = "tumeken_s_guardian"
+item = "obj.toa_pet_morph_zebak"
+form = "obj.wardenpet_zebak"
+unlocks = 14501
+count = 1
+consume = true
+
+[[dbrow.pet_morph_rift_guardian_guardians_eye]]
+pet = "rift_guardian"
+item = "obj.guardians_eye"
+form = "obj.skillpetrunecrafting_gotr"
+unlocks = 15823
+count = 1
+consume = true
