@@ -569,7 +569,6 @@ constructor(
     }
 }
 
-/** Whether an npc still fights [target], measured from where it spawned. */
 internal fun Npc.isWithinMaxOpRange(target: PathingEntity): Boolean {
     if (level != target.level) {
         return false
