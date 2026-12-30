@@ -2,9 +2,11 @@
 id = "npc.dragonslayer_giantrat_1_key"
 inherit = "npc.dragonslayer_giantrat_1_key"
 [npc.params]
+"param.npc_attack_type"="category.attacktype_stab"
 "param.attack_anim" = "seq.giant_rat_update_attack"
 "param.defend_anim" = "seq.giant_rat_update_defend"
 "param.death_anim" = "seq.giant_rat_update_death"
+"param.deathanim_delay"=6
 "param.attack_sound" = "synth.rat_attack"
 "param.defend_sound" = "synth.rat_hit"
 "param.death_sound" = "synth.rat_death"
@@ -15,9 +17,11 @@ inherit = "npc.dragonslayer_giantrat_1_key"
 id = "npc.dragonslayer_giantrat_2"
 inherit = "npc.dragonslayer_giantrat_2"
 [npc.params]
+"param.npc_attack_type"="category.attacktype_stab"
 "param.attack_anim" = "seq.giant_rat_update_attack"
 "param.defend_anim" = "seq.giant_rat_update_defend"
 "param.death_anim" = "seq.giant_rat_update_death"
+"param.deathanim_delay"=6
 "param.attack_sound" = "synth.rat_attack"
 "param.defend_sound" = "synth.rat_hit"
 "param.death_sound" = "synth.rat_death"
@@ -28,9 +32,11 @@ inherit = "npc.dragonslayer_giantrat_2"
 id = "npc.dragonslayer_giantrat_3"
 inherit = "npc.dragonslayer_giantrat_3"
 [npc.params]
+"param.npc_attack_type"="category.attacktype_stab"
 "param.attack_anim" = "seq.giant_rat_update_attack"
 "param.defend_anim" = "seq.giant_rat_update_defend"
 "param.death_anim" = "seq.giant_rat_update_death"
+"param.deathanim_delay"=6
 "param.attack_sound" = "synth.rat_attack"
 "param.defend_sound" = "synth.rat_hit"
 "param.death_sound" = "synth.rat_death"
@@ -41,6 +47,7 @@ inherit = "npc.dragonslayer_giantrat_3"
 id = "npc.dragonslayer_skeleton_1_key"
 inherit = "npc.dragonslayer_skeleton_1_key"
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim" = "seq.skeleton_update_attack_weapon"
 "param.defend_anim" = "seq.skeleton_update_defend"
 "param.death_anim" = "seq.skeleton_update_death"
@@ -53,6 +60,7 @@ inherit = "npc.dragonslayer_skeleton_1_key"
 id = "npc.dragonslayer_skeleton_2"
 inherit = "npc.dragonslayer_skeleton_2"
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim" = "seq.skeleton_update_attack_sword"
 "param.defend_anim" = "seq.skeleton_update_defend"
 "param.death_anim" = "seq.skeleton_update_death"
@@ -65,6 +73,7 @@ inherit = "npc.dragonslayer_skeleton_2"
 id = "npc.dragonslayer_skeleton_3"
 inherit = "npc.dragonslayer_skeleton_3"
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim" = "seq.skeleton_update_attack_sword"
 "param.defend_anim" = "seq.skeleton_update_defend"
 "param.death_anim" = "seq.skeleton_update_death"
@@ -141,7 +150,9 @@ inherit = "npc.dragonslayer_ghost_5"
 [[npc]]
 id = "npc.dragonslayer_zombie_1_key"
 inherit = "npc.dragonslayer_zombie_1_key"
+respawnRate = 35
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim" = "seq.zombie_update_attack_weapon"
 "param.defend_anim" = "seq.zombie_update_defend_weapon"
 "param.death_anim" = "seq.zombie_update_death_weapon"
@@ -155,6 +166,7 @@ inherit = "npc.dragonslayer_zombie_1_key"
 id = "npc.dragonslayer_zombie_2"
 inherit = "npc.dragonslayer_zombie_2"
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim" = "seq.zombie_update_attack_weapon"
 "param.defend_anim" = "seq.zombie_update_defend_weapon"
 "param.death_anim" = "seq.zombie_update_death_weapon"
@@ -167,10 +179,13 @@ inherit = "npc.dragonslayer_zombie_2"
 [[npc]]
 id = "npc.dragonslayer_demon"
 inherit = "npc.dragonslayer_demon"
+respawnRate = 30
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim" = "seq.demon_attack"
 "param.defend_anim" = "seq.demon_block"
 "param.death_anim" = "seq.demon_death"
+"param.deathanim_delay"=5
 "param.demon" = 1
 "param.elemental_weakness_type" = 1
 "param.elemental_weakness_percent" = 40

@@ -16,39 +16,39 @@ coords = "0_48_154_9_19"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_3_24"
+coords = "0_48_154_10_32"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_3_25"
+coords = "0_48_154_10_32"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_4_24"
+coords = "0_48_154_10_30"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_4_25"
+coords = "0_48_154_10_30"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_4_30"
+coords = "0_48_154_10_32"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_4_31"
+coords = "0_48_154_10_32"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_5_27"
+coords = "0_48_154_10_32"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_5_29"
+coords = "0_48_154_10_32"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_6_25"
+coords = "0_48_154_10_29"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
@@ -56,7 +56,7 @@ coords = "0_48_154_6_30"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_6_38"
+coords = "0_48_154_10_34"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
@@ -68,15 +68,15 @@ coords = "0_48_154_7_32"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_7_34"
+coords = "0_48_154_10_32"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_7_39"
+coords = "0_48_154_10_33"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_8_24"
+coords = "0_48_154_10_33"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
@@ -84,7 +84,7 @@ coords = "0_48_154_8_32"
 
 [[spawn]]
 npc = "npc.hundred_dave_hellrat"
-coords = "0_48_154_8_37"
+coords = "0_48_154_10_34"
 
 [[spawn]]
 npc = "npc.hundred_evil_dave"

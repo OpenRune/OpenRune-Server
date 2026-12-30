@@ -1,0 +1,39 @@
+[gamevals.dbtable]
+vale_totems_sites = 55490
+vale_totems_woods = 55491
+vale_totems_spirits = 55492
+
+[gamevals.dbrow]
+vale_totems_site_1 = 55400
+vale_totems_site_2 = 55401
+vale_totems_site_3 = 55402
+vale_totems_site_4 = 55403
+vale_totems_site_5 = 55404
+vale_totems_site_6 = 55405
+vale_totems_site_7 = 55406
+vale_totems_site_8 = 55407
+vale_totems_wood_oak = 55408
+vale_totems_wood_willow = 55409
+vale_totems_wood_maple = 55410
+vale_totems_wood_yew = 55411
+vale_totems_wood_magic = 55412
+vale_totems_wood_redwood = 55413
+vale_totems_spirit_bison = 55414
+vale_totems_spirit_jaguar = 55415
+vale_totems_spirit_eagle = 55416
+vale_totems_spirit_snake = 55417
+vale_totems_spirit_scorpion = 55418
+
+[gamevals.varp]
+vale_totems_built = 65430
+vale_totems_offerings_rummaged = 65429
+
+[gamevals.enum]
+vale_totems_trade_in_points = 65464
+
+[gamevals.queue]
+vale_totems_carve = 55400
+vale_totems_decorate = 55401
+vale_totems_visit = 55402
+vale_totems_spirits = 55403
+vale_totems_durability = 55404

@@ -2,14 +2,12 @@ package org.rsmod.content.drops.tables.monsters
 
 import dtx.rs.RSDropTable
 import dtx.rs.npcs
-import dtx.rs.areas
-import org.rsmod.api.droptable.rsPlayerGuaranteedTable
+import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.RegisterDropTable
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
-import org.rsmod.api.droptable.DropRollItem
-import org.rsmod.api.droptable.ringNothing
-import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -38,7 +36,7 @@ public val pirateThievingDropTable: RSDropTable<Player, DropRollItem> = RSDropTa
         4 weight "obj.coins" count 35
         1 weight "obj.coins" count 55
         12 weight "obj.eye_patch" count 1
-        8 weight ringNothing()
+        8 weight nothing()
         1 weight "obj.chefs_hat" count 1
         1 weight "obj.iron_bar" count 1
 

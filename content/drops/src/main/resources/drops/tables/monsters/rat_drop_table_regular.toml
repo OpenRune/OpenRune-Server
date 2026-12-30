@@ -1,0 +1,25 @@
+id = "Rat Regular"
+npcs = ["npc.rat", "npc.rat_indoors"]
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rats_tail"
+count = 1
+quest = "quest_witchspotion"
+quest_mode = "during"
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag_rat_bone"
+count = 1
+quest = "quest_ragandboneman2"
+quest_mode = "during"
+
+[[tertiary]]
+numerator = 1
+denominator = 15
+obj = "obj.looting_bag"
+count = 1
+should_drop_looting_bag = true

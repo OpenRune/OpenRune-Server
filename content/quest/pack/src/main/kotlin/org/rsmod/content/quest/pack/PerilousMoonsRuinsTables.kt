@@ -19,15 +19,13 @@ object PerilousMoonsRuinsTables {
 
     const val SPAWN_PART = 0
     const val SPAWN_NPC = 1
-    const val SPAWN_TILE = 2
+    const val SPAWN_TILES = 2
 
     private const val ANTECHAMBER = "dbrow.pmoon_ruins_antechamber"
     private const val ANCIENT_PRISON = "dbrow.pmoon_ruins_ancient_prison"
     private const val EARTHBOUND_CAVERN = "dbrow.pmoon_ruins_earthbound_cavern"
     private const val STREAMBOUND_CAVERN = "dbrow.pmoon_ruins_streambound_cavern"
     private const val VAULT = "dbrow.pmoon_ruins_vault"
-
-    private const val FIRST_SPAWN_ROW = 62900
 
     fun parts(): DBTable =
         dbTable("dbtable.pmoon_ruins_parts", serverOnly = true) {
@@ -120,21 +118,18 @@ object PerilousMoonsRuinsTables {
         dbTable("dbtable.pmoon_ruins_spawns", serverOnly = true) {
             column("part", SPAWN_PART, VarType.DBROW)
             column("npc", SPAWN_NPC, VarType.NPC)
-            column("tile", SPAWN_TILE, VarType.COORDGRID)
+            column("tiles", SPAWN_TILES, VarType.COORDGRID)
 
-            var nextRow = FIRST_SPAWN_ROW
-
-            fun place(part: String, npc: String, vararg tiles: Pair<Int, Int>) {
-                for ((x, z) in tiles) {
-                    row(nextRow++) {
-                        columnRSCM(SPAWN_PART, part)
-                        columnRSCM(SPAWN_NPC, npc)
-                        columnCoord(SPAWN_TILE, CoordGrid(x, z))
-                    }
+            fun place(row: String, part: String, npc: String, vararg tiles: Pair<Int, Int>) {
+                row(row) {
+                    columnRSCM(SPAWN_PART, part)
+                    columnRSCM(SPAWN_NPC, npc)
+                    column(SPAWN_TILES, tiles.map { (x, z) -> CoordGrid(x, z).packed })
                 }
             }
 
             place(
+                "dbrow.pmoon_ruins_spawn_sulphur_nagua",
                 ANCIENT_PRISON,
                 "npc.pmoon_sulphur_nagua",
                 1355 to 9563, 1358 to 9556, 1358 to 9573,
@@ -144,6 +139,7 @@ object PerilousMoonsRuinsTables {
                 1352 to 9552, 1352 to 9568,
             )
             place(
+                "dbrow.pmoon_ruins_spawn_cockatrice",
                 EARTHBOUND_CAVERN,
                 "npc.varlamore_cockatrice_moon01",
                 1354 to 9697, 1355 to 9683, 1356 to 9677,
@@ -151,6 +147,7 @@ object PerilousMoonsRuinsTables {
                 1359 to 9694, 1352 to 9680, 1355 to 9692,
             )
             place(
+                "dbrow.pmoon_ruins_spawn_earthbound_moth",
                 EARTHBOUND_CAVERN,
                 "npc.moth_moonlight",
                 1364 to 9704, 1366 to 9695, 1366 to 9700,
@@ -166,6 +163,7 @@ object PerilousMoonsRuinsTables {
                 1397 to 9684, 1398 to 9689, 1398 to 9706,
             )
             place(
+                "dbrow.pmoon_ruins_spawn_streambound_moth",
                 STREAMBOUND_CAVERN,
                 "npc.moth_moonlight",
                 1481 to 9680, 1482 to 9699, 1483 to 9690,
@@ -176,6 +174,7 @@ object PerilousMoonsRuinsTables {
                 1525 to 9674,
             )
             place(
+                "dbrow.pmoon_ruins_spawn_grimy_lizard",
                 STREAMBOUND_CAVERN,
                 "npc.grimy_lizard",
                 1483 to 9716, 1489 to 9704, 1490 to 9714,
@@ -183,6 +182,7 @@ object PerilousMoonsRuinsTables {
                 1504 to 9714, 1510 to 9715,
             )
             place(
+                "dbrow.pmoon_ruins_spawn_little_frog",
                 STREAMBOUND_CAVERN,
                 "npc.pmoon_little_frog",
                 1498 to 9691, 1501 to 9682, 1504 to 9692,

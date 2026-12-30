@@ -46,26 +46,6 @@ obj = "obj.naturerune"
 count = 15
 
 [[main.entries]]
-weight = 3
-obj = "obj.unidentified_avantoe"
-count = 1
-
-[[main.entries]]
-weight = 3
-obj = "obj.unidentified_ranarr"
-count = 1
-
-[[main.entries]]
-weight = 3
-obj = "obj.unidentified_snapdragon"
-count = 1
-
-[[main.entries]]
-weight = 2
-obj = "obj.unidentified_torstol"
-count = 1
-
-[[main.entries]]
 weight = 2
 obj = "obj.coins"
 count = 1
@@ -129,8 +109,16 @@ count = 23
 weight = 1
 shared = "gem"
 
+[[main.entries]]
+weight = 10
+shared = "usefulHerb"
+
+[[main.entries]]
+weight = 1
+nothing = true
+
 [[main.separate_rolls]]
-numerator = 1
+numerator = 5
 denominator = 640
 
 [[main.separate_rolls.entries]]

@@ -374,7 +374,7 @@ coords = "0_47_75_10_41"
 
 [[spawn]]
 npc = "npc.abyssal_leech"
-coords = "0_47_75_10_44"
+coords = "0_47_75_17_49"
 
 [[spawn]]
 npc = "npc.abyssal_leech"
@@ -506,7 +506,7 @@ coords = "0_47_75_42_55"
 
 [[spawn]]
 npc = "npc.abyssal_pyramid"
-coords = "0_47_75_48_51"
+coords = "0_47_75_45_49"
 
 [[spawn]]
 npc = "npc.abyssal_pyramid"
@@ -514,11 +514,11 @@ coords = "0_47_75_49_17"
 
 [[spawn]]
 npc = "npc.abyssal_pyramid"
-coords = "0_47_75_49_46"
+coords = "0_47_75_46_47"
 
 [[spawn]]
 npc = "npc.abyssal_pyramid"
-coords = "0_47_75_50_48"
+coords = "0_47_75_46_47"
 
 [[spawn]]
 npc = "npc.abyssal_pyramid"

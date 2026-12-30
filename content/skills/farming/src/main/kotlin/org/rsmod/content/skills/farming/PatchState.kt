@@ -21,9 +21,9 @@ enum class Phase {
  * harvest lives or one pending batch.
  *
  * Packed layout (bit 31 marks it): crop 0-6, stage 7-10, watered 11, health 12-13, compost 14-15,
- * produce 16-19, phase 20-21, weeds 28-29. Bits 22-27 are reserved for later features and are
- * never reused for anything else. Legacy bits 20-27 held a countdown and are dropped without the
- * version bit.
+ * produce 16-19, phase 20-21, scarecrow 24, weeds 28-29. Bits 22-23 and 25-27 are reserved for
+ * later features and are never reused for anything else. Legacy bits 20-27 held a countdown and
+ * are dropped without the version bit.
  */
 data class PatchState(
     val weeds: Int = 0,
@@ -34,6 +34,7 @@ data class PatchState(
     val compost: Compost = Compost.NONE,
     val produce: Int = 0,
     val phase: Phase = Phase.GROWING,
+    val scarecrow: Boolean = false,
 ) {
     val cleared: Boolean
         get() = weeds >= CLEARED
@@ -43,6 +44,7 @@ data class PatchState(
     fun pack(): Int =
         VERSION or
             (weeds and 0x3 shl 28) or
+            (if (scarecrow) 1 shl 24 else 0) or
             (phase.ordinal shl 20) or
             (produce.coerceIn(0, 15) shl 16) or
             (compost.ordinal shl 14) or
@@ -53,6 +55,7 @@ data class PatchState(
 
     /** The value the client reads to pick this patch's appearance out of its transform table. */
     fun transmit(crop: Crop?): Int {
+        if (scarecrow) return FarmingScarecrow.transmit(weeds)
         if (crop == null) return weeds
         val art = crop.art
         val stage = stage.coerceIn(0, crop.stages)
@@ -75,6 +78,7 @@ data class PatchState(
             return PatchState(
                 weeds = (value ushr 28) and 0x3,
                 phase = if (current) Phase.entries.getOrElse((value ushr 20) and 0x3) { Phase.GROWING } else Phase.GROWING,
+                scarecrow = current && (value ushr 24) and 0x1 == 1,
                 produce = (value ushr 16) and 0xF,
                 compost = Compost.entries[(value ushr 14) and 0x3],
                 health = Health.entries[((value ushr 12) and 0x3).coerceAtMost(Health.entries.lastIndex)],
@@ -90,19 +94,24 @@ fun PatchState.empty(): PatchState = PatchState(weeds = PatchState.CLEARED)
 
 /**
  * Chance to save a harvest life out of 256 (Farming: `1 + floor(low(99-L)/98 + high(L-1)/98 +
- * 0.5)`). Diary [bonus] adds flat to each endpoint.
+ * 0.5)`). Item boosts (magic secateurs 10%, Farming cape 5%) add up and floor each endpoint
+ * once; diary [bonus] then adds flat.
  */
-fun Crop.saveThreshold(farmingLevel: Int, bonus: Int = 0): Int {
+fun Crop.saveThreshold(farmingLevel: Int, itemPercent: Int = 0, bonus: Int = 0): Int {
     val level = farmingLevel.coerceIn(1, 99)
-    val low = checkNotNull(saveLow) + bonus
-    val high = checkNotNull(saveHigh) + bonus
+    val low = checkNotNull(saveLow) * (100 + itemPercent) / 100 + bonus
+    val high = checkNotNull(saveHigh) * (100 + itemPercent) / 100 + bonus
     return 1 + Math.floorDiv(low * (99 - level) + high * (level - 1) + 49, 98)
 }
 
-/** Batch size for [HarvestModel.BATCH] crops: limpwurt rolls `[0, L-1]` over [harvestLevelDivisor]. */
-fun Crop.harvestAmount(farmingLevel: Int, roll: (Int) -> Int): Int {
+/**
+ * Batch size for [HarvestModel.BATCH] crops: limpwurt rolls `[0, L-1]` over [harvestLevelDivisor],
+ * where L is the level floored after adding the magic secateurs 10%.
+ */
+fun Crop.harvestAmount(farmingLevel: Int, magicSecateurs: Boolean, roll: (Int) -> Int): Int {
     if (harvestLevelDivisor == 0) return harvestAmount
-    return harvestAmount + roll(farmingLevel.coerceAtLeast(1)) / harvestLevelDivisor
+    val boosted = farmingLevel * (if (magicSecateurs && this.magicSecateurs) 110 else 100) / 100
+    return harvestAmount + roll(boosted.coerceAtLeast(1)) / harvestLevelDivisor
 }
 
 fun PatchState.harvested(saveLife: Boolean): PatchState =

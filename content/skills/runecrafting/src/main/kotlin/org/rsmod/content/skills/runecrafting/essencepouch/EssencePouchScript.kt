@@ -3,8 +3,10 @@ package org.rsmod.content.skills.runecrafting.essencepouch
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
+import org.rsmod.api.player.events.interact.HeldDropEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseRunecraftingLvl
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
@@ -19,6 +21,9 @@ class EssencePouchScript : PluginScript() {
             onOpHeld1(pouch) { toggleFillOrEmpty(it.slot) }
             onOpHeld2(pouch) { checkPouch(it.slot) }
             onOpHeld3(pouch) { emptyPouch(it.slot) }
+        }
+        onEvent<HeldDropEvents.Drop> {
+            EssencePouch.tierForInvObj(obj)?.let { EssencePouch.clearStorage(player, it) }
         }
     }
 
@@ -78,10 +83,6 @@ class EssencePouchScript : PluginScript() {
                 return
             }
         }
-
-        val essenceName =
-            ServerCacheManager.getItem(essenceType)?.name?.lowercase() ?: "essence"
-        mes("You fill the pouch with $amountToDeposit $essenceName.")
     }
 
     private fun ProtectedAccess.handleDegradation(

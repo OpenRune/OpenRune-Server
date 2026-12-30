@@ -1,0 +1,108 @@
+[[varp]]
+id = "varp.roguesden_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.roguesden_maze_access"
+varp = "varp.roguesden_progress"
+startBit = 0
+endBit = 0
+
+[[varbit]]
+id = "varbit.roguesden_gallery"
+varp = "varp.roguesden_progress"
+startBit = 1
+endBit = 1
+
+[[varbit]]
+id = "varbit.roguesden_gallery_xp_tenths"
+varp = "varp.roguesden_progress"
+startBit = 2
+endBit = 8
+
+[[bas]]
+isServerOnly = true
+id = "bas.roguesden_balance"
+readyAnim = "seq.human_walk_logbalance_ready"
+turnOnSpot = "seq.human_walk_logbalance"
+walkForward = "seq.human_walk_logbalance"
+walkBack = "seq.human_walk_logbalance"
+walkLeft = "seq.human_walk_logbalance"
+walkRight = "seq.human_walk_logbalance"
+
+[[npc]]
+id = "npc.roguesden_trader"
+inherit = "npc.roguesden_trader"
+
+[npc.params]
+"param.shop_sell_percentage" = 1000
+"param.shop_buy_percentage" = 600
+"param.shop_change_percentage" = 20
+
+[[npc]]
+id = "npc.roguesden_trap_floor_spinningblades_0"
+inherit = "npc.roguesden_trap_floor_spinningblades_0"
+defaultMode = "None"
+timer = 1
+
+[[npc]]
+id = "npc.roguesden_trap_floor_spinningblades_1"
+inherit = "npc.roguesden_trap_floor_spinningblades_1"
+defaultMode = "None"
+timer = 1
+
+# Whatever is taken in the maze is back after four ticks.
+[[item]]
+id = "obj.roguesden_flash_powder"
+inherit = "obj.roguesden_flash_powder"
+respawnRate = 4
+
+[[item]]
+id = "obj.roguesden_puzzle_mosaic_tile1"
+inherit = "obj.roguesden_puzzle_mosaic_tile1"
+respawnRate = 4
+
+[[item]]
+id = "obj.roguesden_puzzle_mosaic_tile2"
+inherit = "obj.roguesden_puzzle_mosaic_tile2"
+respawnRate = 4
+
+[[item]]
+id = "obj.roguesden_puzzle_mosaic_tile3"
+inherit = "obj.roguesden_puzzle_mosaic_tile3"
+respawnRate = 4
+
+[[item]]
+id = "obj.roguesden_puzzle_mosaic_tile4"
+inherit = "obj.roguesden_puzzle_mosaic_tile4"
+respawnRate = 4
+
+[[item]]
+id = "obj.roguesden_crate"
+inherit = "obj.roguesden_crate"
+tradeable = false
+[item.params]
+"param.destroy_note_desc"="You can find another in the Rogue's maze."
+
+[[item]]
+id = "obj.roguesden_kit"
+inherit = "obj.roguesden_kit"
+tradeable = false
+
+# The map links the tiles of these ladders to the level below, which puts them out of reach for
+# everyone in the gallery. They get a second ladder on the level that players are on, with the angle
+# given here. UNVERIFIED: how players get down there otherwise.
+[[enum]]
+isServerOnly = true
+id = "enum.roguesden_gallery_ladders"
+keyType = "COORDGRID"
+valueType = "INT"
+
+[enum.values]
+585503633 = 3 # 2968, 5009
+585814955 = 0 # 2987, 5035
+586273709 = 1 # 3015, 5037
+586503088 = 1 # 3029, 5040
+586584975 = 3 # 3034, 5007
+586961805 = 3 # 3057, 5005

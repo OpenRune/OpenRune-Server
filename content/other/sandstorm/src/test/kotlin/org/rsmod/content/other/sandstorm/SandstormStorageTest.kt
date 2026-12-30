@@ -6,9 +6,14 @@ import kotlin.io.path.readLines
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Execution
+import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 
+@Execution(ExecutionMode.SAME_THREAD)
+@ResourceLock("ServerCacheManager")
 class SandstormStorageTest {
     @Test
     fun `odd empty buckets do not create sand or disappear when sand is added`() {

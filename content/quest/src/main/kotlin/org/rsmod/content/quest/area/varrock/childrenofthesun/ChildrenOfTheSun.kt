@@ -546,8 +546,8 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
     }
 
     private suspend fun Dialogue.interrogate() {
-        if (!scenes.interrogation(access)) return
-        access.setStage(CotsStage.Interrogated)
+        val played = scenes.interrogation(access) { access.setStage(CotsStage.Interrogated) }
+        if (!played) return
         afterInterrogation()
     }
 

@@ -1,11 +1,16 @@
-import java.nio.file.Files
-import java.nio.file.Path
+// build-logic is loaded here, above all projects. Loaded per project, the Kotlin plugin sits below
+// the type-safe accessors generated from the module list and the version catalog. Each new module
+// or library then changes its classloader, and with it the cache key of every Kotlin compilation.
+pluginManagement {
+    includeBuild("build-logic")
+}
 
 rootProject.name = "OpenRune-Server"
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 plugins {
+    id("build-logic-classpath")
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
@@ -16,7 +21,6 @@ if (centralServerBuild.isPresent) {
 
 @Suppress("UnstableApiUsage")
 dependencyResolutionManagement {
-    includeBuild("build-logic")
     repositories {
         gradlePluginPortal()
         mavenCentral()
@@ -54,26 +58,32 @@ includeProjects(project(":server"))
 
 gradle.extra["contentPackProjects"] = contentPackProjects.toList()
 
-fun includeProjects(pluginProject: ProjectDescriptor) {
-    val projectPath = pluginProject.projectDir.toPath()
-    pluginProject.projectDir
-        .walk()
-        .onEnter { it.name != "build" && it.name != "src" }
-        .filter(File::isDirectory)
-        .forEach { searchProject(pluginProject.name, projectPath, it.toPath()) }
+// The configuration cache does not see a plain directory walk, so it would keep reusing an entry
+// that misses a new module. It does re-evaluate a ValueSource on every build.
+abstract class ModulePaths : ValueSource<List<String>, ModulePaths.Parameters> {
+    interface Parameters : ValueSourceParameters {
+        val root: DirectoryProperty
+    }
+
+    override fun obtain(): List<String> {
+        val root = parameters.root.get().asFile
+        return root
+            .walk()
+            .onEnter { it.name != "build" && it.name != "src" }
+            .filter { it != root && it.resolve("build.gradle.kts").exists() }
+            .map { it.relativeTo(root).invariantSeparatorsPath.replace('/', ':') }
+            .toList()
+    }
 }
 
-fun searchProject(parentName: String, root: Path, currentPath: Path) {
-    val hasBuildFile = Files.exists(currentPath.resolve("build.gradle.kts"))
-    if (!hasBuildFile) {
-        return
-    }
-    val relativePath = root.relativize(currentPath)
-    if (relativePath.toString().isEmpty()) {
-        return
-    }
-    val projectName = relativePath.toString().replace(File.separator, ":")
-    val projectPath = "$parentName:$projectName"
+fun includeProjects(pluginProject: ProjectDescriptor) {
+    providers
+        .of(ModulePaths::class) { parameters.root.set(pluginProject.projectDir) }
+        .get()
+        .forEach { includeModule("${pluginProject.name}:$it") }
+}
+
+fun includeModule(projectPath: String) {
     include(projectPath)
 
     // Plugin packs all live in a directory named `pack`, so they would share `org.rsmod:pack`

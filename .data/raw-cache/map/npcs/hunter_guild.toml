@@ -54,3 +54,22 @@ coords = "0_24_147_25_13"
 npc = "npc.moonlight_antelope"
 coords = "0_24_147_26_9"
 
+[[spawn]]
+npc = "npc.moth_moonlight"
+coords = "0_24_147_27_33"
+
+[[spawn]]
+npc = "npc.moth_moonlight"
+coords = "0_24_147_32_32"
+
+[[spawn]]
+npc = "npc.moth_moonlight"
+coords = "0_24_147_32_33"
+
+[[spawn]]
+npc = "npc.moth_moonlight"
+coords = "0_24_147_33_35"
+
+[[spawn]]
+npc = "npc.moth_moonlight"
+coords = "0_24_147_35_34"

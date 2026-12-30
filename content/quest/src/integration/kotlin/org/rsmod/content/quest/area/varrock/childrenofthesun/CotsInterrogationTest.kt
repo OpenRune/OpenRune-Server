@@ -100,7 +100,9 @@ class CotsInterrogationTest {
 
     private fun GameTestScope.finishCell(target: Player) {
         repeat(80) {
-            if (target.stage == CotsStage.Interrogated) return
+            // The stage is saved as the exit fade starts; the exit coord is cleared after it.
+            val sceneOver = target.attr[InstanceAttributes.LOGIN_EXIT_COORD] == null
+            if (sceneOver && target.stage == CotsStage.Interrogated) return
             when {
                 target.ui.containsModal("interface.chat_left") ->
                     target.resumeActiveCoroutine(ResumePauseButtonInput("component.chat_left:continue", -1))

@@ -30,8 +30,8 @@ public val goblinVaultOfWarDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         2 weight "obj.bronze_javelin" count 5
         1 weight "obj.chaosrune" count 1
         1 weight "obj.naturerune" count 1
-        34 weight "obj.coins" count 1
-        13 weight "obj.coins" count 3
+        34 weight "obj.coins" count 8
+        13 weight "obj.2dose1energy" count 1
         8 weight "obj.coins" count 5
         7 weight "obj.coins" count 16
         3 weight "obj.coins" count 24
@@ -49,10 +49,10 @@ public val goblinVaultOfWarDropTable: RSDropTable<Player, DropRollItem> = RSDrop
         8 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 4 weight "obj.rag_goblin_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_goblin_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman1")
         }
-        1 outOf 30 weight "obj.arceuus_corpse_goblin" count 1
+        1 outOf 30 weight "obj.arceuus_corpse_goblin_initial" count 1
         1 outOf 5000 weight "obj.champions_challenge_goblin" count 1
         1 outOf 80 chance clue(ClueTier.Beginner)
     },

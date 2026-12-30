@@ -19,4 +19,5 @@ examine = "The first and last chicken to ever see this lair"
 "param.attack_anim"="seq.lore_chicken_attack"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
+"param.deathanim_delay"=3
 "param.npc_attack_type"="category.attacktype_stab"
