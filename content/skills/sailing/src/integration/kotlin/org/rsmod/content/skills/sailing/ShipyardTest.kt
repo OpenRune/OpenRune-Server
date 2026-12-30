@@ -44,16 +44,19 @@ class ShipyardTest {
         }
 
     @Test
-    fun GameTestState.`the boat selection is sent the hold as a normal inventory until it closes`() =
+    fun GameTestState.`the boat selection is sent the bank and all five holds as normal inventories until it closes`() =
         runShipyardTest {
-            val hold = CargoHold.inventory(player, 1).type.id
+            val bank = player.invMap.getOrPut("inv.bank").type.id
+            val inventories = listOf(bank) + (1..PlayerBoats.MAX_BOATS).map { CargoHold.inventory(player, it).type.id }
             val shipwright = spawnNpc(port.landing.translate(1, 0), ServerCacheManager.getNpc(SHIPWRIGHT.asRSCM(RSCMType.NPC))!!)
             player.opNpc4(shipwright)
             advanceUntil({ player.ui.containsModal(BoatSelection.INTERFACE) }, timeoutTicks = 10)
-            assertTrue(client.filterIsInstance<UpdateInvFull>().single { it.inventoryId == hold }.combinedId > -70000)
+            val sent = client.filterIsInstance<UpdateInvFull>().filter { it.inventoryId in inventories }
+            assertEquals(inventories, sent.map { it.inventoryId })
+            assertTrue(sent.all { it.combinedId > -70000 })
 
             player.ifClose()
-            assertTrue(client.anyOf<UpdateInvStopTransmit> { it.inventoryId == hold })
+            assertEquals(inventories, client.filterIsInstance<UpdateInvStopTransmit>().map { it.inventoryId }.filter { it in inventories })
         }
 
     @Test
