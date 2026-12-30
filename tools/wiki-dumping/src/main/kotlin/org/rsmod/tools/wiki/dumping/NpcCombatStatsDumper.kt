@@ -20,6 +20,19 @@ private const val OUTPUT = "npc_combat_stats.toml"
 private const val NPC_SPAWNS = ".data/raw-cache/map/npcs"
 private const val LIVE_CACHE = ".data/cache/LIVE"
 
+/** The wiki calls these aggressive, but the cache names them as not. */
+private val UNAGGRESSIVE =
+    setOf(
+        "npc.skeleton_unagressive",
+        "npc.skeleton_unagressive2",
+        "npc.skeleton_unagressive3",
+        "npc.ghost_unaggressive",
+        "npc.ghost3_unaggressive",
+        "npc.ghost5_unaggressive",
+        "npc.ghost7_unaggressive",
+        "npc.ghost8_unaggressive",
+    )
+
 /**
  * Writes the npc combat stats, respawn times and aggression the client cache does not ship to
  * `npc_combat_stats.toml`, from the wiki's monster infoboxes. A value another config already sets
@@ -56,7 +69,8 @@ fun main(args: Array<String>) {
                 val infobox = versions.getValue(npc.id)
                 val properties = buildMap<String, Any> {
                     putAll(MissingCombatStats.of(cachedStats(npc), infobox))
-                    val canHunt = npc.id in spawned && npc.canHunt()
+                    val canHunt =
+                        npc.id in spawned && symbol !in UNAGGRESSIVE && npc.canHunt()
                     if (canHunt && MissingCombatStats.isAggressive(infobox)) {
                         put("huntMode", huntMode(config))
                     }

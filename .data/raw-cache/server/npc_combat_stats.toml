@@ -467,7 +467,6 @@ huntMode = "hunt.cowardly"
 [[npc]]
 id = "npc.skeleton_unagressive"
 inherit = "npc.skeleton_unagressive"
-huntMode = "hunt.cowardly"
 [npc.params]
 "param.defence_light" = 5
 "param.defence_standard" = 5
@@ -477,7 +476,6 @@ huntMode = "hunt.cowardly"
 id = "npc.skeleton_unagressive2"
 inherit = "npc.skeleton_unagressive2"
 respawnRate = 35
-huntMode = "hunt.cowardly"
 [npc.params]
 "param.defence_light" = 5
 "param.defence_standard" = 5
@@ -487,7 +485,6 @@ huntMode = "hunt.cowardly"
 id = "npc.skeleton_unagressive3"
 inherit = "npc.skeleton_unagressive3"
 respawnRate = 35
-huntMode = "hunt.cowardly"
 [npc.params]
 "param.defence_light" = 5
 "param.defence_standard" = 5
@@ -655,7 +652,6 @@ huntMode = "hunt.cowardly"
 id = "npc.ghost_unaggressive"
 inherit = "npc.ghost_unaggressive"
 respawnRate = 40
-huntMode = "hunt.cowardly"
 [npc.params]
 "param.defence_light" = 5
 "param.defence_standard" = 5
@@ -665,7 +661,6 @@ huntMode = "hunt.cowardly"
 id = "npc.ghost3_unaggressive"
 inherit = "npc.ghost3_unaggressive"
 respawnRate = 40
-huntMode = "hunt.cowardly"
 [npc.params]
 "param.defence_light" = 5
 "param.defence_standard" = 5
@@ -675,7 +670,6 @@ huntMode = "hunt.cowardly"
 id = "npc.ghost5_unaggressive"
 inherit = "npc.ghost5_unaggressive"
 respawnRate = 40
-huntMode = "hunt.cowardly"
 [npc.params]
 "param.defence_light" = 5
 "param.defence_standard" = 5
@@ -685,7 +679,6 @@ huntMode = "hunt.cowardly"
 id = "npc.ghost7_unaggressive"
 inherit = "npc.ghost7_unaggressive"
 respawnRate = 40
-huntMode = "hunt.cowardly"
 [npc.params]
 "param.defence_light" = 5
 "param.defence_standard" = 5
@@ -1631,7 +1624,6 @@ respawnRate = 30
 id = "npc.ghost8_unaggressive"
 inherit = "npc.ghost8_unaggressive"
 respawnRate = 40
-huntMode = "hunt.cowardly"
 [npc.params]
 "param.defence_light" = 5
 "param.defence_standard" = 5
