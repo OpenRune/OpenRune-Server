@@ -1,0 +1,14 @@
+id = "Hellhound God Wars Dungeon"
+npcs = ["npc.godwars_ancient_hellhound"]
+brimstone_key_roll = true
+
+[[tertiary]]
+numerator = 1
+denominator = 40
+obj = "obj.arceuus_corpse_hellhound_initial"
+count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 60
+clue = "hard"

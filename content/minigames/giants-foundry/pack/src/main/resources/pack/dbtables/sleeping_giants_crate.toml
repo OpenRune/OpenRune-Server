@@ -1,0 +1,30 @@
+[[dbtable.sleeping_giants_crate]]
+isServerOnly = true
+
+[columns]
+obj = "OBJ"
+count = "INT"
+
+[[dbrow.sleeping_giants_crate_bronze_bars]]
+obj = "obj.bronze_bar"
+count = 8
+
+[[dbrow.sleeping_giants_crate_iron_bars]]
+obj = "obj.iron_bar"
+count = 6
+
+[[dbrow.sleeping_giants_crate_bronze_battleaxes]]
+obj = "obj.bronze_battleaxe"
+count = 2
+
+[[dbrow.sleeping_giants_crate_iron_longswords]]
+obj = "obj.iron_longsword"
+count = 2
+
+[[dbrow.sleeping_giants_crate_bronze_platebody]]
+obj = "obj.bronze_platebody"
+count = 1
+
+[[dbrow.sleeping_giants_crate_iron_platebody]]
+obj = "obj.iron_platebody"
+count = 1

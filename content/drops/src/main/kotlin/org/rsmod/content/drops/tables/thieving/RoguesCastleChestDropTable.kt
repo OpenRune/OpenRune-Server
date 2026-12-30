@@ -13,6 +13,7 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.rsPlayerWeightedTable
+import org.rsmod.api.droptable.wearingImbuedRingOfWealth
 import org.rsmod.game.entity.Player
 
 private const val CLUE = "obj.trail_clue_hard_map001"
@@ -77,7 +78,7 @@ public val roguesCastleChestDropTable: RSDropTable<Player, DropRollItem> = RSDro
 /** The chest holds nothing without the medium Wilderness Diary; the hard diary swaps the table. */
 private fun Player.rollRoguesChest(args: ArgMap): RollResult<DropRollItem> {
     if (vars["varbit.wilderness_diary_medium_complete"] != 1) return RollResult.Nothing()
-    val clueChances = if ("obj.ring_of_wealth_i" in worn) 2 else 1
+    val clueChances = if (wearingImbuedRingOfWealth()) 2 else 1
     if (Random.nextInt(CLUE_DENOMINATOR) < clueChances) {
         return RollResult.Single(
             clue(ClueTier.Hard)

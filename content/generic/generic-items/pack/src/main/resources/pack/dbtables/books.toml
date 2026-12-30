@@ -1,0 +1,33 @@
+[[dbtable.books]]
+isServerOnly = true
+
+[columns]
+title = "STRING"
+pages = "STRING"
+
+[[dbrow.book_on_baxtorian]]
+title = "Book on Baxtorian"
+pages = [
+    "<u>The Missing Relics</u><br><br>Many artefacts of elven<br>history were lost after the<br>Fourth Age, following the<br>departure of the elves from<br>these lands. The greatest loss<br>to our collections of elf<br>history were the hidden<br>treasures of Baxtorian.<br><br>Some believe these treasures<br>are still unclaimed, but it is<br>more commonly believed that<br>dwarf miners recovered them",
+    "early in the Fifth Age.<br><br>Another great loss was<br>Glarial's pebble, a key which<br>allowed her family to visit her<br>tomb. The pebble was taken<br>by a gnome family over a<br>century ago. It is hoped that<br>descendants of that gnome<br>may still have the pebble<br>hidden in their cave under<br>the Tree Gnome Village.",
+    "<u>The Sonnet of Baxtorian</u><br><br>The love between Baxtorian<br>and Glarial was said to have<br>lasted over a century. They<br>lived a peaceful life learning<br>and teaching the laws of<br>nature.<br><br>When trouble hit their home<br>in the west, Baxtorian left on<br>a great campaign. He<br>returned to find his people<br>slaughtered and his wife<br>taken by the enemy.",
+    "After years of searching for<br>his love, he finally gave up<br>and returned to the home he<br>had made for Glarial under<br>the Baxtorian Falls. Once he<br>entered, he never returned.<br><br>Only he and Glarial had the<br>power to enter the waterfall.<br>Since Baxtorian entered, no<br>one else has been able to get<br>in. It's as if the powers of<br>nature still work to protect<br>him.",
+    "<u>The Power of Nature</u><br><br>Glarial and Baxtorian were<br>masters of nature. Trees<br>would grow, hills form and<br>rivers flood on their<br>command.<br><br>Baxtorian in particular had<br>perfected rune lore. It was<br>said that he could use the<br>stones to control water, earth<br>and air.",
+    "<u>Ode to Eternity</u><br><br>A short piece written by<br>Baxtorian himself.<br><br>What care I for this mortal<br>coil,<br>where treasures are yet so<br>frail,<br>for it is you that is my life<br>blood,<br>the wine to my holy grail,<br>and if I see the judgement<br>day,<br>when gods fill the air with",
+    "dust,<br>I'll happily choke on your<br>memory,<br>as my kingdom turns to<br>rust.",
+    "",
+]
+
+[[dbrow.sacraments_of_ent_folk]]
+title = "Sacraments of Ent Folk"
+pages = [
+    "Contents<br><br>My Notes<br>Ranulph's Notes",
+    "<u>Ranulph's Notes</u><br><br>I would not have expected to<br>find myself spending such<br>time observing ents, yet they<br>present a curious and<br>repetitive ritual.<br><br>From the moment I arrived in<br>the Auburn Valley, it was<br>clear the ents themselves<br>held a high position in the<br>valley hierarchy. There is<br>little to no separation<br>between the local population",
+    "and the ents, with many of<br>the latter choosing to walk<br>through the local town<br>itself.<br><br>My first objective was to<br>investigate any potential<br>interfacing between the ents<br>and the locals. With this in<br>mind, I began to observe the<br>rituals being undertaken.<br><br>One of the first and most<br>noticeable elements of the<br>ritual is the perpetual",
+    "nature of it all. The ents do<br>not break from their paths,<br>and there is no definition of<br>a start or end. To become<br>involved in the ritual, one<br>must simply present<br>themselves and begin to<br>follow it.<br><br>It appears the ritual itself<br>revolves around a set of<br>totems that represent the<br>spirits of the forest.<br>Initially, I assumed the<br>totems to be a creation of",
+    "the ents, but I have now<br>learnt that it is in fact the<br>citizens of these lands that<br>maintain them. The ents<br>appear to appreciate these<br>contributions, especially<br>when the totems are accurate<br>to the local spirits.<br><br>This is not all, however. For<br>a totem to be considered<br>complete, it is apparently<br>important for them to be<br>decorated with cut and carved<br>wooden objects. Apparently",
+    "this is some form of<br>returning material to the<br>forest in a manner the ents<br>respect.<br><br>For those interested in a<br>consistent involvement in the<br>ritual, I've noted that many<br>follow the ents around to<br>join them in appreciating the<br>natural world. I believe they<br>find it refreshing to pause<br>and take in the sights of the<br>forest.<br>",
+    "On moving through the forest,<br>it is impossible to miss that<br>the footsteps of the ents<br>occasionally causes<br>spectacular growths to<br>emerge. My understanding is<br>that by walking through these<br>growths, one can feel more<br>connected to the ent that<br>left it behind.<br><br>I've not collected enough<br>information to confirm, but I<br>believe the ents offer more<br>reward to those connected to",
+    "them.<br><br>I'm sure there is more that I<br>have not yet discovered so I<br>will keep working to build a<br>stronger picture of how this<br>ritual process works.",
+    "",
+]

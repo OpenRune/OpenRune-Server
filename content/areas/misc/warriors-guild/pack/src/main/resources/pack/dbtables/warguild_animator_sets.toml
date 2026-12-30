@@ -1,0 +1,58 @@
+[[dbtable.warguild_animator_sets]]
+isServerOnly = true
+
+[columns]
+helm = "OBJ"
+body = "OBJ"
+legs = "OBJ"
+npc = "NPC"
+index = "INT"
+
+[[dbrow.warguild_animator_bronze]]
+helm = "obj.bronze_full_helm"
+body = "obj.bronze_platebody"
+legs = "obj.bronze_platelegs"
+npc = "npc.warguild_bronze_armour"
+index = 1
+
+[[dbrow.warguild_animator_iron]]
+helm = "obj.iron_full_helm"
+body = "obj.iron_platebody"
+legs = "obj.iron_platelegs"
+npc = "npc.warguild_iron_armour"
+index = 2
+
+[[dbrow.warguild_animator_steel]]
+helm = "obj.steel_full_helm"
+body = "obj.steel_platebody"
+legs = "obj.steel_platelegs"
+npc = "npc.warguild_steel_armour"
+index = 3
+
+[[dbrow.warguild_animator_black]]
+helm = "obj.black_full_helm"
+body = "obj.black_platebody"
+legs = "obj.black_platelegs"
+npc = "npc.warguild_black_armour"
+index = 4
+
+[[dbrow.warguild_animator_mithril]]
+helm = "obj.mithril_full_helm"
+body = "obj.mithril_platebody"
+legs = "obj.mithril_platelegs"
+npc = "npc.warguild_mithril_armour"
+index = 5
+
+[[dbrow.warguild_animator_adamant]]
+helm = "obj.adamant_full_helm"
+body = "obj.adamant_platebody"
+legs = "obj.adamant_platelegs"
+npc = "npc.warguild_adamant_armour"
+index = 6
+
+[[dbrow.warguild_animator_rune]]
+helm = "obj.rune_full_helm"
+body = "obj.rune_platebody"
+legs = "obj.rune_platelegs"
+npc = "npc.warguild_rune_armour"
+index = 7

@@ -47,6 +47,7 @@ shared = "herb"
 [[main.entries]]
 weight = 4
 shared = "gem"
+rolls = 2
 
 [[main.entries]]
 weight = 1
@@ -57,11 +58,21 @@ weight = 33
 shared = "seed"
 
 [[main.entries]]
+weight = 1
+obj = "obj.mahogany_seed"
+count = "1..3"
+
+[[main.entries]]
+weight = 3
+obj = "obj.teak_seed"
+count = "1..3"
+
+[[main.entries]]
 weight = 5
 shared = "rareSeed"
 
 [[main.entries]]
-weight = 6
+weight = 2
 nothing = true
 
 [[main.separate_rolls]]
@@ -75,4 +86,3 @@ count = 1
 
 
 # Unknown wiki drop rate: Clue scroll (medium) [tertiary/Tertiary/Rare]
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (6 weight)

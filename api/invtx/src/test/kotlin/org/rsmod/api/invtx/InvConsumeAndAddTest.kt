@@ -51,6 +51,28 @@ class InvConsumeAndAddTest {
     }
 
     @Test
+    fun `an input with a slot is taken from there and replaced by the product`() {
+        val inv = inventory(size = 5, OTHER to 1, RAW to 1, RAW to 1)
+        val costs = listOf(InvCost(OTHER, 1), InvCost(RAW, 1, slot = 2))
+
+        val result = player.invConsumeAndAdd(inv, costs, COOKED, 1)
+
+        assertTrue(result.success)
+        assertEquals(listOf(null, RAW to 1, COOKED to 1, null, null), snapshot(inv))
+    }
+
+    @Test
+    fun `an input that is no longer in its slot changes nothing`() {
+        val inv = inventory(size = 4, RAW to 1, OTHER to 1)
+        val before = snapshot(inv)
+
+        val result = player.invConsumeAndAdd(inv, listOf(InvCost(RAW, 1, slot = 1)), COOKED, 1)
+
+        assertFalse(result.success)
+        assertEquals(before, snapshot(inv))
+    }
+
+    @Test
     fun `a full inventory works when the input frees the slot`() {
         val inv = inventory(size = 3, RAW to 1, OTHER to 1, OTHER2 to 1)
 

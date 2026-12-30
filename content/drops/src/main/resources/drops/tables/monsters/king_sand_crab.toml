@@ -108,8 +108,12 @@ weight = 1
 shared = "rareSeed"
 
 [[main.entries]]
-weight = 11
+weight = 1
 nothing = true
+
+[[main.entries]]
+weight = 10
+shared = "talisman"
 
 [[tertiary]]
 numerator = 1

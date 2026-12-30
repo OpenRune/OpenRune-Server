@@ -335,6 +335,7 @@ object SpecValidator {
                 is TargetExpr.RandomWalkableTile -> listOf(expr) + tilesIn(expr.of)
                 is TargetExpr.Offset -> listOf(expr) + tilesIn(expr.of)
                 is TargetExpr.Toward -> listOf(expr) + tilesIn(expr.from) + tilesIn(expr.to)
+                is TargetExpr.LineStep -> listOf(expr) + tilesIn(expr.from) + tilesIn(expr.to)
                 is TargetExpr.Single -> listOf(expr)
                 is TargetExpr.FacingQuadrant -> emptyList()
             }
@@ -482,6 +483,7 @@ object SpecValidator {
                 is Effect.Sound -> effect.at?.let { target(it, scope, name) }
                 is Effect.MapSpotanim -> target(effect.at, scope, name)
                 is Effect.Spotanim -> effect.target?.let { target(it, scope, name) }
+                is Effect.PlayerAnim -> target(effect.target, scope, name)
                 is Effect.CamShake -> effect.target?.let { target(it, scope, name) }
                 is Effect.CamReset -> target(effect.target, scope, name)
                 is Effect.Bleed -> {
@@ -495,6 +497,8 @@ object SpecValidator {
                 is Effect.DisablePrayers,
                 is Effect.StatDrain,
                 is Effect.FaceTarget,
+                is Effect.PushBack,
+                is Effect.Approach,
                 is Effect.TileAoE -> requireTarget(scope, name)
                 is Effect.Knockback -> {
                     requireTarget(scope, name)

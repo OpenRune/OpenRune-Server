@@ -65,12 +65,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 class KephriBoss @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
     override fun ScriptContext.startup() {
-        BossCombat.register(
-            this,
-            spec,
-            deps,
-            onModifyHit = { ToaRooms.of<KephriEncounter>(npc)?.modifyKephriHit(npc, hit) },
-        )
+        BossCombat.register(this, spec, deps)
         deps.onRoomExternal<KephriEncounter>(PICK_DUNG) { room, _ -> room.dung.pick() }
         deps.onRoomExternal<KephriEncounter>(DUNG_PUSH) { room, ext ->
             room.dung.throwBack(ext.npc, ext.target)

@@ -172,7 +172,7 @@ weight = 8
 shared = "rareDrop"
 
 [[main.separate_rolls]]
-numerator = 1
+numerator = 5
 denominator = 5
 
 [[main.separate_rolls.entries]]
@@ -223,10 +223,10 @@ count = 1
 numerator = 1
 denominator = 200
 clue = "elite"
-exclude_ring_of_wealth = true
+wilderness_clue_boost = false
 
 [[tertiary]]
 numerator = 1
 denominator = 100
 clue = "elite"
-require_ring_of_wealth = true
+wilderness_clue_boost = true
