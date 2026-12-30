@@ -1,0 +1,55 @@
+[[dbtable.slayer_finishers]]
+isServerOnly = true
+
+[columns]
+task = "INT"
+variant = "INT"
+npcs = { type = "NPC", resolve = "slayer_npcs" }
+items = "ENUM"
+consumed = "OBJ"
+auto_worn = "OBJ"
+bypass_worn = "OBJ"
+threshold = "INT"
+unlock_bit = "INT"
+wasted_early = "BOOLEAN"
+thrown = "OBJ"
+
+[[dbrow.slayer_finisher_46_1]]
+task = 46
+variant = 1
+npcs = "auto"
+items = "enum.slayer_finisher_gargoyle_items"
+consumed = "obj.slayer_rock_thrownhammer"
+auto_worn = "obj.granite_hammer"
+thrown = "obj.slayer_rock_thrownhammer"
+threshold = 9
+unlock_bit = 0
+
+[[dbrow.slayer_finisher_51_1]]
+task = 51
+variant = 1
+npcs = "auto"
+items = "enum.slayer_finisher_rockslug_items"
+consumed = "obj.slayer_bag_of_salt"
+bypass_worn = "obj.olaf2_brine_sabre"
+threshold = 4
+unlock_bit = 1
+wasted_early = true
+
+[[dbrow.slayer_finisher_68_1]]
+task = 68
+variant = 1
+npcs = "auto"
+items = "enum.slayer_finisher_desert_lizard_items"
+consumed = "obj.slayer_icy_water"
+threshold = 4
+unlock_bit = 2
+wasted_early = true
+
+[[dbrow.slayer_finisher_74_1]]
+task = 74
+variant = 1
+npcs = "auto"
+items = "enum.slayer_finisher_zygomite_items"
+threshold = 8
+unlock_bit = 3

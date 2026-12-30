@@ -1,0 +1,55 @@
+[[dbtable.nex_phases]]
+isServerOnly = true
+
+[columns]
+key = "STRING"
+ordinal = "INT"
+call_per_mille = "INT"
+floor_per_mille = "INT"
+phase_line = "STRING"
+call_line = "STRING"
+mage = "NPC"
+
+[[dbrow.nex_phase_smoke]]
+key = "smoke"
+ordinal = 0
+call_per_mille = 800
+floor_per_mille = 750
+phase_line = "Fill my soul with smoke!"
+call_line = "Fumus, don't fail me!"
+mage = "npc.nex_smokemage"
+
+[[dbrow.nex_phase_shadow]]
+key = "shadow"
+ordinal = 1
+call_per_mille = 600
+floor_per_mille = 550
+phase_line = "Darken my shadow!"
+call_line = "Umbra, don't fail me!"
+mage = "npc.nex_shadowmage"
+
+[[dbrow.nex_phase_blood]]
+key = "blood"
+ordinal = 2
+call_per_mille = 400
+floor_per_mille = 350
+phase_line = "Flood my lungs with blood!"
+call_line = "Cruor, don't fail me!"
+mage = "npc.nex_bloodmage"
+
+[[dbrow.nex_phase_ice]]
+key = "ice"
+ordinal = 3
+call_per_mille = 200
+floor_per_mille = 150
+phase_line = "Infuse me with the power of ice!"
+call_line = "Glacies, don't fail me!"
+mage = "npc.nex_icemage"
+
+[[dbrow.nex_phase_zaros]]
+key = "zaros"
+ordinal = 4
+call_per_mille = 0
+floor_per_mille = 0
+phase_line = "NOW, THE POWER OF ZAROS!"
+call_line = ""

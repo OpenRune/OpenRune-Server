@@ -203,8 +203,12 @@ data is already there.
 - Search first: Jagex usually ships the table or enum you need
   (`gameval_search`, osrs-dumps). Use it as-is.
 - New data goes in the module's `-pack`:
-  - dbtables: Kotlin `dbTable("dbtable.x") { ... }` returned from the pack's
-    `dbTables()` — see `content/events/shooting-stars/pack/.../ShootingStarsTable.kt`.
+  - dbtables: TOML is the preferred way to add table data. Put one table per file
+    under `pack/src/main/resources/pack/dbtables/`; the packer loads that directory
+    automatically, so leave `PluginPack.dbTables()` empty. Use RSCM symbols rather
+    than raw ids, and put defaults on the column. See
+    `content/skills/hunter/pack/src/main/resources/pack/dbtables/hunter_bird_house.toml`.
+    Do not add new tables with the old Kotlin `dbTable("dbtable.x") { ... }` DSL.
   - enums: `[[enum]]` TOML under `pack/configs/` — see
     `content/skills/crafting/pack/.../crafting_enums.toml`.
   - Register the symbols in `gamevals.toml`, then `buildCache`.

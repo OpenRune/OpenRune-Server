@@ -1,0 +1,720 @@
+[[dbtable.teleport_destination]]
+isServerOnly = true
+
+[columns]
+network = "STRING"
+ordinal = { type = "INT", default = 0 }
+name = "STRING"
+coords = "COORDGRID"
+wilderness = { type = "BOOLEAN", default = false }
+quests = "STRING"
+quests_started = "STRING"
+unlock_varbit = "VARBIT"
+
+[[dbrow.teleport_dest_memoirs_0]]
+network = "memoirs"
+name = "Lunch by the Lancalliums"
+coords = [1713, 3612, 0]
+unlock_varbit = "varbit.hosidius_page"
+
+[[dbrow.teleport_dest_memoirs_1]]
+network = "memoirs"
+ordinal = 1
+name = "The Fisher's Flute"
+coords = [1804, 3748, 0]
+unlock_varbit = "varbit.piscarilius_page"
+
+[[dbrow.teleport_dest_memoirs_2]]
+network = "memoirs"
+ordinal = 2
+name = "History and Hearsay"
+coords = [1478, 3576, 0]
+unlock_varbit = "varbit.shayzien_page"
+
+[[dbrow.teleport_dest_memoirs_3]]
+network = "memoirs"
+ordinal = 3
+name = "Jewellery of Jubilation"
+coords = [1545, 3761, 0]
+unlock_varbit = "varbit.lovakengj_page"
+
+[[dbrow.teleport_dest_memoirs_4]]
+network = "memoirs"
+ordinal = 4
+name = "A Dark Disposition"
+coords = [1681, 3747, 0]
+unlock_varbit = "varbit.arceuus_page"
+
+[[dbrow.teleport_dest_drakans_medallion_0]]
+network = "drakans_medallion"
+name = "Ver Sinhaza"
+coords = [3649, 3230, 0]
+
+[[dbrow.teleport_dest_drakans_medallion_1]]
+network = "drakans_medallion"
+ordinal = 1
+name = "Darkmeyer"
+coords = [3592, 3337, 0]
+quests = "quest_sinsofthefather"
+
+[[dbrow.teleport_dest_drakans_medallion_2]]
+network = "drakans_medallion"
+ordinal = 2
+name = "Slepe"
+coords = [3808, 9700, 1]
+
+[[dbrow.teleport_dest_drakans_medallion_3]]
+network = "drakans_medallion"
+ordinal = 3
+name = "Castle Drakan"
+coords = [3166, 7711, 0]
+
+[[dbrow.teleport_dest_ardougne_cloak_easy_0]]
+network = "ardougne_cloak_easy"
+name = "Kandarin Monastery"
+coords = [2607, 3221, 0]
+
+[[dbrow.teleport_dest_ardougne_cloak_0]]
+network = "ardougne_cloak"
+name = "Kandarin Monastery"
+coords = [2607, 3221, 0]
+
+[[dbrow.teleport_dest_ardougne_cloak_1]]
+network = "ardougne_cloak"
+ordinal = 1
+name = "Ardougne Farm"
+coords = [2665, 3376, 0]
+
+[[dbrow.teleport_dest_royal_seed_pod_0]]
+network = "royal_seed_pod"
+name = "Grand Tree"
+coords = [2465, 3495, 0]
+
+[[dbrow.teleport_dest_ectophial_0]]
+network = "ectophial"
+name = "Ectofuntus"
+coords = [3659, 3522, 0]
+
+[[dbrow.teleport_dest_karamja_gloves_3_0]]
+network = "karamja_gloves_3"
+name = "Gem Mine"
+coords = [2840, 9387, 0]
+
+[[dbrow.teleport_dest_karamja_gloves_4_0]]
+network = "karamja_gloves_4"
+name = "Gem Mine"
+coords = [2840, 9387, 0]
+
+[[dbrow.teleport_dest_karamja_gloves_4_1]]
+network = "karamja_gloves_4"
+ordinal = 1
+name = "Slayer Master"
+coords = [2869, 2982, 1]
+
+[[dbrow.teleport_dest_desert_amulet_0]]
+network = "desert_amulet"
+name = "Nardah"
+coords = [3420, 2917, 0]
+
+[[dbrow.teleport_dest_desert_amulet_4_0]]
+network = "desert_amulet_4"
+name = "Nardah"
+coords = [3426, 2927, 0]
+
+[[dbrow.teleport_dest_desert_amulet_4_1]]
+network = "desert_amulet_4"
+ordinal = 1
+name = "Kalphite cave"
+coords = [3322, 3122, 0]
+
+[[dbrow.teleport_dest_morytania_legs_0]]
+network = "morytania_legs"
+name = "Ectofuntus Pit"
+coords = [3683, 9888, 0]
+
+[[dbrow.teleport_dest_morytania_legs_3_0]]
+network = "morytania_legs_3"
+name = "Ectofuntus Pit"
+coords = [3683, 9888, 0]
+
+[[dbrow.teleport_dest_morytania_legs_3_1]]
+network = "morytania_legs_3"
+ordinal = 1
+name = "Burgh de Rott"
+coords = [3482, 3230, 0]
+
+[[dbrow.teleport_dest_fremennik_sea_boots_0]]
+network = "fremennik_sea_boots"
+name = "Rellekka"
+coords = [2643, 3675, 0]
+
+[[dbrow.teleport_dest_kandarin_headgear_0]]
+network = "kandarin_headgear"
+name = "Sherlock"
+coords = [2730, 3420, 0]
+
+[[dbrow.teleport_dest_wilderness_sword_0]]
+network = "wilderness_sword"
+name = "Fountain of Rune"
+coords = [3377, 3890, 0]
+wilderness = true
+
+[[dbrow.teleport_dest_western_banner_0]]
+network = "western_banner"
+name = "Piscatoris Fishing Colony"
+coords = [2332, 3681, 0]
+
+[[dbrow.teleport_dest_explorers_ring_0]]
+network = "explorers_ring"
+name = "Cabbage patch"
+coords = [3052, 3291, 0]
+
+[[dbrow.teleport_dest_radas_blessing_0]]
+network = "radas_blessing"
+name = "Kourend Woodland"
+coords = [1554, 3461, 0]
+
+[[dbrow.teleport_dest_radas_blessing_3_0]]
+network = "radas_blessing_3"
+name = "Kourend Woodland"
+coords = [1554, 3461, 0]
+
+[[dbrow.teleport_dest_radas_blessing_3_1]]
+network = "radas_blessing_3"
+ordinal = 1
+name = "Mount Karuulm"
+coords = [1310, 3796, 0]
+
+[[dbrow.teleport_dest_revenant_cave_0]]
+network = "revenant_cave"
+name = "Level 17 entrance"
+coords = [3073, 3653, 0]
+wilderness = true
+
+[[dbrow.teleport_dest_revenant_cave_1]]
+network = "revenant_cave"
+ordinal = 1
+name = "Level 26 entrance"
+coords = [3067, 3739, 0]
+wilderness = true
+
+[[dbrow.teleport_dest_revenant_cave_2]]
+network = "revenant_cave"
+ordinal = 2
+name = "Level 40 entrance"
+coords = [3128, 3832, 0]
+wilderness = true
+
+[[dbrow.teleport_dest_wilderness_obelisk_0]]
+network = "wilderness_obelisk"
+name = "Level 13"
+coords = [3156, 3620, 0]
+wilderness = true
+
+[[dbrow.teleport_dest_wilderness_obelisk_1]]
+network = "wilderness_obelisk"
+ordinal = 1
+name = "Level 19"
+coords = [3227, 3667, 0]
+wilderness = true
+
+[[dbrow.teleport_dest_wilderness_obelisk_2]]
+network = "wilderness_obelisk"
+ordinal = 2
+name = "Level 27"
+coords = [3035, 3732, 0]
+wilderness = true
+
+[[dbrow.teleport_dest_wilderness_obelisk_3]]
+network = "wilderness_obelisk"
+ordinal = 3
+name = "Level 35"
+coords = [3106, 3794, 0]
+wilderness = true
+
+[[dbrow.teleport_dest_wilderness_obelisk_4]]
+network = "wilderness_obelisk"
+ordinal = 4
+name = "Level 44"
+coords = [2980, 3866, 0]
+wilderness = true
+
+[[dbrow.teleport_dest_wilderness_obelisk_5]]
+network = "wilderness_obelisk"
+ordinal = 5
+name = "Level 50"
+coords = [3307, 3916, 0]
+wilderness = true
+
+[[dbrow.teleport_dest_glider_0]]
+network = "glider"
+name = "Ta Quir Priw"
+coords = [2465, 3501, 3]
+quests = "quest_grandtree"
+
+[[dbrow.teleport_dest_glider_1]]
+network = "glider"
+ordinal = 1
+name = "Gandius"
+coords = [2971, 2968, 0]
+quests = "quest_grandtree"
+
+[[dbrow.teleport_dest_glider_2]]
+network = "glider"
+ordinal = 2
+name = "Kar-Hewo"
+coords = [3284, 3210, 0]
+quests = "quest_grandtree"
+
+[[dbrow.teleport_dest_glider_3]]
+network = "glider"
+ordinal = 3
+name = "Lemanto Andra"
+coords = [3321, 3429, 0]
+quests = "quest_grandtree"
+
+[[dbrow.teleport_dest_glider_4]]
+network = "glider"
+ordinal = 4
+name = "Sindarpos"
+coords = [2850, 3498, 0]
+quests = "quest_grandtree"
+
+[[dbrow.teleport_dest_glider_5]]
+network = "glider"
+ordinal = 5
+name = "Lemantolly Undri"
+coords = [2550, 2970, 0]
+quests = ["quest_grandtree", "quest_onesmallfavour"]
+
+[[dbrow.teleport_dest_glider_6]]
+network = "glider"
+ordinal = 6
+name = "Ookookolly Undri"
+coords = [2711, 2803, 0]
+quests = ["quest_grandtree", "quest_monkeymadness2"]
+
+[[dbrow.teleport_dest_charter_0]]
+network = "charter"
+name = "Port Sarim"
+coords = [3038, 3192, 0]
+
+[[dbrow.teleport_dest_charter_1]]
+network = "charter"
+ordinal = 1
+name = "Brimhaven"
+coords = [2760, 3238, 0]
+
+[[dbrow.teleport_dest_charter_2]]
+network = "charter"
+ordinal = 2
+name = "Catherby"
+coords = [2792, 3414, 0]
+
+[[dbrow.teleport_dest_charter_3]]
+network = "charter"
+ordinal = 3
+name = "Mos Le'Harmless"
+coords = [3671, 2931, 0]
+quests = "quest_cabinfever"
+
+[[dbrow.teleport_dest_charter_4]]
+network = "charter"
+ordinal = 4
+name = "Musa Point"
+coords = [2954, 3158, 0]
+
+[[dbrow.teleport_dest_charter_5]]
+network = "charter"
+ordinal = 5
+name = "Port Khazard"
+coords = [2674, 3144, 0]
+
+[[dbrow.teleport_dest_charter_6]]
+network = "charter"
+ordinal = 6
+name = "Port Phasmatys"
+coords = [3702, 3503, 0]
+quests = "quest_priestinperil"
+
+[[dbrow.teleport_dest_charter_7]]
+network = "charter"
+ordinal = 7
+name = "Karamja Shipyard"
+coords = [3001, 3032, 0]
+quests = "quest_monkeymadness1"
+
+[[dbrow.teleport_dest_charter_8]]
+network = "charter"
+ordinal = 8
+name = "Port Tyras"
+coords = [2142, 3122, 0]
+quests = "quest_regicide"
+
+[[dbrow.teleport_dest_charter_9]]
+network = "charter"
+ordinal = 9
+name = "Corsair Cove"
+coords = [2589, 2851, 0]
+
+[[dbrow.teleport_dest_charter_10]]
+network = "charter"
+ordinal = 10
+name = "Prifddinas"
+coords = [2157, 3330, 0]
+quests = "quest_songoftheelves"
+
+[[dbrow.teleport_dest_charter_11]]
+network = "charter"
+ordinal = 11
+name = "Port Piscarilius"
+coords = [1808, 3679, 0]
+
+[[dbrow.teleport_dest_charter_12]]
+network = "charter"
+ordinal = 12
+name = "Land's End"
+coords = [1496, 3403, 0]
+
+[[dbrow.teleport_dest_charter_13]]
+network = "charter"
+ordinal = 13
+name = "Civitas illa Fortis"
+coords = [1743, 3136, 0]
+quests = "quest_childrenofthesun"
+
+[[dbrow.teleport_dest_charter_14]]
+network = "charter"
+ordinal = 14
+name = "Aldarin"
+coords = [1455, 2968, 0]
+quests = "quest_childrenofthesun"
+
+[[dbrow.teleport_dest_charter_15]]
+network = "charter"
+ordinal = 15
+name = "Sunset Coast"
+coords = [1514, 2971, 0]
+quests = "quest_childrenofthesun"
+
+[[dbrow.teleport_dest_charter_16]]
+network = "charter"
+ordinal = 16
+name = "The Pandemonium"
+coords = [3064, 2999, 0]
+quests = "quest_pandemonium"
+
+[[dbrow.teleport_dest_charter_17]]
+network = "charter"
+ordinal = 17
+name = "The Summer Shore"
+coords = [3189, 2369, 0]
+quests = "quest_troubledtortugans"
+
+[[dbrow.teleport_dest_charter_18]]
+network = "charter"
+ordinal = 18
+name = "Red Rock"
+coords = [2805, 2502, 0]
+quests = "quest_redreef"
+
+[[dbrow.teleport_dest_charter_19]]
+network = "charter"
+ordinal = 19
+name = "Deepfin Point"
+coords = [1943, 2757, 0]
+
+[[dbrow.teleport_dest_charter_20]]
+network = "charter"
+ordinal = 20
+name = "Port Roberts"
+coords = [1871, 3309, 0]
+
+[[dbrow.teleport_dest_carpet_shantay_0]]
+network = "carpet_shantay"
+name = "Shantay Pass"
+coords = [3311, 3109, 0]
+
+[[dbrow.teleport_dest_carpet_shantay_1]]
+network = "carpet_shantay"
+ordinal = 1
+name = "Uzer"
+coords = [3467, 3110, 0]
+quests = "quest_golem"
+
+[[dbrow.teleport_dest_carpet_shantay_2]]
+network = "carpet_shantay"
+ordinal = 2
+name = "Bedabin Camp"
+coords = [3182, 3043, 0]
+
+[[dbrow.teleport_dest_carpet_shantay_3]]
+network = "carpet_shantay"
+ordinal = 3
+name = "Pollnivneach"
+coords = [3350, 3001, 0]
+
+[[dbrow.teleport_dest_carpet_pollnivneach_0]]
+network = "carpet_pollnivneach"
+name = "Pollnivneach"
+coords = [3348, 2942, 0]
+
+[[dbrow.teleport_dest_carpet_pollnivneach_1]]
+network = "carpet_pollnivneach"
+ordinal = 1
+name = "Nardah"
+coords = [3401, 2918, 0]
+
+[[dbrow.teleport_dest_carpet_pollnivneach_2]]
+network = "carpet_pollnivneach"
+ordinal = 2
+name = "Sophanem"
+coords = [3287, 2813, 0]
+quests = "quest_icthlarinslittlehelper"
+
+[[dbrow.teleport_dest_carpet_pollnivneach_3]]
+network = "carpet_pollnivneach"
+ordinal = 3
+name = "Menaphos"
+coords = [3243, 2813, 0]
+quests = "quest_icthlarinslittlehelper"
+
+[[dbrow.teleport_dest_lovakengj_minecart_0]]
+network = "lovakengj_minecart"
+name = "Arceuus"
+coords = [1670, 3833, 0]
+
+[[dbrow.teleport_dest_lovakengj_minecart_1]]
+network = "lovakengj_minecart"
+ordinal = 1
+name = "Farming Guild"
+coords = [1218, 3737, 0]
+
+[[dbrow.teleport_dest_lovakengj_minecart_2]]
+network = "lovakengj_minecart"
+ordinal = 2
+name = "Hosidius South"
+coords = [1808, 3479, 0]
+
+[[dbrow.teleport_dest_lovakengj_minecart_3]]
+network = "lovakengj_minecart"
+ordinal = 3
+name = "Hosidius West"
+coords = [1655, 3543, 0]
+
+[[dbrow.teleport_dest_lovakengj_minecart_4]]
+network = "lovakengj_minecart"
+ordinal = 4
+name = "Kingstown"
+coords = [1699, 3660, 0]
+
+[[dbrow.teleport_dest_lovakengj_minecart_5]]
+network = "lovakengj_minecart"
+ordinal = 5
+name = "Kourend Woodland"
+coords = [1572, 3466, 0]
+
+[[dbrow.teleport_dest_lovakengj_minecart_6]]
+network = "lovakengj_minecart"
+ordinal = 6
+name = "Lovakengj"
+coords = [1518, 3733, 0]
+
+[[dbrow.teleport_dest_lovakengj_minecart_7]]
+network = "lovakengj_minecart"
+ordinal = 7
+name = "Mount Quidamortem"
+coords = [1255, 3548, 0]
+
+[[dbrow.teleport_dest_lovakengj_minecart_8]]
+network = "lovakengj_minecart"
+ordinal = 8
+name = "Northern Tundras"
+coords = [1648, 3931, 0]
+
+[[dbrow.teleport_dest_lovakengj_minecart_9]]
+network = "lovakengj_minecart"
+ordinal = 9
+name = "Port Piscarilius"
+coords = [1761, 3710, 0]
+
+[[dbrow.teleport_dest_lovakengj_minecart_10]]
+network = "lovakengj_minecart"
+ordinal = 10
+name = "Shayzien East"
+coords = [1590, 3620, 0]
+
+[[dbrow.teleport_dest_lovakengj_minecart_11]]
+network = "lovakengj_minecart"
+ordinal = 11
+name = "Shayzien West"
+coords = [1415, 3577, 0]
+
+[[dbrow.teleport_dest_keldagrim_cart_0]]
+network = "keldagrim_cart"
+name = "Keldagrim"
+coords = [2909, 10174, 0]
+quests_started = "quest_giantdwarf"
+
+[[dbrow.teleport_dest_keldagrim_cart_1]]
+network = "keldagrim_cart"
+ordinal = 1
+name = "Grand Exchange"
+coords = [3141, 3504, 0]
+quests_started = "quest_giantdwarf"
+
+[[dbrow.teleport_dest_keldagrim_cart_2]]
+network = "keldagrim_cart"
+ordinal = 2
+name = "Ice Mountain"
+coords = [2995, 9835, 0]
+quests_started = "quest_giantdwarf"
+
+[[dbrow.teleport_dest_keldagrim_cart_3]]
+network = "keldagrim_cart"
+ordinal = 3
+name = "White Wolf Mountain"
+coords = [2876, 9868, 0]
+quests = "quest_fishingcontest"
+quests_started = "quest_giantdwarf"
+
+[[dbrow.teleport_dest_minigame_0]]
+network = "minigame"
+name = "Barbarian Assault"
+coords = [2531, 3577, 0]
+
+[[dbrow.teleport_dest_minigame_1]]
+network = "minigame"
+ordinal = 1
+name = "Blast Furnace"
+coords = [2934, 10184, 0]
+
+[[dbrow.teleport_dest_minigame_2]]
+network = "minigame"
+ordinal = 2
+name = "Burthorpe Games Room"
+coords = [2899, 3553, 0]
+
+[[dbrow.teleport_dest_minigame_3]]
+network = "minigame"
+ordinal = 3
+name = "Bounty Hunter"
+coords = [3140, 3626, 0]
+
+[[dbrow.teleport_dest_minigame_4]]
+network = "minigame"
+ordinal = 4
+name = "Castle Wars"
+coords = [2442, 3093, 0]
+
+[[dbrow.teleport_dest_minigame_5]]
+network = "minigame"
+ordinal = 5
+name = "Clan Wars"
+coords = [3150, 3635, 0]
+
+[[dbrow.teleport_dest_minigame_6]]
+network = "minigame"
+ordinal = 6
+name = "Fishing Trawler"
+coords = [2658, 3157, 0]
+
+[[dbrow.teleport_dest_minigame_7]]
+network = "minigame"
+ordinal = 7
+name = "Giants' Foundry"
+coords = [3361, 3149, 0]
+
+[[dbrow.teleport_dest_minigame_8]]
+network = "minigame"
+ordinal = 8
+name = "Guardians of the Rift"
+coords = [3614, 9477, 0]
+
+[[dbrow.teleport_dest_minigame_9]]
+network = "minigame"
+ordinal = 9
+name = "Last Man Standing"
+coords = [3150, 3635, 0]
+
+[[dbrow.teleport_dest_minigame_10]]
+network = "minigame"
+ordinal = 10
+name = "Mage Training Arena"
+coords = [3363, 3295, 0]
+
+[[dbrow.teleport_dest_minigame_11]]
+network = "minigame"
+ordinal = 11
+name = "Mastering Mixology"
+coords = [1388, 2918, 0]
+
+[[dbrow.teleport_dest_minigame_12]]
+network = "minigame"
+ordinal = 12
+name = "Nightmare Zone"
+coords = [2609, 3114, 0]
+
+[[dbrow.teleport_dest_minigame_13]]
+network = "minigame"
+ordinal = 13
+name = "Pest Control"
+coords = [2658, 2663, 0]
+
+[[dbrow.teleport_dest_minigame_14]]
+network = "minigame"
+ordinal = 14
+name = "Rat Pits"
+coords = [2561, 3319, 0]
+
+[[dbrow.teleport_dest_minigame_15]]
+network = "minigame"
+ordinal = 15
+name = "Shades of Mort'ton"
+coords = [3506, 3304, 0]
+
+[[dbrow.teleport_dest_minigame_16]]
+network = "minigame"
+ordinal = 16
+name = "Sorceress's Garden"
+coords = [3319, 3140, 0]
+
+[[dbrow.teleport_dest_minigame_17]]
+network = "minigame"
+ordinal = 17
+name = "Soul Wars"
+coords = [2018, 5929, 0]
+
+[[dbrow.teleport_dest_minigame_18]]
+network = "minigame"
+ordinal = 18
+name = "Tithe Farm"
+coords = [1792, 3501, 0]
+
+[[dbrow.teleport_dest_minigame_19]]
+network = "minigame"
+ordinal = 19
+name = "Trouble Brewing"
+coords = [3801, 3015, 0]
+
+[[dbrow.teleport_dest_minigame_20]]
+network = "minigame"
+ordinal = 20
+name = "TzHaar Fight Pit"
+coords = [2399, 5177, 0]
+
+[[dbrow.teleport_dest_camulet_0]]
+network = "camulet"
+name = "Enakhra's Temple"
+coords = [3105, 9315, 2]
+
+[[dbrow.teleport_dest_camulet_1]]
+network = "camulet"
+ordinal = 1
+name = "Enakhra's Temple Entrance"
+coords = [3191, 2924, 0]
+
+[[dbrow.teleport_dest_grand_seed_pod_0]]
+network = "grand_seed_pod"
+name = "Grand Tree"
+coords = [2465, 3495, 0]

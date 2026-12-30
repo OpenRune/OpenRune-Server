@@ -1,0 +1,551 @@
+[[dbtable.cooking_foods]]
+isServerOnly = true
+serializer = "production"
+
+[columns]
+burnt = "OBJ"
+stop_burn_fire = "INT"
+stop_burn_range = "INT"
+low = "INT"
+high = "INT"
+supports_gauntlet = "BOOLEAN"
+cook_ticks = "INT"
+success_article = "STRING"
+
+[[dbrow.cooking_shrimp]]
+input = "obj.raw_shrimp"
+statReq = ["stat.cooking", 1]
+xp = 30
+output = "obj.shrimp"
+category = "Fish"
+burnt = "obj.burnt_shrimp"
+stop_burn_fire = 34
+stop_burn_range = 34
+low = 50
+high = 256
+success_article = "some"
+
+[[dbrow.cooking_anchovies]]
+input = "obj.raw_anchovies"
+statReq = ["stat.cooking", 1]
+xp = 30
+output = "obj.anchovies"
+category = "Fish"
+burnt = "obj.burntfish1"
+stop_burn_fire = 34
+stop_burn_range = 34
+low = 50
+high = 256
+
+[[dbrow.cooking_sardine]]
+input = "obj.raw_sardine"
+statReq = ["stat.cooking", 1]
+xp = 40
+output = "obj.sardine"
+category = "Fish"
+burnt = "obj.burntfish1"
+stop_burn_fire = 38
+stop_burn_range = 38
+low = 50
+high = 256
+
+[[dbrow.cooking_herring]]
+input = "obj.raw_herring"
+statReq = ["stat.cooking", 5]
+xp = 50
+output = "obj.herring"
+category = "Fish"
+burnt = "obj.burntfish2"
+stop_burn_fire = 41
+stop_burn_range = 41
+low = 50
+high = 256
+
+[[dbrow.cooking_mackerel]]
+input = "obj.raw_mackerel"
+statReq = ["stat.cooking", 10]
+xp = 60
+output = "obj.mackerel"
+category = "Fish"
+burnt = "obj.burntfish3"
+stop_burn_fire = 45
+stop_burn_range = 45
+low = 50
+high = 256
+
+[[dbrow.cooking_trout]]
+input = "obj.raw_trout"
+statReq = ["stat.cooking", 15]
+xp = 70
+output = "obj.trout"
+category = "Fish"
+burnt = "obj.burntfish3"
+stop_burn_fire = 49
+stop_burn_range = 49
+low = 50
+high = 256
+
+[[dbrow.cooking_cod]]
+input = "obj.raw_cod"
+statReq = ["stat.cooking", 18]
+xp = 75
+output = "obj.cod"
+category = "Fish"
+burnt = "obj.burntfish3"
+stop_burn_fire = 52
+stop_burn_range = 52
+low = 50
+high = 256
+
+[[dbrow.cooking_pike]]
+input = "obj.raw_pike"
+statReq = ["stat.cooking", 20]
+xp = 80
+output = "obj.pike"
+category = "Fish"
+burnt = "obj.burntfish3"
+stop_burn_fire = 64
+stop_burn_range = 64
+low = 50
+high = 256
+
+[[dbrow.cooking_salmon]]
+input = "obj.raw_salmon"
+statReq = ["stat.cooking", 25]
+xp = 90
+output = "obj.salmon"
+category = "Fish"
+burnt = "obj.burntfish3"
+stop_burn_fire = 58
+stop_burn_range = 58
+low = 50
+high = 256
+
+[[dbrow.cooking_tuna]]
+input = "obj.raw_tuna"
+statReq = ["stat.cooking", 30]
+xp = 100
+output = "obj.tuna"
+category = "Fish"
+burnt = "obj.burntfish4"
+stop_burn_fire = 63
+stop_burn_range = 63
+low = 50
+high = 256
+
+[[dbrow.cooking_lobster]]
+input = "obj.raw_lobster"
+statReq = ["stat.cooking", 40]
+xp = 120
+output = "obj.lobster"
+category = "Fish"
+burnt = "obj.burnt_lobster"
+stop_burn_fire = 74
+stop_burn_range = 68
+low = 50
+high = 256
+supports_gauntlet = true
+
+[[dbrow.cooking_bass]]
+input = "obj.raw_bass"
+statReq = ["stat.cooking", 43]
+xp = 130
+output = "obj.bass"
+category = "Fish"
+burnt = "obj.burntfish4"
+stop_burn_fire = 80
+stop_burn_range = 80
+low = 50
+high = 256
+
+[[dbrow.cooking_swordfish]]
+input = "obj.raw_swordfish"
+statReq = ["stat.cooking", 45]
+xp = 140
+output = "obj.swordfish"
+category = "Fish"
+burnt = "obj.burnt_swordfish"
+stop_burn_fire = 86
+stop_burn_range = 81
+low = 50
+high = 256
+supports_gauntlet = true
+
+[[dbrow.cooking_monkfish]]
+input = "obj.raw_monkfish"
+statReq = ["stat.cooking", 62]
+xp = 150
+output = "obj.monkfish"
+category = "Fish"
+burnt = "obj.burnt_monkfish"
+stop_burn_fire = 92
+stop_burn_range = 90
+low = 50
+high = 256
+supports_gauntlet = true
+
+[[dbrow.cooking_shark]]
+input = "obj.raw_shark"
+statReq = ["stat.cooking", 80]
+xp = 210
+output = "obj.shark"
+category = "Fish"
+burnt = "obj.burnt_shark"
+stop_burn_fire = 99
+stop_burn_range = 94
+low = 50
+high = 256
+supports_gauntlet = true
+
+[[dbrow.cooking_manta_ray]]
+input = "obj.raw_mantaray"
+statReq = ["stat.cooking", 91]
+xp = 216
+output = "obj.mantaray"
+category = "Fish"
+burnt = "obj.burnt_mantaray"
+stop_burn_fire = 99
+stop_burn_range = 99
+low = 50
+high = 256
+supports_gauntlet = true
+
+[[dbrow.cooking_sea_turtle]]
+input = "obj.raw_seaturtle"
+statReq = ["stat.cooking", 82]
+xp = 211
+output = "obj.seaturtle"
+category = "Fish"
+burnt = "obj.burnt_seaturtle"
+stop_burn_fire = 99
+stop_burn_range = 99
+low = 50
+high = 256
+supports_gauntlet = true
+
+[[dbrow.cooking_dark_crab]]
+input = "obj.raw_dark_crab"
+statReq = ["stat.cooking", 90]
+xp = 215
+output = "obj.dark_crab"
+category = "Fish"
+burnt = "obj.burnt_dark_crab"
+stop_burn_fire = 99
+stop_burn_range = 99
+low = 50
+high = 256
+supports_gauntlet = true
+
+[[dbrow.cooking_anglerfish]]
+input = "obj.raw_anglerfish"
+statReq = ["stat.cooking", 84]
+xp = 230
+output = "obj.anglerfish"
+category = "Fish"
+burnt = "obj.burnt_anglerfish"
+stop_burn_fire = 99
+stop_burn_range = 99
+low = 50
+high = 256
+supports_gauntlet = true
+
+[[dbrow.cooking_chicken]]
+input = "obj.raw_chicken"
+statReq = ["stat.cooking", 1]
+xp = 30
+output = "obj.cooked_chicken"
+category = "Meat"
+burnt = "obj.burnt_chicken"
+stop_burn_fire = 34
+stop_burn_range = 34
+low = 50
+high = 256
+
+[[dbrow.cooking_meat]]
+input = "obj.raw_beef"
+statReq = ["stat.cooking", 1]
+xp = 30
+output = "obj.cooked_meat"
+category = "Meat"
+burnt = "obj.burnt_meat"
+stop_burn_fire = 34
+stop_burn_range = 34
+low = 50
+high = 256
+
+[[dbrow.cooking_bear_meat]]
+input = "obj.raw_bear_meat"
+statReq = ["stat.cooking", 1]
+xp = 30
+output = "obj.cooked_meat"
+category = "Meat"
+burnt = "obj.burnt_meat"
+stop_burn_fire = 34
+stop_burn_range = 34
+low = 50
+high = 256
+
+[[dbrow.cooking_rat_meat]]
+input = "obj.raw_rat_meat"
+statReq = ["stat.cooking", 1]
+xp = 30
+output = "obj.cooked_meat"
+category = "Meat"
+burnt = "obj.burnt_meat"
+stop_burn_fire = 34
+stop_burn_range = 34
+low = 50
+high = 256
+
+[[dbrow.cooking_rabbit]]
+input = "obj.raw_rabbit"
+statReq = ["stat.cooking", 1]
+xp = 30
+output = "obj.cooked_rabbit"
+category = "Meat"
+burnt = "obj.burnt_meat"
+stop_burn_fire = 34
+stop_burn_range = 34
+low = 50
+high = 256
+
+[[dbrow.cooking_cave_eel]]
+input = "obj.raw_cave_eel"
+statReq = ["stat.cooking", 38]
+xp = 115
+output = "obj.cave_eel"
+category = "Fish"
+burnt = "obj.burnt_cave_eel"
+stop_burn_fire = 74
+stop_burn_range = 74
+low = 50
+high = 256
+
+[[dbrow.cooking_lava_eel]]
+input = "obj.raw_lava_eel"
+statReq = ["stat.cooking", 53]
+xp = 30
+output = "obj.lava_eel"
+category = "Fish"
+burnt = "obj.burnt_eel"
+stop_burn_fire = 53
+stop_burn_range = 53
+low = 50
+high = 256
+
+[[dbrow.cooking_karambwan]]
+input = "obj.tbwt_raw_karambwan"
+statReq = ["stat.cooking", 30]
+xp = 190
+output = "obj.tbwt_cooked_karambwan"
+category = "Fish"
+burnt = "obj.tbwt_burnt_karambwan"
+stop_burn_fire = 99
+stop_burn_range = 99
+low = 50
+high = 256
+
+[[dbrow.cooking_bread]]
+input = "obj.bread_dough"
+statReq = ["stat.cooking", 1]
+xp = 40
+output = "obj.bread"
+category = "Bread"
+burnt = "obj.burnt_bread"
+stop_burn_fire = 34
+stop_burn_range = 34
+low = 50
+high = 256
+
+[[dbrow.cooking_redberry_pie]]
+input = "obj.uncooked_redberry_pie"
+statReq = ["stat.cooking", 10]
+xp = 78
+output = "obj.redberry_pie"
+category = "Pie"
+burnt = "obj.burnt_pie"
+stop_burn_fire = 50
+stop_burn_range = 50
+low = 50
+high = 256
+
+[[dbrow.cooking_meat_pie]]
+input = "obj.uncooked_meat_pie"
+statReq = ["stat.cooking", 20]
+xp = 110
+output = "obj.meat_pie"
+category = "Pie"
+burnt = "obj.burnt_pie"
+stop_burn_fire = 50
+stop_burn_range = 50
+low = 50
+high = 256
+
+[[dbrow.cooking_apple_pie]]
+input = "obj.uncooked_apple_pie"
+statReq = ["stat.cooking", 30]
+xp = 130
+output = "obj.apple_pie"
+category = "Pie"
+burnt = "obj.burnt_pie"
+stop_burn_fire = 50
+stop_burn_range = 50
+low = 50
+high = 256
+
+[[dbrow.cooking_pizza]]
+input = "obj.uncooked_pizza"
+statReq = ["stat.cooking", 35]
+xp = 143
+output = "obj.plain_pizza"
+category = "Pizza"
+burnt = "obj.burnt_pizza"
+stop_burn_fire = 68
+stop_burn_range = 68
+low = 50
+high = 256
+
+[[dbrow.cooking_mud_pie]]
+input = "obj.uncooked_mud_pie"
+statReq = ["stat.cooking", 29]
+xp = 128
+output = "obj.mud_pie"
+category = "Pie"
+burnt = "obj.burnt_pie"
+stop_burn_fire = 63
+stop_burn_range = 63
+low = 59
+high = 371
+
+[[dbrow.cooking_garden_pie]]
+input = "obj.uncooked_garden_pie"
+statReq = ["stat.cooking", 34]
+xp = 138
+output = "obj.garden_pie"
+category = "Pie"
+burnt = "obj.burnt_pie"
+stop_burn_fire = 68
+stop_burn_range = 68
+low = 50
+high = 256
+
+[[dbrow.cooking_fish_pie]]
+input = "obj.uncooked_fish_pie"
+statReq = ["stat.cooking", 47]
+xp = 164
+output = "obj.fish_pie"
+category = "Pie"
+burnt = "obj.burnt_pie"
+stop_burn_fire = 80
+stop_burn_range = 80
+low = 50
+high = 256
+
+[[dbrow.cooking_botanical_pie]]
+input = "obj.uncooked_botanical_pie"
+statReq = ["stat.cooking", 52]
+xp = 180
+output = "obj.botanical_pie"
+category = "Pie"
+burnt = "obj.burnt_pie"
+stop_burn_fire = 85
+stop_burn_range = 85
+low = 50
+high = 256
+
+[[dbrow.cooking_mushroom_pie]]
+input = "obj.uncooked_mushroom_pie"
+statReq = ["stat.cooking", 60]
+xp = 200
+output = "obj.mushroom_pie"
+category = "Pie"
+burnt = "obj.burnt_pie"
+stop_burn_fire = 90
+stop_burn_range = 90
+low = 50
+high = 256
+
+[[dbrow.cooking_admiral_pie]]
+input = "obj.uncooked_admiral_pie"
+statReq = ["stat.cooking", 70]
+xp = 210
+output = "obj.admiral_pie"
+category = "Pie"
+burnt = "obj.burnt_pie"
+stop_burn_fire = 94
+stop_burn_range = 94
+low = 50
+high = 256
+
+[[dbrow.cooking_dragonfruit_pie]]
+input = "obj.uncooked_dragonfruit_pie"
+statReq = ["stat.cooking", 73]
+xp = 210
+output = "obj.dragonfruit_pie"
+category = "Pie"
+burnt = "obj.burnt_pie"
+stop_burn_fire = 97
+stop_burn_range = 97
+low = 50
+high = 256
+
+[[dbrow.cooking_wild_pie]]
+input = "obj.uncooked_wild_pie"
+statReq = ["stat.cooking", 85]
+xp = 240
+output = "obj.wild_pie"
+category = "Pie"
+burnt = "obj.burnt_pie"
+stop_burn_fire = 99
+stop_burn_range = 99
+low = 50
+high = 256
+
+[[dbrow.cooking_summer_pie]]
+input = "obj.uncooked_summer_pie"
+statReq = ["stat.cooking", 95]
+xp = 260
+output = "obj.summer_pie"
+category = "Pie"
+burnt = "obj.burnt_pie"
+stop_burn_fire = 99
+stop_burn_range = 99
+low = 50
+high = 256
+
+[[dbrow.cooking_stew]]
+input = "obj.uncooked_stew"
+statReq = ["stat.cooking", 25]
+xp = 117
+output = "obj.stew"
+category = "Stew"
+burnt = "obj.burnt_stew"
+stop_burn_fire = 58
+stop_burn_range = 58
+low = 50
+high = 256
+
+[[dbrow.cooking_paddlefish]]
+input = "obj.gauntlet_raw_food"
+statReq = ["stat.cooking", 1]
+xp = 15
+output = "obj.gauntlet_food"
+category = "Fish"
+burnt = "obj.gauntlet_burnt_food"
+stop_burn_fire = 47
+stop_burn_range = 47
+low = 155
+high = 368
+cook_ticks = 1
+
+[[dbrow.cooking_cake]]
+input = "obj.uncooked_cake"
+statReq = ["stat.cooking", 40]
+xp = 180
+output = "obj.cake"
+category = "Cake"
+burnt = "obj.burnt_cake"
+stop_burn_fire = 74
+stop_burn_range = 74
+low = 38
+high = 332

@@ -1,0 +1,7 @@
+[[dbtable.music_classic]]
+isServerOnly = true
+
+[columns]
+area = "AREA"
+track = "DBROW"
+auto_script = "BOOLEAN"

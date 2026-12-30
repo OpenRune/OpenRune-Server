@@ -1,0 +1,68 @@
+[[dbtable.vale_totems_spirits]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+stage = "INT"
+icon = "OBJ"
+carved_icon = "OBJ"
+spawn_seq = "SEQ"
+despawn_seq = "SEQ"
+spawn_spot = "INT"
+despawn_spot = "INT"
+cutscene_npc = "NPC"
+
+[[dbrow.vale_totems_spirit_bison]]
+name = "Buffalo"
+stage = 10
+icon = "obj.ent_totems_animal_icon_a"
+carved_icon = "obj.ent_totems_animal_icon_a_disabled"
+spawn_seq = "seq.npc_nature_spirit_bison_spawn"
+despawn_seq = "seq.npc_nature_spirit_bison_despawn"
+spawn_spot = 3347
+despawn_spot = 3348
+cutscene_npc = "npc.ent_totems_animal_a_cs"
+
+[[dbrow.vale_totems_spirit_jaguar]]
+name = "Jaguar"
+stage = 11
+icon = "obj.ent_totems_animal_icon_b"
+carved_icon = "obj.ent_totems_animal_icon_b_disabled"
+spawn_seq = "seq.npc_nature_spirit_jaguar_spawn"
+despawn_seq = "seq.npc_nature_spirit_jaguar_despawn"
+spawn_spot = 3349
+despawn_spot = 3350
+cutscene_npc = "npc.ent_totems_animal_b_cs"
+
+[[dbrow.vale_totems_spirit_eagle]]
+name = "Eagle"
+stage = 12
+icon = "obj.ent_totems_animal_icon_c"
+carved_icon = "obj.ent_totems_animal_icon_c_disabled"
+spawn_seq = "seq.npc_nature_spirit_eagle_spawn"
+despawn_seq = "seq.npc_nature_spirit_eagle_despawn"
+spawn_spot = 3351
+despawn_spot = 3352
+cutscene_npc = "npc.ent_totems_animal_c_cs"
+
+[[dbrow.vale_totems_spirit_snake]]
+name = "Snake"
+stage = 13
+icon = "obj.ent_totems_animal_icon_d"
+carved_icon = "obj.ent_totems_animal_icon_d_disabled"
+spawn_seq = "seq.npc_nature_spirit_snake_spawn"
+despawn_seq = "seq.npc_nature_spirit_snake_despawn"
+spawn_spot = 3353
+despawn_spot = 3354
+cutscene_npc = "npc.ent_totems_animal_d_cs"
+
+[[dbrow.vale_totems_spirit_scorpion]]
+name = "Scorpion"
+stage = 14
+icon = "obj.ent_totems_animal_icon_e"
+carved_icon = "obj.ent_totems_animal_icon_e_disabled"
+spawn_seq = "seq.npc_nature_spirit_scorpion_spawn"
+despawn_seq = "seq.npc_nature_spirit_scorpion_despawn"
+spawn_spot = 3357
+despawn_spot = 3358
+cutscene_npc = "npc.ent_totems_animal_e_cs"
