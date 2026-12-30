@@ -34,7 +34,7 @@ public object BoatSelection {
     /** Opens the selection and waits for a boat: its slot, or null if the choice isn't one. */
     public suspend fun ProtectedAccess.selectBoat(mode: BoatSelectionMode, port: SailingPort): Int? {
         for (boat in PlayerBoats.all(player)) {
-            UpdateInventory.updateInvFullOther(player, CargoHold.inventory(player, boat.slot))
+            UpdateInventory.updateInvFull(player, CargoHold.inventory(player, boat.slot))
         }
         VarPlayerIntMapSetter.set(player, MODE, mode.value)
         VarPlayerIntMapSetter.set(player, CURRENT_DOCK, dockRow(port))
@@ -53,6 +53,9 @@ public object BoatSelection {
     public fun reset(player: Player) {
         VarPlayerIntMapSetter.set(player, MODE, 0)
         VarPlayerIntMapSetter.set(player, CURRENT_DOCK, -1)
+        for (boat in PlayerBoats.all(player)) {
+            UpdateInventory.updateInvStopTransmit(player, CargoHold.inventory(player, boat.slot))
+        }
         player.runClientScript(SCRIPT_RESTORE_CHAT_INPUT)
     }
 

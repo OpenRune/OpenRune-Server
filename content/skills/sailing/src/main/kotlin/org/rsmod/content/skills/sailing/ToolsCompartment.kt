@@ -69,9 +69,8 @@ public enum class Tool(
     }
 
     public companion object {
-        private val byObj: Map<Int, Tool> by lazy {
+        private val byObj: Map<Int, Tool> =
             entries.flatMap { tool -> tool.accept.map { it.asRSCM(RSCMType.OBJ) to tool } }.toMap()
-        }
 
         public fun at(slot: Int): Tool? = entries.firstOrNull { it.slot == slot }
 

@@ -174,7 +174,7 @@ constructor(
         private const val CAST_SOUND = "synth.teleport_all"
         private const val LAST_SUMMON_VARP = "varp.sailing_boat_teleport_boat_to_me_last"
         private const val LAST_TELEPORT_VARP = "varp.sailing_boat_teleport_me_to_boat_last"
-        private val FOCUS_LOC: Int by lazy { "loc.sailing_teleportation_focus".asRSCM(RSCMType.LOC) }
-        private val GREATER_FOCUS_LOC: Int by lazy { "loc.sailing_teleportation_focus_greater".asRSCM(RSCMType.LOC) }
+        private val FOCUS_LOC: Int = "loc.sailing_teleportation_focus".asRSCM(RSCMType.LOC)
+        private val GREATER_FOCUS_LOC: Int = "loc.sailing_teleportation_focus_greater".asRSCM(RSCMType.LOC)
     }
 }
