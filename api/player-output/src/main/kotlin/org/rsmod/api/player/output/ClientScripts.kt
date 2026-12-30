@@ -95,6 +95,36 @@ public object ClientScripts {
             count,
         )
 
+    /** For loot that comes from neither an npc nor a loc. The client knows [sourceId] by name. */
+    public fun lootTrackerAddCustomSource(
+        player: Player,
+        sourceId: Int,
+        eventId: Int,
+        sourceType: Int,
+    ): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,script7197]".asRSCM(RSCMType.CLIENTSCRIPT),
+            sourceId,
+            eventId,
+            sourceType,
+            -1,
+        )
+
+    public fun lootTrackerAddCustomLoot(
+        player: Player,
+        sourceId: Int,
+        eventId: Int,
+        objId: Int,
+        count: Int,
+    ): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,script7198]".asRSCM(RSCMType.CLIENTSCRIPT),
+            sourceId,
+            eventId,
+            objId,
+            count,
+        )
+
     public fun buffBarLayoutRedraw(player: Player) {
         player.runClientScript(5937)
     }
@@ -255,7 +285,7 @@ public object ClientScripts {
             count,
             desc,
             if (market) 1 else 0,
-            marketPrice,
+            marketPrice.toLong(),
             if (alchable) 1 else 0,
             highAlch,
             lowAlch,

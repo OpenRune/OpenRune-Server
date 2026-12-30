@@ -1,6 +1,5 @@
 package org.rsmod.content.skills.farming
 
-import dev.openrune.ServerCacheManager
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -139,7 +138,7 @@ class FarmingSiteAccessTest {
             override fun of(minInclusive: Int, maxInclusive: Int) = maxInclusive
             override fun randomDouble(): Double = 0.999
         }
-        val service = FarmingService(XpModifiers(emptySet()), random, events, farmingSiteAccess())
+        val service = FarmingService(XpModifiers(emptySet()), random, events, farmingSiteAccess(), FarmingEquipment(random))
         private val coroutine = GameCoroutine("farming-site-access-test")
         private var result: Result<Unit>? = null
 

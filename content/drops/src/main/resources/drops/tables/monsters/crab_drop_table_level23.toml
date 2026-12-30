@@ -1,0 +1,29 @@
+id = "Crab Level 23"
+npcs = ["npc.hundred_pirate_giant_crab_2"]
+
+[main]
+total = 8
+name = "Crab Level 23"
+
+[[main.entries]]
+weight = 1
+obj = "obj.hundred_pirate_crab_shell_claw"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.hundred_pirate_crab_shell_head"
+count = 1
+
+[[main.entries]]
+weight = 6
+nothing = true
+
+[[main.separate_rolls]]
+numerator = 1
+denominator = 10
+
+[[main.separate_rolls.entries]]
+weight = 1
+obj = "obj.oystershell"
+count = 2

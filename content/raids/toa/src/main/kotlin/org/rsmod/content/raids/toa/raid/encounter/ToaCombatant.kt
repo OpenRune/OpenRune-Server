@@ -62,6 +62,8 @@ internal class ToaCombatant(private val room: ToaEncounter, val npc: Npc, privat
                 HitType.DragonfireMetal,
                 HitType.DragonfireElvarg,
                 HitType.DragonfireVorkath,
+                HitType.DragonfireKing,
+                HitType.DragonfireKingSpecial,
                 HitType.WyvernIce ->
                     deps.nvpMagicAccuracy.computeAttackRoll(npc, type) to
                         deps.nvpMagicAccuracy.computeDefenceRoll(target)

@@ -2,7 +2,7 @@ id = "Giant Sea Snake Drops"
 npcs = ["npc.royal_sea_snake_mother_smaller"]
 
 [main]
-total = 128
+total = 129
 name = "Giant Sea Snake Drops"
 
 [[main.entries]]
@@ -104,8 +104,8 @@ weight = 1
 shared = "gem"
 
 [[main.entries]]
-weight = 13
-nothing = true
+weight = 14
+shared = "uncommonSeed"
 
 [[tertiary]]
 numerator = 1
@@ -127,8 +127,11 @@ count = 1
 
 [[tertiary]]
 numerator = 1
+denominator = 64
+obj = "obj.water_sapphire"
+count = 1
+
+[[tertiary]]
+numerator = 1
 denominator = 121
 clue = "medium"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (13 weight)

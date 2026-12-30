@@ -7,7 +7,7 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.dropRollable
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
@@ -38,7 +38,7 @@ public val ammoniteCrabDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
         2 weight "obj.edible_seaweed" count 2
         1 weight "obj.smalloysterpearls" count 1
         1 weight "obj.oysterempty" count 3
-        18 weight ringNothing()
+        18 weight nothing()
         2 weight "obj.fishing_bait" count 10
         1 weight dropRollable(DropRollItem("obj.fossil_calcite", 1, bonusDrops = listOf(
             DropRollItem("obj.fossil_pyrophosphite", 1),

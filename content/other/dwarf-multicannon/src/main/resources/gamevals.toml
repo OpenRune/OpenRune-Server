@@ -7,6 +7,9 @@ mcannon_push = 65513
 [gamevals.varp]
 mcannon_ornament = 65470
 
+[gamevals.varbit]
+mcannon_firing = 64812
+
 [gamevals.dbtable]
 mcannon_kits = 65485
 mcannon_npcs = 65484

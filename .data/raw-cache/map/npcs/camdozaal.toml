@@ -155,16 +155,8 @@ npc = "npc.dt2_camdozaal_archaeologist_1"
 coords = "0_46_90_27_38"
 
 [[spawn]]
-npc = "npc.dt2_camdozaal_archaeologist_1_vis"
-coords = "0_46_90_29_37"
-
-[[spawn]]
 npc = "npc.dt2_camdozaal_archaeologist_2"
 coords = "0_46_90_29_35"
-
-[[spawn]]
-npc = "npc.dt2_camdozaal_archaeologist_2_vis"
-coords = "0_46_90_29_37"
 
 [[spawn]]
 npc = "npc.spider_nocombat2"
@@ -245,4 +237,3 @@ npc = "npc.camdozaal_ramarno_entrance_multi"
 coords = "0_46_90_7_19"
 
 ## Camdozaal Tiled Floor End
-

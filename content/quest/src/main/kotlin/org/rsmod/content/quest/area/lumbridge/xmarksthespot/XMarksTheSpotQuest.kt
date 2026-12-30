@@ -312,7 +312,7 @@ class XMarksTheSpotQuest @Inject constructor(private val objRepo: ObjRepository)
         private const val CIPHER_CLUE_TEXT = "ESBZOPS QJH QFO"
 
         private const val CASKET_WARNING =
-            "I don't think Veos would want me opening his treasure. I should take it to him. If " +
-                "I remember right, his ship is docked at the northernmost pier in Port Sarim."
+            "I don't think Veos would want me to open his treasure. I should take it to him. If " +
+                "I remember right, he's docked at the northernmost pier in Port Sarim."
     }
 }

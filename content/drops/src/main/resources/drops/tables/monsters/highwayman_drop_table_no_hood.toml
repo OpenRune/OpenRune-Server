@@ -1,0 +1,12 @@
+id = "Highwayman No hood"
+npcs = ["npc.highwayman"]
+
+[[guaranteed]]
+obj = "obj.black_cape"
+count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 20
+obj = "obj.xbows_crossbow_bolts_iron"
+count = "2..12"

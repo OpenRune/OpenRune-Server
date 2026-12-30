@@ -27,34 +27,6 @@ npc = "npc.crab_2"
 coords = "0_51_94_40_25"
 
 [[spawn]]
-npc = "npc.deadman_guard_prif"
-coords = "0_50_94_62_60"
-
-[[spawn]]
-npc = "npc.deadman_guard_prif"
-coords = "0_50_95_60_8"
-
-[[spawn]]
-npc = "npc.deadman_guard_prif"
-coords = "0_51_95_7_3"
-
-[[spawn]]
-npc = "npc.deadman_guard_prif"
-coords = "2_50_94_59_62"
-
-[[spawn]]
-npc = "npc.deadman_guard_prif"
-coords = "2_50_95_59_7"
-
-[[spawn]]
-npc = "npc.deadman_guard_prif"
-coords = "2_51_94_0_62"
-
-[[spawn]]
-npc = "npc.deadman_guard_prif"
-coords = "2_51_95_4_3"
-
-[[spawn]]
 npc = "npc.eluned_prif"
 coords = "0_50_94_29_46"
 
@@ -699,4 +671,3 @@ npc = "npc.prif_bankerm1"
 coords = "0_51_94_33_43"
 
 ## Prifddinas south bank End
-

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.combat.commons.magic.SpellQuestRequirement
+import org.rsmod.api.death.PlayerRespawnHook
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -116,6 +117,7 @@ class HomeTeleportTest {
         override fun configure() {
             install(MagicSpellModule())
             Multibinder.newSetBinder(binder(), SpellQuestRequirement::class.java)
+            Multibinder.newSetBinder(binder(), PlayerRespawnHook::class.java)
         }
     }
 

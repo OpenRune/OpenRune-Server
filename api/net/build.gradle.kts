@@ -18,6 +18,7 @@ dependencies {
     runtimeOnly(libs.logback.classic)
     implementation(libs.netty.buffer)
     implementation(libs.netty.codec)
+    implementation(libs.netty.codec.haproxy)
     implementation(libs.netty.codec.http)
     implementation(libs.netty.handler)
     implementation(libs.netty.transport)
@@ -52,5 +53,10 @@ dependencies {
     testImplementation(projects.api.repo)
     testImplementation(projects.api.testing.testCapture)
     testImplementation(projects.api.utils.utilsLogging)
+    integrationImplementation(libs.mockk)
+    integrationImplementation(projects.api.account)
+    integrationImplementation(projects.api.db)
     integrationImplementation(projects.api.invPlugin)
+    integrationImplementation(projects.api.realm)
+    integrationImplementation(projects.api.registry)
 }

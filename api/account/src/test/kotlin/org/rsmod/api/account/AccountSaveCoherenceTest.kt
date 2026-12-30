@@ -285,14 +285,109 @@ class AccountSaveCoherenceTest {
         assertEquals(listOf(0, 1, 2), callbacks)
     }
 
+    @Test
+    fun `an exchange that cannot be saved is never split by a later save of one side`() = runBlocking {
+        val groups = mutableListOf<List<AccountSaveRequest>>()
+        every { saver.queueTogether(any()) } answers { groups.add(firstArg()); Unit }
+        val first = player(characterId = 2)
+        val second = player(characterId = 3)
+        manager.saveExchange(first, second)
+        first.vars.backing.put(varpId, 7)
+        var loggedOut = false
+        manager.save(first) { loggedOut = it is AccountSaveResponse.Success }
+        manager.capturePendingSaves()
+
+        val database = mockk<GameDatabase>()
+        val config = mockk<ServerConfig> { every { world } returns 1 }
+        val attempts = mutableListOf<SqlWrites>()
+        coEvery { database.withSchemaTransaction<Unit>(any(), any()) } coAnswers {
+            val writes = SqlWrites()
+            attempts += writes
+            secondArg<(DatabaseConnection) -> Unit>()(writes.connection)
+            if (attempts.size <= 4) error("database unavailable")
+        }
+        val service = AccountSavingService(database, repository, config)
+        service.queueTogether(groups.single())
+        service.run()
+        assertEquals(4, attempts.size)
+
+        requests.forEach(service::queue)
+        service.run()
+        service.shutdown()
+        assertEquals(List(4) { mapOf(2 to 0, 3 to 0) } + mapOf(2 to 7, 3 to 0), attempts.map { it.varpValues() })
+        assertTrue(loggedOut)
+    }
+
+    @Test
+    fun `exchanges are refused while too many are unsaved, and older snapshots are dropped`() = runBlocking {
+        val database = mockk<GameDatabase>()
+        val config = mockk<ServerConfig> { every { world } returns 1 }
+        var available = false
+        val saved = mutableListOf<SqlWrites>()
+        coEvery { database.withSchemaTransaction<Unit>(any(), any()) } coAnswers {
+            if (!available) error("database unavailable")
+            val writes = SqlWrites()
+            secondArg<(DatabaseConnection) -> Unit>()(writes.connection)
+            saved += writes
+        }
+        val service = AccountSavingService(database, repository, config)
+        every { saver.queueTogether(any()) } answers { service.queueTogether(firstArg()) }
+        every { saver.isRejectingExchanges() } answers { service.isRejectingExchanges() }
+        val first = player(characterId = 2)
+        val second = player(characterId = 3)
+        var exchanges = 0
+        while (!manager.isSaverRejectingExchanges()) {
+            first.vars.backing.put(varpId, ++exchanges)
+            manager.saveExchange(first, second)
+        }
+        var replies = 0
+        repeat(2) { manager.save(first) { replies++ } }
+        manager.capturePendingSaves()
+        requests.forEach(service::queue)
+
+        // Failing saves share both characters, so they collapse into one snapshot of each.
+        service.run()
+        assertTrue(!manager.isSaverRejectingExchanges())
+        assertEquals(0, replies)
+
+        available = true
+        service.shutdown()
+        assertEquals(mapOf(2 to exchanges, 3 to 0), saved.map { it.varpValues() }.last { it.size == 2 })
+        assertEquals(2, replies)
+
+        // Saved exchanges no longer count, so the same number fits again.
+        repeat(exchanges - 1) { manager.saveExchange(first, second) }
+        assertTrue(!manager.isSaverRejectingExchanges())
+        manager.saveExchange(first, second)
+        assertTrue(manager.isSaverRejectingExchanges())
+    }
+
+    @Test
+    fun `shutdown rejects both sides of an exchange that still cannot be saved`() = runBlocking {
+        val responses = mutableListOf<AccountSaveResponse>()
+        for (characterId in 2..3) {
+            manager.save(player(characterId), responses::add)
+        }
+        manager.capturePendingSaves()
+        val database = mockk<GameDatabase>()
+        coEvery { database.withSchemaTransaction<Unit>(any(), any()) } throws IllegalStateException()
+        val service = AccountSavingService(database, repository, mockk())
+        service.queueTogether(requests)
+        service.run()
+        assertTrue(responses.isEmpty())
+        service.shutdown()
+        assertEquals(listOf(2, 3), responses.map { it.player.characterId })
+        assertTrue(responses.all { it is AccountSaveResponse.InternalShutdownError })
+    }
+
     private fun persist(request: AccountSaveRequest, writes: SqlWrites) {
         repository.save(writes.connection, request.account, request.characterId, 1)
         request.segments.forEach { it.save(writes.connection, request.characterId) }
     }
 
-    private fun player(): Player = Player().apply {
+    private fun player(characterId: Int = 2): Player = Player().apply {
         accountId = 1
-        characterId = 2
+        this.characterId = characterId
         processedMapClock = 1
         worldType = WorldType.MAIN
         worn = Inventory("inv.worn", 14)
@@ -312,6 +407,10 @@ class AccountSaveCoherenceTest {
 
         fun varpValue(): Int = rows("game/character/character_varps_insert.sql")
             .single { it[2] == "varp.poison_severity" }[3] as Int
+
+        fun varpValues(): Map<Any?, Any?> = rows("game/character/character_varps_insert.sql")
+            .filter { it[2] == "varp.poison_severity" }
+            .associate { it[1] to it[3] }
 
         private fun statement(sql: String): PreparedStatement {
             val params = mutableMapOf<Int, Any?>()
