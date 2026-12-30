@@ -23,7 +23,7 @@ import org.rsmod.map.CoordGrid
 @Execution(ExecutionMode.SAME_THREAD)
 class QueenOfThievesTest {
     @Test
-    fun GameTestState.`the coins are paid once, also when there was no room for them at first`() =
+    fun GameTestState.`the coins are paid once, also when the page had to wait for room`() =
         runGameTest(Warrens::class) {
             player.placeAt(TENT)
             player.clearAllInvs()
@@ -34,8 +34,8 @@ class QueenOfThievesTest {
 
             talkToQueen()
             assertEquals(13, player.vars[STAGE])
-            assertEquals(1, player.inv.count(PAGE))
-            assertEquals(0, player.inv.count(COINS))
+            assertEquals(2000, player.inv.count(COINS))
+            assertEquals(0, player.inv.count(PAGE))
 
             player.inv[1] = null
             repeat(3) { talkToQueen() }

@@ -11,7 +11,6 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
 import org.rsmod.game.type.getOrNull
 
-/** Swings the wielded weapon, or a fist, outside of combat. */
 public fun ProtectedAccess.playMeleeSwing() {
     val stance = CombatStance[player.vars["varp.com_mode"]]
     val fx = MeleeAnimationAndSound.from(stance)

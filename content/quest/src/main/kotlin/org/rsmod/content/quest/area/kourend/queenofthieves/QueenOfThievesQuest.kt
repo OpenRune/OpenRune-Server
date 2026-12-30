@@ -170,18 +170,14 @@ class QueenOfThievesQuest :
     fun isOwedReward(player: Player): Boolean =
         stage(player) == STAGE_COMPLETE && (!player.rewardClaimed || !hasPage(player))
 
-    /**
-     * Hands over what the player is still owed and has room for. False while something is left.
-     *
-     * UNVERIFIED: that the page comes first and the coins wait.
-     */
+    // UNVERIFIED: that a player without enough room can collect the rest later.
     fun claimReward(access: ProtectedAccess): Boolean {
         val player = access.player
-        if (!hasPage(player)) {
-            access.invAdd(access.inv, MEMOIR_PAGE)
-        }
         if (!player.rewardClaimed && access.invAdd(access.inv, COINS, COIN_REWARD).success) {
             player.rewardClaimed = true
+        }
+        if (!hasPage(player)) {
+            access.invAdd(access.inv, MEMOIR_PAGE)
         }
         return !isOwedReward(player)
     }
