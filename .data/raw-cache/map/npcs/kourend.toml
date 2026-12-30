@@ -1613,10 +1613,6 @@ npc = "npc.ghost_unaggressive"
 coords = "0_27_60_62_52"
 
 [[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_25_59_0_61"
-
-[[spawn]]
 npc = "npc.kourend_dark_warrior_1"
 coords = "0_24_58_52_54"
 
@@ -2115,10 +2111,6 @@ coords = "0_19_58_20_47"
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
 coords = "0_19_58_18_49"
-
-[[spawn]]
-npc = "npc.ii_uncommon_impling_precursor"
-coords = "0_19_58_59_37"
 
 [[spawn]]
 npc = "npc.lovakengj_minecart_farming_guild"
@@ -7728,19 +7720,7 @@ coords = "0_29_53_31_39"
 
 [[spawn]]
 npc = "npc.ii_common_impling_precursor"
-coords = "0_23_55_53_0"
-
-[[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_25_57_16_53"
-
-[[spawn]]
-npc = "npc.ii_common_impling_precursor"
 coords = "0_26_54_41_27"
-
-[[spawn]]
-npc = "npc.ii_uncommon_impling_precursor"
-coords = "0_26_54_41_23"
 
 [[spawn]]
 npc = "npc.imp"

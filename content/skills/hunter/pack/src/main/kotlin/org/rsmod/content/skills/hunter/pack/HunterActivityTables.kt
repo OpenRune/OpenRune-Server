@@ -74,6 +74,44 @@ object HunterActivityTables {
             }
         }
 
+    fun herbiboar() =
+        dbTable("dbtable.hunter_herbiboar", serverOnly = true) {
+            column("level", 0, VarType.INT)
+            column("herb_level", 1, VarType.INT)
+            column("inspect_xp_tenths", 2, VarType.INT)
+            column("herb_xp_tenths", 3, VarType.INT)
+            column("horn_chance", 4, VarType.INT)
+            column("horn_charge_catches", 5, VarType.INT)
+            column("pet_rate", 6, VarType.INT)
+            column("min_legs", 7, VarType.INT)
+            column("max_legs", 8, VarType.INT)
+            column("loot_source", 9, VarType.INT)
+            column("start_locs", 10, VarType.LOC)
+
+            row("dbrow.hunter_herbiboar") {
+                column(0, 80)
+                column(1, 31)
+                column(2, 500)
+                column(3, 250)
+                column(4, 10)
+                column(5, 25)
+                column(6, 6500)
+                // UNVERIFIED: 3 to 7 sets of tracks (fits the wiki's average of 2.56 fossil rolls).
+                column(7, 3)
+                column(8, 7)
+                // UNVERIFIED: the loot tracker's source (its name in enum 4976).
+                column(9, 57)
+                columnRSCM(
+                    10,
+                    "loc.hunting_trail_spawn_fossil1",
+                    "loc.hunting_trail_spawn_fossil2",
+                    "loc.hunting_trail_spawn_fossil3",
+                    "loc.hunting_trail_spawn_fossil4",
+                    "loc.hunting_trail_spawn_fossil5",
+                )
+            }
+        }
+
     fun rabbitSnare() =
         dbTable("dbtable.hunter_rabbit_snare", serverOnly = true) {
             column("level", 0, VarType.INT)
@@ -87,6 +125,117 @@ object HunterActivityTables {
                 column(1, 50)
                 column(2, 192)
                 column(3, 256)
+            }
+        }
+
+    fun monkeyTrap() =
+        dbTable("dbtable.hunter_monkey_trap", serverOnly = true) {
+            column("level", 0, VarType.INT)
+            column("xp_tenths", 1, VarType.INT)
+            column("low", 2, VarType.INT)
+            column("high", 3, VarType.INT)
+            column("regrow_ticks", 4, VarType.INT)
+            column("shed_tails", 5, VarType.NPC)
+
+            row("dbrow.hunter_monkey_trap") {
+                column(0, 60)
+                column(1, 10000)
+                column(2, -79)
+                column(3, 227)
+                // UNVERIFIED: how long each stage of the tail takes to grow (guess)
+                column(4, 50)
+                columnRSCM(
+                    5,
+                    "npc.hunting_monkey_sans_tail_1",
+                    "npc.hunting_monkey_sans_tail_2",
+                    "npc.hunting_monkey_sans_tail_3",
+                )
+            }
+        }
+
+    fun stymphike() =
+        dbTable("dbtable.hunter_stymphike", serverOnly = true) {
+            column("level", 0, VarType.INT)
+            column("peek_xp_tenths", 1, VarType.INT)
+            column("kill_xp_tenths", 2, VarType.INT)
+            column("alerted_xp_tenths", 3, VarType.INT)
+            column("pile_take", 4, VarType.INT)
+            column("bait_extra_rate", 5, VarType.INT)
+            column("spawn_ticks", 6, VarType.INT)
+            column("peek_ticks", 7, VarType.INT)
+            column("bird_ticks", 8, VarType.INT)
+            column("alerted_damage", 9, VarType.INT)
+            column("trees", 10, VarType.LOC)
+
+            row("dbrow.hunter_stymphike") {
+                column(0, 82)
+                column(1, 1250)
+                column(2, 13500)
+                column(3, 8910)
+                column(4, 10)
+                // UNVERIFIED: one, two and three letvek are as likely (guess; the wiki gives no odds)
+                column(5, 3)
+                column(6, 65)
+                // UNVERIFIED: the ticks between two peeks (three fit in the wiki's 65)
+                column(7, 20)
+                // UNVERIFIED: how long the bird stays (guess)
+                column(8, 100)
+                column(9, 6)
+                columnRSCM(
+                    10,
+                    "loc.hunting_stymphike_tree_0",
+                    "loc.hunting_stymphike_tree_1",
+                    "loc.hunting_stymphike_tree_2",
+                    "loc.hunting_stymphike_tree_3",
+                    "loc.hunting_stymphike_tree_4",
+                )
+            }
+        }
+
+    fun crabTrapBuild() =
+        dbTable("dbtable.hunter_crab_trap_build", serverOnly = true) {
+            column("level", 0, VarType.INT)
+            column("xp_tenths", 1, VarType.INT)
+            column("hammers", 2, VarType.OBJ)
+            column("saws", 3, VarType.OBJ)
+            column("nails_needed", 4, VarType.INT)
+
+            row("dbrow.hunter_crab_trap_build") {
+                column(0, 10)
+                column(1, 300)
+                columnRSCM(2, "obj.hammer", "obj.imcando_hammer", "obj.imcando_hammer_offhand")
+                columnRSCM(
+                    3,
+                    "obj.poh_saw",
+                    "obj.eyeglo_crystal_saw",
+                    "obj.wearable_saw",
+                    "obj.wearable_saw_offhand",
+                )
+                column(4, 2)
+            }
+        }
+
+    fun goatPit() =
+        dbTable("dbtable.hunter_goat_pit", serverOnly = true) {
+            column("level", 0, VarType.INT)
+            column("pet_rate", 1, VarType.INT)
+            column("prod_xp_tenths", 2, VarType.INT)
+            column("lure_xp_tenths", 3, VarType.INT)
+            column("push_tiles", 4, VarType.INT)
+            column("goat_respawn_ticks", 5, VarType.INT)
+            column("loot_source", 6, VarType.INT)
+
+            row("dbrow.hunter_goat_pit") {
+                column(0, 60)
+                column(1, 40000)
+                column(2, 200)
+                column(3, 100)
+                // UNVERIFIED: how far a prod drives a goat (recorded on a sheep of Sheep Herder)
+                column(4, 4)
+                // UNVERIFIED: how soon a goat returns (guess)
+                column(5, 10)
+                // UNVERIFIED: the loot tracker's source (its name in enum 4976)
+                column(6, 137)
             }
         }
 
@@ -211,6 +360,70 @@ object HunterActivityTables {
                 column(4, 0)
                 column(5, 200)
                 column(6, 45)
+            }
+        }
+
+    fun crystalImpling() =
+        dbTable("dbtable.hunter_crystal_impling", serverOnly = true) {
+            column("level", 0, VarType.INT)
+            column("xp", 1, VarType.INT)
+            column("net_low", 2, VarType.INT)
+            column("net_high", 3, VarType.INT)
+            column("bonus_low", 4, VarType.INT)
+            column("bonus_high", 5, VarType.INT)
+            column("jar", 6, VarType.OBJ)
+            column("npc", 7, VarType.NPC)
+
+            row("dbrow.hunter_crystal_impling") {
+                column(0, 80)
+                column(1, 280)
+                column(2, 8)
+                column(3, 141)
+                column(4, 28)
+                column(5, 161)
+                columnRSCM(6, "obj.ii_captured_impling_12")
+                columnRSCM(7, "npc.ii_impling_type_12_johnny")
+            }
+        }
+
+    fun butterflyRules() =
+        dbTable("dbtable.hunter_butterfly_rules", serverOnly = true) {
+            column("barehanded_extra_levels", 0, VarType.INT)
+            column("max_shared", 1, VarType.INT)
+
+            row("dbrow.hunter_butterfly_rules") {
+                column(0, 10)
+                column(1, 3)
+            }
+        }
+
+    fun implingRules() =
+        dbTable("dbtable.hunter_impling_rules", serverOnly = true) {
+            column("barehanded_extra_levels", 0, VarType.INT)
+            column("cycle_ticks", 1, VarType.INT)
+            column("high_rolls", 2, VarType.INT)
+            column("min_rolls", 3, VarType.INT)
+            column("max_rolls", 4, VarType.INT)
+            column("jar_break_num", 5, VarType.INT)
+            column("jar_break_den", 6, VarType.INT)
+            column("defender_evade_low", 7, VarType.INT)
+            column("defender_evade_high", 8, VarType.INT)
+            column("repellent_evade", 9, VarType.INT)
+            column("repellent_bonus", 10, VarType.INT)
+
+            row("dbrow.hunter_impling_rules") {
+                column(0, 10)
+                column(1, 3000)
+                column(2, 4)
+                column(3, 5)
+                column(4, 10)
+                column(5, 1)
+                column(6, 10)
+                // UNVERIFIED: the odds against an imp defender in 256ths, and the repellent's (RuneScape's wiki)
+                column(7, 80)
+                column(8, 230)
+                column(9, 128)
+                column(10, 20)
             }
         }
 }

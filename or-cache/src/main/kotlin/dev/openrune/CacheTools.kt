@@ -404,6 +404,7 @@ private fun tablesToPack(
     Motherlode.payDirt(),
     Cooking.foods(),
     Cooking.ales(),
+    Cooking.crabCuts(),
     Herblore.unfinishedPotions(),
     Herblore.finishedPotions(),
     Herblore.cleaningHerbs(),

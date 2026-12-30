@@ -36,4 +36,5 @@ valueType = "STRING"
 "area.hunter_trap_wall_safes" = "There isn't anything to catch indoors!"
 # UNVERIFIED: the line on fairy rings, in the Lizardman Temple and in the Farming Guild (guess; the wiki has none)
 "area.hunter_trap_no_trap" = "You can't lay a trap here."
+"area.hunter_trap_puro_puro" = "You can't set up a trap here."
 "area.farming_guild_advanced" = "You can't lay a trap here."

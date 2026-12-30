@@ -19,6 +19,8 @@ object HunterTrapsTable {
     const val OVERLAY_TIMER = 11
     const val SNARE = 12
     const val LOOT_SOURCE = 13
+    const val CONSUMED = 14
+    const val SMOKE_REFUSAL = 15
 
     fun hunterTraps() =
         dbTable("dbtable.hunter_traps", serverOnly = true) {
@@ -36,6 +38,8 @@ object HunterTrapsTable {
             column("overlay_timer", OVERLAY_TIMER, VarType.BOOLEAN)
             column("snare", SNARE, VarType.BOOLEAN)
             column("loot_source", LOOT_SOURCE, VarType.INT)
+            column("consumed", CONSUMED, VarType.BOOLEAN)
+            column("smoke_refusal", SMOKE_REFUSAL, VarType.STRING)
 
             row("dbrow.hunter_trap_bird_snare") {
                 columnRSCM(ITEM, "obj.hunting_ojibway_bird_snare")
@@ -52,6 +56,8 @@ object HunterTrapsTable {
                 column(OVERLAY_TIMER, true)
                 column(SNARE, true)
                 column(LOOT_SOURCE, 46)
+                column(CONSUMED, false)
+                column(SMOKE_REFUSAL, "")
             }
             row("dbrow.hunter_trap_box_trap") {
                 columnRSCM(ITEM, "obj.hunting_box_trap")
@@ -71,6 +77,31 @@ object HunterTrapsTable {
                 column(SNARE, false)
                 // UNVERIFIED: the loot tracker's source (its name in enum 4976)
                 column(LOOT_SOURCE, 47)
+                column(CONSUMED, false)
+                column(SMOKE_REFUSAL, "")
+            }
+            row("dbrow.hunter_trap_magic_box") {
+                columnRSCM(ITEM, "obj.magic_imp_box")
+                column(NAME, "magic box")
+                column(LEVEL, 71)
+                columnRSCM(SET_LOC, "loc.hunting_imptrap_empty")
+                columnRSCM(FAILING_LOC, "loc.hunting_imptrap_failed")
+                columnRSCM(BROKEN_LOC, "loc.hunting_imptrap_failed")
+                // UNVERIFIED: its messages, animations, sounds, ticks, step off and item on the ground (guess: the box trap's)
+                columnRSCM(CHECK_SEQ, "seq.hunting_setting_trap_small")
+                // UNVERIFIED: the sound (by its name; no recording)
+                columnRSCM(LAY_SYNTH, "synth.hunting_laymagicboxtrap")
+                // UNVERIFIED: the words (guess: the box trap's)
+                column(COLLAPSE_TEXT, "The magic box that you laid has collapsed.")
+                column(QUEST, "")
+                column(QUEST_STAGE, 0)
+                // UNVERIFIED: no overlay timer (guess)
+                column(OVERLAY_TIMER, false)
+                column(SNARE, false)
+                // UNVERIFIED: the source (the name in enum 4976; no capture)
+                column(LOOT_SOURCE, 52)
+                column(CONSUMED, true)
+                column(SMOKE_REFUSAL, "Imps steal so many human items, they're unlikely to be worried by human smells.")
             }
             row("dbrow.hunter_trap_rabbit_snare") {
                 columnRSCM(ITEM, "obj.hunting_snare")
@@ -91,6 +122,8 @@ object HunterTrapsTable {
                 column(SNARE, true)
                 // UNVERIFIED: the loot tracker's source (its name in enum 4976)
                 column(LOOT_SOURCE, 54)
+                column(CONSUMED, false)
+                column(SMOKE_REFUSAL, "")
             }
         }
 }
@@ -118,6 +151,7 @@ object HunterTrapCreaturesTable {
 
     private const val SNARE = "dbrow.hunter_trap_bird_snare"
     private const val BOX = "dbrow.hunter_trap_box_trap"
+    private const val MAGIC_BOX = "dbrow.hunter_trap_magic_box"
     private const val RABBIT_SNARE = "dbrow.hunter_trap_rabbit_snare"
 
     private const val RESPAWN = 6
@@ -176,6 +210,26 @@ object HunterTrapCreaturesTable {
             high = high,
             respawnTicks = RESPAWN,
             approachSeq = "seq.bird_landontrap",
+        )
+
+    private fun imp(row: String, npc: String, respawnTicks: Int) =
+        Row(
+            row = row,
+            trap = MAGIC_BOX,
+            name = "imp",
+            npcs = listOf(npc),
+            level = 71,
+            xpTenths = 4500,
+            trappingLocs = listOf("loc.hunting_imptrap_trapping"),
+            fullLoc = "loc.hunting_imptrap_full",
+            loot = listOf(Triple("obj.magic_imp_box_full", 1, 1)),
+            low = 0,
+            high = 197,
+            respawnTicks = respawnTicks,
+            // UNVERIFIED: the animation (guess by name) and the words (guess: the box trap's)
+            approachSeq = "seq.hunting_imp_caught",
+            caughtText = "You've caught an imp.",
+            bait = listOf("obj.red_bead", "obj.yellow_bead", "obj.black_bead", "obj.white_bead"),
         )
 
     private fun boxed(
@@ -328,6 +382,8 @@ object HunterTrapCreaturesTable {
                 // UNVERIFIED: the curve (guess); its ticks (guess: a chinchompa's), animations and sounds (guess)
                 "obj.letvek", -78, 228, RESPAWN, "seq.npc_letvek_approach", "seq.npc_letvek_backoff", quest = "quest_bloodmoonrises",
             ),
+            imp("dbrow.hunter_trap_creature_imp", "npc.imp", respawnTicks = 50),
+            imp("dbrow.hunter_trap_creature_godwars_imp", "npc.godwars_ancient_imp", respawnTicks = 60),
             Row(
                 row = "dbrow.hunter_trap_creature_white_rabbit",
                 trap = RABBIT_SNARE,

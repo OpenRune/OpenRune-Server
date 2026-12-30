@@ -63,7 +63,7 @@ public class LocTInteractions @Inject constructor(private val eventBus: EventBus
         type: ObjectServerType = ServerCacheManager.getObject(loc.id)!!,
         base: BoundLocInfo = loc,
     ): OpEvent? {
-        val multiLoc = multiLoc(loc, type, player.vars)
+        val multiLoc = multiLoc(loc, type, player.shownVars)
         if (multiLoc != null) {
             val multiLocType = ServerCacheManager.getObject(multiLoc.id)!!
             val multiLocTrigger =
@@ -109,7 +109,7 @@ public class LocTInteractions @Inject constructor(private val eventBus: EventBus
         type: ObjectServerType = ServerCacheManager.getObject(loc.id)!!,
         base: BoundLocInfo = loc,
     ): ApEvent? {
-        val multiLoc = multiLoc(loc, type, player.vars)
+        val multiLoc = multiLoc(loc, type, player.shownVars)
         if (multiLoc != null) {
             val multiLocType = ServerCacheManager.getObject(multiLoc.id)!!
             val multiLocTrigger =

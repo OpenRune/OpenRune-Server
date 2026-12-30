@@ -179,7 +179,15 @@ npc = "npc.fossil_herbiboar_2"
 coords = "0_57_59_56_32"
 
 [[spawn]]
+npc = "npc.fossil_herbiboar_animate_2"
+coords = "0_57_59_56_32"
+
+[[spawn]]
 npc = "npc.fossil_herbiboar_3"
+coords = "0_57_59_57_51"
+
+[[spawn]]
+npc = "npc.fossil_herbiboar_animate_3"
 coords = "0_57_59_57_51"
 
 [[spawn]]
@@ -187,7 +195,15 @@ npc = "npc.fossil_herbiboar_4"
 coords = "0_57_60_62_43"
 
 [[spawn]]
+npc = "npc.fossil_herbiboar_animate_4"
+coords = "0_57_60_62_43"
+
+[[spawn]]
 npc = "npc.fossil_herbiboar_5"
+coords = "0_57_60_49_36"
+
+[[spawn]]
+npc = "npc.fossil_herbiboar_animate_5"
 coords = "0_57_60_49_36"
 
 [[spawn]]
@@ -195,7 +211,15 @@ npc = "npc.fossil_herbiboar_6"
 coords = "0_58_60_5_0"
 
 [[spawn]]
+npc = "npc.fossil_herbiboar_animate_6"
+coords = "0_58_60_5_0"
+
+[[spawn]]
 npc = "npc.fossil_herbiboar_7"
+coords = "0_58_60_41_11"
+
+[[spawn]]
+npc = "npc.fossil_herbiboar_animate_7"
 coords = "0_58_60_41_11"
 
 [[spawn]]
@@ -203,7 +227,15 @@ npc = "npc.fossil_herbiboar_8"
 coords = "0_57_60_35_30"
 
 [[spawn]]
+npc = "npc.fossil_herbiboar_animate_8"
+coords = "0_57_60_35_30"
+
+[[spawn]]
 npc = "npc.fossil_herbiboar_9"
+coords = "0_57_60_33_25"
+
+[[spawn]]
+npc = "npc.fossil_herbiboar_animate_9"
 coords = "0_57_60_33_25"
 
 [[spawn]]
@@ -1136,6 +1168,10 @@ coords = "0_57_57_35_58"
 
 [[spawn]]
 npc = "npc.fossil_herbiboar_1"
+coords = "0_57_59_48_20"
+
+[[spawn]]
+npc = "npc.fossil_herbiboar_animate_1"
 coords = "0_57_59_48_20"
 
 [[spawn]]

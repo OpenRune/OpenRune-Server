@@ -181,15 +181,19 @@ constructor(
         }
 
         for (i in dataInventory.indices) {
-            dataInventory[i] = convertToDataObj(lostInventory[i])
+            dataInventory[i] = convertToDataObj(lostInventory[i], rules)
         }
 
         return DeathInventory(keptInventory, lostInventory, dataInventory)
     }
 
-    private fun convertToDataObj(obj: InvObj?): InvObj {
+    private fun convertToDataObj(obj: InvObj?, rules: PlayerDeathDrops.DeathDropRules): InvObj {
         if (obj == null) {
             return InvObj("obj.burntfish1")
+        }
+        if (deathDrops.isNeverKept(obj, rules)) {
+            // UNVERIFIED: which obj marks a deleted item (clientscript 974 takes any it does not name)
+            return InvObj("obj.burntfish3")
         }
         return InvObj("obj.burntfish4", 1)
     }

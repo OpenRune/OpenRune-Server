@@ -63,7 +63,7 @@ constructor(
             return
         }
 
-        if (!npcInteractions.hasOp(npc, player.vars, message.interactionOp)) {
+        if (!npcInteractions.hasOp(npc, player.shownVars, message.interactionOp)) {
             logger.debug { "OpNpc invalid op blocked: op=${message.op}, npc=$npc" }
             return
         }
