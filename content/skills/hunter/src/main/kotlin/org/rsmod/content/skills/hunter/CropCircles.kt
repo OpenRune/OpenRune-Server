@@ -2,6 +2,7 @@ package org.rsmod.content.skills.hunter
 
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.NpcMode
 import dev.openrune.types.aconverted.SpotanimType
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
@@ -83,6 +84,7 @@ constructor(
 
     private fun arrive() {
         val npc = Npc(DRAWER, corner(0))
+        npc.mode = NpcMode.None
         npcRepo.add(npc, DRAWN_TICK)
         drawer = npc.uid
         puff()
@@ -94,10 +96,10 @@ constructor(
         val to = corner(side + 1)
         when (step) {
             0 -> {
-                npc.telejump(collision, CoordGrid((from.x + to.x) / 2, (from.z + to.z) / 2, from.level))
+                npc.teleport(collision, CoordGrid((from.x + to.x) / 2, (from.z + to.z) / 2, from.level))
                 worldRepo.soundArea(from, PUSH_SYNTH, delay = PUSH_SOUND_DELAY, radius = SOUND_RADIUS)
             }
-            1 -> npc.telejump(collision, to)
+            1 -> npc.teleport(collision, to)
         }
     }
 
