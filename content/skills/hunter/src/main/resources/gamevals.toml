@@ -61,7 +61,7 @@ hunter_pitfalls = 65532
 [gamevals.enum]
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
-hunter_pouch_contents = 65440
+hunter_pouch_contents = 47830
 
 [gamevals.area]
 hunter_trap_blast_furnace = 32751
