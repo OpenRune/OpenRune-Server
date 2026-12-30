@@ -1,0 +1,651 @@
+[[dbtable.vm_nathis_questions]]
+isServerOnly = true
+
+[columns]
+display = "INT"
+question = "STRING"
+answer_1 = "STRING"
+answer_2 = "STRING"
+answer_3 = "STRING"
+correct = { type = "INT", default = 0 }
+
+[[dbrow.vm_nathis_dragon_1]]
+display = 1
+question = "What is considered a delicacy by dragons?"
+answer_1 = "Adventurers."
+answer_2 = "Runite."
+answer_3 = "Cheese."
+correct = 1
+
+[[dbrow.vm_nathis_dragon_2]]
+display = 1
+question = "What is the best defence against a dragon's attack?"
+answer_1 = "Anti dragon-breath shield."
+answer_2 = "Rune plate."
+answer_3 = "Cats."
+
+[[dbrow.vm_nathis_dragon_3]]
+display = 1
+question = "How long do dragons live?"
+answer_1 = "Fifty years."
+answer_2 = "Forever."
+answer_3 = "Unknown."
+correct = 2
+
+[[dbrow.vm_nathis_dragon_4]]
+display = 1
+question = "Which of these is not a type of dragon?"
+answer_1 = "Coloured."
+answer_2 = "Elemental."
+answer_3 = "Ferrous."
+correct = 1
+
+[[dbrow.vm_nathis_dragon_5]]
+display = 1
+question = "What is the favoured territory of a dragon?"
+answer_1 = "Swamps."
+answer_2 = "Old battle sites."
+answer_3 = "Lumbridge Castle."
+correct = 1
+
+[[dbrow.vm_nathis_dragon_6]]
+display = 1
+question = "Approximately how many feet tall do dragons stand?"
+answer_1 = "Twelve."
+answer_2 = "Six."
+answer_3 = "Ten."
+
+[[dbrow.vm_nathis_wyvern_1]]
+display = 2
+question = "How did the wyverns die out?"
+answer_1 = "Climate change."
+answer_2 = "Disease."
+answer_3 = "Marauding adventurers."
+
+[[dbrow.vm_nathis_wyvern_2]]
+display = 2
+question = "How many legs does a wyvern have?"
+answer_1 = "Two."
+answer_2 = "Five."
+answer_3 = "Six."
+
+[[dbrow.vm_nathis_wyvern_3]]
+display = 2
+question = "Where have wyvern bones been found?"
+answer_1 = "Ape Atoll."
+answer_2 = "Al Kharid."
+answer_3 = "Asgarnia."
+correct = 2
+
+[[dbrow.vm_nathis_wyvern_4]]
+display = 2
+question = "Which genus does the wyvern theoretically belong to?"
+answer_1 = "Invertebrates."
+answer_2 = "Reptiles."
+answer_3 = "Mammals."
+correct = 1
+
+[[dbrow.vm_nathis_wyvern_5]]
+display = 2
+question = "What are the wyverns' closest relations?"
+answer_1 = "Lizards."
+answer_2 = "Snakes."
+answer_3 = "Dragons."
+correct = 2
+
+[[dbrow.vm_nathis_wyvern_6]]
+display = 2
+question = "What is the ambient temperature of wyvern bones?"
+answer_1 = "Room temperature."
+answer_2 = "Below room temperature."
+answer_3 = "Above room temperature."
+correct = 1
+
+[[dbrow.vm_nathis_tortoise_1]]
+display = 3
+question = "What is the name of the oldest tortoise ever recorded?"
+answer_1 = "Healthorg."
+answer_2 = "Mibbiwocket."
+answer_3 = "Snookums."
+correct = 1
+
+[[dbrow.vm_nathis_tortoise_2]]
+display = 3
+question = "What is a tortoise's favourite food?"
+answer_1 = "Sharks."
+answer_2 = "Kebabs."
+answer_3 = "Vegetables."
+correct = 2
+
+[[dbrow.vm_nathis_tortoise_3]]
+display = 3
+question = "Name the explorer who discovered the world's oldest tortoise."
+answer_1 = "Admiral Bake."
+answer_2 = "Captain Cook."
+answer_3 = "Ensign Chef."
+
+[[dbrow.vm_nathis_tortoise_4]]
+display = 3
+question = "How does the tortoise protect itself?"
+answer_1 = "Thick skin."
+answer_2 = "Magic."
+answer_3 = "Hard shell."
+correct = 2
+
+[[dbrow.vm_nathis_tortoise_5]]
+display = 3
+question = "If a tortoise had twenty rings on its shell, how old would it be?"
+answer_1 = "Ten years."
+answer_2 = "Twenty years."
+answer_3 = "Sixty years."
+correct = 1
+
+[[dbrow.vm_nathis_tortoise_6]]
+display = 3
+question = "Which race breeds tortoises for battle?"
+answer_1 = "Gnomes."
+answer_2 = "Orks."
+answer_3 = "Elves."
+
+[[dbrow.vm_nathis_lizard_1]]
+display = 4
+question = "How does a lizard regulate body heat?"
+answer_1 = "Chilli sauce."
+answer_2 = "Fire."
+answer_3 = "Sunlight."
+correct = 2
+
+[[dbrow.vm_nathis_lizard_2]]
+display = 4
+question = "Who discovered how to kill lizards?"
+answer_1 = "Admiral Bake."
+answer_2 = "The Slayer Masters."
+answer_3 = "The Wise Old Man."
+correct = 1
+
+[[dbrow.vm_nathis_lizard_3]]
+display = 4
+question = "How many eyes does a lizard have?"
+answer_1 = "Two."
+answer_2 = "Three."
+answer_3 = "Six."
+correct = 1
+
+[[dbrow.vm_nathis_lizard_4]]
+display = 4
+question = "What order do lizards belong to?"
+answer_1 = "Mammal."
+answer_2 = "Squamata."
+answer_3 = "Insecta."
+correct = 1
+
+[[dbrow.vm_nathis_lizard_5]]
+display = 4
+question = "What happens when a lizard becomes cold?"
+answer_1 = "It becomes sleepy."
+answer_2 = "It becomes aggressive."
+answer_3 = "It explodes."
+
+[[dbrow.vm_nathis_lizard_6]]
+display = 4
+question = "Lizard skin is made of the same substance as?"
+answer_1 = "Hair."
+answer_2 = "Bone."
+answer_3 = "Wood."
+
+[[dbrow.vm_nathis_leech_1]]
+display = 5
+question = "What is the favoured habitat of leeches?"
+answer_1 = "Water."
+answer_2 = "Desert."
+answer_3 = "Trees."
+
+[[dbrow.vm_nathis_leech_2]]
+display = 5
+question = "What shape is the inside of a leech's mouth?"
+answer_1 = "Star-shaped."
+answer_2 = "'X'-shaped."
+answer_3 = "'Y'-shaped."
+correct = 2
+
+[[dbrow.vm_nathis_leech_3]]
+display = 5
+question = "Which of these is not eaten by leeches?"
+answer_1 = "Meat."
+answer_2 = "Apples."
+answer_3 = "Blood."
+correct = 1
+
+[[dbrow.vm_nathis_leech_4]]
+display = 5
+question = "What contributed to the giant growth of Morytanian leeches?"
+answer_1 = "Environment."
+answer_2 = "Healthy living."
+answer_3 = "Magic."
+
+[[dbrow.vm_nathis_leech_5]]
+display = 5
+question = "What is special about Morytanian leeches?"
+answer_1 = "They sing."
+answer_2 = "They attack by jumping."
+answer_3 = "They have legs."
+correct = 1
+
+[[dbrow.vm_nathis_leech_6]]
+display = 5
+question = "How does a leech change when it feeds?"
+answer_1 = "It turns blue."
+answer_2 = "It starts singing."
+answer_3 = "It doubles in size."
+correct = 2
+
+[[dbrow.vm_nathis_camel_1]]
+display = 6
+question = "What is produced by feeding chilli to a camel?"
+answer_1 = "An irate camel."
+answer_2 = "Toxic dung."
+answer_3 = "An undead bactrian."
+correct = 1
+
+[[dbrow.vm_nathis_camel_2]]
+display = 6
+question = "If an ugthanki has one, how many does a bactrian have?"
+answer_1 = "One."
+answer_2 = "Two."
+answer_3 = "Four."
+correct = 1
+
+[[dbrow.vm_nathis_camel_3]]
+display = 6
+question = "Camels: herbivore, carnivore or omnivore?"
+answer_1 = "Herbivore."
+answer_2 = "Carnivore."
+answer_3 = "Omnivore."
+correct = 2
+
+[[dbrow.vm_nathis_camel_4]]
+display = 6
+question = "What is the usual mood for a camel?"
+answer_1 = "Annoyed."
+answer_2 = "Bemused."
+answer_3 = "Cheerful."
+
+[[dbrow.vm_nathis_camel_5]]
+display = 6
+question = "Where would you find an ugthanki?"
+answer_1 = "Al Kharid."
+answer_2 = "Morytania."
+answer_3 = "Nowhere."
+
+[[dbrow.vm_nathis_camel_6]]
+display = 6
+question = "Which camel byproduct is known to be very nutritious?"
+answer_1 = "Milk."
+answer_2 = "Dung."
+answer_3 = "Meat."
+
+[[dbrow.vm_nathis_mole_1]]
+display = 7
+question = "What habitat do moles prefer?"
+answer_1 = "Subterranean."
+answer_2 = "Any."
+answer_3 = "Subaquatic."
+
+[[dbrow.vm_nathis_mole_2]]
+display = 7
+question = "Why are moles considered to be an agricultural pest?"
+answer_1 = "They dig holes."
+answer_2 = "They eat food meant for livestock."
+answer_3 = "They attack farmers."
+
+[[dbrow.vm_nathis_mole_3]]
+display = 7
+question = "Who discovered giant moles?"
+answer_1 = "Sir Tiffy Cashien."
+answer_2 = "Ak-Haranu."
+answer_3 = "Wyson the Gardener."
+correct = 2
+
+[[dbrow.vm_nathis_mole_4]]
+display = 7
+question = "What would you call a group of young moles?"
+answer_1 = "A litter."
+answer_2 = "A mess."
+answer_3 = "A labour."
+correct = 2
+
+[[dbrow.vm_nathis_mole_5]]
+display = 7
+question = "What is a mole's favourite food?"
+answer_1 = "Insects and other invertebrates."
+answer_2 = "Humans and gnomes."
+answer_3 = "Seeds and plant roots."
+
+[[dbrow.vm_nathis_mole_6]]
+display = 7
+question = "Which family do moles belong to?"
+answer_1 = "The Malpidae family."
+answer_2 = "The Talpidae family."
+answer_3 = "The Falpidae family."
+correct = 1
+
+[[dbrow.vm_nathis_penguin_1]]
+display = 8
+question = "Which sense do penguins rely on when hunting?"
+answer_1 = "Smell."
+answer_2 = "Taste."
+answer_3 = "Sight."
+correct = 2
+
+[[dbrow.vm_nathis_penguin_2]]
+display = 8
+question = "Which skill seems unusual for the penguins to possess?"
+answer_1 = "Planning."
+answer_2 = "Fishing."
+answer_3 = "Sleeping."
+
+[[dbrow.vm_nathis_penguin_3]]
+display = 8
+question = "How do penguins keep warm?"
+answer_1 = "A layer of fat."
+answer_2 = "Vigorous exercise."
+answer_3 = "Magic."
+
+[[dbrow.vm_nathis_penguin_4]]
+display = 8
+question = "What is the preferred climate for penguins?"
+answer_1 = "Cold."
+answer_2 = "Hot."
+answer_3 = "Damp."
+
+[[dbrow.vm_nathis_penguin_5]]
+display = 8
+question = "Describe the behaviour of penguins?"
+answer_1 = "Social."
+answer_2 = "Asocial."
+answer_3 = "Hive."
+
+[[dbrow.vm_nathis_penguin_6]]
+display = 8
+question = "When do penguins fast?"
+answer_1 = "Just before dawn."
+answer_2 = "During breeding."
+answer_3 = "During the night."
+correct = 1
+
+[[dbrow.vm_nathis_terrorbird_1]]
+display = 9
+question = "What is a terrorbird's preferred food?"
+answer_1 = "Anything."
+answer_2 = "Pizza."
+answer_3 = "Vegetables."
+
+[[dbrow.vm_nathis_terrorbird_2]]
+display = 9
+question = "Who use terrorbirds as mounts?"
+answer_1 = "Dwarves."
+answer_2 = "Gnomes."
+answer_3 = "Goblins."
+correct = 1
+
+[[dbrow.vm_nathis_terrorbird_3]]
+display = 9
+question = "Where do terrorbirds get most of their water?"
+answer_1 = "Streams and rivers."
+answer_2 = "Licking trees."
+answer_3 = "Eating plants."
+correct = 2
+
+[[dbrow.vm_nathis_terrorbird_4]]
+display = 9
+question = "How many claws do terrorbirds have?"
+answer_1 = "Two."
+answer_2 = "Four."
+answer_3 = "Six."
+correct = 1
+
+[[dbrow.vm_nathis_terrorbird_5]]
+display = 9
+question = "What do terrorbirds eat to aid digestion?"
+answer_1 = "Blurite."
+answer_2 = "Stones."
+answer_3 = "Paper."
+correct = 1
+
+[[dbrow.vm_nathis_terrorbird_6]]
+display = 9
+question = "How many teeth do terrorbirds have?"
+answer_1 = "28."
+answer_2 = "14."
+answer_3 = "0."
+correct = 2
+
+[[dbrow.vm_nathis_kalphite_1]]
+display = 10
+question = "Kalphites are ruled by a...?"
+answer_1 = "King."
+answer_2 = "Pasha."
+answer_3 = "Caliph."
+correct = 1
+
+[[dbrow.vm_nathis_kalphite_2]]
+display = 10
+question = "What is the lowest caste in kalphite society?"
+answer_1 = "Prince."
+answer_2 = "Soldier."
+answer_3 = "Worker."
+correct = 2
+
+[[dbrow.vm_nathis_kalphite_3]]
+display = 10
+question = "What are the armoured plates on a kalphite called?"
+answer_1 = "Hauberk."
+answer_2 = "Lamellae."
+answer_3 = "Shield."
+correct = 1
+
+[[dbrow.vm_nathis_kalphite_4]]
+display = 10
+question = "Are kalphites carnivores, herbivores or omnivores?"
+answer_1 = "Omnivores."
+answer_2 = "Herbivores."
+answer_3 = "Carnivores."
+correct = 2
+
+[[dbrow.vm_nathis_kalphite_5]]
+display = 10
+question = "What are kalphites assumed to have evolved from?"
+answer_1 = "Scarab beetles."
+answer_2 = "Penguins."
+answer_3 = "Dragons."
+
+[[dbrow.vm_nathis_kalphite_6]]
+display = 10
+question = "Name the prominent figure in kalphite mythology?"
+answer_1 = "Postie Pete."
+answer_2 = "Scabaras."
+answer_3 = "Jorral the Historian."
+correct = 1
+
+[[dbrow.vm_nathis_monkey_1]]
+display = 11
+question = "Which type of primates do monkeys belong to?"
+answer_1 = "Simian."
+answer_2 = "Hominid."
+answer_3 = "Lagomorpha."
+
+[[dbrow.vm_nathis_monkey_2]]
+display = 11
+question = "Which have the lighter colour: Karamjan or Harmless monkeys?"
+answer_1 = "They are the same."
+answer_2 = "Karamjan."
+answer_3 = "Harmless."
+correct = 2
+
+[[dbrow.vm_nathis_monkey_3]]
+display = 11
+question = "Monkeys love bananas. What else do they like to eat?"
+answer_1 = "Chilli."
+answer_2 = "Seaweed."
+answer_3 = "Bitternuts."
+correct = 2
+
+[[dbrow.vm_nathis_monkey_4]]
+display = 11
+question = "There are two known families of monkeys. One is Karamjan, the other is...?"
+answer_1 = "Pointless."
+answer_2 = "Harmless."
+answer_3 = "Hairless."
+correct = 1
+
+[[dbrow.vm_nathis_monkey_5]]
+display = 11
+question = "What colour mohawk do Karamjan monkeys have?"
+answer_1 = "Red."
+answer_2 = "Blue."
+answer_3 = "Green."
+
+[[dbrow.vm_nathis_monkey_6]]
+display = 11
+question = "What have Karamjan monkeys taken a deep dislike to?"
+answer_1 = "Seaweed."
+answer_2 = "Chilli."
+answer_3 = "Taxes."
+
+[[dbrow.vm_nathis_seaslug_1]]
+display = 12
+question = "We assume that sea slugs have a stinging organ on their soft skin - what is it called?"
+answer_1 = "Nematocysts."
+answer_2 = "Hematocysts."
+answer_3 = "Pematocysts."
+
+[[dbrow.vm_nathis_seaslug_2]]
+display = 12
+question = "Why has the museum never examined a live sea slug?"
+answer_1 = "The sea slugs are shy."
+answer_2 = "The researchers keep vanishing."
+answer_3 = "Sea slugs are extinct."
+correct = 1
+
+[[dbrow.vm_nathis_seaslug_3]]
+display = 12
+question = "What do we think the sea slug feeds upon?"
+answer_1 = "Blood."
+answer_2 = "Seaweed."
+answer_3 = "Insects."
+correct = 1
+
+[[dbrow.vm_nathis_seaslug_4]]
+display = 12
+question = "What are the two fangs presumed to be used for?"
+answer_1 = "Defense or display."
+answer_2 = "Attacking prey."
+answer_3 = "Latching on to objects."
+
+[[dbrow.vm_nathis_seaslug_5]]
+display = 12
+question = "Off of which coastline would you find sea slugs?"
+answer_1 = "Karamja."
+answer_2 = "Miscellania."
+answer_3 = "Ardougne."
+correct = 2
+
+[[dbrow.vm_nathis_seaslug_6]]
+display = 12
+question = "In what way are sea slugs similar to snails?"
+answer_1 = "They eat lettuce."
+answer_2 = "They move very slowly."
+answer_3 = "They have a hard shell."
+correct = 2
+
+[[dbrow.vm_nathis_snake_1]]
+display = 13
+question = "What is snake venom adapted from?"
+answer_1 = "Ear wax."
+answer_2 = "Stomach acid."
+answer_3 = "Saliva."
+correct = 1
+
+[[dbrow.vm_nathis_snake_2]]
+display = 13
+question = "Aside from their noses, what do snakes use to smell?"
+answer_1 = "Tongue."
+answer_2 = "Eyes."
+answer_3 = "Ears."
+
+[[dbrow.vm_nathis_snake_3]]
+display = 13
+question = "If a snake sticks its tongue out at you, what is it doing?"
+answer_1 = "Being rude."
+answer_2 = "Seeing how you taste."
+answer_3 = "Seeing how you smell."
+correct = 2
+
+[[dbrow.vm_nathis_snake_4]]
+display = 13
+question = "If some snakes use venom to kill their prey, what do other snakes use?"
+answer_1 = "Fire."
+answer_2 = "Constriction."
+answer_3 = "Magic."
+correct = 1
+
+[[dbrow.vm_nathis_snake_5]]
+display = 13
+question = "Lizards and snakes belong to the same order - what is it?"
+answer_1 = "Squamata."
+answer_2 = "Insecta."
+answer_3 = "Sarcopterghii."
+
+[[dbrow.vm_nathis_snake_6]]
+display = 13
+question = "Which habitat do snakes prefer?"
+answer_1 = "The desert."
+answer_2 = "The ocean."
+answer_3 = "Anywhere."
+correct = 2
+
+[[dbrow.vm_nathis_snail_1]]
+display = 14
+question = "What is special about the shell of the giant Morytanian snail?"
+answer_1 = "It glows in the dark."
+answer_2 = "It is very tasty."
+answer_3 = "It is resistant to acid."
+correct = 2
+
+[[dbrow.vm_nathis_snail_2]]
+display = 14
+question = "How do Morytanian snails capture their prey?"
+answer_1 = "Aggressive marketing."
+answer_2 = "Spitting acid."
+answer_3 = "Hex them until they glow."
+correct = 1
+
+[[dbrow.vm_nathis_snail_3]]
+display = 14
+question = "Which of these is a snail byproduct?"
+answer_1 = "Fireproof oil."
+answer_2 = "A musical instrument"
+answer_3 = "Snail-a-cola."
+
+[[dbrow.vm_nathis_snail_4]]
+display = 14
+question = "What does 'Achatina Acidia' mean?"
+answer_1 = "Giant acid-spitting snail."
+answer_2 = "Acid-spitting snail."
+answer_3 = "Giant cheese-spitting snail."
+correct = 1
+
+[[dbrow.vm_nathis_snail_5]]
+display = 14
+question = "How do snails move?"
+answer_1 = "Flapping their wings."
+answer_2 = "Contracting and stretching."
+answer_3 = "Hopping about."
+correct = 1
+
+[[dbrow.vm_nathis_snail_6]]
+display = 14
+question = "What is the 'trapdoor', which snails use to cover the entrance to their shells called?"
+answer_1 = "An operculum."
+answer_2 = "A caldarium."
+answer_3 = "A tavernium."

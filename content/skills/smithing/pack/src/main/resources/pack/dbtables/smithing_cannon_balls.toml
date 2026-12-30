@@ -1,0 +1,42 @@
+[[dbtable.smithing_cannon_balls]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Smelt"
+
+[[dbrow.bronze_cannon_ball]]
+input = "obj.bronze_bar"
+statReq = ["stat.smithing", 5]
+xp = 88
+output = "obj.bronze_cannonball"
+
+[[dbrow.iron_cannon_ball]]
+input = "obj.iron_bar"
+statReq = ["stat.smithing", 20]
+xp = 172
+output = "obj.iron_cannonball"
+
+[[dbrow.steel_cannon_ball]]
+input = "obj.steel_bar"
+statReq = ["stat.smithing", 35]
+xp = 256
+output = "obj.mcannonball"
+
+[[dbrow.mithril_cannon_ball]]
+input = "obj.mithril_bar"
+statReq = ["stat.smithing", 55]
+xp = 340
+output = "obj.mithril_cannonball"
+
+[[dbrow.adamantite_cannon_ball]]
+input = "obj.adamantite_bar"
+statReq = ["stat.smithing", 75]
+xp = 424
+output = "obj.adamant_cannonball"
+
+[[dbrow.runite_cannon_ball]]
+input = "obj.runite_bar"
+statReq = ["stat.smithing", 90]
+xp = 508
+output = "obj.rune_cannonball"
