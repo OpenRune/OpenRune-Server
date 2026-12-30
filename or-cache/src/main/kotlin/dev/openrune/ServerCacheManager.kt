@@ -114,6 +114,7 @@ object ServerCacheManager {
     var PROJANIM: CacheVarLiteral = CacheVarLiteral.registerExternal(253, '[', name = "PROJANIM")
     var VARBIT: CacheVarLiteral = CacheVarLiteral.registerExternal(254, ']', name = "VARBIT")
 
+    @Synchronized
     fun init(rev: Int): Cache {
         startJs5Preload()
         measureStep("gamevals") { GameValProvider.load() }
@@ -185,6 +186,7 @@ object ServerCacheManager {
         return init(cache, rev)
     }
 
+    @Synchronized
     fun init(cache: Cache, rev: Int): Cache {
         startJs5Preload()
 
