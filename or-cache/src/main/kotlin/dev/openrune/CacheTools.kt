@@ -26,6 +26,7 @@ import dev.openrune.codegen.startGeneration
 import dev.openrune.definition.GameValGroupTypes
 import dev.openrune.definition.constants.ConstantProvider
 import dev.openrune.definition.dbtables.DBTable
+import dev.openrune.definition.dbtables.toml.DbTableToml
 import dev.openrune.definition.type.DBRowType
 import dev.openrune.definition.type.DBTableType
 import dev.openrune.definition.type.EnumType
@@ -37,7 +38,6 @@ import dev.openrune.gamevals.GamevalDumper
 import dev.openrune.gamevals.GeneratedGameVals
 import dev.openrune.map.packing.MapPackers
 import dev.openrune.pack.PluginPacks
-import dev.openrune.definition.dbtables.toml.DbTableToml
 import dev.openrune.tables.bindDbResolveContext
 import dev.openrune.tables.registerDbTableSupport
 import dev.openrune.toml.rsconfig.rsconfig
@@ -185,7 +185,7 @@ private fun checkGamevals(args: Array<String>) {
             registerCacheLiterals()
             ConstantProvider.load(provider)
             val packs = PluginPacks.discover(projectRoot)
-            val tables = tablesToPack()
+            val tables = tablesToPack(cache = null)
             ProjectGamevalNames.collect(provider, packs.active, tables)
         }
     val result =
@@ -404,7 +404,7 @@ fun tablesToPack(): List<DBTable> {
     }
 }
 
-fun tablesToPack(cache: Cache): List<DBTable> {
+fun tablesToPack(cache: Cache?): List<DBTable> {
     bindDbResolveContext(cache, revision.first, loadSlayerData())
     return emptyList()
 }
