@@ -1,5 +1,6 @@
 plugins {
     id("base-conventions")
+    id("integration-test-suite")
     id("game-cache-test-conventions")
 }
 
@@ -46,4 +47,11 @@ dependencies {
     testImplementation(projects.api.registry)
     testImplementation(projects.api.testing.testCapture)
     testImplementation(projects.api.testing.testRandom)
+    integrationImplementation(projects.api.hitPlugin)
+    integrationImplementation(projects.api.invPlugin)
+    integrationImplementation(projects.api.net)
+    integrationImplementation(projects.api.repo)
+    integrationImplementation(projects.api.script)
+    integrationImplementation(projects.engine.coroutine)
+    integrationImplementation(libs.rsprot.api)
 }

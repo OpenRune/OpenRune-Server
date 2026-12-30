@@ -22,6 +22,7 @@ import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.server.config.ServerConfig
@@ -42,6 +43,7 @@ constructor(
     private val areaChecker: AreaChecker,
     private val config: ServerConfig,
     private val respawnPoint: PlayerRespawnPoint,
+    private val worldRepo: WorldRepository,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (teleport in SpellTeleport.entries) {
@@ -159,6 +161,15 @@ constructor(
             spotanim(stage.spotanim, height = stage.spotanimHeight)
         }
         anim(stage.anim)
+        if (stage.sound != null) {
+            soundArea(
+                worldRepo,
+                player.coords,
+                stage.sound,
+                radius = HomeTeleportSoundRadius,
+                size = 0,
+            )
+        }
         val next = HomeTeleportStage.entries.getOrNull(stage.ordinal + 1)
         if (next != null) {
             val cycles = next.tick - stage.tick + SameTickQueue
@@ -267,19 +278,41 @@ constructor(
     private enum class HomeTeleportStage(
         val anim: String,
         val spotanim: String?,
+        val sound: String?,
         val tick: Int,
         val spotanimHeight: Int = 0,
     ) {
-        DrawCircle("seq.aide_drawing_chalk_circle", "spotanim.aide_chalk_circle", tick = 1),
-        SitDown("seq.aide_sitting_down_crosslegged", spotanim = null, tick = 7),
-        GetBook("seq.aide_player_getting_book", "spotanim.aide_player_book_get", tick = 13),
+        DrawCircle(
+            "seq.aide_drawing_chalk_circle",
+            "spotanim.aide_chalk_circle",
+            "synth.aide_teleport_chalk",
+            tick = 1,
+        ),
+        SitDown(
+            "seq.aide_sitting_down_crosslegged",
+            spotanim = null,
+            "synth.aide_teleport_sitdown",
+            tick = 7,
+        ),
+        GetBook(
+            "seq.aide_player_getting_book",
+            "spotanim.aide_player_book_get",
+            "synth.aide_teleport_book",
+            tick = 13,
+        ),
         Recite(
             "seq.aide_reciting_incantation",
             "spotanim.aide_player_book_portal",
+            "synth.aide_teleport_portal",
             tick = 17,
             spotanimHeight = 65526,
         ),
-        Teleport("seq.aide_player_teleporting", "spotanim.aide_player_teleport", tick = 21),
+        Teleport(
+            "seq.aide_player_teleporting",
+            "spotanim.aide_player_teleport",
+            sound = null,
+            tick = 21,
+        ),
     }
 
     private enum class SpellTeleport(
@@ -507,6 +540,7 @@ constructor(
         private const val HomeTeleportQueue = "queue.home_teleport"
         private const val HomeTeleportTimer = "varp.aide_tele_timer"
         private const val HomeTeleportLandingTick = 24
+        private const val HomeTeleportSoundRadius = 4
 
         // A weak queue added before or during queue processing is decremented on that same tick.
         private const val SameTickQueue = 1

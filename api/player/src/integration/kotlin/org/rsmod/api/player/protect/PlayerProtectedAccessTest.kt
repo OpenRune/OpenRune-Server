@@ -12,7 +12,7 @@ import org.rsmod.api.testing.GameTestState
 class PlayerProtectedAccessTest {
     @Test
     fun GameTestState.`lambda exits gracefully when protected access is lost`() = runBasicGameTest {
-        withPlayer {
+        withPlayerInit {
             var launched = false
             var unreachableInput: Int? = null
             val initialized = withProtectedAccess {
@@ -48,7 +48,7 @@ class PlayerProtectedAccessTest {
 
     @Test
     fun GameTestState.`lambda continues normally with protected access`() = runBasicGameTest {
-        withPlayer {
+        withPlayerInit {
             var launched = false
             var validInput: Int? = null
             val initialized = withProtectedAccess {

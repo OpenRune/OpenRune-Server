@@ -7,10 +7,6 @@ class HunterTrapPluginPack : PluginPack() {
     override fun dbTables(): List<DBTable> =
         listOf(
             HunterTrapsTable.hunterTraps(),
-            HunterTrapCreaturesTable.hunterTrapCreatures(),
-            HunterActivityTables.outfit(),
-            HunterActivityTables.rabbitSnare(),
-            HunterActivityTables.trapRules(),
             HunterNetTrapTable.netTraps(),
             HunterDeadfallTable.deadfalls(),
             HunterPitfallTable.pitfalls(),
@@ -18,10 +14,15 @@ class HunterTrapPluginPack : PluginPack() {
             HunterActivityTables.netTrap(),
             HunterActivityTables.deadfallRules(),
             HunterActivityTables.pitfallRules(),
+            HunterTrapCreaturesTable.hunterTrapCreatures(),
+            HunterActivityTables.outfit(),
+            HunterActivityTables.rabbitSnare(),
+            HunterActivityTables.trapRules(),
             HunterTrackingTable.tracking(),
             HunterActivityTables.trackingRules(),
             HunterFalconryTable.falconry(),
             HunterActivityTables.falconryFees(),
             HunterActivityTables.falconryRules(),
+            HunterActivityTables.birdHouse(),
         )
 }

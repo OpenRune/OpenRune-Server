@@ -5,6 +5,17 @@ import dev.openrune.definition.dbtables.dbTable
 import dev.openrune.definition.util.VarType
 
 object HunterActivityTables {
+    fun trackingRules() =
+        dbTable("dbtable.hunter_tracking_rules", serverOnly = true) {
+            column("fail_levels", 0, VarType.INT)
+            column("pursuit_charges", 1, VarType.INT)
+
+            row("dbrow.hunter_tracking_rules") {
+                column(0, 2)
+                column(1, 10)
+            }
+        }
+
     fun falconryFees() =
         dbTable("dbtable.hunter_falconry_fees", serverOnly = true) {
             column("fee", 0, VarType.INT)
@@ -13,6 +24,36 @@ object HunterActivityTables {
             row("dbrow.hunter_falconry_fees") {
                 column(0, 500)
                 column(1, 500_000)
+            }
+        }
+
+    fun falconryRules() =
+        dbTable("dbtable.hunter_falconry_rules", serverOnly = true) {
+            column("leave_prey_ticks", 0, VarType.INT)
+            column("kebbit_respawn_ticks", 1, VarType.INT)
+            column("falcon_ticks", 2, VarType.INT)
+            column("perch_range", 3, VarType.INT)
+            column("perch_ticks", 4, VarType.INT)
+            column("perch_spotanims", 5, VarType.INT, VarType.STRING, VarType.STRING)
+
+            row("dbrow.hunter_falconry_rules") {
+                column(0, 101)
+                column(1, 7)
+                column(2, 110)
+                // UNVERIFIED: perches at most 4 tiles away (guess; none farther is recorded)
+                column(3, 4)
+                column(4, 17)
+                column(
+                    5,
+                    listOf(
+                        1,
+                        "spotanim.falcon_hit_post1",
+                        "spotanim.falcon_launch_anim1",
+                        3,
+                        "spotanim.falcon_hit_post3",
+                        "spotanim.falcon_launch_anim3",
+                    ),
+                )
             }
         }
 
@@ -68,17 +109,6 @@ object HunterActivityTables {
                 column(4, 100)
                 column(5, 300)
                 column(6, 100)
-            }
-        }
-
-    fun trackingRules() =
-        dbTable("dbtable.hunter_tracking_rules", serverOnly = true) {
-            column("fail_levels", 0, VarType.INT)
-            column("pursuit_charges", 1, VarType.INT)
-
-            row("dbrow.hunter_tracking_rules") {
-                column(0, 2)
-                column(1, 10)
             }
         }
 
@@ -162,33 +192,25 @@ object HunterActivityTables {
             "loc.hunting_pitfall_25",
         )
 
-    fun falconryRules() =
-        dbTable("dbtable.hunter_falconry_rules", serverOnly = true) {
-            column("leave_prey_ticks", 0, VarType.INT)
-            column("kebbit_respawn_ticks", 1, VarType.INT)
-            column("falcon_ticks", 2, VarType.INT)
-            column("perch_range", 3, VarType.INT)
-            column("perch_ticks", 4, VarType.INT)
-            column("perch_spotanims", 5, VarType.INT, VarType.STRING, VarType.STRING)
+    fun birdHouse() =
+        dbTable("dbtable.hunter_bird_house", serverOnly = true) {
+            column("seeds_needed", 0, VarType.INT)
+            column("full_minutes", 1, VarType.INT)
+            column("birds", 2, VarType.INT)
+            column("nest_rolls", 3, VarType.INT)
+            column("seed_nest_low", 4, VarType.INT)
+            column("seed_nest_high", 5, VarType.INT)
+            column("loot_source", 6, VarType.INT)
 
-            row("dbrow.hunter_falconry_rules") {
-                column(0, 101)
-                column(1, 7)
-                column(2, 110)
-                // UNVERIFIED: perches at most 4 tiles away (guess; none farther is recorded)
-                column(3, 4)
-                column(4, 17)
-                column(
-                    5,
-                    listOf(
-                        1,
-                        "spotanim.falcon_hit_post1",
-                        "spotanim.falcon_launch_anim1",
-                        3,
-                        "spotanim.falcon_hit_post3",
-                        "spotanim.falcon_launch_anim3",
-                    ),
-                )
+            row("dbrow.hunter_bird_house") {
+                column(0, 10)
+                // UNVERIFIED: a house is full after exactly 50 minutes (the wiki says about 50)
+                column(1, 50)
+                column(2, 10)
+                column(3, 5)
+                column(4, 0)
+                column(5, 200)
+                column(6, 45)
             }
         }
 }

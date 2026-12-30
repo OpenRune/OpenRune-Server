@@ -1,0 +1,530 @@
+# UNVERIFIED: the patrols of the autumn garden were only seen on a Leagues world.
+
+[[npc]]
+id = "npc.100_osman_winter_elemental_1"
+inherit = "npc.100_osman_winter_elemental_1"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2899, z = 5468, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2898, z = 5468, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2897, z = 5468, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2897, z = 5466, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2897, z = 5468, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2899, z = 5468, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2899, z = 5466, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_winter_elemental_2"
+inherit = "npc.100_osman_winter_elemental_2"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2897, z = 5470, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2891, z = 5470, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_winter_elemental_3"
+inherit = "npc.100_osman_winter_elemental_3"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2897, z = 5471, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2899, z = 5471, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2899, z = 5478, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2897, z = 5478, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_winter_elemental_4"
+inherit = "npc.100_osman_winter_elemental_4"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2898, z = 5480, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2896, z = 5481, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2896, z = 5483, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2900, z = 5483, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2900, z = 5480, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_winter_elemental_5"
+inherit = "npc.100_osman_winter_elemental_5"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2896, z = 5483, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2896, z = 5481, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2891, z = 5481, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2891, z = 5483, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_winter_elemental_6"
+inherit = "npc.100_osman_winter_elemental_6"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2889, z = 5485, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2900, z = 5485, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_spring_elemental_1"
+inherit = "npc.100_osman_spring_elemental_1"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2922, z = 5459, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2922, z = 5471, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_spring_elemental_2"
+inherit = "npc.100_osman_spring_elemental_2"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2928, z = 5463, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2928, z = 5461, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2924, z = 5461, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2924, z = 5463, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_spring_elemental_3"
+inherit = "npc.100_osman_spring_elemental_3"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2926, z = 5458, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2924, z = 5458, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2924, z = 5461, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2926, z = 5461, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_spring_elemental_4"
+inherit = "npc.100_osman_spring_elemental_4"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2934, z = 5458, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2928, z = 5458, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2928, z = 5460, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2934, z = 5460, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_spring_elemental_5"
+inherit = "npc.100_osman_spring_elemental_5"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2935, z = 5461, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2935, z = 5468, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_spring_elemental_6"
+inherit = "npc.100_osman_spring_elemental_6"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2935, z = 5469, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2928, z = 5469, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_spring_elemental_7"
+inherit = "npc.100_osman_spring_elemental_7"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2925, z = 5464, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2925, z = 5475, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_spring_elemental_8"
+inherit = "npc.100_osman_spring_elemental_8"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2931, z = 5470, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2931, z = 5477, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_autumn_elemental_1"
+inherit = "npc.100_osman_autumn_elemental_1"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2908, z = 5460, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2898, z = 5460, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_autumn_elemental_2"
+inherit = "npc.100_osman_autumn_elemental_2"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2900, z = 5450, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2900, z = 5455, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_autumn_elemental_3"
+inherit = "npc.100_osman_autumn_elemental_3"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2905, z = 5449, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2899, z = 5449, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_autumn_elemental_4"
+inherit = "npc.100_osman_autumn_elemental_4"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2903, z = 5455, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2905, z = 5455, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2905, z = 5451, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2903, z = 5451, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_autumn_elemental_5"
+inherit = "npc.100_osman_autumn_elemental_5"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2917, z = 5457, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2904, z = 5457, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_autumn_elemental_6"
+inherit = "npc.100_osman_autumn_elemental_6"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2908, z = 5455, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2917, z = 5455, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_summer_elemental_1"
+inherit = "npc.100_osman_summer_elemental_1"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2907, z = 5483, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2907, z = 5488, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_summer_elemental_2"
+inherit = "npc.100_osman_summer_elemental_2"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2907, z = 5490, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2907, z = 5495, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_summer_elemental_3"
+inherit = "npc.100_osman_summer_elemental_3"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2910, z = 5487, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2910, z = 5493, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_summer_elemental_4"
+inherit = "npc.100_osman_summer_elemental_4"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2915, z = 5485, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2915, z = 5483, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2918, z = 5483, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2918, z = 5485, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2915, z = 5485, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2915, z = 5483, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2912, z = 5483, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2912, z = 5485, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_summer_elemental_5"
+inherit = "npc.100_osman_summer_elemental_5"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2923, z = 5486, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2921, z = 5486, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2923, z = 5486, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2923, z = 5490, level = 0 }
+
+[[npc]]
+id = "npc.100_osman_summer_elemental_6"
+inherit = "npc.100_osman_summer_elemental_6"
+defaultMode = "Patrol"
+moveRestrict = "PassThru"
+blockWalk = "None"
+timer = 1
+attackRange = 10
+maxRange = 64
+
+[[npc.waypoints]]
+destination = { x = 2921, z = 5491, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2923, z = 5491, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2923, z = 5495, level = 0 }
+
+[[npc.waypoints]]
+destination = { x = 2921, z = 5495, level = 0 }
+
+# UNVERIFIED: both flights were only seen on a Leagues world.
+[[projectile]]
+isServerOnly = true
+id = "projanim.sorceress_garden_elemental_curse"
+startHeight = 31
+endHeight = 31
+delay = 61
+angle = 16
+lengthAdjustment = -15
+progress = 0
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.sorceress_garden_apprentice_curse"
+startHeight = 31
+endHeight = 31
+delay = 61
+angle = 16
+lengthAdjustment = 39
+progress = 128
+stepMultiplier = 0

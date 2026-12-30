@@ -20,8 +20,9 @@ private const val OUTPUT = "npc_combat_stats.toml"
 private const val LIVE_CACHE = ".data/cache/LIVE"
 
 /**
- * Writes the npc combat stats the client cache does not ship to `npc_combat_stats.toml`, from the
- * wiki's monster infoboxes. A stat another config already sets for an npc is left to that config.
+ * Writes the npc combat stats and respawn times the client cache does not ship to
+ * `npc_combat_stats.toml`, from the wiki's monster infoboxes. A value another config already sets
+ * for an npc is left to that config.
  * To correct an npc by hand, set the value in `npcs.toml` and run this again.
  *
  *     ./gradlew :tools:wiki-dumping:dumpNpcCombatStats
@@ -34,7 +35,7 @@ fun main(args: Array<String>) {
 
     val infoboxes = runBlocking {
         BucketSource(bucketCacheDir(root.toString()), offline = "--offline" in args)
-            .monsterInfoboxes(MissingCombatStats.WIKI_FIELDS, cacheKey = "combat-stats")
+            .monsterInfoboxes(MissingCombatStats.WIKI_FIELDS, cacheKey = "npc-stats")
     }
     val versions =
         infoboxes.flatMap { box -> box.ids.map { it to box } }.groupBy({ it.first }, { it.second })
