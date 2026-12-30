@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.hunter
 
+import dev.or2.central.account.Rights
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.SpotanimType
@@ -10,6 +11,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.table.hunter.HunterCropCirclesRow
 import org.rsmod.game.entity.Npc
@@ -52,6 +54,11 @@ constructor(
             process(tick % STAY_TICKS)
             tick++
         }
+        onCommand("cropcircle") {
+            requiredRights = Rights.ADMINISTRATOR
+            desc = "Move the crop circle to the nearest field, drawn"
+            cheat { moveTo(ROW.fields.indices.minBy { ROW.fields[it].t0.chebyshevDistance(player.coords) }) }
+        }
     }
 
     // UNVERIFIED: the number of each field but the one south of Varrock (guess)
@@ -65,6 +72,13 @@ constructor(
             phase in FIRST_STEP_TICK..LAST_STEP_TICK -> step(phase / SIDE_TICKS - 1, phase % SIDE_TICKS)
             phase == DRAWN_TICK -> appear()
         }
+    }
+
+    private fun moveTo(field: Int) {
+        drawer.resolve(npcList)?.let { npcRepo.del(it, Int.MAX_VALUE) }
+        if (ROW.fields[field].t0 != centre) circle().forEach { locRepo.del(it, Int.MAX_VALUE) }
+        first = field
+        tick = DRAWN_TICK
     }
 
     private fun arrive() {
@@ -88,14 +102,18 @@ constructor(
     }
 
     private fun appear() {
-        for ((type, dx, dz, angle) in ROW.locs) {
-            val entity = LocEntity(type.id, LocShape.CentrepieceStraight.id, angle)
-            val loc = LocInfo(LocLayerConstants.of(entity.shape), centre.translate(dx, dz), entity)
+        for (loc in circle()) {
             locRepo.findPendingRespawn(loc.coords, loc.layer)?.let { locRepo.add(it, Int.MAX_VALUE) }
             locRepo.add(loc, END_TICK - DRAWN_TICK)
         }
         puff()
     }
+
+    private fun circle(): List<LocInfo> =
+        ROW.locs.map { (type, dx, dz, angle) ->
+            val entity = LocEntity(type.id, LocShape.CentrepieceStraight.id, angle)
+            LocInfo(LocLayerConstants.of(entity.shape), centre.translate(dx, dz), entity)
+        }
 
     private fun puff() {
         val spotanim = SpotanimType(ImplingSpawns.SMOKE_PUFF.asRSCM(RSCMType.SPOTANIM))
