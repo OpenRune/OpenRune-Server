@@ -1,0 +1,76 @@
+[[mesanim]]
+id = "mesanim.arcquest_lord"
+len1 = "seq.arceuus_lord_ready"
+len2 = "seq.arceuus_lord_ready"
+len3 = "seq.arceuus_lord_ready"
+len4 = "seq.arceuus_lord_ready"
+
+[[mesanim]]
+id = "mesanim.arcquest_tasakaal"
+len1 = "seq.tasa_kaal_chathead_ready"
+len2 = "seq.tasa_kaal_chathead_ready"
+len3 = "seq.tasa_kaal_chathead_ready"
+len4 = "seq.tasa_kaal_chathead_ready"
+
+[[npc]]
+isServerOnly = true
+id = "npc.arcquest_ghost1"
+inherit = "npc.arcquest_ghost1"
+[npc.params]
+"param.attackrate" = 4
+"param.attack_anim" = "seq.ghost_update_normal_attack"
+"param.defend_anim" = "seq.ghost_update_normal_defend"
+"param.death_anim" = "seq.ghost_update_normal_death"
+"param.attack_sound" = "synth.ghost_attack"
+"param.defend_sound" = "synth.ghost_hit"
+"param.death_sound" = "synth.ghost_death"
+"param.npc_attack_type" = "category.attacktype_crush"
+
+[[npc]]
+isServerOnly = true
+id = "npc.arcquest_ghost2"
+inherit = "npc.arcquest_ghost2"
+[npc.params]
+"param.attackrate" = 4
+"param.attack_anim" = "seq.ghost_update_normal_attack"
+"param.defend_anim" = "seq.ghost_update_normal_defend"
+"param.death_anim" = "seq.ghost_update_normal_death"
+"param.attack_sound" = "synth.ghost_attack"
+"param.defend_sound" = "synth.ghost_hit"
+"param.death_sound" = "synth.ghost_death"
+"param.npc_attack_type" = "category.attacktype_crush"
+
+[[npc]]
+isServerOnly = true
+id = "npc.arcquest_soul"
+inherit = "npc.arcquest_soul"
+[npc.params]
+"param.attackrate" = 4
+"param.attack_anim" = "seq.zombie_update_attack_normal"
+"param.defend_anim" = "seq.zombie_update_defend_normal"
+"param.death_anim" = "seq.zombie_update_death_normal"
+"param.attack_sound" = "synth.zombie_attack"
+"param.defend_sound" = "synth.zombie_hit"
+"param.death_sound" = "synth.zombie_death"
+"param.npc_attack_type" = "category.attacktype_crush"
+
+[[npc]]
+isServerOnly = true
+id = "npc.arceuus_towerguardian"
+inherit = "npc.arceuus_towerguardian"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+isServerOnly = true
+id = "npc.trobin_arceuus"
+inherit = "npc.trobin_arceuus"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+isServerOnly = true
+id = "npc.trobin_arceuus_focus"
+inherit = "npc.trobin_arceuus_focus"
+wanderRange = 0
+respawnDir = "East"
