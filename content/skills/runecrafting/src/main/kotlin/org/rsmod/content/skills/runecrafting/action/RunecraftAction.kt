@@ -432,7 +432,12 @@ object RunecraftAction {
             else -> 1.0
         }
 
-    suspend fun ProtectedAccess.craftCombination(combo: ComboruneRecipeRow, xpMods: XpModifiers) {
+    suspend fun ProtectedAccess.craftCombination(
+        combo: ComboruneRecipeRow,
+        xpMods: XpModifiers,
+        lootTracker: RunecraftLootTracker,
+        altarId: Int,
+    ) {
         val output = combo.output ?: return
         val input = combo.input ?: return
         val talisman = combo.talisman ?: return
@@ -501,6 +506,7 @@ object RunecraftAction {
         if (!crafted) {
             return
         }
+        lootTracker.track(player, altarId, output.id, totalRunes)
         if (wearingBinding) {
             consumeChargeAfterCombo()
         }
