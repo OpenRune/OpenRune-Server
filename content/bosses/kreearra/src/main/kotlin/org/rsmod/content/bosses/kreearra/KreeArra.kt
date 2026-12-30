@@ -3,7 +3,6 @@ package org.rsmod.content.bosses.kreearra
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
-import kotlin.math.sign
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
@@ -22,13 +21,10 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcStateEvents
-import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.type.getOrNull
-import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.module.PluginModule
 import org.rsmod.plugin.scripts.ScriptContext
-import org.rsmod.routefinder.StepValidator
 
 class KreeArra @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
 
@@ -38,26 +34,6 @@ class KreeArra @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
         BossCombat.register(this, spec, deps)
 
         onEvent<NpcStateEvents.Respawn> { if (npc.id == avatarId) respawnDeadBodyguards(npc) }
-
-        deps.extensionRegistry.register(BLOW_BACK) { _, npc, target, _ -> blowBack(npc, target) }
-        deps.extensionRegistry.register(SWOOP) { _, npc, _, _ ->
-            npc.apRangeOverride = 1
-            deps.worldQueues.add(SWOOP_TICKS) { npc.apRangeOverride = null }
-        }
-    }
-
-    /** Recorded players kept attacking through the push, so their interaction survives it. */
-    private fun blowBack(npc: Npc, player: Player) {
-        val from = player.coords
-        val steps = StepValidator(deps.collision)
-        val centre = npc.coords.translate(npc.size / 2, npc.size / 2)
-        val dest =
-            blowBackTile(from, centre) { dx, dz ->
-                steps.canTravel(from.level, from.x, from.z, dx, dz)
-            } ?: return
-        val interaction = player.interaction
-        PathingEntityCommon.teleport(player, deps.collision, dest)
-        player.interaction = interaction
     }
 
     private fun respawnDeadBodyguards(avatar: Npc) {
@@ -106,17 +82,18 @@ class KreeArra @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
                     }
                 }
 
-            val swoop = ability("swoop", external(SWOOP), attackDelay = 1)
+            val swoop =
+                ability("swoop", approach(SWOOP_TICKS, range = SWOOP_RANGE), attackDelay = 1)
 
             phase("combat") {
                 weightedSelectorRandom {
-                    val outOfReach = Unchallenged and !WithinMeleeRange
-                    +random(windRanged, weight = 1, requires = !Unchallenged)
-                    +random(magic, weight = 1, requires = !Unchallenged)
-                    +random(claw, weight = 1, requires = Unchallenged and WithinMeleeRange)
-                    +random(swoop, weight = 1, requires = outOfReach and !SwoopBlocked)
-                    +random(windRanged, weight = 1, requires = outOfReach and SwoopBlocked)
-                    +random(magic, weight = 1, requires = outOfReach and SwoopBlocked)
+                    val outOfReach = UNCHALLENGED and !WithinMeleeRange
+                    +random(windRanged, weight = 1, requires = !UNCHALLENGED)
+                    +random(magic, weight = 1, requires = !UNCHALLENGED)
+                    +random(claw, weight = 1, requires = UNCHALLENGED and WithinMeleeRange)
+                    +random(swoop, weight = 1, requires = outOfReach and !SWOOP_BLOCKED)
+                    +random(windRanged, weight = 1, requires = outOfReach and SWOOP_BLOCKED)
+                    +random(magic, weight = 1, requires = outOfReach and SWOOP_BLOCKED)
                 }
             }
         }
@@ -141,10 +118,9 @@ class KreeArra @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
                 whenever(
                     chance(BLOW_BACK_PERCENT, 100),
                     parallel(
-                        playerAnim("seq.human_stunned"),
+                        pushBack("seq.human_stunned", tiles = 1, stunTicks = 0, alongWalls = true),
                         spotanim("spotanim.stunned", height = 124, target = CurrentTarget),
                         sound("synth.stunned", at = CurrentTargetTile),
-                        external(BLOW_BACK),
                     ),
                 ),
             ),
@@ -155,9 +131,8 @@ class KreeArra @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
         private const val BODYGUARD_CATEGORY = "category.godwars_armadyl_bodyguard"
         private const val BODYGUARD_SEARCH_RADIUS = 10
 
-        private const val BLOW_BACK = "kreearra.blow_back"
-        private const val SWOOP = "kreearra.swoop"
-        private const val SWOOP_TICKS = 4
+        private const val SWOOP_TICKS = 3
+        private const val SWOOP_RANGE = 1
 
         // UNVERIFIED: 140 of 313 recorded tornadoes pushed the player.
         private const val BLOW_BACK_PERCENT = 45
@@ -178,34 +153,19 @@ class KreeArra @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
             )
 
         // UNVERIFIED: the wiki only says he claws while nobody targets him.
-        private val Unchallenged =
+        private val UNCHALLENGED =
             Condition.Custom { npc, _ ->
                 npc.vars["varn.lastcombat"] + constants.combat_activecombat_delay <
                     npc.currentMapClock
             }
 
         // UNVERIFIED: tornadoes when his bodyguards stand in the way of a swoop.
-        private val SwoopBlocked =
+        private val SWOOP_BLOCKED =
             Condition.LastAbility("swoop") and
                 Condition.Custom { npc, _ ->
-                    npc.lastMovement <= npc.currentMapClock - SWOOP_TICKS
+                    npc.lastMovement < npc.currentMapClock - SWOOP_TICKS
                 }
     }
-}
-
-/** One tile away from [centre]; along a wall, only the free part of that step is taken. */
-internal fun blowBackTile(
-    from: CoordGrid,
-    centre: CoordGrid,
-    canStep: (dx: Int, dz: Int) -> Boolean,
-): CoordGrid? {
-    val dx = (from.x - centre.x).sign
-    val dz = (from.z - centre.z).sign
-    val (stepX, stepZ) =
-        listOf(dx to dz, dx to 0, 0 to dz).firstOrNull { (x, z) ->
-            (x != 0 || z != 0) && canStep(x, z)
-        } ?: return null
-    return from.translate(stepX, stepZ)
 }
 
 public class KreeArraModule : PluginModule() {
