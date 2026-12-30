@@ -1,0 +1,577 @@
+[[dbtable.potion_effect]]
+isServerOnly = true
+
+[columns]
+key = "STRING"
+kind = "STRING"
+skills = "STAT"
+base = { type = "INT", default = 0 }
+percent = { type = "INT", default = 0 }
+amount = { type = "INT", default = 0 }
+effects = "DBROW"
+excluded_skills = "STAT"
+restore_prayer = { type = "BOOLEAN", default = false }
+stamina = { type = "BOOLEAN", default = false }
+duration = { type = "INT", default = 0 }
+poison_immunity = { type = "INT", default = 0 }
+venom_immunity = { type = "INT", default = 0 }
+full_protection = { type = "BOOLEAN", default = false }
+cures_disease = { type = "BOOLEAN", default = false }
+handler = { type = "STRING", default = "" }
+base_effect = "DBROW"
+damage = { type = "INT", default = 0 }
+variant = { type = "STRING", default = "" }
+
+[[dbrow.effect_attack_boost]]
+key = "attack_boost"
+kind = "stat_boost"
+skills = "stat.attack"
+base = 3
+percent = 10
+
+[[dbrow.effect_strength_boost]]
+key = "strength_boost"
+kind = "stat_boost"
+skills = "stat.strength"
+base = 3
+percent = 10
+
+[[dbrow.effect_defence_boost]]
+key = "defence_boost"
+kind = "stat_boost"
+skills = "stat.defence"
+base = 3
+percent = 10
+
+[[dbrow.effect_combat_boost]]
+key = "combat_boost"
+kind = "stat_boost"
+skills = ["stat.attack", "stat.strength"]
+base = 3
+percent = 10
+
+[[dbrow.effect_super_attack_boost]]
+key = "super_attack_boost"
+kind = "stat_boost"
+skills = "stat.attack"
+base = 5
+percent = 15
+
+[[dbrow.effect_super_strength_boost]]
+key = "super_strength_boost"
+kind = "stat_boost"
+skills = "stat.strength"
+base = 5
+percent = 15
+
+[[dbrow.effect_super_defence_boost]]
+key = "super_defence_boost"
+kind = "stat_boost"
+skills = "stat.defence"
+base = 5
+percent = 15
+
+[[dbrow.effect_super_combat_boost]]
+key = "super_combat_boost"
+kind = "stat_boost"
+skills = [
+    "stat.attack",
+    "stat.strength",
+    "stat.defence",
+]
+base = 5
+percent = 15
+
+[[dbrow.effect_ranging_boost]]
+key = "ranging_boost"
+kind = "stat_boost"
+skills = "stat.ranged"
+base = 4
+percent = 10
+
+[[dbrow.effect_magic_boost]]
+key = "magic_boost"
+kind = "flat_stat_boost"
+skills = "stat.magic"
+amount = 4
+
+[[dbrow.effect_agility_boost]]
+key = "agility_boost"
+kind = "flat_stat_boost"
+skills = "stat.agility"
+amount = 3
+
+[[dbrow.effect_fishing_boost]]
+key = "fishing_boost"
+kind = "flat_stat_boost"
+skills = "stat.fishing"
+amount = 3
+
+[[dbrow.effect_hunter_boost]]
+key = "hunter_boost"
+kind = "flat_stat_boost"
+skills = "stat.hunter"
+amount = 3
+
+[[dbrow.effect_super_fishing_boost]]
+key = "super_fishing_boost"
+kind = "flat_stat_boost"
+skills = "stat.fishing"
+amount = 6
+
+[[dbrow.effect_extreme_energy_restore]]
+key = "extreme_energy_restore"
+kind = "run_energy"
+amount = 40
+
+[[dbrow.effect_super_hunter_boost]]
+key = "super_hunter_boost"
+kind = "flat_stat_boost"
+skills = "stat.hunter"
+amount = 6
+
+[[dbrow.effect_extended_stamina]]
+key = "extended_stamina"
+kind = "compound"
+effects = "dbrow.effect_extreme_energy_restore"
+stamina = true
+duration = 400
+
+[[dbrow.effect_armadyl_brew]]
+key = "armadyl_brew"
+kind = "handler"
+handler = "armadyl_brew"
+
+[[dbrow.effect_bastion_boost]]
+key = "bastion_boost"
+kind = "compound"
+effects = ["dbrow.effect_ranging_boost", "dbrow.effect_super_defence_boost"]
+
+[[dbrow.effect_battlemage_boost]]
+key = "battlemage_boost"
+kind = "compound"
+effects = ["dbrow.effect_magic_boost", "dbrow.effect_super_defence_boost"]
+
+[[dbrow.effect_restore_potion]]
+key = "restore_potion"
+kind = "stat_restore"
+skills = [
+    "stat.attack",
+    "stat.strength",
+    "stat.defence",
+    "stat.ranged",
+    "stat.magic",
+]
+base = 10
+percent = 30
+
+[[dbrow.effect_prayer_restore]]
+key = "prayer_restore"
+kind = "prayer_restore"
+base = 7
+percent = 25
+
+[[dbrow.effect_super_restore]]
+key = "super_restore"
+kind = "stat_restore"
+base = 8
+percent = 25
+excluded_skills = "stat.hitpoints"
+restore_prayer = true
+
+[[dbrow.effect_energy_restore]]
+key = "energy_restore"
+kind = "run_energy"
+amount = 15
+
+[[dbrow.effect_super_energy_restore]]
+key = "super_energy_restore"
+kind = "run_energy"
+amount = 20
+
+[[dbrow.effect_prayer_regeneration]]
+key = "prayer_regeneration"
+kind = "prayer_regeneration"
+duration = 800
+
+[[dbrow.effect_stamina]]
+key = "stamina"
+kind = "compound"
+effects = "dbrow.effect_super_energy_restore"
+stamina = true
+duration = 200
+
+[[dbrow.effect_antipoison]]
+key = "antipoison"
+kind = "poison_cure"
+poison_immunity = 150
+
+[[dbrow.effect_superantipoison]]
+key = "superantipoison"
+kind = "poison_cure"
+poison_immunity = 600
+
+[[dbrow.effect_antifire]]
+key = "antifire"
+kind = "dragonfire_protection"
+duration = 600
+
+[[dbrow.effect_super_antifire]]
+key = "super_antifire"
+kind = "dragonfire_protection"
+duration = 300
+full_protection = true
+
+[[dbrow.effect_anti_venom_plus]]
+key = "anti_venom_plus"
+kind = "venom_cure"
+poison_immunity = 1500
+venom_immunity = 300
+
+[[dbrow.effect_extended_anti_venom_plus]]
+key = "extended_anti_venom_plus"
+kind = "venom_cure"
+poison_immunity = 1700
+venom_immunity = 600
+
+[[dbrow.effect_sanfew_restore]]
+key = "sanfew_restore"
+kind = "stat_restore"
+base = 4
+percent = 30
+excluded_skills = "stat.hitpoints"
+restore_prayer = true
+
+[[dbrow.effect_sanfew_serum]]
+key = "sanfew_serum"
+kind = "compound"
+effects = ["dbrow.effect_sanfew_restore", "dbrow.effect_superantipoison"]
+duration = 1500
+cures_disease = true
+
+[[dbrow.effect_saradomin_brew]]
+key = "saradomin_brew"
+kind = "handler"
+handler = "saradomin_brew"
+
+[[dbrow.effect_zamorak_brew]]
+key = "zamorak_brew"
+kind = "handler"
+handler = "zamorak_brew"
+
+[[dbrow.effect_ancient_brew]]
+key = "ancient_brew"
+kind = "handler"
+handler = "ancient_brew"
+
+[[dbrow.effect_divine_super_attack_boost]]
+key = "divine_super_attack_boost"
+kind = "divine"
+duration = 500
+base_effect = "dbrow.effect_super_attack_boost"
+damage = 10
+
+[[dbrow.effect_divine_super_strength_boost]]
+key = "divine_super_strength_boost"
+kind = "divine"
+duration = 500
+base_effect = "dbrow.effect_super_strength_boost"
+damage = 10
+
+[[dbrow.effect_divine_super_defence_boost]]
+key = "divine_super_defence_boost"
+kind = "divine"
+duration = 500
+base_effect = "dbrow.effect_super_defence_boost"
+damage = 10
+
+[[dbrow.effect_divine_ranging_boost]]
+key = "divine_ranging_boost"
+kind = "divine"
+duration = 500
+base_effect = "dbrow.effect_ranging_boost"
+damage = 10
+
+[[dbrow.effect_divine_magic_boost]]
+key = "divine_magic_boost"
+kind = "divine"
+duration = 500
+base_effect = "dbrow.effect_magic_boost"
+damage = 10
+
+[[dbrow.effect_divine_bastion_boost]]
+key = "divine_bastion_boost"
+kind = "divine"
+duration = 500
+base_effect = "dbrow.effect_bastion_boost"
+damage = 10
+
+[[dbrow.effect_divine_battlemage_boost]]
+key = "divine_battlemage_boost"
+kind = "divine"
+duration = 500
+base_effect = "dbrow.effect_battlemage_boost"
+damage = 10
+
+[[dbrow.effect_divine_super_combat_boost]]
+key = "divine_super_combat_boost"
+kind = "divine"
+duration = 500
+base_effect = "dbrow.effect_super_combat_boost"
+damage = 10
+
+[[dbrow.effect_anti_venom]]
+key = "anti_venom"
+kind = "venom_cure"
+poison_immunity = 1200
+venom_immunity = 60
+
+[[dbrow.effect_extended_antifire]]
+key = "extended_antifire"
+kind = "dragonfire_protection"
+duration = 1200
+
+[[dbrow.effect_extended_super_antifire]]
+key = "extended_super_antifire"
+kind = "dragonfire_protection"
+duration = 600
+full_protection = true
+
+[[dbrow.effect_forgotten_brew]]
+key = "forgotten_brew"
+kind = "handler"
+handler = "forgotten_brew"
+
+[[dbrow.effect_menaphite_remedy]]
+key = "menaphite_remedy"
+kind = "handler"
+handler = "menaphite_remedy"
+
+[[dbrow.effect_guthix_rest]]
+key = "guthix_rest"
+kind = "handler"
+handler = "guthix_rest"
+
+[[dbrow.effect_nzone_overload]]
+key = "nzone_overload"
+kind = "handler"
+handler = "nzone_overload"
+
+[[dbrow.effect_nzone_absorption]]
+key = "nzone_absorption"
+kind = "handler"
+handler = "nzone_absorption"
+
+[[dbrow.effect_nzone_super_ranging]]
+key = "nzone_super_ranging"
+kind = "stat_boost"
+skills = "stat.ranged"
+base = 5
+percent = 15
+
+[[dbrow.effect_nzone_super_magic]]
+key = "nzone_super_magic"
+kind = "stat_boost"
+skills = "stat.magic"
+base = 5
+percent = 15
+
+[[dbrow.effect_cox_xerics_aid_weak]]
+key = "cox_xerics_aid_weak"
+kind = "handler"
+handler = "cox_xerics_aid"
+variant = "weak"
+
+[[dbrow.effect_cox_xerics_aid]]
+key = "cox_xerics_aid"
+kind = "handler"
+handler = "cox_xerics_aid"
+variant = "normal"
+
+[[dbrow.effect_cox_xerics_aid_strong]]
+key = "cox_xerics_aid_strong"
+kind = "handler"
+handler = "cox_xerics_aid"
+variant = "strong"
+
+[[dbrow.effect_cox_revitalisation_weak]]
+key = "cox_revitalisation_weak"
+kind = "handler"
+handler = "cox_revitalisation"
+variant = "weak"
+
+[[dbrow.effect_cox_revitalisation]]
+key = "cox_revitalisation"
+kind = "handler"
+handler = "cox_revitalisation"
+variant = "normal"
+
+[[dbrow.effect_cox_revitalisation_strong]]
+key = "cox_revitalisation_strong"
+kind = "handler"
+handler = "cox_revitalisation"
+variant = "strong"
+
+[[dbrow.effect_cox_prayer_enhance_weak]]
+key = "cox_prayer_enhance_weak"
+kind = "handler"
+handler = "cox_prayer_enhance"
+variant = "weak"
+
+[[dbrow.effect_cox_prayer_enhance]]
+key = "cox_prayer_enhance"
+kind = "handler"
+handler = "cox_prayer_enhance"
+variant = "normal"
+
+[[dbrow.effect_cox_prayer_enhance_strong]]
+key = "cox_prayer_enhance_strong"
+kind = "handler"
+handler = "cox_prayer_enhance"
+variant = "strong"
+
+[[dbrow.effect_cox_overload_weak]]
+key = "cox_overload_weak"
+kind = "handler"
+handler = "cox_overload"
+variant = "weak"
+
+[[dbrow.effect_cox_overload]]
+key = "cox_overload"
+kind = "handler"
+handler = "cox_overload"
+variant = "normal"
+
+[[dbrow.effect_cox_overload_strong]]
+key = "cox_overload_strong"
+kind = "handler"
+handler = "cox_overload"
+variant = "strong"
+
+[[dbrow.effect_cox_elder_potion_weak]]
+key = "cox_elder_potion_weak"
+kind = "handler"
+handler = "cox_elder_potion"
+variant = "weak"
+
+[[dbrow.effect_cox_elder_potion]]
+key = "cox_elder_potion"
+kind = "handler"
+handler = "cox_elder_potion"
+variant = "normal"
+
+[[dbrow.effect_cox_elder_potion_strong]]
+key = "cox_elder_potion_strong"
+kind = "handler"
+handler = "cox_elder_potion"
+variant = "strong"
+
+[[dbrow.effect_cox_kodai_potion_weak]]
+key = "cox_kodai_potion_weak"
+kind = "handler"
+handler = "cox_kodai_potion"
+variant = "weak"
+
+[[dbrow.effect_cox_kodai_potion]]
+key = "cox_kodai_potion"
+kind = "handler"
+handler = "cox_kodai_potion"
+variant = "normal"
+
+[[dbrow.effect_cox_kodai_potion_strong]]
+key = "cox_kodai_potion_strong"
+kind = "handler"
+handler = "cox_kodai_potion"
+variant = "strong"
+
+[[dbrow.effect_cox_twisted_potion_weak]]
+key = "cox_twisted_potion_weak"
+kind = "handler"
+handler = "cox_twisted_potion"
+variant = "weak"
+
+[[dbrow.effect_cox_twisted_potion]]
+key = "cox_twisted_potion"
+kind = "handler"
+handler = "cox_twisted_potion"
+variant = "normal"
+
+[[dbrow.effect_cox_twisted_potion_strong]]
+key = "cox_twisted_potion_strong"
+kind = "handler"
+handler = "cox_twisted_potion"
+variant = "strong"
+
+[[dbrow.effect_toa_nectar]]
+key = "toa_nectar"
+kind = "handler"
+handler = "toa_nectar"
+
+[[dbrow.effect_toa_ambrosia]]
+key = "toa_ambrosia"
+kind = "handler"
+handler = "toa_ambrosia"
+
+[[dbrow.effect_toa_tears_of_elidinis]]
+key = "toa_tears_of_elidinis"
+kind = "handler"
+handler = "toa_tears_of_elidinis"
+
+[[dbrow.effect_toa_liquid_adrenaline]]
+key = "toa_liquid_adrenaline"
+kind = "handler"
+handler = "toa_liquid_adrenaline"
+
+[[dbrow.effect_toa_smelling_salts]]
+key = "toa_smelling_salts"
+kind = "handler"
+handler = "toa_smelling_salts"
+
+[[dbrow.effect_toa_silk_dressing]]
+key = "toa_silk_dressing"
+kind = "handler"
+handler = "toa_silk_dressing"
+
+[[dbrow.effect_toa_blessed_crystal_scarab]]
+key = "toa_blessed_crystal_scarab"
+kind = "handler"
+handler = "toa_blessed_crystal_scarab"
+
+[[dbrow.effect_antidote_plus]]
+key = "antidote_plus"
+kind = "poison_cure"
+poison_immunity = 900
+
+[[dbrow.effect_antidote_plus_plus]]
+key = "antidote_plus_plus"
+kind = "poison_cure"
+poison_immunity = 1200
+venom_immunity = 60
+
+[[dbrow.effect_relicyms_balm]]
+key = "relicyms_balm"
+kind = "handler"
+handler = "relicyms_balm"
+
+[[dbrow.effect_moonlight_potion]]
+key = "moonlight_potion"
+kind = "handler"
+handler = "moonlight_potion"
+
+[[dbrow.effect_magic_essence_boost]]
+key = "magic_essence_boost"
+kind = "flat_stat_boost"
+skills = "stat.magic"
+amount = 3
+
+[[dbrow.effect_gauntlet_energy]]
+key = "gauntlet_energy"
+kind = "run_energy"
+amount = 40
+
+[[dbrow.effect_egniol]]
+key = "egniol"
+kind = "compound"
+effects = ["dbrow.effect_prayer_restore", "dbrow.effect_gauntlet_energy"]
+stamina = true
+duration = 200

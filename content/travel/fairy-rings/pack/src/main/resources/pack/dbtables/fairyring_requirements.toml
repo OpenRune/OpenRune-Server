@@ -1,0 +1,92 @@
+[[dbtable.fairyring_requirements]]
+isServerOnly = true
+
+[columns]
+ring = "INT"
+quest = "STRING"
+quest_started = "BOOLEAN"
+unlock_varbit = "VARBIT"
+message = "STRING"
+
+[[dbrow.fairyring_requirement_ajq]]
+ring = 33
+quest = "quest_deathtothedorgeshuun"
+message = "You need to complete Death to the Dorgeshuun to go there."
+
+[[dbrow.fairyring_requirement_bjr]]
+ring = 332
+quest = "quest_holygrail"
+quest_started = true
+message = "You need to have started Holy Grail to go there."
+
+[[dbrow.fairyring_requirement_bjs]]
+ring = 331
+quest = "quest_regicide"
+message = "You need to complete Regicide to go there."
+
+[[dbrow.fairyring_requirement_blq]]
+ring = 313
+quest = "quest_landofthegoblins"
+quest_started = true
+message = "You need to have started Land of the Goblins to go there."
+
+[[dbrow.fairyring_requirement_cip]]
+ring = 200
+quest = "quest_fremenniktrials"
+message = "You need to complete The Fremennik Trials to go there."
+
+[[dbrow.fairyring_requirement_clr]]
+ring = 212
+quest = "quest_monkeymadness1"
+message = "You need to complete Monkey Madness I to go there."
+
+[[dbrow.fairyring_requirement_dls]]
+ring = 111
+quest = "quest_insearchofthemyreque"
+message = "You need to complete In Search of the Myreque to go there."
+
+[[dbrow.fairyring_requirement_akp]]
+ring = 20
+quest = "quest_beneathcursedsands"
+quest_started = true
+message = "You need to have started Beneath Cursed Sands to go there."
+
+[[dbrow.fairyring_requirement_akr]]
+ring = 22
+unlock_varbit = "varbit.zeah_playerhasvisited"
+message = "You can't use the fairy ring to go there until you have visited<br>Great Kourend."
+
+[[dbrow.fairyring_requirement_cir]]
+ring = 202
+unlock_varbit = "varbit.zeah_playerhasvisited"
+message = "You can't use the fairy ring to go there until you have visited<br>Great Kourend."
+
+[[dbrow.fairyring_requirement_cis]]
+ring = 201
+unlock_varbit = "varbit.zeah_playerhasvisited"
+message = "You can't use the fairy ring to go there until you have visited<br>Great Kourend."
+
+[[dbrow.fairyring_requirement_djr]]
+ring = 132
+unlock_varbit = "varbit.zeah_playerhasvisited"
+message = "You can't use the fairy ring to go there until you have visited<br>Great Kourend."
+
+[[dbrow.fairyring_requirement_ais]]
+ring = 1
+unlock_varbit = "varbit.varlamore_visited"
+message = "You can't use the fairy ring to go there until you have visited<br>Varlamore."
+
+[[dbrow.fairyring_requirement_ajp]]
+ring = 30
+unlock_varbit = "varbit.varlamore_visited"
+message = "You can't use the fairy ring to go there until you have visited<br>Varlamore."
+
+[[dbrow.fairyring_requirement_ckq]]
+ring = 223
+unlock_varbit = "varbit.varlamore_visited"
+message = "You can't use the fairy ring to go there until you have visited<br>Varlamore."
+
+[[dbrow.fairyring_requirement_dlp]]
+ring = 110
+unlock_varbit = "varbit.grimstone_visited"
+message = "You can't use the fairy ring to go there until you have visited<br>Grimstone."

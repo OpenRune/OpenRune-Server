@@ -1,0 +1,74 @@
+[[dbtable.priest_peril_monuments]]
+isServerOnly = true
+
+[columns]
+loc = "LOC"
+text = "STRING"
+name = "STRING"
+held = "OBJ"
+swap = "OBJ"
+swap_message = "STRING"
+keep_line = "STRING"
+
+[[dbrow.priest_peril_monument_tinderbox]]
+loc = "loc.priestperil_grave_base1"
+text = "Saradomin is the<br>spark that lights<br>the fire in<br>our hearts."
+name = "tinderbox"
+held = "obj.piptinderbox_gold"
+swap = "obj.tinderbox"
+swap_message = "You swap your tinderbox for the golden tinderbox."
+keep_line = "You know... I think I'd rather keep the valuable solid gold tinderbox."
+
+[[dbrow.priest_peril_monument_candle]]
+loc = "loc.priestperil_grave_base2"
+text = "Saradomin is the<br>light that shines<br>throughout<br>our lives."
+name = "candle"
+held = "obj.pipcandle_gold"
+swap = ["obj.unlit_candle", "obj.lit_candle"]
+swap_message = "You swap your candle for the golden candle."
+keep_line = "You know... I think I'd rather keep the valuable solid gold candle."
+
+[[dbrow.priest_peril_monument_pot]]
+loc = "loc.priestperil_grave_base3"
+text = "Saradomin is the<br>vessel that<br>keeps us safe<br>from harm."
+name = "pot"
+held = "obj.pippot_gold"
+swap = "obj.pot_empty"
+swap_message = "You swap your pot for the golden pot."
+keep_line = "You know... I think I'd rather keep the valuable solid gold pot."
+
+[[dbrow.priest_peril_monument_hammer]]
+loc = "loc.priestperil_grave_base4"
+text = "Saradomin is the<br>hammer that<br>crushes evil<br>everywhere."
+name = "hammer"
+held = "obj.piphammer_gold"
+swap = "obj.hammer"
+swap_message = "You swap your hammer for the golden hammer."
+keep_line = "You know... I think I'd rather keep the valuable solid gold hammer."
+
+[[dbrow.priest_peril_monument_feather]]
+loc = "loc.priestperil_grave_base5"
+text = "Saradomin is the<br>delicate touch<br>that brushes us<br>with love."
+name = "feather"
+held = "obj.pipfeather_gold"
+swap = "obj.feather"
+swap_message = "You swap your feather for the golden feather."
+keep_line = "You know... I think I'd rather keep the valuable solid gold feather."
+
+[[dbrow.priest_peril_monument_needle]]
+loc = "loc.priestperil_grave_base6"
+text = "Saradomin is the<br>needle that binds<br>our lives<br>together."
+name = "needle"
+held = "obj.pipneedle_gold"
+swap = "obj.needle"
+swap_message = "You swap your needle for the golden needle."
+keep_line = "You know... I think I'd rather keep the valuable solid gold needle."
+
+[[dbrow.priest_peril_monument_key]]
+loc = "loc.priestperil_grave_base7"
+text = "Saradomin is the<br>key that unlocks<br>the mysteries<br>of life."
+name = "key"
+held = "obj.pipkey_iron"
+swap = "obj.pipkey_gold"
+swap_message = "You swap the golden key for the iron key."
+keep_line = "I think this key is more useful to me right now than the golden key is."

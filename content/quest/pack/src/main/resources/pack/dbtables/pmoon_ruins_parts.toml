@@ -1,0 +1,72 @@
+[[dbtable.pmoon_ruins_parts]]
+isServerOnly = true
+
+[columns]
+area = "STRING"
+zone_x = "INT"
+zone_z = "INT"
+zones_long = "INT"
+camp_spot = "COORDGRID"
+camp_stove = "COORDGRID"
+camp_pieces = "COORDGRID"
+camp_varbit = "VARBIT"
+
+[[dbrow.pmoon_ruins_antechamber]]
+area = "area.pmoon_ruins_antechamber"
+zone_x = 176
+zone_z = 1200
+zones_long = 8
+
+[[dbrow.pmoon_ruins_ancient_prison]]
+area = "area.pmoon_ruins_ancient_prison"
+zone_x = 168
+zone_z = 1192
+zones_long = 8
+camp_spot = [1348, 9580, 0]
+camp_stove = [1349, 9580, 0]
+camp_pieces = [
+    [1348, 9580, 0],
+    [1349, 9580, 0],
+    [1351, 9581, 0],
+    [1348, 9582, 0],
+    [1348, 9581, 0],
+]
+camp_varbit = "varbit.pmoon_camp_1"
+
+[[dbrow.pmoon_ruins_earthbound_cavern]]
+area = "area.pmoon_ruins_earthbound_cavern"
+zone_x = 168
+zone_z = 1208
+zones_long = 16
+camp_spot = [1373, 9710, 0]
+camp_stove = [1374, 9710, 0]
+camp_pieces = [
+    [1373, 9710, 0],
+    [1374, 9710, 0],
+    [1374, 9709, 0],
+    [1376, 9711, 0],
+    [1375, 9712, 0],
+]
+camp_varbit = "varbit.pmoon_camp_2"
+
+[[dbrow.pmoon_ruins_streambound_cavern]]
+area = "area.pmoon_ruins_streambound_cavern"
+zone_x = 184
+zone_z = 1208
+zones_long = 8
+camp_spot = [1509, 9693, 0]
+camp_stove = [1510, 9693, 0]
+camp_pieces = [
+    [1510, 9693, 0],
+    [1509, 9694, 0],
+    [1511, 9692, 0],
+    [1511, 9695, 0],
+    [1510, 9695, 0],
+]
+camp_varbit = "varbit.pmoon_camp_3"
+
+[[dbrow.pmoon_ruins_vault]]
+area = "area.pmoon_ruins_vault"
+zone_x = 184
+zone_z = 1192
+zones_long = 8

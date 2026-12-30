@@ -1,0 +1,17 @@
+[[dbtable.toa_room_exclusions]]
+isServerOnly = true
+
+[columns]
+room = "DBROW"
+min = "COORDGRID"
+max = "COORDGRID"
+
+[[dbrow.toa_room_exclusion_zebak_a]]
+room = "dbrow.toa_room_crondis_boss"
+min = [3957, 5404, 0]
+max = [3960, 5414, 0]
+
+[[dbrow.toa_room_exclusion_zebak_b]]
+room = "dbrow.toa_room_crondis_boss"
+min = [3952, 5406, 0]
+max = [3957, 5410, 0]

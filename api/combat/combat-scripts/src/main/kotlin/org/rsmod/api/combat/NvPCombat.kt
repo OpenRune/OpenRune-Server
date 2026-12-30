@@ -172,7 +172,7 @@ constructor(
         spotanim(curse.launch, height = npc.visType.param(params.proj_launch_height))
         target.soundSynth(curse.castSynth)
         val travel = curse.travel.asRSCM(RSCMType.SPOTANIM)
-        val projType = checkNotNull(ServerCacheManager.getProjectile(curse.projectile))
+        val projType = checkNotNull(ServerCacheManager.getProjectile(curse.projectile.id))
         val projectile = ProjAnim.fromNpcToPlayer(npc, target, travel, projType)
         worldRepo.projAnim(projectile)
         val (hitDelay, clientDelay) = projectile.durations

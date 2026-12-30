@@ -1,6 +1,8 @@
 package dev.openrune
 
+import com.displee.cache.CacheLibrary
 import com.github.michaelbull.logging.InlineLogger
+import dev.openrune.cache.CacheDelegate
 import dev.openrune.cache.gameval.GameValHandler
 import dev.openrune.cache.tools.Builder
 import dev.openrune.cache.tools.CacheEnvironment
@@ -33,35 +35,11 @@ import dev.openrune.gamevals.GameValMaxIdManifest
 import dev.openrune.gamevals.GameValProvider
 import dev.openrune.gamevals.GamevalDumper
 import dev.openrune.gamevals.GeneratedGameVals
-import dev.openrune.impl.GameframeTable
-import dev.openrune.impl.Music
 import dev.openrune.map.packing.MapPackers
 import dev.openrune.pack.PluginPacks
-import dev.openrune.tables.CollectionLogCategoriesTable
-import dev.openrune.tables.DidYouKnow
-import dev.openrune.tables.EnchantedBoltsTable
-import dev.openrune.tables.GauntletRoomSlotsTable
-import dev.openrune.tables.InstanceSettingsTable
-import dev.openrune.tables.NpcCursesTable
-import dev.openrune.tables.PickableObjects
-import dev.openrune.tables.SettingConfigs
-import dev.openrune.tables.ShopCurrencyTable
-import dev.openrune.tables.StatComponents
-import dev.openrune.tables.consumables.food.FoodTable
-import dev.openrune.tables.consumables.potion.PotionEffectTable
-import dev.openrune.tables.consumables.potion.PotionTable
-import dev.openrune.tables.skills.Cooking
-import dev.openrune.tables.skills.Firemaking
-import dev.openrune.tables.skills.Herblore
-import dev.openrune.tables.skills.Mining
-import dev.openrune.tables.skills.Motherlode
-import dev.openrune.tables.skills.Runecrafting
-import dev.openrune.tables.skills.Slayer
-import dev.openrune.tables.skills.SlayerRequirements
-import dev.openrune.tables.skills.Smithing
-import dev.openrune.tables.skills.prayer.EctofuntusBonemeal
-import dev.openrune.tables.skills.prayer.PrayerBlessedBone
-import dev.openrune.tables.skills.prayer.PrayerTable
+import dev.openrune.definition.dbtables.toml.DbTableToml
+import dev.openrune.tables.bindDbResolveContext
+import dev.openrune.tables.registerDbTableSupport
 import dev.openrune.toml.rsconfig.rsconfig
 import dev.openrune.toml.tomlMapper
 import dev.openrune.tools.FreeGamevals
@@ -72,7 +50,6 @@ import dev.openrune.tools.PackServerConfig
 import dev.openrune.tools.ProjectGamevalNames
 import dev.openrune.tools.SeqDumper
 import dev.openrune.tools.ShortestPathTransports
-import dev.openrune.tools.SlayerBossKeys
 import dev.openrune.tools.SlayerTargetMonsterLoader
 import dev.openrune.tools.VarbitVarpRangeCheck
 import dev.openrune.types.SlayerNpcData
@@ -144,6 +121,16 @@ fun main(args: Array<String>) {
         return
     }
 
+    if (command == "CHECK_DBTABLES") {
+        checkDbTables()
+        return
+    }
+
+    if (command == "CHECK_DBTABLE_FORMAT") {
+        checkDbTableFormat(args.drop(1))
+        return
+    }
+
     if (command == "FREE_GAMEVALS") {
         FreeGamevals.report(
             provider = GameValProvider.loadIsolated("../"),
@@ -160,6 +147,33 @@ fun main(args: Array<String>) {
     withBuildLock { downloadRev(type) }
 }
 
+private fun checkDbTableFormat(args: List<String>) {
+    registerCacheLiterals()
+    GameValProvider.load("../")
+    val reportDir = File("build/reports/dbtable-format")
+    val base = args.firstOrNull { !it.startsWith("--") } ?: "origin/main"
+    val status = dev.openrune.tools.DbTableFormatCheck.run(projectRoot.canonicalFile, reportDir, base)
+    if (status != 0) exitProcess(status)
+}
+
+private fun checkDbTables() {
+    registerCacheLiterals()
+    GameValProvider.load("../")
+    val packs = PluginPacks.discover(projectRoot)
+    val cacheFile = File(getCacheLocation())
+    val cache = if (cacheFile.exists()) Cache.load(cacheFile.toPath()) else null
+    try {
+        bindDbResolveContext(cache, revision.first, loadSlayerData())
+        val diagnostics = DbTableToml.validateDirectories(packs.dbTableDirectories())
+        diagnostics.forEach { println(it) }
+        val errors = diagnostics.count { it.severity == dev.openrune.definition.diagnostics.DiagnosticSeverity.ERROR }
+        println("Checked db tables: $errors error${if (errors == 1) "" else "s"}, ${diagnostics.size - errors} warning${if (diagnostics.size - errors == 1) "" else "s"}")
+        if (errors > 0) exitProcess(1)
+    } finally {
+        cache?.close()
+    }
+}
+
 private fun checkGamevals(args: Array<String>) {
     val snapshot = args.firstOrNull { it.startsWith("--snapshot-dir=") }
         ?.substringAfter('=')?.let(::File)
@@ -171,7 +185,7 @@ private fun checkGamevals(args: Array<String>) {
             registerCacheLiterals()
             ConstantProvider.load(provider)
             val packs = PluginPacks.discover(projectRoot)
-            val tables = tablesToPack(loadSlayerData(), SlayerRequirements::gearSchema)
+            val tables = tablesToPack()
             ProjectGamevalNames.collect(provider, packs.active, tables)
         }
     val result =
@@ -189,6 +203,7 @@ private fun checkGamevals(args: Array<String>) {
 private fun registerCacheLiterals() {
     CacheVarLiteral.registerExternal(253, '[', name = "PROJANIM")
     CacheVarLiteral.registerExternal(254, ']', name = "VARBIT")
+    registerDbTableSupport()
 }
 
 private fun revisionLabel(): String =
@@ -284,27 +299,43 @@ private fun loadGamevalProvider(snapshot: File?): GameValProvider {
 fun buildCache(type: TaskType, force: Boolean = false) {
     // RuneLite drops its script overlays (bank tags, chat) when Jagex's bytes change.
     PackCs2.rewriteAllLibraries = false
+    registerCacheLiterals()
     GameValProvider.load("../")
 
     val packs = PluginPacks.discover(projectRoot)
     packs.validate()
 
-    if (type == TaskType.BUILD) {
-        assignPlaceholderGamevals(packs)
+    // One open for the whole live build: the reads before packing and the pack itself share it.
+    val library = if (type == TaskType.BUILD) {
+        CacheLibrary(File(getCacheLocation()).absolutePath, clearDataAfterUpdate = true)
+    } else {
+        null
     }
+    try {
+        val live = if (library == null) null else CacheDelegate(library)
+        if (type == TaskType.BUILD) {
+            assignPlaceholderGamevals(packs, live!!)
+        }
 
-    VarbitVarpRangeCheck.validate(listOf(File("../.data/raw-cache")) + packs.configDirectories())
+        VarbitVarpRangeCheck.validate(listOf(File("../.data/raw-cache")) + packs.configDirectories())
 
-    val cs2Overrides = packs.cs2Overrides(
-        DirectoryConstants.CS2_PATH.toFile(),
-        ConstantProvider.getCurrentProviders().filterIsInstance<GameValProvider>().firstOrNull(),
-    )
+        val cs2Overrides = packs.cs2Overrides(
+            DirectoryConstants.CS2_PATH.toFile(),
+            ConstantProvider.getCurrentProviders().filterIsInstance<GameValProvider>().firstOrNull(),
+        )
 
-    val packTasks = packs.buildPackTasks(tablesToPack(), cs2Overrides)
-    newCacheTool(type, packTasks).initialize()
+        bindDbResolveContext(live, revision.first, loadSlayerData())
+        val packTasks = packs.buildPackTasks(
+            if (live != null) tablesToPack(live) else tablesToPack(),
+            cs2Overrides,
+        )
+        newCacheTool(type, packTasks, library).initialize()
 
-    if (type == TaskType.BUILD) {
-        buildServerCache(packTasks, packs)
+        if (type == TaskType.BUILD) {
+            buildServerCache(packTasks, packs)
+        }
+    } finally {
+        library?.close()
     }
 
     finalizeServerCache(force)
@@ -314,18 +345,12 @@ fun buildCache(type: TaskType, force: Boolean = false) {
  * The cache tool assigns `-1` gamevals too, but only once it is built. The db tables and CS2 symbols
  * handed to it resolve their ids before that and would be packed as -1.
  */
-private fun assignPlaceholderGamevals(packs: PluginPacks) {
+private fun assignPlaceholderGamevals(packs: PluginPacks, cache: Cache) {
     val provider = ConstantProvider.loadedProviders().filterIsInstance<GameValProvider>().first()
     if (provider.unassignedGameVals().isEmpty()) return
 
     val settings = AutoCertSettings(listOf(File("../.data/raw-cache/")) + packs.configDirectories())
-    val cache = Cache.load(File(getCacheLocation()).toPath())
-    val candidates =
-        try {
-            CertCandidateScanner(settings).scan(cache, revision.first)
-        } finally {
-            cache.close()
-        }
+    val candidates = CertCandidateScanner(settings).scan(cache, revision.first)
 
     GameValAssigner.assign(candidates, settings).assigned
         .filterNot { it.generated }
@@ -371,9 +396,17 @@ private fun finalizeServerCache(force: Boolean = false) {
 }
 
 fun tablesToPack(): List<DBTable> {
-    val slayerData = loadSlayerData()
-    val slayerBossKey = loadSlayerBossKeys()
-    return tablesToPack(slayerData) { SlayerRequirements.gear(slayerBossKey) }
+    val cache = Cache.load(File(getCacheLocation()).toPath())
+    return try {
+        tablesToPack(cache)
+    } finally {
+        cache.close()
+    }
+}
+
+fun tablesToPack(cache: Cache): List<DBTable> {
+    bindDbResolveContext(cache, revision.first, loadSlayerData())
+    return emptyList()
 }
 
 private fun loadSlayerData(): Map<Int, SlayerNpcData> =
@@ -382,61 +415,7 @@ private fun loadSlayerData(): Map<Int, SlayerNpcData> =
         tomlMapper { rsconfig { enableConstantProvider() } },
     )
 
-private fun loadSlayerBossKeys(): (String) -> Int =
-    SlayerBossKeys.load(Cache.load(File(getCacheLocation()).toPath()), revision.first)
-
-private fun tablesToPack(
-    slayerData: Map<Int, SlayerNpcData>,
-    slayerGear: () -> DBTable,
-): List<DBTable> = listOf(
-    GameframeTable.gameframe(),
-    Music.musicClassic(),
-    Music.musicModern(),
-    Firemaking.logs(),
-    Firemaking.firelighters(),
-    Firemaking.sources(),
-    PrayerTable.skillTable(),
-    PrayerBlessedBone.table(),
-    EctofuntusBonemeal.table(),
-    StatComponents.statsComponents(),
-    PickableObjects.pickableObjects(),
-    Mining.rocks(),
-    Motherlode.payDirt(),
-    Cooking.foods(),
-    Cooking.ales(),
-    Herblore.unfinishedPotions(),
-    Herblore.finishedPotions(),
-    Herblore.cleaningHerbs(),
-    Herblore.barbarianMixes(),
-    Herblore.swampTar(),
-    Herblore.crushing(),
-    Smithing.bars(),
-    Smithing.cannonBalls(),
-    Smithing.dragonForge(),
-    Smithing.crystalSinging(),
-    Slayer.masters(),
-    Slayer.streakBonuses(),
-    slayerGear(),
-    SlayerRequirements.finishers(slayerData),
-    SlayerRequirements.weaponRules(slayerData),
-    Runecrafting.altars(),
-    Runecrafting.runes(),
-    Runecrafting.tiara(),
-    Runecrafting.combo(),
-    FoodTable.table(),
-    PotionEffectTable.table(),
-    PotionTable.table(),
-    SettingConfigs.settings(),
-    DidYouKnow.didYouknow(),
-    InstanceSettingsTable.instanceSettings(),
-    EnchantedBoltsTable.enchantedBolts(),
-    NpcCursesTable.npcCurses(),
-    GauntletRoomSlotsTable.table(),
-    CollectionLogCategoriesTable.collectionLogCategories(),
-    ShopCurrencyTable.shopCurrencies(),
-)
-
-private fun newCacheTool(type: TaskType, packTasks: List<CacheTask>): CacheTool {
+private fun newCacheTool(type: TaskType, packTasks: List<CacheTask>, library: CacheLibrary? = null): CacheTool {
     val rev = revision.first
     val subRev = revision.second
     return cacheTool {
@@ -459,6 +438,7 @@ private fun newCacheTool(type: TaskType, packTasks: List<CacheTask>): CacheTool 
             else CacheVerification.FINGERPRINT
 
         progress = CombinedProgress()
+        this.library = library
 
         tasks { packTasks.forEach { +it } }
     }

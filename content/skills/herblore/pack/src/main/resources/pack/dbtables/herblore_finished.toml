@@ -1,0 +1,428 @@
+[[dbtable.herblore_finished]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Potions"
+
+[columns]
+brew_ticks = "INT"
+
+[[dbrow.herblore_attack_potion]]
+input = ["obj.guamvial", "obj.eye_of_newt"]
+statReq = ["stat.herblore", 3]
+xp = 250
+output = "obj.3dose1attack"
+
+[[dbrow.herblore_antipoison]]
+input = ["obj.marrentillvial", "obj.unicorn_horn_dust"]
+statReq = ["stat.herblore", 5]
+xp = 375
+output = "obj.3doseantipoison"
+
+[[dbrow.herblore_strength_potion]]
+input = ["obj.tarrominvial", "obj.limpwurt_root"]
+statReq = ["stat.herblore", 12]
+xp = 500
+output = "obj.3dose1strength"
+brew_ticks = [2, 3]
+
+[[dbrow.herblore_restore_potion]]
+input = ["obj.harralandervial", "obj.red_spiders_eggs"]
+statReq = ["stat.herblore", 22]
+xp = 625
+output = "obj.3dosestatrestore"
+
+[[dbrow.herblore_moonlight_potion]]
+input = ["obj.moonlight_grub_paste", "obj.vial_water"]
+statReq = ["stat.herblore", 38]
+xp = 0
+output = "obj.2dosemoonlightpotion"
+
+[[dbrow.herblore_compost_potion]]
+input = ["obj.harralandervial", "obj.fossil_volcanic_ash"]
+statReq = ["stat.herblore", 22]
+xp = 600
+output = "obj.supercompost_potion_3"
+brew_ticks = [2, 2]
+
+[[dbrow.herblore_energy_potion]]
+input = ["obj.harralandervial", "obj.chocolate_dust"]
+statReq = ["stat.herblore", 26]
+xp = 675
+output = "obj.3dose1energy"
+
+[[dbrow.herblore_prayer_potion]]
+input = ["obj.ranarrvial", "obj.snape_grass"]
+statReq = ["stat.herblore", 38]
+xp = 875
+output = "obj.3doseprayerrestore"
+brew_ticks = [2, 3]
+
+[[dbrow.herblore_super_attack]]
+input = ["obj.iritvial", "obj.eye_of_newt"]
+statReq = ["stat.herblore", 45]
+xp = 1000
+output = "obj.3dose2attack"
+
+[[dbrow.herblore_superantipoison]]
+input = ["obj.iritvial", "obj.unicorn_horn_dust"]
+statReq = ["stat.herblore", 48]
+xp = 1063
+output = "obj.3dose2antipoison"
+
+[[dbrow.herblore_fishing_potion]]
+input = ["obj.avantoevial", "obj.snape_grass"]
+statReq = ["stat.herblore", 50]
+xp = 1125
+output = "obj.3dosefisherspotion"
+
+[[dbrow.herblore_super_energy]]
+input = ["obj.avantoevial", "obj.mortmyremushroom"]
+statReq = ["stat.herblore", 52]
+xp = 1175
+output = "obj.3dose2energy"
+
+[[dbrow.herblore_super_strength]]
+input = ["obj.kwuarmvial", "obj.limpwurt_root"]
+statReq = ["stat.herblore", 55]
+xp = 1250
+output = "obj.3dose2strength"
+
+[[dbrow.herblore_prayer_regeneration]]
+input = ["obj.huascavial", "obj.aldarium"]
+statReq = ["stat.herblore", 58]
+xp = 1320
+output = "obj.3dose1prayer_regeneration"
+brew_ticks = [2, 2]
+
+[[dbrow.herblore_weapon_poison]]
+input = ["obj.kwuarmvial", "obj.dragon_scale_dust"]
+statReq = ["stat.herblore", 60]
+xp = 1375
+output = "obj.weapon_poison"
+
+[[dbrow.herblore_super_restore]]
+input = ["obj.snapdragonvial", "obj.red_spiders_eggs"]
+statReq = ["stat.herblore", 63]
+xp = 1425
+output = "obj.3dose2restore"
+
+[[dbrow.herblore_super_defence]]
+input = ["obj.cadantinevial", "obj.white_berries"]
+statReq = ["stat.herblore", 66]
+xp = 1500
+output = "obj.3dose2defense"
+
+[[dbrow.herblore_antifire]]
+input = ["obj.lantadymevial", "obj.dragon_scale_dust"]
+statReq = ["stat.herblore", 69]
+xp = 1575
+output = "obj.3dose1antidragon"
+
+[[dbrow.herblore_super_antifire]]
+input = ["obj.lantadymevial", "obj.crushed_dragon_bones"]
+statReq = ["stat.herblore", 92]
+xp = 1300
+output = "obj.3dose2antidragon"
+
+[[dbrow.herblore_ranging_potion]]
+input = ["obj.dwarfweedvial", "obj.wine_of_zamorak"]
+statReq = ["stat.herblore", 72]
+xp = 1625
+output = "obj.3doserangerspotion"
+
+[[dbrow.herblore_magic_potion]]
+input = ["obj.lantadymevial", "obj.cactus_potato"]
+statReq = ["stat.herblore", 76]
+xp = 1725
+output = "obj.3dose1magic"
+
+[[dbrow.herblore_zamorak_brew]]
+input = ["obj.torstolvial", "obj.jangerberries"]
+statReq = ["stat.herblore", 78]
+xp = 1750
+output = "obj.3dosepotionofzamorak"
+
+[[dbrow.herblore_saradomin_brew]]
+input = ["obj.toadflaxvial", "obj.crushed_bird_nest"]
+statReq = ["stat.herblore", 81]
+xp = 1800
+output = "obj.3dosepotionofsaradomin"
+
+[[dbrow.herblore_defence_potion]]
+input = ["obj.ranarrvial", "obj.white_berries"]
+statReq = ["stat.herblore", 30]
+xp = 750
+output = "obj.3dose1defense"
+
+[[dbrow.herblore_agility_potion]]
+input = ["obj.toadflaxvial", "obj.toads_legs"]
+statReq = ["stat.herblore", 34]
+xp = 800
+output = "obj.3dose1agility"
+
+[[dbrow.herblore_combat_potion]]
+input = ["obj.harralandervial", "obj.ground_desert_goat_horn"]
+statReq = ["stat.herblore", 36]
+xp = 840
+output = "obj.3dosecombat"
+
+[[dbrow.herblore_hunter_potion]]
+input = ["obj.avantoevial", "obj.huntingbeast_sabreteeth"]
+statReq = ["stat.herblore", 53]
+xp = 1200
+output = "obj.3dosehunting"
+
+[[dbrow.herblore_bastion_potion]]
+input = [
+    "obj.cadantinevial",
+    "obj.wine_of_zamorak",
+    "obj.crushed_dragon_bones"
+]
+statReq = ["stat.herblore", 80]
+xp = 1550
+output = "obj.3dosebastion"
+
+[[dbrow.herblore_battlemage_potion]]
+input = [
+    "obj.cadantinevial",
+    "obj.cactus_potato",
+    "obj.crushed_dragon_bones"
+]
+statReq = ["stat.herblore", 79]
+xp = 1550
+output = "obj.3dosebattlemage"
+
+[[dbrow.herblore_super_combat_potion]]
+input = [
+    "obj.torstol",
+    "obj.3dose2attack",
+    "obj.3dose2strength",
+    "obj.3dose2defense"
+]
+statReq = ["stat.herblore", 90]
+xp = 1500
+output = "obj.3dose2combat"
+
+[[dbrow.herblore_extended_antivenom_plus]]
+input = ["obj.antivenom+3", "obj.snakeboss_scale"]
+statReq = ["stat.herblore", 94]
+xp = 600
+output = "obj.extended_antivenom+3"
+
+[[dbrow.herblore_stamina_potion_1]]
+input = ["obj.1dose2energy", "obj.amylase"]
+statReq = ["stat.herblore", 77]
+xp = 255
+output = "obj.1dosestamina"
+
+[[dbrow.herblore_stamina_potion_2]]
+input = ["obj.2dose2energy", ["obj.amylase", 2]]
+statReq = ["stat.herblore", 77]
+xp = 510
+output = "obj.2dosestamina"
+
+[[dbrow.herblore_stamina_potion_3]]
+input = ["obj.3dose2energy", ["obj.amylase", 3]]
+statReq = ["stat.herblore", 77]
+xp = 765
+output = "obj.3dosestamina"
+
+[[dbrow.herblore_stamina_potion_4]]
+input = ["obj.4dose2energy", ["obj.amylase", 5]]
+statReq = ["stat.herblore", 77]
+xp = 1020
+output = "obj.4dosestamina"
+
+[[dbrow.herblore_divine_bastion_1]]
+input = ["obj.1dosebastion", "obj.sote_crystal_dust"]
+statReq = ["stat.herblore", 86]
+xp = 5
+output = "obj.1dosedivinebastion"
+
+[[dbrow.herblore_divine_bastion_2]]
+input = ["obj.2dosebastion", ["obj.sote_crystal_dust", 2]]
+statReq = ["stat.herblore", 86]
+xp = 10
+output = "obj.2dosedivinebastion"
+
+[[dbrow.herblore_divine_bastion_3]]
+input = ["obj.3dosebastion", ["obj.sote_crystal_dust", 3]]
+statReq = ["stat.herblore", 86]
+xp = 15
+output = "obj.3dosedivinebastion"
+
+[[dbrow.herblore_divine_bastion_4]]
+input = ["obj.4dosebastion", ["obj.sote_crystal_dust", 4]]
+statReq = ["stat.herblore", 86]
+xp = 20
+output = "obj.4dosedivinebastion"
+
+[[dbrow.herblore_divine_battlemage_1]]
+input = ["obj.1dosebattlemage", "obj.sote_crystal_dust"]
+statReq = ["stat.herblore", 86]
+xp = 5
+output = "obj.1dosedivinebattlemage"
+
+[[dbrow.herblore_divine_battlemage_2]]
+input = ["obj.2dosebattlemage", ["obj.sote_crystal_dust", 2]]
+statReq = ["stat.herblore", 86]
+xp = 10
+output = "obj.2dosedivinebattlemage"
+
+[[dbrow.herblore_divine_battlemage_3]]
+input = ["obj.3dosebattlemage", ["obj.sote_crystal_dust", 3]]
+statReq = ["stat.herblore", 86]
+xp = 15
+output = "obj.3dosedivinebattlemage"
+
+[[dbrow.herblore_divine_battlemage_4]]
+input = ["obj.4dosebattlemage", ["obj.sote_crystal_dust", 4]]
+statReq = ["stat.herblore", 86]
+xp = 20
+output = "obj.4dosedivinebattlemage"
+
+[[dbrow.herblore_divine_magic_1]]
+input = ["obj.1dose1magic", "obj.sote_crystal_dust"]
+statReq = ["stat.herblore", 78]
+xp = 5
+output = "obj.1dosedivinemagic"
+
+[[dbrow.herblore_divine_magic_2]]
+input = ["obj.2dose1magic", ["obj.sote_crystal_dust", 2]]
+statReq = ["stat.herblore", 78]
+xp = 10
+output = "obj.2dosedivinemagic"
+
+[[dbrow.herblore_divine_magic_3]]
+input = ["obj.3dose1magic", ["obj.sote_crystal_dust", 3]]
+statReq = ["stat.herblore", 78]
+xp = 15
+output = "obj.3dosedivinemagic"
+
+[[dbrow.herblore_divine_magic_4]]
+input = ["obj.4dose1magic", ["obj.sote_crystal_dust", 4]]
+statReq = ["stat.herblore", 78]
+xp = 20
+output = "obj.4dosedivinemagic"
+
+[[dbrow.herblore_divine_ranging_1]]
+input = ["obj.1doserangerspotion", "obj.sote_crystal_dust"]
+statReq = ["stat.herblore", 74]
+xp = 5
+output = "obj.1dosedivinerange"
+
+[[dbrow.herblore_divine_ranging_2]]
+input = ["obj.2doserangerspotion", ["obj.sote_crystal_dust", 2]]
+statReq = ["stat.herblore", 74]
+xp = 10
+output = "obj.2dosedivinerange"
+
+[[dbrow.herblore_divine_ranging_3]]
+input = ["obj.3doserangerspotion", ["obj.sote_crystal_dust", 3]]
+statReq = ["stat.herblore", 74]
+xp = 15
+output = "obj.3dosedivinerange"
+
+[[dbrow.herblore_divine_ranging_4]]
+input = ["obj.4doserangerspotion", ["obj.sote_crystal_dust", 4]]
+statReq = ["stat.herblore", 74]
+xp = 20
+output = "obj.4dosedivinerange"
+
+[[dbrow.herblore_divine_super_attack_1]]
+input = ["obj.1dose2attack", "obj.sote_crystal_dust"]
+statReq = ["stat.herblore", 70]
+xp = 5
+output = "obj.1dosedivineattack"
+
+[[dbrow.herblore_divine_super_attack_2]]
+input = ["obj.2dose2attack", ["obj.sote_crystal_dust", 2]]
+statReq = ["stat.herblore", 70]
+xp = 10
+output = "obj.2dosedivineattack"
+
+[[dbrow.herblore_divine_super_attack_3]]
+input = ["obj.3dose2attack", ["obj.sote_crystal_dust", 3]]
+statReq = ["stat.herblore", 70]
+xp = 15
+output = "obj.3dosedivineattack"
+
+[[dbrow.herblore_divine_super_attack_4]]
+input = ["obj.4dose2attack", ["obj.sote_crystal_dust", 4]]
+statReq = ["stat.herblore", 70]
+xp = 20
+output = "obj.4dosedivineattack"
+
+[[dbrow.herblore_divine_super_combat_1]]
+input = ["obj.1dose2combat", "obj.sote_crystal_dust"]
+statReq = ["stat.herblore", 97]
+xp = 5
+output = "obj.1dosedivinecombat"
+
+[[dbrow.herblore_divine_super_combat_2]]
+input = ["obj.2dose2combat", ["obj.sote_crystal_dust", 2]]
+statReq = ["stat.herblore", 97]
+xp = 10
+output = "obj.2dosedivinecombat"
+
+[[dbrow.herblore_divine_super_combat_3]]
+input = ["obj.3dose2combat", ["obj.sote_crystal_dust", 3]]
+statReq = ["stat.herblore", 97]
+xp = 15
+output = "obj.3dosedivinecombat"
+
+[[dbrow.herblore_divine_super_combat_4]]
+input = ["obj.4dose2combat", ["obj.sote_crystal_dust", 4]]
+statReq = ["stat.herblore", 97]
+xp = 20
+output = "obj.4dosedivinecombat"
+
+[[dbrow.herblore_divine_super_defence_1]]
+input = ["obj.1dose2defense", "obj.sote_crystal_dust"]
+statReq = ["stat.herblore", 70]
+xp = 5
+output = "obj.1dosedivinedefence"
+
+[[dbrow.herblore_divine_super_defence_2]]
+input = ["obj.2dose2defense", ["obj.sote_crystal_dust", 2]]
+statReq = ["stat.herblore", 70]
+xp = 10
+output = "obj.2dosedivinedefence"
+
+[[dbrow.herblore_divine_super_defence_3]]
+input = ["obj.3dose2defense", ["obj.sote_crystal_dust", 3]]
+statReq = ["stat.herblore", 70]
+xp = 15
+output = "obj.3dosedivinedefence"
+
+[[dbrow.herblore_divine_super_defence_4]]
+input = ["obj.4dose2defense", ["obj.sote_crystal_dust", 4]]
+statReq = ["stat.herblore", 70]
+xp = 20
+output = "obj.4dosedivinedefence"
+
+[[dbrow.herblore_divine_super_strength_1]]
+input = ["obj.1dose2strength", "obj.sote_crystal_dust"]
+statReq = ["stat.herblore", 70]
+xp = 5
+output = "obj.1dosedivinestrength"
+
+[[dbrow.herblore_divine_super_strength_2]]
+input = ["obj.2dose2strength", ["obj.sote_crystal_dust", 2]]
+statReq = ["stat.herblore", 70]
+xp = 10
+output = "obj.2dosedivinestrength"
+
+[[dbrow.herblore_divine_super_strength_3]]
+input = ["obj.3dose2strength", ["obj.sote_crystal_dust", 3]]
+statReq = ["stat.herblore", 70]
+xp = 15
+output = "obj.3dosedivinestrength"
+
+[[dbrow.herblore_divine_super_strength_4]]
+input = ["obj.4dose2strength", ["obj.sote_crystal_dust", 4]]
+statReq = ["stat.herblore", 70]
+xp = 20
+output = "obj.4dosedivinestrength"
