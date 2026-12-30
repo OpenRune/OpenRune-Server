@@ -5166,11 +5166,6 @@ inherit = "npc.varlamore_sun_knight_parent"
 respawnDir = "West"
 
 [[npc]]
-id = "npc.varlamore_thieving_house_owner_1"
-inherit = "npc.varlamore_thieving_house_owner_1"
-wanderRange = 11
-
-[[npc]]
 id = "npc.varlamore_thieving_house_urchin_d"
 inherit = "npc.varlamore_thieving_house_urchin_d"
 wanderRange = 2
