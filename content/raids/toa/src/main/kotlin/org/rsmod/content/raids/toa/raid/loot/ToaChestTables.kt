@@ -1,11 +1,13 @@
 package org.rsmod.content.raids.toa.raid.loot
 
+import dev.openrune.ServerCacheManager
 import dtx.core.ArgMap
 import dtx.core.RollResult
 import dtx.core.flatten
 import dtx.rs.RSWeightedTable
 import dtx.rs.rsWeightedTable
 import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.enums.ToaEnums.toa_reward_raid_levels
 import org.rsmod.game.entity.Player
 
 private const val FIXED_QUANTITY = 0
@@ -58,6 +60,9 @@ internal object ToaChestTables {
 
     fun rollUnique(player: Player, raidLevel: Int): String =
         player.roll(uniqueBands.minBy { (anchor, _) -> kotlin.math.abs(anchor - raidLevel) }.second).obj
+
+    fun minRaidLevel(obj: String): Int =
+        toa_reward_raid_levels[checkNotNull(ServerCacheManager.getItem(obj))] ?: 0
 
     private fun uniques(
         fang: Int,

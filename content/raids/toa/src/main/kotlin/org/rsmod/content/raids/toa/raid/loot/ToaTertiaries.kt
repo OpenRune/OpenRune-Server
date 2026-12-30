@@ -9,25 +9,33 @@ import org.rsmod.content.raids.toa.raid.ToaKillCount
 import org.rsmod.game.entity.Player
 
 internal class ToaTertiaries(private val roller: ToaLootRoller<Player>) {
-    fun roll(player: Player, points: Int): List<String> = buildList {
+    /** [replacesUnique] guarantees the thread or a jewel, in place of a unique out of level. */
+    fun roll(player: Player, points: Int, replacesUnique: Boolean): List<String> = buildList {
         val earlierRaids = (ToaKillCount.total(player) - 1).coerceAtLeast(0)
-        if (roller.rollThread(player, earlierRaids, CollectionLog.hasObtained(player, THREAD))) {
+        val allObtained = JEWEL_PARTISANS.keys.all { CollectionLog.hasObtained(player, it) }
+        val jewels = jewelPool(player, allObtained)
+        // UNVERIFIED: which of the untradeables it is.
+        val replacement = if (replacesUnique) roller.pickUntradeable(jewels + THREAD) else null
+
+        val threadObtained = CollectionLog.hasObtained(player, THREAD)
+        if (replacement == THREAD || roller.rollThread(player, earlierRaids, threadObtained)) {
             add(THREAD)
         }
-        rollJewel(player, earlierRaids)?.let(::add)
+        val jewel =
+            replacement?.takeIf { it != THREAD }
+                ?: roller.rollJewel(player, earlierRaids, jewels, allObtained)
+        jewel?.let(::add)
         if (roller.rollEliteClue(player, points, player.hasUnlockedEliteCombat())) {
             ClueScrollDrops.resolve(player, ClueTier.Elite)?.let(::add)
         }
     }
 
-    private fun rollJewel(player: Player, earlierRaids: Int): String? =
-        roller.rollJewel(
-            player,
-            earlierRaids,
-            JEWEL_PARTISANS.keys.toList(),
-            owned = JEWEL_PARTISANS.filter { (jewel, partisan) -> player.owns(jewel, partisan) }.keys,
-            allObtained = JEWEL_PARTISANS.keys.all { CollectionLog.hasObtained(player, it) },
-        )
+    private fun jewelPool(player: Player, allObtained: Boolean): List<String> {
+        val jewels = JEWEL_PARTISANS.keys.toList()
+        if (allObtained) return jewels
+        val missing = jewels.filterNot { player.owns(it, JEWEL_PARTISANS.getValue(it)) }
+        return missing.ifEmpty { jewels }
+    }
 
     private fun Player.owns(jewel: String, partisan: String): Boolean =
         listOf(inv, worn, invMap.getOrPut("inv.bank")).any { jewel in it || partisan in it }

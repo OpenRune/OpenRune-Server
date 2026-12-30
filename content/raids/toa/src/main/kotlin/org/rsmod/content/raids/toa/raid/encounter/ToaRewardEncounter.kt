@@ -62,9 +62,13 @@ class ToaRewardEncounter(
         val points = raid.players.associateWith { raid.points.lootPoints(it) }
         val level = raid.settings.raidLevel
         val tertiaries = ToaTertiaries(roller)
-        val roll = roller.rollRaid(points, level, raid.points.departedUniquePoints, forceUnique) { true }
+        val roll =
+            roller.rollRaid(points, level, raid.points.departedUniquePoints, forceUnique) {
+                forceUnique || level >= ToaChestTables.minRaidLevel(it)
+            }
         val unique = roll.unique?.takeUnless { it.consolation }
         val uniqueObj = unique?.obj
+        val replacementWinner = roll.unique?.takeIf { it.consolation }?.winner
         sarcophagusWinner = unique?.winner
         sarcophagusObj = uniqueObj
 
@@ -78,7 +82,10 @@ class ToaRewardEncounter(
             }
             if (uniqueObj != null && player === sarcophagusWinner) store(player, uniqueObj, 1)
             for (item in roll.commons[player].orEmpty()) store(player, item.obj, item.count)
-            for (obj in tertiaries.roll(player, points.getValue(player))) store(player, obj, 1)
+            val replacesUnique = player === replacementWinner
+            for (obj in tertiaries.roll(player, points.getValue(player), replacesUnique)) {
+                store(player, obj, 1)
+            }
         }
     }
 

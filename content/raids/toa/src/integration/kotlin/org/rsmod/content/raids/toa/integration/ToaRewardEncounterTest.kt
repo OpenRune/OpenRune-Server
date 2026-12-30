@@ -17,6 +17,7 @@ import org.rsmod.api.droptable.ClueScrollDrops
 import org.rsmod.api.droptable.DropRateModifiers
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.interfaces.collectionlog.collectionTransmit
 import org.rsmod.content.other.consumables.potion.toa.ToaPotionEffect
 import org.rsmod.content.other.gravestones.RetrievalService
@@ -28,7 +29,10 @@ import org.rsmod.content.raids.toa.raid.ToaRoom
 import org.rsmod.content.raids.toa.raid.encounter.ToaRewardEncounter
 import org.rsmod.content.raids.toa.raid.encounter.ToaRewardEncounter.Companion.rewardChest
 import org.rsmod.content.raids.toa.raid.loot.ToaLootMath
+import org.rsmod.content.raids.toa.raid.loot.ToaLootRoller
+import org.rsmod.content.raids.toa.raid.loot.ToaTertiaries
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -64,6 +68,38 @@ class ToaRewardEncounterTest {
             assertEquals(1, player.rewardChest.count(DUNG))
             assertEquals(1, player.rewardChest.filterNotNull { true }.size)
             assertFalse(deps.petRewards.owns(player, PET))
+        }
+
+    @Test
+    fun GameTestState.`a jewel is a missing one until all four have been obtained`() =
+        withVault(loot = 30_000) { deps, _ ->
+            val tertiaries = ToaTertiaries(ToaLootRoller(deps.random, { error("") }, { _, _ -> "" }))
+            fun replacements() =
+                List(200) { tertiaries.roll(player, points = 0, replacesUnique = true) }
+                    .flatten()
+                    .toSet()
+
+            player.clearInv()
+            player.inv[0] = InvObj(JEWELS[0], 1)
+            player.inv[1] = InvObj("obj.keris_partisan_sun", 1)
+            val missing = setOf("obj.eye_of_the_corruptor", "obj.jewel_of_amascut")
+            assertEquals(missing + THREAD, replacements())
+
+            JEWELS.forEach { CollectionLog.grant(player, it) }
+            assertEquals(JEWELS.toSet() + THREAD, replacements())
+        }
+
+    @Test
+    fun GameTestState.`a replaced unique adds one untradeable and never a second of its kind`() =
+        withVault(loot = 30_000) { deps, _ ->
+            val pickUnique = { _: Player, _: Int -> error("") }
+            val always = ToaTertiaries(ToaLootRoller(deps.random, { error("") }, pickUnique) { ALWAYS })
+            val never = ToaTertiaries(ToaLootRoller(deps.random, { error("") }, pickUnique) { 0.0 })
+            repeat(100) {
+                assertEquals(TERTIARIES, always.roll(player, 30_000, replacesUnique = true).size)
+                assertEquals(1, never.roll(player, 30_000, replacesUnique = true).size)
+                assertEquals(0, never.roll(player, 30_000, replacesUnique = false).size)
+            }
         }
 
     private fun GameTestState.withVault(

@@ -52,17 +52,6 @@ class ToaLootRollerTest {
     }
 
     @Test
-    fun `a jewel is a missing one until all four have been obtained`() {
-        val jewels = listOf("breach", "eye", "sun", "amascut")
-        fun roll(owned: Set<String>, allObtained: Boolean) =
-            roller(doubles = listOf(0.0), ints = listOf(0))
-                .rollJewel("a", 0, jewels, owned, allObtained)
-
-        assertEquals("sun", roll(setOf("breach", "eye"), allObtained = false))
-        assertEquals("breach", roll(setOf("breach", "eye"), allObtained = true))
-    }
-
-    @Test
     fun `elite clue chance caps and applies the combat achievement bonus after`() {
         assertEquals(0.05, ToaLootMath.eliteClueChance(10_000, false), 1e-9)
         assertEquals(0.25, ToaLootMath.eliteClueChance(1_000_000, false), 1e-9)

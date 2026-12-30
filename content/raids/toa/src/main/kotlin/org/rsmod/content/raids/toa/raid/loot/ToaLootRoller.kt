@@ -84,14 +84,14 @@ internal class ToaLootRoller<K>(
     fun rollJewel(
         player: K,
         killCount: Int,
-        jewels: List<String>,
-        owned: Set<String>,
+        pool: List<String>,
         allObtained: Boolean,
     ): String? {
         if (!passes(player, ToaLootMath.jewelChance(killCount, allObtained))) return null
-        val missing = if (allObtained) jewels else jewels.filter { it !in owned }
-        return random.pick(missing.ifEmpty { jewels })
+        return random.pick(pool)
     }
+
+    fun pickUntradeable(pool: List<String>): String = random.pick(pool)
 
     fun rollPet(player: K, points: Int, raidLevel: Int): Boolean =
         passes(player, ToaLootMath.petChance(points, raidLevel))
