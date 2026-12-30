@@ -16,7 +16,6 @@ public object NpcVenom {
     public fun isImmune(npc: Npc): Boolean =
         immunity(npc) >= constants.npc_venom_full_immunity
 
-    /** Poisons [npc] instead when it is only partially immune to venom. */
     public fun tryVenom(npc: Npc): Boolean {
         if (isImmune(npc) || isVenomed(npc)) {
             return false
