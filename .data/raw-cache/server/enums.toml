@@ -27,8 +27,9 @@ valueType = "INT"
 19 = 28773
 20 = 16402
 21 = 16434
-22 = 17202
+22 = 16434
 24 = 37000
+25 = 16690
 27 = 12339
 28 = 12290
 
@@ -61,8 +62,9 @@ valueType = "INT"
 19 = 2605
 20 = 1042
 21 = 1553
-22 = 1234
+22 = 1553
 24 = 2084
+25 = 721
 27 = 1563
 28 = 3
 
@@ -473,9 +475,10 @@ valueType = "INT"
 19 = "varbit.saved_attackstyle_thrown"
 20 = "varbit.saved_attackstyle_whip"
 21 = "varbit.saved_attackstyle_bladed_staff"
-22 = "varbit.saved_attackstyle_banner"
+22 = "varbit.saved_attackstyle_bladed_staff"
 23 = "varbit.saved_attackstyle_godsword"
 24 = "varbit.saved_attackstyle_powered_staff"
+25 = "varbit.saved_attackstyle_banner"
 27 = "varbit.saved_attackstyle_bludgeon"
 28 = "varbit.saved_attackstyle_bulwark"
 

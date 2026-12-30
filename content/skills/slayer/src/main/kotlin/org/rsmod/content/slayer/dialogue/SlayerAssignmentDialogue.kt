@@ -1,5 +1,6 @@
 package org.rsmod.content.slayer.dialogue
 
+import kotlin.coroutines.cancellation.CancellationException
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.content.slayer.core.AssignmentRoll
@@ -74,13 +75,13 @@ object SlayerAssignmentDialogue {
                     SlayerTaskManager.AssignPreviousResult.Success -> {
                         val task = SlayerTaskManager.getCurrentSlayerTask(access)
                         if (task != null) {
-                            onAssigned(task.nameUppercase, access.slayerCount())
+                            finishAssignment(task.nameUppercase, access.slayerCount(), onAssigned)
                         }
                     }
                     SlayerTaskManager.AssignPreviousResult.BlockedPrevious -> {
                         val task = SlayerTaskManager.getCurrentSlayerTask(access)
                         if (task != null) {
-                            onAssigned(task.nameUppercase, access.slayerCount())
+                            finishAssignment(task.nameUppercase, access.slayerCount(), onAssigned)
                         }
                     }
                     SlayerTaskManager.AssignPreviousResult.Failed -> assignRandomTask(masterNpcId, onAssigned)
@@ -136,7 +137,8 @@ object SlayerAssignmentDialogue {
                             fallback.masterTask,
                             fallback.amount,
                         )
-                        onAssigned(fallback.masterTask.task.nameUppercase, fallback.amount)
+                        val name = fallback.masterTask.task.nameUppercase
+                        finishAssignment(name, fallback.amount, onAssigned)
                     }
                     else -> {
                         chatNpc(neutral, SlayerTaskManager.assignmentUnavailableMessage(access, master))
@@ -151,9 +153,36 @@ object SlayerAssignmentDialogue {
                     roll.masterTask,
                     roll.amount,
                 )
-                onAssigned(roll.masterTask.task.nameUppercase, roll.amount)
+                finishAssignment(roll.masterTask.task.nameUppercase, roll.amount, onAssigned)
             }
         }
+    }
+
+    private suspend fun Dialogue.finishAssignment(
+        taskName: String,
+        count: Int,
+        onAssigned: suspend Dialogue.(taskName: String, count: Int) -> Unit,
+    ) {
+        if (SlayerTaskManager.canTakeJadChallenge(access.player) && offerJadChallenge()) {
+            onAssigned("TzTok-Jad", 1)
+            return
+        }
+        onAssigned(taskName, count)
+    }
+
+    // UNVERIFIED: the wording of the live offer.
+    suspend fun Dialogue.offerJadChallenge(): Boolean {
+        SlayerTaskManager.closeJadOffer(access.player)
+        val accepted =
+            try {
+                chatNpc(quiz, "You can take on TzTok-Jad instead of the TzHaar, if you're up to it.")
+                choice2("I'll take on TzTok-Jad.", true, "I'll stick with the TzHaar.", false)
+            } catch (e: CancellationException) {
+                SlayerTaskManager.openJadOffer(access.player, access.mapClock)
+                throw e
+            }
+        if (accepted) SlayerTaskManager.acceptJadChallenge(access.player)
+        return accepted
     }
 
     private suspend fun Dialogue.defaultAssignedDialogue(taskName: String, count: Int) {

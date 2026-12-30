@@ -10,7 +10,8 @@ class HunterTrapPluginPack : PluginPack() {
             HunterTrapCreaturesTable.hunterTrapCreatures(),
             HunterActivityTables.outfit(),
             HunterActivityTables.rabbitSnare(),
-            HunterActivityTables.trapRules(),
             HunterActivityTables.herbiboar(),
+            HunterActivityTables.trapRules(),
+            HunterActivityTables.birdHouse(),
         )
 }

@@ -41,10 +41,14 @@ object RunecraftAction {
         }
 
     suspend fun ProtectedAccess.preCraft() {
-        anim("seq.human_runecraft")
-        spotanim("spotanim.runecrafting", height = 100)
-        soundSynth(RUNECRAFT_SOUND)
+        playCraftEffects(spotanimHeight = 100)
         delay(RUNECRAFT_WAIT_CYCLE)
+    }
+
+    private fun ProtectedAccess.playCraftEffects(spotanimHeight: Int) {
+        anim("seq.human_runecraft")
+        spotanim("spotanim.runecrafting", height = spotanimHeight)
+        soundSynth(RUNECRAFT_SOUND)
     }
 
     suspend fun ProtectedAccess.craftRune(
@@ -432,7 +436,12 @@ object RunecraftAction {
             else -> 1.0
         }
 
-    suspend fun ProtectedAccess.craftCombination(combo: ComboruneRecipeRow, xpMods: XpModifiers) {
+    suspend fun ProtectedAccess.craftCombination(
+        combo: ComboruneRecipeRow,
+        xpMods: XpModifiers,
+        lootTracker: RunecraftLootTracker,
+        altarId: Int,
+    ) {
         val output = combo.output ?: return
         val input = combo.input ?: return
         val talisman = combo.talisman ?: return
@@ -442,7 +451,7 @@ object RunecraftAction {
             return
         }
 
-        preCraft()
+        playCraftEffects(spotanimHeight = 92)
 
         val daeyaltCount = inv.physicalCount(DAEYALT_ESSENCE)
         val useDaeyalt = daeyaltCount > 0
@@ -501,6 +510,7 @@ object RunecraftAction {
         if (!crafted) {
             return
         }
+        lootTracker.track(player, altarId, output.id, totalRunes)
         if (wearingBinding) {
             consumeChargeAfterCombo()
         }

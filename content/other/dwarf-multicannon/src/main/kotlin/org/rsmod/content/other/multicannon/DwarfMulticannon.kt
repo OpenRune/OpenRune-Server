@@ -754,7 +754,7 @@ constructor(
         val turnSeqs: List<String> = row.turnSeqs.map { it.internalName }
         val projectile: Int = row.projectile
         val graniteProjectile: Int = row.graniteProjectile
-        val ornamented: Boolean = row.rowId == ORNAMENT_KIT_ROW.asRSCM(RSCMType.DBROW) and 0xFFFF
+        val ornamented: Boolean = row.rowId == ORNAMENT_KIT_ROW.asRSCM(RSCMType.DBROW)
     }
 
     private suspend fun ProtectedAccess.applyOrnament(part: Int) {

@@ -407,7 +407,7 @@ private fun rowCompanion(
                 .addParameter("column", String::class)
                 .returns(rowType)
                 .addStatement("%T.requireRSCM(%T.DBROW, column)", rscm, rscmType)
-                .addStatement("return getRow(column.asRSCM() and 0xFFFF)")
+                .addStatement("return getRow(column.asRSCM())")
                 .build()
         )
         .build()
