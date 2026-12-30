@@ -3,6 +3,7 @@ package org.rsmod.content.raids.toa.integration
 import com.google.inject.AbstractModule
 import com.google.inject.TypeLiteral
 import com.google.inject.multibindings.Multibinder
+import dev.openrune.ServerCacheManager
 import io.mockk.mockk
 import net.rsprot.protocol.api.NetworkService
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -25,14 +26,18 @@ import org.rsmod.content.raids.toa.party.ToaLobbyParty
 import org.rsmod.content.raids.toa.party.ToaPartySettings
 import org.rsmod.content.raids.toa.raid.ToaRaid
 import org.rsmod.content.raids.toa.raid.ToaRaidDeps
+import org.rsmod.content.raids.toa.raid.ToaRaidManager
+import org.rsmod.content.raids.toa.raid.ToaRewardChest
+import org.rsmod.content.raids.toa.raid.ToaRewardChest.rewardChest
+import org.rsmod.content.raids.toa.raid.ToaRewardScript
 import org.rsmod.content.raids.toa.raid.ToaRoom
 import org.rsmod.content.raids.toa.raid.encounter.ToaRewardEncounter
-import org.rsmod.content.raids.toa.raid.encounter.ToaRewardEncounter.Companion.rewardChest
 import org.rsmod.content.raids.toa.raid.loot.ToaLootMath
 import org.rsmod.content.raids.toa.raid.loot.ToaLootRoller
 import org.rsmod.content.raids.toa.raid.loot.ToaTertiaries
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -51,8 +56,7 @@ class ToaRewardEncounterTest {
             assertEquals(1, chest.count(ELITE_CLUE))
             assertFalse(deps.petRewards.owns(player, PET))
 
-            room.onFirstOpen(player)
-            room.onFirstOpen(player)
+            repeat(2) { ToaRewardChest.unseal(player, deps.petRewards, room.players) }
 
             assertTrue(deps.petRewards.owns(player, PET))
             assertEquals(1, player.collectionTransmit.count(PET))
@@ -63,11 +67,56 @@ class ToaRewardEncounterTest {
     @Test
     fun GameTestState.`too few points give dung and nothing else`() =
         withVault(loot = 1_499) { deps, room ->
-            room.onFirstOpen(player)
+            ToaRewardChest.unseal(player, deps.petRewards, room.players)
 
             assertEquals(1, player.rewardChest.count(DUNG))
             assertEquals(1, player.rewardChest.filterNotNull { true }.size)
             assertFalse(deps.petRewards.owns(player, PET))
+        }
+
+    @Test
+    fun GameTestState.`loot left unopened is claimed once from the lobby niche`() =
+        withVault(loot = 30_000) { deps, _ ->
+            val loot = player.rewardChest.filterNotNull { true }
+            assertEquals(1 + TERTIARIES, loot.size)
+            ToaRaidManager.leave(player, logout = false)
+            assertEquals(loot, player.rewardChest.filterNotNull { true })
+            assertEquals(1, player.vars[NICHE_OPEN])
+
+            player.clearInv()
+            val niche = placeMapLoc(NICHE, "loc.toa_rewards_chest_lobby")
+            player.placeAt(NICHE.translateX(-1))
+            repeat(2) {
+                player.opLoc1(niche)
+                advance(2)
+            }
+            assertTrue(deps.petRewards.owns(player, PET))
+            assertEquals(1, player.collectionTransmit.count(PET))
+
+            val takeAll = checkNotNull(ServerCacheManager.fromComponent(TAKE_ALL))
+            repeat(2) { player.ifButton(takeAll) }
+            advance(2)
+            assertEquals(loot, player.inv.filterNotNull { true })
+            assertTrue(player.rewardChest.isEmpty())
+            assertEquals(0, player.vars[NICHE_OPEN])
+        }
+
+    @Test
+    fun GameTestState.`entering another raid destroys unclaimed loot`() =
+        withVault(loot = 30_000) { deps, _ ->
+            ToaRaidManager.leave(player, logout = false)
+            assertTrue(player.rewardChest.isNotEmpty())
+
+            val next = ToaRaid(ToaLobbyParty(player, mapClock.cycle), ToaPartySettings(), deps)
+            try {
+                ToaRaidManager.moveTo(player, checkNotNull(next.advanceTo(ToaRoom.MAIN_HALL)))
+                assertTrue(player.rewardChest.isEmpty())
+                assertEquals(0, player.vars[NICHE_OPEN])
+                ToaRewardChest.unseal(player, deps.petRewards, listOf(player))
+                assertFalse(deps.petRewards.owns(player, PET))
+            } finally {
+                next.destroyAll()
+            }
         }
 
     @Test
@@ -115,7 +164,7 @@ class ToaRewardEncounterTest {
         loot: Int,
         test: GameTestScope.(ToaRaidDeps, ToaRewardEncounter) -> Unit,
     ) =
-        runInjectedGameTest(ToaRaidDeps::class, FixtureModule()) { deps ->
+        runInjectedGameTest(ToaRaidDeps::class, FixtureModule(), ToaRewardScript::class) { deps ->
             val raid = ToaRaid(ToaLobbyParty(player, mapClock.cycle), ToaPartySettings(), deps)
             val multiplier = DropRateModifiers.serverMultiplier
             val clues = ClueScrollDrops.resolve
@@ -125,7 +174,7 @@ class ToaRewardEncounterTest {
                 val room = raid.advanceTo(ToaRoom.REWARD_ROOM) as ToaRewardEncounter
                 room.forceUnique = true
                 raid.points.setLoot(player, loot)
-                raid.place(player, room)
+                ToaRaidManager.moveTo(player, room)
                 test(deps, room)
             } finally {
                 DropRateModifiers.serverMultiplier = multiplier
@@ -136,9 +185,9 @@ class ToaRewardEncounterTest {
 
     private class FixtureModule : AbstractModule() {
         override fun configure() {
-            bind(object : TypeLiteral<NetworkService<Player>>() {}).toInstance(mockk())
+            bind(object : TypeLiteral<NetworkService<Player>>() {}).toInstance(mockk(relaxed = true))
             bind(PlayerDeathDrops::class.java).toInstance(mockk())
-            bind(ToaPotionEffect::class.java).toInstance(mockk())
+            bind(ToaPotionEffect::class.java).toInstance(mockk(relaxed = true))
             Multibinder.newSetBinder(binder(), RetrievalService::class.java)
         }
     }
@@ -146,6 +195,9 @@ class ToaRewardEncounterTest {
     private companion object {
         const val ALWAYS = 1_000_000.0
         const val TERTIARIES = 3
+        const val NICHE_OPEN = "varbit.toa_should_have_loot"
+        const val TAKE_ALL = "component.toa_chests:inventory"
+        val NICHE = CoordGrid(3370, 9114, 0)
         const val DUNG = "obj.cert_toa_loot_poo"
         const val THREAD = "obj.thread_of_elidinis"
         const val ELITE_CLUE = "obj.league_clue_box_elite"

@@ -18,6 +18,7 @@ import org.rsmod.content.raids.toa.party.ToaPartyManager
 import org.rsmod.content.raids.toa.party.ToaPartyManager.currentParty
 import org.rsmod.content.raids.toa.raid.ToaRaidManager.currentRaid
 import org.rsmod.content.raids.toa.raid.ToaRaidManager.toaController
+import org.rsmod.content.raids.toa.raid.ToaRewardChest.rewardChest
 import org.rsmod.content.raids.toa.raid.encounter.MainHallEncounter
 import org.rsmod.content.raids.toa.raid.encounter.ToaBossEncounter
 import org.rsmod.content.raids.toa.raid.encounter.ToaStage
@@ -84,6 +85,7 @@ constructor(
 
     private suspend fun ProtectedAccess.raidEntrance() {
         arriveDelay()
+        if (player.currentParty != null && !acceptsLosingRewards()) return
 
         val party = player.currentParty
         if (party == null) {
@@ -127,6 +129,18 @@ constructor(
 
         mes("You enter the Tombs of Amascut (${raid.settings.mode} Mode)...")
         travel(hall, fromLobby = true)
+    }
+
+    private suspend fun ProtectedAccess.acceptsLosingRewards(): Boolean {
+        if (player.rewardChest.isEmpty()) return true
+        // UNVERIFIED: the wording of this warning.
+        return choice2(
+            "Enter and lose my rewards.",
+            true,
+            "Stay and claim them first.",
+            false,
+            title = "You have unclaimed rewards in the niche.",
+        )
     }
 
     private suspend fun ProtectedAccess.pathDoor(path: ToaPath, quick: Boolean) {
