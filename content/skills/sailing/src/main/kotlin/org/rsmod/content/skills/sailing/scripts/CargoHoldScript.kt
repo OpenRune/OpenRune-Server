@@ -39,7 +39,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * A boat's cargo hold: Open shows the hold beside the inventory, Deposit-all stores everything it
  * takes without opening it. Item ops withdraw or deposit 1, 5, 10, X or All, with op 1 using the
  * quantity chosen by the buttons; the deposit buttons store everything, cargo or salvage. The
- * hold is sent as another's inventory (its id plus 32768), which the cache's scripts read, and
+ * hold is sent as another's inventory, which is where the interface's scripts read it.
  */
 class CargoHoldScript @Inject constructor(private val boats: SailingBoats) : PluginScript() {
     override fun ScriptContext.startup() {

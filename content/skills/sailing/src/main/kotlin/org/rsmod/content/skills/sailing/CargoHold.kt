@@ -29,10 +29,10 @@ public object CargoHold {
      */
     private val TOOLS = setOf(31985, 31986, 31803, 31805, 31807, 7534, 7535)
 
-    private val whitelist: Pair<Set<Int>, Set<Int>> by lazy {
-        val rows = SailingBoatCargoholdWhitelistObjRow.all()
-        rows.flatMap { row -> row.entry.map { it.id } }.toSet() to rows.flatMap { it.entryCategory }.toSet()
-    }
+    private val whitelist: Pair<Set<Int>, Set<Int>> =
+        SailingBoatCargoholdWhitelistObjRow.all().let { rows ->
+            rows.flatMap { row -> row.entry.map { it.id } }.toSet() to rows.flatMap { it.entryCategory }.toSet()
+        }
 
     public fun inventory(owner: Player, slot: Int): Inventory = owner.invMap.getOrPut(INV_BOAT_CARGOHOLD.getValue("$slot"))
 

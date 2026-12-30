@@ -10,9 +10,9 @@ public object KegBonuses {
     private const val HORIZONS_XP = 1.025
     private const val TRAWLERS_CHANCE = 0.05
 
-    private val PERILDANCE_ID: Int by lazy { "loc.sailing_keg_perildance_bitter".asRSCM(RSCMType.LOC) }
-    private val TRAWLERS_ID: Int by lazy { "loc.sailing_keg_trawlers_trust".asRSCM(RSCMType.LOC) }
-    private val HORIZONS_ID: Int by lazy { "loc.sailing_keg_horizons_lure".asRSCM(RSCMType.LOC) }
+    private val PERILDANCE_ID: Int = "loc.sailing_keg_perildance_bitter".asRSCM(RSCMType.LOC)
+    private val TRAWLERS_ID: Int = "loc.sailing_keg_trawlers_trust".asRSCM(RSCMType.LOC)
+    private val HORIZONS_ID: Int = "loc.sailing_keg_horizons_lure".asRSCM(RSCMType.LOC)
 
     /** Perildance Bitter: the boat's cannons hit one higher. */
     public fun cannonMaxHit(boat: Boat): Int = if (has(boat.entity, PERILDANCE_ID)) 1 else 0

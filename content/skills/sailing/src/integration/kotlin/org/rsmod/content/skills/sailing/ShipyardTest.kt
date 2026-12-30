@@ -7,6 +7,8 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.enums.EnumTypeMap
 import dev.openrune.types.util.UncheckedType
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvFull
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvStopTransmit
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -39,6 +41,20 @@ class ShipyardTest {
             advanceUntil({ boats.boatOf(player) == null && !inShipyard() }, timeoutTicks = 15)
             assertTrue(kotlin.math.abs(player.coords.x - from.x) <= 1 && kotlin.math.abs(player.coords.z - from.z) <= 1)
             assertEquals(0, player.vars["varbit.sailing_sidepanel_shipyard_mode"])
+        }
+
+    @Test
+    fun GameTestState.`the boat selection is sent the hold as a normal inventory until it closes`() =
+        runShipyardTest {
+            val hold = CargoHold.inventory(player, 1).type.id
+            val shipwright = spawnNpc(port.landing.translate(1, 0), ServerCacheManager.getNpc(SHIPWRIGHT.asRSCM(RSCMType.NPC))!!)
+            player.opNpc4(shipwright)
+            advanceUntil({ player.ui.containsModal(BoatSelection.INTERFACE) }, timeoutTicks = 10)
+            assertTrue(client.filterIsInstance<UpdateInvFull>().single { it.inventoryId == hold }.combinedId > -70000)
+
+            player.ifClose()
+            advance(1)
+            assertTrue(client.anyOf<UpdateInvStopTransmit> { it.inventoryId == hold })
         }
 
     @Test
