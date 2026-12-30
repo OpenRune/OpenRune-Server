@@ -5,20 +5,10 @@ import kotlin.math.floor
 internal fun combatAchievementClueDenominator(baseDenominator: Int): Int =
     floor(baseDenominator - baseDenominator * 0.05).toInt()
 
-internal data class RingOfWealthClueRate(
-    val wealthDenominator: Int,
-    val requiresWilderness: Boolean,
-)
-
-internal data class ClueTertiaryRollModifier(
-    val requireRingOfWealth: Boolean = false,
-    val excludeRingOfWealth: Boolean = false,
-    val requireWilderness: Boolean = false,
-)
-
+/** [wildernessBoost] is null when the ring of wealth (i) does not change the rate. */
 internal data class ClueTertiaryRollExport(
     val denominator: Int,
-    val modifier: ClueTertiaryRollModifier = ClueTertiaryRollModifier(),
+    val wildernessBoost: Boolean? = null,
 )
 
 private val CLUE_OBJ =
@@ -47,15 +37,11 @@ private val WEALTH_CLUE_RATE =
         RegexOption.IGNORE_CASE,
     )
 
-internal fun parseRingOfWealthClueRate(note: String): RingOfWealthClueRate? {
+internal fun parseRingOfWealthClueRate(note: String): Int? {
     if (!RING_OF_WEALTH_NOTE.containsMatchIn(note)) {
         return null
     }
-    val denominator = WEALTH_CLUE_RATE.find(note)?.groupValues?.get(1)?.toIntOrNull() ?: return null
-    return RingOfWealthClueRate(
-        wealthDenominator = denominator,
-        requiresWilderness = note.contains("wilderness", ignoreCase = true),
-    )
+    return WEALTH_CLUE_RATE.find(note)?.groupValues?.get(1)?.toIntOrNull()
 }
 
 private val EXACT_RARITY_NOTE = Regex("""exact\s+rarity\s+is""", RegexOption.IGNORE_CASE)
@@ -68,7 +54,7 @@ internal fun isHandledTransformRateNote(note: String): Boolean =
 internal fun ResolvedDropEntry.hasCombatAchievementClueRateNote(): Boolean =
     wikiNotes.transformRate.any { it.contains("Combat Achievements", ignoreCase = true) }
 
-internal fun ResolvedDropEntry.ringOfWealthClueRate(): RingOfWealthClueRate? =
+internal fun ResolvedDropEntry.ringOfWealthClueRate(): Int? =
     wikiNotes.transformRate.firstNotNullOfOrNull(::parseRingOfWealthClueRate)
 
 internal fun ResolvedDropEntry.exportClueDenominator(baseDenominator: Int): Int {
@@ -91,17 +77,7 @@ internal fun ResolvedDropEntry.expandClueTertiaryExports(): List<ClueTertiaryRol
     val baseDenominator = exportClueDenominator(outOf)
     val wealth = ringOfWealthClueRate() ?: return listOf(ClueTertiaryRollExport(baseDenominator))
     return listOf(
-        ClueTertiaryRollExport(
-            denominator = baseDenominator,
-            modifier = ClueTertiaryRollModifier(excludeRingOfWealth = true),
-        ),
-        ClueTertiaryRollExport(
-            denominator = wealth.wealthDenominator,
-            modifier =
-                ClueTertiaryRollModifier(
-                    requireRingOfWealth = true,
-                    requireWilderness = wealth.requiresWilderness,
-                ),
-        ),
+        ClueTertiaryRollExport(denominator = baseDenominator, wildernessBoost = false),
+        ClueTertiaryRollExport(denominator = wealth, wildernessBoost = true),
     )
 }

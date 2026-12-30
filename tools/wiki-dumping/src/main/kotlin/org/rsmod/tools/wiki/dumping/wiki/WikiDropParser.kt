@@ -28,7 +28,12 @@ data class ParsedNpcDropTable(
 object WikiDropParser {
     private val npcIdPattern = Regex("""(?im)\|id(\d+)\s*=\s*([0-9,\s]+)""")
     private val dropVersionPattern = Regex("""(?im)\|dropversion(\d+)\s*=\s*(.+)$""")
-    private val dropTableHeadingPattern = Regex("""(?m)^==(Drop table \d+|Drops)==\s*$""")
+    private val dropTableHeadingPattern = Regex("""(?m)^==\s*(Drop table \d+|Drops)\s*==\s*$""")
+    private val membersWorldRatePattern =
+        Regex("""\bto\s+\d+/\d+\s+(?:while\s+)?(?:in|on)\s+(?:a\s+)?members\b""", RegexOption.IGNORE_CASE)
+    private val sectionHeadingPattern = Regex("""(?m)^==(?!=)\s*(.+?)\s*==(?!=)\s*$""")
+    private val infoboxIdKeyPattern = Regex("""id(\d*)""")
+    private val wikiCommentPattern = Regex("""<!--.*?-->""", RegexOption.DOT_MATCHES_ALL)
     private val dropVariantHeadingPattern = Regex("""(?m)^={3}(?!=)\s*(.+?)\s*={3}(?!=)\s*$""")
 
     fun parseNpcIds(wikitext: String): List<Int> = WikiInfoboxIds.allNpcIds(wikitext)
@@ -64,7 +69,7 @@ object WikiDropParser {
     fun parseAllDropTables(wikitext: String): List<ParsedNpcDropTable> {
         val sections = parseDropTableSections(wikitext)
         if (sections.isEmpty()) {
-            return emptyList()
+            return parseVersionedDropTables(wikitext)
         }
 
         val npcByTable = parseNpcIdsByDropTable(wikitext)
@@ -97,6 +102,93 @@ object WikiDropParser {
                 )
             }
         }
+    }
+
+    /**
+     * Pages with one section per npc variant (`==Level 122 drops==`, `==Drops (hood)==`). The headings are
+     * free text, so sections are matched to infobox ids through the `dropversion` on their table heads.
+     * Free-to-play sections and blocks that belong to another version, such as area-only extras, are left out.
+     */
+    private fun parseVersionedDropTables(wikitext: String): List<ParsedNpcDropTable> {
+        val headings = sectionHeadingPattern.findAll(wikitext).toList()
+        val bodyByVersion = linkedMapOf<String, String>()
+        headings.forEachIndexed { index, heading ->
+            val end = headings.getOrNull(index + 1)?.range?.first ?: wikitext.length
+            val body = wikitext.substring(heading.range.last + 1, end)
+            val version = tableHeadVersions(body).firstOrNull() ?: return@forEachIndexed
+            if (!version.equals("Free-to-play", ignoreCase = true)) {
+                bodyByVersion.putIfAbsent(version, onlyDropVersion(body, version))
+            }
+        }
+
+        val idsByVersion = parseNpcIdsByVersionName(wikitext)
+        val allNpcIds = parseNpcIds(wikitext)
+        if (bodyByVersion.isEmpty()) {
+            val only = headings.singleOrNull { it.groupValues[1].startsWith("Drops (") } ?: return emptyList()
+            val end = headings.firstOrNull { it.range.first > only.range.last }?.range?.first ?: wikitext.length
+            val body = wikitext.substring(only.range.last + 1, end)
+            return listOf(
+                ParsedNpcDropTable(
+                    tableName = "Drops",
+                    dropVariant = "",
+                    drops = parseDropsFromBody(body),
+                    subtableAccesses = parseSubtableAccessesFromBody(body),
+                    npcIds = allNpcIds,
+                ),
+            )
+        }
+        val claimedIds = bodyByVersion.keys.flatMap { idsByVersion[it.lowercase()].orEmpty() }.toSet()
+        val unmatchedVersion = bodyByVersion.keys.singleOrNull { it.lowercase() !in idsByVersion }
+
+        return bodyByVersion.map { (version, body) ->
+            ParsedNpcDropTable(
+                tableName = "Drops",
+                dropVariant = version,
+                drops = parseDropsFromBody(body),
+                subtableAccesses = parseSubtableAccessesFromBody(body),
+                npcIds =
+                    if (version == unmatchedVersion) {
+                        allNpcIds.filterNot(claimedIds::contains)
+                    } else {
+                        idsByVersion[version.lowercase()].orEmpty()
+                    },
+            )
+        }
+    }
+
+    private fun tableHeadVersions(body: String): List<String> =
+        WikiTemplateParser
+            .extractTemplates(body, "DropsTableHead")
+            .mapNotNull { WikiTemplateParser.parseParams(it)["dropversion"] }
+
+    private fun onlyDropVersion(body: String, version: String): String {
+        val headings = dropVariantHeadingPattern.findAll(body).toList()
+        if (headings.isEmpty()) {
+            return body
+        }
+        return headings
+            .mapIndexed { index, heading ->
+                val end = headings.getOrNull(index + 1)?.range?.first ?: body.length
+                body.substring(heading.range.first, end)
+            }.filter { block -> tableHeadVersions(block).all { it.equals(version, ignoreCase = true) } }
+            .joinToString("")
+    }
+
+    /** Lowercase infobox `version` and comma-separated `dropversion` names to the ids they cover. */
+    private fun parseNpcIdsByVersionName(wikitext: String): Map<String, List<Int>> {
+        val idsByName = mutableMapOf<String, MutableSet<Int>>()
+        for (content in WikiTemplateParser.extractTemplates(wikitext, "Infobox Monster")) {
+            val params = WikiTemplateParser.parseParams(content)
+            for ((key, ids) in params) {
+                val index = infoboxIdKeyPattern.matchEntire(key)?.groupValues?.get(1) ?: continue
+                listOfNotNull(params["version$index"], params["dropversion$index"] ?: params["dropversion"])
+                    .flatMap { it.replace(wikiCommentPattern, "").split(',') }
+                    .forEach { name ->
+                        idsByName.getOrPut(name.trim().lowercase()) { sortedSetOf() }.addAll(parseIdList(ids))
+                    }
+            }
+        }
+        return idsByName.mapValues { (_, ids) -> ids.toList() }
     }
 
     /** Splits `==Drops==` on infobox drop-version headings (e.g. `===Wilderness Slayer Cave===`), not item subsections. */
@@ -282,38 +374,36 @@ object WikiDropParser {
         parsed += parseCombatHerbAccesses(body, parsed)
         parseGeneralSeedAccess(body)?.let { parsed += it }
 
-        for (content in WikiTemplateParser.extractTemplates(body, "RareSeedDropTableInfo")) {
-            parseAccessChance(content)?.let { (numerator, denominator) ->
-                parsed +=
-                    ParsedSubtableAccess(
-                        tableKey = SubtableKey.RARE_SEED,
-                        numerator = numerator,
-                        denominator = denominator,
-                        subsection = "Seeds",
-                    )
-            }
-        }
-
-        if (parsed.none { it.tableKey == SubtableKey.RARE_SEED }) {
-            for (content in WikiTemplateParser.extractTemplates(body, "RareSeedDropLines")) {
-                val chance = content.split('|').firstOrNull()?.trim().orEmpty()
-                parseAccessChance(chance)?.let { (numerator, denominator) ->
-                    parsed +=
-                        ParsedSubtableAccess(
-                            tableKey = SubtableKey.RARE_SEED,
-                            numerator = numerator,
-                            denominator = denominator,
-                            subsection = "Seeds",
-                        )
-                }
-                break
-            }
-        }
+        parsed += parseTemplateSubtable(body, SubtableKey.RARE_SEED, "RareSeedDrop", "Seeds")
+        parsed += parseTemplateSubtable(body, SubtableKey.UNCOMMON_SEED, "UncommonSeedDrop", "Seeds")
+        parsed += parseTemplateSubtable(body, SubtableKey.ALLOTMENT_SEED, "AllotmentSeedDrop", "Seeds")
+        parsed += parseTemplateSubtable(body, SubtableKey.TALISMAN, "TalismanDrop", "Talismans")
 
         parsed += parseProseSubtableAccesses(body, parsed)
 
         return parsed
     }
+
+    private fun parseTemplateSubtable(
+        body: String,
+        key: SubtableKey,
+        templatePrefix: String,
+        subsection: String,
+    ): List<ParsedSubtableAccess> =
+        WikiTemplateParser.extractTemplates(body, "${templatePrefix}TableInfo")
+            .mapNotNull(::parseAccessChance)
+            .ifEmpty {
+                WikiTemplateParser.extractTemplates(body, "${templatePrefix}Lines")
+                    .take(1)
+                    .mapNotNull { parseAccessChance(it.substringBefore('|').trim()) }
+            }.map { (numerator, denominator) ->
+                ParsedSubtableAccess(
+                    tableKey = key,
+                    numerator = numerator,
+                    denominator = denominator,
+                    subsection = subsection,
+                )
+            }
 
     private fun parseRareDropTableAccesses(
         body: String,
@@ -623,9 +713,11 @@ object WikiDropParser {
         if (WikiDropNoteClassifier.shouldSkipF2pOnlyDrop(params, attachedNotes)) {
             return null
         }
+        val membersRarity =
+            params["altrarity"]?.trim()?.takeIf { attachedNotes.any(membersWorldRatePattern::containsMatchIn) }
+        val rarity = membersRarity ?: params["rarity"]?.trim().orEmpty().ifBlank { rarityNotes }
 
         if (name.equals("Nothing", ignoreCase = true)) {
-            val rarity = params["rarity"]?.trim().orEmpty().ifBlank { params["raritynotes"].orEmpty() }
             if (rarity.isBlank()) {
                 return null
             }
@@ -641,14 +733,14 @@ object WikiDropParser {
 
         val rawQuantity = params["quantity"]?.trim().orEmpty().ifBlank { "1" }
         val (quantity, isNoted) = parseWikiQuantity(rawQuantity)
-        val rarity = params["rarity"]?.trim().orEmpty().ifBlank { params["raritynotes"].orEmpty() }
         if (rarity.isBlank()) {
             return null
         }
 
-        var wikiNotes =
+        val wikiNotes =
             WikiDropNoteClassifier.classifyAll(
-                resolveDropNotes(name, nameNotes, rarityNotes, namedRefs),
+                resolveDropNotes(name, nameNotes, rarityNotes, namedRefs)
+                    .filterNot { membersRarity != null && membersWorldRatePattern.containsMatchIn(it) },
                 dropName = name,
             )
 
@@ -715,9 +807,7 @@ object WikiDropParser {
         namedRefs: Map<String, String>,
     ): List<String> {
         val inline = parseInlineNoteFields(nameNotes, rarityNotes)
-        val named =
-            resolveNamedGroupDRefLinks(nameNotes, rarityNotes, namedRefs)
-                .filter { WikiDropNoteClassifier.relevantToDrop(dropName, it) }
+        val named = resolveNamedGroupDRefLinks(nameNotes, rarityNotes, namedRefs)
         return (inline + named).distinct()
     }
 
@@ -750,7 +840,7 @@ object WikiDropParser {
 
         val refPattern =
             Regex(
-                """<ref\s+([^>]*?)group\s*=\s*['"]?d['"]?([^>]*?)>(.*?)</ref>""",
+                """<ref\s+([^>]*?)group\s*=\s*['"]?d['"]?([^>]*?)(?<!/)>(.*?)</ref>""",
                 setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
             )
         for (match in refPattern.findAll(sectionBody)) {
@@ -761,7 +851,7 @@ object WikiDropParser {
 
         val reversedRefPattern =
             Regex(
-                """<ref\s+([^>]*?)>(.*?)</ref>""",
+                """<ref\s+([^>]*?)(?<!/)>(.*?)</ref>""",
                 setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
             )
         for (match in reversedRefPattern.findAll(sectionBody)) {
@@ -807,9 +897,9 @@ object WikiDropParser {
 
     private fun extractRefName(attrs: String): String? {
         val match =
-            Regex("""name\s*=\s*['"]([^'"]+)['"]""", RegexOption.IGNORE_CASE).find(attrs.trim())
+            Regex("""name\s*=\s*(?:['"]([^'"]+)['"]|([^\s'"/>]+))""", RegexOption.IGNORE_CASE).find(attrs.trim())
                 ?: return null
-        return match.groupValues[1].trim().ifBlank { null }
+        return match.groupValues.drop(1).joinToString("").trim().ifBlank { null }
     }
 
     /** Parses `raritynotes` / `namenotes` fields from {{DropsLine}} templates. */
@@ -847,7 +937,7 @@ object WikiDropParser {
     private fun extractInlineGroupDRefTags(raw: String): List<String> {
         val pattern =
             Regex(
-                """<ref[^>]*group\s*=\s*['"]?d['"]?[^>]*>(.*?)</ref>""",
+                """<ref[^>]*group\s*=\s*['"]?d['"]?[^>]*(?<!/)>(.*?)</ref>""",
                 setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL),
             )
         return pattern

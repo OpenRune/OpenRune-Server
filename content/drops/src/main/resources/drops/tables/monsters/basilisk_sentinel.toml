@@ -95,7 +95,7 @@ shared = "usefulHerb"
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_baby_basilisk_bone"
 count = 1
 quest = "quest_ragandboneman2"

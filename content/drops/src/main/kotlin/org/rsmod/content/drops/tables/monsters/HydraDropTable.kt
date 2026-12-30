@@ -6,11 +6,11 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.brimstoneRingPartRoll
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -20,12 +20,7 @@ public val hydraDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Hydra Drops",
     npcs = npcs("npc.hydra"),
     preRoll = rsPlayerPrerollTable {
-        1 outOf 1801 weight "obj.hydra_eye" count 1 condition { player ->
-            // Drops Need Manual: The order players receive the items in are: Hydra's eye, Hydra's fang, and finally Hydra's heart.
-             true
-        }
-        1 outOf 1801 weight "obj.hydra_fang" count 1
-        1 outOf 1801 weight "obj.hydra_heart" count 1
+        onBuilder { brimstoneRingPartRoll(3, 1801) }
         1 outOf 5001 weight "obj.hydra_tail" count 1
         1 outOf 10000 weight "obj.dragon_thrownaxe" count 200..400
         1 outOf 10001 weight "obj.dragon_knife" count 200..400
@@ -55,17 +50,20 @@ public val hydraDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         4 weight SharedDropTables.herb
         1 weight SharedDropTables.gem
         4 weight SharedDropTables.rareSeed
-        4 weight nothing()
-        1 outOf 192 separate "obj.cert_unidentified_avantoe" count 3
-        1 outOf 240 separate "obj.cert_unidentified_ranarr" count 3
-        1 outOf 320 separate "obj.cert_unidentified_snapdragon" count 3
-        1 outOf 320 separate "obj.cert_unidentified_torstol" count 3
-        1 outOf 256 separate "obj.xbows_bolt_tips_diamond" count 20
-        5 outOf 1422 separate "obj.xbows_bolt_tips_ruby" count 20
-        5 outOf 1422 separate "obj.xbows_bolt_tips_emerald" count 20
-        10 outOf 3657 separate "obj.xbows_bolt_tips_dragonstone" count 20
-        10 outOf 8533 separate "obj.xbows_bolt_tips_onyx" count 20
-        1 outOf 1280 separate "obj.xbows_bolt_tips_sapphire" count 20
+        2 weight rsPlayerWeightedTable(total = 15) {
+            5 weight "obj.cert_unidentified_avantoe" count 3
+            4 weight "obj.cert_unidentified_ranarr" count 3
+            3 weight "obj.cert_unidentified_snapdragon" count 3
+            3 weight "obj.cert_unidentified_torstol" count 3
+        }
+        2 weight rsPlayerWeightedTable(total = 40) {
+            10 weight "obj.xbows_bolt_tips_diamond" count 20
+            9 weight "obj.xbows_bolt_tips_ruby" count 20
+            9 weight "obj.xbows_bolt_tips_emerald" count 20
+            7 weight "obj.xbows_bolt_tips_dragonstone" count 20
+            3 weight "obj.xbows_bolt_tips_onyx" count 20
+            2 weight "obj.xbows_bolt_tips_sapphire" count 20
+        }
     },
     tertiaries = rsPlayerTertiaryTable {
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }

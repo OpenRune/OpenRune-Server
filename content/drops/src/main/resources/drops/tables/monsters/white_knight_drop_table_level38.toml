@@ -1,0 +1,142 @@
+id = "White Knight Level 38"
+npcs = ["npc.white_knight_yellow_plumes", "npc.white_knight_yellow_plumes_f"]
+
+[main]
+total = 128
+name = "White Knight Level 38"
+
+[[main.entries]]
+weight = 2
+obj = "obj.iron_longsword"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.steel_med_helm"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.steel_sword"
+count = 1
+
+[[main.entries]]
+weight = 8
+obj = "obj.mindrune"
+count = 7
+
+[[main.entries]]
+weight = 5
+obj = "obj.mithril_arrow"
+count = 5
+
+[[main.entries]]
+weight = 4
+obj = "obj.naturerune"
+count = 5
+
+[[main.entries]]
+weight = 3
+obj = "obj.bodyrune"
+count = "10..14"
+
+[[main.entries]]
+weight = 3
+obj = "obj.chaosrune"
+count = 3
+
+[[main.entries]]
+weight = 3
+obj = "obj.waterrune"
+count = "30..35"
+
+[[main.entries]]
+weight = 3
+obj = "obj.adamant_arrow"
+count = 2
+
+[[main.entries]]
+weight = 1
+obj = "obj.bloodrune"
+count = 2
+
+[[main.entries]]
+weight = 1
+obj = "obj.lawrune"
+count = 3
+
+[[main.entries]]
+weight = 13
+obj = "obj.coins"
+count = 15
+
+[[main.entries]]
+weight = 10
+obj = "obj.coins"
+count = 10
+
+[[main.entries]]
+weight = 10
+obj = "obj.coins"
+count = 54
+
+[[main.entries]]
+weight = 10
+obj = "obj.coins"
+count = "50..58"
+
+[[main.entries]]
+weight = 6
+obj = "obj.coins"
+count = 3
+
+[[main.entries]]
+weight = 1
+obj = "obj.coins"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.coins"
+count = 120
+
+[[main.entries]]
+weight = 8
+obj = "obj.iron_bar"
+count = 2
+
+[[main.entries]]
+weight = 2
+obj = "obj.iron_bar"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.half_an_apple_pie"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.iron_ore"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.pot_flour"
+count = 1
+
+[[main.entries]]
+weight = 1
+nothing = true
+
+[[main.entries]]
+weight = 7
+shared = "herb"
+
+[[main.entries]]
+weight = 2
+shared = "gem"
+
+[[main.entries]]
+weight = 18
+shared = "seed"

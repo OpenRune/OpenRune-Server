@@ -52,7 +52,7 @@ public val cerberusDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         2 weight "obj.torstol_seed" count 3
         2 weight "obj.ranarr_seed" count 2
         2 weight "obj.teleportscroll_cerberus" count 7
-        1 outOf 520 separate rsPlayerWeightedTable {
+        4 outOf 520 separate rsPlayerWeightedTable {
             1 weight "obj.primordial_crystal" count 1
             1 weight "obj.pegasian_crystal" count 1
             1 weight "obj.eternal_crystal" count 1
@@ -63,7 +63,7 @@ public val cerberusDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         1 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 15 weight "obj.arceuus_corpse_hellhound" count 1
+        1 outOf 15 weight "obj.arceuus_corpse_hellhound_initial" count 1
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
         1 outOf 2000 weight "obj.jar_of_souls" count 1
         1 outOf 3000 weight "obj.hell_pet" count 1

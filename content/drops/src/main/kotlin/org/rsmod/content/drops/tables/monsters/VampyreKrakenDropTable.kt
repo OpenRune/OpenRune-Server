@@ -19,10 +19,10 @@ public val vampyreKrakenDropTable: RSDropTable<Player, DropRollItem> = RSDropTab
     tableIdentifier = "Vampyre kraken Drops",
     npcs = npcs("npc.sailing_vampyre_kraken"),
     preRoll = rsPlayerPrerollTable {
-        1 outOf 1024 weight "obj.sailing_boat_keel_part_dragon" count 1
-        1 outOf 1024 weight "obj.sailing_boat_large_keel_part_dragon" count 1
+        1 outOf 320 weight "obj.sailing_boat_keel_part_dragon" count 1
+        1 outOf 320 weight "obj.sailing_boat_large_keel_part_dragon" count 1
         1 outOf 350 weight "obj.bottled_storm" count 1
-        1 outOf 80 weight "obj.dragon_sheet" count 1..2
+        2 outOf 320 weight "obj.dragon_sheet" count 1..2
         1 outOf 1500 weight "obj.sailing_paint_inky" count 1
     },
     mainTable = rsPlayerWeightedTable(total = 120) {

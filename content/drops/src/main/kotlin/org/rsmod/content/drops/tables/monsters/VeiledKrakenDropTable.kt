@@ -19,11 +19,11 @@ public val veiledKrakenDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
     tableIdentifier = "Veiled kraken Drops",
     npcs = npcs("npc.sailing_veiled_kraken"),
     preRoll = rsPlayerPrerollTable {
-        1 outOf 90 weight "obj.dragon_sheet" count 1..2
+        2 outOf 360 weight "obj.dragon_sheet" count 1..2
         1 outOf 500 weight "obj.dragon_cannon_barrel" count 1
-        1 outOf 1850 weight "obj.sailing_boat_keel_part_dragon" count 1
+        1 outOf 360 weight "obj.sailing_boat_keel_part_dragon" count 1
         1 outOf 1900 weight "obj.sailing_paint_inky" count 1
-        1 outOf 2100 weight "obj.sailing_boat_large_keel_part_dragon" count 1
+        1 outOf 360 weight "obj.sailing_boat_large_keel_part_dragon" count 1
     },
     mainTable = rsPlayerWeightedTable(total = 272) {
         name("Veiled kraken Drops")
@@ -64,7 +64,7 @@ public val veiledKrakenDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
             // Drops Need Manual: Tentacles and ink sacks are only dropped while on an applicable bounty task.
              true
         }
-        1 outOf 5 weight "obj.sailing_veiled_kraken_tentacle" count 1
+        1 outOf 3 weight "obj.sailing_veiled_kraken_tentacle" count 1
         1 outOf 133 chance clue(ClueTier.Elite)
     },
 )
