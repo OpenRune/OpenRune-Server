@@ -10,7 +10,7 @@ stealing_artefacts_west = 53404
 stealing_artefacts_north_west = 53405
 
 [gamevals.enum]
-stealing_artefacts_bridge_guards = 65459
+stealing_artefacts_bridge_guards = 53400
 
 [gamevals.queue]
 stealing_artefacts_caught = 55510
