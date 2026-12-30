@@ -9,6 +9,7 @@ import org.rsmod.api.player.hook.DoorGateHook
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpContentLoc1
+import org.rsmod.content.generic.locs.doors.swingDoorThrough
 import org.rsmod.content.generic.locs.gate.GateTranslations.leftGateClose
 import org.rsmod.content.generic.locs.gate.GateTranslations.leftGateOpen
 import org.rsmod.content.generic.locs.gate.GateTranslations.leftGateRightPair
@@ -48,7 +49,6 @@ constructor(
         }
         val duration = type.paramOrNull(openDuration) ?: GateConstants.DURATION
         val sound = type.param(params.opensound)
-        soundSynth(sound)
 
         val right =
             locRepo.findExact(
@@ -57,7 +57,10 @@ constructor(
                 shape = left.shape,
             )
 
-        openGatePair(left.toInfo(), right, duration)
+        swingDoorThrough(left) {
+            soundSynth(sound)
+            openGatePair(left.toInfo(), right, duration)
+        }
         for (hook in hooks) {
             hook.afterOpen(this, left, type)
         }
@@ -71,7 +74,6 @@ constructor(
         }
         val duration = type.paramOrNull(openDuration) ?: GateConstants.DURATION
         val sound = type.param(params.opensound)
-        soundSynth(sound)
 
         val left =
             locRepo.findExact(
@@ -80,7 +82,10 @@ constructor(
                 shape = right.shape,
             )
 
-        openGatePair(left, right.toInfo(), duration)
+        swingDoorThrough(right) {
+            soundSynth(sound)
+            openGatePair(left, right.toInfo(), duration)
+        }
         for (hook in hooks) {
             hook.afterOpen(this, right, type)
         }
@@ -91,15 +96,13 @@ constructor(
         right: LocInfo?,
         duration: Int,
     ) {
-        left?.let { locRepo.del(it, duration) }
-        right?.let { locRepo.del(it, duration) }
         left?.let { openGateHalf(it, isLeft = true, duration) }
         right?.let { openGateHalf(it, isLeft = false, duration) }
     }
 
     private fun ProtectedAccess.openGateHalf(closed: LocInfo, isLeft: Boolean, duration: Int) {
         val leaf = openLeaf(closed, isLeft) ?: return
-        locRepo.change(closed, "loc.inviswall", duration)
+        locRepo.add(closed.coords, "loc.inviswall", duration, closed.angle, closed.shape)
         locRepo.add(leaf.coords, leaf.loc, duration, leaf.angle, closed.shape)
     }
 

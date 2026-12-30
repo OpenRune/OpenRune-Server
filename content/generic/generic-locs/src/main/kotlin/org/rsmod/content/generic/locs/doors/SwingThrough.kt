@@ -1,9 +1,9 @@
-package org.rsmod.content.quest.util
+package org.rsmod.content.generic.locs.doors
 
+import dev.openrune.types.aconverted.SynthType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.content.generic.locs.doors.DoorTranslations
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
@@ -11,21 +11,48 @@ import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 
 /**
- * Walks the player through a one-way quest door the way Jagex does it: the wall becomes an
- * invisible wall and the open leaf stands on the tile across the wall, turned a quarter clockwise.
- * A player who clicked the door from the tile beside it steps in front of it first.
+ * Walks the player through a door the way Jagex does it: the wall becomes an invisible wall and
+ * the open leaf stands on the tile across the wall, turned a quarter clockwise. A player who
+ * clicked the door from the tile beside it steps in front of it first.
  */
-internal suspend fun ProtectedAccess.swingThrough(
+public suspend fun ProtectedAccess.swingThrough(
     locRepo: LocRepository,
     door: BoundLocInfo,
     openLeaf: String,
     sound: String,
+    openTicks: Int = DOOR_OPEN_TICKS,
 ) {
-    val (near, far) = doorCrossing(coords, door.coords, door.shape, door.angle)
-    stepInFront(near)
-    soundSynth(sound)
-    locRepo.swing(door.coords, door.shape, door.angle, openLeaf, turns = 1)
-    forcedWalk(far, 1)
+    swingThrough(locRepo, door, openLeaf, openTicks) { soundSynth(sound) }
+}
+
+public suspend fun ProtectedAccess.swingThrough(
+    locRepo: LocRepository,
+    door: BoundLocInfo,
+    openLeaf: String,
+    sound: SynthType,
+    openTicks: Int = DOOR_OPEN_TICKS,
+) {
+    swingThrough(locRepo, door, openLeaf, openTicks) { soundSynth(sound) }
+}
+
+private suspend fun ProtectedAccess.swingThrough(
+    locRepo: LocRepository,
+    door: BoundLocInfo,
+    openLeaf: String,
+    openTicks: Int,
+    playSound: ProtectedAccess.() -> Unit,
+) {
+    swingDoorThrough(door) {
+        playSound()
+        locRepo.swing(
+            door.coords,
+            door.shape,
+            door.angle,
+            openLeaf,
+            turns = 1,
+            openTicks = openTicks,
+        )
+    }
 }
 
 /**
@@ -35,7 +62,7 @@ internal suspend fun ProtectedAccess.swingThrough(
  * [openTicks] counts the opening cycle, so the default returns the leaves the tick after they
  * swung; a gate the player should still see open on arrival needs the crossing plus a tail.
  */
-internal suspend fun ProtectedAccess.swingDoubleThrough(
+public suspend fun ProtectedAccess.swingDoubleThrough(
     locRepo: LocRepository,
     left: LocInfo?,
     leftOpen: String,
@@ -45,19 +72,28 @@ internal suspend fun ProtectedAccess.swingDoubleThrough(
     sound: String,
     openTicks: Int = DOOR_OPEN_TICKS,
 ) {
+    swingDoorThrough(clicked) {
+        soundSynth(sound)
+        val leaves = listOf(Triple(left, leftOpen, 3), Triple(right, rightOpen, 1))
+        val leftClicked = left?.coords == clicked.coords
+        for ((leaf, open, turns) in if (leftClicked) leaves else leaves.asReversed()) {
+            leaf?.let { locRepo.swing(it.coords, it.shape, it.angle, open, turns, openTicks) }
+        }
+    }
+}
+
+internal suspend fun ProtectedAccess.swingDoorThrough(
+    clicked: BoundLocInfo,
+    onOpen: () -> Unit,
+) {
     val (near, far) = doorCrossing(coords, clicked.coords, clicked.shape, clicked.angle)
     stepInFront(near)
-    soundSynth(sound)
-    val leaves = listOf(Triple(left, leftOpen, 3), Triple(right, rightOpen, 1))
-    val leftClicked = left?.coords == clicked.coords
-    for ((leaf, open, turns) in if (leftClicked) leaves else leaves.asReversed()) {
-        leaf?.let { locRepo.swing(it.coords, it.shape, it.angle, open, turns, openTicks) }
-    }
+    onOpen()
     forcedWalk(far, 1)
 }
 
 /** The tile in front of the door on the side of [from], then the tile across the wall. */
-internal fun doorCrossing(
+public fun doorCrossing(
     from: CoordGrid,
     door: CoordGrid,
     shape: LocShape,

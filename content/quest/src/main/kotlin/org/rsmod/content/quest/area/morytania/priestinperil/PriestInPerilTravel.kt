@@ -23,6 +23,8 @@ import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.table.PriestPerilMonumentsRow
+import org.rsmod.content.generic.locs.doors.swingDoubleThrough
+import org.rsmod.content.generic.locs.doors.swingThrough
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.BLESSED_WATER
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.CELL_DREZEL
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.CELL_UNLOCKED
@@ -45,8 +47,6 @@ import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Compan
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.TRIED_FAKE_KEY
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPeril.Companion.ZOOM
 import org.rsmod.content.quest.manager.menu
-import org.rsmod.content.quest.util.swingDoubleThrough
-import org.rsmod.content.quest.util.swingThrough
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcStateEvents

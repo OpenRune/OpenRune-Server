@@ -35,6 +35,7 @@ class DoorGateInviswallTest {
                 LocAngle.North,
                 at(DOOR_TILE.translateX(-1), "loc.inactivepoordoor").angle,
             )
+            advanceUntil({ player.coords == DOOR_TILE.translateX(-1) }, timeoutTicks = 10)
 
             advanceUntil({ locExists(closed) }, timeoutTicks = 10)
             assertFalse(locExists(DOOR_TILE, inviswall))
@@ -73,6 +74,7 @@ class DoorGateInviswallTest {
                 LocAngle.North,
                 at(COMBAT_LEFT_TILE.translateX(1), "loc.inacmetalgateopenl").angle,
             )
+            advanceUntil({ player.coords == COMBAT_RIGHT_TILE }, timeoutTicks = 10)
 
             advanceUntil({ locExists(combatLeft) && locExists(combatRight) }, timeoutTicks = 10)
             assertFalse(locExists(COMBAT_LEFT_TILE, inviswall))
@@ -111,6 +113,7 @@ class DoorGateInviswallTest {
                 LocAngle.North,
                 at(RAT_RIGHT_TILE.translateX(-1), "loc.inacmetalgateopenr").angle,
             )
+            advanceUntil({ player.coords == RAT_RIGHT_TILE }, timeoutTicks = 10)
 
             advanceUntil({ locExists(ratLeft) && locExists(ratRight) }, timeoutTicks = 10)
             assertFalse(locExists(RAT_LEFT_TILE, inviswall))

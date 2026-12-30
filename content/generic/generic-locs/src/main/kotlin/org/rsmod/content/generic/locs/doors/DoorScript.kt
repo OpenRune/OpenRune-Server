@@ -36,39 +36,10 @@ constructor(
         }
         val duration = type.paramOrNull(openDuration) ?: DoorConstants.DURATION
         val sound = type.param(params.opensound)
-        soundSynth(sound)
-
         val openedLoc = type.param(params.next_loc_stage)
-        val openedAngle = closed.openAngle()
-        val openedCoords = closed.openCoords()
 
-        val stepAway = closed.openStepAway(openedCoords)
-        if (coords == openedCoords && stepAway != CoordGrid.NULL) {
-            teleport(stepAway)
-            delay(2)
-        }
-
-        locRepo.del(closed, duration)
-        locRepo.change(closed, "loc.inviswall", duration)
-        locRepo.add(openedCoords, openedLoc.internalName, duration, openedAngle, closed.shape)
+        swingThrough(locRepo, closed, openedLoc.internalName, sound, openTicks = duration)
         hooks.forEach { it.afterOpen(this, closed, type) }
-    }
-
-    private fun BoundLocInfo.openAngle(): LocAngle = turnAngle(rotations = 1)
-
-    private fun BoundLocInfo.openCoords(): CoordGrid =
-        DoorTranslations.translateOpen(coords, shape, angle)
-
-    private fun BoundLocInfo.openStepAway(openedCoords: CoordGrid): CoordGrid {
-        if (shape != LocShape.WallDiagonal) {
-            return CoordGrid.NULL
-        }
-        return when (angle) {
-            LocAngle.West -> openedCoords.translateX(-1)
-            LocAngle.North -> openedCoords.translateZ(1)
-            LocAngle.East -> openedCoords.translateX(1)
-            LocAngle.South -> openedCoords.translateZ(-1)
-        }
     }
 
     private suspend fun ProtectedAccess.closeDoor(closed: BoundLocInfo, type: ObjectServerType) {
