@@ -28,7 +28,6 @@ private val COLOUR_VARBITS =
         "varbit.saved_look_colour_skin",
     )
 
-/** Call after every permanent change to the player's look; the look is not saved otherwise. */
 fun Player.saveAppearance() {
     storedBodyType = appearance.bodyType
     for ((slot, kit) in appearance.identKitSnapshot().withIndex()) {
