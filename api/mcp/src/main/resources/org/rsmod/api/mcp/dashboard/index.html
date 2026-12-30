@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>OpenRune Developer Tools</title>
+	<link rel="icon" href="icon.svg" type="image/svg+xml">
+	<!-- Before anything is drawn, so the page never flashes in the other theme. -->
+	<script>document.documentElement.dataset.theme = localStorage.getItem("theme");</script>
+	<link rel="stylesheet" href="styles/tokens.css">
+	<link rel="stylesheet" href="styles/base.css">
+	<link rel="stylesheet" href="styles/ui.css">
+	<link rel="stylesheet" href="styles/layouts.css">
+	<script type="importmap">
+	{
+		"imports": {
+			"preact": "./vendor/preact.js",
+			"preact/hooks": "./vendor/preact-hooks.js",
+			"@preact/signals-core": "./vendor/signals-core.js",
+			"@preact/signals": "./vendor/signals.js",
+			"htm": "./vendor/htm.js"
+		}
+	}
+	</script>
+	<script type="module" src="app.js"></script>
+</head>
+<body>
+	<div id="app"></div>
+	<noscript>This dashboard needs JavaScript.</noscript>
+</body>
+</html>
