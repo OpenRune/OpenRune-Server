@@ -18,5 +18,6 @@ class HunterTrapPluginPack : PluginPack() {
             HunterActivityTables.netTrap(),
             HunterActivityTables.deadfallRules(),
             HunterActivityTables.pitfallRules(),
+            HunterActivityTables.herbiboar(),
         )
 }
