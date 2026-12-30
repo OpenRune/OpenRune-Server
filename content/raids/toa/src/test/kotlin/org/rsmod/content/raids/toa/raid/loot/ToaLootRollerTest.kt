@@ -29,6 +29,19 @@ class ToaLootRollerTest {
     }
 
     @Test
+    fun `fang and lightbearer weights change every five raid levels`() {
+        val levels = listOf(0, 300, 305, 350, 375, 400, 425, 450, 460, 500, 600)
+        assertEquals(
+            listOf(70, 70, 69, 60, 50, 40, 40, 40, 38, 30, 30),
+            levels.map(ToaLootMath::fangWeight),
+        )
+        assertEquals(
+            listOf(70, 70, 69, 60, 55, 50, 45, 40, 39, 35, 35),
+            levels.map(ToaLootMath::lightbearerWeight),
+        )
+    }
+
+    @Test
     fun `common quantity scales by points and raid level boost`() {
         assertEquals(10_000, ToaLootMath.commonQuantity(10_000, 1, 150))
         assertEquals(13_500, ToaLootMath.commonQuantity(10_000, 1, 400))

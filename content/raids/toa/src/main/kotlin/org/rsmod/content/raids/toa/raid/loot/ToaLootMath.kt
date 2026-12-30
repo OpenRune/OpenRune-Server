@@ -12,6 +12,11 @@ internal object ToaLootMath {
     private const val UNIQUE_BASE_DIVISOR = 10_500.0
     private const val UNIQUE_LEVEL_STEP = 20.0
     private const val UNIQUE_CHANCE_CAP = 0.55
+    private const val WEIGHTS_FROM_LEVEL = 300
+    private const val WEIGHTS_TO_LEVEL = 500
+    private const val WEIGHT_LEVEL_STEP = 50
+    private val FANG_WEIGHTS = listOf(70, 60, 40, 40, 30)
+    private val LIGHTBEARER_WEIGHTS = listOf(70, 60, 50, 40, 35)
     private const val NORMAL_FROM_LEVEL = 150
     private const val ENTRY_SCALE = 0.75
     private const val BOOST_FROM_LEVEL = 300
@@ -41,6 +46,17 @@ internal object ToaLootMath {
     fun uniqueChance(points: Double, raidLevel: Int): Double {
         val perPercent = UNIQUE_BASE_DIVISOR - UNIQUE_LEVEL_STEP * uniqueLevel(raidLevel)
         return min(UNIQUE_CHANCE_CAP, 0.01 * points / perPercent)
+    }
+
+    fun fangWeight(raidLevel: Int): Int = weightAt(FANG_WEIGHTS, raidLevel)
+
+    fun lightbearerWeight(raidLevel: Int): Int = weightAt(LIGHTBEARER_WEIGHTS, raidLevel)
+
+    private fun weightAt(weights: List<Int>, raidLevel: Int): Int {
+        val above = raidLevel.coerceIn(WEIGHTS_FROM_LEVEL, WEIGHTS_TO_LEVEL) - WEIGHTS_FROM_LEVEL
+        val index = above / WEIGHT_LEVEL_STEP
+        val step = weights.getOrElse(index + 1) { weights.last() } - weights[index]
+        return weights[index] + step * (above % WEIGHT_LEVEL_STEP) / WEIGHT_LEVEL_STEP
     }
 
     fun commonQuantity(points: Int, divisor: Int, raidLevel: Int): Int {

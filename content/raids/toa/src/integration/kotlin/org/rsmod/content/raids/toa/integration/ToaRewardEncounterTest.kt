@@ -73,7 +73,7 @@ class ToaRewardEncounterTest {
     @Test
     fun GameTestState.`a jewel is a missing one until all four have been obtained`() =
         withVault(loot = 30_000) { deps, _ ->
-            val tertiaries = ToaTertiaries(ToaLootRoller(deps.random, { error("") }, { _, _ -> "" }))
+            val tertiaries = tertiaries(deps, rateBoost = 1.0)
             fun replacements() =
                 List(200) { tertiaries.roll(player, points = 0, replacesUnique = true) }
                     .flatten()
@@ -92,15 +92,24 @@ class ToaRewardEncounterTest {
     @Test
     fun GameTestState.`a replaced unique adds one untradeable and never a second of its kind`() =
         withVault(loot = 30_000) { deps, _ ->
-            val pickUnique = { _: Player, _: Int -> error("") }
-            val always = ToaTertiaries(ToaLootRoller(deps.random, { error("") }, pickUnique) { ALWAYS })
-            val never = ToaTertiaries(ToaLootRoller(deps.random, { error("") }, pickUnique) { 0.0 })
+            val always = tertiaries(deps, rateBoost = ALWAYS)
+            val never = tertiaries(deps, rateBoost = 0.0)
             repeat(100) {
                 assertEquals(TERTIARIES, always.roll(player, 30_000, replacesUnique = true).size)
                 assertEquals(1, never.roll(player, 30_000, replacesUnique = true).size)
                 assertEquals(0, never.roll(player, 30_000, replacesUnique = false).size)
             }
         }
+
+    private fun tertiaries(deps: ToaRaidDeps, rateBoost: Double) =
+        ToaTertiaries(
+            ToaLootRoller(
+                deps.random,
+                pickCommon = { error("Unexpected common roll") },
+                pickUnique = { _, _ -> error("Unexpected unique roll") },
+                rateBoost = { rateBoost },
+            )
+        )
 
     private fun GameTestState.withVault(
         loot: Int,
