@@ -65,6 +65,7 @@ class HouseObelisk : PluginScript() {
         ifSetHide("component.wilderness_warningscreen:toggle", true)
         ifSetText("component.wilderness_warningscreen:message", WARNING_TEXT)
         ifSetEvents("component.wilderness_warningscreen:universe", 0..1, IfEvent.PauseButton)
+        ifSetEvents("component.wilderness_warningscreen:toggle", 0..0, IfEvent.PauseButton)
         val input = pauseButton()
         ifClose()
         return input.isSubcomponent(ACCEPT)
