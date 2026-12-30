@@ -55,7 +55,7 @@ class CoxRaid(
     var storageTier: Int = 0
     var buildingStorage: Boolean = false
     var storageUnits: List<LocInfo>? = null
-    val sharedStorage: Inventory by lazy { CoxStorage.newSharedStore() }
+    val sharedStorage: Inventory = CoxStorage.newSharedStore()
 
     /** How many raiders the monsters scale to: at least the party's own scaling setting. */
     val scale: Int

@@ -123,11 +123,9 @@ class IceDemonRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom
             if (brazier.kindling <= 0) extinguish(index)
         }
         val fill = maxOf(0, stormLeft * STORM_BAR / STORM_MAX)
-        demon?.showHeadbar(Headbar.fromNoSource(stormBar, stormBar, fill, fill, 0, 0))
+        demon?.showHeadbar(Headbar.fromNoSource(STORM_HEADBAR, STORM_HEADBAR, fill, fill, 0, 0))
         if (fill <= 0) defreeze()
     }
-
-    private val stormBar by lazy { STORM_HEADBAR.asRSCM(RSCMType.HEADBAR) }
 
     private fun icefiendSteals(index: Int, brazier: Brazier) {
         val icefiend = icefiends[index] ?: return
@@ -151,7 +149,7 @@ class IceDemonRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom
         brazierTiles.forEachIndexed { index, at -> graphicAt(at, SMOKE, delay = index * 5) }
         val soundTile = lit ?: brazierTiles.firstOrNull()
         if (soundTile != null) repeat(THAW_SOUND_LOOPS) { soundAt(soundTile, THAW_SOUND, radius = 8) }
-        demon?.removeHeadbar(stormBar)
+        demon?.removeHeadbar(STORM_HEADBAR)
         val dying = icefiends.values.map { it.npc }
         icefiends.clear()
         later(WALK_AFTER) {
@@ -166,7 +164,7 @@ class IceDemonRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom
         later(HOSTILE_AFTER) {
             val npc = demon?.takeIf(::alive) ?: return@later
             npc.abortRoute()
-            val type = ServerCacheManager.getNpc(DEMON.asRSCM(RSCMType.NPC)) ?: return@later
+            val type = ServerCacheManager.getNpc(DEMON) ?: return@later
             npc.transmog(type, Int.MAX_VALUE)
             stage = Stage.Fighting
             attackWait = 1
@@ -366,13 +364,13 @@ class IceDemonRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom
     companion object {
         const val UNLIT = "loc.raids_icedemon_brazier_unlit"
         const val LIT = "loc.raids_icedemon_brazier_lit"
-        const val DEMON = "npc.raids_icedemon_combat"
+        val DEMON = "npc.raids_icedemon_combat".asRSCM(RSCMType.NPC)
         private const val FROZEN = "npc.raids_icedemon_noncombat"
         private const val ICEFIEND = "npc.raids_icefiend"
         private const val STORM = "loc.raids_icedemon_snow"
         private const val KINDLING = "obj.raids_wood"
         private const val TINDERBOX = "obj.tinderbox"
-        private const val STORM_HEADBAR = "headbar.cox_puzzle_timer"
+        private val STORM_HEADBAR = "headbar.cox_puzzle_timer".asRSCM(RSCMType.HEADBAR)
         private const val LIGHT = "seq.human_light_torch"
         private const val FUEL = "seq.human_pickuptable"
         private const val STEAL = "seq.pyrefiend_attack"

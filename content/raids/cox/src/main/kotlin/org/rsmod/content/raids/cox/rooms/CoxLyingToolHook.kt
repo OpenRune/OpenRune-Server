@@ -13,7 +13,7 @@ import org.rsmod.game.loc.BoundLocInfo
 
 /** The tools lying in the raid's rooms; the tinderbox also lies in Corsair Cove, for its quest. */
 class CoxLyingToolHook @Inject constructor(private val raids: CoxRaids) : PlayerLocOpHook {
-    private val tools by lazy { LYING_TOOLS.associate { (loc, obj) -> loc.asRSCM(RSCMType.LOC) to obj } }
+    private val tools = LYING_TOOLS.associate { (loc, obj) -> loc.asRSCM(RSCMType.LOC) to obj }
 
     override fun claims(player: Player, loc: BoundLocInfo, op: InteractionOp): Boolean =
         op == InteractionOp.Op1 && loc.id in tools && raids.inside(player) != null

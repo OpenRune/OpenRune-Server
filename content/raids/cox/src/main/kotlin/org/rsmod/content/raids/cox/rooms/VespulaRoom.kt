@@ -153,12 +153,8 @@ class VespulaRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom(
 
     private fun showMeter(grub: Grub) {
         val fill = grub.meter * BAR_SEGMENTS / GRUB_METER
-        grub.npc.showHeadbar(Headbar.fromNoSource(headbarId, headbarId, fill, fill, 0, 0))
+        grub.npc.showHeadbar(Headbar.fromNoSource(METER, METER, fill, fill, 0, 0))
     }
-
-    private val rootId by lazy { ROOT.asRSCM(RSCMType.LOC) }
-
-    private val headbarId by lazy { METER.asRSCM(RSCMType.HEADBAR) }
 
     private fun sting(grub: Grub) {
         if (finished) return
@@ -171,7 +167,7 @@ class VespulaRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom(
 
     private fun burst(grub: Grub) {
         grub.stung = false
-        grub.npc.removeHeadbar(headbarId)
+        grub.npc.removeHeadbar(METER)
         grub.burstUntil = raid.ticks + GRUB_REGROW_TICKS
         transmog(grub.npc, GRUB_BURST)
         val soldier = spawnNpc(SOLDIER, grub.npc.coords, CoxMonsterKind.Single, magicDefensive = true) ?: return
@@ -506,7 +502,7 @@ class VespulaRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom(
                 soundAt(it.coords, SOLDIER_DIES_SOUND, radius = 10)
                 dying += it
             }
-            grub.npc.removeHeadbar(headbarId)
+            grub.npc.removeHeadbar(METER)
             removeNpc(grub.npc)
         }
         roots = roots.map { replace(it, PICKED_ROOT) }.toMutableList()
@@ -556,7 +552,7 @@ class VespulaRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom(
         if (grub.meter >= GRUB_METER) {
             grub.stung = false
             transmog(grub.npc, GRUB_SETTLED)
-            grub.npc.removeHeadbar(headbarId)
+            grub.npc.removeHeadbar(METER)
         } else {
             showMeter(grub)
         }
@@ -573,7 +569,7 @@ class VespulaRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom(
         val player = access.player
         if (finished) return
         val index = roots.indexOfFirst { it.coords == at }
-        if (index < 0 || roots[index].id != rootId) return
+        if (index < 0 || roots[index].id != ROOT_ID) return
         if (access.invAdd(player.inv, BLOSSOM).failure) {
             player.mes("You don't have space to hold it.")
             return
@@ -609,6 +605,7 @@ class VespulaRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom(
     companion object {
         const val TENDRIL = "loc.raids_vespula_tendrils_entrance"
         const val ROOT = "loc.raids_vespula_herb"
+        private val ROOT_ID = ROOT.asRSCM(RSCMType.LOC)
         const val BLOSSOM = "obj.raids_vespula_herb"
         val GRUBS =
             listOf(
@@ -633,7 +630,7 @@ class VespulaRoom(raid: CoxRaid, record: CoxMapRoom, raids: CoxRaids) : CoxRoom(
         private const val PILLARS = "loc.raids_vespula_portal"
         private const val GONE_PILLARS = "loc.raids_vespula_portal_closed"
         private const val POTIONS_BURST = "loc.raids_vespula_book"
-        private const val METER = "headbar.health_30"
+        private val METER = "headbar.health_30".asRSCM(RSCMType.HEADBAR)
         private const val STING = "seq.vespula_attack_melee_flying"
         private const val GRUB_BURSTING = "seq.luxgrub_death"
         private const val HATCH = "seq.vespine_hatch"

@@ -55,7 +55,7 @@ class CoxRoomsScript @Inject constructor(private val raids: CoxRaids) : PluginSc
         onOpLocU(TightropeRoom.BARRIER, TightropeRoom.KEYSTONE) { room<TightropeRoom>()?.dispel(this) }
         onOpLoc1(IceDemonRoom.UNLIT) { room<IceDemonRoom>()?.useBrazier(this, it.loc.coords) }
         onOpLoc1(IceDemonRoom.LIT) { room<IceDemonRoom>()?.useBrazier(this, it.loc.coords) }
-        onModifyNpcHit(checkNotNull(ServerCacheManager.getNpc(IceDemonRoom.DEMON.asRSCM(RSCMType.NPC)))) { (raids.roomOfNpc(npc) as? IceDemonRoom)?.modifyHit(hit) }
+        onModifyNpcHit(checkNotNull(ServerCacheManager.getNpc(IceDemonRoom.DEMON))) { (raids.roomOfNpc(npc) as? IceDemonRoom)?.modifyHit(hit) }
         onOpLoc1(VespulaRoom.TENDRIL) {
             val room = room<VespulaRoom>() ?: return@onOpLoc1
             forcedWalk(room.tendrilCrossing(player, it.loc.coords), 2)

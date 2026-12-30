@@ -51,10 +51,10 @@ import org.rsmod.plugin.scripts.ScriptContext
 class CoxStorageScript
 @Inject
 constructor(private val raids: CoxRaids, private val bankInv: BankInvScript) : PluginScript() {
-    private val sharedItems: List<String> by lazy {
-        val rows = enum<Int, ItemServerType>(SHARED_ITEMS_ENUM)
-        rows.keys.sorted().map { rows[it]?.internalName ?: "" }
-    }
+    private val sharedItems: List<String> =
+        enum<Int, ItemServerType>(SHARED_ITEMS_ENUM).let { rows ->
+            rows.keys.sorted().map { rows[it]?.internalName ?: "" }
+        }
 
     override fun ScriptContext.startup() {
         for ((index, tier) in CoxStorage.TIERS.withIndex()) {

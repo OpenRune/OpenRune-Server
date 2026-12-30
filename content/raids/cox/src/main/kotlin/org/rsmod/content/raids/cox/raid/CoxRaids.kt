@@ -69,9 +69,7 @@ constructor(
     private var olmFactory: ((CoxRaid, CoxRaids) -> CoxRoom)? = null
     private val completeHooks = mutableListOf<(CoxRaid) -> Unit>()
     private val leaveHooks = mutableListOf<(CoxRaid, Player, Boolean) -> Unit>()
-    val raidItemIds: Set<Int> by lazy {
-        CoxRaidItems.ALL.mapNotNull { runCatching { it.asRSCM(RSCMType.OBJ) }.getOrNull() }.toSet()
-    }
+    val raidItemIds: Set<Int> = CoxRaidItems.ALL.map { it.asRSCM(RSCMType.OBJ) }.toSet()
 
     fun registerRoom(type: CoxRoomType, factory: (CoxRaid, CoxMapRoom, CoxRaids) -> CoxRoom) {
         roomFactories[type] = factory
