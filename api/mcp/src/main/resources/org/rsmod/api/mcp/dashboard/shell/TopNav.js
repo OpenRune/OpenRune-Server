@@ -1,8 +1,13 @@
 import { html } from "../core/html.js";
 import { sources } from "../core/sources.js";
+import { THEMES, setTheme, theme } from "../core/theme.js";
 import { Button } from "../ui/Button.js";
+import { Icon } from "../ui/Icon.js";
 import { Lozenge } from "../ui/Lozenge.js";
+import { Menu } from "../ui/Menu.js";
 import { sideNavOpen } from "./SideNav.js";
+
+const THEME_OPTIONS = THEMES.map(({ id, title, icon }) => ({ id, title, before: html`<${Icon} name=${icon} />` }));
 
 export function TopNav({ feature }) {
 	return html`
@@ -13,8 +18,12 @@ export function TopNav({ feature }) {
 				<a class="product" href="#/"><img src="icon.svg" alt="" width="24" height="24" /><span>OpenRune</span></a>
 			</div>
 			<div class="top-nav-center">${feature.TopBar && html`<${feature.TopBar} />`}</div>
-			<div class="top-nav-end" role="status">
-				${sources.map(source => html`<${Connection} key=${source.id} source=${source} />`)}
+			<div class="top-nav-end">
+				<div class="top-nav-status" role="status">
+					${sources.map(source => html`<${Connection} key=${source.id} source=${source} />`)}
+				</div>
+				<${Menu} label="Theme" icon=${THEMES.find(({ id }) => id === theme.value).icon} align="end"
+					options=${THEME_OPTIONS} value=${theme.value} onChange=${setTheme} />
 			</div>
 		</header>
 	`;

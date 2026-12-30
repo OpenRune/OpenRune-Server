@@ -23,8 +23,9 @@
 .preview { position: relative; overflow: hidden; align-self: center; width: min(100%, calc(var(--width) * 2), calc((100dvh - 300px) * var(--ratio))); border: 1px solid var(--border); border-radius: var(--radius); background: #1e1f21; cursor: crosshair; }
 .preview img { position: absolute; max-width: none; user-select: none; }
 .preview-hint { color: var(--text-subtlest); font-size: 12px; text-align: center; }
-.outline { position: absolute; border: 1px solid #fff; outline: 1px solid var(--brand); pointer-events: none; }
-.outline[data-selected] { border: 0; outline: 2px solid var(--brand); background: #1868db2e; box-shadow: 0 0 0 3px #ffffffb3; }
+/* Lies on a picture of the game, so it looks the same in both themes. */
+.outline { position: absolute; border: 1px solid #fff; outline: 1px solid #1868db; pointer-events: none; }
+.outline[data-selected] { border: 0; outline: 2px solid #1868db; background: #1868db2e; box-shadow: 0 0 0 3px #ffffffb3; }
 
 .properties { width: 320px; min-height: 0; overflow-y: auto; padding: 0 24px 24px 20px; border-left: 1px solid var(--border); }
 .properties h2 { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 16px; line-height: 20px; overflow-wrap: anywhere; }

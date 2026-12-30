@@ -1,41 +1,60 @@
 @font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url("../fonts/inter.woff2") format("woff2"); }
 @font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("../fonts/jetbrains-mono.woff2") format("woff2"); }
 
-/* Values of the light theme in Atlassian's published design tokens (@atlaskit/tokens 20.17). */
+/* Values of the light and dark theme in Atlassian's published design tokens (@atlaskit/tokens 20.17). */
 :root {
-	color-scheme: light;
+	color-scheme: light dark;
 
-	--text: #292a2e;
-	--text-subtle: #505258;
-	--text-subtlest: #6b6e76;
-	--link: #1868db;
+	--text: light-dark(#292a2e, #cecfd2);
+	--text-subtle: light-dark(#505258, #a9abaf);
+	--text-subtlest: light-dark(#6b6e76, #96999e);
+	--text-inverse: light-dark(#fff, #1f1f21);
+	--text-disabled: light-dark(#080f214a, #e5e9f640);
+	--link: light-dark(#1868db, #669df1);
 
-	--surface: #fff;
-	--surface-sunken: #f8f8f8;
-	--surface-hovered: #f0f1f2;
-	--neutral: #0515240f;
-	--neutral-hovered: #0b120e24;
+	--surface: light-dark(#fff, #1f1f21);
+	--surface-hovered: light-dark(#f0f1f2, #242528);
+	--surface-pressed: light-dark(#dddee1, #2b2c2f);
+	--surface-sunken: light-dark(#f8f8f8, #18191a);
+	--surface-raised: light-dark(#fff, #242528);
+	--surface-raised-hovered: light-dark(#f0f1f2, #2b2c2f);
+	--surface-overlay: light-dark(#fff, #2b2c2f);
+	--input: light-dark(#fff, #242528);
+	--input-hovered: light-dark(#f8f8f8, #2b2c2f);
+	--neutral: light-dark(#0515240f, #ceced912);
+	--neutral-hovered: light-dark(#0b120e24, #e3e4f21f);
+	--neutral-solid: light-dark(#dddee1, #4b4d51);
+	--neutral-chart: light-dark(#8c8f97, #7e8188);
+	--blanket: light-dark(#050c1f75, #10121499);
 
-	--border: #0b120e24;
-	--border-input: #8c8f97;
-	--focus: #4688ec;
+	--border: light-dark(#0b120e24, #e3e4f21f);
+	--border-input: light-dark(#8c8f97, #7e8188);
+	--focus: light-dark(#4688ec, #8fb8f6);
 
-	--selected: #e9f2fe;
-	--selected-hovered: #cfe1fd;
-	--brand: #1868db;
-	--brand-hovered: #1558bc;
+	--selected: light-dark(#e9f2fe, #1c2b42);
+	--selected-hovered: light-dark(#cfe1fd, #123263);
+	--brand: light-dark(#1868db, #669df1);
+	--brand-hovered: light-dark(#1558bc, #8fb8f6);
+	--avatar: light-dark(#964ac0, #c97cf4);
 
-	--success: #efffd6;
-	--success-text: #4c6b1f;
+	--success-solid: light-dark(#d3f1a7, #37471f);
+	--success-text: light-dark(#4c6b1f, #b3df72);
 	--success-chart: #82b536;
-	--danger: #ffeceb;
-	--danger-text: #ae2e24;
-	--danger-bold: #c9372c;
+	--danger: light-dark(#ffeceb, #42221f);
+	--danger-solid: light-dark(#ffd5d2, #5d1f1a);
+	--danger-text: light-dark(#ae2e24, #fd9891);
+	--danger-bold: light-dark(#c9372c, #f87168);
 	--danger-chart: #e2483d;
-	--warning: #fff5db;
-	--warning-text: #9e4c00;
+	--warning: light-dark(#fff5db, #3a2c1f);
+	--warning-solid: light-dark(#fce4a6, #693200);
+	--warning-text: light-dark(#9e4c00, #fbc828);
+	--warning-icon: light-dark(#e06c00, #fbc828);
 
-	/* One colour per type of call, checked for colour blindness in this order on white. */
+	--json-string: light-dark(#216e4e, #7ee2b8);
+	--json-number: light-dark(#1558bc, #8fb8f6);
+	--json-boolean: light-dark(#803fa5, #d8a0f7);
+
+	/* One colour per type of call, checked for colour blindness in this order on both backgrounds. */
 	--read: #357de8;
 	--action: #22a06b;
 	--wait: #af59e1;
@@ -47,6 +66,10 @@
 	--radius-small: 4px;
 	--radius: 6px;
 	--radius-large: 8px;
-	--shadow-overlay: 0 8px 12px #1e1f2126, 0 0 1px #1e1f214f;
+	--shadow-overlay: 0 0 0 1px light-dark(transparent, #bdbdbd1f), 0 8px 12px light-dark(#1e1f2126, #0104045c), 0 0 1px light-dark(#1e1f214f, #01040480);
 	--quick: 120ms;
 }
+
+/* Set by core/theme.js. Without a choice the browser decides. */
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }

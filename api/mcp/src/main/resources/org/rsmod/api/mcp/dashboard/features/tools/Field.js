@@ -2,6 +2,7 @@ import { useId, useMemo } from "preact/hooks";
 import { html } from "../../core/html.js";
 import { Button } from "../../ui/Button.js";
 import { Combobox } from "../../ui/Combobox.js";
+import { Icon } from "../../ui/Icon.js";
 import { choiceFor, choices } from "./choices.js";
 
 const isWide = type => type === "array" || type === "object";
@@ -22,12 +23,15 @@ export function Field({ tool, field, draft, error, onChange, onFill }) {
 
 	const control = choice.many ? html`<${Many} id=${id} options=${choice.many} value=${value} onChange=${onChange} />`
 		: choice.pick ? html`
-			<select ...${shared} class="input" onInput=${onInput}>
-				<option value="">${field.required ? "Choose" : "Not set"}</option>
-				${choice.pick.map(option => html`
-					<option key=${option.value} value=${option.value}>${option.title ? `${option.title}${field.type === "boolean" ? "" : ` (${option.value})`}` : option.value}</option>
-				`)}
-			</select>
+			<div class="combobox">
+				<select ...${shared} class="input" onInput=${onInput}>
+					<option value="">${field.required ? "Choose" : "Not set"}</option>
+					${choice.pick.map(option => html`
+						<option key=${option.value} value=${option.value}>${option.title ? `${option.title}${field.type === "boolean" ? "" : ` (${option.value})`}` : option.value}</option>
+					`)}
+				</select>
+				<${Icon} name="chevron-down" />
+			</div>
 		`
 		: isWide(field.type) ? html`<textarea ...${shared} class="input" rows="4" spellcheck=${false} onInput=${onInput}></textarea>`
 		: html`

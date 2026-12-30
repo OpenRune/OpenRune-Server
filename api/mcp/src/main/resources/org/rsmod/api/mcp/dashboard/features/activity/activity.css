@@ -22,7 +22,7 @@
 .bar { position: absolute; top: 9px; height: 22px; min-width: 6px; border-radius: var(--radius-small); background: var(--kind); cursor: pointer; }
 .bar::after { content: ""; position: absolute; inset: -9px -4px; }
 .bar:hover { filter: brightness(.88); }
-.bar[data-failed] { min-width: 10px; background: repeating-linear-gradient(135deg, var(--danger-chart) 0 4px, #ffd5d2 4px 6px); }
+.bar[data-failed] { min-width: 10px; background: repeating-linear-gradient(135deg, var(--danger-chart) 0 4px, var(--danger-solid) 4px 6px); }
 .bar span { position: absolute; left: calc(100% + 8px); color: var(--text-subtle); font-size: 12px; line-height: 22px; white-space: nowrap; }
 
 .timeline-details { flex: none; width: 420px; overflow-y: auto; padding-top: 12px; border-left: 1px solid var(--border); }
@@ -64,7 +64,7 @@
 .shares .number { width: 84px; padding-right: 0; text-align: right; }
 .shares th:nth-child(1):nth-last-child(2) { width: 36%; }
 .share { position: relative; height: 22px; border-radius: var(--radius-small); background: var(--neutral); overflow: hidden; }
-.share span { position: absolute; inset: 0 auto 0 0; background: #8c8f97; }
+.share span { position: absolute; inset: 0 auto 0 0; background: var(--neutral-chart); }
 .share em { position: relative; display: block; width: max-content; margin-left: 6px; padding: 0 5px; border-radius: 3px; background: var(--surface); font-size: 12px; font-style: normal; line-height: 16px; transform: translateY(3px); }
 
 .empty { display: grid; justify-items: center; align-content: center; gap: 8px; flex: 1; min-height: 360px; padding: 32px 20px; text-align: center; }
