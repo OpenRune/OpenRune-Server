@@ -1,0 +1,62 @@
+[[dbtable.farming_saplings]]
+isServerOnly = true
+
+[columns]
+chains = [
+    "OBJ",
+    "OBJ",
+    "OBJ",
+    "OBJ",
+    "INT",
+]
+
+[[dbrow.farming_saplings]]
+chains = [
+    ["obj.acorn", "obj.plantpot_acorn", "obj.plantpot_acorn_watered", "obj.plantpot_oak_sapling", 15],
+    ["obj.willow_seed", "obj.plantpot_willow_seed", "obj.plantpot_willow_seed_watered", "obj.plantpot_willow_sapling", 30],
+    ["obj.maple_seed", "obj.plantpot_maple_seed", "obj.plantpot_maple_seed_watered", "obj.plantpot_maple_sapling", 45],
+    ["obj.yew_seed", "obj.plantpot_yew_seed", "obj.plantpot_yew_seed_watered", "obj.plantpot_yew_sapling", 60],
+    ["obj.magic_tree_seed", "obj.plantpot_magic_tree_seed", "obj.plantpot_magic_tree_seed_watered", "obj.plantpot_magic_tree_sapling", 75],
+    ["obj.apple_tree_seed", "obj.plantpot_apple_seed", "obj.plantpot_apple_seed_watered", "obj.plantpot_apple_sapling", 27],
+    ["obj.banana_tree_seed", "obj.plantpot_banana_seed", "obj.plantpot_banana_seed_watered", "obj.plantpot_banana_sapling", 33],
+    ["obj.orange_tree_seed", "obj.plantpot_orange_seed", "obj.plantpot_orange_seed_watered", "obj.plantpot_orange_sapling", 39],
+    ["obj.curry_tree_seed", "obj.plantpot_curry_seed", "obj.plantpot_curry_seed_watered", "obj.plantpot_curry_sapling", 42],
+    ["obj.pineapple_tree_seed", "obj.plantpot_pineapple_seed", "obj.plantpot_pineapple_seed_watered", "obj.plantpot_pineapple_sapling", 51],
+    ["obj.papaya_tree_seed", "obj.plantpot_papaya_seed", "obj.plantpot_papaya_seed_watered", "obj.plantpot_papaya_sapling", 57],
+    ["obj.palm_tree_seed", "obj.plantpot_palm_seed", "obj.plantpot_palm_seed_watered", "obj.plantpot_palm_sapling", 68],
+    [
+        "obj.dragonfruit_tree_seed",
+        "obj.plantpot_dragonfruit_seed",
+        "obj.plantpot_dragonfruit_seed_watered",
+        "obj.plantpot_dragonfruit_sapling",
+        81,
+    ],
+    ["obj.teak_seed", "obj.plantpot_teak_seed", "obj.plantpot_teak_seed_watered", "obj.plantpot_teak_sapling", 35],
+    ["obj.mahogany_seed", "obj.plantpot_mahogany_seed", "obj.plantpot_mahogany_seed_watered", "obj.plantpot_mahogany_sapling", 55],
+    ["obj.camphor_seed", "obj.plantpot_camphor_seed", "obj.plantpot_camphor_seed_watered", "obj.plantpot_camphor_sapling", 66],
+    ["obj.ironwood_seed", "obj.plantpot_ironwood_seed", "obj.plantpot_ironwood_seed_watered", "obj.plantpot_ironwood_sapling", 80],
+    ["obj.rosewood_seed", "obj.plantpot_rosewood_seed", "obj.plantpot_rosewood_seed_watered", "obj.plantpot_rosewood_sapling", 92],
+    ["obj.calquat_tree_seed", "obj.plantpot_calquat_seed", "obj.plantpot_calquat_seed_watered", "obj.plantpot_calquat_sapling", 72],
+    [
+        "obj.crystal_tree_seed",
+        "obj.plantpot_crystal_tree_seed",
+        "obj.plantpot_crystal_tree_seed_watered",
+        "obj.plantpot_crystal_tree_sapling",
+        74,
+    ],
+    ["obj.spirit_tree_seed", "obj.plantpot_spirit_tree_seed", "obj.plantpot_spirit_tree_seed_watered", "obj.plantpot_spirit_tree_sapling", 83],
+    [
+        "obj.celastrus_tree_seed",
+        "obj.plantpot_celastrus_tree_seed",
+        "obj.plantpot_celastrus_tree_seed_watered",
+        "obj.plantpot_celastrus_tree_sapling",
+        85,
+    ],
+    [
+        "obj.redwood_tree_seed",
+        "obj.plantpot_redwood_tree_seed",
+        "obj.plantpot_redwood_tree_seed_watered",
+        "obj.plantpot_redwood_tree_sapling",
+        90,
+    ],
+]

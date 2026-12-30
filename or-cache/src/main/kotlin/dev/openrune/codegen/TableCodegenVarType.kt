@@ -64,8 +64,12 @@ private val typeStat = StatType::class.asTypeName()
 private val typeSeq = SequenceServerType::class.asTypeName()
 private val typeSpot = SpotanimType::class.asTypeName()
 
-private fun varTypeCodegen(vt: VarType): VarTypeCodegen =
-    when (vt) {
+private fun varTypeCodegen(vt: VarType): VarTypeCodegen {
+    // The server registers VARBIT as an external literal, so it is not the definition's VARBIT object.
+    if (vt.name.equals("VARBIT", ignoreCase = true)) {
+        return VarTypeCodegen(codec = CodecPlacement.TopLevel to "VarbitIdCodec")
+    }
+    return when (vt) {
         VarType.BOOLEAN ->
             VarTypeCodegen(
                 typeBoolean,
@@ -192,6 +196,7 @@ private fun varTypeCodegen(vt: VarType): VarTypeCodegen =
         VarType.INV -> VarTypeCodegen(codec = CodecPlacement.TopLevel to "InvIdCodec")
         VarType.IDKIT -> VarTypeCodegen(codec = CodecPlacement.TopLevel to "IdkIdCodec")
         VarType.VARP -> VarTypeCodegen(codec = CodecPlacement.TopLevel to "VarpIdCodec")
+        VarType.JINGLE -> VarTypeCodegen(codec = CodecPlacement.TopLevel to "JingleIdCodec")
         VarType.STRUCT -> VarTypeCodegen(codec = CodecPlacement.TopLevel to "StructIdCodec")
         VarType.DBTABLE ->
             VarTypeCodegen(codec = CodecPlacement.TopLevel to "DbtableIdCodec")
@@ -200,6 +205,7 @@ private fun varTypeCodegen(vt: VarType): VarTypeCodegen =
             VarTypeCodegen(codec = CodecPlacement.TopLevel to "LocShapeIdCodec")
         else -> VarTypeCodegen()
     }
+}
 
 internal fun codecClassForVarType(vt: VarType): ClassName {
     val (placement, simple) = varTypeCodegen(vt).codec ?: return codecNested("IntCodec")

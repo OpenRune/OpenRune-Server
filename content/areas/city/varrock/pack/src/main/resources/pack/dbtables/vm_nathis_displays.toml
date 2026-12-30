@@ -1,0 +1,105 @@
+[[dbtable.vm_nathis_displays]]
+isServerOnly = true
+
+[columns]
+number = "INT"
+plaque = "LOC"
+varbit = "VARBIT"
+title = "STRING"
+rotates = { type = "BOOLEAN", default = false }
+
+[[dbrow.vm_nathis_display_dragon]]
+number = 1
+plaque = "loc.vm_plaque_dragon"
+varbit = "varbit.vm_nathis_dragon_display"
+title = "The Dragon (Draconis Rex)"
+
+[[dbrow.vm_nathis_display_wyvern]]
+number = 2
+plaque = "loc.vm_plaque_wyvern"
+varbit = "varbit.vm_nathis_wyvern_display"
+title = "The Wyvern (Draconis Ossis)"
+rotates = true
+
+[[dbrow.vm_nathis_display_tortoise]]
+number = 3
+plaque = "loc.vm_plaque_battle_tortoise"
+varbit = "varbit.vm_nathis_tortoise_display"
+title = "The Giant Tortoise (Testudines Giganteus)"
+rotates = true
+
+[[dbrow.vm_nathis_display_lizard]]
+number = 4
+plaque = "loc.vm_plaque_lizard"
+varbit = "varbit.vm_nathis_lizard_display"
+title = "The Giant Lizard (Lacertilia Giganteus)"
+rotates = true
+
+[[dbrow.vm_nathis_display_leech]]
+number = 5
+plaque = "loc.vm_plaque_leech"
+varbit = "varbit.vm_nathis_leech_display"
+title = "The Giant Leech (Hirudinea Acidia)"
+rotates = true
+
+[[dbrow.vm_nathis_display_camel]]
+number = 6
+plaque = "loc.vm_plaque_camel"
+varbit = "varbit.vm_nathis_camel_display"
+title = "The Camel (Camelus Bactrian)"
+rotates = true
+
+[[dbrow.vm_nathis_display_mole]]
+number = 7
+plaque = "loc.vm_plaque_mole"
+varbit = "varbit.vm_nathis_mole_display"
+title = "The Giant Mole (Talpidae Wysonian)"
+rotates = true
+
+[[dbrow.vm_nathis_display_penguin]]
+number = 8
+plaque = "loc.vm_plaque_penguine"
+varbit = "varbit.vm_nathis_penguin_display"
+title = "The Penguin (Spheniscidae Callidus)"
+rotates = true
+
+[[dbrow.vm_nathis_display_terrorbird]]
+number = 9
+plaque = "loc.vm_plaque_terrorbird"
+varbit = "varbit.vm_nathis_terrorbird_display"
+title = "The Terrorbird (Aves Terror)"
+rotates = true
+
+[[dbrow.vm_nathis_display_kalphite]]
+number = 10
+plaque = "loc.vm_plaque_kalphite_queen"
+varbit = "varbit.vm_nathis_kalphite_display"
+title = "The Kalphite Queen (Kalphiscarabeinae Pasha)"
+rotates = true
+
+[[dbrow.vm_nathis_display_monkey]]
+number = 11
+plaque = "loc.vm_plaque_monkey"
+varbit = "varbit.vm_nathis_monkey_display"
+title = "The Monkey (Simiiformes Karamjan)"
+rotates = true
+
+[[dbrow.vm_nathis_display_seaslug]]
+number = 12
+plaque = "loc.vm_plaque_seaslug"
+varbit = "varbit.vm_nathis_seaslug_display"
+title = "The Sea Slug (Opisthobranchia Alucinor)"
+
+[[dbrow.vm_nathis_display_snake]]
+number = 13
+plaque = "loc.vm_plaque_snake"
+varbit = "varbit.vm_nathis_snake_display"
+title = "The Snake (Serpentes Fellis)"
+rotates = true
+
+[[dbrow.vm_nathis_display_snail]]
+number = 14
+plaque = "loc.vm_plaque_snail"
+varbit = "varbit.vm_nathis_snail_display"
+title = "The Giant Snail (Achatina Acidia Giganteus)"
+rotates = true

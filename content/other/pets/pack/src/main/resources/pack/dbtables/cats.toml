@@ -1,0 +1,206 @@
+[[dbtable.cats]]
+isServerOnly = true
+
+[columns]
+stage = { type = "INT", default = 0 }
+colour = { type = "INT", default = 0 }
+obj = "OBJ"
+npc = "NPC"
+
+[[dbrow.cat_kittenobject]]
+obj = "obj.kittenobject"
+npc = "npc.kittenpet1"
+
+[[dbrow.cat_kittenobject_light]]
+colour = 1
+obj = "obj.kittenobject_light"
+npc = "npc.kittenpet_light"
+
+[[dbrow.cat_kittenobject_brown]]
+colour = 2
+obj = "obj.kittenobject_brown"
+npc = "npc.kittenpet_brown"
+
+[[dbrow.cat_kittenobject_black]]
+colour = 3
+obj = "obj.kittenobject_black"
+npc = "npc.kittenpet_black"
+
+[[dbrow.cat_kittenobject_browngrey]]
+colour = 4
+obj = "obj.kittenobject_browngrey"
+npc = "npc.kittenpet_browngrey"
+
+[[dbrow.cat_kittenobject_bluegrey]]
+colour = 5
+obj = "obj.kittenobject_bluegrey"
+npc = "npc.kittenpet_bluegrey"
+
+[[dbrow.cat_kittenobject_hell]]
+colour = 6
+obj = "obj.kittenobject_hell"
+npc = "npc.kittenpet_hell"
+
+[[dbrow.cat_growncatobject]]
+stage = 1
+obj = "obj.growncatobject"
+npc = "npc.growncat"
+
+[[dbrow.cat_growncatobject_light]]
+stage = 1
+colour = 1
+obj = "obj.growncatobject_light"
+npc = "npc.growncat_light"
+
+[[dbrow.cat_growncatobject_brown]]
+stage = 1
+colour = 2
+obj = "obj.growncatobject_brown"
+npc = "npc.growncat_brown"
+
+[[dbrow.cat_growncatobject_black]]
+stage = 1
+colour = 3
+obj = "obj.growncatobject_black"
+npc = "npc.growncat_black"
+
+[[dbrow.cat_growncatobject_browngrey]]
+stage = 1
+colour = 4
+obj = "obj.growncatobject_browngrey"
+npc = "npc.growncat_browngrey"
+
+[[dbrow.cat_growncatobject_bluegrey]]
+stage = 1
+colour = 5
+obj = "obj.growncatobject_bluegrey"
+npc = "npc.growncat_bluegrey"
+
+[[dbrow.cat_growncatobject_hell]]
+stage = 1
+colour = 6
+obj = "obj.growncatobject_hell"
+npc = "npc.growncat_hell"
+
+[[dbrow.cat_overgrowncatobject]]
+stage = 2
+obj = "obj.overgrowncatobject"
+npc = "npc.overgrowncat"
+
+[[dbrow.cat_overgrowncatobject_light]]
+stage = 2
+colour = 1
+obj = "obj.overgrowncatobject_light"
+npc = "npc.overgrowncat_light"
+
+[[dbrow.cat_overgrowncatobject_brown]]
+stage = 2
+colour = 2
+obj = "obj.overgrowncatobject_brown"
+npc = "npc.overgrowncat_brown"
+
+[[dbrow.cat_overgrowncatobject_black]]
+stage = 2
+colour = 3
+obj = "obj.overgrowncatobject_black"
+npc = "npc.overgrowncat_black"
+
+[[dbrow.cat_overgrowncatobject_browngrey]]
+stage = 2
+colour = 4
+obj = "obj.overgrowncatobject_browngrey"
+npc = "npc.overgrowncat_browngrey"
+
+[[dbrow.cat_overgrowncatobject_bluegrey]]
+stage = 2
+colour = 5
+obj = "obj.overgrowncatobject_bluegrey"
+npc = "npc.overgrowncat_bluegrey"
+
+[[dbrow.cat_overgrowncatobject_hell]]
+stage = 2
+colour = 6
+obj = "obj.overgrowncatobject_hell"
+npc = "npc.overgrowncat_hell"
+
+[[dbrow.cat_wileycatobject]]
+stage = 3
+obj = "obj.wileycatobject"
+npc = "npc.wileycat"
+
+[[dbrow.cat_wileycatobject_light]]
+stage = 3
+colour = 1
+obj = "obj.wileycatobject_light"
+npc = "npc.wileycat_light"
+
+[[dbrow.cat_wileycatobject_brown]]
+stage = 3
+colour = 2
+obj = "obj.wileycatobject_brown"
+npc = "npc.wileycat_brown"
+
+[[dbrow.cat_wileycatobject_black]]
+stage = 3
+colour = 3
+obj = "obj.wileycatobject_black"
+npc = "npc.wileycat_black"
+
+[[dbrow.cat_wileycatobject_browngrey]]
+stage = 3
+colour = 4
+obj = "obj.wileycatobject_browngrey"
+npc = "npc.wileycat_browngrey"
+
+[[dbrow.cat_wileycatobject_bluegrey]]
+stage = 3
+colour = 5
+obj = "obj.wileycatobject_bluegrey"
+npc = "npc.wileycat_bluegrey"
+
+[[dbrow.cat_wileycatobject_hell]]
+stage = 3
+colour = 6
+obj = "obj.wileycatobject_hell"
+npc = "npc.wileycat_hell"
+
+[[dbrow.cat_lazycatobject]]
+stage = 4
+obj = "obj.lazycatobject"
+npc = "npc.lazycat"
+
+[[dbrow.cat_lazycatobject_light]]
+stage = 4
+colour = 1
+obj = "obj.lazycatobject_light"
+npc = "npc.lazycat_light"
+
+[[dbrow.cat_lazycatobject_brown]]
+stage = 4
+colour = 2
+obj = "obj.lazycatobject_brown"
+npc = "npc.lazycat_brown"
+
+[[dbrow.cat_lazycatobject_black]]
+stage = 4
+colour = 3
+obj = "obj.lazycatobject_black"
+npc = "npc.lazycat_black"
+
+[[dbrow.cat_lazycatobject_browngrey]]
+stage = 4
+colour = 4
+obj = "obj.lazycatobject_browngrey"
+npc = "npc.lazycat_browngrey"
+
+[[dbrow.cat_lazycatobject_bluegrey]]
+stage = 4
+colour = 5
+obj = "obj.lazycatobject_bluegrey"
+npc = "npc.lazycat_bluegrey"
+
+[[dbrow.cat_lazycatobject_hell]]
+stage = 4
+colour = 6
+obj = "obj.lazycatobject_hell"
+npc = "npc.lazycat_hell"
