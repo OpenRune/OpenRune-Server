@@ -519,7 +519,7 @@ private class RowPropertyCodegen(
             val prop = propertyName(col.simpleName)
             val multi = col.maxValues > 1
             when {
-                slots.singleOrNull() == VarType.ENUM ->
+                !multi && slots.singleOrNull() == VarType.ENUM ->
                     emitEnumColumn(col, prop, rows, enums, dbtables)
                 slots.distinct().size > 1 -> emitMixedSlots(col, slots, multi, prop)
                 else -> emitUniformSlots(col, slots, slots.first(), multi, prop)
