@@ -8,6 +8,9 @@ enum class SubtableKey(val codegenRef: String, val wikiLabel: String) {
     GEM("SharedDropTables.gem", "gem drop table"),
     SEED("SharedDropTables.seed", "general seed drop table"),
     RARE_SEED("SharedDropTables.rareSeed", "rare seed drop table"),
+    UNCOMMON_SEED("SharedDropTables.uncommonSeed", "uncommon seed drop table"),
+    ALLOTMENT_SEED("SharedDropTables.allotmentSeed", "allotment seed drop table"),
+    TALISMAN("SharedDropTables.talisman", "talisman drop table"),
     RDT("SharedDropTables.rareDrop", "rare drop table"),
     MEGA_RARE("SharedDropTables.megaRare", "mega-rare drop table"),
     ;

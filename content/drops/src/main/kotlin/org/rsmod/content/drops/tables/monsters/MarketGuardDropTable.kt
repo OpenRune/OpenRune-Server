@@ -27,8 +27,8 @@ public val marketGuardDropTable: RSDropTable<Player, DropRollItem> = RSDropTable
         1 weight "obj.viking_helmet" count 1 condition {
             player -> player.hasCompletedQuest("quest_fremenniktrials")
         }
-        1 weight "obj.viking_sword" count 1
-        1 weight "obj.viking_shield" count 1
+        1 weight "obj.viking_sword" count 1 condition { player -> player.hasCompletedQuest("quest_fremenniktrials") }
+        1 weight "obj.viking_shield" count 1 condition { player -> player.hasCompletedQuest("quest_fremenniktrials") }
         42 weight "obj.coins" count 15
         5 weight "obj.coins" count 17
         9 weight "obj.coins" count 22

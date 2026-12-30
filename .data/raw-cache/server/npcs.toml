@@ -7766,7 +7766,7 @@ inherit = "npc.pack_wolf2"
 id = "npc.poh_skeleton"
 inherit = "npc.poh_skeleton"
 [npc.params]
-"param.elemental_weakness_type"=2
+"param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=35
 
 [[npc]]
@@ -11229,7 +11229,7 @@ inherit = "npc.warguild_bronze_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_crush"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -11244,7 +11244,7 @@ inherit = "npc.warguild_iron_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_crush"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -11259,7 +11259,7 @@ inherit = "npc.warguild_steel_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -11274,7 +11274,7 @@ inherit = "npc.warguild_black_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -11289,7 +11289,7 @@ inherit = "npc.warguild_mithril_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -11304,7 +11304,7 @@ inherit = "npc.warguild_adamant_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_crush"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -11319,7 +11319,7 @@ inherit = "npc.warguild_rune_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -14800,7 +14800,7 @@ inherit = "npc.clancup_dagcave_melee_boss"
 id = "npc.clancup_mole_giant"
 inherit = "npc.clancup_mole_giant"
 [npc.params]
-"param.elemental_weakness_type"=2
+"param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
 
 [[npc]]
@@ -14935,7 +14935,7 @@ id = "npc.vetion_hellhound_jnr"
 inherit = "npc.vetion_hellhound_jnr"
 [npc.params]
 "param.elemental_weakness_type"=2
-"param.elemental_weakness_percent"=35
+"param.elemental_weakness_percent"=30
 
 [[npc]]
 id = "npc.scorpia"
@@ -17962,7 +17962,7 @@ id = "npc.toa_kephri_shield_scarab"
 inherit = "npc.toa_kephri_shield_scarab"
 [npc.params]
 "param.elemental_weakness_type"=3
-"param.elemental_weakness_percent"=50
+"param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.toa_kephri_guardian_melee"
@@ -18190,7 +18190,7 @@ id = "npc.vetion_hellhound_jnr_singles"
 inherit = "npc.vetion_hellhound_jnr_singles"
 [npc.params]
 "param.elemental_weakness_type"=2
-"param.elemental_weakness_percent"=35
+"param.elemental_weakness_percent"=30
 
 [[npc]]
 id = "npc.osb10_toa_warden_tumeken_phase1_cutscene"
@@ -18779,7 +18779,7 @@ id = "npc.deadman_breach_inferno_melee"
 inherit = "npc.deadman_breach_inferno_melee"
 [npc.params]
 "param.elemental_weakness_type"=1
-"param.elemental_weakness_percent"=40
+"param.elemental_weakness_percent"=30
 "param.npc_attack_type"="category.attacktype_slash"
 
 [[npc]]

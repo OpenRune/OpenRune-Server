@@ -1,7 +1,19 @@
 package org.rsmod.tools.wiki.dumping
 
-private val TOML_SHARED_TABLE_NAMES =
-    setOf("herb", "usefulHerb", "combatHerb", "gem", "seed", "rareSeed", "megaRare", "rareDrop")
+internal val TOML_SHARED_TABLE_NAMES =
+    setOf(
+        "herb",
+        "usefulHerb",
+        "combatHerb",
+        "gem",
+        "seed",
+        "rareSeed",
+        "uncommonSeed",
+        "allotmentSeed",
+        "talisman",
+        "megaRare",
+        "rareDrop",
+    )
 
 internal fun computePoolPaddingWeight(
     main: List<ResolvedDropEntry>,

@@ -42,7 +42,7 @@ public val bullSharkDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         2 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 3 weight "obj.sailing_bull_shark_jaw" count 1 condition { player ->
+        1 outOf 2 weight "obj.sailing_bull_shark_jaw" count 1 condition { player ->
             // Drops Need Manual: Only dropped while on an applicable bounty task.
              true
         }

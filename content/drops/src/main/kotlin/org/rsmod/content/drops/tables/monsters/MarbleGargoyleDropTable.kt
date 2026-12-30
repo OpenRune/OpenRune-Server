@@ -10,6 +10,8 @@ import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
+import org.rsmod.content.drops.hasObjInInventoryOrBank
+import org.rsmod.content.drops.isOnTaskFor
 import org.rsmod.content.drops.shouldDropBrimstoneKey
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
@@ -53,9 +55,10 @@ public val marbleGargoyleDropTable: RSDropTable<Player, DropRollItem> = RSDropTa
         5 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 150 weight "obj.slayer_roof_key" count 1 condition { player ->
-            // Drops Need Manual: Brittle keys are only dropped if the player has not unlocked the roof access, does not have one in their bank or inventory, and has gargoyles as their current Slayer task.
-             true
+        1 outOf 150 weight "obj.slayer_roof_key" count 1 killCondition { player, npc, _ ->
+            player.vars["varbit.gargboss_unlocked_roof"] == 0 &&
+                player.isOnTaskFor(npc) &&
+                !player.hasObjInInventoryOrBank("obj.slayer_roof_key")
         }
         10 outOf 121 chance clue(ClueTier.Hard)
     },

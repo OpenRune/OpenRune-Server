@@ -191,7 +191,7 @@ class LootDeliveryTest {
             DropRollItem(COINS, 1..1, duration = 400, keepPrivate = true),
         )
 
-        assertEquals(listOf(200 to 100, 400 to Int.MAX_VALUE), f.timers)
+        assertEquals(listOf(200 to null, 400 to Int.MAX_VALUE), f.timers)
     }
 
     @Test
@@ -365,7 +365,7 @@ class LootDeliveryTest {
         val player = Player()
         val npc = mockk<Npc>(relaxed = true)
         val ground = mutableListOf<Pair<String, Int>>()
-        val timers = mutableListOf<Pair<Int, Int>>()
+        val timers = mutableListOf<Pair<Int, Int?>>()
         val logged = mutableListOf<Pair<String, Int>>()
         val receivedEvents = mutableListOf<PlayerLootEvents.Received>()
         val received
@@ -394,7 +394,7 @@ class LootDeliveryTest {
             every { objRepo.add(any<String>(), any(), any(), any(), any(), any()) } answers
                 {
                     ground += firstArg<String>() to arg<Int>(4)
-                    timers += arg<Int>(2) to arg<Int>(5)
+                    timers += arg<Int>(2) to arg<Int?>(5)
                     mockk(relaxed = true)
                 }
             every { CollectionLog.grant(any(), any<String>(), any()) } answers

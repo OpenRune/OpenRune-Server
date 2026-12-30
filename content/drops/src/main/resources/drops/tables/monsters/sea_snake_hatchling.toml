@@ -2,7 +2,7 @@ id = "Sea Snake Hatchling Drops"
 npcs = ["npc.royal_sea_snake_baby"]
 
 [main]
-total = 128
+total = 147
 name = "Sea Snake Hatchling Drops"
 
 [[main.entries]]
@@ -96,20 +96,25 @@ obj = "obj.casket"
 count = 1
 
 [[main.entries]]
+weight = 5
+shared = "herb"
+
+[[main.entries]]
 weight = 1
 shared = "gem"
+
+[[main.entries]]
+weight = 14
+shared = "uncommonSeed"
+
+[[tertiary]]
+numerator = 1
+denominator = 64
+boosted = true
+obj = "obj.water_sapphire"
+count = 1
 
 [[tertiary]]
 numerator = 1
 denominator = 121
 clue = "medium"
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 64
-boosted = true
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.water_sapphire"
-count = 1

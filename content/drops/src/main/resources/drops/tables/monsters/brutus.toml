@@ -1,5 +1,5 @@
 id = "Brutus Drops"
-npcs = ["npc.cowboss", "npc.cowboss_routefind"]
+npcs = ["npc.cowboss_unnamed", "npc.cowboss", "npc.cowboss_routefind"]
 
 [[guaranteed]]
 obj = "obj.raw_tbone_steak"
@@ -96,6 +96,14 @@ count = 2
 weight = 5
 obj = "obj.logs"
 count = 2
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_cow"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"
 
 [[tertiary]]
 numerator = 1

@@ -2,7 +2,7 @@ id = "Cave abomination Drops"
 npcs = ["npc.superior_cave_horror"]
 
 [[guaranteed]]
-obj = "obj.arceuus_corpse_horror"
+obj = "obj.arceuus_corpse_horror_initial"
 count = 1
 
 [main]
@@ -87,7 +87,11 @@ weight = 18
 shared = "rareSeed"
 
 [[main.entries]]
-weight = 16
+weight = 15
+shared = "allotmentSeed"
+
+[[main.entries]]
+weight = 1
 nothing = true
 
 [[main.separate_rolls]]
@@ -98,6 +102,14 @@ denominator = 512
 weight = 1
 obj = "obj.harmless_black_mask_10"
 count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_cave_horror"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"
 
 [[tertiary]]
 numerator = 1
@@ -115,6 +127,3 @@ count = 1
 numerator = 10
 denominator = 121
 clue = "hard"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (16 weight)

@@ -4,3 +4,11 @@ npcs = ["npc.desert_goat_black3", "npc.desert_goat_white3"]
 [[guaranteed]]
 obj = "obj.desert_goat_horn"
 count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_goat"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"
