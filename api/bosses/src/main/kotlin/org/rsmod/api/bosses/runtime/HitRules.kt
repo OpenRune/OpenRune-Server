@@ -104,5 +104,7 @@ internal fun BossHitType.toEngine(): HitType =
         BossHitType.DragonfireMetal,
         BossHitType.DragonfireElvarg,
         BossHitType.DragonfireVorkath,
+        BossHitType.DragonfireKing,
+        BossHitType.DragonfireKingSpecial,
         BossHitType.WyvernIce -> HitType.Magic
     }

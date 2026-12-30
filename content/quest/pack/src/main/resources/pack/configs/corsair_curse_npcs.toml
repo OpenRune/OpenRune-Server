@@ -1,0 +1,161 @@
+[[npc]]
+id = "npc.corsair_captain_crossroads"
+inherit = "npc.corsair_captain_crossroads"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.corsair_ferry_rimmington"
+inherit = "npc.corsair_ferry_rimmington"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.corsair_ferry_covedocks"
+inherit = "npc.corsair_ferry_covedocks"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.corsair_captain_1op"
+inherit = "npc.corsair_captain_1op"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+
+[[npc]]
+id = "npc.corsair_captain_2ops"
+inherit = "npc.corsair_captain_2ops"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+
+[[npc]]
+id = "npc.corsair_captain_throne"
+inherit = "npc.corsair_captain_throne"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.corsair_captain_throne_child"
+inherit = "npc.corsair_captain_throne_child"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.corscurs_cabinboy"
+inherit = "npc.corscurs_cabinboy"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+
+[[npc]]
+id = "npc.corscurs_cabinboy_sick"
+inherit = "npc.corscurs_cabinboy_sick"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.corscurs_cabinboy_2ops"
+inherit = "npc.corscurs_cabinboy_2ops"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.corscurs_cook"
+inherit = "npc.corscurs_cook"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+
+[[npc]]
+id = "npc.corscurs_cook_sick"
+inherit = "npc.corscurs_cook_sick"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.corscurs_cook_postquest"
+inherit = "npc.corscurs_cook_postquest"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.corscurs_thief"
+inherit = "npc.corscurs_thief"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+
+[[npc]]
+id = "npc.corscurs_thief_sick"
+inherit = "npc.corscurs_thief_sick"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.corscurs_thief_postquest"
+inherit = "npc.corscurs_thief_postquest"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.corscurs_banker_1op"
+inherit = "npc.corscurs_banker_1op"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.corscurs_banker_multi"
+inherit = "npc.corscurs_banker_multi"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.corscurs_navigator"
+inherit = "npc.corscurs_navigator"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.corscurs_navigator_sick"
+inherit = "npc.corscurs_navigator_sick"
+moveRestrict = "NoMove"
+defaultMode = "None"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.corscurs_navigator_combat"
+inherit = "npc.corscurs_navigator_combat"
+
+[npc.params]
+"param.death_sound" = 512

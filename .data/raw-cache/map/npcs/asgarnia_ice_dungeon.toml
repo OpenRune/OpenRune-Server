@@ -42,22 +42,22 @@ coords = "0_46_149_53_8"
 
 [[spawn]]
 npc = "npc.mugger"
-coords = "0_46_149_55_14"
+coords = "0_46_149_49_38"
 
 [[spawn]]
 npc = "npc.pirate_aggressive"
 coords = "0_46_149_40_39"
 
 [[spawn]]
-npc = "npc.pirate_aggressive"
-coords = "0_46_149_42_46"
+npc = "npc.pirate3_aggressive"
+coords = "0_46_149_44_45"
 
 [[spawn]]
-npc = "npc.pirate_aggressive"
+npc = "npc.pirate2_aggressive"
 coords = "0_46_149_46_35"
 
 [[spawn]]
-npc = "npc.pirate_aggressive"
+npc = "npc.pirate2_aggressive"
 coords = "0_46_149_47_47"
 
 [[spawn]]
@@ -65,7 +65,7 @@ npc = "npc.pirate_aggressive"
 coords = "0_46_149_51_40"
 
 [[spawn]]
-npc = "npc.pirate_aggressive"
+npc = "npc.pirate3_aggressive"
 coords = "0_46_149_53_33"
 
 [[spawn]]
@@ -73,11 +73,11 @@ npc = "npc.pirate_aggressive"
 coords = "0_46_149_54_36"
 
 [[spawn]]
-npc = "npc.pirate_aggressive"
+npc = "npc.pirate3_aggressive"
 coords = "0_46_149_55_48"
 
 [[spawn]]
-npc = "npc.pirate_aggressive"
+npc = "npc.pirate2_aggressive"
 coords = "0_46_149_56_43"
 
 ## Asgarnia Ice Dungeon Snowy
@@ -230,9 +230,16 @@ coords = "0_48_149_4_21"
 npc = "npc.wyvern_cave_guardian"
 coords = "0_47_149_50_22"
 
-[[spawn]]
-npc = "npc.wyvern_cave_pieve"
-coords = "0_47_149_52_23"
-
 ## Asgarnia Ice Dungeon Snowy End
 
+[[spawn]]
+npc = "npc.mugger"
+coords = "0_46_149_48_42"
+
+[[spawn]]
+npc = "npc.mugger"
+coords = "0_46_149_50_46"
+
+[[spawn]]
+npc = "npc.mugger"
+coords = "0_46_149_54_42"

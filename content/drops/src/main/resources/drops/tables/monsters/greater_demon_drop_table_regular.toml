@@ -1,0 +1,130 @@
+id = "Greater demon Regular"
+npcs = ["npc.greater_demon", "npc.greater_demon2", "npc.greater_demon3", "npc.greater_demon4", "npc.greater_demon5", "npc.greater_demon_strongholdcave_1", "npc.greater_demon_strongholdcave_2", "npc.greater_demon_strongholdcave_3", "npc.kourend_greater_demon1", "npc.kourend_greater_demon2", "npc.kourend_greater_demon3"]
+brimstone_key_roll = true
+
+[main]
+total = 128
+name = "Greater demon Regular"
+
+[[main.entries]]
+weight = 4
+obj = "obj.steel_2h_sword"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.steel_axe"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.steel_battleaxe"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.mithril_kiteshield"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.adamant_platelegs"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.rune_full_helm"
+count = 1
+
+[[main.entries]]
+weight = 8
+obj = "obj.firerune"
+count = 75
+
+[[main.entries]]
+weight = 3
+obj = "obj.chaosrune"
+count = 15
+
+[[main.entries]]
+weight = 3
+obj = "obj.deathrune"
+count = 5
+
+[[main.entries]]
+weight = 1
+obj = "obj.firerune"
+count = 37
+
+[[main.entries]]
+weight = 40
+obj = "obj.coins"
+count = 132
+
+[[main.entries]]
+weight = 29
+obj = "obj.coins"
+count = 44
+
+[[main.entries]]
+weight = 10
+obj = "obj.coins"
+count = 220
+
+[[main.entries]]
+weight = 7
+obj = "obj.coins"
+count = 11
+
+[[main.entries]]
+weight = 1
+obj = "obj.coins"
+count = 460
+
+[[main.entries]]
+weight = 2
+nothing = true
+
+[[main.entries]]
+weight = 3
+obj = "obj.tuna"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.gold_bar"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.thread"
+count = 10
+
+[[main.entries]]
+weight = 5
+shared = "gem"
+
+[[tertiary]]
+numerator = 1
+denominator = 3
+obj = "obj.looting_bag"
+count = 1
+should_drop_looting_bag = true
+
+[[tertiary]]
+numerator = 1
+denominator = 40
+obj = "obj.arceuus_corpse_demon_initial"
+count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 121
+clue = "hard"
+wilderness_clue_boost = false
+
+[[tertiary]]
+numerator = 1
+denominator = 64
+clue = "hard"
+wilderness_clue_boost = true

@@ -32,20 +32,40 @@ constructor(
     /** Called on the game thread after gameplay mutations have finished for this tick. */
     public fun capturePendingSaves() {
         for ((player, callback) in pendingSaves) {
-            val request =
-                AccountSaveRequest(
-                    accountId = player.accountId,
-                    characterId = player.characterId,
-                    player = player,
-                    worldType = player.worldType,
-                    account = repository.capture(player),
-                    segments = pipelines.map { it.capture(player) },
-                    callback = callback,
-                )
-            saver.queue(request)
+            saver.queue(capture(player, callback))
         }
         pendingSaves.clear()
     }
+
+    /**
+     * Saves both sides of a finished exchange in one transaction. Must be called on the game thread,
+     * once neither player has any part of the exchange left to settle.
+     *
+     * Captured right away so that no other save, or world type switch, of the same tick comes first.
+     */
+    public fun saveExchange(first: Player, second: Player) {
+        val requests =
+            listOf(first, second)
+                .filter { it.characterId > 0 }
+                .map { capture(it, AccountSaveCallback.None) }
+        if (requests.isNotEmpty()) {
+            saver.queueTogether(requests)
+        }
+    }
+
+    /** Exchanges should not be started or committed while this is `true`. */
+    public fun isSaverRejectingExchanges(): Boolean = saver.isRejectingExchanges()
+
+    private fun capture(player: Player, callback: AccountSaveCallback): AccountSaveRequest =
+        AccountSaveRequest(
+            accountId = player.accountId,
+            characterId = player.characterId,
+            player = player,
+            worldType = player.worldType,
+            account = repository.capture(player),
+            segments = pipelines.map { it.capture(player) },
+            callback = callback,
+        )
 
     public fun load(
         auth: AccountLoadAuth,

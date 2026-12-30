@@ -205,10 +205,6 @@ npc = "npc.brain_real_monk_1"
 coords = "2_59_44_10_11"
 
 [[spawn]]
-npc = "npc.brain_real_monk_2"
-coords = "1_59_44_10_8"
-
-[[spawn]]
 npc = "npc.brain_real_monk_3"
 coords = "0_59_44_9_11"
 
@@ -263,4 +259,3 @@ npc = "npc.brain_zombie_pirate_underwater_5"
 coords = "1_59_144_27_33"
 
 ## Harmony Island Underwater Tunnel End
-

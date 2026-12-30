@@ -11,7 +11,7 @@ should_drop_looting_bag = true
 [[tertiary]]
 numerator = 1
 denominator = 25
-obj = "obj.arceuus_corpse_scorpion"
+obj = "obj.arceuus_corpse_scorpion_initial"
 count = 1
 
 [[tertiary]]

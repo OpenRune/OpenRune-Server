@@ -950,6 +950,35 @@ class BankInvScriptTest {
             assertEquals(1, player.bankTabSizeMain)
         }
 
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `banking a fresh ensouled head stacks it as the tradeable head`(
+        all: Boolean,
+        state: GameTestState,
+    ) =
+        state.runBankTest {
+            val bank = openBank(player)
+            bank[0] = InvObj("obj.coins", 10)
+            bank[1] = InvObj("obj.arceuus_corpse_bear", 4)
+            player.bankTabSizeMain = 2
+            player.inv[0] = InvObj("obj.arceuus_corpse_bear_initial")
+            player.inv[1] = InvObj("obj.arceuus_corpse_bear")
+
+            if (all) {
+                player.ifButton(ServerCacheManager.fromComponent("component.bankmain:depositinv"))
+            } else {
+                val component = ServerCacheManager.fromComponent("component.bankside:items")
+                player.ifButton(component, comsub = 0, op = SIDE_INV_DEPOSIT_1)
+                player.ifButton(component, comsub = 1, op = SIDE_INV_DEPOSIT_1)
+            }
+            advance(2)
+
+            assertTrue(player.inv.isEmpty())
+            assertEquals(InvObj("obj.coins", 10), bank[0])
+            assertEquals(InvObj("obj.arceuus_corpse_bear", 6), bank[1])
+            assertEquals(2, bank.occupiedSpace())
+        }
+
     private companion object {
         private const val EXAMINE_SCRIPT = 6003
     }

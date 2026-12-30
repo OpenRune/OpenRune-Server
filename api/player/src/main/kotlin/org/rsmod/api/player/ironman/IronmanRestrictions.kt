@@ -25,6 +25,7 @@ public object IronmanRestrictions {
         return true
     }
 
+    /** Groups are not tracked yet, so group ironmen have no one they are known to share one with. */
     public fun blockTrade(source: Player, target: Player): Boolean {
         when {
             source.isSoloIronman -> {
@@ -34,6 +35,18 @@ public object IronmanRestrictions {
             target.isSoloIronman -> {
                 val name = target.displayName.ifBlank { target.username }
                 source.mes("$name is an Ironman. ${target.subjectPronoun()} stands alone.")
+                return true
+            }
+            source.isAnyIronman -> {
+                source.mes("You are a Group Ironman. You can only trade members of your group.")
+                return true
+            }
+            target.isAnyIronman -> {
+                val name = target.displayName.ifBlank { target.username }
+                source.mes(
+                    "$name is a Group Ironman. " +
+                        "${target.subjectPronoun()} can only trade members of their group."
+                )
                 return true
             }
             else -> return false

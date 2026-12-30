@@ -1176,7 +1176,7 @@
       "image": "https://oldschool.runescape.wiki/images/thumb/Sarachnis.png/48px-Sarachnis.png?8f040"
     },
     "The Nightmare": {
-      "image": "https://oldschool.runescape.wiki/images/thumb/The_Nightmare_%28idle%29.png/48px-The_Nightmare_%28idle%29.png?92144"
+      "image": "https://oldschool.runescape.wiki/images/thumb/The_Nightmare_%28Christmas%29.png/48px-The_Nightmare_%28Christmas%29.png?92e21"
     },
     "Phosani's Nightmare": {
       "image": "https://oldschool.runescape.wiki/images/thumb/The_Nightmare_%28Christmas%29.png/48px-The_Nightmare_%28Christmas%29.png?92e21"
@@ -1329,7 +1329,7 @@
       "image": "https://oldschool.runescape.wiki/images/thumb/Yama_%28Christmas%29.png/48px-Yama_%28Christmas%29.png?c9976"
     },
     "Zalcano": {
-      "image": "https://oldschool.runescape.wiki/images/thumb/Zalcano_%28weakened%29.png/48px-Zalcano_%28weakened%29.png?fa423"
+      "image": "https://oldschool.runescape.wiki/images/thumb/Zalcano.png/48px-Zalcano.png?6244d"
     },
     "Hallowed Sepulchre": {
       "image": "https://oldschool.runescape.wiki/images/thumb/Hallowed_Sepulchre_lobby.png/48px-Hallowed_Sepulchre_lobby.png?d02f4"
@@ -1759,5 +1759,5 @@
       "Volcanic Mine"
     ]
   },
-  "fetched": "2026-12-25"
+  "fetched": "2026-12-29"
 }

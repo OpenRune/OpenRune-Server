@@ -7,10 +7,6 @@ npc = "npc.enakh_akthanakos_multinpc"
 coords = "1_48_145_33_17"
 
 [[spawn]]
-npc = "npc.enakh_bone_pile"
-coords = "2_48_145_32_27"
-
-[[spawn]]
 npc = "npc.enakh_boneguard_multinpc"
 coords = "2_48_145_32_27"
 
@@ -42,3 +38,58 @@ coords = "1_48_145_30_31"
 npc = "npc.enakh_pentyn"
 coords = "1_48_145_19_44"
 
+[[spawn]]
+npc = "npc.deadly_red_spider"
+coords = "0_47_146_27_31"
+
+[[spawn]]
+npc = "npc.deadly_red_spider"
+coords = "0_47_146_28_38"
+
+[[spawn]]
+npc = "npc.deadly_red_spider"
+coords = "0_47_146_30_34"
+
+[[spawn]]
+npc = "npc.giantrat2"
+coords = "0_47_146_49_30"
+
+[[spawn]]
+npc = "npc.giantspider1"
+coords = "0_47_146_47_31"
+
+[[spawn]]
+npc = "npc.rat"
+coords = "0_47_146_34_56"
+
+[[spawn]]
+npc = "npc.rat"
+coords = "0_47_146_38_48"
+
+[[spawn]]
+npc = "npc.rat"
+coords = "0_47_146_40_47"
+
+[[spawn]]
+npc = "npc.rat"
+coords = "0_47_146_41_51"
+
+[[spawn]]
+npc = "npc.spider"
+coords = "0_47_146_28_38"
+
+[[spawn]]
+npc = "npc.spider"
+coords = "0_47_146_37_46"
+
+[[spawn]]
+npc = "npc.spider"
+coords = "0_47_146_40_57"
+
+[[spawn]]
+npc = "npc.spider"
+coords = "0_47_146_43_40"
+
+[[spawn]]
+npc = "npc.spider"
+coords = "0_47_146_44_37"

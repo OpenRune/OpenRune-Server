@@ -90,7 +90,7 @@ shared = "gem"
 
 [[main.entries]]
 weight = 11
-nothing = true
+shared = "uncommonSeed"
 
 [[tertiary]]
 numerator = 1
@@ -101,7 +101,7 @@ count = "2..4"
 [[tertiary]]
 numerator = 1
 denominator = 20
-obj = "obj.arceuus_corpse_troll"
+obj = "obj.arceuus_corpse_troll_initial"
 count = 1
 
 [[tertiary]]

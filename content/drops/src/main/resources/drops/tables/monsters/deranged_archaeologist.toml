@@ -126,12 +126,9 @@ shared = "gem"
 
 [[main.entries]]
 weight = 1
-nothing = true
+shared = "treeHerbSeed"
 
 [[tertiary]]
 numerator = 1
 denominator = 190
 clue = "elite"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (1 weight)

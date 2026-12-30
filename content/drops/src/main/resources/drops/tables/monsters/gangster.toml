@@ -67,37 +67,28 @@ obj = "obj.cert_bucket_compost"
 count = "40..80"
 
 [[main.entries]]
-weight = 41
-nothing = true
+weight = 16
+shared = "gem"
 
-[[main.separate_rolls]]
-numerator = 25
-denominator = 1024
+[[main.entries]]
+weight = 25
 
-[[main.separate_rolls.entries]]
+[[main.entries.table]]
 weight = 25
 obj = "obj.unidentified_cadantine"
 count = 1
 
-[[main.separate_rolls.entries]]
+[[main.entries.table]]
 weight = 25
 obj = "obj.unidentified_dwarf_weed"
 count = 1
 
-[[main.separate_rolls]]
-numerator = 31
-denominator = 1024
-
-[[main.separate_rolls.entries]]
+[[main.entries.table]]
 weight = 31
 obj = "obj.unidentified_kwuarm"
 count = 1
 
-[[main.separate_rolls]]
-numerator = 19
-denominator = 1024
-
-[[main.separate_rolls.entries]]
+[[main.entries.table]]
 weight = 19
 obj = "obj.unidentified_lantadyme"
 count = 1
@@ -112,6 +103,3 @@ count = 1
 numerator = 1
 denominator = 61
 clue = "hard"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (41 weight)
