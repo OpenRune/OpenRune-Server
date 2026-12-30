@@ -20,6 +20,7 @@ romeo_juliet_return_tile = 64720
 shield_of_arrav_state = 64630
 witchs_house_state = 64760
 bim_return_tile = 64770
+fishing_contest_catches = 65467
 
 [gamevals.varbit]
 romeo_juliet_progress = 64720
@@ -68,6 +69,7 @@ witchs_house_shed_unlocked = 64760
 witchs_house_progress = 64761
 dwarf_cannon_progress = 64810
 dwarf_cannon_repairs = 64811
+fishing_contest_progress = 65398
 
 [gamevals.bas]
 waterfall_wading = 1
@@ -196,3 +198,4 @@ witchs_house_experiment_dead = 64761
 bim_flex = 64770
 bim_aftermath = 64771
 bim_pillar_settle = 64772
+fishing_contest_catch = 65512
