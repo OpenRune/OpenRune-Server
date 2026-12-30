@@ -50,7 +50,6 @@ public fun dt2Drop(obj: String, regular: Int, awakened: Int): Rollable<Player, D
         }
     }
 
-/** Awakened bosses roll their unique table three times as often. */
 public fun DropWeightedTableScope.dt2Unique(
     numerator: Int,
     denominator: Int,

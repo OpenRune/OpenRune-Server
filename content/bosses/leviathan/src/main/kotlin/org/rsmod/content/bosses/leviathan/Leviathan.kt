@@ -212,6 +212,7 @@ internal constructor(
             val dropCoords = fights.dropCoords(npc)
             fights.onDeath(npc)
             npcDeath.deathWithDrops(this, dropCoords)
+            // Not earlier: the kill time is recorded with the loot and needs the boss's slot.
             fights.discard(npc)
             session?.let { fights.afterKill(it, respawn = !awakened) }
         }
@@ -594,7 +595,6 @@ constructor(
         discard(fight.npc)
     }
 
-    /** Every fight gets a new boss. The old one has to stay until the kill time is recorded. */
     fun discard(npc: Npc) {
         instances.detachNpc(npc)
         if (npc.isSlotAssigned) deps.npcRepo.del(npc, Int.MAX_VALUE)

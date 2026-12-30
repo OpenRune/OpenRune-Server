@@ -81,7 +81,6 @@ internal object LeviathanRockfall {
 
     fun roaring(rockfall: Effect): Effect = sequence(anim(SEQ), rockfall, tremor(), roar())
 
-    /** After shots in quick succession the boss ends that animation first and roars a tick later. */
     fun chained(rockfall: Effect): Effect =
         sequence(anim(CHAIN_END_SEQ), rockfall, tremor(), wait(1), anim(SEQ), roar())
 

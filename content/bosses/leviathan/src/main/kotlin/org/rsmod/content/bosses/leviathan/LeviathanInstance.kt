@@ -18,6 +18,7 @@ import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.script.onApLoc2
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.game.entity.Npc
@@ -42,9 +43,9 @@ internal constructor(registry: BossInstanceRegistry, private val fights: Leviath
         onEnterObject { defaultInstanceEntry() }
         onExitObject { escape() }
         onOpLoc2(LeviathanArenaLocs.BOAT_ESCAPE_LOC) { defaultLeaveFlow() }
-        onOpLoc2(LeviathanArenaLocs.BOAT_LEAVE_LOC) {
-            withInstanceLeaveTransition(InstanceEnterTransition(message = ROW_BACK_MESSAGE)) { defaultLeaveFlow() }
-        }
+        onOpLoc2(LeviathanArenaLocs.BOAT_LEAVE_LOC) { rowBack() }
+        // The way back to the boat is gone after the climb, so it answers from the arena too.
+        onApLoc2(LeviathanArenaLocs.BOAT_LEAVE_LOC) { rowBack() }
 
         onInstancePlayerJoin {
             val session = manager.sessionForId(instanceId) ?: return@onInstancePlayerJoin
@@ -57,6 +58,11 @@ internal constructor(registry: BossInstanceRegistry, private val fights: Leviath
 
     override fun runsEnterPrelude(player: Player, result: InstanceManager.Result): Boolean =
         result !is InstanceManager.Result.Failed
+
+    private suspend fun ProtectedAccess.rowBack() =
+        withInstanceLeaveTransition(InstanceEnterTransition(message = ROW_BACK_MESSAGE)) {
+            defaultLeaveFlow()
+        }
 
     private suspend fun ProtectedAccess.escape() {
         val leave = choice2("Yes.", true, "No.", false, title = "Are you sure you want to leave?")
