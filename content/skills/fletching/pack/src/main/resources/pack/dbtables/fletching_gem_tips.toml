@@ -202,14 +202,6 @@ ticks = 0
 message = "You carve the fang into a blowpipe."
 sound = "synth.chisel"
 
-[[dbrow.fletching_hunting_crossbow_sunlight_from_hunting_antelopesun_horn]]
-input = ["obj.hunting_antelopesun_horn", "obj.hunting_crossbow"]
-statReq = ["stat.fletching", 74]
-xp = 0
-output = "obj.hunting_crossbow_sunlight"
-ticks = 0
-message = "You attach the antler to the crossbow."
-
 [[dbrow.fletching_ascension_bolts_from_ascension_shards]]
 input = "obj.ascension_shards"
 statReq = ["stat.fletching", 86]
