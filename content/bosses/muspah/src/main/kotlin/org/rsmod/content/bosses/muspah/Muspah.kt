@@ -184,7 +184,7 @@ constructor(
         val teleportDuration = teleportWindup + TELEPORT_STEP_TICKS * (TELEPORT_LOOP.size + 1) + 2
 
         boss("npc.muspah", "npc.muspah_melee", "npc.muspah_teleport", "npc.muspah_soulsplit", "npc.muspah_final") {
-            stats(attackRate = ATTACK_RATE)
+            stats(attackRate = RANGED_ATTACK_RATE)
 
             val rangedAttack =
                 ability("ranged_attack") {
@@ -354,7 +354,7 @@ constructor(
                 }
             }
 
-            phase(PHASE_MELEE, transmog = "npc.muspah_melee") {
+            phase(PHASE_MELEE, transmog = "npc.muspah_melee", attackRate = ATTACK_RATE) {
                 forceWhen(shockwaveReady, finalShockwave, once = true)
                 forceWhen(spikeReady, homingSpike, once = true)
                 forceWhen(cloudReady, cloudTeleport, once = true)
@@ -362,12 +362,12 @@ constructor(
                 weightedSelectorRandom { +random(meleeHit, weight = 1, requires = WithinMeleeRange) }
             }
 
-            phase(PHASE_SOULSPLIT, transmog = "npc.muspah_soulsplit") {
+            phase(PHASE_SOULSPLIT, transmog = "npc.muspah_soulsplit", attackRate = ATTACK_RATE) {
                 forceWhen(shieldBroken, toFinal, once = true)
                 weightedSelectorRandom { +random(magicAttack, weight = 1) }
             }
 
-            phase(PHASE_FINAL, transmog = "npc.muspah_final") {
+            phase(PHASE_FINAL, transmog = "npc.muspah_final", attackRate = ATTACK_RATE) {
                 weightedSelectorRandom { +random(finalMagicAttack, weight = 1) }
             }
         }
@@ -934,7 +934,8 @@ constructor(
         private const val ABILITY_TO_FINAL = "to_final"
         private const val ABILITY_FINAL_MAGIC = "final_magic"
 
-        private const val ATTACK_RATE = 6
+        private const val RANGED_ATTACK_RATE = 6
+        private const val ATTACK_RATE = 5
 
         private const val TRANSFORM_DISAPPEAR_SEQ = "seq.npc_muspah_transform_disappear_02"
         private const val TRANSFORM_APPEAR_SEQ = "seq.npc_muspah_transform_appear_02"

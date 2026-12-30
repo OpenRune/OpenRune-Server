@@ -21,16 +21,14 @@ public object VarnpcCollisions {
             val varnbitRange = varnbit.asBitSet()
             if (varnBitSet.intersects(varnbitRange)) {
                 results += Error.VarnBitCollision(varnbit)
-                continue
             }
-
             varnBitSet.or(varnbitRange)
         }
 
         return results
     }
 
-    private fun VarnBitType.asBitSet(): BitSet = BitSet().apply { set(lsb, msb) }
+    private fun VarnBitType.asBitSet(): BitSet = BitSet().apply { set(lsb, msb + 1) }
 
     public sealed class Error(public val varnbit: VarnBitType) {
         public class InvalidBaseVar(varnbit: VarnBitType) : Error(varnbit) {

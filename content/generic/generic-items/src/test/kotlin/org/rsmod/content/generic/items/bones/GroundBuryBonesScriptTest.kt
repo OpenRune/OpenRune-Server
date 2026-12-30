@@ -1,7 +1,9 @@
-package org.rsmod.content.bosses.brutus
+package org.rsmod.content.generic.items.bones
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
+import java.nio.file.Files
+import java.nio.file.Path
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -30,21 +32,21 @@ import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
-class BullBonesTest {
+class GroundBuryBonesScriptTest {
     @Test
-    fun `burying the same bones twice grants the xp once`() {
+    fun `burying the same giant bones twice grants the xp once`() {
         val f = Fixture()
         val bones = f.dropBones()
         f.bury(bones, choices = listOf(YES))
         assertEquals(0, f.groundBones())
-        assertEquals(PRAYER_XP, f.prayerXp())
+        assertEquals(GIANT_BONES_XP, f.prayerXp())
         f.bury(bones, choices = listOf(YES))
         assertEquals(0, f.groundBones())
-        assertEquals(PRAYER_XP, f.prayerXp())
+        assertEquals(GIANT_BONES_XP, f.prayerXp())
     }
 
     @Test
-    fun `bones gone before the prompt is answered grant nothing`() {
+    fun `giant bones gone before the prompt is answered grant nothing`() {
         val f = Fixture()
         val bones = f.dropBones()
         f.start(bones)
@@ -56,8 +58,7 @@ class BullBonesTest {
     @Test
     fun `declining leaves the bones where they lie`() {
         val f = Fixture()
-        val bones = f.dropBones()
-        f.bury(bones, choices = listOf(NO))
+        f.bury(f.dropBones(), choices = listOf(NO))
         assertEquals(1, f.groundBones())
         assertEquals(0, f.prayerXp())
     }
@@ -68,16 +69,16 @@ class BullBonesTest {
         f.bury(f.dropBones(), choices = listOf(YES_ALWAYS))
         f.bury(f.dropBones(), choices = emptyList())
         assertEquals(0, f.groundBones())
-        assertEquals(PRAYER_XP * 2, f.prayerXp())
+        assertEquals(GIANT_BONES_XP * 2, f.prayerXp())
     }
 
     private class Fixture {
-        private val coroutine = GameCoroutine("bull-bones-test")
+        private val coroutine = GameCoroutine("ground-bury-bones-test")
         private var result: Result<Unit>? = null
         private val clock = MapClock(100)
         private val objRegistry = ObjRegistry(ZoneUpdateMap())
         val objRepo = ObjRepository(clock, objRegistry)
-        private val script = BullBones(objRepo)
+        private val script = GroundBuryBonesScript(objRepo)
         private val context =
             ProtectedAccessContextFactory.empty().copy(
                 getEventBus = { EventBus() },
@@ -97,10 +98,10 @@ class BullBonesTest {
                 processedMapClock = 100
             }
 
-        fun dropBones(): Obj = objRepo.add(BONES, player.coords, duration = 100, receiver = player)
+        fun dropBones(): Obj = objRepo.add(GIANT_BONES, player.coords, duration = 100, receiver = player)
 
         fun groundBones(): Int =
-            objRegistry.findAll(player.coords).filter { it.type == BONES.asRSCM() }.sumOf { it.count }
+            objRegistry.findAll(player.coords).filter { it.type == GIANT_BONES.asRSCM() }.sumOf { it.count }
 
         fun prayerXp(): Int = player.statMap.getXP("stat.prayer")
 
@@ -113,7 +114,9 @@ class BullBonesTest {
             result = null
             player.activeCoroutine = coroutine
             val access = ProtectedAccess(player, coroutine, context)
-            val body: suspend () -> Unit = { with(script) { access.bury(bones) } }
+            val body: suspend () -> Unit = {
+                with(script) { access.bury(bones, GIANT_BONES_XP.toDouble()) }
+            }
             body.startCoroutine(
                 object : Continuation<Unit> {
                     override val context = EmptyCoroutineContext
@@ -158,8 +161,8 @@ class BullBonesTest {
     }
 
     companion object {
-        private const val BONES = "obj.bull_bones"
-        private const val PRAYER_XP = 40
+        private const val GIANT_BONES = "obj.giant_bones"
+        private const val GIANT_BONES_XP = 150
         private const val YES = 1
         private const val YES_ALWAYS = 2
         private const val NO = 3
@@ -167,7 +170,17 @@ class BullBonesTest {
         @JvmStatic
         @BeforeAll
         fun cache() {
-            ServerCacheManager.init(240).close()
+            val root =
+                generateSequence(Path.of("").toAbsolutePath()) { it.parent }
+                    .first { Files.isRegularFile(it.resolve("game.yml")) }
+            val revision =
+                Files.readAllLines(root.resolve("game.yml"))
+                    .first { it.startsWith("revision:") }
+                    .substringAfter(':')
+                    .trim()
+                    .substringBefore('.')
+                    .toInt()
+            ServerCacheManager.init(revision).close()
         }
     }
 }

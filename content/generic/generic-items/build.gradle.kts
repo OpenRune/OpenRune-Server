@@ -9,5 +9,6 @@ dependencies {
     testImplementation(projects.api.gameProcess)
     testImplementation(projects.api.market)
     testImplementation(projects.api.random)
+    testImplementation(projects.api.registry)
     testImplementation(projects.engine.routefinder)
 }

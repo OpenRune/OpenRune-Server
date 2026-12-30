@@ -4,13 +4,16 @@ plugins {
 }
 
 dependencies {
-    implementation(projects.api.combat.combatCommons)
     implementation(projects.api.dropTable)
+    implementation(projects.api.combat.combatCommons)
     implementation(projects.api.dropTablePlugin)
     implementation(projects.api.utils.utilsSkills)
+    implementation(projects.content.drops)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.other.pets)
+    implementation(projects.content.other.treasureTrails)
     implementation(projects.content.quest)
+    implementation(projects.content.skills.crafting)
     testImplementation(projects.api.invPlugin)
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.registry)
