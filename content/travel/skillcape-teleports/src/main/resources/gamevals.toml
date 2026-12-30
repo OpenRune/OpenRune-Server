@@ -40,3 +40,7 @@ skillcape_teleport_max_prifddinas = 59167
 
 [gamevals.varp]
 hunter_cape_teleport_day = 49414
+hunter_cape_guild_teleport = 50017
+
+[gamevals.varbit]
+hunter_cape_guild_unlocked = 48602

@@ -21,6 +21,12 @@ sealed interface TargetExpr {
     /** The tile [distance] tiles from [from] along the bearing towards [to]. */
     data class Toward(val from: Single, val to: Single, val distance: Double) : Single
 
+    /**
+     * The [step]th tile of the straight line from [from] to [to], one tile per step along the longer
+     * axis; the other axis rounds towards [from]. Steps past [to] stay on it.
+     */
+    data class LineStep(val from: Single, val to: Single, val step: Int) : Single
+
     /** The boss's spawn tile, shifted by ([dx], [dz]). */
     data class SpawnTile(val dx: Int = 0, val dz: Int = 0) : Single
 

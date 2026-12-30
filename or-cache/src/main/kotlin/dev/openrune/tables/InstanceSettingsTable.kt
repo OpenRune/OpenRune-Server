@@ -42,6 +42,28 @@ object InstanceSettingsTable {
         column("exit_object", EXIT_OBJECT, VarType.LOC)
         column("fee_from_bank", FEE_FROM_BANK, VarType.BOOLEAN)
 
+        row("dbrow.instance_obor") {
+            column(KEY, "obor")
+            columnCoord(EXIT_COORD, CoordGrid(3095, 9833))
+            columnCoord(ENTER_COORD, CoordGrid(3091, 9815))
+            column(FEE, 0)
+            column(MAX_PLAYERS, 1)
+            column(TIME_LIMIT_MINUTES, 0)
+            column(GRACE_MINUTES, 5)
+            columnRSCM(BOSS_NPC, "npc.hillgiant_boss")
+            column(BOSS_NAME, "Obor")
+            column(RECOMMENDED_COMBAT, 40, 70)
+            column(TEAM_SIZE, 1)
+            column(LOOT_MULTIPLIER, "x1.0")
+            column(DESCRIPTION, "The Hill Titan in his lair beneath Edgeville.")
+            columnRSCM(
+                ENTER_OBJECT,
+                "loc.hillgiant_boss_entrance_r",
+                "loc.hillgiant_boss_entrance_l",
+            )
+            columnRSCM(EXIT_OBJECT, "loc.hillgiant_boss_exit_r", "loc.hillgiant_boss_exit_l")
+        }
+
         row("dbrow.instance_scurrius") {
             column(KEY, "scurrius")
             columnCoord(EXIT_COORD, CoordGrid(3281, 9870))
@@ -389,6 +411,24 @@ object InstanceSettingsTable {
             column(LOOT_MULTIPLIER, "x1.0")
             column(DESCRIPTION, "The fifth general of Zaros, imprisoned beneath the God Wars Dungeon.")
             columnRSCM(ENTER_OBJECT, "loc.nex_fight_barrier")
+        }
+
+        row("dbrow.instance_fight_caves") {
+            column(KEY, "fight_caves")
+            columnCoord(EXIT_COORD, CoordGrid(2438, 5170, 0))
+            columnCoord(ENTER_COORD, CoordGrid(2411, 5114, 0))
+            column(FEE, 0)
+            column(MAX_PLAYERS, 1)
+            column(TIME_LIMIT_MINUTES, 0)
+            column(GRACE_MINUTES, 10)
+            columnRSCM(BOSS_NPC, "npc.tzhaar_fightcave_swarm_boss")
+            column(BOSS_NAME, "TzHaar Fight Cave")
+            column(RECOMMENDED_COMBAT, 70, 126)
+            column(TEAM_SIZE, 1)
+            column(LOOT_MULTIPLIER, "x1.0")
+            column(DESCRIPTION, "Survive 63 waves of TzHaar and defeat TzTok-Jad.")
+            columnRSCM(ENTER_OBJECT, "loc.tzhaar_fightcave_wall_entrance")
+            columnRSCM(EXIT_OBJECT, "loc.tzhaar_fightcave_wall_exit")
         }
 
         row("dbrow.instance_vorkath") {

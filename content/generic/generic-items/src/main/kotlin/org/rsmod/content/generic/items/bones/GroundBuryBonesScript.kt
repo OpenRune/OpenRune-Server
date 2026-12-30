@@ -1,25 +1,29 @@
-package org.rsmod.content.bosses.brutus
+package org.rsmod.content.generic.items.bones
 
-import dev.openrune.ServerCacheManager
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpObj3
+import org.rsmod.api.table.prayer.SkillPrayerRow
 import org.rsmod.game.entity.Player
 import org.rsmod.game.obj.Obj
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class BullBones @Inject constructor(private val objRepo: ObjRepository) : PluginScript() {
+class GroundBuryBonesScript @Inject constructor(private val objRepo: ObjRepository) :
+    PluginScript() {
+
     private var Player.skipBuryWarning by boolVarBit("varbit.giant_bone_bury_warning_disable")
 
     override fun ScriptContext.startup() {
-        val bones = checkNotNull(ServerCacheManager.getItem(BONES))
-        onOpObj3(bones) { bury(it.obj) }
+        for (dbrow in GROUND_BONES) {
+            val row = SkillPrayerRow.getRow(dbrow)
+            onOpObj3(row.item) { bury(it.obj, row.exp.toDouble()) }
+        }
     }
 
-    internal suspend fun ProtectedAccess.bury(obj: Obj) {
+    internal suspend fun ProtectedAccess.bury(obj: Obj, xp: Double) {
         if (!player.skipBuryWarning) {
             var choice = NO
             startDialogue {
@@ -43,16 +47,15 @@ class BullBones @Inject constructor(private val objRepo: ObjRepository) : Plugin
             return
         }
         anim("seq.human_pickupfloor")
-        soundSynth(BURY_SYNTH)
-        statAdvance("stat.prayer", PRAYER_XP)
+        soundSynth("synth.bones_down")
+        statAdvance("stat.prayer", xp)
     }
 
     private companion object {
-        const val BONES = "obj.bull_bones"
-        const val BURY_SYNTH = "synth.bones_down"
-        const val PRAYER_XP = 40.0
-        const val YES = 1
-        const val YES_ALWAYS = 2
-        const val NO = 3
+        private val GROUND_BONES = listOf("dbrow.giantbones", "dbrow.bullbones")
+
+        private const val YES = 1
+        private const val YES_ALWAYS = 2
+        private const val NO = 3
     }
 }
