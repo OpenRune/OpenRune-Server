@@ -8,6 +8,7 @@ import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.other.special.weapons.scripts.RatBoneWeapons
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -220,7 +221,7 @@ class HistorianAldo @Inject constructor(private val weapons: RatBoneWeapons) : P
         objbox(
             LAMP,
             "<col=0000ff>Your wish has been granted!</col><br>You have been awarded " +
-                "${"%,d".format(xp)} ${stat.name} XP!",
+                "${xp.formatAmount} ${stat.name} XP!",
         )
     }
 

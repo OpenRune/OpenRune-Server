@@ -91,6 +91,39 @@ obj = "obj.rune_cannonball"
 count = "9..14"
 
 [[main.entries]]
+weight = 5
+
+[[main.entries.table]]
+weight = 25
+obj = "obj.xbows_bolt_tips_diamond"
+count = "5..10"
+
+[[main.entries.table]]
+weight = 20
+obj = "obj.xbows_bolt_tips_emerald"
+count = "5..10"
+
+[[main.entries.table]]
+weight = 20
+obj = "obj.xbows_bolt_tips_ruby"
+count = "5..10"
+
+[[main.entries.table]]
+weight = 15
+obj = "obj.xbows_bolt_tips_dragonstone"
+count = "5..10"
+
+[[main.entries.table]]
+weight = 7
+obj = "obj.xbows_bolt_tips_onyx"
+count = "5..10"
+
+[[main.entries.table]]
+weight = 5
+obj = "obj.xbows_bolt_tips_sapphire"
+count = "5..10"
+
+[[main.entries]]
 weight = 6
 obj = "obj.coins"
 count = "100..200"
@@ -159,73 +192,11 @@ count = "1..2"
 weight = 2
 shared = "herb"
 
-[[main.entries]]
-weight = 5
-nothing = true
-
 [[main.separate_rolls]]
 numerator = 1
-denominator = 100
+denominator = 45
 
 [[main.separate_rolls.entries]]
 weight = 1
 obj = "obj.dragon_sheet"
 count = 1
-
-[[main.separate_rolls]]
-numerator = 5
-denominator = 471
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.xbows_bolt_tips_diamond"
-count = "5..10"
-
-[[main.separate_rolls]]
-numerator = 5
-denominator = 589
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.xbows_bolt_tips_emerald"
-count = "5..10"
-
-[[main.separate_rolls]]
-numerator = 5
-denominator = 589
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.xbows_bolt_tips_ruby"
-count = "5..10"
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 157
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.xbows_bolt_tips_dragonstone"
-count = "5..10"
-
-[[main.separate_rolls]]
-numerator = 2
-denominator = 673
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.xbows_bolt_tips_onyx"
-count = "5..10"
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 471
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.xbows_bolt_tips_sapphire"
-count = "5..10"
-
-
-# Unknown wiki drop rate: Clue scroll (hard) [tertiary/Tertiary/Unknown]
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (5 weight)

@@ -10,6 +10,7 @@ import org.rsmod.api.invtx.invCompress
 import org.rsmod.api.invtx.invMoveAll
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.output.ClientScripts.ifSetTextAlign
+import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.objExamine
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -25,6 +26,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.getInvObj
+import org.rsmod.game.type.untransform
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -53,7 +55,9 @@ constructor(
     }
 
     private fun ProtectedAccess.openGuide() {
-        invClear(tempInv)
+        if (!player.returnTradeOffer()) {
+            return
+        }
         invTransmit(tempInv)
         invTransmit(inv)
         ifOpenMainSidePair(
@@ -93,6 +97,20 @@ constructor(
             IfEvent.Op5,
             IfEvent.Op10,
         )
+    }
+
+    /** Trading shares this inventory, and both keep what its owner had no space to take back. */
+    private fun Player.returnTradeOffer(): Boolean {
+        val offer = invMap["inv.tradeoffer"] ?: return true
+        if (offer.isEmpty()) {
+            return true
+        }
+        invMoveAll(from = offer, into = inv)
+        if (offer.isEmpty()) {
+            return true
+        }
+        mes("You don't have enough inventory space to take back all of your trade offer.")
+        return false
     }
 
     private fun Player.updateGuidePrices() {
@@ -170,8 +188,8 @@ constructor(
             soundSynth("synth.pillory_wrong")
             return
         }
-        val untradableSlots = inv.mapSlots { slot, obj -> obj != null && !ocTradable(obj) }
-        val transaction = invMoveInv(inv, tempInv, keepSlots = untradableSlots)
+        val untradableSlots = inv.mapSlots { slot, obj -> obj != null && !canCheck(obj) }
+        val transaction = invMoveInv(inv, tempInv, untransform = true, keepSlots = untradableSlots)
 
         if (transaction.noneCompleted()) {
             mes("You have items that cannot be traded.")
@@ -189,15 +207,23 @@ constructor(
             return
         }
 
-        if (!ocTradable(obj)) {
+        if (!canCheck(obj)) {
             mes("You cannot trade that item.")
             return
         }
 
         val count = resolveCount(op) ?: error("Invalid op: $op (slot=$fromSlot)")
-        invMoveFromSlot(from = inv, into = tempInv, fromSlot = fromSlot, count = count)
+        invMoveFromSlot(
+            from = inv,
+            into = tempInv,
+            fromSlot = fromSlot,
+            count = count,
+            untransform = true,
+        )
         player.updateGuidePrices()
     }
+
+    private fun canCheck(obj: InvObj): Boolean = untransform(getInvObj(obj)).tradeable
 
     private suspend fun ProtectedAccess.takeFromSlot(fromSlot: Int, op: IfButtonOp) {
         if (op == IfButtonOp.Op10) {
@@ -232,7 +258,11 @@ constructor(
             result.inventories.any {
                 it.output === tempInv.objs && it.image.all { obj -> obj == null }
             }
-        check(result.success && returnedAll) { "Could not move `tempInv` into `inv`: $tempInv" }
+        if (!result.success || !returnedAll) {
+            mes("You don't have enough inventory space to take back your items.")
+            mes("Make some space, then open the price checker or log in again to get them back.")
+            return
+        }
         result.commitAll()
     }
 

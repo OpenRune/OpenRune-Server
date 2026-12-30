@@ -8,4 +8,9 @@ package org.rsmod.api.account.saver.request
  */
 public fun interface AccountSaveCallback {
     public operator fun invoke(response: AccountSaveResponse)
+
+    public companion object {
+        /** For saves that nothing waits on. */
+        public val None: AccountSaveCallback = AccountSaveCallback {}
+    }
 }

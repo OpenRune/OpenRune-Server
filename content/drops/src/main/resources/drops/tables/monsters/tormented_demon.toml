@@ -66,12 +66,37 @@ obj = "obj.cert_fire_orb"
 count = "5..7"
 
 [[main.entries]]
+weight = 6
+
+[[main.entries.table]]
+weight = 29
+obj = "obj.cert_unstrung_magic_shortbow"
+count = 1
+
+[[main.entries.table]]
+weight = 1
+obj = "obj.unstrung_magic_longbow"
+count = 1
+
+[[main.entries]]
 weight = 1
 obj = "obj.dragon_arrowheads"
 count = "30..40"
 
 [[main.entries]]
-weight = 18
+weight = 2
+shared = "usefulHerb"
+
+[[main.entries]]
+weight = 4
+shared = "combatHerb"
+
+[[main.entries]]
+weight = 1
+shared = "treeHerbSeed"
+
+[[main.entries]]
+weight = 5
 nothing = true
 
 [[main.separate_rolls]]
@@ -93,71 +118,7 @@ obj = "obj.tormented_synapse"
 count = 1
 
 [[main.separate_rolls]]
-numerator = 10
-denominator = 408
-
-[[main.separate_rolls.entries]]
-weight = 10
-obj = "obj.unidentified_kwuarm"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 8
-denominator = 408
-
-[[main.separate_rolls.entries]]
-weight = 8
-obj = "obj.unidentified_dwarf_weed"
-count = 1
-
-[[main.separate_rolls.entries]]
-weight = 8
-obj = "obj.unidentified_cadantine"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 6
-denominator = 408
-
-[[main.separate_rolls.entries]]
-weight = 6
-obj = "obj.unidentified_lantadyme"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 5
-denominator = 408
-
-[[main.separate_rolls.entries]]
-weight = 5
-obj = "obj.unidentified_avantoe"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 4
-denominator = 408
-
-[[main.separate_rolls.entries]]
-weight = 4
-obj = "obj.unidentified_ranarr"
-count = 1
-
-[[main.separate_rolls.entries]]
-weight = 4
-obj = "obj.unidentified_snapdragon"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 3
-denominator = 408
-
-[[main.separate_rolls.entries]]
-weight = 3
-obj = "obj.unidentified_torstol"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 1
+numerator = 2
 denominator = 25
 
 [[main.separate_rolls.entries]]
@@ -188,28 +149,7 @@ weight = 1
 obj = "obj.teleportscroll_guthixian_temple"
 count = 2
 
-[[main.separate_rolls]]
-numerator = 29
-denominator = 255
-
-[[main.separate_rolls.entries]]
-weight = 29
-obj = "obj.cert_unstrung_magic_shortbow"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 255
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unstrung_magic_longbow"
-count = 1
-
 [[tertiary]]
 numerator = 1
 denominator = 121
 clue = "elite"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (18 weight)

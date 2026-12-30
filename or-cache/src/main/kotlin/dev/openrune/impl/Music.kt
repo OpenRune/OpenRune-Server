@@ -67,6 +67,12 @@ object Music {
                 columnRSCM(1, "dbrow.music_camdozaal_vault")
                 column(2, true)
             }
+
+            row("dbrow.music_modern_corsair_cove") {
+                column(0, "corsair_cove")
+                columnRSCM(1, "dbrow.music_ontheshore")
+                column(2, true)
+            }
         }
 
     fun musicClassic() =

@@ -181,8 +181,8 @@ npc = "npc.icewarrior"
 coords = "0_46_61_8_9"
 
 [[spawn]]
-npc = "npc.skeleton_armed"
-coords = "0_46_61_48_38"
+npc = "npc.wildy_agility_skeleton_2"
+coords = "0_46_61_51_40"
 
 [[spawn]]
 npc = "npc.skeleton_armed3"
@@ -1166,7 +1166,7 @@ coords = "0_49_58_42_25"
 
 [[spawn]]
 npc = "npc.deadly_red_spider"
-coords = "0_49_58_9_18"
+coords = "0_49_58_12_13"
 
 [[spawn]]
 npc = "npc.deadman_banker_wildy"
@@ -2405,46 +2405,6 @@ npc = "npc.wbr_poisonspider"
 coords = "0_51_59_9_19"
 
 [[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_50_57_11_42"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_50_57_18_49"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_50_57_1_36"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_50_57_23_23"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_50_57_2_21"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_50_57_31_54"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_51_56_35_2"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_51_56_37_13"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_51_56_41_30"
-
-[[spawn]]
-npc = "npc.wcguild_ent"
-coords = "0_51_56_42_47"
-
-[[spawn]]
 npc = "npc.wilderness_ankou"
 coords = "0_46_58_16_32"
 
@@ -2558,7 +2518,7 @@ coords = "0_50_60_18_39"
 
 [[spawn]]
 npc = "npc.wilderness_capeseller_10"
-coords = "0_47_56_38_44"
+coords = "0_47_56_40_43"
 
 [[spawn]]
 npc = "npc.wilderness_capeseller_2"
@@ -2690,7 +2650,7 @@ coords = "0_49_56_23_9"
 
 [[spawn]]
 npc = "npc.wilderness_mammoth"
-coords = "0_49_56_25_14"
+coords = "0_49_56_23_6"
 
 [[spawn]]
 npc = "npc.wilderness_mammoth"
@@ -2702,7 +2662,7 @@ coords = "0_49_56_32_14"
 
 [[spawn]]
 npc = "npc.wilderness_mammoth"
-coords = "0_49_56_33_4"
+coords = "0_49_56_24_6"
 
 [[spawn]]
 npc = "npc.wilderness_mammoth"
@@ -2758,7 +2718,7 @@ coords = "0_49_58_37_16"
 
 [[spawn]]
 npc = "npc.wilderness_zombie3"
-coords = "0_49_58_20_19"
+coords = "0_49_58_21_8"
 
 [[spawn]]
 npc = "npc.wilderness_zombie3"
@@ -2775,10 +2735,6 @@ coords = "0_49_58_41_21"
 [[spawn]]
 npc = "npc.wilderness_zombie3"
 coords = "0_49_58_9_30"
-
-[[spawn]]
-npc = "npc.wildy_banker_protector"
-coords = "0_48_56_58_45"
 
 [[spawn]]
 npc = "npc.wildy_bear_hunter"
@@ -3186,7 +3142,7 @@ coords = "0_47_60_34_16"
 
 [[spawn]]
 npc = "npc.aggressive_black_knight_f"
-coords = "0_47_60_42_9"
+coords = "0_47_60_31_14"
 
 [[spawn]]
 npc = "npc.aggressive_black_knight_f"
@@ -3293,10 +3249,6 @@ npc = "npc.secret_ghost10"
 coords = "0_47_60_60_18"
 
 [[spawn]]
-npc = "npc.secret_ghost_messenger"
-coords = "0_47_60_60_18"
-
-[[spawn]]
 npc = "npc.wilderness_bandit"
 coords = "0_47_57_28_21"
 
@@ -3370,3 +3322,66 @@ coords = "0_50_56_49_27"
 
 ## Wilderness areas with lava in them End
 
+[[spawn]]
+npc = "npc.pvptut_tutor"
+coords = "0_49_56_3_46"
+
+[[spawn]]
+npc = "npc.rogue"
+coords = "0_51_61_20_27"
+
+[[spawn]]
+npc = "npc.rogue"
+coords = "0_51_61_20_28"
+
+[[spawn]]
+npc = "npc.rogue"
+coords = "0_51_61_22_23"
+
+[[spawn]]
+npc = "npc.wilderness_rogue"
+coords = "0_51_61_18_37"
+
+[[spawn]]
+npc = "npc.wilderness_rogue"
+coords = "0_51_61_24_37"
+
+[[spawn]]
+npc = "npc.wilderness_rogue"
+coords = "0_51_61_28_36"
+
+[[spawn]]
+npc = "npc.wilderness_rogue"
+coords = "0_51_61_28_36"
+
+[[spawn]]
+npc = "npc.wilderness_rogue"
+coords = "0_51_61_29_37"
+
+[[spawn]]
+npc = "npc.wildy_agility_skeleton_1"
+coords = "0_46_61_49_29"
+
+[[spawn]]
+npc = "npc.wildy_agility_skeleton_1_longhunt"
+coords = "0_46_61_53_33"
+
+[[spawn]]
+npc = "npc.wildy_agility_skeleton_2"
+coords = "0_46_61_61_48"
+
+[[spawn]]
+npc = "npc.wildy_agility_skeleton_3"
+coords = "0_46_61_62_47"
+
+[[spawn]]
+npc = "npc.wildy_agility_skeleton_4"
+coords = "0_46_61_54_29"
+
+[[spawn]]
+npc = "npc.wildy_agility_skeleton_5"
+coords = "0_46_61_52_29"
+
+[[spawn]]
+npc = "npc.wildy_agility_skeleton_5"
+coords = "0_46_61_63_54"

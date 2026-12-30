@@ -1,0 +1,5898 @@
+[[npc]]
+id = "npc.100_pirate_mogre_guard"
+inherit = "npc.100_pirate_mogre_guard"
+wanderRange = 10
+
+[[npc]]
+id = "npc.aemad"
+inherit = "npc.aemad"
+wanderRange = 3
+
+[[npc]]
+id = "npc.agility_pyramid_penny_waterfall_npc_east"
+inherit = "npc.agility_pyramid_penny_waterfall_npc_east"
+wanderRange = 1
+
+[[npc]]
+id = "npc.agility_pyramid_penny_waterfall_npc_north"
+inherit = "npc.agility_pyramid_penny_waterfall_npc_north"
+wanderRange = 1
+
+[[npc]]
+id = "npc.ahoy_disciple"
+inherit = "npc.ahoy_disciple"
+wanderRange = 4
+
+[[npc]]
+id = "npc.ahoy_ghost_banker"
+inherit = "npc.ahoy_ghost_banker"
+wanderRange = 0
+
+[[npc]]
+id = "npc.ahoy_ghost_guard"
+inherit = "npc.ahoy_ghost_guard"
+wanderRange = 0
+
+[[npc]]
+id = "npc.ahoy_ghost_sailor"
+inherit = "npc.ahoy_ghost_sailor"
+wanderRange = 3
+
+[[npc]]
+id = "npc.ahoy_necrovarus"
+inherit = "npc.ahoy_necrovarus"
+wanderRange = 2
+
+[[npc]]
+id = "npc.akd_ice_block"
+inherit = "npc.akd_ice_block"
+wanderRange = 0
+
+[[npc]]
+id = "npc.akd_lydia_fullore_castle"
+inherit = "npc.akd_lydia_fullore_castle"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.akd_martin_holt_kingstown"
+inherit = "npc.akd_martin_holt_kingstown"
+respawnDir = "NorthEast"
+
+[[npc]]
+id = "npc.alrena"
+inherit = "npc.alrena"
+wanderRange = 4
+
+[[npc]]
+id = "npc.anma_assistant_multi"
+inherit = "npc.anma_assistant_multi"
+wanderRange = 0
+
+[[npc]]
+id = "npc.anma_witch_multi"
+inherit = "npc.anma_witch_multi"
+wanderRange = 4
+
+[[npc]]
+id = "npc.aprilfoolshorsesalesman"
+inherit = "npc.aprilfoolshorsesalesman"
+wanderRange = 3
+
+[[npc]]
+id = "npc.arceuus_banker_1_east"
+inherit = "npc.arceuus_banker_1_east"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.arceuus_banker_1_west"
+inherit = "npc.arceuus_banker_1_west"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.arceuus_banker_2_east"
+inherit = "npc.arceuus_banker_2_east"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.arceuus_banker_2_west"
+inherit = "npc.arceuus_banker_2_west"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.arceuus_towerguardian"
+inherit = "npc.arceuus_towerguardian"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.arceuus_wizard_reading"
+inherit = "npc.arceuus_wizard_reading"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.arcquest_maid"
+inherit = "npc.arcquest_maid"
+wanderRange = 3
+
+[[npc]]
+id = "npc.ardougne_prison_guard"
+inherit = "npc.ardougne_prison_guard"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.ardougnian_female1"
+inherit = "npc.ardougnian_female1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.ardounge_wizard"
+inherit = "npc.ardounge_wizard"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.arena_bouncer_cage"
+inherit = "npc.arena_bouncer_cage"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.arena_guard1"
+inherit = "npc.arena_guard1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.arena_guard4"
+inherit = "npc.arena_guard4"
+wanderRange = 4
+
+[[npc]]
+id = "npc.arena_guard5"
+inherit = "npc.arena_guard5"
+wanderRange = 4
+
+[[npc]]
+id = "npc.arena_guard6"
+inherit = "npc.arena_guard6"
+wanderRange = 4
+
+[[npc]]
+id = "npc.arena_guard_door_1"
+inherit = "npc.arena_guard_door_1"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.arena_guard_door_2"
+inherit = "npc.arena_guard_door_2"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.arena_guard_family"
+inherit = "npc.arena_guard_family"
+respawnDir = "NorthWest"
+
+[[npc]]
+id = "npc.arena_ogre_cage"
+inherit = "npc.arena_ogre_cage"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.arena_scorpion_cage"
+inherit = "npc.arena_scorpion_cage"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.arenamage1"
+inherit = "npc.arenamage1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.arhein"
+inherit = "npc.arhein"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.aris"
+inherit = "npc.aris"
+wanderRange = 1
+
+[[npc]]
+id = "npc.artist1"
+inherit = "npc.artist1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.artist2"
+inherit = "npc.artist2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.auburn_axe_store"
+inherit = "npc.auburn_axe_store"
+wanderRange = 2
+
+[[npc]]
+id = "npc.auburn_bartender"
+inherit = "npc.auburn_bartender"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.auburn_sawmill_operator"
+inherit = "npc.auburn_sawmill_operator"
+wanderRange = 0
+
+[[npc]]
+id = "npc.auburn_staff_store"
+inherit = "npc.auburn_staff_store"
+wanderRange = 2
+
+[[npc]]
+id = "npc.auburnvale_banker_east_1"
+inherit = "npc.auburnvale_banker_east_1"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.auburnvale_banker_north_1"
+inherit = "npc.auburnvale_banker_north_1"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.auburnvale_banker_west_1"
+inherit = "npc.auburnvale_banker_west_1"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.auburnvale_guard_f_2"
+inherit = "npc.auburnvale_guard_f_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.auburnvale_guard_f_4"
+inherit = "npc.auburnvale_guard_f_4"
+wanderRange = 2
+
+[[npc]]
+id = "npc.auburnvale_guard_m_2"
+inherit = "npc.auburnvale_guard_m_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.auburnvale_guard_m_3"
+inherit = "npc.auburnvale_guard_m_3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.auburnvale_guard_m_4"
+inherit = "npc.auburnvale_guard_m_4"
+wanderRange = 2
+
+[[npc]]
+id = "npc.aubury"
+inherit = "npc.aubury"
+wanderRange = 3
+
+[[npc]]
+id = "npc.baby_black_dragon_strongholdcave"
+inherit = "npc.baby_black_dragon_strongholdcave"
+wanderRange = 4
+
+[[npc]]
+id = "npc.babybluedragon"
+inherit = "npc.babybluedragon"
+wanderRange = 4
+
+[[npc]]
+id = "npc.babybluedragon2"
+inherit = "npc.babybluedragon2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.babybluedragon3"
+inherit = "npc.babybluedragon3"
+wanderRange = 4
+
+[[npc]]
+id = "npc.babyreddragon"
+inherit = "npc.babyreddragon"
+wanderRange = 4
+
+[[npc]]
+id = "npc.badger2"
+inherit = "npc.badger2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.baker_merchant"
+inherit = "npc.baker_merchant"
+wanderRange = 0
+
+[[npc]]
+id = "npc.baker_merchant_ardougne"
+inherit = "npc.baker_merchant_ardougne"
+wanderRange = 0
+
+[[npc]]
+id = "npc.baker_merchant_ardougne2"
+inherit = "npc.baker_merchant_ardougne2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.ballboy"
+inherit = "npc.ballboy"
+wanderRange = 1
+
+[[npc]]
+id = "npc.banker2_east"
+inherit = "npc.banker2_east"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.baraek"
+inherit = "npc.baraek"
+wanderRange = 2
+
+[[npc]]
+id = "npc.barbarianwoman_varrock"
+inherit = "npc.barbarianwoman_varrock"
+wanderRange = 3
+
+[[npc]]
+id = "npc.barbassault_barbarian_army_05"
+inherit = "npc.barbassault_barbarian_army_05"
+wanderRange = 4
+
+[[npc]]
+id = "npc.barbassault_barbarian_captain"
+inherit = "npc.barbassault_barbarian_captain"
+wanderRange = 1
+
+[[npc]]
+id = "npc.barbassault_barbarian_commander"
+inherit = "npc.barbassault_barbarian_commander"
+wanderRange = 1
+
+[[npc]]
+id = "npc.barbguard1"
+inherit = "npc.barbguard1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.bedabin"
+inherit = "npc.bedabin"
+wanderRange = 3
+
+[[npc]]
+id = "npc.bernald"
+inherit = "npc.bernald"
+wanderRange = 3
+
+[[npc]]
+id = "npc.bim_atlas"
+inherit = "npc.bim_atlas"
+wanderRange = 2
+
+[[npc]]
+id = "npc.bim_burntof_pub"
+inherit = "npc.bim_burntof_pub"
+wanderRange = 0
+
+[[npc]]
+id = "npc.bim_checkal_barb"
+inherit = "npc.bim_checkal_barb"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.bioguard1"
+inherit = "npc.bioguard1"
+wanderRange = 0
+
+[[npc]]
+id = "npc.blast_furnace_instructor"
+inherit = "npc.blast_furnace_instructor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.blue_dragon"
+inherit = "npc.blue_dragon"
+wanderRange = 3
+
+[[npc]]
+id = "npc.blue_dragon2"
+inherit = "npc.blue_dragon2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.blue_dragon3"
+inherit = "npc.blue_dragon3"
+wanderRange = 4
+
+[[npc]]
+id = "npc.blue_dragon4"
+inherit = "npc.blue_dragon4"
+wanderRange = 4
+
+[[npc]]
+id = "npc.blue_dragon5"
+inherit = "npc.blue_dragon5"
+wanderRange = 3
+
+[[npc]]
+id = "npc.bluemoon_bartender"
+inherit = "npc.bluemoon_bartender"
+wanderRange = 2
+
+[[npc]]
+id = "npc.blurberrybarmen"
+inherit = "npc.blurberrybarmen"
+wanderRange = 3
+
+[[npc]]
+id = "npc.boardgames_barmaid3"
+inherit = "npc.boardgames_barmaid3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.bob"
+inherit = "npc.bob"
+wanderRange = 3
+
+[[npc]]
+id = "npc.bond_james_bond"
+inherit = "npc.bond_james_bond"
+wanderRange = 2
+
+[[npc]]
+id = "npc.bonzo"
+inherit = "npc.bonzo"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.br_reward_shopkeeper"
+inherit = "npc.br_reward_shopkeeper"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.br_wizard_competitive"
+inherit = "npc.br_wizard_competitive"
+wanderRange = 1
+
+[[npc]]
+id = "npc.brass_hand_harry"
+inherit = "npc.brass_hand_harry"
+wanderRange = 1
+
+[[npc]]
+id = "npc.brian"
+inherit = "npc.brian"
+wanderRange = 4
+
+[[npc]]
+id = "npc.brother_cedric"
+inherit = "npc.brother_cedric"
+wanderRange = 4
+
+[[npc]]
+id = "npc.brother_kojo"
+inherit = "npc.brother_kojo"
+wanderRange = 4
+
+[[npc]]
+id = "npc.brother_omad"
+inherit = "npc.brother_omad"
+wanderRange = 3
+
+[[npc]]
+id = "npc.brut_mithril_dragon"
+inherit = "npc.brut_mithril_dragon"
+wanderRange = 3
+
+[[npc]]
+id = "npc.brut_otto"
+inherit = "npc.brut_otto"
+wanderRange = 1
+
+[[npc]]
+id = "npc.brut_skeleton3"
+inherit = "npc.brut_skeleton3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.burgh_actual_bank_teller_multinpc"
+inherit = "npc.burgh_actual_bank_teller_multinpc"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.burgh_vilager_1"
+inherit = "npc.burgh_vilager_1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.burgh_vilager_4"
+inherit = "npc.burgh_vilager_4"
+wanderRange = 2
+
+[[npc]]
+id = "npc.burgh_vilager_8"
+inherit = "npc.burgh_vilager_8"
+wanderRange = 3
+
+[[npc]]
+id = "npc.burgh_vilager_leader"
+inherit = "npc.burgh_vilager_leader"
+wanderRange = 3
+
+[[npc]]
+id = "npc.burgh_vilager_rat_1"
+inherit = "npc.burgh_vilager_rat_1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.burgh_vilager_rat_2"
+inherit = "npc.burgh_vilager_rat_2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.burgh_vilager_sit2"
+inherit = "npc.burgh_vilager_sit2"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.burgh_vilager_sit3"
+inherit = "npc.burgh_vilager_sit3"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.burgh_vilager_sit4"
+inherit = "npc.burgh_vilager_sit4"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.burgh_villager_child1"
+inherit = "npc.burgh_villager_child1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.butler_jones_hazeel_cultist"
+inherit = "npc.butler_jones_hazeel_cultist"
+wanderRange = 2
+
+[[npc]]
+id = "npc.butterfly"
+inherit = "npc.butterfly"
+wanderRange = 10
+
+[[npc]]
+id = "npc.butterfly2"
+inherit = "npc.butterfly2"
+wanderRange = 10
+
+[[npc]]
+id = "npc.butterfly_bluemorpo"
+inherit = "npc.butterfly_bluemorpo"
+wanderRange = 10
+
+[[npc]]
+id = "npc.butterfly_glacialis"
+inherit = "npc.butterfly_glacialis"
+wanderRange = 10
+
+[[npc]]
+id = "npc.butterfly_ruby"
+inherit = "npc.butterfly_ruby"
+wanderRange = 10
+
+[[npc]]
+id = "npc.butterfly_snowy"
+inherit = "npc.butterfly_snowy"
+wanderRange = 10
+
+[[npc]]
+id = "npc.butterfly_tigerswallowtail"
+inherit = "npc.butterfly_tigerswallowtail"
+wanderRange = 10
+
+[[npc]]
+id = "npc.butterfly_viceroy"
+inherit = "npc.butterfly_viceroy"
+wanderRange = 10
+
+[[npc]]
+id = "npc.butterfly_warlock"
+inherit = "npc.butterfly_warlock"
+wanderRange = 10
+
+[[npc]]
+id = "npc.cabin_boy_herbert_sarim"
+inherit = "npc.cabin_boy_herbert_sarim"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.candle_maker"
+inherit = "npc.candle_maker"
+wanderRange = 2
+
+[[npc]]
+id = "npc.canoeing_bill"
+inherit = "npc.canoeing_bill"
+wanderRange = 1
+
+[[npc]]
+id = "npc.canoeing_hari"
+inherit = "npc.canoeing_hari"
+wanderRange = 1
+
+[[npc]]
+id = "npc.canoeing_sigurd"
+inherit = "npc.canoeing_sigurd"
+wanderRange = 1
+
+[[npc]]
+id = "npc.canoeing_tarquin"
+inherit = "npc.canoeing_tarquin"
+wanderRange = 0
+
+[[npc]]
+id = "npc.capt_siad"
+inherit = "npc.capt_siad"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.captain_barnaby_karamja"
+inherit = "npc.captain_barnaby_karamja"
+wanderRange = 2
+
+[[npc]]
+id = "npc.captain_tobias"
+inherit = "npc.captain_tobias"
+wanderRange = 3
+
+[[npc]]
+id = "npc.carnillean_dog"
+inherit = "npc.carnillean_dog"
+wanderRange = 0
+
+[[npc]]
+id = "npc.carnillean_wife"
+inherit = "npc.carnillean_wife"
+wanderRange = 2
+
+[[npc]]
+id = "npc.cassie"
+inherit = "npc.cassie"
+wanderRange = 3
+
+[[npc]]
+id = "npc.castlewars_judge"
+inherit = "npc.castlewars_judge"
+wanderRange = 0
+
+[[npc]]
+id = "npc.cave_slave2"
+inherit = "npc.cave_slave2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.cave_slave5"
+inherit = "npc.cave_slave5"
+wanderRange = 2
+
+[[npc]]
+id = "npc.cavewitch"
+inherit = "npc.cavewitch"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.chantergnome"
+inherit = "npc.chantergnome"
+wanderRange = 1
+
+[[npc]]
+id = "npc.chaosmonk2"
+inherit = "npc.chaosmonk2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.city_guard"
+inherit = "npc.city_guard"
+wanderRange = 4
+
+[[npc]]
+id = "npc.civitas_gladiator_attacking_2"
+inherit = "npc.civitas_gladiator_attacking_2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.civitas_gladiator_pushup_2"
+inherit = "npc.civitas_gladiator_pushup_2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.civitas_gladiator_pushup_3"
+inherit = "npc.civitas_gladiator_pushup_3"
+wanderRange = 0
+
+[[npc]]
+id = "npc.clan_clerk"
+inherit = "npc.clan_clerk"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.clanwars_nun"
+inherit = "npc.clanwars_nun"
+wanderRange = 3
+
+[[npc]]
+id = "npc.con_contract_client_1"
+inherit = "npc.con_contract_client_1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.con_contract_client_10"
+inherit = "npc.con_contract_client_10"
+wanderRange = 1
+
+[[npc]]
+id = "npc.con_contract_client_11"
+inherit = "npc.con_contract_client_11"
+wanderRange = 1
+
+[[npc]]
+id = "npc.con_contract_client_2"
+inherit = "npc.con_contract_client_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.con_contract_client_3"
+inherit = "npc.con_contract_client_3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.con_contract_client_4"
+inherit = "npc.con_contract_client_4"
+wanderRange = 3
+
+[[npc]]
+id = "npc.con_contract_client_5"
+inherit = "npc.con_contract_client_5"
+wanderRange = 2
+
+[[npc]]
+id = "npc.con_contract_client_6"
+inherit = "npc.con_contract_client_6"
+wanderRange = 2
+
+[[npc]]
+id = "npc.con_contract_client_7"
+inherit = "npc.con_contract_client_7"
+wanderRange = 2
+
+[[npc]]
+id = "npc.con_contract_client_8"
+inherit = "npc.con_contract_client_8"
+wanderRange = 2
+
+[[npc]]
+id = "npc.con_contract_client_9"
+inherit = "npc.con_contract_client_9"
+wanderRange = 2
+
+[[npc]]
+id = "npc.con_contractor"
+inherit = "npc.con_contractor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.con_contractor_ardougne"
+inherit = "npc.con_contractor_ardougne"
+wanderRange = 2
+
+[[npc]]
+id = "npc.con_contractor_hosidius"
+inherit = "npc.con_contractor_hosidius"
+wanderRange = 2
+
+[[npc]]
+id = "npc.con_contractor_varrock"
+inherit = "npc.con_contractor_varrock"
+wanderRange = 2
+
+[[npc]]
+id = "npc.cook"
+inherit = "npc.cook"
+wanderRange = 1
+
+[[npc]]
+id = "npc.corsair_captain_throne"
+inherit = "npc.corsair_captain_throne"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.corsair_ferry_covedocks"
+inherit = "npc.corsair_ferry_covedocks"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.corscurs_resource_meditate"
+inherit = "npc.corscurs_resource_meditate"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.councillor_halgrive"
+inherit = "npc.councillor_halgrive"
+wanderRange = 3
+
+[[npc]]
+id = "npc.crab_1"
+inherit = "npc.crab_1"
+wanderRange = 7
+
+[[npc]]
+id = "npc.crab_3"
+inherit = "npc.crab_3"
+wanderRange = 4
+
+[[npc]]
+id = "npc.crane_posessed_mine"
+inherit = "npc.crane_posessed_mine"
+wanderRange = 0
+
+[[npc]]
+id = "npc.crow2"
+inherit = "npc.crow2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.crow3"
+inherit = "npc.crow3"
+wanderRange = 4
+
+[[npc]]
+id = "npc.crow4"
+inherit = "npc.crow4"
+wanderRange = 4
+
+[[npc]]
+id = "npc.curator"
+inherit = "npc.curator"
+wanderRange = 3
+
+[[npc]]
+id = "npc.customs_officer"
+inherit = "npc.customs_officer"
+wanderRange = 2
+
+[[npc]]
+id = "npc.cyclops"
+inherit = "npc.cyclops"
+wanderRange = 1
+
+[[npc]]
+id = "npc.d_skingnomeknight"
+inherit = "npc.d_skingnomeknight"
+wanderRange = 2
+
+[[npc]]
+id = "npc.daddyshome_daddy"
+inherit = "npc.daddyshome_daddy"
+wanderRange = 1
+
+[[npc]]
+id = "npc.darkm_buyer_1"
+inherit = "npc.darkm_buyer_1"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.darkm_buyer_2"
+inherit = "npc.darkm_buyer_2"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.darkm_buyer_3"
+inherit = "npc.darkm_buyer_3"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.darkm_buyer_4"
+inherit = "npc.darkm_buyer_4"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.darkm_buyer_5"
+inherit = "npc.darkm_buyer_5"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.darkm_prisoner_01"
+inherit = "npc.darkm_prisoner_01"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.darkm_prisoner_02"
+inherit = "npc.darkm_prisoner_02"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.deadman_banker_ahoy_north"
+inherit = "npc.deadman_banker_ahoy_north"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.deadman_banker_blue_north"
+inherit = "npc.deadman_banker_blue_north"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.deadman_banker_blue_south"
+inherit = "npc.deadman_banker_blue_south"
+wanderRange = 0
+
+[[npc]]
+id = "npc.deadman_banker_blue_west"
+inherit = "npc.deadman_banker_blue_west"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.deadman_banker_gnome_east"
+inherit = "npc.deadman_banker_gnome_east"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.deadman_banker_gnome_north"
+inherit = "npc.deadman_banker_gnome_north"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.deadman_banker_grey_north"
+inherit = "npc.deadman_banker_grey_north"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.deadman_banker_grey_south"
+inherit = "npc.deadman_banker_grey_south"
+wanderRange = 0
+
+[[npc]]
+id = "npc.deadman_banker_grey_west"
+inherit = "npc.deadman_banker_grey_west"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.deadman_banker_wildy"
+inherit = "npc.deadman_banker_wildy"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.deadman_tournament_timer"
+inherit = "npc.deadman_tournament_timer"
+wanderRange = 0
+
+[[npc]]
+id = "npc.death_archer1"
+inherit = "npc.death_archer1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.death_archer2"
+inherit = "npc.death_archer2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.death_barman"
+inherit = "npc.death_barman"
+wanderRange = 1
+
+[[npc]]
+id = "npc.death_ig_commander"
+inherit = "npc.death_ig_commander"
+wanderRange = 2
+
+[[npc]]
+id = "npc.death_ig_sergeant_drilling"
+inherit = "npc.death_ig_sergeant_drilling"
+wanderRange = 0
+
+[[npc]]
+id = "npc.death_ig_sergeant_training"
+inherit = "npc.death_ig_sergeant_training"
+wanderRange = 2
+
+[[npc]]
+id = "npc.death_ig_solider_drilling"
+inherit = "npc.death_ig_solider_drilling"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.death_ig_solider_sitting1"
+inherit = "npc.death_ig_solider_sitting1"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.death_ig_solider_sitting2"
+inherit = "npc.death_ig_solider_sitting2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.death_ig_solider_sitting3"
+inherit = "npc.death_ig_solider_sitting3"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.death_ig_solider_training"
+inherit = "npc.death_ig_solider_training"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.death_ig_solider_wounded"
+inherit = "npc.death_ig_solider_wounded"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.death_shopkeeper"
+inherit = "npc.death_shopkeeper"
+wanderRange = 4
+
+[[npc]]
+id = "npc.death_troll_cook1"
+inherit = "npc.death_troll_cook1"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.death_troll_cook2"
+inherit = "npc.death_troll_cook2"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.death_troll_thrower1"
+inherit = "npc.death_troll_thrower1"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.death_troll_thrower5"
+inherit = "npc.death_troll_thrower5"
+wanderRange = 4
+
+[[npc]]
+id = "npc.diary_rabbit"
+inherit = "npc.diary_rabbit"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dimintheis"
+inherit = "npc.dimintheis"
+wanderRange = 2
+
+[[npc]]
+id = "npc.disciple_of_yama_cavern"
+inherit = "npc.disciple_of_yama_cavern"
+wanderRange = 1
+
+[[npc]]
+id = "npc.doctor_orbon"
+inherit = "npc.doctor_orbon"
+wanderRange = 3
+
+[[npc]]
+id = "npc.dog_stray"
+inherit = "npc.dog_stray"
+wanderRange = 7
+
+[[npc]]
+id = "npc.donkey_bartender"
+inherit = "npc.donkey_bartender"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dr_harlow"
+inherit = "npc.dr_harlow"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dragonslayer_giantrat_2"
+inherit = "npc.dragonslayer_giantrat_2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.draul_leptoc"
+inherit = "npc.draul_leptoc"
+wanderRange = 3
+
+[[npc]]
+id = "npc.draynor_skeleton"
+inherit = "npc.draynor_skeleton"
+wanderRange = 2
+
+[[npc]]
+id = "npc.drunk1"
+inherit = "npc.drunk1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.drunk2"
+inherit = "npc.drunk2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.duck_update_on_land_duck"
+inherit = "npc.duck_update_on_land_duck"
+wanderRange = 7
+
+[[npc]]
+id = "npc.duel_mubariz"
+inherit = "npc.duel_mubariz"
+wanderRange = 1
+
+[[npc]]
+id = "npc.duke_of_lumbridge"
+inherit = "npc.duke_of_lumbridge"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_banker1"
+inherit = "npc.dwarf_city_banker1"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.dwarf_city_banker2"
+inherit = "npc.dwarf_city_banker2"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.dwarf_city_barmaid_poor"
+inherit = "npc.dwarf_city_barmaid_poor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_barman_rich"
+inherit = "npc.dwarf_city_barman_rich"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_berserker1"
+inherit = "npc.dwarf_city_berserker1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_berserker2"
+inherit = "npc.dwarf_city_berserker2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_berserker_cutscene_multi"
+inherit = "npc.dwarf_city_berserker_cutscene_multi"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.dwarf_city_black_guard2"
+inherit = "npc.dwarf_city_black_guard2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_black_guard3"
+inherit = "npc.dwarf_city_black_guard3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_black_guard_leader"
+inherit = "npc.dwarf_city_black_guard_leader"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_blue_trader1"
+inherit = "npc.dwarf_city_blue_trader1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_blue_trader2"
+inherit = "npc.dwarf_city_blue_trader2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_brown_trader1"
+inherit = "npc.dwarf_city_brown_trader1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_brown_trader2"
+inherit = "npc.dwarf_city_brown_trader2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_director_blue_opal"
+inherit = "npc.dwarf_city_director_blue_opal"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_director_purple_pewter"
+inherit = "npc.dwarf_city_director_purple_pewter"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_director_yellow_fortune"
+inherit = "npc.dwarf_city_director_yellow_fortune"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_dwarf_man10"
+inherit = "npc.dwarf_city_dwarf_man10"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_dwarf_man11"
+inherit = "npc.dwarf_city_dwarf_man11"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_dwarf_man3"
+inherit = "npc.dwarf_city_dwarf_man3"
+wanderRange = 0
+
+[[npc]]
+id = "npc.dwarf_city_dwarf_man6"
+inherit = "npc.dwarf_city_dwarf_man6"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_dwarf_man8"
+inherit = "npc.dwarf_city_dwarf_man8"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_dwarf_man9"
+inherit = "npc.dwarf_city_dwarf_man9"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_excentric_dwarf"
+inherit = "npc.dwarf_city_excentric_dwarf"
+wanderRange = 3
+
+[[npc]]
+id = "npc.dwarf_city_factory_guard"
+inherit = "npc.dwarf_city_factory_guard"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_factory_worker1"
+inherit = "npc.dwarf_city_factory_worker1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_factory_worker2"
+inherit = "npc.dwarf_city_factory_worker2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_factory_worker3"
+inherit = "npc.dwarf_city_factory_worker3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_factory_worker4"
+inherit = "npc.dwarf_city_factory_worker4"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_gardener_dwarf"
+inherit = "npc.dwarf_city_gardener_dwarf"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_green_trader1"
+inherit = "npc.dwarf_city_green_trader1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_guarding_cat"
+inherit = "npc.dwarf_city_guarding_cat"
+wanderRange = 0
+
+[[npc]]
+id = "npc.dwarf_city_old_dwarf2"
+inherit = "npc.dwarf_city_old_dwarf2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_old_dwarf3"
+inherit = "npc.dwarf_city_old_dwarf3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_purple_trader1"
+inherit = "npc.dwarf_city_purple_trader1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_purple_trader2"
+inherit = "npc.dwarf_city_purple_trader2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_red_trader1_multi"
+inherit = "npc.dwarf_city_red_trader1_multi"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_red_trader2_multi"
+inherit = "npc.dwarf_city_red_trader2_multi"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_rowdy_dwarf"
+inherit = "npc.dwarf_city_rowdy_dwarf"
+wanderRange = 9
+
+[[npc]]
+id = "npc.dwarf_city_secretary_blue_opal"
+inherit = "npc.dwarf_city_secretary_blue_opal"
+wanderRange = 0
+
+[[npc]]
+id = "npc.dwarf_city_secretary_purple_pewter"
+inherit = "npc.dwarf_city_secretary_purple_pewter"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_secretary_yellow_fortune"
+inherit = "npc.dwarf_city_secretary_yellow_fortune"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_shop_armour"
+inherit = "npc.dwarf_city_shop_armour"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_shop_bakery"
+inherit = "npc.dwarf_city_shop_bakery"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_shop_cloth"
+inherit = "npc.dwarf_city_shop_cloth"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_shop_cloth_poor"
+inherit = "npc.dwarf_city_shop_cloth_poor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_shop_pickaxe"
+inherit = "npc.dwarf_city_shop_pickaxe"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_shop_sculpture"
+inherit = "npc.dwarf_city_shop_sculpture"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_shop_sculpture_model_multi"
+inherit = "npc.dwarf_city_shop_sculpture_model_multi"
+wanderRange = 0
+
+[[npc]]
+id = "npc.dwarf_city_shop_silver"
+inherit = "npc.dwarf_city_shop_silver"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_shop_weapons"
+inherit = "npc.dwarf_city_shop_weapons"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_silver_trader1"
+inherit = "npc.dwarf_city_silver_trader1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_trader_referee"
+inherit = "npc.dwarf_city_trader_referee"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_train_conductor1"
+inherit = "npc.dwarf_city_train_conductor1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_train_conductor2"
+inherit = "npc.dwarf_city_train_conductor2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_train_conductor3"
+inherit = "npc.dwarf_city_train_conductor3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_train_conductor4"
+inherit = "npc.dwarf_city_train_conductor4"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_train_conductor5"
+inherit = "npc.dwarf_city_train_conductor5"
+wanderRange = 2
+
+[[npc]]
+id = "npc.dwarf_city_white_trader1"
+inherit = "npc.dwarf_city_white_trader1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_yellow_trader1"
+inherit = "npc.dwarf_city_yellow_trader1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.dwarf_city_yellow_trader2"
+inherit = "npc.dwarf_city_yellow_trader2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.dwarfrock_engineer1"
+inherit = "npc.dwarfrock_engineer1"
+wanderRange = 0
+
+[[npc]]
+id = "npc.eadgar_parrotts"
+inherit = "npc.eadgar_parrotts"
+wanderRange = 0
+
+[[npc]]
+id = "npc.eadgar_storeroom_guard"
+inherit = "npc.eadgar_storeroom_guard"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.eadgar_zoo_keeper_aviary"
+inherit = "npc.eadgar_zoo_keeper_aviary"
+wanderRange = 2
+
+[[npc]]
+id = "npc.eagle_winged"
+inherit = "npc.eagle_winged"
+wanderRange = 10
+
+[[npc]]
+id = "npc.eaglepeak_ferret_zoo"
+inherit = "npc.eaglepeak_ferret_zoo"
+wanderRange = 2
+
+[[npc]]
+id = "npc.earthwarrior"
+inherit = "npc.earthwarrior"
+wanderRange = 4
+
+[[npc]]
+id = "npc.elem1_qip_earth_elemental_rock_version_rock"
+inherit = "npc.elem1_qip_earth_elemental_rock_version_rock"
+wanderRange = 0
+
+[[npc]]
+id = "npc.elid_banker"
+inherit = "npc.elid_banker"
+wanderRange = 0
+
+[[npc]]
+id = "npc.elid_ranging_target_multinpc"
+inherit = "npc.elid_ranging_target_multinpc"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.elid_villager1"
+inherit = "npc.elid_villager1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.elid_villager5"
+inherit = "npc.elid_villager5"
+wanderRange = 4
+
+[[npc]]
+id = "npc.elise_kourend_kebos_diary"
+inherit = "npc.elise_kourend_kebos_diary"
+wanderRange = 1
+
+[[npc]]
+id = "npc.enakh_akthanakos_boneguard_multinpc"
+inherit = "npc.enakh_akthanakos_boneguard_multinpc"
+respawnDir = "SouthEast"
+
+[[npc]]
+id = "npc.enakh_boneguard_multinpc"
+inherit = "npc.enakh_boneguard_multinpc"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.enakh_dummy_fountain_multinpc"
+inherit = "npc.enakh_dummy_fountain_multinpc"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.enakh_lazim_statue_east_multinpc"
+inherit = "npc.enakh_lazim_statue_east_multinpc"
+wanderRange = 0
+
+[[npc]]
+id = "npc.evil_chicken"
+inherit = "npc.evil_chicken"
+wanderRange = 2
+
+[[npc]]
+id = "npc.fai_falador_guard1"
+inherit = "npc.fai_falador_guard1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.fai_falador_guard1_f"
+inherit = "npc.fai_falador_guard1_f"
+wanderRange = 2
+
+[[npc]]
+id = "npc.fai_falador_guard1_variant01"
+inherit = "npc.fai_falador_guard1_variant01"
+wanderRange = 2
+
+[[npc]]
+id = "npc.fai_falador_guard1_variant02"
+inherit = "npc.fai_falador_guard1_variant02"
+wanderRange = 3
+
+[[npc]]
+id = "npc.fai_falador_guard2"
+inherit = "npc.fai_falador_guard2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.fai_falador_guard2_f"
+inherit = "npc.fai_falador_guard2_f"
+wanderRange = 2
+
+[[npc]]
+id = "npc.fai_racoon_01"
+inherit = "npc.fai_racoon_01"
+wanderRange = 14
+
+[[npc]]
+id = "npc.fai_racoon_02"
+inherit = "npc.fai_racoon_02"
+wanderRange = 13
+
+[[npc]]
+id = "npc.fai_racoon_03"
+inherit = "npc.fai_racoon_03"
+wanderRange = 14
+
+[[npc]]
+id = "npc.fai_squirrel_01"
+inherit = "npc.fai_squirrel_01"
+wanderRange = 15
+
+[[npc]]
+id = "npc.fai_squirrel_02"
+inherit = "npc.fai_squirrel_02"
+wanderRange = 14
+
+[[npc]]
+id = "npc.fai_squirrel_03"
+inherit = "npc.fai_squirrel_03"
+wanderRange = 14
+
+[[npc]]
+id = "npc.fai_varrock_bluemoon_chef"
+inherit = "npc.fai_varrock_bluemoon_chef"
+wanderRange = 3
+
+[[npc]]
+id = "npc.fai_varrock_cleaner"
+inherit = "npc.fai_varrock_cleaner"
+wanderRange = 14
+
+[[npc]]
+id = "npc.fai_varrock_guard_training02"
+inherit = "npc.fai_varrock_guard_training02"
+wanderRange = 0
+
+[[npc]]
+id = "npc.fai_varrock_jollyboar_chef"
+inherit = "npc.fai_varrock_jollyboar_chef"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.fairy_chef"
+inherit = "npc.fairy_chef"
+wanderRange = 2
+
+[[npc]]
+id = "npc.falador_banker"
+inherit = "npc.falador_banker"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.falador_man2"
+inherit = "npc.falador_man2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.falador_man3"
+inherit = "npc.falador_man3"
+wanderRange = 3
+
+[[npc]]
+id = "npc.falador_woman"
+inherit = "npc.falador_woman"
+wanderRange = 1
+
+[[npc]]
+id = "npc.farm_chicken_dark_brown_outdoors"
+inherit = "npc.farm_chicken_dark_brown_outdoors"
+wanderRange = 3
+
+[[npc]]
+id = "npc.farm_chicken_tan_outdoors"
+inherit = "npc.farm_chicken_tan_outdoors"
+wanderRange = 3
+
+[[npc]]
+id = "npc.farm_pig_1"
+inherit = "npc.farm_pig_1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.farm_pig_2"
+inherit = "npc.farm_pig_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.farm_piglet_1"
+inherit = "npc.farm_piglet_1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.farm_piglet_2"
+inherit = "npc.farm_piglet_2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.farm_piglet_3"
+inherit = "npc.farm_piglet_3"
+wanderRange = 3
+
+[[npc]]
+id = "npc.farmer_brumty"
+inherit = "npc.farmer_brumty"
+wanderRange = 3
+
+[[npc]]
+id = "npc.farming_gardener_farmguild_t1"
+inherit = "npc.farming_gardener_farmguild_t1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.farming_gardener_farmguild_t2"
+inherit = "npc.farming_gardener_farmguild_t2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.farming_gardener_tree_3_02"
+inherit = "npc.farming_gardener_tree_3_02"
+wanderRange = 3
+
+[[npc]]
+id = "npc.farming_gardener_tree_gnome"
+inherit = "npc.farming_gardener_tree_gnome"
+wanderRange = 3
+
+[[npc]]
+id = "npc.farming_guild_anima_gardener"
+inherit = "npc.farming_guild_anima_gardener"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.farming_guild_guard_1"
+inherit = "npc.farming_guild_guard_1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.farming_guild_guard_2_alt"
+inherit = "npc.farming_guild_guard_2_alt"
+wanderRange = 2
+
+[[npc]]
+id = "npc.farming_guild_guard_3"
+inherit = "npc.farming_guild_guard_3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.farming_guild_hespori_farmer"
+inherit = "npc.farming_guild_hespori_farmer"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.farming_guild_master"
+inherit = "npc.farming_guild_master"
+wanderRange = 2
+
+[[npc]]
+id = "npc.farming_shopkeeper_1"
+inherit = "npc.farming_shopkeeper_1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.farming_shopkeeper_2"
+inherit = "npc.farming_shopkeeper_2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.farming_shopkeeper_3"
+inherit = "npc.farming_shopkeeper_3"
+wanderRange = 1
+
+[[npc]]
+id = "npc.farming_shopkeeper_4"
+inherit = "npc.farming_shopkeeper_4"
+wanderRange = 1
+
+[[npc]]
+id = "npc.farming_tools_leprechaun_draynor"
+inherit = "npc.farming_tools_leprechaun_draynor"
+wanderRange = 0
+
+[[npc]]
+id = "npc.fat_cow_dumby_npc"
+inherit = "npc.fat_cow_dumby_npc"
+wanderRange = 0
+
+[[npc]]
+id = "npc.father_aereck"
+inherit = "npc.father_aereck"
+wanderRange = 3
+
+[[npc]]
+id = "npc.father_lawrence"
+inherit = "npc.father_lawrence"
+wanderRange = 3
+
+[[npc]]
+id = "npc.favour_npc_chair"
+inherit = "npc.favour_npc_chair"
+wanderRange = 0
+
+[[npc]]
+id = "npc.favour_npc_floor"
+inherit = "npc.favour_npc_floor"
+wanderRange = 0
+
+[[npc]]
+id = "npc.favour_phantuwti_farsight"
+inherit = "npc.favour_phantuwti_farsight"
+wanderRange = 3
+
+[[npc]]
+id = "npc.favour_tassie_slipcast"
+inherit = "npc.favour_tassie_slipcast"
+wanderRange = 3
+
+[[npc]]
+id = "npc.feud_ali_the_barman_multi"
+inherit = "npc.feud_ali_the_barman_multi"
+wanderRange = 1
+
+[[npc]]
+id = "npc.feud_ali_the_discount_camel_seller_multi"
+inherit = "npc.feud_ali_the_discount_camel_seller_multi"
+wanderRange = 2
+
+[[npc]]
+id = "npc.feud_arabian_guard2_multi"
+inherit = "npc.feud_arabian_guard2_multi"
+wanderRange = 9
+
+[[npc]]
+id = "npc.feud_arabian_guard_multi"
+inherit = "npc.feud_arabian_guard_multi"
+wanderRange = 10
+
+[[npc]]
+id = "npc.feud_camel2_multi"
+inherit = "npc.feud_camel2_multi"
+wanderRange = 2
+
+[[npc]]
+id = "npc.feud_camel_multi"
+inherit = "npc.feud_camel_multi"
+wanderRange = 2
+
+[[npc]]
+id = "npc.feud_charmers_snake"
+inherit = "npc.feud_charmers_snake"
+wanderRange = 0
+
+[[npc]]
+id = "npc.feud_drunken_ali_multi"
+inherit = "npc.feud_drunken_ali_multi"
+wanderRange = 0
+
+[[npc]]
+id = "npc.feud_egyptian_doorman_multi"
+inherit = "npc.feud_egyptian_doorman_multi"
+wanderRange = 10
+
+[[npc]]
+id = "npc.feud_kebabman_multi"
+inherit = "npc.feud_kebabman_multi"
+wanderRange = 1
+
+[[npc]]
+id = "npc.feud_mayor"
+inherit = "npc.feud_mayor"
+wanderRange = 3
+
+[[npc]]
+id = "npc.feud_snakecharmer_multi"
+inherit = "npc.feud_snakecharmer_multi"
+wanderRange = 0
+
+[[npc]]
+id = "npc.feud_villager_multi_1"
+inherit = "npc.feud_villager_multi_1"
+wanderRange = 10
+
+[[npc]]
+id = "npc.feud_villager_multi_2"
+inherit = "npc.feud_villager_multi_2"
+wanderRange = 10
+
+[[npc]]
+id = "npc.feud_villager_multi_3"
+inherit = "npc.feud_villager_multi_3"
+wanderRange = 10
+
+[[npc]]
+id = "npc.firegiant"
+inherit = "npc.firegiant"
+wanderRange = 3
+
+[[npc]]
+id = "npc.firegiant2"
+inherit = "npc.firegiant2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.firegiant3"
+inherit = "npc.firegiant3"
+wanderRange = 3
+
+[[npc]]
+id = "npc.firegiant_big"
+inherit = "npc.firegiant_big"
+wanderRange = 3
+
+[[npc]]
+id = "npc.firegiant_strongholdcave_1"
+inherit = "npc.firegiant_strongholdcave_1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.firegiant_strongholdcave_2"
+inherit = "npc.firegiant_strongholdcave_2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.firegiant_strongholdcave_3"
+inherit = "npc.firegiant_strongholdcave_3"
+wanderRange = 3
+
+[[npc]]
+id = "npc.flyinghorse_bartender"
+inherit = "npc.flyinghorse_bartender"
+wanderRange = 2
+
+[[npc]]
+id = "npc.flynn"
+inherit = "npc.flynn"
+wanderRange = 3
+
+[[npc]]
+id = "npc.flytrap"
+inherit = "npc.flytrap"
+wanderRange = 0
+
+[[npc]]
+id = "npc.fortis_bartender_1"
+inherit = "npc.fortis_bartender_1"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.fortis_prisoner_1"
+inherit = "npc.fortis_prisoner_1"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.fortis_shop_baker"
+inherit = "npc.fortis_shop_baker"
+wanderRange = 1
+
+[[npc]]
+id = "npc.fortis_shop_farming"
+inherit = "npc.fortis_shop_farming"
+wanderRange = 2
+
+[[npc]]
+id = "npc.fortis_shop_fur"
+inherit = "npc.fortis_shop_fur"
+wanderRange = 1
+
+[[npc]]
+id = "npc.fortis_shop_gems"
+inherit = "npc.fortis_shop_gems"
+wanderRange = 1
+
+[[npc]]
+id = "npc.fortis_shop_general_1"
+inherit = "npc.fortis_shop_general_1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.fortis_shop_seamstress"
+inherit = "npc.fortis_shop_seamstress"
+wanderRange = 2
+
+[[npc]]
+id = "npc.fortis_shop_silk"
+inherit = "npc.fortis_shop_silk"
+wanderRange = 1
+
+[[npc]]
+id = "npc.fortis_shop_spices"
+inherit = "npc.fortis_shop_spices"
+wanderRange = 1
+
+[[npc]]
+id = "npc.fossil_david_camp"
+inherit = "npc.fossil_david_camp"
+wanderRange = 0
+
+[[npc]]
+id = "npc.fossil_dog_tray"
+inherit = "npc.fossil_dog_tray"
+wanderRange = 0
+
+[[npc]]
+id = "npc.fossil_general_store"
+inherit = "npc.fossil_general_store"
+wanderRange = 2
+
+[[npc]]
+id = "npc.fossil_john_camp"
+inherit = "npc.fossil_john_camp"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.fossil_panner"
+inherit = "npc.fossil_panner"
+wanderRange = 0
+
+[[npc]]
+id = "npc.fossil_shopkeeper"
+inherit = "npc.fossil_shopkeeper"
+wanderRange = 1
+
+[[npc]]
+id = "npc.fossilquest_barge_guard_port"
+inherit = "npc.fossilquest_barge_guard_port"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.fourdiamonds_vampire_lord"
+inherit = "npc.fourdiamonds_vampire_lord"
+wanderRange = 0
+
+[[npc]]
+id = "npc.frincos"
+inherit = "npc.frincos"
+wanderRange = 3
+
+[[npc]]
+id = "npc.fris_r_guardizso2"
+inherit = "npc.fris_r_guardizso2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.frisb_n_brg_grd_inside"
+inherit = "npc.frisb_n_brg_grd_inside"
+wanderRange = 3
+
+[[npc]]
+id = "npc.fur_merchant_ardougne"
+inherit = "npc.fur_merchant_ardougne"
+wanderRange = 0
+
+[[npc]]
+id = "npc.gambler1"
+inherit = "npc.gambler1"
+wanderRange = 0
+
+[[npc]]
+id = "npc.gambler2"
+inherit = "npc.gambler2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.game_zone_recruiter_saradomin"
+inherit = "npc.game_zone_recruiter_saradomin"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.game_zone_recruiter_zamorak"
+inherit = "npc.game_zone_recruiter_zamorak"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.garv"
+inherit = "npc.garv"
+wanderRange = 1
+
+[[npc]]
+id = "npc.ge_boss"
+inherit = "npc.ge_boss"
+wanderRange = 0
+
+[[npc]]
+id = "npc.ge_clerk_1"
+inherit = "npc.ge_clerk_1"
+wanderRange = 0
+
+[[npc]]
+id = "npc.ge_clerk_2"
+inherit = "npc.ge_clerk_2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.ge_clerk_3"
+inherit = "npc.ge_clerk_3"
+wanderRange = 0
+
+[[npc]]
+id = "npc.ge_clerk_4"
+inherit = "npc.ge_clerk_4"
+wanderRange = 0
+
+[[npc]]
+id = "npc.ge_expert_combat"
+inherit = "npc.ge_expert_combat"
+wanderRange = 0
+
+[[npc]]
+id = "npc.ge_expert_herbs"
+inherit = "npc.ge_expert_herbs"
+wanderRange = 0
+
+[[npc]]
+id = "npc.ge_expert_logs"
+inherit = "npc.ge_expert_logs"
+wanderRange = 0
+
+[[npc]]
+id = "npc.clue_hunter_arthur"
+inherit = "npc.clue_hunter_arthur"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.ge_expert_ores"
+inherit = "npc.ge_expert_ores"
+wanderRange = 0
+
+[[npc]]
+id = "npc.ge_expert_runes"
+inherit = "npc.ge_expert_runes"
+wanderRange = 0
+
+[[npc]]
+id = "npc.gem_merchant"
+inherit = "npc.gem_merchant"
+wanderRange = 0
+
+[[npc]]
+id = "npc.gem_merchant_ardougne"
+inherit = "npc.gem_merchant_ardougne"
+wanderRange = 0
+
+[[npc]]
+id = "npc.general_khazard_arena"
+inherit = "npc.general_khazard_arena"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.generalassistant2"
+inherit = "npc.generalassistant2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.generalassistant4"
+inherit = "npc.generalassistant4"
+wanderRange = 3
+
+[[npc]]
+id = "npc.generalassistant6"
+inherit = "npc.generalassistant6"
+wanderRange = 0
+
+[[npc]]
+id = "npc.generalshopkeeper2"
+inherit = "npc.generalshopkeeper2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.generalshopkeeper4"
+inherit = "npc.generalshopkeeper4"
+wanderRange = 4
+
+[[npc]]
+id = "npc.generalshopkeeper6"
+inherit = "npc.generalshopkeeper6"
+wanderRange = 0
+
+[[npc]]
+id = "npc.gh_giant1"
+inherit = "npc.gh_giant1"
+wanderRange = 4
+
+[[npc]]
+id = "npc.gh_giant3"
+inherit = "npc.gh_giant3"
+wanderRange = 4
+
+[[npc]]
+id = "npc.ghast_invis"
+inherit = "npc.ghast_invis"
+wanderRange = 8
+
+[[npc]]
+id = "npc.ghoul"
+inherit = "npc.ghoul"
+wanderRange = 4
+
+[[npc]]
+id = "npc.giant"
+inherit = "npc.giant"
+wanderRange = 3
+
+[[npc]]
+id = "npc.giant2"
+inherit = "npc.giant2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.giant3"
+inherit = "npc.giant3"
+wanderRange = 3
+
+[[npc]]
+id = "npc.giant4"
+inherit = "npc.giant4"
+wanderRange = 3
+
+[[npc]]
+id = "npc.giant5"
+inherit = "npc.giant5"
+wanderRange = 3
+
+[[npc]]
+id = "npc.giant6"
+inherit = "npc.giant6"
+wanderRange = 3
+
+[[npc]]
+id = "npc.giant_frog_nodrops"
+inherit = "npc.giant_frog_nodrops"
+wanderRange = 3
+
+[[npc]]
+id = "npc.giants_den_natural_historian"
+inherit = "npc.giants_den_natural_historian"
+wanderRange = 2
+
+[[npc]]
+id = "npc.giants_foundry_kovac_multi"
+inherit = "npc.giants_foundry_kovac_multi"
+wanderRange = 0
+
+[[npc]]
+id = "npc.giants_foundry_kovac_multi_outside"
+inherit = "npc.giants_foundry_kovac_multi_outside"
+wanderRange = 3
+
+[[npc]]
+id = "npc.gim_tutor_shared_storage"
+inherit = "npc.gim_tutor_shared_storage"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.gnome_bank_guard"
+inherit = "npc.gnome_bank_guard"
+wanderRange = 4
+
+[[npc]]
+id = "npc.gnome_brimstail"
+inherit = "npc.gnome_brimstail"
+wanderRange = 3
+
+[[npc]]
+id = "npc.gnomebanker"
+inherit = "npc.gnomebanker"
+wanderRange = 0
+
+[[npc]]
+id = "npc.gotr_cordelia"
+inherit = "npc.gotr_cordelia"
+wanderRange = 1
+
+[[npc]]
+id = "npc.gotr_great_guardian"
+inherit = "npc.gotr_great_guardian"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.gotr_reward_trader"
+inherit = "npc.gotr_reward_trader"
+wanderRange = 0
+
+[[npc]]
+id = "npc.gotr_tamara_parent"
+inherit = "npc.gotr_tamara_parent"
+wanderRange = 1
+
+[[npc]]
+id = "npc.grandtree_femi"
+inherit = "npc.grandtree_femi"
+wanderRange = 1
+
+[[npc]]
+id = "npc.grandtree_narnode"
+inherit = "npc.grandtree_narnode"
+wanderRange = 2
+
+[[npc]]
+id = "npc.greater_demon3"
+inherit = "npc.greater_demon3"
+wanderRange = 4
+
+[[npc]]
+id = "npc.greater_demon4"
+inherit = "npc.greater_demon4"
+wanderRange = 4
+
+[[npc]]
+id = "npc.greater_demon5"
+inherit = "npc.greater_demon5"
+wanderRange = 3
+
+[[npc]]
+id = "npc.greater_demon_strongholdcave_2"
+inherit = "npc.greater_demon_strongholdcave_2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.green_dragon"
+inherit = "npc.green_dragon"
+wanderRange = 4
+
+[[npc]]
+id = "npc.green_dragon3"
+inherit = "npc.green_dragon3"
+wanderRange = 4
+
+[[npc]]
+id = "npc.grim_gnome_cage"
+inherit = "npc.grim_gnome_cage"
+wanderRange = 0
+
+[[npc]]
+id = "npc.grim_gnome_incage_2"
+inherit = "npc.grim_gnome_incage_2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.grim_grimgnash"
+inherit = "npc.grim_grimgnash"
+wanderRange = 0
+
+[[npc]]
+id = "npc.grum"
+inherit = "npc.grum"
+wanderRange = 2
+
+[[npc]]
+id = "npc.guard1"
+inherit = "npc.guard1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.guard1_f"
+inherit = "npc.guard1_f"
+wanderRange = 2
+
+[[npc]]
+id = "npc.guard1_f_variant01"
+inherit = "npc.guard1_f_variant01"
+wanderRange = 2
+
+[[npc]]
+id = "npc.guard1_variant01"
+inherit = "npc.guard1_variant01"
+wanderRange = 2
+
+[[npc]]
+id = "npc.guard_carnillean"
+inherit = "npc.guard_carnillean"
+wanderRange = 2
+
+[[npc]]
+id = "npc.guarddog"
+inherit = "npc.guarddog"
+wanderRange = 3
+
+[[npc]]
+id = "npc.guidor"
+inherit = "npc.guidor"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.guild_wizard"
+inherit = "npc.guild_wizard"
+wanderRange = 4
+
+[[npc]]
+id = "npc.guildmaster"
+inherit = "npc.guildmaster"
+wanderRange = 1
+
+[[npc]]
+id = "npc.gunthor_the_brave"
+inherit = "npc.gunthor_the_brave"
+wanderRange = 3
+
+[[npc]]
+id = "npc.hairdresser"
+inherit = "npc.hairdresser"
+wanderRange = 3
+
+[[npc]]
+id = "npc.hairdresser_boutique"
+inherit = "npc.hairdresser_boutique"
+wanderRange = 3
+
+[[npc]]
+id = "npc.handsand_reeso"
+inherit = "npc.handsand_reeso"
+wanderRange = 2
+
+[[npc]]
+id = "npc.handsand_sandy"
+inherit = "npc.handsand_sandy"
+wanderRange = 0
+
+[[npc]]
+id = "npc.harry"
+inherit = "npc.harry"
+wanderRange = 4
+
+[[npc]]
+id = "npc.haskell_rellekka"
+inherit = "npc.haskell_rellekka"
+wanderRange = 1
+
+[[npc]]
+id = "npc.hassan"
+inherit = "npc.hassan"
+wanderRange = 3
+
+[[npc]]
+id = "npc.hauntedmine_boss_cart"
+inherit = "npc.hauntedmine_boss_cart"
+wanderRange = 4
+
+[[npc]]
+id = "npc.hauntedmine_boss_key"
+inherit = "npc.hauntedmine_boss_key"
+wanderRange = 0
+
+[[npc]]
+id = "npc.hauntedmine_suprise_ghost_hidden"
+inherit = "npc.hauntedmine_suprise_ghost_hidden"
+wanderRange = 8
+
+[[npc]]
+id = "npc.head_chef"
+inherit = "npc.head_chef"
+wanderRange = 3
+
+[[npc]]
+id = "npc.hellhound"
+inherit = "npc.hellhound"
+wanderRange = 3
+
+[[npc]]
+id = "npc.hetty"
+inherit = "npc.hetty"
+wanderRange = 3
+
+[[npc]]
+id = "npc.hg_apatura"
+inherit = "npc.hg_apatura"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.hg_bank_buffalo"
+inherit = "npc.hg_bank_buffalo"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.hg_banker_dwarf"
+inherit = "npc.hg_banker_dwarf"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.hg_fur_trader"
+inherit = "npc.hg_fur_trader"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.hickton"
+inherit = "npc.hickton"
+wanderRange = 2
+
+[[npc]]
+id = "npc.hobgoblin_armed"
+inherit = "npc.hobgoblin_armed"
+wanderRange = 4
+
+[[npc]]
+id = "npc.horacio"
+inherit = "npc.horacio"
+wanderRange = 2
+
+[[npc]]
+id = "npc.horror_lighthousekeeeper_injured"
+inherit = "npc.horror_lighthousekeeeper_injured"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.horvik_the_armourer"
+inherit = "npc.horvik_the_armourer"
+wanderRange = 4
+
+[[npc]]
+id = "npc.hosdun_aimeri"
+inherit = "npc.hosdun_aimeri"
+wanderRange = 0
+
+[[npc]]
+id = "npc.hosidius_banker_f_east"
+inherit = "npc.hosidius_banker_f_east"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.hosidius_banker_m_east"
+inherit = "npc.hosidius_banker_m_east"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.hosidius_bartender_1"
+inherit = "npc.hosidius_bartender_1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.hosidius_bartender_2"
+inherit = "npc.hosidius_bartender_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.hosidius_chief_farmer"
+inherit = "npc.hosidius_chief_farmer"
+wanderRange = 4
+
+[[npc]]
+id = "npc.hosidius_citykitchen_assistant"
+inherit = "npc.hosidius_citykitchen_assistant"
+wanderRange = 2
+
+[[npc]]
+id = "npc.hosidius_citykitchen_chef"
+inherit = "npc.hosidius_citykitchen_chef"
+wanderRange = 0
+
+[[npc]]
+id = "npc.hosidius_drunken_farmer_2"
+inherit = "npc.hosidius_drunken_farmer_2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.hosidius_farmingstore"
+inherit = "npc.hosidius_farmingstore"
+wanderRange = 2
+
+[[npc]]
+id = "npc.hosidius_foodstore"
+inherit = "npc.hosidius_foodstore"
+wanderRange = 2
+
+[[npc]]
+id = "npc.hosidius_generalstore"
+inherit = "npc.hosidius_generalstore"
+wanderRange = 3
+
+[[npc]]
+id = "npc.hosidius_historian"
+inherit = "npc.hosidius_historian"
+wanderRange = 2
+
+[[npc]]
+id = "npc.hosidius_monk"
+inherit = "npc.hosidius_monk"
+wanderRange = 3
+
+[[npc]]
+id = "npc.hosidius_private_gardener"
+inherit = "npc.hosidius_private_gardener"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.hosidius_saltpetre_miner"
+inherit = "npc.hosidius_saltpetre_miner"
+wanderRange = 15
+
+[[npc]]
+id = "npc.hosidius_servery_diner_north_1"
+inherit = "npc.hosidius_servery_diner_north_1"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.hosidius_servery_diner_north_2"
+inherit = "npc.hosidius_servery_diner_north_2"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.hosidius_servery_diner_north_3"
+inherit = "npc.hosidius_servery_diner_north_3"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.hosidius_servery_diner_north_4"
+inherit = "npc.hosidius_servery_diner_north_4"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.hosidius_servery_diner_south_1"
+inherit = "npc.hosidius_servery_diner_south_1"
+wanderRange = 0
+
+[[npc]]
+id = "npc.hosidius_servery_diner_south_2"
+inherit = "npc.hosidius_servery_diner_south_2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.hosidius_servery_diner_south_4"
+inherit = "npc.hosidius_servery_diner_south_4"
+wanderRange = 0
+
+[[npc]]
+id = "npc.hosidius_tithe_farmer"
+inherit = "npc.hosidius_tithe_farmer"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.hudon_waterfall_quest"
+inherit = "npc.hudon_waterfall_quest"
+wanderRange = 0
+
+[[npc]]
+id = "npc.huey_lobby_guard"
+inherit = "npc.huey_lobby_guard"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.hundred_dave_bigrat"
+inherit = "npc.hundred_dave_bigrat"
+wanderRange = 0
+
+[[npc]]
+id = "npc.hundred_dave_hellrat"
+inherit = "npc.hundred_dave_hellrat"
+wanderRange = 10
+
+[[npc]]
+id = "npc.hunting_bird_desert"
+inherit = "npc.hunting_bird_desert"
+wanderRange = 10
+
+[[npc]]
+id = "npc.hunting_bird_jungle"
+inherit = "npc.hunting_bird_jungle"
+wanderRange = 10
+
+[[npc]]
+id = "npc.hunting_bird_polar"
+inherit = "npc.hunting_bird_polar"
+wanderRange = 10
+
+[[npc]]
+id = "npc.hunting_bird_woodland"
+inherit = "npc.hunting_bird_woodland"
+wanderRange = 10
+
+[[npc]]
+id = "npc.hunting_snow_tiger"
+inherit = "npc.hunting_snow_tiger"
+wanderRange = 16
+
+[[npc]]
+id = "npc.huntingbeast_speedy2"
+inherit = "npc.huntingbeast_speedy2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.huntingbeast_spiky"
+inherit = "npc.huntingbeast_spiky"
+wanderRange = 3
+
+[[npc]]
+id = "npc.hw18_boy"
+inherit = "npc.hw18_boy"
+wanderRange = 2
+
+[[npc]]
+id = "npc.hw18_girl"
+inherit = "npc.hw18_girl"
+wanderRange = 2
+
+[[npc]]
+id = "npc.ice_spider_shortrange"
+inherit = "npc.ice_spider_shortrange"
+wanderRange = 4
+
+[[npc]]
+id = "npc.icegiant"
+inherit = "npc.icegiant"
+wanderRange = 4
+
+[[npc]]
+id = "npc.icegiant2"
+inherit = "npc.icegiant2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.icegiant3"
+inherit = "npc.icegiant3"
+wanderRange = 3
+
+[[npc]]
+id = "npc.icewarrior"
+inherit = "npc.icewarrior"
+wanderRange = 4
+
+[[npc]]
+id = "npc.icewarrior_queen"
+inherit = "npc.icewarrior_queen"
+wanderRange = 4
+
+[[npc]]
+id = "npc.ics_little_croc_blocked"
+inherit = "npc.ics_little_croc_blocked"
+wanderRange = 4
+
+[[npc]]
+id = "npc.ics_little_locust"
+inherit = "npc.ics_little_locust"
+wanderRange = 2
+
+[[npc]]
+id = "npc.ics_little_priest"
+inherit = "npc.ics_little_priest"
+wanderRange = 2
+
+[[npc]]
+id = "npc.ics_little_worker1"
+inherit = "npc.ics_little_worker1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.ics_little_worker2"
+inherit = "npc.ics_little_worker2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.jail_mugger"
+inherit = "npc.jail_mugger"
+wanderRange = 1
+
+[[npc]]
+id = "npc.jail_pirate"
+inherit = "npc.jail_pirate"
+wanderRange = 1
+
+[[npc]]
+id = "npc.jail_thief"
+inherit = "npc.jail_thief"
+wanderRange = 1
+
+[[npc]]
+id = "npc.jarr_desert_diary"
+inherit = "npc.jarr_desert_diary"
+wanderRange = 3
+
+[[npc]]
+id = "npc.jerico"
+inherit = "npc.jerico"
+wanderRange = 4
+
+[[npc]]
+id = "npc.jogre"
+inherit = "npc.jogre"
+wanderRange = 4
+
+[[npc]]
+id = "npc.jonny_the_beard"
+inherit = "npc.jonny_the_beard"
+wanderRange = 4
+
+[[npc]]
+id = "npc.jungle_spider"
+inherit = "npc.jungle_spider"
+wanderRange = 4
+
+[[npc]]
+id = "npc.jungleforester_f"
+inherit = "npc.jungleforester_f"
+wanderRange = 1
+
+[[npc]]
+id = "npc.jungleforester_m"
+inherit = "npc.jungleforester_m"
+wanderRange = 3
+
+[[npc]]
+id = "npc.justin_servil_khazard"
+inherit = "npc.justin_servil_khazard"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.kahlith_artisan_2"
+inherit = "npc.kahlith_artisan_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.kahlith_guardian_bank"
+inherit = "npc.kahlith_guardian_bank"
+wanderRange = 0
+
+[[npc]]
+id = "npc.kahlith_mystic_2"
+inherit = "npc.kahlith_mystic_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.kahlith_mystic_main"
+inherit = "npc.kahlith_mystic_main"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.kahlith_wyrm_hunter"
+inherit = "npc.kahlith_wyrm_hunter"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.kangai_mau"
+inherit = "npc.kangai_mau"
+wanderRange = 2
+
+[[npc]]
+id = "npc.katrine"
+inherit = "npc.katrine"
+wanderRange = 4
+
+[[npc]]
+id = "npc.kebos_farming_store"
+inherit = "npc.kebos_farming_store"
+wanderRange = 2
+
+[[npc]]
+id = "npc.kebos_poh_garden_supplier"
+inherit = "npc.kebos_poh_garden_supplier"
+wanderRange = 2
+
+[[npc]]
+id = "npc.kebos_seed_merchant"
+inherit = "npc.kebos_seed_merchant"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.khazard_barman"
+inherit = "npc.khazard_barman"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.khazard_commander"
+inherit = "npc.khazard_commander"
+wanderRange = 3
+
+[[npc]]
+id = "npc.kilron"
+inherit = "npc.kilron"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.king_bolren"
+inherit = "npc.king_bolren"
+wanderRange = 1
+
+[[npc]]
+id = "npc.king_roald"
+inherit = "npc.king_roald"
+wanderRange = 2
+
+[[npc]]
+id = "npc.klarense"
+inherit = "npc.klarense"
+wanderRange = 0
+
+[[npc]]
+id = "npc.kortan"
+inherit = "npc.kortan"
+wanderRange = 3
+
+[[npc]]
+id = "npc.kourend_banshee"
+inherit = "npc.kourend_banshee"
+wanderRange = 3
+
+[[npc]]
+id = "npc.kourend_black_demon_2"
+inherit = "npc.kourend_black_demon_2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.kourend_cyclops1"
+inherit = "npc.kourend_cyclops1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.kourend_cyclops2"
+inherit = "npc.kourend_cyclops2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.kourend_entrance_bartender"
+inherit = "npc.kourend_entrance_bartender"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.kourend_firegiant1"
+inherit = "npc.kourend_firegiant1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.kourend_firegiant2"
+inherit = "npc.kourend_firegiant2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.kourend_hellhound"
+inherit = "npc.kourend_hellhound"
+wanderRange = 3
+
+[[npc]]
+id = "npc.kourend_hillgiant"
+inherit = "npc.kourend_hillgiant"
+wanderRange = 3
+
+[[npc]]
+id = "npc.kourend_mossgiant"
+inherit = "npc.kourend_mossgiant"
+wanderRange = 4
+
+[[npc]]
+id = "npc.kourend_royal_guard_male"
+inherit = "npc.kourend_royal_guard_male"
+wanderRange = 3
+
+[[npc]]
+id = "npc.kourend_statue_architect"
+inherit = "npc.kourend_statue_architect"
+wanderRange = 3
+
+[[npc]]
+id = "npc.kourend_wayfarer1"
+inherit = "npc.kourend_wayfarer1"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.kr_court_house_guard_01"
+inherit = "npc.kr_court_house_guard_01"
+wanderRange = 4
+
+[[npc]]
+id = "npc.kw_butcher_lan"
+inherit = "npc.kw_butcher_lan"
+wanderRange = 3
+
+[[npc]]
+id = "npc.kw_hugor"
+inherit = "npc.kw_hugor"
+wanderRange = 3
+
+[[npc]]
+id = "npc.kw_yellow_guy"
+inherit = "npc.kw_yellow_guy"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.lawgof2"
+inherit = "npc.lawgof2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.lesser_fanatic_diary"
+inherit = "npc.lesser_fanatic_diary"
+wanderRange = 1
+
+[[npc]]
+id = "npc.little_frog_nodrops"
+inherit = "npc.little_frog_nodrops"
+wanderRange = 2
+
+[[npc]]
+id = "npc.lost_property_merchant_model"
+inherit = "npc.lost_property_merchant_model"
+wanderRange = 0
+
+[[npc]]
+id = "npc.lotg_goblin_guard2"
+inherit = "npc.lotg_goblin_guard2"
+respawnDir = "SouthWest"
+
+[[npc]]
+id = "npc.louisa_the_cook"
+inherit = "npc.louisa_the_cook"
+wanderRange = 3
+
+[[npc]]
+id = "npc.lovakengj_assistant"
+inherit = "npc.lovakengj_assistant"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.lovakengj_banker_f_north"
+inherit = "npc.lovakengj_banker_f_north"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.lovakengj_minecart_hosidius"
+inherit = "npc.lovakengj_minecart_hosidius"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.lovakengj_minecart_kingstown"
+inherit = "npc.lovakengj_minecart_kingstown"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.lovakengj_minecart_kourend_woodland"
+inherit = "npc.lovakengj_minecart_kourend_woodland"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.lovakengj_minecart_lovakengj"
+inherit = "npc.lovakengj_minecart_lovakengj"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.lovakengj_minecart_northern_tundras"
+inherit = "npc.lovakengj_minecart_northern_tundras"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.lovakengj_minecart_piscarilius"
+inherit = "npc.lovakengj_minecart_piscarilius"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.lovakengj_minecart_quidamortem"
+inherit = "npc.lovakengj_minecart_quidamortem"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.lovakengj_minecart_shayzien_wall"
+inherit = "npc.lovakengj_minecart_shayzien_wall"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.lowe"
+inherit = "npc.lowe"
+wanderRange = 3
+
+[[npc]]
+id = "npc.lubufu_karambwan"
+inherit = "npc.lubufu_karambwan"
+wanderRange = 0
+
+[[npc]]
+id = "npc.lumbridge_blacksmith"
+inherit = "npc.lumbridge_blacksmith"
+wanderRange = 1
+
+[[npc]]
+id = "npc.lumbridge_guide2_man"
+inherit = "npc.lumbridge_guide2_man"
+wanderRange = 16
+
+[[npc]]
+id = "npc.lunar_oneiromancer"
+inherit = "npc.lunar_oneiromancer"
+wanderRange = 1
+
+[[npc]]
+id = "npc.lunar_suqka"
+inherit = "npc.lunar_suqka"
+wanderRange = 4
+
+[[npc]]
+id = "npc.lunar_suqka2"
+inherit = "npc.lunar_suqka2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.lunar_suqka5"
+inherit = "npc.lunar_suqka5"
+wanderRange = 4
+
+[[npc]]
+id = "npc.luthas"
+inherit = "npc.luthas"
+wanderRange = 3
+
+[[npc]]
+id = "npc.macro_cubenpc"
+inherit = "npc.macro_cubenpc"
+wanderRange = 1
+
+[[npc]]
+id = "npc.macro_pirate"
+inherit = "npc.macro_pirate"
+wanderRange = 1
+
+[[npc]]
+id = "npc.macro_swarm"
+inherit = "npc.macro_swarm"
+wanderRange = 10
+
+[[npc]]
+id = "npc.mag_lucas"
+inherit = "npc.mag_lucas"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.mag_renata"
+inherit = "npc.mag_renata"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.magic_carpet_seller1"
+inherit = "npc.magic_carpet_seller1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.magic_carpet_seller3"
+inherit = "npc.magic_carpet_seller3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.makinghistory_dron"
+inherit = "npc.makinghistory_dron"
+wanderRange = 3
+
+[[npc]]
+id = "npc.makinghistory_jorral"
+inherit = "npc.makinghistory_jorral"
+wanderRange = 0
+
+[[npc]]
+id = "npc.man_indoor"
+inherit = "npc.man_indoor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.master_fisher"
+inherit = "npc.master_fisher"
+wanderRange = 3
+
+[[npc]]
+id = "npc.mcannon_goblin1"
+inherit = "npc.mcannon_goblin1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.mcannonguard1"
+inherit = "npc.mcannonguard1"
+wanderRange = 4
+
+[[npc]]
+id = "npc.mcannonguard2"
+inherit = "npc.mcannonguard2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.mdaughter_ancientrock_guard"
+inherit = "npc.mdaughter_ancientrock_guard"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.mdaughter_eagle"
+inherit = "npc.mdaughter_eagle"
+wanderRange = 9
+
+[[npc]]
+id = "npc.medium_frog_nodrops"
+inherit = "npc.medium_frog_nodrops"
+wanderRange = 3
+
+[[npc]]
+id = "npc.merchant_pies"
+inherit = "npc.merchant_pies"
+wanderRange = 4
+
+[[npc]]
+id = "npc.mguild_amethystminer"
+inherit = "npc.mguild_amethystminer"
+wanderRange = 2
+
+[[npc]]
+id = "npc.mguild_capeseller"
+inherit = "npc.mguild_capeseller"
+wanderRange = 2
+
+[[npc]]
+id = "npc.mguild_dwarf1"
+inherit = "npc.mguild_dwarf1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.mguild_dwarf2"
+inherit = "npc.mguild_dwarf2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.mguild_guard1"
+inherit = "npc.mguild_guard1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.mguild_rewardseller"
+inherit = "npc.mguild_rewardseller"
+wanderRange = 1
+
+[[npc]]
+id = "npc.misc_etc_farmer"
+inherit = "npc.misc_etc_farmer"
+wanderRange = 0
+
+[[npc]]
+id = "npc.misc_ulby_doorguard"
+inherit = "npc.misc_ulby_doorguard"
+wanderRange = 0
+
+[[npc]]
+id = "npc.mistmyst_killer_background"
+inherit = "npc.mistmyst_killer_background"
+respawnDir = "SouthWest"
+
+[[npc]]
+id = "npc.mistmyst_mandy_post"
+inherit = "npc.mistmyst_mandy_post"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.mm_aberab"
+inherit = "npc.mm_aberab"
+wanderRange = 4
+
+[[npc]]
+id = "npc.mm_bunkdo"
+inherit = "npc.mm_bunkdo"
+wanderRange = 1
+
+[[npc]]
+id = "npc.mm_carado"
+inherit = "npc.mm_carado"
+wanderRange = 1
+
+[[npc]]
+id = "npc.mm_daero"
+inherit = "npc.mm_daero"
+wanderRange = 2
+
+[[npc]]
+id = "npc.mm_hamab"
+inherit = "npc.mm_hamab"
+wanderRange = 1
+
+[[npc]]
+id = "npc.mm_karam_talker"
+inherit = "npc.mm_karam_talker"
+wanderRange = 2
+
+[[npc]]
+id = "npc.mm_lumo"
+inherit = "npc.mm_lumo"
+wanderRange = 1
+
+[[npc]]
+id = "npc.mm_ravine_archer"
+inherit = "npc.mm_ravine_archer"
+wanderRange = 3
+
+[[npc]]
+id = "npc.mm_solihib"
+inherit = "npc.mm_solihib"
+wanderRange = 1
+
+[[npc]]
+id = "npc.mm_trefaji"
+inherit = "npc.mm_trefaji"
+wanderRange = 4
+
+[[npc]]
+id = "npc.mm_waydar"
+inherit = "npc.mm_waydar"
+wanderRange = 2
+
+[[npc]]
+id = "npc.mm_zoo_monkey"
+inherit = "npc.mm_zoo_monkey"
+wanderRange = 3
+
+[[npc]]
+id = "npc.molch_city_shaman"
+inherit = "npc.molch_city_shaman"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.molch_shay_spearmen_1"
+inherit = "npc.molch_shay_spearmen_1"
+wanderRange = 9
+
+[[npc]]
+id = "npc.molch_shay_spearmen_2"
+inherit = "npc.molch_shay_spearmen_2"
+wanderRange = 9
+
+[[npc]]
+id = "npc.molch_shay_swordsmen_1"
+inherit = "npc.molch_shay_swordsmen_1"
+wanderRange = 8
+
+[[npc]]
+id = "npc.molch_shay_wounded_2"
+inherit = "npc.molch_shay_wounded_2"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.molch_shay_wounded_3"
+inherit = "npc.molch_shay_wounded_3"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.mole_baby_02"
+inherit = "npc.mole_baby_02"
+wanderRange = 4
+
+[[npc]]
+id = "npc.monk"
+inherit = "npc.monk"
+wanderRange = 3
+
+[[npc]]
+id = "npc.mosol_rei_multi"
+inherit = "npc.mosol_rei_multi"
+wanderRange = 3
+
+[[npc]]
+id = "npc.mossgiant"
+inherit = "npc.mossgiant"
+wanderRange = 4
+
+[[npc]]
+id = "npc.mossgiant2"
+inherit = "npc.mossgiant2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.mossgiant3"
+inherit = "npc.mossgiant3"
+wanderRange = 4
+
+[[npc]]
+id = "npc.mossgiant4"
+inherit = "npc.mossgiant4"
+wanderRange = 4
+
+[[npc]]
+id = "npc.moth_sunlight"
+inherit = "npc.moth_sunlight"
+wanderRange = 10
+
+[[npc]]
+id = "npc.motherlode_guard"
+inherit = "npc.motherlode_guard"
+wanderRange = 1
+
+[[npc]]
+id = "npc.motherlode_mguild_guard"
+inherit = "npc.motherlode_mguild_guard"
+wanderRange = 1
+
+[[npc]]
+id = "npc.motherlode_miner_1"
+inherit = "npc.motherlode_miner_1"
+wanderRange = 7
+
+[[npc]]
+id = "npc.motherlode_miner_10"
+inherit = "npc.motherlode_miner_10"
+wanderRange = 8
+
+[[npc]]
+id = "npc.motherlode_miner_11"
+inherit = "npc.motherlode_miner_11"
+wanderRange = 2
+
+[[npc]]
+id = "npc.motherlode_miner_12"
+inherit = "npc.motherlode_miner_12"
+wanderRange = 4
+
+[[npc]]
+id = "npc.motherlode_miner_3"
+inherit = "npc.motherlode_miner_3"
+wanderRange = 3
+
+[[npc]]
+id = "npc.motherlode_miner_8"
+inherit = "npc.motherlode_miner_8"
+wanderRange = 7
+
+[[npc]]
+id = "npc.motherlode_miner_9"
+inherit = "npc.motherlode_miner_9"
+wanderRange = 7
+
+[[npc]]
+id = "npc.motherlode_percy"
+inherit = "npc.motherlode_percy"
+wanderRange = 1
+
+[[npc]]
+id = "npc.mourner_elena_guard"
+inherit = "npc.mourner_elena_guard"
+wanderRange = 0
+
+[[npc]]
+id = "npc.mournerwatchtower"
+inherit = "npc.mournerwatchtower"
+wanderRange = 1
+
+[[npc]]
+id = "npc.multi_vanstrom_stranger_entity"
+inherit = "npc.multi_vanstrom_stranger_entity"
+wanderRange = 0
+
+[[npc]]
+id = "npc.multicoloured_bird"
+inherit = "npc.multicoloured_bird"
+wanderRange = 9
+
+[[npc]]
+id = "npc.myq3_aeonisig_roalds_advisor"
+inherit = "npc.myq3_aeonisig_roalds_advisor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.myq3_cat_01"
+inherit = "npc.myq3_cat_01"
+wanderRange = 9
+
+[[npc]]
+id = "npc.myq3_cat_02"
+inherit = "npc.myq3_cat_02"
+wanderRange = 10
+
+[[npc]]
+id = "npc.myq3_child_female_4"
+inherit = "npc.myq3_child_female_4"
+wanderRange = 3
+
+[[npc]]
+id = "npc.myq3_child_male_2"
+inherit = "npc.myq3_child_male_2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.myq3_dog_stray_01"
+inherit = "npc.myq3_dog_stray_01"
+wanderRange = 9
+
+[[npc]]
+id = "npc.myq3_dog_stray_02"
+inherit = "npc.myq3_dog_stray_02"
+wanderRange = 8
+
+[[npc]]
+id = "npc.myreque_pt3_female_citizen6"
+inherit = "npc.myreque_pt3_female_citizen6"
+wanderRange = 3
+
+[[npc]]
+id = "npc.myreque_pt3_female_huddled1"
+inherit = "npc.myreque_pt3_female_huddled1"
+wanderRange = 0
+
+[[npc]]
+id = "npc.myreque_pt3_female_huddled2"
+inherit = "npc.myreque_pt3_female_huddled2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.myreque_pt3_male_citizen6"
+inherit = "npc.myreque_pt3_male_citizen6"
+wanderRange = 3
+
+[[npc]]
+id = "npc.myreque_pt3_male_huddled2"
+inherit = "npc.myreque_pt3_male_huddled2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.myreque_pt3_miner1"
+inherit = "npc.myreque_pt3_miner1"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.myreque_pt3_miner2"
+inherit = "npc.myreque_pt3_miner2"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.myreque_pt3_miner3"
+inherit = "npc.myreque_pt3_miner3"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.myreque_pt3_miner4"
+inherit = "npc.myreque_pt3_miner4"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.myreque_pt3_miner5"
+inherit = "npc.myreque_pt3_miner5"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.nasty_tree_swamp"
+inherit = "npc.nasty_tree_swamp"
+wanderRange = 0
+
+[[npc]]
+id = "npc.observatory_professor_multi"
+inherit = "npc.observatory_professor_multi"
+wanderRange = 3
+
+[[npc]]
+id = "npc.observatory_professor_multi2"
+inherit = "npc.observatory_professor_multi2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.og"
+inherit = "npc.og"
+wanderRange = 4
+
+[[npc]]
+id = "npc.ogre"
+inherit = "npc.ogre"
+wanderRange = 4
+
+[[npc]]
+id = "npc.ogre2"
+inherit = "npc.ogre2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.ogre_chieftan"
+inherit = "npc.ogre_chieftan"
+wanderRange = 3
+
+[[npc]]
+id = "npc.ogre_guard1"
+inherit = "npc.ogre_guard1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.ogre_guard2"
+inherit = "npc.ogre_guard2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.ogre_hunter2"
+inherit = "npc.ogre_hunter2"
+wanderRange = 12
+
+[[npc]]
+id = "npc.olaf2_undead_viking_lvl40"
+inherit = "npc.olaf2_undead_viking_lvl40"
+wanderRange = 3
+
+[[npc]]
+id = "npc.omart"
+inherit = "npc.omart"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.oomlie_bird"
+inherit = "npc.oomlie_bird"
+wanderRange = 3
+
+[[npc]]
+id = "npc.orbon_priest"
+inherit = "npc.orbon_priest"
+wanderRange = 4
+
+[[npc]]
+id = "npc.otherworldly_being"
+inherit = "npc.otherworldly_being"
+wanderRange = 3
+
+[[npc]]
+id = "npc.paladin"
+inherit = "npc.paladin"
+wanderRange = 2
+
+[[npc]]
+id = "npc.paladin_f"
+inherit = "npc.paladin_f"
+wanderRange = 2
+
+[[npc]]
+id = "npc.paladin_f_variant01"
+inherit = "npc.paladin_f_variant01"
+wanderRange = 2
+
+[[npc]]
+id = "npc.paladin_variant01"
+inherit = "npc.paladin_variant01"
+wanderRange = 2
+
+[[npc]]
+id = "npc.paladin_variant02"
+inherit = "npc.paladin_variant02"
+wanderRange = 2
+
+[[npc]]
+id = "npc.pandemonium_dawson"
+inherit = "npc.pandemonium_dawson"
+wanderRange = 0
+
+[[npc]]
+id = "npc.pandemonium_fiora"
+inherit = "npc.pandemonium_fiora"
+wanderRange = 2
+
+[[npc]]
+id = "npc.pandemonium_fishmonger"
+inherit = "npc.pandemonium_fishmonger"
+wanderRange = 1
+
+[[npc]]
+id = "npc.pandemonium_polly"
+inherit = "npc.pandemonium_polly"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.pandemonium_rosalee"
+inherit = "npc.pandemonium_rosalee"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.partyroom_pete"
+inherit = "npc.partyroom_pete"
+wanderRange = 4
+
+[[npc]]
+id = "npc.peksa"
+inherit = "npc.peksa"
+wanderRange = 2
+
+[[npc]]
+id = "npc.peng_larry_zoo"
+inherit = "npc.peng_larry_zoo"
+wanderRange = 0
+
+[[npc]]
+id = "npc.peng_zoo"
+inherit = "npc.peng_zoo"
+wanderRange = 0
+
+[[npc]]
+id = "npc.penguin"
+inherit = "npc.penguin"
+wanderRange = 3
+
+[[npc]]
+id = "npc.pest_squire_lander"
+inherit = "npc.pest_squire_lander"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.pest_squire_lander_2"
+inherit = "npc.pest_squire_lander_2"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.pest_squire_lander_3"
+inherit = "npc.pest_squire_lander_3"
+wanderRange = 0
+
+[[npc]]
+id = "npc.pest_squire_refunds"
+inherit = "npc.pest_squire_refunds"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.pest_squire_ship_portsarim"
+inherit = "npc.pest_squire_ship_portsarim"
+wanderRange = 1
+
+[[npc]]
+id = "npc.pestlemortar_crusher"
+inherit = "npc.pestlemortar_crusher"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.pet_insurance_broker"
+inherit = "npc.pet_insurance_broker"
+wanderRange = 1
+
+[[npc]]
+id = "npc.philipe_carnillean"
+inherit = "npc.philipe_carnillean"
+wanderRange = 2
+
+[[npc]]
+id = "npc.pig_1"
+inherit = "npc.pig_1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.pig_2"
+inherit = "npc.pig_2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.piglet_1"
+inherit = "npc.piglet_1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.piglet_2"
+inherit = "npc.piglet_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.piglet_3"
+inherit = "npc.piglet_3"
+wanderRange = 3
+
+[[npc]]
+id = "npc.pillory_tramp_thrower_varrock"
+inherit = "npc.pillory_tramp_thrower_varrock"
+wanderRange = 3
+
+[[npc]]
+id = "npc.pilot_al_kharid"
+inherit = "npc.pilot_al_kharid"
+wanderRange = 1
+
+[[npc]]
+id = "npc.pilot_grand_tree"
+inherit = "npc.pilot_grand_tree"
+wanderRange = 1
+
+[[npc]]
+id = "npc.pilot_white_wolf"
+inherit = "npc.pilot_white_wolf"
+wanderRange = 1
+
+[[npc]]
+id = "npc.pirate_guard"
+inherit = "npc.pirate_guard"
+wanderRange = 1
+
+[[npc]]
+id = "npc.plaguesheep_1"
+inherit = "npc.plaguesheep_1"
+wanderRange = 13
+
+[[npc]]
+id = "npc.plaguesheep_2"
+inherit = "npc.plaguesheep_2"
+wanderRange = 11
+
+[[npc]]
+id = "npc.pmod_town_crier_east_ardoyne"
+inherit = "npc.pmod_town_crier_east_ardoyne"
+wanderRange = 3
+
+[[npc]]
+id = "npc.pmod_town_crier_falador"
+inherit = "npc.pmod_town_crier_falador"
+wanderRange = 3
+
+[[npc]]
+id = "npc.pmod_town_crier_seers"
+inherit = "npc.pmod_town_crier_seers"
+wanderRange = 3
+
+[[npc]]
+id = "npc.pmod_town_crier_varrock"
+inherit = "npc.pmod_town_crier_varrock"
+wanderRange = 3
+
+[[npc]]
+id = "npc.pmod_town_crier_zeah"
+inherit = "npc.pmod_town_crier_zeah"
+wanderRange = 3
+
+[[npc]]
+id = "npc.poh_chief_servant"
+inherit = "npc.poh_chief_servant"
+wanderRange = 4
+
+[[npc]]
+id = "npc.poh_estate_agent"
+inherit = "npc.poh_estate_agent"
+wanderRange = 2
+
+[[npc]]
+id = "npc.poh_servant_multi_cook_woman"
+inherit = "npc.poh_servant_multi_cook_woman"
+wanderRange = 4
+
+[[npc]]
+id = "npc.poh_servant_multi_demon"
+inherit = "npc.poh_servant_multi_demon"
+wanderRange = 4
+
+[[npc]]
+id = "npc.poh_servant_multi_dogsbody"
+inherit = "npc.poh_servant_multi_dogsbody"
+wanderRange = 3
+
+[[npc]]
+id = "npc.poh_servant_multi_maitre_d_man"
+inherit = "npc.poh_servant_multi_maitre_d_man"
+wanderRange = 4
+
+[[npc]]
+id = "npc.poh_servant_multi_waiter_woman"
+inherit = "npc.poh_servant_multi_waiter_woman"
+wanderRange = 4
+
+[[npc]]
+id = "npc.poh_taxidermist"
+inherit = "npc.poh_taxidermist"
+wanderRange = 0
+
+[[npc]]
+id = "npc.possessed_pickaxe_stationary"
+inherit = "npc.possessed_pickaxe_stationary"
+wanderRange = 1
+
+[[npc]]
+id = "npc.prince_ali_palace"
+inherit = "npc.prince_ali_palace"
+wanderRange = 2
+
+[[npc]]
+id = "npc.pvpa_guard_6"
+inherit = "npc.pvpa_guard_6"
+wanderRange = 3
+
+[[npc]]
+id = "npc.qip_digsite_panning_man_01"
+inherit = "npc.qip_digsite_panning_man_01"
+wanderRange = 0
+
+[[npc]]
+id = "npc.qip_digsite_researcher"
+inherit = "npc.qip_digsite_researcher"
+wanderRange = 4
+
+[[npc]]
+id = "npc.qip_ds_young_dark_wizard1"
+inherit = "npc.qip_ds_young_dark_wizard1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.qip_ds_young_dark_wizard2"
+inherit = "npc.qip_ds_young_dark_wizard2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.qip_ds_young_dark_wizard3"
+inherit = "npc.qip_ds_young_dark_wizard3"
+wanderRange = 3
+
+[[npc]]
+id = "npc.qip_ds_young_dark_wizard4"
+inherit = "npc.qip_ds_young_dark_wizard4"
+wanderRange = 3
+
+[[npc]]
+id = "npc.qip_obs_cooking_goblin"
+inherit = "npc.qip_obs_cooking_goblin"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.qip_obs_drunken_goblin"
+inherit = "npc.qip_obs_drunken_goblin"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.qip_obs_goblin_female1"
+inherit = "npc.qip_obs_goblin_female1"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.qip_obs_goblin_guard"
+inherit = "npc.qip_obs_goblin_guard"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.qip_obs_proffesors_assistant"
+inherit = "npc.qip_obs_proffesors_assistant"
+wanderRange = 0
+
+[[npc]]
+id = "npc.qip_soa_newspaperseller"
+inherit = "npc.qip_soa_newspaperseller"
+wanderRange = 1
+
+[[npc]]
+id = "npc.queen_ellamaria"
+inherit = "npc.queen_ellamaria"
+wanderRange = 3
+
+[[npc]]
+id = "npc.questscorpionb"
+inherit = "npc.questscorpionb"
+wanderRange = 4
+
+[[npc]]
+id = "npc.quetzacalli_bartender"
+inherit = "npc.quetzacalli_bartender"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.quetzal_talteklan"
+inherit = "npc.quetzal_talteklan"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.quetzal_teomat"
+inherit = "npc.quetzal_teomat"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.ranging_guild_guard"
+inherit = "npc.ranging_guild_guard"
+wanderRange = 1
+
+[[npc]]
+id = "npc.ranging_guild_leatherworker"
+inherit = "npc.ranging_guild_leatherworker"
+wanderRange = 2
+
+[[npc]]
+id = "npc.ranging_guild_ticket_exchange"
+inherit = "npc.ranging_guild_ticket_exchange"
+wanderRange = 3
+
+[[npc]]
+id = "npc.rantz"
+inherit = "npc.rantz"
+wanderRange = 2
+
+[[npc]]
+id = "npc.rat_indoors"
+inherit = "npc.rat_indoors"
+wanderRange = 4
+
+[[npc]]
+id = "npc.razmire_keelgan_afflicted"
+inherit = "npc.razmire_keelgan_afflicted"
+wanderRange = 1
+
+[[npc]]
+id = "npc.rcu_zammy_mage1_edge"
+inherit = "npc.rcu_zammy_mage1_edge"
+wanderRange = 4
+
+[[npc]]
+id = "npc.rcu_zammy_mage2"
+inherit = "npc.rcu_zammy_mage2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.red_crab"
+inherit = "npc.red_crab"
+wanderRange = 7
+
+[[npc]]
+id = "npc.red_dragon"
+inherit = "npc.red_dragon"
+wanderRange = 3
+
+[[npc]]
+id = "npc.red_dragon2"
+inherit = "npc.red_dragon2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.red_dragon3"
+inherit = "npc.red_dragon3"
+wanderRange = 1
+
+[[npc]]
+id = "npc.red_dragon4"
+inherit = "npc.red_dragon4"
+wanderRange = 1
+
+[[npc]]
+id = "npc.redbeard_frank"
+inherit = "npc.redbeard_frank"
+wanderRange = 2
+
+[[npc]]
+id = "npc.regicide_willothewisp2"
+inherit = "npc.regicide_willothewisp2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.reldo"
+inherit = "npc.reldo"
+wanderRange = 4
+
+[[npc]]
+id = "npc.risingsun_barmaid"
+inherit = "npc.risingsun_barmaid"
+wanderRange = 2
+
+[[npc]]
+id = "npc.roguesden_banker"
+inherit = "npc.roguesden_banker"
+wanderRange = 0
+
+[[npc]]
+id = "npc.roguesden_trader"
+inherit = "npc.roguesden_trader"
+wanderRange = 3
+
+[[npc]]
+id = "npc.rommik"
+inherit = "npc.rommik"
+wanderRange = 3
+
+[[npc]]
+id = "npc.rooftops_bigredjapan"
+inherit = "npc.rooftops_bigredjapan"
+wanderRange = 0
+
+[[npc]]
+id = "npc.rooftops_grace"
+inherit = "npc.rooftops_grace"
+wanderRange = 1
+
+[[npc]]
+id = "npc.rooftops_grace_dog"
+inherit = "npc.rooftops_grace_dog"
+wanderRange = 0
+
+[[npc]]
+id = "npc.rooster"
+inherit = "npc.rooster"
+wanderRange = 4
+
+[[npc]]
+id = "npc.route_harold_evans"
+inherit = "npc.route_harold_evans"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.rustyanchor_bartender"
+inherit = "npc.rustyanchor_bartender"
+wanderRange = 1
+
+[[npc]]
+id = "npc.sailing_shipwright_brimhaven"
+inherit = "npc.sailing_shipwright_brimhaven"
+wanderRange = 0
+
+[[npc]]
+id = "npc.sailing_shipwright_catherby"
+inherit = "npc.sailing_shipwright_catherby"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.sailing_shipwright_civitas_illa_fortis"
+inherit = "npc.sailing_shipwright_civitas_illa_fortis"
+respawnDir = "NorthWest"
+
+[[npc]]
+id = "npc.sailing_shipwright_lands_end"
+inherit = "npc.sailing_shipwright_lands_end"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.sailing_shipwright_musa_point"
+inherit = "npc.sailing_shipwright_musa_point"
+wanderRange = 0
+
+[[npc]]
+id = "npc.sailing_shipwright_port_khazard"
+inherit = "npc.sailing_shipwright_port_khazard"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.sailing_shipwright_port_piscarilius"
+inherit = "npc.sailing_shipwright_port_piscarilius"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.sailing_shipwright_port_sarim"
+inherit = "npc.sailing_shipwright_port_sarim"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.sailing_shipyard_worker_13"
+inherit = "npc.sailing_shipyard_worker_13"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.sailing_transport_trader_stan"
+inherit = "npc.sailing_transport_trader_stan"
+wanderRange = 2
+
+[[npc]]
+id = "npc.sailing_transport_trader_stan_crew_man1"
+inherit = "npc.sailing_transport_trader_stan_crew_man1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.sailing_transport_trader_stan_crew_man2"
+inherit = "npc.sailing_transport_trader_stan_crew_man2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.sailing_transport_trader_stan_crew_man3"
+inherit = "npc.sailing_transport_trader_stan_crew_man3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.sailing_transport_trader_stan_crew_woman1"
+inherit = "npc.sailing_transport_trader_stan_crew_woman1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.sailing_transport_trader_stan_crew_woman2"
+inherit = "npc.sailing_transport_trader_stan_crew_woman2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.sailing_transport_trader_stan_crew_woman3"
+inherit = "npc.sailing_transport_trader_stan_crew_woman3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.salamander_orange"
+inherit = "npc.salamander_orange"
+wanderRange = 2
+
+[[npc]]
+id = "npc.salesman_ranging"
+inherit = "npc.salesman_ranging"
+wanderRange = 3
+
+[[npc]]
+id = "npc.sammy_servil_arena"
+inherit = "npc.sammy_servil_arena"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.sang_myq3_mine_guard_juvinate_female"
+inherit = "npc.sang_myq3_mine_guard_juvinate_female"
+wanderRange = 9
+
+[[npc]]
+id = "npc.sang_myq3_mine_guard_juvinate_male"
+inherit = "npc.sang_myq3_mine_guard_juvinate_male"
+wanderRange = 8
+
+[[npc]]
+id = "npc.sarim_pub_drinker_1"
+inherit = "npc.sarim_pub_drinker_1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.sarim_pub_drinker_2"
+inherit = "npc.sarim_pub_drinker_2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.seabird1"
+inherit = "npc.seabird1"
+wanderRange = 8
+
+[[npc]]
+id = "npc.seabird2"
+inherit = "npc.seabird2"
+wanderRange = 8
+
+[[npc]]
+id = "npc.seagull"
+inherit = "npc.seagull"
+wanderRange = 10
+
+[[npc]]
+id = "npc.seaman_lorris"
+inherit = "npc.seaman_lorris"
+wanderRange = 3
+
+[[npc]]
+id = "npc.seaman_thresnor"
+inherit = "npc.seaman_thresnor"
+wanderRange = 3
+
+[[npc]]
+id = "npc.seaslug"
+inherit = "npc.seaslug"
+wanderRange = 1
+
+[[npc]]
+id = "npc.seers_diary_wedge"
+inherit = "npc.seers_diary_wedge"
+wanderRange = 0
+
+[[npc]]
+id = "npc.shantay"
+inherit = "npc.shantay"
+wanderRange = 3
+
+[[npc]]
+id = "npc.shantay_guard"
+inherit = "npc.shantay_guard"
+wanderRange = 3
+
+[[npc]]
+id = "npc.shantay_guard_still"
+inherit = "npc.shantay_guard_still"
+wanderRange = 0
+
+[[npc]]
+id = "npc.shayzien_banker_f_east"
+inherit = "npc.shayzien_banker_f_east"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.shayzien_banker_m_east"
+inherit = "npc.shayzien_banker_m_east"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.shayzien_barman"
+inherit = "npc.shayzien_barman"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_bosstent_logistics"
+inherit = "npc.shayzien_bosstent_logistics"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.shayzien_bosstent_strategist"
+inherit = "npc.shayzien_bosstent_strategist"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_exercise_1_a"
+inherit = "npc.shayzien_exercise_1_a"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_exercise_1_b"
+inherit = "npc.shayzien_exercise_1_b"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_exercise_1_c"
+inherit = "npc.shayzien_exercise_1_c"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_exercise_1_d"
+inherit = "npc.shayzien_exercise_1_d"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_exercise_1_e"
+inherit = "npc.shayzien_exercise_1_e"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_exercise_1_f"
+inherit = "npc.shayzien_exercise_1_f"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_exercise_2_a"
+inherit = "npc.shayzien_exercise_2_a"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_exercise_2_b"
+inherit = "npc.shayzien_exercise_2_b"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_exercise_2_c"
+inherit = "npc.shayzien_exercise_2_c"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_exercise_2_d"
+inherit = "npc.shayzien_exercise_2_d"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_exercise_2_e"
+inherit = "npc.shayzien_exercise_2_e"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_exercise_2_f"
+inherit = "npc.shayzien_exercise_2_f"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_nurse_info"
+inherit = "npc.shayzien_nurse_info"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.shayzien_pub_patron_3"
+inherit = "npc.shayzien_pub_patron_3"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_ranger"
+inherit = "npc.shayzien_ranger"
+wanderRange = 1
+
+[[npc]]
+id = "npc.shayzien_ranger_firing"
+inherit = "npc.shayzien_ranger_firing"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.shayzien_wounded_down_1_east"
+inherit = "npc.shayzien_wounded_down_1_east"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.shayzien_wounded_down_1_north"
+inherit = "npc.shayzien_wounded_down_1_north"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_wounded_down_2_east"
+inherit = "npc.shayzien_wounded_down_2_east"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.shayzien_wounded_down_2_north"
+inherit = "npc.shayzien_wounded_down_2_north"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.shayzien_wounded_down_3_west"
+inherit = "npc.shayzien_wounded_down_3_west"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.shayzien_wounded_down_4_east"
+inherit = "npc.shayzien_wounded_down_4_east"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.shayzien_wounded_down_4_west"
+inherit = "npc.shayzien_wounded_down_4_west"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.shilop"
+inherit = "npc.shilop"
+wanderRange = 2
+
+[[npc]]
+id = "npc.shipmonk1_c"
+inherit = "npc.shipmonk1_c"
+wanderRange = 3
+
+[[npc]]
+id = "npc.silk_merchant"
+inherit = "npc.silk_merchant"
+wanderRange = 0
+
+[[npc]]
+id = "npc.silk_merchant_ardougne"
+inherit = "npc.silk_merchant_ardougne"
+wanderRange = 0
+
+[[npc]]
+id = "npc.silver_merchant_ardougne"
+inherit = "npc.silver_merchant_ardougne"
+wanderRange = 0
+
+[[npc]]
+id = "npc.sir_ceril_carnillean"
+inherit = "npc.sir_ceril_carnillean"
+wanderRange = 2
+
+[[npc]]
+id = "npc.sir_prysin"
+inherit = "npc.sir_prysin"
+wanderRange = 1
+
+[[npc]]
+id = "npc.skeletal_miner_sitting"
+inherit = "npc.skeletal_miner_sitting"
+wanderRange = 3
+
+[[npc]]
+id = "npc.skeleton_armed2_shortrange"
+inherit = "npc.skeleton_armed2_shortrange"
+wanderRange = 4
+
+[[npc]]
+id = "npc.skeleton_armed3_shortrange"
+inherit = "npc.skeleton_armed3_shortrange"
+wanderRange = 3
+
+[[npc]]
+id = "npc.skeleton_armed4_shortrange"
+inherit = "npc.skeleton_armed4_shortrange"
+wanderRange = 4
+
+[[npc]]
+id = "npc.skeleton_armed5_shortrange"
+inherit = "npc.skeleton_armed5_shortrange"
+wanderRange = 4
+
+[[npc]]
+id = "npc.skeleton_armed_shortrange"
+inherit = "npc.skeleton_armed_shortrange"
+wanderRange = 4
+
+[[npc]]
+id = "npc.skeleton_unagressive"
+inherit = "npc.skeleton_unagressive"
+wanderRange = 3
+
+[[npc]]
+id = "npc.skeleton_unagressive2"
+inherit = "npc.skeleton_unagressive2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.skeleton_unagressive3"
+inherit = "npc.skeleton_unagressive3"
+wanderRange = 3
+
+[[npc]]
+id = "npc.skippy_target"
+inherit = "npc.skippy_target"
+wanderRange = 0
+
+[[npc]]
+id = "npc.slayer_blackdragons_guardian"
+inherit = "npc.slayer_blackdragons_guardian"
+wanderRange = 2
+
+[[npc]]
+id = "npc.slayer_cave_entomologist"
+inherit = "npc.slayer_cave_entomologist"
+wanderRange = 0
+
+[[npc]]
+id = "npc.slayer_kurask_troll"
+inherit = "npc.slayer_kurask_troll"
+wanderRange = 0
+
+[[npc]]
+id = "npc.slayer_master_3"
+inherit = "npc.slayer_master_3"
+wanderRange = 3
+
+[[npc]]
+id = "npc.slayer_master_6"
+inherit = "npc.slayer_master_6"
+wanderRange = 0
+
+[[npc]]
+id = "npc.slayer_tower_dungeon_ghost"
+inherit = "npc.slayer_tower_dungeon_ghost"
+wanderRange = 1
+
+[[npc]]
+id = "npc.smallscorpion"
+inherit = "npc.smallscorpion"
+wanderRange = 4
+
+[[npc]]
+id = "npc.smithing_guild_buyer"
+inherit = "npc.smithing_guild_buyer"
+wanderRange = 2
+
+[[npc]]
+id = "npc.smithing_guild_ore_seller"
+inherit = "npc.smithing_guild_ore_seller"
+wanderRange = 0
+
+[[npc]]
+id = "npc.smoke_devil_guardian"
+inherit = "npc.smoke_devil_guardian"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.soc_sillyman"
+inherit = "npc.soc_sillyman"
+wanderRange = 2
+
+[[npc]]
+id = "npc.sos_barb"
+inherit = "npc.sos_barb"
+wanderRange = 2
+
+[[npc]]
+id = "npc.speedrunning_shop"
+inherit = "npc.speedrunning_shop"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.spice_merchant_ardougne"
+inherit = "npc.spice_merchant_ardougne"
+wanderRange = 0
+
+[[npc]]
+id = "npc.spider_that_spawns_vampyres"
+inherit = "npc.spider_that_spawns_vampyres"
+wanderRange = 15
+
+[[npc]]
+id = "npc.squire"
+inherit = "npc.squire"
+wanderRange = 4
+
+[[npc]]
+id = "npc.squirrel_1"
+inherit = "npc.squirrel_1"
+wanderRange = 8
+
+[[npc]]
+id = "npc.squirrel_2"
+inherit = "npc.squirrel_2"
+wanderRange = 8
+
+[[npc]]
+id = "npc.squirrel_3"
+inherit = "npc.squirrel_3"
+wanderRange = 8
+
+[[npc]]
+id = "npc.stanford_the_gardener"
+inherit = "npc.stanford_the_gardener"
+wanderRange = 4
+
+[[npc]]
+id = "npc.stankers"
+inherit = "npc.stankers"
+wanderRange = 2
+
+[[npc]]
+id = "npc.star_trader"
+inherit = "npc.star_trader"
+wanderRange = 0
+
+[[npc]]
+id = "npc.surok_rat"
+inherit = "npc.surok_rat"
+wanderRange = 2
+
+[[npc]]
+id = "npc.surok_surok"
+inherit = "npc.surok_surok"
+wanderRange = 3
+
+[[npc]]
+id = "npc.swamp_wallbeast"
+inherit = "npc.swamp_wallbeast"
+wanderRange = 0
+
+[[npc]]
+id = "npc.sword_skeleton_3"
+inherit = "npc.sword_skeleton_3"
+wanderRange = 4
+
+[[npc]]
+id = "npc.sword_skeleton_3b"
+inherit = "npc.sword_skeleton_3b"
+wanderRange = 3
+
+[[npc]]
+id = "npc.swordshop1"
+inherit = "npc.swordshop1"
+wanderRange = 4
+
+[[npc]]
+id = "npc.swordshop2"
+inherit = "npc.swordshop2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.tailorp"
+inherit = "npc.tailorp"
+wanderRange = 3
+
+[[npc]]
+id = "npc.tal_teklan_banker"
+inherit = "npc.tal_teklan_banker"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tal_teok_teoki_ralos"
+inherit = "npc.tal_teok_teoki_ralos"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tasakaal_ket"
+inherit = "npc.tasakaal_ket"
+wanderRange = 0
+
+[[npc]]
+id = "npc.tasakaal_mej"
+inherit = "npc.tasakaal_mej"
+wanderRange = 0
+
+[[npc]]
+id = "npc.tasakaal_xil"
+inherit = "npc.tasakaal_xil"
+wanderRange = 0
+
+[[npc]]
+id = "npc.tbwt_tamayu_final_hunter"
+inherit = "npc.tbwt_tamayu_final_hunter"
+respawnDir = "NorthWest"
+
+[[npc]]
+id = "npc.tbwt_tamayu_hunter"
+inherit = "npc.tbwt_tamayu_hunter"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.tea_seller"
+inherit = "npc.tea_seller"
+wanderRange = 0
+
+[[npc]]
+id = "npc.templetrek_multi_man_med"
+inherit = "npc.templetrek_multi_man_med"
+wanderRange = 15
+
+[[npc]]
+id = "npc.templetrek_multi_retired_man_easy"
+inherit = "npc.templetrek_multi_retired_man_easy"
+wanderRange = 2
+
+[[npc]]
+id = "npc.templetrek_multi_retired_soldier_easy"
+inherit = "npc.templetrek_multi_retired_soldier_easy"
+wanderRange = 2
+
+[[npc]]
+id = "npc.templetrek_multi_woman_med"
+inherit = "npc.templetrek_multi_woman_med"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tempoross_ferry_from_lobby_npc"
+inherit = "npc.tempoross_ferry_from_lobby_npc"
+wanderRange = 0
+
+[[npc]]
+id = "npc.tempoross_ferry_to_lobby_npc"
+inherit = "npc.tempoross_ferry_to_lobby_npc"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.tempoross_hut_character"
+inherit = "npc.tempoross_hut_character"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tempoross_ishmael"
+inherit = "npc.tempoross_ishmael"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tempoross_lauretta"
+inherit = "npc.tempoross_lauretta"
+wanderRange = 0
+
+[[npc]]
+id = "npc.tempoross_lobby_announcer"
+inherit = "npc.tempoross_lobby_announcer"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.tempoross_lobby_character"
+inherit = "npc.tempoross_lobby_character"
+wanderRange = 3
+
+[[npc]]
+id = "npc.tempoross_lobby_host"
+inherit = "npc.tempoross_lobby_host"
+wanderRange = 0
+
+[[npc]]
+id = "npc.tempoross_lobby_outfit_vendor"
+inherit = "npc.tempoross_lobby_outfit_vendor"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.tempoross_lobby_pool_watcher"
+inherit = "npc.tempoross_lobby_pool_watcher"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tempoross_pass_guard"
+inherit = "npc.tempoross_pass_guard"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.thessalia"
+inherit = "npc.thessalia"
+wanderRange = 3
+
+[[npc]]
+id = "npc.tlati_guard_f_1"
+inherit = "npc.tlati_guard_f_1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tlati_guard_f_2"
+inherit = "npc.tlati_guard_f_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tlati_guard_m_1"
+inherit = "npc.tlati_guard_m_1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tlati_guard_m_2"
+inherit = "npc.tlati_guard_m_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tob_door_guard"
+inherit = "npc.tob_door_guard"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.toby_varrock_diary"
+inherit = "npc.toby_varrock_diary"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.tog_light_creature"
+inherit = "npc.tog_light_creature"
+wanderRange = 13
+
+[[npc]]
+id = "npc.tol_npc_barry01"
+inherit = "npc.tol_npc_barry01"
+wanderRange = 0
+
+[[npc]]
+id = "npc.tol_npc_builder01"
+inherit = "npc.tol_npc_builder01"
+wanderRange = 0
+
+[[npc]]
+id = "npc.tol_npc_builder02"
+inherit = "npc.tol_npc_builder02"
+wanderRange = 0
+
+[[npc]]
+id = "npc.tol_npc_builder03"
+inherit = "npc.tol_npc_builder03"
+wanderRange = 0
+
+[[npc]]
+id = "npc.tol_npc_builder04"
+inherit = "npc.tol_npc_builder04"
+wanderRange = 0
+
+[[npc]]
+id = "npc.tol_npc_efergy01_multi"
+inherit = "npc.tol_npc_efergy01_multi"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tol_npc_mage01_multi"
+inherit = "npc.tol_npc_mage01_multi"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tol_npc_mage02_multi"
+inherit = "npc.tol_npc_mage02_multi"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tortugan_kebba"
+inherit = "npc.tortugan_kebba"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tote_cordelia_wizard_tower_parent"
+inherit = "npc.tote_cordelia_wizard_tower_parent"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tote_felix_wizard_tower_parent"
+inherit = "npc.tote_felix_wizard_tower_parent"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tote_persten_alkharid_parent"
+inherit = "npc.tote_persten_alkharid_parent"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tote_tamara_wizard_tower_parent"
+inherit = "npc.tote_tamara_wizard_tower_parent"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tourtrap_qip_desert_mining_guard_1"
+inherit = "npc.tourtrap_qip_desert_mining_guard_1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.tourtrap_qip_desert_mining_guard_2"
+inherit = "npc.tourtrap_qip_desert_mining_guard_2"
+wanderRange = 3
+
+[[npc]]
+id = "npc.tourtrap_qip_desert_mining_guard_4"
+inherit = "npc.tourtrap_qip_desert_mining_guard_4"
+wanderRange = 3
+
+[[npc]]
+id = "npc.tourtrap_qip_desert_mining_guard_6"
+inherit = "npc.tourtrap_qip_desert_mining_guard_6"
+wanderRange = 3
+
+[[npc]]
+id = "npc.tourtrap_qip_desert_mining_guard_still_1"
+inherit = "npc.tourtrap_qip_desert_mining_guard_still_1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tourtrap_qip_desert_mining_guard_still_2"
+inherit = "npc.tourtrap_qip_desert_mining_guard_still_2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tourtrap_qip_irena_multi_sad"
+inherit = "npc.tourtrap_qip_irena_multi_sad"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tourtrap_qip_mining_slave_female_1"
+inherit = "npc.tourtrap_qip_mining_slave_female_1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tourtrap_qip_mining_slave_female_2"
+inherit = "npc.tourtrap_qip_mining_slave_female_2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tourtrap_qip_mining_slave_male_2"
+inherit = "npc.tourtrap_qip_mining_slave_male_2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tourtrap_qip_slave_male_1"
+inherit = "npc.tourtrap_qip_slave_male_1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.tramp"
+inherit = "npc.tramp"
+wanderRange = 15
+
+[[npc]]
+id = "npc.tramppg"
+inherit = "npc.tramppg"
+wanderRange = 2
+
+[[npc]]
+id = "npc.tribes_boatman_island"
+inherit = "npc.tribes_boatman_island"
+wanderRange = 0
+
+[[npc]]
+id = "npc.trobin_arceuus"
+inherit = "npc.trobin_arceuus"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.trobin_arceuus_focus"
+inherit = "npc.trobin_arceuus_focus"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.troll_eadgar"
+inherit = "npc.troll_eadgar"
+wanderRange = 9
+
+[[npc]]
+id = "npc.troll_mountain_goat"
+inherit = "npc.troll_mountain_goat"
+wanderRange = 2
+
+[[npc]]
+id = "npc.troll_mountain_goat2"
+inherit = "npc.troll_mountain_goat2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.troll_spectator3"
+inherit = "npc.troll_spectator3"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.troll_spectator4"
+inherit = "npc.troll_spectator4"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.troll_spectator5"
+inherit = "npc.troll_spectator5"
+respawnDir = "NorthWest"
+
+[[npc]]
+id = "npc.troll_spectator7"
+inherit = "npc.troll_spectator7"
+respawnDir = "NorthWest"
+
+[[npc]]
+id = "npc.troll_stronghold_camp_guard"
+inherit = "npc.troll_stronghold_camp_guard"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.trollromance_ug"
+inherit = "npc.trollromance_ug"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.trufitus"
+inherit = "npc.trufitus"
+wanderRange = 3
+
+[[npc]]
+id = "npc.twocats_unferth"
+inherit = "npc.twocats_unferth"
+wanderRange = 3
+
+[[npc]]
+id = "npc.tzhaar_banker1"
+inherit = "npc.tzhaar_banker1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.tzhaar_fightcave_master"
+inherit = "npc.tzhaar_fightcave_master"
+wanderRange = 1
+
+[[npc]]
+id = "npc.ulsquire_shauncy_afflicted"
+inherit = "npc.ulsquire_shauncy_afflicted"
+wanderRange = 1
+
+[[npc]]
+id = "npc.uncerter_rimmington"
+inherit = "npc.uncerter_rimmington"
+wanderRange = 1
+
+[[npc]]
+id = "npc.varlamore_banker_n_1"
+inherit = "npc.varlamore_banker_n_1"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.varlamore_banker_n_2"
+inherit = "npc.varlamore_banker_n_2"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.varlamore_banker_n_3"
+inherit = "npc.varlamore_banker_n_3"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.varlamore_banker_n_4"
+inherit = "npc.varlamore_banker_n_4"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.varlamore_banker_w_1"
+inherit = "npc.varlamore_banker_w_1"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.varlamore_banker_w_4"
+inherit = "npc.varlamore_banker_w_4"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.varlamore_capybara_submerged_east"
+inherit = "npc.varlamore_capybara_submerged_east"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.varlamore_capybara_submerged_north"
+inherit = "npc.varlamore_capybara_submerged_north"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.varlamore_capybara_submerged_south"
+inherit = "npc.varlamore_capybara_submerged_south"
+wanderRange = 0
+
+[[npc]]
+id = "npc.varlamore_capybara_submerged_west"
+inherit = "npc.varlamore_capybara_submerged_west"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.varlamore_citizen_rich_f_1"
+inherit = "npc.varlamore_citizen_rich_f_1"
+wanderRange = 4
+
+[[npc]]
+id = "npc.varlamore_citizen_rich_m_3"
+inherit = "npc.varlamore_citizen_rich_m_3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_dodgy_character_multi"
+inherit = "npc.varlamore_dodgy_character_multi"
+wanderRange = 0
+
+[[npc]]
+id = "npc.varlamore_dog_bloodhound_cabbage"
+inherit = "npc.varlamore_dog_bloodhound_cabbage"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.varlamore_flies"
+inherit = "npc.varlamore_flies"
+wanderRange = 8
+
+[[npc]]
+id = "npc.varlamore_green_skink"
+inherit = "npc.varlamore_green_skink"
+wanderRange = 8
+
+[[npc]]
+id = "npc.varlamore_green_skink_small"
+inherit = "npc.varlamore_green_skink_small"
+wanderRange = 7
+
+[[npc]]
+id = "npc.varlamore_guard_f_1"
+inherit = "npc.varlamore_guard_f_1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_guard_f_2"
+inherit = "npc.varlamore_guard_f_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_guard_f_3"
+inherit = "npc.varlamore_guard_f_3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_guard_f_4"
+inherit = "npc.varlamore_guard_f_4"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_guard_f_5"
+inherit = "npc.varlamore_guard_f_5"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_guard_m_1"
+inherit = "npc.varlamore_guard_m_1"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_guard_m_2"
+inherit = "npc.varlamore_guard_m_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_guard_m_3"
+inherit = "npc.varlamore_guard_m_3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_guard_m_4"
+inherit = "npc.varlamore_guard_m_4"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_guard_m_5"
+inherit = "npc.varlamore_guard_m_5"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_hippo_calf_submerged_west"
+inherit = "npc.varlamore_hippo_calf_submerged_west"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.varlamore_hippo_submerged_east"
+inherit = "npc.varlamore_hippo_submerged_east"
+respawnDir = "East"
+
+[[npc]]
+id = "npc.varlamore_hippo_submerged_north"
+inherit = "npc.varlamore_hippo_submerged_north"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.varlamore_hippo_submerged_south"
+inherit = "npc.varlamore_hippo_submerged_south"
+wanderRange = 0
+
+[[npc]]
+id = "npc.varlamore_parrot_ulama01"
+inherit = "npc.varlamore_parrot_ulama01"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.varlamore_red_skink_small"
+inherit = "npc.varlamore_red_skink_small"
+wanderRange = 7
+
+[[npc]]
+id = "npc.varlamore_sun_knight_parent"
+inherit = "npc.varlamore_sun_knight_parent"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.varlamore_thieving_house_owner_1"
+inherit = "npc.varlamore_thieving_house_owner_1"
+wanderRange = 11
+
+[[npc]]
+id = "npc.varlamore_thieving_house_urchin_d"
+inherit = "npc.varlamore_thieving_house_urchin_d"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_thieving_street_urchin_a"
+inherit = "npc.varlamore_thieving_street_urchin_a"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_thieving_street_urchin_c"
+inherit = "npc.varlamore_thieving_street_urchin_c"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_wealthy_citizen_a"
+inherit = "npc.varlamore_wealthy_citizen_a"
+wanderRange = 3
+
+[[npc]]
+id = "npc.varlamore_wealthy_citizen_b"
+inherit = "npc.varlamore_wealthy_citizen_b"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_wealthy_citizen_c"
+inherit = "npc.varlamore_wealthy_citizen_c"
+wanderRange = 4
+
+[[npc]]
+id = "npc.varlamore_wealthy_citizen_d"
+inherit = "npc.varlamore_wealthy_citizen_d"
+wanderRange = 4
+
+[[npc]]
+id = "npc.varrock_bank_doorguard"
+inherit = "npc.varrock_bank_doorguard"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.varrock_granny_1"
+inherit = "npc.varrock_granny_1"
+wanderRange = 0
+
+[[npc]]
+id = "npc.vc_bellemorde"
+inherit = "npc.vc_bellemorde"
+wanderRange = 2
+
+[[npc]]
+id = "npc.vc_face"
+inherit = "npc.vc_face"
+wanderRange = 2
+
+[[npc]]
+id = "npc.vc_hooknosed_jack"
+inherit = "npc.vc_hooknosed_jack"
+wanderRange = 2
+
+[[npc]]
+id = "npc.vc_jimmy_dazzler"
+inherit = "npc.vc_jimmy_dazzler"
+wanderRange = 2
+
+[[npc]]
+id = "npc.vc_pox"
+inherit = "npc.vc_pox"
+wanderRange = 1
+
+[[npc]]
+id = "npc.vc_the_beast"
+inherit = "npc.vc_the_beast"
+wanderRange = 0
+
+[[npc]]
+id = "npc.veos"
+inherit = "npc.veos"
+wanderRange = 0
+
+[[npc]]
+id = "npc.veos_sarim"
+inherit = "npc.veos_sarim"
+wanderRange = 0
+respawnDir = "North"
+
+[[npc]]
+id = "npc.viking_ant_hambling"
+inherit = "npc.viking_ant_hambling"
+wanderRange = 0
+
+[[npc]]
+id = "npc.viking_askelapen"
+inherit = "npc.viking_askelapen"
+wanderRange = 1
+
+[[npc]]
+id = "npc.viking_brundt"
+inherit = "npc.viking_brundt"
+wanderRange = 3
+
+[[npc]]
+id = "npc.viking_clothing_shopkeeper"
+inherit = "npc.viking_clothing_shopkeeper"
+wanderRange = 2
+
+[[npc]]
+id = "npc.viking_dagganoth_cave_ferryman_rellekka"
+inherit = "npc.viking_dagganoth_cave_ferryman_rellekka"
+wanderRange = 0
+
+[[npc]]
+id = "npc.viking_fish_monger"
+inherit = "npc.viking_fish_monger"
+wanderRange = 3
+
+[[npc]]
+id = "npc.viking_fisherman1"
+inherit = "npc.viking_fisherman1"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.viking_fur_monger"
+inherit = "npc.viking_fur_monger"
+wanderRange = 3
+
+[[npc]]
+id = "npc.viking_hallifred"
+inherit = "npc.viking_hallifred"
+wanderRange = 1
+
+[[npc]]
+id = "npc.viking_heckler"
+inherit = "npc.viking_heckler"
+wanderRange = 0
+
+[[npc]]
+id = "npc.viking_heckler_2"
+inherit = "npc.viking_heckler_2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.viking_heckler_3"
+inherit = "npc.viking_heckler_3"
+wanderRange = 0
+
+[[npc]]
+id = "npc.viking_heckler_4"
+inherit = "npc.viking_heckler_4"
+wanderRange = 0
+
+[[npc]]
+id = "npc.viking_lalli_troll"
+inherit = "npc.viking_lalli_troll"
+wanderRange = 3
+
+[[npc]]
+id = "npc.viking_longhall_barkeep"
+inherit = "npc.viking_longhall_barkeep"
+wanderRange = 1
+
+[[npc]]
+id = "npc.viking_longhall_bouncer"
+inherit = "npc.viking_longhall_bouncer"
+wanderRange = 0
+
+[[npc]]
+id = "npc.viking_longhall_guard1"
+inherit = "npc.viking_longhall_guard1"
+wanderRange = 0
+
+[[npc]]
+id = "npc.viking_longhall_guard2"
+inherit = "npc.viking_longhall_guard2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.viking_man"
+inherit = "npc.viking_man"
+wanderRange = 11
+
+[[npc]]
+id = "npc.viking_man5"
+inherit = "npc.viking_man5"
+wanderRange = 3
+
+[[npc]]
+id = "npc.viking_olaf"
+inherit = "npc.viking_olaf"
+wanderRange = 3
+
+[[npc]]
+id = "npc.viking_peer"
+inherit = "npc.viking_peer"
+wanderRange = 2
+
+[[npc]]
+id = "npc.viking_sigli"
+inherit = "npc.viking_sigli"
+wanderRange = 2
+
+[[npc]]
+id = "npc.viking_sigmund"
+inherit = "npc.viking_sigmund"
+wanderRange = 3
+
+[[npc]]
+id = "npc.viking_thorvald"
+inherit = "npc.viking_thorvald"
+wanderRange = 3
+
+[[npc]]
+id = "npc.viking_town_entrance_guard1"
+inherit = "npc.viking_town_entrance_guard1"
+wanderRange = 0
+
+[[npc]]
+id = "npc.viking_town_entrance_guard2"
+inherit = "npc.viking_town_entrance_guard2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.viking_weapons_salesman"
+inherit = "npc.viking_weapons_salesman"
+wanderRange = 2
+
+[[npc]]
+id = "npc.viking_woman2"
+inherit = "npc.viking_woman2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.vm_archaeologist1_npc_dummy"
+inherit = "npc.vm_archaeologist1_npc_dummy"
+wanderRange = 0
+
+[[npc]]
+id = "npc.vm_archaeologist2_npc_dummy"
+inherit = "npc.vm_archaeologist2_npc_dummy"
+wanderRange = 0
+
+[[npc]]
+id = "npc.vm_archaeologist3_npc_dummy"
+inherit = "npc.vm_archaeologist3_npc_dummy"
+wanderRange = 0
+
+[[npc]]
+id = "npc.vm_archaeologist4_npc_dummy"
+inherit = "npc.vm_archaeologist4_npc_dummy"
+wanderRange = 0
+
+[[npc]]
+id = "npc.vm_archaeologist5_npc_dummy"
+inherit = "npc.vm_archaeologist5_npc_dummy"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.vm_archaeologist6_npc_dummy"
+inherit = "npc.vm_archaeologist6_npc_dummy"
+wanderRange = 0
+
+[[npc]]
+id = "npc.vm_canal_barge_foremen_talking"
+inherit = "npc.vm_canal_barge_foremen_talking"
+wanderRange = 0
+
+[[npc]]
+id = "npc.vm_canal_barge_workman_painting_tar"
+inherit = "npc.vm_canal_barge_workman_painting_tar"
+wanderRange = 0
+
+[[npc]]
+id = "npc.vm_collector"
+inherit = "npc.vm_collector"
+wanderRange = 2
+
+[[npc]]
+id = "npc.vm_digworkman_loader"
+inherit = "npc.vm_digworkman_loader"
+wanderRange = 0
+respawnDir = "SouthWest"
+
+[[npc]]
+id = "npc.vm_museum_guard2"
+inherit = "npc.vm_museum_guard2"
+wanderRange = 0
+
+[[npc]]
+id = "npc.vm_school_boy_blonde"
+inherit = "npc.vm_school_boy_blonde"
+wanderRange = 7
+
+[[npc]]
+id = "npc.vm_school_boy_brunnete"
+inherit = "npc.vm_school_boy_brunnete"
+wanderRange = 9
+
+[[npc]]
+id = "npc.vm_school_girl_blonde"
+inherit = "npc.vm_school_girl_blonde"
+wanderRange = 7
+
+[[npc]]
+id = "npc.vm_school_girl_brunette"
+inherit = "npc.vm_school_girl_brunette"
+wanderRange = 10
+
+[[npc]]
+id = "npc.vm_school_teacher_male_and_boy"
+inherit = "npc.vm_school_teacher_male_and_boy"
+wanderRange = 10
+
+[[npc]]
+id = "npc.voice_of_yama"
+inherit = "npc.voice_of_yama"
+wanderRange = 0
+
+[[npc]]
+id = "npc.vt_council_workmen"
+inherit = "npc.vt_council_workmen"
+wanderRange = 1
+
+[[npc]]
+id = "npc.w_ardoungecitizenlady1"
+inherit = "npc.w_ardoungecitizenlady1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.warguild_ajjat"
+inherit = "npc.warguild_ajjat"
+wanderRange = 1
+
+[[npc]]
+id = "npc.warguild_banker"
+inherit = "npc.warguild_banker"
+wanderRange = 0
+
+[[npc]]
+id = "npc.warguild_cyclops1"
+inherit = "npc.warguild_cyclops1"
+wanderRange = 3
+
+[[npc]]
+id = "npc.warguild_cyclops1_high"
+inherit = "npc.warguild_cyclops1_high"
+wanderRange = 3
+
+[[npc]]
+id = "npc.warguild_cyclops2"
+inherit = "npc.warguild_cyclops2"
+wanderRange = 4
+
+[[npc]]
+id = "npc.warguild_cyclops2_high"
+inherit = "npc.warguild_cyclops2_high"
+wanderRange = 3
+
+[[npc]]
+id = "npc.warguild_cyclops3"
+inherit = "npc.warguild_cyclops3"
+wanderRange = 3
+
+[[npc]]
+id = "npc.warguild_cyclops3_high"
+inherit = "npc.warguild_cyclops3_high"
+wanderRange = 4
+
+[[npc]]
+id = "npc.warguild_cyclops4"
+inherit = "npc.warguild_cyclops4"
+wanderRange = 3
+
+[[npc]]
+id = "npc.warguild_cyclops4_high"
+inherit = "npc.warguild_cyclops4_high"
+wanderRange = 3
+
+[[npc]]
+id = "npc.warguild_cyclops5"
+inherit = "npc.warguild_cyclops5"
+wanderRange = 4
+
+[[npc]]
+id = "npc.warguild_cyclops5_high"
+inherit = "npc.warguild_cyclops5_high"
+wanderRange = 3
+
+[[npc]]
+id = "npc.warguild_cyclops6"
+inherit = "npc.warguild_cyclops6"
+wanderRange = 3
+
+[[npc]]
+id = "npc.warguild_cyclops6_high"
+inherit = "npc.warguild_cyclops6_high"
+wanderRange = 3
+
+[[npc]]
+id = "npc.warguild_cyclops_pet"
+inherit = "npc.warguild_cyclops_pet"
+wanderRange = 0
+
+[[npc]]
+id = "npc.warguild_food_shopkeeper"
+inherit = "npc.warguild_food_shopkeeper"
+wanderRange = 2
+
+[[npc]]
+id = "npc.warguild_kamfreena"
+inherit = "npc.warguild_kamfreena"
+wanderRange = 1
+
+[[npc]]
+id = "npc.warguild_lorelai"
+inherit = "npc.warguild_lorelai"
+wanderRange = 0
+
+[[npc]]
+id = "npc.warguild_potion_shopkeeper"
+inherit = "npc.warguild_potion_shopkeeper"
+wanderRange = 2
+
+[[npc]]
+id = "npc.warguild_shanomi"
+inherit = "npc.warguild_shanomi"
+wanderRange = 1
+
+[[npc]]
+id = "npc.watson_bloodhoundpet"
+inherit = "npc.watson_bloodhoundpet"
+wanderRange = 4
+
+[[npc]]
+id = "npc.wbr_voidwakermaker"
+inherit = "npc.wbr_voidwakermaker"
+respawnDir = "West"
+
+[[npc]]
+id = "npc.wcguild_axeseller"
+inherit = "npc.wcguild_axeseller"
+wanderRange = 1
+
+[[npc]]
+id = "npc.wcguild_cave_guard"
+inherit = "npc.wcguild_cave_guard"
+wanderRange = 3
+
+[[npc]]
+id = "npc.wcguild_forester"
+inherit = "npc.wcguild_forester"
+wanderRange = 4
+
+[[npc]]
+id = "npc.wcguild_guard"
+inherit = "npc.wcguild_guard"
+wanderRange = 0
+
+[[npc]]
+id = "npc.wcguild_lars"
+inherit = "npc.wcguild_lars"
+wanderRange = 2
+
+[[npc]]
+id = "npc.werewolfshopkeeper3"
+inherit = "npc.werewolfshopkeeper3"
+wanderRange = 4
+
+[[npc]]
+id = "npc.werewolftanner"
+inherit = "npc.werewolftanner"
+wanderRange = 4
+
+[[npc]]
+id = "npc.wgs_silif_falador_multi"
+inherit = "npc.wgs_silif_falador_multi"
+wanderRange = 2
+
+[[npc]]
+id = "npc.wgs_thaerisk_cemphier_multinpc2"
+inherit = "npc.wgs_thaerisk_cemphier_multinpc2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.wgs_washerman"
+inherit = "npc.wgs_washerman"
+respawnDir = "SouthEast"
+
+[[npc]]
+id = "npc.white_knight_diary"
+inherit = "npc.white_knight_diary"
+wanderRange = 0
+
+[[npc]]
+id = "npc.whitewolf"
+inherit = "npc.whitewolf"
+wanderRange = 3
+
+[[npc]]
+id = "npc.whitewolf_sentry"
+inherit = "npc.whitewolf_sentry"
+wanderRange = 3
+
+[[npc]]
+id = "npc.wild_chaos_uncerter"
+inherit = "npc.wild_chaos_uncerter"
+wanderRange = 1
+
+[[npc]]
+id = "npc.wilderness_capeseller_6"
+inherit = "npc.wilderness_capeseller_6"
+wanderRange = 3
+
+[[npc]]
+id = "npc.wildy_hub_chief"
+inherit = "npc.wildy_hub_chief"
+wanderRange = 3
+
+[[npc]]
+id = "npc.wildy_hub_guard"
+inherit = "npc.wildy_hub_guard"
+wanderRange = 3
+
+[[npc]]
+id = "npc.wildy_hub_refugee1"
+inherit = "npc.wildy_hub_refugee1"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.wildy_hub_refugee4"
+inherit = "npc.wildy_hub_refugee4"
+wanderRange = 0
+
+[[npc]]
+id = "npc.wilfred"
+inherit = "npc.wilfred"
+wanderRange = 1
+
+[[npc]]
+id = "npc.wilough"
+inherit = "npc.wilough"
+wanderRange = 2
+
+[[npc]]
+id = "npc.wint_area_npc"
+inherit = "npc.wint_area_npc"
+wanderRange = 0
+
+[[npc]]
+id = "npc.wint_brewma"
+inherit = "npc.wint_brewma"
+wanderRange = 0
+
+[[npc]]
+id = "npc.wint_master_pyromancer"
+inherit = "npc.wint_master_pyromancer"
+wanderRange = 0
+
+[[npc]]
+id = "npc.wint_master_smith"
+inherit = "npc.wint_master_smith"
+wanderRange = 1
+
+[[npc]]
+id = "npc.wint_pisc_navigator"
+inherit = "npc.wint_pisc_navigator"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.wint_shay_guard"
+inherit = "npc.wint_shay_guard"
+wanderRange = 0
+
+[[npc]]
+id = "npc.wint_troublecat"
+inherit = "npc.wint_troublecat"
+wanderRange = 15
+
+[[npc]]
+id = "npc.wint_wcguild_rep"
+inherit = "npc.wint_wcguild_rep"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.wint_wizard"
+inherit = "npc.wint_wizard"
+wanderRange = 0
+
+[[npc]]
+id = "npc.wydin"
+inherit = "npc.wydin"
+wanderRange = 3
+
+[[npc]]
+id = "npc.wyvern_cave_guardian"
+inherit = "npc.wyvern_cave_guardian"
+wanderRange = 0
+
+[[npc]]
+id = "npc.xbows_sales_dwarf_keldegrim"
+inherit = "npc.xbows_sales_dwarf_keldegrim"
+wanderRange = 0
+
+[[npc]]
+id = "npc.young_dark_wizard"
+inherit = "npc.young_dark_wizard"
+wanderRange = 3
+
+[[npc]]
+id = "npc.zaff"
+inherit = "npc.zaff"
+wanderRange = 3
+
+[[npc]]
+id = "npc.zeah_dock_dark_wizard"
+inherit = "npc.zeah_dock_dark_wizard"
+wanderRange = 4
+
+[[npc]]
+id = "npc.zeah_dock_passenger_01"
+inherit = "npc.zeah_dock_passenger_01"
+wanderRange = 4
+
+[[npc]]
+id = "npc.zeah_dock_passenger_02"
+inherit = "npc.zeah_dock_passenger_02"
+wanderRange = 4
+
+[[npc]]
+id = "npc.zeah_dock_passenger_03"
+inherit = "npc.zeah_dock_passenger_03"
+wanderRange = 0
+
+[[npc]]
+id = "npc.zeah_dock_passenger_04"
+inherit = "npc.zeah_dock_passenger_04"
+wanderRange = 0
+
+[[npc]]
+id = "npc.zeah_dock_pirate1"
+inherit = "npc.zeah_dock_pirate1"
+wanderRange = 4
+
+[[npc]]
+id = "npc.zeah_magoro"
+inherit = "npc.zeah_magoro"
+wanderRange = 2
+
+[[npc]]
+id = "npc.zembo"
+inherit = "npc.zembo"
+wanderRange = 3
+
+[[npc]]
+id = "npc.zenesha"
+inherit = "npc.zenesha"
+wanderRange = 4
+
+[[npc]]
+id = "npc.zep_piccard"
+inherit = "npc.zep_piccard"
+wanderRange = 3
+
+[[npc]]
+id = "npc.zogre_drummer1"
+inherit = "npc.zogre_drummer1"
+respawnDir = "SouthWest"
+
+[[npc]]
+id = "npc.zogre_drummer2"
+inherit = "npc.zogre_drummer2"
+respawnDir = "NorthWest"
+
+[[npc]]
+id = "npc.zogre_human_zavistic_rarve"
+inherit = "npc.zogre_human_zavistic_rarve"
+wanderRange = 1
+
+[[npc]]
+id = "npc.zogre_skele_dance"
+inherit = "npc.zogre_skele_dance"
+wanderRange = 3
+
+[[npc]]
+id = "npc.zqzombie_armed3"
+inherit = "npc.zqzombie_armed3"
+wanderRange = 4
+
+[[npc]]
+id = "npc.zqzombie_unarmed3"
+inherit = "npc.zqzombie_unarmed3"
+wanderRange = 4
+
+[[npc]]
+id = "npc.frog_quest_dave"
+inherit = "npc.frog_quest_dave"
+wanderRange = 1
+
+[[npc]]
+id = "npc.frog_quest_jane"
+inherit = "npc.frog_quest_jane"
+wanderRange = 1
+
+[[npc]]
+id = "npc.grandtree_hazelmere_multi"
+inherit = "npc.grandtree_hazelmere_multi"
+wanderRange = 0
+respawnDir = "West"
+
+[[npc]]
+id = "npc.sailing_intro_ribs"
+inherit = "npc.sailing_intro_ribs"
+wanderRange = 1
+
+[[npc]]
+id = "npc.slayer_master_1"
+inherit = "npc.slayer_master_1"
+wanderRange = 1
+
+[[npc]]
+id = "npc.warguild_ghommal"
+inherit = "npc.warguild_ghommal"
+wanderRange = 3

@@ -95,32 +95,31 @@ public object ClientScripts {
             count,
         )
 
-    /** @param source The loot's source in the loot tracker's own list, `enum_4976`. */
+    /** For loot that comes from neither an npc nor a loc. The client knows [sourceId] by name. */
     public fun lootTrackerAddCustomSource(
         player: Player,
-        source: Int,
+        sourceId: Int,
         eventId: Int,
         sourceType: Int,
     ): Unit =
         player.runClientScript(
             "clientscript.[clientscript,script7197]".asRSCM(RSCMType.CLIENTSCRIPT),
-            source,
+            sourceId,
             eventId,
             sourceType,
             -1,
         )
 
-    /** @param source The loot's source in the loot tracker's own list, `enum_4976`. */
     public fun lootTrackerAddCustomLoot(
         player: Player,
-        source: Int,
+        sourceId: Int,
         eventId: Int,
         objId: Int,
         count: Int,
     ): Unit =
         player.runClientScript(
             "clientscript.[clientscript,script7198]".asRSCM(RSCMType.CLIENTSCRIPT),
-            source,
+            sourceId,
             eventId,
             objId,
             count,
@@ -286,7 +285,7 @@ public object ClientScripts {
             count,
             desc,
             if (market) 1 else 0,
-            marketPrice,
+            marketPrice.toLong(),
             if (alchable) 1 else 0,
             highAlch,
             lowAlch,

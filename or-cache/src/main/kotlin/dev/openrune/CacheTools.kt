@@ -42,6 +42,7 @@ import dev.openrune.tables.DidYouKnow
 import dev.openrune.tables.EnchantedBoltsTable
 import dev.openrune.tables.GauntletRoomSlotsTable
 import dev.openrune.tables.InstanceSettingsTable
+import dev.openrune.tables.NpcCursesTable
 import dev.openrune.tables.PickableObjects
 import dev.openrune.tables.SettingConfigs
 import dev.openrune.tables.ShopCurrencyTable
@@ -281,6 +282,8 @@ private fun loadGamevalProvider(snapshot: File?): GameValProvider {
 }
 
 fun buildCache(type: TaskType, force: Boolean = false) {
+    // RuneLite drops its script overlays (bank tags, chat) when Jagex's bytes change.
+    PackCs2.rewriteAllLibraries = false
     GameValProvider.load("../")
 
     val packs = PluginPacks.discover(projectRoot)
@@ -427,6 +430,7 @@ private fun tablesToPack(
     DidYouKnow.didYouknow(),
     InstanceSettingsTable.instanceSettings(),
     EnchantedBoltsTable.enchantedBolts(),
+    NpcCursesTable.npcCurses(),
     GauntletRoomSlotsTable.table(),
     CollectionLogCategoriesTable.collectionLogCategories(),
     ShopCurrencyTable.shopCurrencies(),

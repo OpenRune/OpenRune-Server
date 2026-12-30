@@ -29,6 +29,9 @@ public object FreeGamevals {
 
     private val INDICES = mapOf("clientscript" to CLIENTSCRIPT, "models" to MODELS)
 
+    /** Limits the server sets below the assigner's; `AreaIndex` stores area ids as shorts. */
+    private val LOWER_LIMITS = mapOf("area" to 32_766)
+
     public fun report(
         provider: GameValProvider,
         cache: Cache,
@@ -65,7 +68,8 @@ public object FreeGamevals {
         CONFIG_ARCHIVES[table]?.let { used += cache.files(CONFIGS, it).asList() }
         INDICES[table]?.let { used += cache.archives(it).asList() }
 
-        val limit = GameValAssigner.TABLE_MAX_IDS[table] ?: GameValAssigner.MAX_ID
+        val limit =
+            LOWER_LIMITS[table] ?: GameValAssigner.TABLE_MAX_IDS[table] ?: GameValAssigner.MAX_ID
         val ceiling = limit - GameValAssigner.RESERVED_TOP_IDS
         return (ceiling downTo provider.maxBaseId(table) + 1).filter { it !in used }
     }

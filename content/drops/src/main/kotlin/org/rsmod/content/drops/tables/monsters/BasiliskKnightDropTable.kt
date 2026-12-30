@@ -10,6 +10,7 @@ import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
 import org.rsmod.content.drops.isOnQuest
+import org.rsmod.content.drops.isOnTaskFor
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -40,15 +41,19 @@ public val basiliskKnightDropTable: RSDropTable<Player, DropRollItem> = RSDropTa
         3 weight SharedDropTables.usefulHerb
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 4 weight "obj.rag_baby_basilisk_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_baby_basilisk_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman2")
         }
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
         1 outOf 256 weight "obj.mystic_hat_light" count 1
         1 outOf 1000 weight "obj.poh_trophydrop_basilisk" count 1
         1 outOf 400 weight "obj.dorgesh_construction_bone" count 1
-        // Drops Need Manual (rate): The drop rate of a basilisk jaw is increased to 1/1,000 while on a basilisk Slayer task.
-        1 outOf 5000 weight "obj.basilisk_jaw" count 1
+        1 outOf 1000 weight "obj.basilisk_jaw" count 1 killCondition { player, npc, _ ->
+            player.isOnTaskFor(npc)
+        }
+        1 outOf 5000 weight "obj.basilisk_jaw" count 1 killCondition { player, npc, _ ->
+            !player.isOnTaskFor(npc)
+        }
         1 outOf 5013 weight "obj.dorgesh_construction_bone_curved" count 1
         1 outOf 182 chance clue(ClueTier.Hard)
     },

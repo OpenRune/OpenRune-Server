@@ -45,10 +45,13 @@ class OmnishopScript : PluginScript() {
         }
     }
 
-    private fun ProtectedAccess.sendInfo(shop: Int, index: Int) {
+    internal fun ProtectedAccess.sendInfo(shop: Int, index: Int) {
         if (shop != player.omnishopLastShop) return
         val stock = OmnishopStock.find(shop, index) ?: return
-        player.omnishopSelectedId = index
+        // The client redraws and asks again whenever it receives this, even if it did not change.
+        if (player.omnishopSelectedId != index) {
+            player.omnishopSelectedId = index
+        }
         val text = OmnishopStockHandlers[shop]?.describe(this, stock.row) ?: stock.description()
         runClientScript(INFO_UPDATE.asRSCM(RSCMType.CLIENTSCRIPT), shop, -1, index, text, 1, 0, 1)
     }

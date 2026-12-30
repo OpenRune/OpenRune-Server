@@ -136,80 +136,56 @@ obj = "obj.papaya_tree_seed"
 count = 1
 
 [[main.entries]]
-weight = 8
-shared = "herb"
-
-[[main.entries]]
-weight = 2
-shared = "rareDrop"
-
-[[main.entries]]
-weight = 3
-shared = "gem"
-
-[[main.entries]]
-weight = 277
-nothing = true
-
-[[main.separate_rolls]]
-numerator = 13
-denominator = 128
-
-[[main.separate_rolls.entries]]
-weight = 13
+weight = 65
 obj = "obj.coins"
 count = 30
 
-[[main.separate_rolls]]
-numerator = 7
-denominator = 128
-
-[[main.separate_rolls.entries]]
-weight = 7
+[[main.entries]]
+weight = 35
 obj = "obj.coins"
 count = 180
 
-[[main.separate_rolls]]
-numerator = 5
-denominator = 128
-
-[[main.separate_rolls.entries]]
-weight = 5
+[[main.entries]]
+weight = 25
 obj = "obj.acorn"
 count = 1
 
-[[main.separate_rolls.entries]]
-weight = 5
+[[main.entries]]
+weight = 25
 obj = "obj.limpwurt_seed"
 count = 2
 
-[[main.separate_rolls.entries]]
-weight = 5
+[[main.entries]]
+weight = 25
 obj = "obj.1doseprayerrestore"
 count = 1
 
-[[main.separate_rolls.entries]]
-weight = 5
+[[main.entries]]
+weight = 25
 obj = "obj.steel_arrow"
 count = 15
 
-[[main.separate_rolls]]
-numerator = 3
-denominator = 128
-
-[[main.separate_rolls.entries]]
-weight = 3
+[[main.entries]]
+weight = 15
 obj = "obj.lobster"
 count = 2
 
-[[main.separate_rolls]]
-numerator = 2
-denominator = 128
-
-[[main.separate_rolls.entries]]
-weight = 2
+[[main.entries]]
+weight = 10
 obj = "obj.wilderness_fishing_bait"
 count = 12
+
+[[main.entries]]
+weight = 40
+shared = "herb"
+
+[[main.entries]]
+weight = 10
+shared = "rareDrop"
+
+[[main.entries]]
+weight = 15
+shared = "gem"
 
 [[tertiary]]
 numerator = 1
@@ -234,13 +210,13 @@ count = 1
 numerator = 1
 denominator = 121
 clue = "medium"
-exclude_ring_of_wealth = true
+wilderness_clue_boost = false
 
 [[tertiary]]
 numerator = 1
 denominator = 64
 clue = "medium"
-require_ring_of_wealth = true
+wilderness_clue_boost = true
 
 
 # Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (277 weight)

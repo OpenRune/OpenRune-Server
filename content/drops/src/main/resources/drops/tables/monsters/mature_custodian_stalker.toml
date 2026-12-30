@@ -8,7 +8,7 @@ name = "Mature custodian stalker Drops"
 [[main.entries]]
 weight = 15
 obj = "obj.mcannonball"
-count = "15..30"
+count = "15..20"
 
 [[main.entries]]
 weight = 12

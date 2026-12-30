@@ -488,7 +488,7 @@ coords = "0_49_51_18_29"
 
 [[spawn]]
 npc = "npc.farmer_farming_on_49_51"
-coords = "0_49_51_11_18"
+coords = "0_49_51_13_15"
 
 [[spawn]]
 npc = "npc.farming_gardener_bush_1"
@@ -500,11 +500,11 @@ coords = "0_50_51_26_47"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_49_52_46_26"
+coords = "0_49_52_45_25"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_50_51_22_52"
+coords = "0_50_51_33_53"
 
 [[spawn]]
 npc = "npc.favour_tassie_slipcast"
@@ -820,10 +820,6 @@ coords = "0_49_51_33_19"
 
 [[spawn]]
 npc = "npc.goblin_unarmed_melee_5"
-coords = "0_49_51_34_22"
-
-[[spawn]]
-npc = "npc.goblin_unarmed_melee_5"
 coords = "0_49_51_44_22"
 
 [[spawn]]
@@ -897,10 +893,6 @@ coords = "0_49_51_15_41"
 [[spawn]]
 npc = "npc.goblin_unarmed_melee_7"
 coords = "0_49_51_26_23"
-
-[[spawn]]
-npc = "npc.goblin_unarmed_melee_7"
-coords = "0_49_51_31_31"
 
 [[spawn]]
 npc = "npc.goblin_unarmed_melee_7"
@@ -1375,10 +1367,6 @@ npc = "npc.shadow_maj_multi_scout3"
 coords = "0_48_52_0_8"
 
 [[spawn]]
-npc = "npc.shadow_maj_scout3"
-coords = "0_48_52_0_16"
-
-[[spawn]]
 npc = "npc.sheepsheered"
 coords = "0_50_52_40_14"
 
@@ -1423,20 +1411,8 @@ npc = "npc.shipyard_dog_ball"
 coords = "0_48_50_13_19"
 
 [[spawn]]
-npc = "npc.shipyard_sailing_cat"
-coords = "0_48_50_7_29"
-
-[[spawn]]
-npc = "npc.slice_sergeant_mossfists"
-coords = "0_49_49_34_36"
-
-[[spawn]]
 npc = "npc.slice_sergeant_mossfists_swamp"
-coords = "0_49_49_33_34"
-
-[[spawn]]
-npc = "npc.slice_sergeant_slimetoes"
-coords = "0_49_49_34_36"
+coords = "0_49_49_33_37"
 
 [[spawn]]
 npc = "npc.slice_sergeant_slimetoes_swamp"
@@ -1484,10 +1460,6 @@ coords = "0_52_54_51_28"
 
 [[spawn]]
 npc = "npc.small_bat"
-coords = "0_52_54_59_27"
-
-[[spawn]]
-npc = "npc.small_bat"
 coords = "0_52_54_60_38"
 
 [[spawn]]
@@ -1504,10 +1476,6 @@ coords = "0_51_53_45_61"
 
 [[spawn]]
 npc = "npc.soulbane_tolna_multi"
-coords = "0_51_53_44_60"
-
-[[spawn]]
-npc = "npc.soulbane_tolnaboy"
 coords = "0_51_53_44_60"
 
 [[spawn]]
@@ -1606,3 +1574,10 @@ coords = "0_49_50_13_7"
 npc = "npc.wizardadventuterpg"
 coords = "0_49_50_16_5"
 
+[[spawn]]
+npc = "npc.finlay"
+coords = "0_50_49_45_21"
+
+[[spawn]]
+npc = "npc.monlum"
+coords = "0_50_49_27_10"

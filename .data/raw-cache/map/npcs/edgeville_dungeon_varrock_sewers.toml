@@ -143,24 +143,12 @@ npc = "npc.giant"
 coords = "0_48_153_39_49"
 
 [[spawn]]
-npc = "npc.giant"
-coords = "0_48_153_45_58"
-
-[[spawn]]
 npc = "npc.giant2"
 coords = "0_48_153_27_40"
 
 [[spawn]]
-npc = "npc.giant2"
-coords = "0_48_153_45_51"
-
-[[spawn]]
 npc = "npc.giant3"
 coords = "0_48_153_28_44"
-
-[[spawn]]
-npc = "npc.giant3"
-coords = "0_48_153_50_52"
 
 [[spawn]]
 npc = "npc.giant4"
@@ -288,10 +276,6 @@ coords = "0_48_154_52_26"
 
 [[spawn]]
 npc = "npc.secret_ghost16"
-coords = "0_48_156_47_12"
-
-[[spawn]]
-npc = "npc.secret_ghost_swordsman"
 coords = "0_48_156_47_12"
 
 [[spawn]]
@@ -498,7 +482,7 @@ coords = "0_49_154_44_27"
 
 [[spawn]]
 npc = "npc.deadly_red_spider"
-coords = "0_49_154_47_29"
+coords = "0_49_154_37_29"
 
 [[spawn]]
 npc = "npc.deadly_red_spider"
@@ -833,4 +817,3 @@ npc = "npc.rat_boss_biologist"
 coords = "0_51_154_11_15"
 
 ## Varrock Sewers End
-
