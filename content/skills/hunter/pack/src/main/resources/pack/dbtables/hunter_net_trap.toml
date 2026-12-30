@@ -1,0 +1,8 @@
+[[dbtable.hunter_net_trap]]
+isServerOnly = true
+
+[columns]
+level = "INT"
+
+[[dbrow.hunter_net_trap]]
+level = 29
