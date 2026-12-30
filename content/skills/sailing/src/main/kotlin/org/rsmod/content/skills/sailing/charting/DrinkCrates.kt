@@ -45,11 +45,10 @@ public object DrinkCrates {
             "drink_crate_fishier_stout",
         )
 
-    public val spots: List<ChartingSpot> by lazy { Charting.spotsOf(ChartingType.DrinkCrate) }
+    public val spots: List<ChartingSpot> = Charting.spotsOf(ChartingType.DrinkCrate)
 
-    private val byObj: Map<Int, ChartingSpot> by lazy {
+    private val byObj: Map<Int, ChartingSpot> =
         spots.mapNotNull { spot -> objId(spot)?.let { it to spot } }.toMap()
-    }
 
     public fun obj(spot: ChartingSpot): String = DRINK_OBJS.getValue(spot.key)
 

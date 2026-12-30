@@ -53,7 +53,7 @@ constructor(
     private val collision: CollisionFlagMap,
 ) : PluginScript() {
     private val pending = ArrayList<ChartingSpot>()
-    private val spots: List<ChartingSpot> by lazy { Charting.spotsOf(ChartingType.MermaidGuide) }
+    private val spots: List<ChartingSpot> = Charting.spotsOf(ChartingType.MermaidGuide)
 
     override fun ScriptContext.startup() {
         for (guide in 1..GUIDES) {
