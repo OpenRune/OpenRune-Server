@@ -6,7 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
@@ -35,7 +35,7 @@ public val skeletonCatacombsOfKourendDropTable: RSDropTable<Player, DropRollItem
         4 weight "obj.coins" count 45
         3 weight "obj.coins" count 65
         2 weight "obj.coins" count 1
-        8 weight ringNothing()
+        8 weight nothing()
         5 weight "obj.bronze_bar" count 1
 
         20 weight SharedDropTables.herb

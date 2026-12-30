@@ -1,0 +1,15 @@
+id = "Big frog Level 10"
+npcs = ["npc.medium_frog_nodrops"]
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag_medium_frog_bone"
+count = 1
+quest = "quest_ragandboneman1"
+quest_mode = "during"
+
+[[tertiary]]
+numerator = 1
+denominator = 70
+clue = "beginner"

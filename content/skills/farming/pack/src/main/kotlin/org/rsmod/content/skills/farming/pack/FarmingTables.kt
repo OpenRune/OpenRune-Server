@@ -63,6 +63,7 @@ data class CropSpec(
     val diseaseMax: Int? = null,
     val diseaseLegacy: Boolean = false,
     val deathMinutes: Int? = null,
+    val magicSecateurs: Boolean = false,
 )
 
 data class PatchSpec(val loc: String, val varp: String, val site: String, val coord: CoordGrid)
@@ -110,6 +111,7 @@ object FarmingTables {
     const val COL_ART_STUMP = 27
     const val COL_ROOTS = 28
     const val COL_WOOD_LOC = 29
+    const val COL_MAGIC_SECATEURS = 30
 
     const val COMPOST_KIND = 0
     const val COMPOST_OBJ = 1
@@ -117,6 +119,10 @@ object FarmingTables {
     const val COMPOST_HARVEST_LIVES = 3
     const val COMPOST_DISEASE_CHANCE = 4
     const val COMPOST_DISEASE_DIVISOR = 5
+    const val COMPOST_BUCKETS = 6
+    const val COMPOST_UPGRADES = 7
+    const val COMPOST_CAPACITY = 8
+    const val COMPOST_CHARGES_PER_BUCKET = 9
 
     const val PATCH_KIND = 0
     const val PATCH_PATCHES = 1
@@ -169,7 +175,7 @@ object FarmingTables {
     }
 
     val CROPS: List<CropSpec>
-        get() = LEGACY_CROPS + TREE_CROPS
+        get() = LEGACY_CROPS + SPECIAL_CROPS + TREE_CROPS
 
     /** `crop_index` is persisted in seven bits of the patch varp: never renumber a crop. */
     fun crops(includeRows: Boolean = true) =
@@ -201,6 +207,7 @@ object FarmingTables {
                 column("art_stump", COL_ART_STUMP, VarType.INT)
                 column("roots", COL_ROOTS, VarType.OBJ)
                 column("wood_loc", COL_WOOD_LOC, VarType.LOC)
+                column("magic_secateurs", COL_MAGIC_SECATEURS, VarType.BOOLEAN)
             },
         ) {
             if (!includeRows) return@productionTable
@@ -269,6 +276,7 @@ object FarmingTables {
                     spec.diseaseMax?.let { column(COL_DISEASE_MAX, it) }
                     column(COL_DISEASE_LEGACY, spec.diseaseLegacy)
                     spec.deathMinutes?.let { column(COL_DEATH_MINUTES, it) }
+                    column(COL_MAGIC_SECATEURS, spec.magicSecateurs)
                 }
             }
         }
@@ -281,6 +289,14 @@ object FarmingTables {
             column("harvest_lives", COMPOST_HARVEST_LIVES, VarType.INT)
             column("disease_chance", COMPOST_DISEASE_CHANCE, VarType.INT)
             column("disease_divisor", COMPOST_DISEASE_DIVISOR, VarType.INT)
+            column("buckets", COMPOST_BUCKETS, VarType.OBJ, VarType.STRING, VarType.OBJ)
+            column(
+                "upgrades", COMPOST_UPGRADES,
+                VarType.OBJ, VarType.OBJ, VarType.INT, VarType.OBJ, VarType.OBJ,
+                VarType.INT, VarType.INT, VarType.INT, VarType.STRING,
+            )
+            column("capacity", COMPOST_CAPACITY, VarType.INT)
+            column("charges_per_bucket", COMPOST_CHARGES_PER_BUCKET, VarType.INT)
 
             fun compost(
                 kind: String,
@@ -297,6 +313,7 @@ object FarmingTables {
                     column(COMPOST_HARVEST_LIVES, harvestLives)
                     column(COMPOST_DISEASE_CHANCE, diseaseChance)
                     column(COMPOST_DISEASE_DIVISOR, diseaseDivisor)
+                    FarmingCompostTable.write(this, kind)
                 }
 
             // UNVERIFIED: disease_chance for disease_legacy crops is an inherited approximation (guess)

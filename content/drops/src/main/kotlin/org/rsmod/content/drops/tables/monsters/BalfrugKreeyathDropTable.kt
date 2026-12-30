@@ -9,6 +9,7 @@ import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
+import org.rsmod.content.drops.isOnQuest
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -30,7 +31,7 @@ public val balfrugKreeyathDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         2 weight "obj.3dose2strength" count 1
         3 outOf 16129 separate "obj.zamorak_spear" count 1
         124 outOf 16129 separate "obj.coins" count 1300..1400
-        1 outOf 1524 separate rsPlayerWeightedTable {
+        3 outOf 1524 separate rsPlayerWeightedTable {
             1 weight "obj.godwars_godsword_blade1" count 1
             1 weight "obj.godwars_godsword_blade2" count 1
             1 weight "obj.godwars_godsword_blade3" count 1
@@ -39,10 +40,7 @@ public val balfrugKreeyathDropTable: RSDropTable<Player, DropRollItem> = RSDropT
         2 weight nothing()
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 20 weight "obj.nex_frozen_key_zamorak" count 1 condition { player ->
-            // Drops Need Manual: Frozen key pieces are only dropped during The Frozen Door miniquest.
-             true
-        }
+        1 outOf 20 weight "obj.nex_frozen_key_zamorak" count 1 condition { player -> player.isOnQuest("miniquest_frozendoor") }
         1 outOf 121 chance clue(ClueTier.Hard)
     },
 )

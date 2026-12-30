@@ -20,6 +20,8 @@ romeo_juliet_return_tile = 64720
 shield_of_arrav_state = 64630
 witchs_house_state = 64760
 bim_return_tile = 64770
+corsair_curse_return_tile = 65466
+corsair_curse_first_report = 65467
 
 [gamevals.varbit]
 romeo_juliet_progress = 64720
@@ -66,6 +68,8 @@ black_knights_progress = 64780
 notarrav_call_wait = 64630
 witchs_house_shed_unlocked = 64760
 witchs_house_progress = 64761
+dwarf_cannon_progress = 64810
+dwarf_cannon_repairs = 64811
 
 [gamevals.bas]
 waterfall_wading = 1
@@ -80,6 +84,12 @@ misthalin_gem_zenyte = 32349
 misthalin_gem_ruby = 2586
 misthalin_gem_sapphire = 32345
 misthalin_gem_emerald = 32334
+dwarf_cannon_tool1 = 15328
+dwarf_cannon_tool1_picked = 15326
+dwarf_cannon_tool2 = 15330
+dwarf_cannon_tool2_picked = 15329
+dwarf_cannon_tool3 = 15332
+dwarf_cannon_tool3_picked = 15331
 
 [gamevals.timer]
 restless_ghost_coffin_ghost = 123
@@ -104,6 +114,12 @@ pmoon_ruins_ancient_prison = 62811
 pmoon_ruins_earthbound_cavern = 62812
 pmoon_ruins_streambound_cavern = 62813
 pmoon_ruins_vault = 62814
+pmoon_ruins_spawn_sulphur_nagua = 62815
+pmoon_ruins_spawn_cockatrice = 62816
+pmoon_ruins_spawn_earthbound_moth = 62817
+pmoon_ruins_spawn_streambound_moth = 62818
+pmoon_ruins_spawn_grimy_lizard = 62819
+pmoon_ruins_spawn_little_frog = 62820
 daddys_home_furniture_kitchen_stool = 63420
 daddys_home_furniture_bedroom_stool = 63421
 daddys_home_furniture_chair = 63422
@@ -135,6 +151,7 @@ witchs_house_boxes_thread = 63443
 witchs_house_boxes_gloves = 63444
 music_modern_camdozaal_ruins = 59047
 music_modern_camdozaal_vault = 59048
+music_modern_corsair_cove = 63614
 
 [gamevals.enum]
 daddys_home_hammers = 65460
@@ -163,9 +180,11 @@ pmoon_ruins_streambound_cavern = 32451
 pmoon_ruins_vault = 32452
 camdozaal_ruins = 32739
 camdozaal_vault = 32740
+corsair_cove = 32741
 
 [gamevals.mesanim]
 priest_peril_concerned = 64790
+corsair_curse_chant = 65525
 
 [gamevals.npc]
 notarrav = 64630
@@ -182,3 +201,4 @@ witchs_house_experiment_dead = 64761
 bim_flex = 64770
 bim_aftermath = 64771
 bim_pillar_settle = 64772
+corsair_curse_ithoi_slain = 65512

@@ -50,6 +50,7 @@ farming_growth_real_minute = 64451
 farming_growth_real_millis = 64452
 farming_growth_minute = 64453
 farming_growth_millis = 64454
+farming_bounty_uses = 64516
 
 [gamevals.queue]
 farming_guild_refusal = 64461
@@ -101,6 +102,7 @@ farming_torstol = 63646
 farming_snape_grass = 63647
 farming_huasca = 63648
 farming_white_lily = 63649
+farming_goutweed = 63612
 farming_oak = 63756
 farming_willow = 63757
 farming_maple = 63758

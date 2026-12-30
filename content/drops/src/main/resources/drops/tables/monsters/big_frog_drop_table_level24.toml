@@ -1,0 +1,58 @@
+id = "Big frog Level 24"
+npcs = ["npc.medium_frog"]
+
+[main]
+total = 128
+name = "Big frog Level 24"
+
+[[main.entries]]
+weight = 10
+obj = "obj.waterrune"
+count = 12
+
+[[main.entries]]
+weight = 10
+obj = "obj.earthrune"
+count = 12
+
+[[main.entries]]
+weight = 7
+obj = "obj.naturerune"
+count = 4
+
+[[main.entries]]
+weight = 6
+obj = "obj.cosmicrune"
+count = 2
+
+[[main.entries]]
+weight = 44
+obj = "obj.coins"
+count = 5
+
+[[main.entries]]
+weight = 26
+obj = "obj.coins"
+count = 15
+
+[[main.entries]]
+weight = 23
+nothing = true
+
+[[main.entries]]
+weight = 1
+obj = "obj.water_talisman"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.earth_talisman"
+count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag_medium_frog_bone"
+count = 1
+quest = "quest_ragandboneman1"
+quest_mode = "during"

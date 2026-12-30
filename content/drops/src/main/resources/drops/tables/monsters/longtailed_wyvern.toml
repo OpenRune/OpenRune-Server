@@ -88,9 +88,41 @@ obj = "obj.unidentified_torstol"
 count = 1
 
 [[main.entries]]
+weight = 9
+shared = "combatHerb"
+multiplier = 2
+
+[[main.entries]]
 weight = 2
 obj = "obj.seaweed_seed"
 count = 12
+
+[[main.entries]]
+weight = 2
+obj = "obj.ranarr_seed"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.yew_seed"
+count = 1
+
+[[main.entries]]
+weight = 1
+shared = "treeHerbSeed"
+
+[[main.entries]]
+weight = 1
+
+[[main.entries.table]]
+weight = 1
+obj = "obj.mahogany_seed"
+count = 1
+
+[[main.entries.table]]
+weight = 2
+obj = "obj.teak_seed"
+count = 1
 
 [[main.entries]]
 weight = 8
@@ -152,10 +184,6 @@ weight = 2
 obj = "obj.fossil_volcanic_ash"
 count = "20..60"
 
-[[main.entries]]
-weight = 14
-nothing = true
-
 [[main.separate_rolls]]
 numerator = 1
 denominator = 512
@@ -174,186 +202,6 @@ weight = 1
 obj = "obj.granite_boots"
 count = 1
 
-[[main.separate_rolls]]
-numerator = 10
-denominator = 437
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_kwuarm"
-count = 2
-
-[[main.separate_rolls]]
-numerator = 10
-denominator = 547
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_cadantine"
-count = 2
-
-[[main.separate_rolls]]
-numerator = 10
-denominator = 547
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_dwarf_weed"
-count = 2
-
-[[main.separate_rolls]]
-numerator = 10
-denominator = 729
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.unidentified_lantadyme"
-count = 2
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 58
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.ranarr_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 5
-denominator = 5491
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.snapdragon_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 10
-denominator = 13977
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.torstol_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 2
-denominator = 3075
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.watermelon_seed"
-count = 15
-
-[[main.separate_rolls]]
-numerator = 2
-denominator = 3075
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.willow_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 2
-denominator = 607
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.mahogany_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 10
-denominator = 17083
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.maple_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 2
-denominator = 333
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.teak_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 10
-denominator = 1147
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.yew_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 5
-denominator = 10982
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.papaya_tree_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 2
-denominator = 5125
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.magic_tree_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 3075
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.palm_tree_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 5
-denominator = 19219
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.spirit_tree_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 5125
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.dragonfruit_tree_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 2
-denominator = 15375
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.celastrus_tree_seed"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 2
-denominator = 15375
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.redwood_tree_seed"
-count = 1
-
 [[tertiary]]
 numerator = 1
 denominator = 12000
@@ -364,6 +212,3 @@ count = 1
 numerator = 1
 denominator = 112
 clue = "hard"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (14 weight)

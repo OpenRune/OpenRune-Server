@@ -361,6 +361,8 @@ class BossEncounter(
             HitType.DragonfireMetal,
             HitType.DragonfireElvarg,
             HitType.DragonfireVorkath,
+            HitType.DragonfireKing,
+            HitType.DragonfireKingSpecial,
             HitType.WyvernIce -> vars[PROTECT_FROM_MAGIC] > 0
             HitType.Typeless -> false
         }

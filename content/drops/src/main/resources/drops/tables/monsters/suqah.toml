@@ -10,7 +10,7 @@ numerator = 1
 denominator = 2
 obj = "obj.lunar_tiara"
 count = 1
-quest = "quest_lunardiplomacyafteraskingmeteoraaboutherheadgear"
+quest = "quest_lunardiplomacy"
 quest_mode = "during"
 
 [main]

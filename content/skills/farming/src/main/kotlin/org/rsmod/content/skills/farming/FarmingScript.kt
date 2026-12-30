@@ -24,6 +24,7 @@ class FarmingScript @Inject constructor(
     private val farming: FarmingService,
     private val compost: FarmingCompostService,
     private val treeChop: FarmingTreeChop,
+    private val scarecrow: FarmingScarecrow,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         for (patch in FarmingPatches.all) {
@@ -50,6 +51,10 @@ class FarmingScript @Inject constructor(
         val parent = ServerCacheManager.getObject(loc)
         val shown = parent?.multiLoc?.getOrNull(state.transmit(state.crop))
         val action = shown?.let(ServerCacheManager::getObject)?.actions?.getOpOrNull(op - 1)?.lowercase()
+        if (action == "remove" && state.scarecrow) {
+            with(scarecrow) { remove(patch) }
+            return
+        }
         with(farming) {
             when {
                 action == "rake" -> rake(patch, bound)
@@ -71,10 +76,17 @@ class FarmingScript @Inject constructor(
             with(compost) { apply(patch, obj, slot) }
             return
         }
+        if (obj == FarmingScarecrow.SCARECROW || (obj == SPADE && farming.state(player, patch).scarecrow)) {
+            with(scarecrow) {
+                if (obj == SPADE) remove(patch) else place(patch)
+            }
+            return
+        }
         with(farming) {
             when {
                 obj == SPADE -> if (!dig(patch)) mes(NOTHING)
                 obj == RAKE -> rake(patch, bound)
+                obj == EMPTY_POT -> fillPot(patch)
                 obj == PLANT_CURE -> plantCure(patch)
                 WateringCans.isCan(obj) -> water(patch, obj, slot)
                 FarmingCrops.bySeed(obj) != null -> plant(patch, obj, slot)
@@ -84,6 +96,7 @@ class FarmingScript @Inject constructor(
     }
 
     private companion object {
+        const val EMPTY_POT = "obj.plantpot_empty"
         const val TIMER_TRANSMIT = "timer.farming_transmit"
         const val TRANSMIT_INTERVAL = 10
         val HARVEST_OPS = setOf("harvest", "collect")

@@ -253,9 +253,11 @@ constructor(
             furnishAntechamber(player, copy)
         }
         for (spawn in RuinsParts.SPAWNS.filter { it.part.rowId == part.rowId }) {
-            val npc = Npc(spawn.npc, copy.toRegion(spawn.tile))
-            npcRepo.add(npc, Int.MAX_VALUE)
-            copy.npcs += npc
+            for (tile in spawn.tiles) {
+                val npc = Npc(spawn.npc, copy.toRegion(tile))
+                npcRepo.add(npc, Int.MAX_VALUE)
+                copy.npcs += npc
+            }
         }
         if (part.campVarbit != null && !part.built(player)) {
             unbuildCamp(copy, part)

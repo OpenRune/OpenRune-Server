@@ -12,11 +12,14 @@ import org.rsmod.api.script.onOpContentLocU
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerQueueWithArgs
+import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 class WaterSourceScript : PluginScript() {
     private var wateringCans = emptySet<Int>()
+    private val emptyBucket = checkNotNull(ServerCacheManager.getItem("obj.bucket_empty"))
 
     override fun ScriptContext.startup() {
         wateringCans = water_container_fills.filterValuesNotNull()
@@ -25,6 +28,7 @@ class WaterSourceScript : PluginScript() {
         onOpHeld4("obj.zeah_wateringcan") {
             mes("Your can has ${vars["varbit.zeah_wateringcan_charges"]} charges remaining.")
         }
+        onOpHeld4("obj.bucket_water") { emptyWaterBucket(it.inventory, it.slot) }
         onOpContentLocU("content.water_source") { fill(it) { true } }
         // UNVERIFIED: other pumps follow Falador's source-free message (live capture).
         onOpContentLocU("content.water_source_pump") { fill(it, sourceSuffix = "") { true } }
@@ -39,6 +43,17 @@ class WaterSourceScript : PluginScript() {
                 mes("There really isn't enough water in here to do that.")
             }
         }
+    }
+
+    private fun ProtectedAccess.emptyWaterBucket(inventory: Inventory, slot: Int) {
+        if (!inventory[slot].isType("obj.bucket_water")) {
+            return
+        }
+        if (invReplaceSlot(inventory, slot, 1, emptyBucket).failure) {
+            return
+        }
+        spam("You empty the contents of the bucket on the floor.")
+        player.afterInventoryUpdates { soundSynth("synth.fishboss_empty_bucket") }
     }
 
     private fun ProtectedAccess.fill(

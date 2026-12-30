@@ -6,10 +6,10 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -17,6 +17,7 @@ import org.rsmod.game.entity.Player
 public val amoxliatlDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Amoxliatl Drops",
     npcs = npcs("npc.amoxliatl"),
+    mainRolls = 2,
     mainTable = rsPlayerWeightedTable(total = 58) {
         name("Amoxliatl Drops")
         2 weight "obj.rune_mace" count 1
@@ -38,10 +39,12 @@ public val amoxliatlDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         2 weight "obj.cert_water_orb" count 10..20
         2 weight "obj.water_talisman" count 1
         1 weight "obj.huasca_seed" count 1
-        6 outOf 10 separate "obj.frozen_tear" count 2..4
-        3 outOf 10 separate "obj.frozen_tear" count 5..10
-        1 outOf 10 separate "obj.frozen_tear" count 10..20
-        2 weight nothing()
+        10 outOf 10 separate rsPlayerWeightedTable(total = 10) {
+            6 weight "obj.frozen_tear" count 2..4
+            3 weight "obj.frozen_tear" count 5..10
+            1 weight "obj.frozen_tear" count 10..20
+        }
+        2 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 25 weight "obj.pendant_of_ates_empty" count 1

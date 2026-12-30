@@ -84,7 +84,7 @@ coords = "1_42_83_52_22"
 
 [[spawn]]
 npc = "npc.dorgesh_female_council_1"
-coords = "0_42_83_28_47"
+coords = "0_42_83_25_43"
 
 [[spawn]]
 npc = "npc.dorgesh_female_council_2"
@@ -100,7 +100,7 @@ coords = "0_42_82_60_15"
 
 [[spawn]]
 npc = "npc.dorgesh_female_lamp_seller"
-coords = "0_42_83_35_9"
+coords = "0_42_83_32_7"
 
 [[spawn]]
 npc = "npc.dorgesh_female_patrol1"

@@ -6,6 +6,7 @@ import org.rsmod.api.db.gateway.GameDbManager
 import org.rsmod.api.db.gateway.model.fold
 import org.rsmod.api.net.central.CentralSocialResult
 import org.rsmod.api.net.central.CentralSocialService
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.social.writeSocialMessage
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -18,6 +19,14 @@ constructor(
     private val social: CentralSocialService,
 ) : MessageHandler<SetChatFilterSettings> {
     override fun handle(player: Player, message: SetChatFilterSettings) {
+        if (message.privateChatFilter in PRIVATE_FILTERS) {
+            VarPlayerIntMapSetter.set(
+                player,
+                "varbit.chat_filter_private",
+                message.privateChatFilter,
+            )
+        }
+
         val uid = player.uid
         val characterId = player.characterId
 
@@ -68,5 +77,9 @@ constructor(
                 )
             },
         )
+    }
+
+    private companion object {
+        private val PRIVATE_FILTERS = 0..2
     }
 }

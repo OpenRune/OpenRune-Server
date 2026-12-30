@@ -1,6 +1,6 @@
 [[spawn]]
 npc = "npc.aluft_gnome_mage"
-coords = "0_48_49_48_23"
+coords = "0_48_49_43_25"
 
 [[spawn]]
 npc = "npc.armourmaking_wizard"

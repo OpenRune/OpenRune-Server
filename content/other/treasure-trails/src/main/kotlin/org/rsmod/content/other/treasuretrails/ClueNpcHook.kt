@@ -118,7 +118,8 @@ constructor(
         tier: TrailTierRow,
         praise: String? = null,
         epilogue: String? = null,
-        obtained: Boolean = false,
+        /** Sherlock hands his reward over; the master part merge says "obtained" instead. */
+        handedOver: Boolean = false,
     ) {
         val given = advance(tier) ?: return
         val name = npcVisType(npc).name
@@ -126,9 +127,9 @@ constructor(
         val modern = TrailTiers.newWording(tier)
         val text =
             when {
+                casket && modern && handedOver -> "You've been given a casket!"
                 casket && modern -> MasterParts.CASKET
                 casket -> "$name has given you a casket!"
-                modern && obtained -> MasterParts.NEW_CLUE
                 modern -> "You've been given a new clue!"
                 else -> "$name has given you another clue scroll!"
             }
@@ -228,7 +229,7 @@ constructor(
                 return
             }
             if (TrailFlow.clueSlot(player, tier) == null) return
-            completeTalk(npc, tier, obtained = true)
+            completeTalk(npc, tier, praise = SHERLOCK_PRAISE, handedOver = true)
             return
         }
         val task = TrailCharlieTaskRow.all().firstOrNull { it.step.rowId == step.rowId } ?: return
@@ -241,7 +242,7 @@ constructor(
         }
         if (TrailFlow.clueSlot(player, tier) == null) return
         if (!worn && invDel(inv, item, 1).failure) return
-        completeTalk(npc, tier, obtained = true)
+        completeTalk(npc, tier)
     }
 
     private suspend fun ProtectedAccess.faloSong(npc: Npc, tier: TrailTierRow, step: ClueStep) {
@@ -318,6 +319,7 @@ constructor(
 
     private companion object {
         const val ABBOT_EPILOGUE = "I must say, I despise the equipment you have chosen to wear."
+        const val SHERLOCK_PRAISE = "Fantastic! Here, have this."
         const val MIN_MAGIC_ATTACK = 100
         const val MIN_MELEE_STRENGTH = 100
         const val MIN_RANGED_ATTACK = 180

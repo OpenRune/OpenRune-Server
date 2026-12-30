@@ -55,10 +55,6 @@ npc = "npc.bond_james_bond"
 coords = "0_49_54_34_5"
 
 [[spawn]]
-npc = "npc.bond_james_visible"
-coords = "0_49_54_34_5"
-
-[[spawn]]
 npc = "npc.brownbear"
 coords = "0_50_54_30_44"
 
@@ -184,7 +180,7 @@ coords = "0_50_54_26_2"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_50_53_32_63"
+coords = "0_50_53_29_63"
 
 [[spawn]]
 npc = "npc.gambler2"
@@ -367,8 +363,8 @@ npc = "npc.qip_soa_thief_male01"
 coords = "0_49_52_48_57"
 
 [[spawn]]
-npc = "npc.qip_soa_thief_male01"
-coords = "0_50_52_30_63"
+npc = "npc.qip_soa_thief_male02"
+coords = "0_50_53_29_0"
 
 [[spawn]]
 npc = "npc.queen_ellamaria"
@@ -424,7 +420,7 @@ coords = "0_50_53_25_23"
 
 [[spawn]]
 npc = "npc.tramp"
-coords = "0_50_53_35_9"
+coords = "0_50_53_41_14"
 
 [[spawn]]
 npc = "npc.tramppg"
@@ -750,15 +746,11 @@ coords = "0_50_53_51_26"
 
 ## Varrock East Bank Center
 
-[[spawn]]
-npc = "npc.deadman_guard_varrock"
-coords = "0_50_53_51_29"
-
 ## Varrock General Store
 
 [[spawn]]
 npc = "npc.generalassistant2"
-coords = "0_50_53_17_19"
+coords = "0_50_53_17_22"
 
 [[spawn]]
 npc = "npc.generalshopkeeper2"
@@ -773,6 +765,10 @@ coords = "0_49_54_20_42"
 [[spawn]]
 npc = "npc.ge_expert_herbs"
 coords = "0_49_54_20_25"
+
+[[spawn]]
+npc = "npc.clue_hunter_arthur"
+coords = "0_49_54_22_13"
 
 [[spawn]]
 npc = "npc.ge_expert_ores"
@@ -816,7 +812,7 @@ coords = "0_50_52_35_55"
 
 [[spawn]]
 npc = "npc.man2"
-coords = "1_50_52_34_57"
+coords = "1_50_52_22_58"
 
 ## Varrock House Poor Houses
 
@@ -1142,15 +1138,15 @@ coords = "0_27_77_57_42"
 
 [[spawn]]
 npc = "npc.vm_school_boy_brunnete"
-coords = "0_27_77_13_42"
+coords = "0_27_77_12_37"
 
 [[spawn]]
 npc = "npc.vm_school_boy_brunnete"
-coords = "0_27_77_21_15"
+coords = "0_27_77_25_15"
 
 [[spawn]]
 npc = "npc.vm_school_boy_brunnete"
-coords = "0_27_77_25_42"
+coords = "0_27_77_26_46"
 
 [[spawn]]
 npc = "npc.vm_school_boy_brunnete"
@@ -1158,7 +1154,7 @@ coords = "0_27_77_31_52"
 
 [[spawn]]
 npc = "npc.vm_school_boy_brunnete"
-coords = "0_27_77_44_42"
+coords = "0_27_77_44_37"
 
 [[spawn]]
 npc = "npc.vm_school_boy_brunnete"
@@ -1268,3 +1264,6 @@ coords = "0_50_52_60_55"
 
 ## Varrock Zamorak Temple End
 
+[[spawn]]
+npc = "npc.man2"
+coords = "0_50_52_48_58"
