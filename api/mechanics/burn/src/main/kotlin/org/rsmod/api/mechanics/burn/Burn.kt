@@ -1,7 +1,5 @@
 package org.rsmod.api.mechanics.burn
 
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.done.hitmark_groups
 import org.rsmod.api.config.refs.params
@@ -9,7 +7,6 @@ import org.rsmod.api.npc.hit.modifier.NpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
-import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Npc
@@ -26,6 +23,9 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
         val stacks = read(target)
         val slot = (0 until MAX_STACKS).firstOrNull { remainingHits(stacks, it) == 0 } ?: return false
         write(target, stacks or (STACK_HITS shl (slot * BITS_PER_STACK)))
+        if (target is Player) {
+            updateNextHit(target)
+        }
         if (stacks == 0) {
             startTimer(target)
         }
@@ -47,9 +47,9 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
 
     public fun clear(target: PathingEntity) {
         write(target, 0)
-        when (target) {
-            is Npc -> target.clearTimer(NPC_TIMER)
-            is Player -> target.clearTimer(PLAYER_TIMER)
+        stopTimer(target)
+        if (target is Player) {
+            updateNextHit(target)
         }
     }
 
@@ -72,16 +72,18 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
         }
 
         queueDamage(target, damage)
+        write(target, next)
         if (next == 0) {
-            clear(target)
-        } else {
-            write(target, next)
+            stopTimer(target)
+        }
+        if (target is Player && activeStacks(next) < damage) {
+            target.queue(NEXT_HIT_QUEUE, 1)
         }
     }
 
-    /** The client only redraws the burn entry of the buff bar when it is started again. */
-    internal fun refreshBuff(player: Player) {
-        player.runClientScript(BUFF_BAR_START, BURN_BUFF, 0)
+    /** Live lowers the next hit one tick after the pulse that ends a stack. */
+    internal fun updateNextHit(player: Player) {
+        VarPlayerIntMapSetter.set(player, BUFF_NEXT_HIT_VAR, activeStacks(read(player)))
     }
 
     private fun queueDamage(target: PathingEntity, damage: Int) {
@@ -118,6 +120,13 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
         }
     }
 
+    private fun stopTimer(target: PathingEntity) {
+        when (target) {
+            is Npc -> target.clearTimer(NPC_TIMER)
+            is Player -> target.clearTimer(PLAYER_TIMER)
+        }
+    }
+
     private fun read(target: PathingEntity): Int =
         when (target) {
             is Npc -> target.vars[NPC_VAR]
@@ -128,14 +137,14 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
         when (target) {
             is Npc -> target.vars[NPC_VAR] = value
             is Player -> {
-                val stacks = (0 until MAX_STACKS).count { remainingHits(value, it) > 0 }
                 VarPlayerIntMapSetter.set(target, PLAYER_VAR, value)
                 VarPlayerIntMapSetter.set(target, BUFF_DAMAGE_VAR, remainingDamage(target))
-                VarPlayerIntMapSetter.set(target, BUFF_NEXT_HIT_VAR, stacks)
-                refreshBuff(target)
             }
         }
     }
+
+    private fun activeStacks(stacks: Int): Int =
+        (0 until MAX_STACKS).count { remainingHits(stacks, it) > 0 }
 
     private fun remainingHits(stacks: Int, slot: Int): Int =
         (stacks shr (slot * BITS_PER_STACK)) and STACK_MASK
@@ -143,13 +152,11 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
     public companion object {
         public const val NPC_TIMER: String = "timer.burn_npc"
         public const val PLAYER_TIMER: String = "timer.burn_player"
+        internal const val NEXT_HIT_QUEUE = "queue.burn_next_hit"
         private const val NPC_VAR = "varn.burn_stacks"
         private const val PLAYER_VAR = "varp.burn_stacks"
         private const val BUFF_DAMAGE_VAR = "varbit.player_own_burn_damage_total"
         private const val BUFF_NEXT_HIT_VAR = "varbit.player_own_burn_damage_hitsplat_size"
-        private val BURN_BUFF = "struct.buff_burn".asRSCM(RSCMType.STRUCT)
-        private val BUFF_BAR_START =
-            "clientscript.[clientscript,buff_bar_start]".asRSCM(RSCMType.CLIENTSCRIPT)
         private const val MAX_STACKS = 5
         private const val STACK_HITS = 10
         private const val TICK_INTERVAL = 4

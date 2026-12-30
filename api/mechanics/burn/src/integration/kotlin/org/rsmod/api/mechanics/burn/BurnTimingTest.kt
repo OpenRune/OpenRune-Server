@@ -113,8 +113,10 @@ class BurnTimingTest {
 
             assertTrue(burn.inflict(player))
             assertBuff(damage = 19, stacks = 2)
-            burn.tick(player)
-            assertBuff(damage = 17, stacks = 2)
+            repeat(9) { burn.tick(player) }
+            assertBuff(damage = 1, stacks = 2)
+            advance(ticks = 1)
+            assertBuff(damage = 1, stacks = 1)
 
             burn.clear(player)
             assertBuff(damage = 0, stacks = 0)
