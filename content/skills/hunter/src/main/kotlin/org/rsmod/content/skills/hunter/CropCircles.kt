@@ -1,9 +1,9 @@
 package org.rsmod.content.skills.hunter
 
-import dev.or2.central.account.Rights
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.SpotanimType
+import dev.or2.central.account.Rights
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.game.process.GameLifecycle
