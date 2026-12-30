@@ -345,7 +345,14 @@ class RunecraftActionTest {
         }
         fun snapshot() = player.inv.objs.map { it?.let { obj -> obj.id to obj.count } }
         fun air() = run { craftRune(RunecraftingRunesRow.getRow("dbrow.runecrafting_rune_air"), XP_MODS) }
-        fun combo() = run { craftCombination(ComboruneRecipeRow.getRow("dbrow.mist_from_wateraltar"), XP_MODS) }
+        fun combo() = run {
+            craftCombination(
+                ComboruneRecipeRow.getRow("dbrow.mist_from_wateraltar"),
+                XP_MODS,
+                RunecraftLootTracker(),
+                "loc.water_altar".asRSCM(),
+            )
+        }
 
         fun run(action: suspend ProtectedAccess.() -> Unit) {
             player.activeCoroutine = coroutine
