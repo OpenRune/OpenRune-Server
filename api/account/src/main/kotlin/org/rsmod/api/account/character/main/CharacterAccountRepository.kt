@@ -11,6 +11,7 @@ import dev.or2.central.account.TrustedDeviceData
 import dev.or2.central.account.TwoFactorAuthData
 import dev.or2.sql.OpenRuneSql
 import jakarta.inject.Inject
+import java.sql.SQLException
 import java.sql.Statement
 import java.sql.Timestamp
 import java.time.LocalDateTime
@@ -132,6 +133,74 @@ constructor(
             ps.setString(1, worldType.key)
             ps.setInt(2, accountId)
             ps.executeUpdate()
+        }
+    }
+
+    public fun isDisplayNameTaken(
+        connection: DatabaseConnection,
+        displayName: String,
+        characterId: Int,
+    ): Boolean {
+        val sql =
+            """
+            SELECT EXISTS (
+                SELECT 1 FROM account_characters
+                WHERE LOWER(TRIM(display_name)) = LOWER(TRIM(?)) AND id <> ?
+            ) OR EXISTS (
+                SELECT 1 FROM display_name_holds
+                WHERE LOWER(TRIM(held_name)) = LOWER(TRIM(?))
+                  AND release_at > CURRENT_TIMESTAMP
+                  AND (source_character_id IS NULL OR source_character_id <> ?)
+            )
+            """
+                .trimIndent()
+        return connection.prepareStatement(sql).use { ps ->
+            ps.setString(1, displayName)
+            ps.setInt(2, characterId)
+            ps.setString(3, displayName)
+            ps.setInt(4, characterId)
+            ps.executeQuery().use { rs -> rs.next() && rs.getBoolean(1) }
+        }
+    }
+
+    public fun assignDisplayNameIfAvailable(
+        connection: DatabaseConnection,
+        displayName: String,
+        characterId: Int,
+    ): Boolean {
+        val sql =
+            """
+            UPDATE account_characters
+            SET display_name = ?
+            WHERE id = ?
+              AND NOT EXISTS (
+                  SELECT 1 FROM account_characters
+                  WHERE LOWER(TRIM(display_name)) = LOWER(TRIM(?)) AND id <> ?
+              )
+              AND NOT EXISTS (
+                  SELECT 1 FROM display_name_holds
+                  WHERE LOWER(TRIM(held_name)) = LOWER(TRIM(?))
+                    AND release_at > CURRENT_TIMESTAMP
+                    AND (source_character_id IS NULL OR source_character_id <> ?)
+              )
+            """
+                .trimIndent()
+        return try {
+            connection.prepareStatement(sql).use { ps ->
+                ps.setString(1, displayName)
+                ps.setInt(2, characterId)
+                ps.setString(3, displayName)
+                ps.setInt(4, characterId)
+                ps.setString(5, displayName)
+                ps.setInt(6, characterId)
+                ps.executeUpdate() == 1
+            }
+        } catch (e: SQLException) {
+            if (e.sqlState == UNIQUE_VIOLATION_SQL_STATE) {
+                false
+            } else {
+                throw e
+            }
         }
     }
 
@@ -534,5 +603,9 @@ constructor(
             }
             ps.executeBatch()
         }
+    }
+
+    private companion object {
+        private const val UNIQUE_VIOLATION_SQL_STATE = "23505"
     }
 }

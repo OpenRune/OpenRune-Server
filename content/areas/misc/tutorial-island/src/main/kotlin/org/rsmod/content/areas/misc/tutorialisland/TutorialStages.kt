@@ -1,6 +1,5 @@
 package org.rsmod.content.areas.misc.tutorialisland
 
-import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.boolVarBit
@@ -39,18 +38,21 @@ internal var Player.pollAccessLocation by intVarBit("varbit.poll_access_location
 internal var Player.pollVoteStatus by intVarBit("varbit.poll_vote_status")
 internal var Player.pollPollRunning by intVarBit("varbit.poll_pollrunning")
 
-internal val RUN_TOGGLED = AttributeKey<Boolean>(temp = true)
-internal val LAST_RUN_STATE = AttributeKey<Int>(temp = true)
+internal var Player.tutorialInterfaceStage by intVarBit("varbit.tutorial_interface_stage")
+internal var Player.tutorialInterfaceWasOpen by boolVarBit("varbit.tutorial_interface_was_open")
+internal var Player.tutorialNameLookupToken by intVarBit("varbit.tutorial_name_lookup_token")
+internal var Player.tutorialDesignDone by boolVarBit("varbit.tutorial_design_done")
+internal var Player.tutorialExperienceChosen by boolVarBit("varbit.tutorial_experience_chosen")
+internal var Player.tutorialRunToggled by boolVarBit("varbit.tutorial_run_toggled")
+internal var Player.tutorialPollBuildPhase by intVarBit("varbit.tutorial_poll_build_phase")
+internal var Player.tutorialRatDenialOpen by boolVarBit("varbit.tutorial_rat_denial_open")
+internal var Player.tutorialJonCalloutShown by boolVarBit("varbit.tutorial_jon_callout_shown")
+internal var Player.tutorialShrimpHint by intVarBit("varbit.tutorial_shrimp_hint")
+internal var Player.displayNameChangedThisSession by
+    boolVarBit("varbit.displayname_changedthissession")
+internal var Player.tutorialExperience by intVarp("varp.tutorial_island_experience")
 
 private const val TUTORIAL_LEVEL_CAP = 3
-
-private val TUTORIAL_EXPERIENCE = AttributeKey<Int>(persistenceKey = "tutorial_island_experience")
-
-internal var Player.tutorialExperience: Int
-    get() = attr[TUTORIAL_EXPERIENCE] ?: TutorialExperience.NEW
-    set(value) {
-        attr[TUTORIAL_EXPERIENCE] = value
-    }
 
 internal object TutorialExperience {
     const val NEW = 0
@@ -172,6 +174,10 @@ internal object TutorialCoords {
     val LUMBRIDGE_DEFAULT = CoordGrid(3221, 3218, 0)
     val QUEST_HOUSE = CoordGrid(3086, 3125, 0)
     val CELLAR = CoordGrid(3088, 9520, 0)
+    val QUEST_CELLAR_LADDER = CoordGrid(3088, 9520, 0)
+    val QUEST_SURFACE_LADDER = CoordGrid(3088, 3120, 0)
+    val COMBAT_CELLAR_LADDER = CoordGrid(3111, 9525, 0)
+    val COMBAT_SURFACE_LADDER = CoordGrid(3111, 3125, 0)
 }
 
 internal object TutorialNpc {
@@ -246,12 +252,6 @@ internal object TutorialLoc {
     const val ANVIL = "loc.anvil"
     const val RANGE = "loc.newbierange"
     const val FIRE = "loc.fire"
-    const val INVISWALL = "loc.inviswall"
-    const val INACTIVE_POOR_DOOR = "loc.inactivepoordoor"
-    const val INACTIVE_FENCE_GATE_L = "loc.inactivefencegate_l"
-    const val INACTIVE_FENCE_GATE_R = "loc.inactivefencegate_r"
-    const val INACTIVE_METAL_GATE_L = "loc.inacmetalgateopenl"
-    const val INACTIVE_METAL_GATE_R = "loc.inacmetalgateopenr"
     const val BANK_BOOTH = "loc.newbiebankbooth"
     const val POLL_BOOTH = "loc.pollbooth_green"
     const val LADDER_DOWN = "loc.newbieladdertop1"
@@ -271,8 +271,4 @@ internal object TutorialLoc {
     const val COMBAT_GATE_RIGHT = "loc.newbiedoor4r"
     const val RAT_GATE_LEFT = "loc.newbiedoor5_l"
     const val RAT_GATE_RIGHT = "loc.newbiedoor5_r"
-
-    val WOODEN_GATES = listOf(GATE_LEFT, GATE_RIGHT)
-    val COMBAT_GATES = listOf(COMBAT_GATE_LEFT, COMBAT_GATE_RIGHT)
-    val RAT_GATES = listOf(RAT_GATE_LEFT, RAT_GATE_RIGHT)
 }

@@ -4,6 +4,8 @@ import java.io.File
 import java.net.URLClassLoader
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
@@ -35,6 +37,26 @@ class GameValProviderClasspathTest {
         assertEquals(70003, varps["varp.extra"])
         assertFalse("varp.stale" in varps)
         assertFalse("varp.unassigned" in varps)
+    }
+
+    @Test
+    fun `base range ids stay rejected`(@TempDir tmp: File) {
+        val binary = File(tmp, "binary").apply { mkdirs() }
+        GameValDat.write(
+            File(binary, "gamevals.dat"),
+            mapOf("varbit" to listOf("existing=10000")),
+        )
+        val content = File(tmp, "content").apply { mkdirs() }
+        val toml = File(content, "gamevals.toml")
+        val none = File(tmp, "none")
+        val provider = GameValProvider(gamevalResources = null)
+
+        toml.writeText("[gamevals.varbit]\nother=5608\n")
+        val rejected =
+            assertThrows(IllegalArgumentException::class.java) {
+                provider.load(File(binary, "gamevals.dat"), none, content, none, none)
+            }
+        assertTrue(rejected.message.orEmpty().contains("must exceed"))
     }
 
     @Test

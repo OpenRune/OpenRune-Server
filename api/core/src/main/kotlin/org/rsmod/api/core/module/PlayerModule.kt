@@ -2,6 +2,7 @@ package org.rsmod.api.core.module
 
 import com.google.inject.Provider
 import jakarta.inject.Inject
+import org.rsmod.api.player.hook.DoorGateHook
 import org.rsmod.api.player.hook.GroundItemDropResolver
 import org.rsmod.api.player.hook.HeldEquipValidateHook
 import org.rsmod.api.player.hook.PlayerGroundItemDropHook
@@ -30,6 +31,7 @@ public object PlayerModule : ExtendedModule() {
         newSetBinding<PlayerNpcOpHook>()
         newSetBinding<PlayerLocOpHook>()
         newSetBinding<PlayerLogoutRequestHook>()
+        newSetBinding<DoorGateHook>()
         bindInstance<MusicPlayer>()
         bindInstance<ProtectedAccessContextFactory>()
         bindInstance<ProtectedAccessLauncher>()

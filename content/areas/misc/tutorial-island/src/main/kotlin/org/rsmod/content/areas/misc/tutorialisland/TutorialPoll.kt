@@ -3,7 +3,6 @@ package org.rsmod.content.areas.misc.tutorialisland
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.ui.ifCloseSub
 import org.rsmod.api.player.ui.ifOpenOverlay
@@ -13,8 +12,6 @@ import org.rsmod.game.entity.Player
 
 internal object TutorialPoll {
     const val QUEUE = "queue.tutorial_poll"
-
-    private val BUILD_PHASE = AttributeKey<Int>(temp = true)
 
     fun open(player: Player, eventBus: EventBus) {
         player.ifOpenOverlay("interface.ballot", eventBus)
@@ -30,26 +27,26 @@ internal object TutorialPoll {
         player.ifSetEvents("component.ballot:matrix", -1..-1, IfEvent.ScriptTrigger)
         player.ifSetEvents("component.ballot:ranked", -1..-1, IfEvent.ScriptTrigger)
         player.runBallotScript("clientscript.ballot_list_begin_loading")
-        player.attr[BUILD_PHASE] = 1
+        player.tutorialPollBuildPhase = 1
         player.weakQueue(QUEUE, 1, 1)
     }
 
     fun build(player: Player, phase: Int) {
         if (player.tutorialStage != TutorialStage.POLL_BOOTH ||
-            player.attr[BUILD_PHASE] != phase ||
+            player.tutorialPollBuildPhase != phase ||
             !player.ui.containsOverlay("interface.ballot")
         ) {
             return
         }
         when (phase) {
             1 -> {
-                player.attr[BUILD_PHASE] = 2
+                player.tutorialPollBuildPhase = 2
                 player.pollVoteStatus = 1
                 player.buildBallotOverviewFirstHalf()
                 player.weakQueue(QUEUE, 1, 2)
             }
             2 -> {
-                player.attr[BUILD_PHASE] = 0
+                player.tutorialPollBuildPhase = 0
                 player.pollPollRunning = 1
                 player.runBallotScript("clientscript.poll_booth_highlight_setup")
                 player.buildBallotOverviewSecondHalf()
@@ -58,7 +55,7 @@ internal object TutorialPoll {
     }
 
     fun close(player: Player, eventBus: EventBus) {
-        player.attr[BUILD_PHASE] = 0
+        player.tutorialPollBuildPhase = 0
         player.clearWeakQueue(QUEUE)
         if (player.ui.containsOverlay("interface.ballot")) {
             player.ifCloseSub("interface.ballot", eventBus)

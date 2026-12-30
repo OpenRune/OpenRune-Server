@@ -2,6 +2,7 @@ package org.rsmod.content.areas.misc.tutorialisland
 
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.player.hook.DoorGateHook
 import org.rsmod.api.player.hook.HeldEquipValidateHook
 import org.rsmod.api.player.hook.PlayerHomeTeleportDestinationHook
 import org.rsmod.api.player.hook.PlayerTeleportValidateHook
@@ -18,6 +19,7 @@ internal class TutorialIslandModule : PluginModule() {
         addSetBinding<SpellCastHook>(TutorialSpellCastHook::class.java)
         addSetBinding<PlayerTeleportValidateHook>(TutorialTeleportHook::class.java)
         addSetBinding<HeldEquipValidateHook>(TutorialEquipHook::class.java)
+        addSetBinding<DoorGateHook>(TutorialDoorGateHook::class.java)
         addSetBinding<SmithingRestrictHook>(TutorialSmithingHook::class.java)
         addSetBinding<PlayerHomeTeleportDestinationHook>(
             TutorialHomeTeleportDestination::class.java,

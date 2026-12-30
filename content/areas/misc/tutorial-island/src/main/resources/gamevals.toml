@@ -9,6 +9,101 @@ tutorial_island = 32762
 
 [gamevals.dbrow]
 music_modern_tutorial_island = 59009
+tutorial_completion_kit_bronze_axe = 17376
+tutorial_completion_kit_bronze_pickaxe = 17377
+tutorial_completion_kit_tinderbox = 17378
+tutorial_completion_kit_net = 17379
+tutorial_completion_kit_shrimp = 17380
+tutorial_completion_kit_bronze_dagger = 17381
+tutorial_completion_kit_bronze_sword = 17382
+tutorial_completion_kit_wooden_shield = 17383
+tutorial_completion_kit_shortbow = 17384
+tutorial_completion_kit_bronze_arrow = 17385
+tutorial_completion_kit_air_rune = 17386
+tutorial_completion_kit_mind_rune = 17387
+tutorial_completion_kit_bucket_empty = 17388
+tutorial_completion_kit_pot_empty = 17389
+tutorial_completion_kit_bread = 17390
+tutorial_completion_kit_water_rune = 17391
+tutorial_completion_kit_earth_rune = 17392
+tutorial_completion_kit_body_rune = 17393
+tutorial_design_head = 17394
+tutorial_design_jaw = 17395
+tutorial_design_torso = 17396
+tutorial_design_arms = 17397
+tutorial_design_hands = 17398
+tutorial_design_legs = 17399
+tutorial_design_feet = 17400
+tutorial_design_hair = 17401
+tutorial_design_torso_col = 17402
+tutorial_design_legs_col = 17403
+tutorial_design_feet_col = 17404
+tutorial_design_skin = 17405
+tutorial_npc_placement_fishing_spot_1 = 17406
+tutorial_npc_placement_fishing_spot_2 = 17407
+tutorial_npc_placement_fishing_spot_3 = 17408
+tutorial_npc_placement_basics_instructor = 17409
+tutorial_npc_placement_survival_instructor = 17410
+tutorial_npc_placement_cook_instructor = 17411
+tutorial_npc_placement_quest_instructor = 17412
+tutorial_npc_placement_mining_instructor = 17413
+tutorial_npc_placement_combat_instructor = 17414
+tutorial_npc_placement_account_instructor = 17415
+tutorial_npc_placement_magic_instructor = 17416
+tutorial_npc_placement_brother_brace = 17417
+tutorial_npc_placement_ironman_tutor = 17418
+tutorial_npc_placement_ironman_tutor_visible = 17419
+tutorial_npc_placement_noobbanker_1 = 17420
+tutorial_npc_placement_noobbanker_2 = 17421
+tutorial_npc_placement_giant_rat_1 = 17422
+tutorial_npc_placement_giant_rat_2 = 17423
+tutorial_npc_placement_giant_rat_3 = 17424
+tutorial_npc_placement_giant_rat_4 = 17425
+tutorial_npc_placement_giant_rat_5 = 17426
+tutorial_npc_placement_giant_rat_6 = 17427
+tutorial_npc_placement_giant_rat_7 = 17428
+tutorial_npc_placement_giant_rat_8 = 17429
+tutorial_npc_placement_giant_rat_9 = 17430
+tutorial_npc_placement_giant_rat_10 = 17431
+tutorial_npc_placement_giant_rat_11 = 17432
+tutorial_npc_placement_giant_rat_12 = 17433
+tutorial_npc_placement_giant_rat_13 = 17434
+tutorial_npc_placement_chicken_1 = 17435
+tutorial_npc_placement_chicken_2 = 17436
+tutorial_npc_placement_chicken_3 = 17437
+tutorial_npc_placement_chicken_4 = 17438
+tutorial_npc_placement_chicken_5 = 17439
+tutorial_npc_placement_butterfly_1 = 17440
+tutorial_npc_placement_butterfly_2 = 17441
+tutorial_npc_placement_butterfly_3 = 17442
+tutorial_npc_placement_butterfly_4 = 17443
+tutorial_npc_placement_butterfly2_1 = 17444
+tutorial_npc_placement_butterfly_bluemorpo_1 = 17445
+tutorial_npc_placement_butterfly_bluemorpo_2 = 17446
+tutorial_npc_placement_butterfly_bluemorpo_3 = 17447
+tutorial_npc_placement_butterfly_bluemorpo_4 = 17448
+
+[gamevals.dbtable]
+tutorial_completion_kit = 65450
+tutorial_design_parts = 65451
+tutorial_npc_placements = 65452
+
+[gamevals.varp]
+tutorial_island_experience = 65408
+tutorial_island_temp = 65409
+
+[gamevals.varbit]
+displayname_changedthissession = 65395
+tutorial_interface_stage = 65100
+tutorial_interface_was_open = 65101
+tutorial_name_lookup_token = 65102
+tutorial_design_done = 65103
+tutorial_experience_chosen = 65104
+tutorial_run_toggled = 65105
+tutorial_poll_build_phase = 65106
+tutorial_rat_denial_open = 65107
+tutorial_jon_callout_shown = 65108
+tutorial_shrimp_hint = 65109
 
 [gamevals.clientscript]
 ballot_list_begin_loading = 8324

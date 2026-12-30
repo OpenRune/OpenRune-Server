@@ -16,3 +16,27 @@ id = "param.double_door_open_duration"
 isServerOnly = true
 type = "INT"
 isMembers = true
+
+[[params]]
+id = "param.door_open_duration"
+isServerOnly = true
+type = "INT"
+isMembers = true
+
+[[params]]
+id = "param.gate_open_offset_x"
+isServerOnly = true
+type = "INT"
+isMembers = true
+
+[[params]]
+id = "param.gate_open_offset_z"
+isServerOnly = true
+type = "INT"
+isMembers = true
+
+[[params]]
+id = "param.gate_open_angle"
+isServerOnly = true
+type = "INT"
+isMembers = true

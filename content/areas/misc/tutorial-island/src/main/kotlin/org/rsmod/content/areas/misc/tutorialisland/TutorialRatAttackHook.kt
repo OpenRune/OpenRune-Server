@@ -1,7 +1,6 @@
 package org.rsmod.content.areas.misc.tutorialisland
 
 import jakarta.inject.Inject
-import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.death.NpcAttackType
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
@@ -59,18 +58,17 @@ constructor(
     }
 
     private fun deny(player: Player, text: String): NpcAttackValidateResult {
-        if (player.attr[DENIAL_OPEN] == true) {
+        if (player.tutorialRatDenialOpen) {
             return NpcAttackValidateResult.DenySilent
         }
-        player.attr[DENIAL_OPEN] = true
+        player.tutorialRatDenialOpen = true
         protectedAccess.launch(player) {
-            mesbox(text)
-            player.attr[DENIAL_OPEN] = false
+            try {
+                mesbox(text)
+            } finally {
+                player.tutorialRatDenialOpen = false
+            }
         }
         return NpcAttackValidateResult.DenySilent
-    }
-
-    private companion object {
-        private val DENIAL_OPEN = AttributeKey<Boolean>(temp = true)
     }
 }

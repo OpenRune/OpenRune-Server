@@ -1,5 +1,8 @@
 package org.rsmod.content.areas.misc.tutorialisland
 
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -8,8 +11,11 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.table.TutorialNpcPlacementsRow
 import org.rsmod.api.testing.GameTestState
+import org.rsmod.game.map.Direction
 import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -130,6 +136,14 @@ class TutorialRulesTest {
         }
 
     @Test
+    fun GameTestState.`standing at the quest house door does not advance the quest stage`() =
+        runInjectedGameTest(TutorialRules::class) { rules ->
+            player.tutorialStage = TutorialStage.QUEST_HOUSE_ENTERED
+            player.coords = CoordGrid(3086, 3126, 0)
+            assertNull(rules.nextStage(player))
+        }
+
+    @Test
     fun GameTestState.`tutorial xp stops at level three`() =
         runInjectedGameTest(TutorialXpMod::class) { mod ->
             player.tutorialStage = TutorialStage.SHRIMP_CAUGHT
@@ -167,10 +181,23 @@ class TutorialRulesTest {
             player.invAdd(bank, "obj.shark", 1)
 
             player.withProtectedAccess { with(exit) { complete() } }
-            advance(2)
 
             assertEquals(TutorialStage.LEFT_ISLAND, player.tutorialStage)
-            assertEquals(1, player.inv.count(TutorialObj.SHRIMP))
+            assertEquals(0, player.inv.count(TutorialObj.SHRIMP))
+            assertEquals(0, player.worn.count(TutorialObj.BRONZE_SWORD))
+            assertEquals(25, bank.count(TutorialObj.COINS))
+            assertEquals(0, bank.count(TutorialObj.BREAD))
+            assertEquals(0, bank.count("obj.shark"))
+            assertEquals(10_000, player.runEnergy)
+            assertEquals(0, player.tutorialFreeStuffCheck)
+            assertEquals(0, player.inv.count(TutorialObj.BRONZE_ARROW))
+
+            advance(1)
+            assertEquals(0, player.tutorialFreeStuffCheck)
+            assertEquals(0, player.inv.count(TutorialObj.BRONZE_ARROW))
+
+            advance(1)
+            assertEquals(1, player.tutorialFreeStuffCheck)
             assertEquals(1, player.inv.count(TutorialObj.BRONZE_SWORD))
             assertEquals(25, player.inv.count(TutorialObj.BRONZE_ARROW))
             assertEquals(25, player.inv.count(TutorialObj.AIR_RUNE))
@@ -178,11 +205,249 @@ class TutorialRulesTest {
             assertEquals(6, player.inv.count(TutorialObj.WATER_RUNE))
             assertEquals(4, player.inv.count(TutorialObj.EARTH_RUNE))
             assertEquals(2, player.inv.count(TutorialObj.BODY_RUNE))
+        }
+
+    @Test
+    fun GameTestState.`exit retries the kit grant if inventory changes during the delay`() =
+        runInjectedGameTest(TutorialExit::class) { exit ->
+            player.tutorialStage = TutorialStage.READY_TO_LEAVE
+            player.adventurePaths = 2
+
+            player.withProtectedAccess { with(exit) { complete() } }
+            advance(1)
+            repeat(player.inv.size) {
+                assertTrue(player.invAdd(player.inv, TutorialObj.LOGS, 1).success)
+            }
+
+            advance(1)
+
+            assertEquals(0, player.inv.count(TutorialObj.LOGS))
+            assertEquals(1, player.inv.count(TutorialObj.BRONZE_SWORD))
+            assertEquals(25, player.inv.count(TutorialObj.BRONZE_ARROW))
+            assertEquals(1, player.tutorialFreeStuffCheck)
+        }
+
+    @Test
+    fun GameTestState.`exit clears a full inventory before granting the kit`() =
+        runInjectedGameTest(TutorialExit::class) { exit ->
+            player.tutorialStage = TutorialStage.READY_TO_LEAVE
+            player.adventurePaths = 2
+            repeat(player.inv.size) {
+                assertTrue(player.invAdd(player.inv, TutorialObj.LOGS, 1).success)
+            }
+            player.invAdd(player.worn, TutorialObj.BRONZE_SWORD, 1)
+            val bank = player.invMap.getOrPut("inv.bank")
+            player.invAdd(bank, TutorialObj.COINS, 25)
+            player.invAdd(bank, TutorialObj.BREAD, 1)
+
+            player.withProtectedAccess { with(exit) { complete() } }
+
+            assertEquals(TutorialStage.LEFT_ISLAND, player.tutorialStage)
+            assertEquals(0, player.inv.count(TutorialObj.LOGS))
+            assertEquals(0, player.inv.count(TutorialObj.BRONZE_SWORD))
             assertEquals(0, player.worn.count(TutorialObj.BRONZE_SWORD))
             assertEquals(25, bank.count(TutorialObj.COINS))
             assertEquals(0, bank.count(TutorialObj.BREAD))
-            assertEquals(0, bank.count("obj.shark"))
-            assertEquals(10_000, player.runEnergy)
+            assertEquals(0, player.inv.count(TutorialObj.BRONZE_ARROW))
+
+            advance(2)
+
+            assertEquals(1, player.inv.count(TutorialObj.BRONZE_SWORD))
+            assertEquals(25, player.inv.count(TutorialObj.BRONZE_ARROW))
+            assertEquals(25, player.inv.count(TutorialObj.AIR_RUNE))
+            assertEquals(15, player.inv.count(TutorialObj.MIND_RUNE))
             assertEquals(1, player.tutorialFreeStuffCheck)
         }
+
+    @Test
+    fun GameTestState.`exit kit grant rolls back when it cannot fit`() =
+        runInjectedGameTest(TutorialExit::class) {
+            player.invAdd(player.inv, TutorialObj.SHRIMP, 1)
+            val fullKit =
+                List(player.inv.size) {
+                    TutorialObj.TIN_ORE.asRSCM(RSCMType.OBJ) to 1
+                }
+
+            assertFalse(player.grantTutorialExitKit(fullKit))
+
+            assertEquals(1, player.inv.count(TutorialObj.SHRIMP))
+            assertEquals(0, player.inv.count(TutorialObj.TIN_ORE))
+        }
+
+    @Test
+    fun GameTestState.`exit preflight rejects an oversized kit`() =
+        runInjectedGameTest(TutorialExit::class) {
+            val oversizedKit =
+                List(player.inv.size + 1) {
+                    TutorialObj.TIN_ORE.asRSCM(RSCMType.OBJ) to 1
+                }
+
+            assertFalse(player.canFitTutorialExitKit(oversizedKit))
+        }
+
+    @Test
+    fun GameTestState.`smelting consumes both ores and adds one bar in a full inventory`() =
+        runInjectedGameTest(TutorialRules::class) {
+            repeat(player.inv.size - 2) {
+                assertTrue(player.invAdd(player.inv, TutorialObj.LOGS, 1).success)
+            }
+            assertTrue(player.invAdd(player.inv, TutorialObj.TIN_ORE, 1).success)
+            assertTrue(player.invAdd(player.inv, TutorialObj.COPPER_ORE, 1).success)
+            assertTrue(player.inv.isFull())
+
+            assertTrue(player.smeltBronzeBar())
+
+            assertEquals(0, player.inv.count(TutorialObj.TIN_ORE))
+            assertEquals(0, player.inv.count(TutorialObj.COPPER_ORE))
+            assertEquals(1, player.inv.count(TutorialObj.BRONZE_BAR))
+            assertEquals(player.inv.size - 2, player.inv.count(TutorialObj.LOGS))
+        }
+
+    @Test
+    fun GameTestState.`smelting without both ores leaves the inventory untouched`() =
+        runInjectedGameTest(TutorialRules::class) {
+            player.invAdd(player.inv, TutorialObj.TIN_ORE, 1)
+
+            assertFalse(player.smeltBronzeBar())
+
+            assertEquals(1, player.inv.count(TutorialObj.TIN_ORE))
+            assertEquals(0, player.inv.count(TutorialObj.COPPER_ORE))
+            assertEquals(0, player.inv.count(TutorialObj.BRONZE_BAR))
+        }
+
+    @Test
+    fun GameTestState.`rune grant rolls back when only one stack fits`() =
+        runInjectedGameTest(TutorialRules::class) {
+            repeat(player.inv.size - 1) {
+                assertTrue(player.invAdd(player.inv, TutorialObj.LOGS, 1).success)
+            }
+            var granted = true
+
+            player.withProtectedAccess {
+                granted =
+                    giveTutorialItems(
+                        TutorialObj.AIR_RUNE to 5,
+                        TutorialObj.MIND_RUNE to 5,
+                        notifyFailure = false,
+                    )
+            }
+
+            assertFalse(granted)
+            assertEquals(0, player.inv.count(TutorialObj.AIR_RUNE))
+            assertEquals(0, player.inv.count(TutorialObj.MIND_RUNE))
+            assertEquals(player.inv.size - 1, player.inv.count(TutorialObj.LOGS))
+            assertEquals(1, player.inv.freeSpace())
+        }
+
+    @Test
+    fun GameTestState.`rune grant fails cleanly on a full inventory`() =
+        runInjectedGameTest(TutorialRules::class) {
+            repeat(player.inv.size) {
+                assertTrue(player.invAdd(player.inv, TutorialObj.LOGS, 1).success)
+            }
+            var granted = true
+
+            player.withProtectedAccess {
+                granted =
+                    giveTutorialItems(
+                        TutorialObj.AIR_RUNE to 5,
+                        TutorialObj.MIND_RUNE to 5,
+                        notifyFailure = false,
+                    )
+            }
+
+            assertFalse(granted)
+            assertEquals(0, player.inv.count(TutorialObj.AIR_RUNE))
+            assertEquals(0, player.inv.count(TutorialObj.MIND_RUNE))
+            assertEquals(player.inv.size, player.inv.count(TutorialObj.LOGS))
+        }
+
+    @Test
+    fun GameTestState.`rune grant adds both stacks exactly once`() =
+        runInjectedGameTest(TutorialRules::class) {
+            var granted = false
+
+            player.withProtectedAccess {
+                granted =
+                    giveTutorialItems(
+                        TutorialObj.AIR_RUNE to 5,
+                        TutorialObj.MIND_RUNE to 5,
+                        notifyFailure = false,
+                    )
+            }
+
+            assertTrue(granted)
+            assertEquals(5, player.inv.count(TutorialObj.AIR_RUNE))
+            assertEquals(5, player.inv.count(TutorialObj.MIND_RUNE))
+        }
+
+    @Test
+    fun GameTestState.`mining instructor replaces a lost pickaxe mid-mining`() =
+        runGameTest(TutorialIsland::class) {
+            val instructor =
+                checkNotNull(ServerCacheManager.getNpc("npc.newbie_mining_instructor"))
+            val npc = spawnNpc(player.coords.translateZ(1), instructor)
+            for (
+                stage in
+                    listOf(
+                        TutorialStage.MINING_GUIDE_TALKED,
+                        TutorialStage.COPPER_MINED_FIRST,
+                        TutorialStage.TIN_MINED,
+                    )
+            ) {
+                player.clearPendingAction()
+                player.clearInv()
+                player.tutorialStage = stage
+                player.withProtectedAccess {
+                    check(eventBus.publish(this, NpcEvents.Op1(npc)))
+                }
+                assertEquals(1, player.inv.count(TutorialObj.BRONZE_PICKAXE))
+                assertEquals(stage, player.tutorialStage)
+            }
+        }
+
+    @Test
+    fun GameTestState.`display name changed varbit uses the base varp bit`() =
+        runInjectedGameTest(TutorialRules::class) {
+            val varbit =
+                checkNotNull(
+                    ServerCacheManager.getVarbit("varbit.displayname_changedthissession"),
+                )
+            assertTrue(varbit.id > 20396)
+            assertEquals(932, varbit.varp)
+            assertEquals(24, varbit.startBit)
+            assertEquals(24, varbit.endBit)
+
+            player.displayNameChangedThisSession = true
+
+            assertTrue(player.displayNameChangedThisSession)
+        }
+
+    @Test
+    fun GameTestState.`tutorial npc placements apply only to matching tutorial spawns`() =
+        runGameTest(TutorialNpcPlacements::class) {
+            val basics = checkNotNull(ServerCacheManager.getNpc("npc.newbie_basics_instructor"))
+            val instructor = spawnNpc(CoordGrid(3095, 3107, 0), basics)
+
+            assertEquals(Direction.SouthEast, instructor.respawnDir)
+            assertEquals(2, instructor.wanderRange)
+
+            val butterflyType = checkNotNull(ServerCacheManager.getNpc("npc.butterfly"))
+            val tutorialButterfly = spawnNpc(CoordGrid(3082, 3077, 0), butterflyType)
+            assertEquals(Direction.South, tutorialButterfly.respawnDir)
+            assertEquals(10, tutorialButterfly.wanderRange)
+
+            val otherButterfly = spawnNpc(CoordGrid(3100, 3200, 0), butterflyType)
+            assertEquals(butterflyType.respawnDir, otherButterfly.respawnDir)
+            assertEquals(butterflyType.wanderRange, otherButterfly.wanderRange)
+        }
+
+    @Test
+    fun GameTestState.`tutorial placement dbrows resolve by symbol`() {
+        assertEquals(
+            "npc.0_48_48_newbiefishing",
+            TutorialNpcPlacementsRow.getRow("dbrow.tutorial_npc_placement_fishing_spot_1")
+                .npcGameval,
+        )
+    }
 }

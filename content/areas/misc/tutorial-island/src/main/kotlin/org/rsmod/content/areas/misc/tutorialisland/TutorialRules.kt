@@ -46,6 +46,6 @@ internal class TutorialRules @Inject constructor() {
 
     private companion object {
         private val QUEST_HOUSE_X = 3085..3089
-        private val QUEST_HOUSE_Z = 3120..3126
+        private val QUEST_HOUSE_Z = 3120..3125
     }
 }

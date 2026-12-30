@@ -1,0 +1,76 @@
+[[varp]]
+id = "varp.tutorial_island_experience"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.tutorial_island_temp"
+scope = "Temp"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.tutorial_interface_stage"
+varp = "varp.tutorial_island_temp"
+startBit = 0
+endBit = 10
+
+[[varbit]]
+id = "varbit.tutorial_interface_was_open"
+varp = "varp.tutorial_island_temp"
+startBit = 11
+endBit = 11
+
+[[varbit]]
+id = "varbit.tutorial_name_lookup_token"
+varp = "varp.tutorial_island_temp"
+startBit = 12
+endBit = 19
+
+[[varbit]]
+id = "varbit.tutorial_design_done"
+varp = "varp.tutorial_island_temp"
+startBit = 20
+endBit = 20
+
+[[varbit]]
+id = "varbit.tutorial_experience_chosen"
+varp = "varp.tutorial_island_temp"
+startBit = 21
+endBit = 21
+
+[[varbit]]
+id = "varbit.tutorial_run_toggled"
+varp = "varp.tutorial_island_temp"
+startBit = 22
+endBit = 22
+
+[[varbit]]
+id = "varbit.tutorial_poll_build_phase"
+varp = "varp.tutorial_island_temp"
+startBit = 23
+endBit = 24
+
+[[varbit]]
+id = "varbit.tutorial_rat_denial_open"
+varp = "varp.tutorial_island_temp"
+startBit = 25
+endBit = 25
+
+[[varbit]]
+id = "varbit.tutorial_jon_callout_shown"
+varp = "varp.tutorial_island_temp"
+startBit = 26
+endBit = 26
+
+[[varbit]]
+id = "varbit.tutorial_shrimp_hint"
+varp = "varp.tutorial_island_temp"
+startBit = 27
+endBit = 28
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.displayname_changedthissession"
+varp = 932
+startBit = 24
+endBit = 24

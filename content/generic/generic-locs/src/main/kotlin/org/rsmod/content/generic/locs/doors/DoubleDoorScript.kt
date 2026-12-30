@@ -4,6 +4,7 @@ import dev.openrune.ParamReferences.param
 import dev.openrune.types.ObjectServerType
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.player.hook.DoorGateHook
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.world.WorldRepository
@@ -14,9 +15,12 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class DoubleDoorScript @Inject constructor(
+class DoubleDoorScript
+@Inject
+constructor(
     private val locRepo: LocRepository,
     private val worldRepo: WorldRepository,
+    private val hooks: Set<@JvmSuppressWildcards DoorGateHook> = emptySet(),
 ) : PluginScript() {
     private val inPlace = param<Boolean>("double_door_in_place")
     private val openSoundRadius = param<Int>("double_door_open_sound_radius")
@@ -29,7 +33,12 @@ class DoubleDoorScript @Inject constructor(
         onOpContentLoc1("content.opened_right_door") { closeRightDoor(it.loc, it.type) }
     }
 
-    private fun ProtectedAccess.openLeftDoor(left: BoundLocInfo, type: ObjectServerType) {
+    private suspend fun ProtectedAccess.openLeftDoor(left: BoundLocInfo, type: ObjectServerType) {
+        for (hook in hooks) {
+            if (!hook.beforeOpen(this, left, type)) {
+                return
+            }
+        }
         playOpenSound(left, type)
         val rotateInPlace = type.param(inPlace)
         val duration = type.paramOrNull(openDuration) ?: DoorConstants.DURATION
@@ -55,9 +64,17 @@ class DoubleDoorScript @Inject constructor(
             locRepo.del(it, duration)
             locRepo.add(openedCoords, openedLoc.internalName, duration, openedAngle, it.shape)
         }
+        for (hook in hooks) {
+            hook.afterOpen(this, left, type)
+        }
     }
 
-    private fun ProtectedAccess.openRightDoor(right: BoundLocInfo, type: ObjectServerType) {
+    private suspend fun ProtectedAccess.openRightDoor(right: BoundLocInfo, type: ObjectServerType) {
+        for (hook in hooks) {
+            if (!hook.beforeOpen(this, right, type)) {
+                return
+            }
+        }
         playOpenSound(right, type)
         val rotateInPlace = type.param(inPlace)
         val duration = type.paramOrNull(openDuration) ?: DoorConstants.DURATION
@@ -82,6 +99,9 @@ class DoubleDoorScript @Inject constructor(
             val openedCoords = if (rotateInPlace) it.coords else it.openCoords()
             locRepo.del(it, duration)
             locRepo.add(openedCoords, openedLoc.internalName, duration, openedAngle, it.shape)
+        }
+        for (hook in hooks) {
+            hook.afterOpen(this, right, type)
         }
     }
 

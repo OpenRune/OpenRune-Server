@@ -1,13 +1,17 @@
 package org.rsmod.content.areas.misc.tutorialisland
 
-import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.account.character.main.CharacterAccountRepository
 import org.rsmod.api.attr.AttributeKey
+import org.rsmod.api.db.DatabaseConnection
+import org.rsmod.api.db.gateway.GameDbManager
+import org.rsmod.api.db.gateway.model.GameDbResult
+import org.rsmod.api.db.gateway.model.fold
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.PlayerTimerEvent
 import org.rsmod.api.player.input.ResumePauseButtonInput
@@ -25,7 +29,6 @@ import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.ui.ifSetHide
 import org.rsmod.api.player.ui.ifSetPosition
 import org.rsmod.api.player.ui.ifSetText
-import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onIfClose
@@ -33,6 +36,7 @@ import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfToplevelButton
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.script.onVarChanged
 import org.rsmod.content.quest.manager.Quest
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
@@ -49,8 +53,11 @@ constructor(
     private val guide: TutorialGuide,
     private val rules: TutorialRules,
     private val exit: TutorialExit,
+    private val design: TutorialDesign,
     private val eventBus: EventBus,
     private val playerList: PlayerList,
+    private val db: GameDbManager,
+    private val characterRepository: CharacterAccountRepository,
 ) : PluginScript() {
 
     private var Player.newAccount by boolVarBit("varbit.new_player_account")
@@ -73,11 +80,11 @@ constructor(
         onIfModalButton("component.player_design:pronouns_buttons") { selectPronouns(it.comsub) }
         for (part in DESIGN_PARTS) {
             onIfModalButton("component.player_design:${part}_left") {
-                TutorialDesign.cycle(player, part, -1)
+                design.cycle(player, part, -1)
                 soundSynth("synth.interface_select1")
             }
             onIfModalButton("component.player_design:${part}_right") {
-                TutorialDesign.cycle(player, part, 1)
+                design.cycle(player, part, 1)
                 soundSynth("synth.interface_select1")
             }
         }
@@ -117,6 +124,14 @@ constructor(
                 guide.advance(player, TutorialStage.COMBAT_TAB_OPENED)
             }
         }
+        onVarChanged("varp.option_run") {
+            if (player.tutorialStage == TutorialStage.QUEST_HOUSE_ENTERED &&
+                !player.tutorialRunToggled
+            ) {
+                player.tutorialRunToggled = true
+                guide.show(player, player.tutorialStage)
+            }
+        }
         onPlayerSoftTimer(TUTORIAL_TIMER) { tick() }
     }
 
@@ -145,14 +160,14 @@ constructor(
                         player.ui.containsModal("interface.bankmain")
                 else -> return
             }
-        if (player.attr[INTERFACE_STAGE] != stage) {
-            player.attr[INTERFACE_STAGE] = stage
-            player.attr[INTERFACE_WAS_OPEN] = open
+        if (player.tutorialInterfaceStage != stage) {
+            player.tutorialInterfaceStage = stage
+            player.tutorialInterfaceWasOpen = open
             return
         }
-        if (player.attr[INTERFACE_WAS_OPEN] == true) {
+        if (player.tutorialInterfaceWasOpen) {
             if (!open) {
-                player.attr[INTERFACE_WAS_OPEN] = false
+                player.tutorialInterfaceWasOpen = false
             }
             return
         }
@@ -234,7 +249,6 @@ constructor(
         ifOpenFullOverlay("interface.tutorial_overlay", eventBus)
         ifSetHide("component.tutorial_overlay:noclick", true)
         guide.apply(this, tutorialStage)
-        attr[LAST_RUN_STATE] = vars["varp.option_run"]
         softTimer(TUTORIAL_TIMER, 1)
     }
 
@@ -302,8 +316,8 @@ constructor(
         val name = text.trim()
         player.attr[CANDIDATE_NAME] = name
         player.displayNameStatus = 2
-        val token = (player.attr[NAME_LOOKUP_TOKEN] ?: 0) + 1
-        player.attr[NAME_LOOKUP_TOKEN] = token
+        val token = (player.tutorialNameLookupToken + 1) and NAME_TOKEN_MASK
+        player.tutorialNameLookupToken = token
         player.runClientScript(
             NAME_PUSH_NAME,
             NAME_LOOK_UP.asRSCM(RSCMType.COMPONENT),
@@ -316,7 +330,7 @@ constructor(
         protectedAccess.launchLenient(player) {
             delay(NAME_LOOKUP_DELAY_TICKS)
             if (player.tutorialStage != TutorialStage.START ||
-                player.attr[NAME_LOOKUP_TOKEN] != token ||
+                player.tutorialNameLookupToken != token ||
                 !player.ui.containsModal("interface.tutorial_displayname")
             ) {
                 return@launchLenient
@@ -325,9 +339,40 @@ constructor(
                 sendNameStatus(player, name, available = false, invalid = true)
                 return@launchLenient
             }
-            val taken =
+            val onlineTaken =
                 playerList.any { it !== player && it.displayName.equals(name, ignoreCase = true) }
-            sendNameStatus(player, name, available = !taken)
+            if (onlineTaken) {
+                sendNameStatus(player, name, available = false)
+                return@launchLenient
+            }
+            val uid = player.uid
+            val characterId = player.characterId
+            db.request(
+                request = { connection: DatabaseConnection ->
+                    GameDbResult.Ok(
+                        characterRepository.isDisplayNameTaken(connection, name, characterId)
+                    )
+                },
+                response = { result ->
+                    val current = uid.resolve(playerList) ?: return@request
+                    if (current.tutorialStage != TutorialStage.START ||
+                        current.tutorialNameLookupToken != token ||
+                        !current.ui.containsModal("interface.tutorial_displayname")
+                    ) {
+                        return@request
+                    }
+                    result.fold(
+                        onOk = { taken -> sendNameStatus(current, name, available = !taken) },
+                        onErr = {
+                            current.displayNameStatus = 1
+                            current.ifSetText(
+                                "component.tutorial_displayname:status",
+                                "Unable to check that display name right now. Please try again.",
+                            )
+                        },
+                    )
+                },
+            )
         }
     }
 
@@ -373,14 +418,15 @@ constructor(
         player.ifSetPosition("component.tutorial_displayname:status", 0, 118)
     }
 
-    private suspend fun ProtectedAccess.selectSuggestion(index: Int) {
+    private fun ProtectedAccess.selectSuggestion(index: Int) {
         val suggestions = player.attr[SUGGESTIONS] ?: return
         player.attr[CANDIDATE_NAME] = suggestions.getOrNull(index) ?: return
         player.displayNameStatus = 4
         setName()
     }
 
-    private suspend fun ProtectedAccess.setName() {
+    @OptIn(InternalApi::class)
+    private fun ProtectedAccess.setName() {
         if (player.tutorialStage != TutorialStage.START) {
             return
         }
@@ -397,6 +443,51 @@ constructor(
             player.ifSetText("component.tutorial_displayname:status", "That name is not available.")
             return
         }
+        val token = (player.tutorialNameLookupToken + 1) and NAME_TOKEN_MASK
+        player.tutorialNameLookupToken = token
+        val uid = player.uid
+        val characterId = player.characterId
+        db.request(
+            request = { connection: DatabaseConnection ->
+                GameDbResult.Ok(
+                    characterRepository.assignDisplayNameIfAvailable(connection, name, characterId)
+                )
+            },
+            response = { result ->
+                val current = uid.resolve(playerList) ?: return@request
+                if (current.tutorialStage != TutorialStage.START ||
+                    current.tutorialNameLookupToken != token ||
+                    current.attr[CANDIDATE_NAME] != name ||
+                    current.displayNameStatus != 4
+                ) {
+                    return@request
+                }
+                result.fold(
+                    onOk = { assigned ->
+                        if (!assigned) {
+                            current.ifSetText(
+                                "component.tutorial_displayname:status",
+                                "That name is not available.",
+                            )
+                            return@request
+                        }
+                        protectedAccess.launchLenient(current) { confirmSetName(name) }
+                    },
+                    onErr = {
+                        current.ifSetText(
+                            "component.tutorial_displayname:status",
+                            "Unable to check that display name right now. Please try again.",
+                        )
+                    },
+                )
+            },
+        )
+    }
+
+    private suspend fun ProtectedAccess.confirmSetName(name: String) {
+        if (player.tutorialStage != TutorialStage.START) {
+            return
+        }
         player.displayName = name
         player.displayNameStatus = 5
         player.ifSetText("component.tutorial_displayname:status", "Requesting...")
@@ -404,7 +495,7 @@ constructor(
         if (player.tutorialStage != TutorialStage.START) {
             return
         }
-        player.setDisplayNameChangedThisSession()
+        player.displayNameChangedThisSession = true
         player.runClientScript(NAME_SET_COMPLETE)
         soundSynth("synth.found_gem")
         player.ifSetHide("component.tutorial_overlay:noclick", true)
@@ -439,7 +530,7 @@ constructor(
     }
 
     private fun ProtectedAccess.setBodyType(bodyType: Int, pronoun: Int) {
-        TutorialDesign.setGender(player, bodyType, pronoun)
+        design.setGender(player, bodyType, pronoun)
         soundSynth("synth.interface_select1")
     }
 
@@ -452,10 +543,10 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.confirmDesign(closed: Boolean) {
-        if (player.tutorialStage != TutorialStage.START || player.attr[DESIGN_DONE] == true) {
+        if (player.tutorialStage != TutorialStage.START || player.tutorialDesignDone) {
             return
         }
-        player.attr[DESIGN_DONE] = true
+        player.tutorialDesignDone = true
         player.appearance.bodyType = player.playerDesignBodyType
         player.appearance.pronoun = player.transmitPronouns
         if (!closed && player.ui.containsModal("interface.player_design")) {
@@ -466,7 +557,7 @@ constructor(
             "<col=0000ff>Past Experience</col><br>Before you get started, please use the open " +
                 "interface to select your experience with Old School RuneScape.",
         )
-        player.attr[EXPERIENCE_CHOSEN] = false
+        player.tutorialExperienceChosen = false
         ifOpenMainModal("interface.tutorial_player_experience")
         player.ifSetEvents(
             "component.tutorial_player_experience:content",
@@ -484,7 +575,7 @@ constructor(
             }
             val experience = TutorialExperience.fromSlot(input.subcomponent) ?: continue
             player.tutorialExperience = experience
-            player.attr[EXPERIENCE_CHOSEN] = true
+            player.tutorialExperienceChosen = true
             break
         }
         player.delay(EXPERIENCE_CONFIRM_DELAY_TICKS)
@@ -502,7 +593,7 @@ constructor(
     }
 
     private fun closeExperience(player: Player) {
-        if (player.tutorialStage != TutorialStage.START || player.attr[EXPERIENCE_CHOSEN] == true) {
+        if (player.tutorialStage != TutorialStage.START || player.tutorialExperienceChosen) {
             return
         }
         player.bound = false
@@ -516,7 +607,6 @@ constructor(
             return
         }
         ensureCreationState(player)
-        checkRunToggle(player)
         guide.refreshCombatArrow(player)
         reconcileInterfaces(player)
         rules.nextStage(player)?.let { next ->
@@ -593,23 +683,6 @@ constructor(
         }
     }
 
-    private fun checkRunToggle(player: Player) {
-        val run = player.vars["varp.option_run"]
-        val last = player.attr[LAST_RUN_STATE]
-        if (last == null) {
-            player.attr[LAST_RUN_STATE] = run
-            return
-        }
-        if (run == last) {
-            return
-        }
-        player.attr[LAST_RUN_STATE] = run
-        if (player.tutorialStage == TutorialStage.QUEST_HOUSE_ENTERED) {
-            player.attr[RUN_TOGGLED] = true
-            guide.show(player, player.tutorialStage)
-        }
-    }
-
     private fun ProtectedAccess.mesOverlay(text: String) {
         player.openMesOverlay()
         player.chatoverlayAllowMesOverlap = 1
@@ -674,12 +747,6 @@ constructor(
     private fun randomDigits(count: Int): String =
         buildString(count) { repeat(count) { append(SUGGESTION_RANDOM.nextInt(10)) } }
 
-    private fun Player.setDisplayNameChangedThisSession() {
-        val varbit =
-            ServerCacheManager.getVarbit(DISPLAYNAME_CHANGED_THIS_SESSION_VARBIT_ID) ?: return
-        VarPlayerIntMapSetter.set(this, varbit, 1)
-    }
-
     private companion object {
         private const val TUTORIAL_TIMER = "timer.tutorial_island"
         private val SUGGESTION_RANDOM = kotlin.random.Random.Default
@@ -719,14 +786,9 @@ constructor(
         private const val NAME_CONFIRM_FIRST_DELAY_TICKS = 4
         private const val NAME_CONFIRM_SECOND_DELAY_TICKS = 1
         private const val EXPERIENCE_CONFIRM_DELAY_TICKS = 11
-        private const val DISPLAYNAME_CHANGED_THIS_SESSION_VARBIT_ID = 5607
-        private val INTERFACE_STAGE = AttributeKey<Int>(temp = true)
-        private val INTERFACE_WAS_OPEN = AttributeKey<Boolean>(temp = true)
-        private val NAME_LOOKUP_TOKEN = AttributeKey<Int>(temp = true)
+        private const val NAME_TOKEN_MASK = 0xFF
         private val CANDIDATE_NAME = AttributeKey<String>(temp = true)
         private val SUGGESTIONS = AttributeKey<List<String>>(temp = true)
-        private val DESIGN_DONE = AttributeKey<Boolean>(temp = true)
-        private val EXPERIENCE_CHOSEN = AttributeKey<Boolean>(temp = true)
         private val NAME_ALLOW_INPUT =
             "clientscript.[clientscript,tutorial_displayname_allow_input]".asRSCM(RSCMType.CLIENTSCRIPT)
         private val NAME_PUSH_NAME =

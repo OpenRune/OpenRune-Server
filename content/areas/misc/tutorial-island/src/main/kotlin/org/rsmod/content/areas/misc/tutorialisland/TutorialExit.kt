@@ -3,8 +3,6 @@ package org.rsmod.content.areas.misc.tutorialisland
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
-import org.rsmod.api.attr.AttributeKey
-import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.dialogue.BaseMesAnims
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.UpdateRun
@@ -16,6 +14,7 @@ import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.player.ui.ifCloseSub
 import org.rsmod.api.player.ui.ifSetHide
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.table.TutorialCompletionKitRow
 import org.rsmod.content.quest.manager.Quest
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
@@ -30,6 +29,16 @@ constructor(
 
     suspend fun ProtectedAccess.complete() {
         if (player.tutorialStage != TutorialStage.READY_TO_LEAVE) {
+            return
+        }
+        val kit = completionKit()
+        if (!player.canFitTutorialExitKit(kit)) {
+            player.mes("You don't have enough inventory space to hold that item.")
+            return
+        }
+        val bank = player.invMap.getOrPut("inv.bank")
+        if (!player.clearTutorialExitInventory(bank)) {
+            player.mes("You don't have enough inventory space to hold that item.")
             return
         }
         val quest = Quest.get("quest_learningtheropes")
@@ -50,11 +59,6 @@ constructor(
         player.hasDisplayNameTransmitter = true
         player.runEnergy = 10_000
         UpdateRun.energy(player, 10_000)
-        invClear(inv)
-        invClear(worn)
-        val bank = player.invMap.getOrPut("inv.bank")
-        invClear(bank)
-        invAdd(bank, TutorialObj.COINS, 25)
         player.mes("Welcome to Old School RuneScape.", ChatType.Welcome)
         player.usedHomeTeleport = 1
         player.ifClose(eventBus)
@@ -74,9 +78,15 @@ constructor(
         }
         try {
             delay(KIT_DELAY_TICKS)
-            player.tutorialFreeStuffCheck = 1
-            for ((item, count) in COMPLETION_KIT) {
-                invAdd(inv, item, count)
+            var granted = player.grantTutorialExitKit(kit)
+            if (!granted && player.clearTutorialExitInventory(bank)) {
+                granted = player.grantTutorialExitKit(kit)
+            }
+            if (granted) {
+                player.tutorialFreeStuffCheck = 1
+            } else {
+                player.mes("You don't have enough inventory space to hold that item.")
+                return
             }
             if (calloutJon) {
                 delay(JON_CALLOUT_DELAY_TICKS - KIT_DELAY_TICKS)
@@ -97,7 +107,7 @@ constructor(
             npcRepo.findAll(ZoneKey.from(player.coords), 2).firstOrNull {
                 it.visType.internalName in AP_GUIDES || it.type.internalName in AP_GUIDES
             } ?: return
-        player.attr[JON_CALLOUT_SHOWN] = true
+        player.tutorialJonCalloutShown = true
         chatNpcSpecificNp(
             title = npcVisType(jon).name,
             type = AP_GUIDE_ACTIVE_NPC,
@@ -112,7 +122,10 @@ constructor(
         tutorialStage == TutorialStage.LEFT_ISLAND &&
             adventurePaths == ADVENTURE_PATHS_PARTICIPATING &&
             vars["varbit.ap_guide_tutorial"] == 0 &&
-            attr[JON_CALLOUT_SHOWN] != true
+            !tutorialJonCalloutShown
+
+    private fun completionKit(): List<Pair<Int, Int>> =
+        TutorialCompletionKitRow.all().sortedBy { it.slot }.map { it.item.id to it.count }
 
     private companion object {
         private const val ADVENTURE_PATHS_PARTICIPATING = 1
@@ -125,27 +138,5 @@ constructor(
             setOf("npc.ap_guide_parent", "npc.ap_guide_active", "npc.ap_guide_opt_out")
         private val TUTORIAL_END =
             "clientscript.[clientscript,tutorial_end]".asRSCM(RSCMType.CLIENTSCRIPT)
-        private val JON_CALLOUT_SHOWN = AttributeKey<Boolean>(temp = true)
-        private val COMPLETION_KIT =
-            listOf(
-                TutorialObj.BRONZE_AXE to 1,
-                TutorialObj.BRONZE_PICKAXE to 1,
-                TutorialObj.TINDERBOX to 1,
-                TutorialObj.NET to 1,
-                TutorialObj.SHRIMP to 1,
-                TutorialObj.BRONZE_DAGGER to 1,
-                TutorialObj.BRONZE_SWORD to 1,
-                TutorialObj.WOODEN_SHIELD to 1,
-                TutorialObj.SHORTBOW to 1,
-                TutorialObj.BRONZE_ARROW to 25,
-                TutorialObj.AIR_RUNE to 25,
-                TutorialObj.MIND_RUNE to 15,
-                TutorialObj.BUCKET_EMPTY to 1,
-                TutorialObj.POT_EMPTY to 1,
-                TutorialObj.BREAD to 1,
-                TutorialObj.WATER_RUNE to 6,
-                TutorialObj.EARTH_RUNE to 4,
-                TutorialObj.BODY_RUNE to 2,
-            )
     }
 }

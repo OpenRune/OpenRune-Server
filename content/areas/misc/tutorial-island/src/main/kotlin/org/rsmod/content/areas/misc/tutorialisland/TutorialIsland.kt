@@ -5,7 +5,10 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ObjectServerType
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.InvCost
+import org.rsmod.api.invtx.InvGain
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.invtx.invConsumeAndAdd
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.events.PlayerHitEvents
@@ -17,7 +20,6 @@ import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
-import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.subjectPronoun
 import org.rsmod.api.player.ui.ifOpenMainSidePair
@@ -45,7 +47,6 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
-import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.map.Direction
 import org.rsmod.game.map.collision.firstStepDestination
@@ -71,7 +72,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         bindInstructors()
-        bindDoors()
+        bindLadders()
         bindObjects()
         bindSkilling()
         bindDamageFloor()
@@ -103,79 +104,10 @@ constructor(
         onOpNpc1(TutorialNpc.IRONMAN_TUTOR_VISIBLE) { startDialogue(it.npc) { ironmanTutor() } }
     }
 
-    private fun ScriptContext.bindDoors() {
-        onOpLoc1(TutorialLoc.DOOR_1) {
-            if (player.tutorialStage < TutorialStage.GUIDE_DONE) {
-                mesbox("You need to talk to the Gielinor Guide before you are allowed to proceed through this door.")
-                return@onOpLoc1
-            }
-            openDoor(it.loc)
-            player.advanceIf(TutorialStage.GUIDE_DONE, TutorialStage.OUTSIDE)
-        }
-        onOpLoc1(TutorialLoc.GATE_LEFT) {
-            if (player.tutorialStage < TutorialStage.SHRIMP_COOKED) {
-                mesbox("You need to talk to the Survival Guide and complete her tasks before you are allowed to proceed through this gate.")
-                return@onOpLoc1
-            }
-            openGate(it.loc)
-            player.advanceIf(TutorialStage.SHRIMP_COOKED, TutorialStage.GATE_OPENED)
-        }
-        onOpLoc1(TutorialLoc.GATE_RIGHT) {
-            if (player.tutorialStage < TutorialStage.SHRIMP_COOKED) {
-                mesbox("You need to talk to the Survival Guide and complete her tasks before you are allowed to proceed through this gate.")
-                return@onOpLoc1
-            }
-            openGate(it.loc)
-            player.advanceIf(TutorialStage.SHRIMP_COOKED, TutorialStage.GATE_OPENED)
-        }
-        onOpLoc1(TutorialLoc.DOOR_2) {
-            openDoor(it.loc)
-            player.advanceIf(TutorialStage.GATE_OPENED, TutorialStage.KITCHEN_ENTERED)
-        }
-        onOpLoc1(TutorialLoc.DOOR_3) {
-            if (player.tutorialStage < TutorialStage.BREAD_BAKED) {
-                mesbox("You need to finish the Master Chef's tasks first.")
-                return@onOpLoc1
-            }
-            openDoor(it.loc)
-            player.advanceIf(TutorialStage.BREAD_BAKED, TutorialStage.QUEST_PATH)
-            player.advanceIf(TutorialStage.QUEST_PATH, TutorialStage.QUEST_HOUSE_ENTERED)
-        }
-        onOpLoc1(TutorialLoc.DOOR_4) {
-            openDoor(it.loc)
-            player.advanceIf(TutorialStage.QUEST_HOUSE_ENTERED, TutorialStage.QUEST_HOUSE_INSIDE)
-        }
-        onOpLoc1(TutorialLoc.DOOR_6) {
-            if (player.tutorialStage < TutorialStage.BANK_OPENED) {
-                mesbox("You need to open your bank first.")
-                return@onOpLoc1
-            }
-            if (player.tutorialStage < TutorialStage.POLL_BOOTH) {
-                mesbox("You need to visit the poll booth before you can proceed through this door.")
-                return@onOpLoc1
-            }
-            openDoor(it.loc)
-            player.advanceIf(TutorialStage.POLL_BOOTH, TutorialStage.ACCOUNT_GUIDE_ARRIVED)
-        }
-        onOpLoc1(TutorialLoc.DOOR_7) {
-            if (player.tutorialStage < TutorialStage.ACCOUNT_GUIDE_DONE) {
-                mesbox("You need to talk to the Account Guide before you are allowed to proceed through this door.")
-                return@onOpLoc1
-            }
-            openDoor(it.loc)
-            player.advanceIf(TutorialStage.ACCOUNT_GUIDE_DONE, TutorialStage.CHAPEL_ARRIVED)
-        }
-        onOpLoc1(TutorialLoc.DOOR_8) {
-            if (player.tutorialStage < TutorialStage.PRAYER_GUIDE_DONE) {
-                mesbox("You need to finish Brother Brace's tasks before you are allowed to proceed through this door.")
-                return@onOpLoc1
-            }
-            openDoor(it.loc)
-            player.advanceIf(TutorialStage.PRAYER_GUIDE_DONE, TutorialStage.MAGIC_GUIDE_ARRIVED)
-        }
+    private fun ScriptContext.bindLadders() {
         onOpLoc1(TutorialLoc.LADDER_DOWN) {
             climb(
-                CoordGrid(3088, 9520, 0),
+                TutorialCoords.QUEST_CELLAR_LADDER,
                 TutorialStage.QUEST_GUIDE_DONE,
                 TutorialStage.LADDER_DOWN,
                 "I don't think you're ready to go down there yet.",
@@ -184,38 +116,20 @@ constructor(
             )
         }
         onOpLoc1(TutorialLoc.LADDER_DOWN_2) {
-            climbFree(CoordGrid(3111, 9531, 0), down = true)
+            climbFree(TutorialCoords.COMBAT_CELLAR_LADDER, down = true)
         }
         onOpLoc1(TutorialLoc.LADDER_UP) {
-            climbFree(CoordGrid(3088, 3120, 0), down = false)
+            climbFree(TutorialCoords.QUEST_SURFACE_LADDER, down = false)
         }
         onOpLoc1(TutorialLoc.LADDER_UP_2) {
             climb(
-                CoordGrid(3111, 3125, 0),
+                TutorialCoords.COMBAT_SURFACE_LADDER,
                 TutorialStage.COMBAT_GUIDE_DONE,
                 TutorialStage.LADDER_UP,
                 "You're not ready to continue yet. You need to know about combat before you go on.",
                 TutorialNpc.COMBAT_INSTRUCTOR,
             )
         }
-        onOpLoc1(TutorialLoc.COMBAT_GATE_LEFT) {
-            if (player.tutorialStage < TutorialStage.DAGGER_SMITHED) {
-                mesbox("You need to finish with Mining and Smithing first.")
-                return@onOpLoc1
-            }
-            openGate(it.loc)
-            player.advanceIf(TutorialStage.DAGGER_SMITHED, TutorialStage.COMBAT_GATE)
-        }
-        onOpLoc1(TutorialLoc.COMBAT_GATE_RIGHT) {
-            if (player.tutorialStage < TutorialStage.DAGGER_SMITHED) {
-                mesbox("You need to finish with Mining and Smithing first.")
-                return@onOpLoc1
-            }
-            openGate(it.loc)
-            player.advanceIf(TutorialStage.DAGGER_SMITHED, TutorialStage.COMBAT_GATE)
-        }
-        onOpLoc1(TutorialLoc.RAT_GATE_LEFT) { useRatGate(it.loc) }
-        onOpLoc1(TutorialLoc.RAT_GATE_RIGHT) { useRatGate(it.loc) }
     }
 
     private fun ScriptContext.bindObjects() {
@@ -354,127 +268,6 @@ constructor(
         }
     }
 
-    private fun Player.advanceIf(from: Int, to: Int) {
-        if (tutorialStage == from) {
-            guide.advance(this, to)
-        }
-    }
-
-    private fun doorExit(from: CoordGrid, loc: BoundLocInfo): CoordGrid {
-        if (!checkAxis(from, loc.coords, loc.angle)) {
-            return loc.coords
-        }
-        return when (loc.angle) {
-            LocAngle.West -> loc.coords.translateX(-1)
-            LocAngle.North -> loc.coords.translateZ(1)
-            LocAngle.East -> loc.coords.translateX(1)
-            LocAngle.South -> loc.coords.translateZ(-1)
-        }
-    }
-
-    private fun checkAxis(from: CoordGrid, loc: CoordGrid, angle: LocAngle): Boolean =
-        when (angle) {
-            LocAngle.West,
-            LocAngle.East -> from.x == loc.x
-            LocAngle.North,
-            LocAngle.South -> from.z == loc.z
-        }
-
-    private suspend fun ProtectedAccess.openDoor(loc: BoundLocInfo) {
-        val duration =
-            if (loc.internalName == TutorialLoc.DOOR_7) {
-                DOOR_7_OPEN_TICKS
-            } else {
-                DOOR_OPEN_TICKS
-            }
-        val leaves = DOOR_OPEN[loc.internalName]
-        if (leaves == null) {
-            locRepo.del(loc, duration)
-            return
-        }
-        locRepo.del(loc, duration)
-        soundSynth(DOOR_SOUND)
-        player.addOpenLeaves(leaves, duration)
-        locRepo.change(loc, TutorialLoc.INVISWALL, duration)
-        val from = coords
-        val dest = doorExit(from, loc)
-        if (from != dest) {
-            forcedWalk(listOf(loc.coords, dest), crossTiles = from.chebyshevDistance(dest))
-        }
-    }
-
-    private suspend fun ProtectedAccess.openGate(loc: BoundLocInfo) {
-        val spec = GATE_OPEN[loc.internalName]
-        if (spec == null) {
-            locRepo.del(loc, DOOR_OPEN_TICKS)
-            return
-        }
-        val halves = mutableListOf<LocInfo>()
-        for (half in spec.halves) {
-            val gate =
-                if (half.name == loc.internalName && half.coords == loc.coords) {
-                    LocInfo(loc.layer, loc.coords, loc.entity)
-                } else {
-                    findNearbyLoc(half.coords, half.name)
-                }
-            if (gate != null) {
-                locRepo.del(gate, DOOR_OPEN_TICKS)
-                halves += gate
-            }
-        }
-        soundSynth(spec.sound)
-        player.addOpenLeaves(spec.leaves, DOOR_OPEN_TICKS)
-        for (gate in halves) {
-            locRepo.change(gate, TutorialLoc.INVISWALL, DOOR_OPEN_TICKS)
-        }
-        val from = coords
-        val dest = doorExit(from, loc)
-        if (from != dest) {
-            forcedWalk(listOf(loc.coords, dest), crossTiles = from.chebyshevDistance(dest))
-        }
-    }
-
-    private fun Player.addOpenLeaves(leaves: List<OpenLeaf>, duration: Int = DOOR_OPEN_TICKS) {
-        for (leaf in leaves) {
-            locRepo.add(leaf.coords, leaf.id, duration, leaf.angle, LocShape.WallStraight)
-        }
-    }
-
-    private suspend fun ProtectedAccess.useRatGate(loc: BoundLocInfo) {
-        if (player.tutorialStage < TutorialStage.COMBAT_TAB_OPENED) {
-            sayCombatInstructor("Oi! Get away from there. Only enter the rat cage when I say so.")
-            return
-        }
-        if (player.tutorialStage in TutorialStage.RANGED_GIVEN until TutorialStage.COMBAT_GUIDE_DONE) {
-            sayCombatInstructor("No, don't enter the pit. Range the rats from outside the cage.")
-            return
-        }
-        openGate(loc)
-        if (player.tutorialStage == TutorialStage.COMBAT_TAB_OPENED) {
-            guide.advance(player, TutorialStage.ATTACK_RAT)
-        }
-    }
-
-    private suspend fun ProtectedAccess.sayCombatInstructor(line: String) {
-        val instructor =
-            npcRepo.findAll(ZoneKey.from(player.coords), 2).firstOrNull {
-                it.visType.internalName == TutorialNpc.COMBAT_INSTRUCTOR ||
-                    it.type.internalName == TutorialNpc.COMBAT_INSTRUCTOR
-            }
-        if (instructor != null) {
-            startDialogue(instructor) { chatNpc(neutral, line) }
-        } else {
-            mesbox(line)
-        }
-    }
-
-    private fun findNearbyLoc(origin: CoordGrid, name: String): LocInfo? {
-        val id = name.asRSCM(RSCMType.LOC)
-        return locRepo.findAll(ZoneKey.from(origin)).firstOrNull {
-            it.entity.id == id && it.coords.chebyshevDistance(origin) <= 1
-        }
-    }
-
     private suspend fun ProtectedAccess.awaitArrival(loc: BoundLocInfo, maxTicks: Int = 20) {
         var ticks = 0
         while ((!player.isWithinDistance(loc, 1) || player.hasMovedPreviousCycle) &&
@@ -510,14 +303,25 @@ constructor(
             mesbox("You need a free inventory slot to make dough.")
             return
         }
-        if (invDel(inv, TutorialObj.POT_FLOUR, 1).failure ||
-            invDel(inv, TutorialObj.BUCKET_WATER, 1).failure
-        ) {
+        val result =
+            player.invConsumeAndAdd(
+                inv = inv,
+                consume =
+                    listOf(
+                        InvCost(TutorialObj.POT_FLOUR.asRSCM(RSCMType.OBJ), 1),
+                        InvCost(TutorialObj.BUCKET_WATER.asRSCM(RSCMType.OBJ), 1),
+                    ),
+                obj = TutorialObj.BREAD_DOUGH.asRSCM(RSCMType.OBJ),
+                count = 1,
+                byproducts =
+                    listOf(
+                        InvGain(TutorialObj.POT_EMPTY.asRSCM(RSCMType.OBJ), 1),
+                        InvGain(TutorialObj.BUCKET_EMPTY.asRSCM(RSCMType.OBJ), 1),
+                    ),
+            )
+        if (result.failure) {
             return
         }
-        invAdd(inv, TutorialObj.BREAD_DOUGH, 1)
-        invAdd(inv, TutorialObj.POT_EMPTY, 1)
-        invAdd(inv, TutorialObj.BUCKET_EMPTY, 1)
         TutorialHighlights.clearItems(player)
         guide.advance(player, TutorialStage.DOUGH_MADE)
         objbox(TutorialObj.BREAD_DOUGH, "You make some dough.")
@@ -592,26 +396,38 @@ constructor(
         soundSynth("synth.fry")
         delay(3)
         resetAnim()
-        if (invDel(inv, TutorialObj.RAW_SHRIMP, 1).failure) {
+        val burnt = !firstCook && rollExtraCookBurn()
+        val output = if (burnt) TutorialObj.BURNT_SHRIMP else TutorialObj.SHRIMP
+        val result =
+            player.invConsumeAndAdd(
+                inv = inv,
+                consume = listOf(InvCost(TutorialObj.RAW_SHRIMP.asRSCM(RSCMType.OBJ), 1)),
+                obj = output.asRSCM(RSCMType.OBJ),
+                count = 1,
+            )
+        if (result.failure) {
             return
         }
-        if (firstCook || !rollExtraCookBurn()) {
+        if (!burnt) {
             tutorialStat("stat.cooking", 30.0)
-            invAdd(inv, TutorialObj.SHRIMP, 1)
             if (firstCook) {
                 TutorialHighlights.clearItems(player)
-            } else if (!player.inv.contains(TutorialObj.RAW_SHRIMP)) {
-                TutorialHighlights.clearItems(player)
+                player.tutorialShrimpHint = TutorialGuide.SHRIMP_HINT_FIRST
+            } else {
+                player.tutorialShrimpHint = TutorialGuide.SHRIMP_HINT_REPEAT
+                if (!player.inv.contains(TutorialObj.RAW_SHRIMP)) {
+                    TutorialHighlights.clearItems(player)
+                }
             }
             guide.advanceOrRestore(player, TutorialStage.SHRIMP_COOKED)
             objbox(TutorialObj.SHRIMP, "You manage to cook some shrimp.")
         } else {
-            invAdd(inv, TutorialObj.BURNT_SHRIMP, 1)
+            player.tutorialShrimpHint = TutorialGuide.SHRIMP_HINT_BURNT
             if (!player.inv.contains(TutorialObj.RAW_SHRIMP)) {
                 TutorialHighlights.clearItems(player)
             }
             guide.restoreAfterAction(player)
-            objbox(TutorialObj.BURNT_SHRIMP, "You accidently burn the shrimps.")
+            objbox(TutorialObj.BURNT_SHRIMP, "You accidently burn the shrimp.")
         }
     }
 
@@ -632,16 +448,23 @@ constructor(
         soundSynth("synth.oven")
         delay(5)
         resetAnim()
-        if (invDel(inv, TutorialObj.BREAD_DOUGH, 1).failure) {
+        val burnt = !firstBake && rollExtraCookBurn()
+        val output = if (burnt) TutorialObj.BURNT_BREAD else TutorialObj.BREAD
+        val result =
+            player.invConsumeAndAdd(
+                inv = inv,
+                consume = listOf(InvCost(TutorialObj.BREAD_DOUGH.asRSCM(RSCMType.OBJ), 1)),
+                obj = output.asRSCM(RSCMType.OBJ),
+                count = 1,
+            )
+        if (result.failure) {
             return
         }
-        if (firstBake || !rollExtraCookBurn()) {
+        if (!burnt) {
             tutorialStat("stat.cooking", 40.0)
-            invAdd(inv, TutorialObj.BREAD, 1)
             guide.advanceOrRestore(player, TutorialStage.BREAD_BAKED)
             objbox(TutorialObj.BREAD, "You manage to bake some bread.")
         } else {
-            invAdd(inv, TutorialObj.BURNT_BREAD, 1)
             guide.restoreAfterAction(player)
             objbox(TutorialObj.BURNT_BREAD, "You accidently burn the bread.")
         }
@@ -808,8 +631,9 @@ constructor(
         }
         if (inv.isFull()) {
             mesbox(
-                "Your inventory is too full to hold anymore $oreName.<br>" +
-                    "To drop an item right-click on it and select drop.",
+                "You don't have enough room in your inventory to hold the ore. You'll need to " +
+                    "drop something. To do so, right-click on an item you don't want and select " +
+                    "drop. Once you've done that, try mining the rock again.",
             )
             return
         }
@@ -856,14 +680,11 @@ constructor(
         anim("seq.human_furnace")
         soundSynth("synth.furnace")
         delay(3)
-        if (invDel(inv, TutorialObj.TIN_ORE, 1).failure ||
-            invDel(inv, TutorialObj.COPPER_ORE, 1).failure
-        ) {
+        if (!player.smeltBronzeBar()) {
             return
         }
         guide.setStage(player, TutorialStage.BAR_SMELTED)
         anim("seq.human_furnace")
-        invAdd(inv, TutorialObj.BRONZE_BAR, 1)
         mesOverlay("You retrieve a bar of bronze.")
         tutorialStat("stat.smithing", 6.2)
         delay(FURNACE_HINT_DELAY_TICKS)
@@ -1225,26 +1046,42 @@ constructor(
             giveFlourAndWater()
         } else {
             chatNpc(neutral, "Do you need something?")
-            when (choice3("Tell me about making dough again.", 1, "Tell me about range cooking again.", 2, "Nothing thanks.", 3)) {
-                1 -> {
-                    chatPlayer(quiz, "Tell me about making dough again.")
-                    chatNpc(
-                        neutral,
-                        "It's quite simple. Just use a pot of flour on a bucket of water, or vice " +
-                            "versa, and you'll make dough. You can fill a bucket with water at any sink.",
+            while (true) {
+                when (
+                    choice3(
+                        "Tell me about making dough again.",
+                        1,
+                        "Tell me about range cooking again.",
+                        2,
+                        "Nothing thanks.",
+                        3,
                     )
+                ) {
+                    1 -> {
+                        chatPlayer(quiz, "Tell me about making dough again.")
+                        chatNpc(
+                            neutral,
+                            "It's quite simple. Just use a pot of flour on a bucket of water, or vice " +
+                                "versa, and you'll make dough. You can fill a bucket with water at any sink.",
+                        )
+                        chatNpc(neutral, "Do you need anything else?")
+                    }
+                    2 -> {
+                        chatPlayer(quiz, "Tell me about range cooking again.")
+                        chatNpc(
+                            neutral,
+                            "The range is the only place you can cook a lot of the more complex foods " +
+                                "in Gielinor. To cook on a range, all you need to do is click on it. " +
+                                "You'll need to make sure you have the required items in your " +
+                                "inventory though.",
+                        )
+                        chatNpc(neutral, "Do you need anything else?")
+                    }
+                    else -> {
+                        chatPlayer(neutral, "Nothing thanks.")
+                        return
+                    }
                 }
-                2 -> {
-                    chatPlayer(quiz, "Tell me about range cooking again.")
-                    chatNpc(
-                        neutral,
-                        "The range is the only place you can cook a lot of the more complex foods " +
-                            "in Gielinor. To cook on a range, all you need to do is click on it. " +
-                            "You'll need to make sure you have the required items in your " +
-                            "inventory though.",
-                    )
-                }
-                else -> chatPlayer(neutral, "Nothing thanks.")
             }
         }
     }
@@ -1465,24 +1302,27 @@ constructor(
             }
             else -> {
                 chatNpc(neutral, "Would you like to hear about quests again?")
-                when (choice2("Yes!", 1, "Nope, I'm ready to move on!", 2)) {
-                    1 -> {
-                        chatPlayer(quiz, "Yes!")
-                        chatNpc(
-                            neutral,
-                            "Within your quest list, you'll unsurprisingly find a list of quests. " +
-                                "Opening a quest's journal will provide you with more information on it.",
-                        )
-                        chatNpc(
-                            neutral,
-                            "If you haven't started the quest, it will tell you where to begin " +
-                                "and what requirements you need. If the quest is in progress, it " +
-                                "will remind you what to do next.",
-                        )
-                    }
-                    else -> {
-                        chatPlayer(neutral, "Nope, I'm ready to move on!")
-                        chatNpc(neutral, "Okay then.")
+                while (true) {
+                    when (choice2("Yes!", 1, "Nope, I'm ready to move on!", 2)) {
+                        1 -> {
+                            chatPlayer(quiz, "Yes!")
+                            chatNpc(
+                                neutral,
+                                "Within your quest list, you'll unsurprisingly find a list of quests. " +
+                                    "Opening a quest's journal will provide you with more information on it.",
+                            )
+                            chatNpc(
+                                neutral,
+                                "If you haven't started the quest, it will tell you where to begin " +
+                                    "and what requirements you need. If the quest is in progress, it " +
+                                    "will remind you what to do next.",
+                            )
+                        }
+                        else -> {
+                            chatPlayer(neutral, "Nope, I'm ready to move on!")
+                            chatNpc(neutral, "Okay then.")
+                            return
+                        }
                     }
                 }
             }
@@ -1520,6 +1360,21 @@ constructor(
                 }
                 guide.advance(player, TutorialStage.MINING_GUIDE_TALKED)
             }
+            TutorialStage.MINING_GUIDE_TALKED,
+            TutorialStage.COPPER_MINED_FIRST,
+            TutorialStage.TIN_MINED ->
+                chatNpc(
+                    neutral,
+                    "The rocks around here contain tin and copper. You should try mining some.",
+                )
+            TutorialStage.COPPER_MINED -> {
+                chatNpc(
+                    neutral,
+                    "Now that you have some ore, you should smelt it into a bronze bar. You " +
+                        "can use the furnace over there to do so.",
+                )
+                guide.show(player, TutorialStage.COPPER_MINED)
+            }
             TutorialStage.BAR_SMELTED -> {
                 chatPlayer(quiz, "I have a bronze bar. What now?")
                 guide.setStage(player, TutorialStage.MINING_GUIDE_BAR)
@@ -1529,24 +1384,32 @@ constructor(
                         "you need a hammer and an anvil. There's some anvils just here that you can " +
                         "use. See if you can make a bronze dagger.",
                 )
-                val gaveHammer = access.giveTutorialItems(TutorialObj.HAMMER to 1)
-                if (gaveHammer) {
+                if (player.hasItem(TutorialObj.HAMMER)) {
+                    guide.apply(player, TutorialStage.MINING_GUIDE_BAR)
+                } else if (access.giveTutorialItems(TutorialObj.HAMMER to 1, notifyFailure = false)) {
                     objbox(
                         TutorialObj.HAMMER,
                         "The mining instructor gives you a <col=000080>hammer<col=000000>.",
                     )
+                    guide.apply(player, TutorialStage.MINING_GUIDE_BAR)
+                } else {
+                    mesbox(MINING_TOOL_SPACE_TEXT)
+                    guide.showCustomHint(player, MINING_MISSING_HAMMER_HINT_TEXT)
                 }
-                guide.apply(player, TutorialStage.MINING_GUIDE_BAR)
             }
             TutorialStage.MINING_GUIDE_BAR, TutorialStage.ANVIL_OPENED -> {
                 chatNpc(neutral, "See if you can use the anvil here to make a bronze dagger.")
-                if (!player.inv.contains(TutorialObj.HAMMER) &&
-                    access.giveTutorialItems(TutorialObj.HAMMER to 1)
-                ) {
-                    objbox(
-                        TutorialObj.HAMMER,
-                        "The mining instructor gives you a <col=000080>hammer<col=000000>.",
-                    )
+                if (!player.hasItem(TutorialObj.HAMMER)) {
+                    if (access.giveTutorialItems(TutorialObj.HAMMER to 1, notifyFailure = false)) {
+                        objbox(
+                            TutorialObj.HAMMER,
+                            "The mining instructor gives you a <col=000080>hammer<col=000000>.",
+                        )
+                        guide.show(player, player.tutorialStage)
+                    } else {
+                        mesbox(MINING_TOOL_SPACE_TEXT)
+                        guide.showCustomHint(player, MINING_MISSING_HAMMER_HINT_TEXT)
+                    }
                 }
             }
             else -> miningRecap()
@@ -1567,7 +1430,7 @@ constructor(
                     add(TutorialObj.HAMMER to 1)
                 }
             }
-        if (missing.isEmpty() || !access.giveTutorialItems(*missing.toTypedArray())) {
+        if (missing.isEmpty() || !access.giveTutorialItems(*missing.toTypedArray(), notifyFailure = false)) {
             return
         }
         val pickaxe = missing.any { it.first == TutorialObj.BRONZE_PICKAXE }
@@ -1594,58 +1457,122 @@ constructor(
     }
 
     private suspend fun Dialogue.miningRecap() {
-        if (player.tutorialStage >= TutorialStage.MINING_GUIDE_TALKED &&
-            !player.inv.contains(TutorialObj.BRONZE_PICKAXE) &&
-            access.giveTutorialItems(TutorialObj.BRONZE_PICKAXE to 1)
-        ) {
-            objbox(
-                        TutorialObj.BRONZE_PICKAXE,
-                        "The mining instructor gives you a <col=000080>bronze pickaxe<col=000000>.",
-                    )
-        }
-        if (player.tutorialStage >= TutorialStage.MINING_GUIDE_BAR &&
-            !player.inv.contains(TutorialObj.HAMMER) &&
-            access.giveTutorialItems(TutorialObj.HAMMER to 1)
-        ) {
-            objbox(
-                        TutorialObj.HAMMER,
-                        "The mining instructor gives you a <col=000080>hammer<col=000000>.",
-                    )
-        }
         chatNpc(neutral, "Would you like me to recap anything?")
-        when (choice3("Tell me about Mining again.", 1, "Tell me about Smithing again.", 2, "Nothing thanks.", 3)) {
-            1 -> {
-                chatPlayer(quiz, "Tell me about Mining again.")
-                chatNpc(
-                    neutral,
-                    "Certainly. To mine you need a pickaxe. Different pickaxes let you mine more " +
-                        "efficiently.",
+        while (true) {
+            when (
+                choice4(
+                    "Tell me about Mining again.",
+                    1,
+                    "Tell me about smelting again.",
+                    2,
+                    "Tell me about Smithing again.",
+                    3,
+                    "Nope, I'm ready to move on!",
+                    4,
                 )
-                chatNpc(
-                    neutral,
-                    "Earlier I gave you a bronze pickaxe. It's the most inefficient pickaxe " +
-                        "available, but it's perfect for a beginner.",
-                )
-                chatNpc(
-                    neutral,
-                    "To mine, simply click on a rock that contains ore while you have a pickaxe " +
-                        "with you, and you will keep mining the rock until you manage to get some " +
-                        "ore, or until it is empty.",
-                )
+            ) {
+                1 -> {
+                    chatPlayer(quiz, "Tell me about mining again.")
+                    chatNpc(
+                        neutral,
+                        "Certainly. To mine you need a pickaxe. Different pickaxes let you mine " +
+                            "more efficiently.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "Earlier I gave you a bronze pickaxe. It's the most inefficient pickaxe " +
+                            "available, but it's perfect for a beginner.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "To mine, simply click on a rock that contains ore while you have a " +
+                            "pickaxe with you, and you will keep mining the rock until you manage " +
+                            "to get some ore, or until it is empty.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "The better the pickaxe you use, the faster you will get ore from the rock " +
+                            "you're mining.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "You will be able to buy better pickaxes from the Dwarven Mine when you " +
+                            "reach the mainland, but they can be expensive.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "Also, the better the pickaxe the higher the Mining level required to use " +
+                            "it will be. Was there anything else you wanted to hear?",
+                    )
+                }
+                2 -> {
+                    chatPlayer(quiz, "Tell me about smelting again.")
+                    chatNpc(
+                        neutral,
+                        "Smelting is very easy. Simply take the ores required to make a metal to a " +
+                            "furnace, then use the ores on the furnace to smelt them into a bar of " +
+                            "metal.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "Furnaces are expensive to build and maintain, so there are not that many " +
+                            "scattered around the world. I suggest when you find one you remember " +
+                            "its location for future use.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "An alternative to using a furnace to smelt your ore is to use high-level " +
+                            "magic to do it.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "As well as letting you smelt ore anywhere, it has a guaranteed success " +
+                            "rate in smelting all ores.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "Some metals, such as iron, contain impurities and can be destroyed during " +
+                            "the smelting process in a traditional furnace, but magical heat does " +
+                            "not destroy them.",
+                    )
+                    chatNpc(neutral, "Anything else?")
+                }
+                3 -> {
+                    chatPlayer(quiz, "Tell me about Smithing again.")
+                    chatNpc(
+                        neutral,
+                        "When you have acquired enough bars of the metal you wish to work with, " +
+                            "you are ready to begin smithing.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "Take the hammer I gave you, or buy a new one from a general store, and " +
+                            "proceed to a nearby anvil.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "By using a metal bar on an anvil you will be presented with a screen " +
+                            "showing the objects you are able to smith at your current level.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "It's a pretty straightforward skill as I'm sure you discovered while " +
+                            "making me that lovely bronze dagger.",
+                    )
+                    chatNpc(
+                        neutral,
+                        "The higher Smithing level you are, the better quality the metal you can " +
+                            "work with. You start off on bronze and work your way up as your " +
+                            "smithing skills increase.",
+                    )
+                    chatNpc(neutral, "Anything else?")
+                }
+                else -> {
+                    chatPlayer(neutral, "Nope, I'm ready to move on!")
+                    chatNpc(neutral, "Okay then.")
+                    return
+                }
             }
-            2 -> {
-                chatPlayer(quiz, "Tell me about Smithing again.")
-                chatNpc(
-                    neutral,
-                    "Smithing is the art of turning metal bars into weapons and armour. Use a " +
-                        "hammer on an anvil while you have some bars in your inventory.",
-                )
-                chatNpc(
-                    neutral,
-                    "You can smelt ore into bars at a furnace. Bronze is made from tin and copper.",
-                )
-            }
-            else -> chatPlayer(neutral, "Nothing thanks.")
         }
     }
 
@@ -2112,19 +2039,32 @@ constructor(
             }
             else -> {
                 chatNpc(happy, "Hello. Would you like to hear about your account again?")
-                when (choice2("Yes!", 1, "No thanks.", 2)) {
-                    1 -> {
-                        chatPlayer(quiz, "Yes!")
-                        chatNpc(happy, "Excellent. Well there's a few things you can do with your account.")
-                        chatNpc(
-                            happy,
-                            "First, you have membership. All accounts are free to play by " +
-                                "default but if you desire, you can buy membership to unlock " +
-                                "members' worlds. These worlds give you access to extra skills, " +
-                                "areas, quests, and more!",
+                while (true) {
+                    when (
+                        choice2(
+                            "Yes!",
+                            1,
+                            "No thanks.",
+                            2,
+                            title = "Would you like to hear about your account again?",
                         )
+                    ) {
+                        1 -> {
+                            chatPlayer(quiz, "Yes!")
+                            chatNpc(
+                                happy,
+                                "Excellent. Well there's a few things you can do with your account.",
+                            )
+                            chatNpc(
+                                happy,
+                                "First, you have membership. All accounts are free to play by " +
+                                    "default but if you desire, you can buy membership to unlock " +
+                                    "members' worlds. These worlds give you access to extra skills, " +
+                                    "areas, quests, and more!",
+                            )
+                        }
+                        else -> return
                     }
-                    else -> chatPlayer(neutral, "No thanks.")
                 }
             }
         }
@@ -2167,28 +2107,41 @@ constructor(
             }
             else -> {
                 chatNpc(happy, "Peace be with you, my child. Can I help you?")
-                when (choice2("Tell me about Prayers again.", 1, "I'm fine, thanks.", 2)) {
-                    1 -> {
-                        chatPlayer(quiz, "Tell me about Prayers again.")
-                        chatNpc(
-                            neutral,
-                            "Ah, yes, your prayer list. Prayers can help a lot in combat. Click " +
-                                "on the prayer you wish to use to activate it, and click it again " +
-                                "to deactivate it.",
+                while (true) {
+                    when (
+                        choice2(
+                            "Tell me about Prayers again.",
+                            1,
+                            "Nope, I'm ready to move on!",
+                            2,
                         )
-                        chatNpc(
-                            neutral,
-                            "Active prayers will drain your Prayer Points, which you can recharge " +
-                                "by finding an altar or other holy spot and praying there.",
-                        )
-                        chatNpc(
-                            neutral,
-                            "As you noticed, most enemies will drop bones when defeated. Burying " +
-                                "bones, by clicking them in your inventory, will gain you Prayer " +
-                                "experience.",
-                        )
+                    ) {
+                        1 -> {
+                            chatNpc(
+                                neutral,
+                                "Ah, yes, your prayer list. Prayers can help a lot in combat. Click " +
+                                    "on the prayer you wish to use to activate it, and click it again " +
+                                    "to deactivate it.",
+                            )
+                            chatNpc(
+                                neutral,
+                                "Active prayers will drain your Prayer Points, which you can recharge " +
+                                    "by finding an altar or other holy spot and praying there.",
+                            )
+                            chatNpc(
+                                neutral,
+                                "As you noticed, most enemies will drop bones when defeated. Burying " +
+                                    "bones, by clicking them in your inventory, will gain you Prayer " +
+                                    "experience.",
+                            )
+                            chatNpc(neutral, "Do you need anything else?")
+                        }
+                        else -> {
+                            chatPlayer(neutral, "Nope, I'm ready to move on!")
+                            chatNpc(neutral, "Okay then.")
+                            return
+                        }
                     }
-                    else -> chatPlayer(neutral, "I'm fine, thanks.")
                 }
             }
         }
@@ -2216,11 +2169,15 @@ constructor(
                     "Currently you can only cast one offensive spell called Wind Strike. Let's " +
                         "try it out on one of those chickens.",
                 )
-                access.giveTutorialItems(
-                    TutorialObj.AIR_RUNE to 5,
-                    TutorialObj.MIND_RUNE to 5,
-                    notifyFailure = false,
-                )
+                if (
+                    !access.giveTutorialItems(
+                        TutorialObj.AIR_RUNE to 5,
+                        TutorialObj.MIND_RUNE to 5,
+                        notifyFailure = false,
+                    )
+                ) {
+                    return
+                }
                 guide.advance(player, TutorialStage.RUNES_GIVEN)
                 TutorialHighlights.windStrike(player)
                 doubleobjbox(
@@ -2246,7 +2203,11 @@ constructor(
                             if (missingAir > 0) add(TutorialObj.AIR_RUNE to missingAir)
                             if (missingMind > 0) add(TutorialObj.MIND_RUNE to missingMind)
                         }
-                    access.giveTutorialItems(*missing.toTypedArray(), notifyFailure = false)
+                    if (
+                        !access.giveTutorialItems(*missing.toTypedArray(), notifyFailure = false)
+                    ) {
+                        return
+                    }
                     doubleobjbox(
                         TutorialObj.AIR_RUNE,
                         TutorialObj.MIND_RUNE,
@@ -2422,64 +2383,78 @@ constructor(
         chatPlayer(quiz, "Tell me about Ironmen.")
         chatNpc(
             neutral,
-            "When you play as an Ironman, you do everything for yourself. You don't trade with " +
-                "other players, or take their items, or accept their help.",
+            "When you play as an <col=7f0000>Ironman</col>, you do everything for yourself. You " +
+                "don't trade with other players, or take their items, or accept their help.",
         )
         chatNpc(
             neutral,
-            "As an Ironman, you choose to have these restrictions imposed on you, so everyone " +
-                "knows you're doing it properly.",
-        )
-        chatNpc(neutral, "If you think you have what it takes, you can choose to become a Hardcore Ironman.")
-        chatNpc(
-            neutral,
-            "In addition to the standard restrictions, Hardcore Ironmen only have one life. In " +
-                "the event of a dangerous death, your Hardcore Ironman status will be downgraded " +
-                "to that of a standard Ironman, and your stats will be frozen on the Hardcore " +
-                "Ironman hiscores.",
+            "As an <col=7f0000>Ironman</col>, you choose to have these restrictions imposed on " +
+                "you, so everyone knows you're doing it properly.",
         )
         chatNpc(
             neutral,
-            "If you have some friends, you could stand alone... Together, as Group Ironmen. Group " +
-                "Ironmen have the same restrictions as regular Ironmen except you can trade your " +
-                "items with each other!",
+            "If you think you have what it takes, you can choose to become a " +
+                "<col=b10000>Hardcore Ironman</col>.",
         )
         chatNpc(
             neutral,
-            "If you are a daring bunch, you could even try Hardcore Group Ironmen. With Hardcore " +
-                "Group Ironmen you have a set number of lives, when they reach zero, you will " +
-                "become regular Group Ironmen.",
+            "In addition to the standard restrictions, <col=b10000>Hardcore Ironmen</col> only " +
+                "have <col=b10000>one life</col>. In the event of a dangerous death, your " +
+                "<col=b10000>Hardcore Ironmen</col> status will be downgraded to that of a " +
+                "<col=7f0000>standard Ironman</col>, and your",
+        )
+        chatNpc(
+            neutral,
+            "stats will be frozen on the <col=b10000>Hardcore Iron man</col> hiscores.",
+        )
+        chatNpc(
+            neutral,
+            "If you have some friends, you could stand alone... Together, as " +
+                "<col=7f0000>Group Ironmen</col>. Group Ironmen have the same restrictions as " +
+                "regular Ironmen except you can trade your items with each other!",
+        )
+        chatNpc(
+            neutral,
+            "If you are a daring bunch, you could even try " +
+                "<col=b10000>Hardcore Group Ironmen</col>. With Hardcore Group Ironmen you have " +
+                "a set number of lives, when they reach zero, you will become regular " +
+                "<col=7f0000>Group Ironmen</col>.",
         )
         chatNpc(
             neutral,
             "If you ever decided to invite experienced players to your group, you would become " +
-                "Unranked Group Ironmen, which are no longer shown on the Group Ironman hiscores.",
+                "<col=7f0000>Unranked Group Ironmen</col>, which are no longer shown on the " +
+                "Group Ironman hiscores.",
         )
         chatNpc(
             neutral,
-            "For the ultimate challenge, you can choose to become an Ultimate Ironman, a game " +
-                "mode inspired by the player IronNoBank.",
+            "For the ultimate challenge, you can choose to become an " +
+                "<col=00007f>Ultimate Ironman</col>, a game mode inspired by the player " +
+                "<col=00007f>IronNoBank</col>.",
         )
         chatNpc(
             neutral,
-            "In addition to the standard restrictions, Ultimate Ironmen are blocked from using " +
-                "the bank, and they drop all their items when they die.",
+            "In addition to the standard restrictions, <col=00007f>Ultimate Ironmen</col> are " +
+                "blocked from using the bank, and they drop all their items when they die.",
         )
         chatNpc(
             neutral,
-            "While you're on Tutorial Island, you can switch freely between being a standard " +
-                "Ironman, an Ultimate Ironman, a Hardcore Ironman, a Group Ironman, a Hardcore " +
-                "Group Ironman or a regular character.",
+            "While you're on Tutorial Island, you can switch freely between being a " +
+                "<col=7f0000>standard Ironman</col>, an <col=00007f>Ultimate Ironman</col>, a " +
+                "<col=b10000>Hardcore Ironman</col>, a <col=7f0000>Group Ironman</col>, a " +
+                "<col=b10000>Hardcore Group Ironman</col> or a regular character.",
         )
         chatNpc(
             neutral,
-            "Once you've left this island, you'll be able to find my colleague Adam in Lumbridge, " +
-                "but he'll only let you switch your restrictions downwards, not upwards.",
+            "Once you've left this island, you'll be able to find my colleague Adam in " +
+                "Lumbridge, but he'll only let you switch your restrictions downwards, not upwards.",
         )
         chatNpc(
             neutral,
-            "So he will let Hardcore Ironmen or Ultimate Ironmen downgrade to standard Ironmen, " +
-                "and he'll let all types of Ironman become normal players.",
+            "So he will let <col=b10000>Hardcore Ironmen</col> or " +
+                "<col=00007f>Ultimate Ironmen</col> downgrade to " +
+                "<col=7f0000>standard Ironmen</col>, and he'll let all types of " +
+                "<col=00007f>Ironman</col> become normal players.",
         )
         chatNpc(
             neutral,
@@ -2508,29 +2483,23 @@ constructor(
             else -> "Ironman"
         }
 
-    private data class OpenLeaf(val id: String, val coords: CoordGrid, val angle: LocAngle)
-
-    private data class GateHalf(val name: String, val coords: CoordGrid)
-
-    private data class GateSpec(
-        val halves: List<GateHalf>,
-        val leaves: List<OpenLeaf>,
-        val sound: String,
-    )
-
     private companion object {
         private const val ADVENTURE_PATHS_PARTICIPATING = 1
+        private const val MINING_TOOL_SPACE_TEXT =
+            "You need some tools for this section of the tutorial but you don't have enough " +
+                "inventory room. You'll need to drop something. To do so, right-click on an " +
+                "item you don't want and select drop. Once you've done that, speak to the " +
+                "mining instructor again."
+        private const val MINING_MISSING_HAMMER_HINT_TEXT =
+            "<col=0000ff>Smithing a dagger</col><br>To smith you'll need a hammer and enough " +
+                "metal bars to make the desired item, as well as a handy anvil. The mining " +
+                "instructor can give you a hammer."
         private const val FIRE_DURATION = 150
         private const val EXTRA_COOK_BURN_CHANCE = 50
         private const val FIREMAKING_WALK_DELAY_TICKS = 7
         private const val FIREMAKING_LIGHT_DELAY_TICKS = 1
         private const val GROUND_LOG_DESPAWN_TICKS = 300
         private const val FURNACE_HINT_DELAY_TICKS = 3
-        private const val DOOR_OPEN_TICKS = 2
-        private const val DOOR_7_OPEN_TICKS = 1
-        private const val DOOR_SOUND = "synth.door_open"
-        private const val WOODEN_GATE_SOUND = "synth.gate_open"
-        private const val METAL_GATE_SOUND = "synth.iron_door_open"
         private const val LOGOUT_TAB = 10
         private const val ACCOUNT_TAB = 8
         private const val TREE_STUMP_TICKS = 3
@@ -2539,144 +2508,5 @@ constructor(
             listOf(Direction.West, Direction.East, Direction.South, Direction.North)
         private val MESOVERLAY =
             "clientscript.[clientscript,mesoverlay]".asRSCM(RSCMType.CLIENTSCRIPT)
-
-        private val WOODEN_GATE =
-            GateSpec(
-                halves =
-                    listOf(
-                        GateHalf(TutorialLoc.GATE_LEFT, CoordGrid(3089, 3092, 0)),
-                        GateHalf(TutorialLoc.GATE_RIGHT, CoordGrid(3089, 3091, 0)),
-                    ),
-                leaves =
-                    listOf(
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_FENCE_GATE_L,
-                            CoordGrid(3090, 3092, 0),
-                            LocAngle.North,
-                        ),
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_FENCE_GATE_R,
-                            CoordGrid(3091, 3092, 0),
-                            LocAngle.North,
-                        ),
-                    ),
-                sound = WOODEN_GATE_SOUND,
-            )
-
-        private val COMBAT_GATE =
-            GateSpec(
-                halves =
-                    listOf(
-                        GateHalf(TutorialLoc.COMBAT_GATE_LEFT, CoordGrid(3094, 9503, 0)),
-                        GateHalf(TutorialLoc.COMBAT_GATE_RIGHT, CoordGrid(3094, 9502, 0)),
-                    ),
-                leaves =
-                    listOf(
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_METAL_GATE_L,
-                            CoordGrid(3095, 9502, 0),
-                            LocAngle.South,
-                        ),
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_METAL_GATE_L,
-                            CoordGrid(3095, 9503, 0),
-                            LocAngle.North,
-                        ),
-                    ),
-                sound = METAL_GATE_SOUND,
-            )
-
-        private val RAT_GATE =
-            GateSpec(
-                halves =
-                    listOf(
-                        GateHalf(TutorialLoc.RAT_GATE_LEFT, CoordGrid(3111, 9518, 0)),
-                        GateHalf(TutorialLoc.RAT_GATE_RIGHT, CoordGrid(3111, 9519, 0)),
-                    ),
-                leaves =
-                    listOf(
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_METAL_GATE_L,
-                            CoordGrid(3110, 9518, 0),
-                            LocAngle.South,
-                        ),
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_METAL_GATE_R,
-                            CoordGrid(3110, 9519, 0),
-                            LocAngle.North,
-                        ),
-                    ),
-                sound = METAL_GATE_SOUND,
-            )
-
-        private val DOOR_OPEN: Map<String, List<OpenLeaf>> =
-            mapOf(
-                TutorialLoc.DOOR_1 to
-                    listOf(
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_POOR_DOOR,
-                            CoordGrid(3097, 3107, 0),
-                            LocAngle.North,
-                        ),
-                    ),
-                TutorialLoc.DOOR_2 to
-                    listOf(
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_POOR_DOOR,
-                            CoordGrid(3078, 3084, 0),
-                            LocAngle.North,
-                        ),
-                    ),
-                TutorialLoc.DOOR_3 to
-                    listOf(
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_POOR_DOOR,
-                            CoordGrid(3073, 3090, 0),
-                            LocAngle.South,
-                        ),
-                    ),
-                TutorialLoc.DOOR_4 to
-                    listOf(
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_POOR_DOOR,
-                            CoordGrid(3086, 3125, 0),
-                            LocAngle.West,
-                        ),
-                    ),
-                TutorialLoc.DOOR_6 to
-                    listOf(
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_POOR_DOOR,
-                            CoordGrid(3124, 3124, 0),
-                            LocAngle.North,
-                        ),
-                    ),
-                TutorialLoc.DOOR_7 to
-                    listOf(
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_POOR_DOOR,
-                            CoordGrid(3129, 3124, 0),
-                            LocAngle.North,
-                        ),
-                    ),
-                TutorialLoc.DOOR_8 to
-                    listOf(
-                        OpenLeaf(
-                            TutorialLoc.INACTIVE_POOR_DOOR,
-                            CoordGrid(3122, 3103, 0),
-                            LocAngle.East,
-                        ),
-                    ),
-            )
-
-        private val GATE_OPEN: Map<String, GateSpec> =
-            mapOf(
-                TutorialLoc.GATE_LEFT to WOODEN_GATE,
-                TutorialLoc.GATE_RIGHT to WOODEN_GATE,
-                TutorialLoc.COMBAT_GATE_LEFT to COMBAT_GATE,
-                TutorialLoc.COMBAT_GATE_RIGHT to COMBAT_GATE,
-                TutorialLoc.RAT_GATE_LEFT to RAT_GATE,
-                TutorialLoc.RAT_GATE_RIGHT to RAT_GATE,
-            )
     }
 }

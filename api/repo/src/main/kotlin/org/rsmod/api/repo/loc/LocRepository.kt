@@ -159,6 +159,11 @@ constructor(
     public fun findPendingRespawn(coords: CoordGrid, layer: Int): LocInfo? =
         delDurations.firstOrNull { it.loc.coords == coords && it.loc.layer == layer }?.loc
 
+    public fun findPendingRespawn(
+        layer: Int,
+        predicate: (LocInfo) -> Boolean,
+    ): LocInfo? = delDurations.firstOrNull { it.loc.layer == layer && predicate(it.loc) }?.loc
+
     public fun findAll(zone: ZoneKey): Sequence<LocInfo> = locReg.findAll(zone)
 
     public fun findAll(coords: CoordGrid): Sequence<LocInfo> =

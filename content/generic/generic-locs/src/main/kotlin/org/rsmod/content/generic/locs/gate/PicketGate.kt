@@ -1,10 +1,11 @@
 package org.rsmod.content.generic.locs.gate
 
-import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCMType
+import dev.openrune.ParamReferences.param
+import dev.openrune.ServerCacheManager
 import dev.openrune.types.ObjectServerType
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.player.hook.DoorGateHook
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpContentLoc1
@@ -14,10 +15,24 @@ import org.rsmod.content.generic.locs.gate.GateTranslations.leftGateRightPair
 import org.rsmod.content.generic.locs.gate.GateTranslations.rightGateClose
 import org.rsmod.content.generic.locs.gate.GateTranslations.rightGateOpen
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocInfo
+import org.rsmod.map.CoordGrid
+import org.rsmod.map.util.Translation
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class PicketGate @Inject constructor(private val locRepo: LocRepository) : PluginScript() {
+class PicketGate
+@Inject
+constructor(
+    private val locRepo: LocRepository,
+    private val hooks: Set<@JvmSuppressWildcards DoorGateHook> = emptySet(),
+) : PluginScript() {
+    private val openDuration = param<Int>("door_open_duration")
+    private val openOffsetX = param<Int>("gate_open_offset_x")
+    private val openOffsetZ = param<Int>("gate_open_offset_z")
+    private val openAngle = param<Int>("gate_open_angle")
+
     override fun ScriptContext.startup() {
         onOpContentLoc1("content.closed_left_picketgate") { openLeftGate(it.loc, it.type) }
         onOpContentLoc1("content.closed_right_picketgate") { openRightGate(it.loc, it.type) }
@@ -25,7 +40,13 @@ class PicketGate @Inject constructor(private val locRepo: LocRepository) : Plugi
         onOpContentLoc1("content.opened_right_picketgate") { closeRightGate(it.loc, it.type) }
     }
 
-    private fun ProtectedAccess.openLeftGate(left: BoundLocInfo, type: ObjectServerType) {
+    private suspend fun ProtectedAccess.openLeftGate(left: BoundLocInfo, type: ObjectServerType) {
+        for (hook in hooks) {
+            if (!hook.beforeOpen(this, left, type)) {
+                return
+            }
+        }
+        val duration = type.paramOrNull(openDuration) ?: GateConstants.DURATION
         val sound = type.param(params.opensound)
         soundSynth(sound)
 
@@ -36,26 +57,19 @@ class PicketGate @Inject constructor(private val locRepo: LocRepository) : Plugi
                 shape = left.shape,
             )
 
-        left.let { locRepo.del(it, GateConstants.DURATION) }
-        right?.let { locRepo.del(it, GateConstants.DURATION) }
-
-        left.let {
-            val openedLoc = type.param(params.next_loc_stage)
-            val openedTranslation = leftGateOpen(it.shape, it.angle)
-            val openedCoords = it.coords + openedTranslation
-            val openedAngle = it.turnAngle(rotations = 3)
-            locRepo.add(openedCoords, openedLoc.internalName, GateConstants.DURATION, openedAngle, it.shape)
-        }
-        right?.let {
-            val openedLoc = locParamOrNull(it, params.next_loc_stage) ?: return
-            val openedTranslation = rightGateOpen(it.shape, it.angle)
-            val openedCoords = it.coords + openedTranslation
-            val openedAngle = it.turnAngle(rotations = 3)
-            locRepo.add(openedCoords, openedLoc.internalName, GateConstants.DURATION, openedAngle, it.shape)
+        openGatePair(left.toInfo(), right, duration)
+        for (hook in hooks) {
+            hook.afterOpen(this, left, type)
         }
     }
 
-    private fun ProtectedAccess.openRightGate(right: BoundLocInfo, type: ObjectServerType) {
+    private suspend fun ProtectedAccess.openRightGate(right: BoundLocInfo, type: ObjectServerType) {
+        for (hook in hooks) {
+            if (!hook.beforeOpen(this, right, type)) {
+                return
+            }
+        }
+        val duration = type.paramOrNull(openDuration) ?: GateConstants.DURATION
         val sound = type.param(params.opensound)
         soundSynth(sound)
 
@@ -66,23 +80,27 @@ class PicketGate @Inject constructor(private val locRepo: LocRepository) : Plugi
                 shape = right.shape,
             )
 
-        left?.let { locRepo.del(it, GateConstants.DURATION) }
-        right.let { locRepo.del(it, GateConstants.DURATION) }
+        openGatePair(left, right.toInfo(), duration)
+        for (hook in hooks) {
+            hook.afterOpen(this, right, type)
+        }
+    }
 
-        left?.let {
-            val openedLoc = locParamOrNull(it, params.next_loc_stage) ?: return@let
-            val openedTranslation = leftGateOpen(it.shape, it.angle)
-            val openedCoords = it.coords + openedTranslation
-            val openedAngle = it.turnAngle(rotations = 3)
-            locRepo.add(openedCoords, openedLoc.internalName, GateConstants.DURATION, openedAngle, it.shape)
-        }
-        right.let {
-            val openedLoc = type.param(params.next_loc_stage)
-            val openedTranslation = rightGateOpen(it.shape, it.angle)
-            val openedCoords = it.coords + openedTranslation
-            val openedAngle = it.turnAngle(rotations = 3)
-            locRepo.add(openedCoords, openedLoc.internalName, GateConstants.DURATION, openedAngle, it.shape)
-        }
+    private fun ProtectedAccess.openGatePair(
+        left: LocInfo?,
+        right: LocInfo?,
+        duration: Int,
+    ) {
+        left?.let { locRepo.del(it, duration) }
+        right?.let { locRepo.del(it, duration) }
+        left?.let { openGateHalf(it, isLeft = true, duration) }
+        right?.let { openGateHalf(it, isLeft = false, duration) }
+    }
+
+    private fun ProtectedAccess.openGateHalf(closed: LocInfo, isLeft: Boolean, duration: Int) {
+        val leaf = openLeaf(closed, isLeft) ?: return
+        locRepo.change(closed, "loc.inviswall", duration)
+        locRepo.add(leaf.coords, leaf.loc, duration, leaf.angle, closed.shape)
     }
 
     private fun ProtectedAccess.closeLeftGate(left: BoundLocInfo, type: ObjectServerType) {
@@ -96,23 +114,7 @@ class PicketGate @Inject constructor(private val locRepo: LocRepository) : Plugi
                 shape = left.shape,
             )
 
-        left.let { locRepo.del(it, GateConstants.DURATION) }
-        right?.let { locRepo.del(it, GateConstants.DURATION) }
-
-        left.let {
-            val closedLoc = type.param(params.next_loc_stage)
-            val closedTranslation = leftGateClose(it.shape, it.angle)
-            val closedCoords = it.coords + closedTranslation
-            val closedAngle = it.turnAngle(rotations = -3)
-            locRepo.add(closedCoords, closedLoc.internalName, GateConstants.DURATION, closedAngle, it.shape)
-        }
-        right?.let {
-            val closedLoc = locParamOrNull(it, params.next_loc_stage) ?: return
-            val closedTranslation = rightGateClose(it.shape, it.angle)
-            val closedCoords = it.coords + closedTranslation
-            val closedAngle = it.turnAngle(rotations = -3)
-            locRepo.add(closedCoords, closedLoc.internalName, GateConstants.DURATION, closedAngle, it.shape)
-        }
+        closeGatePair(left.toInfo(), right)
     }
 
     private fun ProtectedAccess.closeRightGate(right: BoundLocInfo, type: ObjectServerType) {
@@ -126,22 +128,85 @@ class PicketGate @Inject constructor(private val locRepo: LocRepository) : Plugi
                 shape = right.shape,
             )
 
-        left?.let { locRepo.del(it, GateConstants.DURATION) }
-        right.let { locRepo.del(it, GateConstants.DURATION) }
+        closeGatePair(left, right.toInfo())
+    }
 
+    private fun ProtectedAccess.closeGatePair(left: LocInfo?, right: LocInfo?) {
+        left?.let { locRepo.del(it, GateConstants.DURATION) }
+        right?.let { locRepo.del(it, GateConstants.DURATION) }
         left?.let {
-            val openedLoc = locParamOrNull(it, params.next_loc_stage) ?: return@let
-            val openedTranslation = leftGateClose(it.shape, it.angle)
-            val openedCoords = it.coords + openedTranslation
-            val openedAngle = it.turnAngle(rotations = -3)
-            locRepo.add(openedCoords, openedLoc.internalName, GateConstants.DURATION, openedAngle, it.shape)
+            restoreGateHalf(
+                open = it,
+                fallbackTranslation = leftGateClose(it.shape, it.angle),
+            )
         }
-        right.let {
-            val openedLoc = type.param(params.next_loc_stage)
-            val openedTranslation = rightGateClose(it.shape, it.angle)
-            val openedCoords = it.coords + openedTranslation
-            val openedAngle = it.turnAngle(rotations = -3)
-            locRepo.add(openedCoords, openedLoc, GateConstants.DURATION, openedAngle, it.shape)
+        right?.let {
+            restoreGateHalf(
+                open = it,
+                fallbackTranslation = rightGateClose(it.shape, it.angle),
+            )
         }
     }
+
+    private fun ProtectedAccess.restoreGateHalf(
+        open: LocInfo,
+        fallbackTranslation: Translation,
+    ) {
+        val original =
+            locRepo.findPendingRespawn(open.layer) { closed -> openedLeafMatches(closed, open) }
+                ?: locRepo.findPendingRespawn(open.coords + fallbackTranslation, open.layer)
+        if (original != null) {
+            locRepo.add(original, GateConstants.DURATION)
+            return
+        }
+        val closedLoc = locParamOrNull(open, params.next_loc_stage) ?: return
+        locRepo.add(
+            open.coords + fallbackTranslation,
+            closedLoc.internalName,
+            GateConstants.DURATION,
+            open.turnAngle(rotations = -3),
+            open.shape,
+        )
+    }
+
+    private fun openLeaf(closed: LocInfo, isLeft: Boolean): OpenLeaf? {
+        val type = ServerCacheManager.getObject(closed.id) ?: return null
+        val openedLoc = type.paramOrNull(params.next_loc_stage) ?: return null
+        val offsetX = type.paramOrNull(openOffsetX)
+        val offsetZ = type.paramOrNull(openOffsetZ)
+        val angleId = type.paramOrNull(openAngle)
+        val coords =
+            if (offsetX != null && offsetZ != null) {
+                closed.coords.translate(offsetX, offsetZ)
+            } else {
+                val translation =
+                    if (isLeft) {
+                        leftGateOpen(closed.shape, closed.angle)
+                    } else {
+                        rightGateOpen(closed.shape, closed.angle)
+                    }
+                closed.coords + translation
+            }
+        val angle = angleId?.let { LocAngle[it] } ?: closed.turnAngle(rotations = 3)
+        return OpenLeaf(openedLoc.internalName, coords, angle)
+    }
+
+    private fun openedLeafMatches(closed: LocInfo, open: LocInfo): Boolean {
+        val type = ServerCacheManager.getObject(closed.id) ?: return false
+        val openedLoc = type.paramOrNull(params.next_loc_stage) ?: return false
+        if (openedLoc.id != open.id) {
+            return false
+        }
+        val offsetX = type.paramOrNull(openOffsetX) ?: return false
+        val offsetZ = type.paramOrNull(openOffsetZ) ?: return false
+        val angleId = type.paramOrNull(openAngle) ?: return false
+        if (closed.coords.translate(offsetX, offsetZ) != open.coords) {
+            return false
+        }
+        return LocAngle[angleId] == open.angle
+    }
+
+    private fun BoundLocInfo.toInfo(): LocInfo = LocInfo(layer, coords, entity)
+
+    private data class OpenLeaf(val loc: String, val coords: CoordGrid, val angle: LocAngle)
 }

@@ -88,14 +88,23 @@ constructor(
     }
 
     fun show(player: Player, stage: Int) {
-        if (stage == TutorialStage.QUEST_HOUSE_ENTERED && player.attr[RUN_TOGGLED] == true) {
+        if (stage == TutorialStage.QUEST_HOUSE_ENTERED && player.tutorialRunToggled) {
             player.openMesOverlay()
             player.chatoverlayAllowMesOverlap = 1
             player.runClientScript(MESOVERLAY, MOVING_ON_RUN_TEXT)
             clearArrow(player)
             return
         }
-        val hint = HINTS[stage] ?: return
+        val hint =
+            if (stage == TutorialStage.SHRIMP_COOKED) {
+                when (player.tutorialShrimpHint) {
+                    SHRIMP_HINT_REPEAT -> SHRIMP_COOKED_REPEAT_HINT
+                    SHRIMP_HINT_BURNT -> SHRIMP_COOKED_BURNT_HINT
+                    else -> HINTS[stage]
+                }
+            } else {
+                HINTS[stage]
+            } ?: return
         if (hint.text == null) {
             player.ifCloseSub("interface.mesoverlay", eventBus)
             player.chatoverlayAllowMesOverlap = 0
@@ -141,6 +150,14 @@ constructor(
 
     fun showOverlayHint(player: Player, hintId: Int) {
         player.runClientScript(OVERLAY_HINT, hintId)
+    }
+
+    fun showCustomHint(player: Player, text: String) {
+        player.openMesOverlay()
+        player.chatoverlayAllowMesOverlap = 1
+        player.runClientScript(MESOVERLAY, text)
+        player.ifSetHide("component.tutorial_overlay:hint_layer", true)
+        clearArrow(player)
     }
 
     fun refreshCombatArrow(player: Player) {
@@ -225,13 +242,16 @@ constructor(
         val arrow: Arrow? = null,
     )
 
-    private companion object {
+    internal companion object {
         private const val ARROW_NPC_ZONE_RADIUS = 2
         private val MESOVERLAY = "clientscript.[clientscript,mesoverlay]".asRSCM(RSCMType.CLIENTSCRIPT)
         private val OVERLAY_HINT =
             "clientscript.[clientscript,tutorial_overlay_hint]".asRSCM(RSCMType.CLIENTSCRIPT)
         private val TUTORIAL_END =
             "clientscript.[clientscript,tutorial_end]".asRSCM(RSCMType.CLIENTSCRIPT)
+        internal const val SHRIMP_HINT_FIRST = 0
+        internal const val SHRIMP_HINT_REPEAT = 1
+        internal const val SHRIMP_HINT_BURNT = 2
         private const val MOVING_ON_RUN_TEXT =
             "<col=0000ff>Moving on</col><br>Follow the path to the next guide. When you get " +
                 "there, click on the door to pass through it. Remember, you can use your arrow " +
@@ -298,6 +318,24 @@ constructor(
                 TutorialStage.LEFT_ISLAND to 3,
             )
 
+        private val SHRIMP_COOKED_REPEAT_HINT =
+            Hint(
+                text =
+                    "<col=0000ff>Moving on</col><br>Well done, you've just cooked another meal! " +
+                        "Speak to the survival expert if you want a recap, otherwise you can move " +
+                        "on. Click on the gate shown and follow the path. Remember, you can use " +
+                        "your arrow keys to rotate the camera.",
+                arrow = Arrow.Tile(CoordGrid(3089, 3092, 0), 65),
+            )
+        private val SHRIMP_COOKED_BURNT_HINT =
+            Hint(
+                text =
+                    "<col=0000ff>Moving on</col><br>Oh no, you've just burnt your meal! Speak to " +
+                        "the survival expert if you want a recap, otherwise you can move on. " +
+                        "Click on the gate shown and follow the path. Remember, you can use your " +
+                        "arrow keys to rotate the camera.",
+                arrow = Arrow.Tile(CoordGrid(3089, 3092, 0), 65),
+            )
         private val HINTS: Map<Int, Hint> =
             mapOf(
                 TutorialStage.EXPERIENCE_SELECTED to
@@ -700,7 +738,7 @@ constructor(
                                 "over any of what you learnt here, just talk to the combat " +
                                 "instructor and he'll tell you what he can.",
                         hintId = 22,
-                        arrow = Arrow.Tile(CoordGrid(3111, 9531, 0), 128),
+                        arrow = Arrow.Tile(CoordGrid(3111, 9526, 0), 128),
                     ),
                 TutorialStage.LADDER_UP to
                     Hint(
