@@ -1813,6 +1813,7 @@ inherit = "npc.araxyte_large"
 huntMode = 1
 huntRange = 8
 maxRange = 20
+respawnRate = 16
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
@@ -1828,6 +1829,7 @@ inherit = "npc.araxyte_large_bigwander"
 huntMode = 1
 huntRange = 8
 maxRange = 20
+respawnRate = 16
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
