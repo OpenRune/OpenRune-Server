@@ -1,11 +1,11 @@
 package org.rsmod.api.music
 
 import dev.openrune.types.aconverted.MidiType
-import dev.openrune.types.varp.VarpServerType
 import org.rsmod.api.table.MusicRow
 
 public data class Music(
     val id: Int,
+    val rowId: Int,
     val displayName: String,
     val unlockHint: String,
     val duration: Int,

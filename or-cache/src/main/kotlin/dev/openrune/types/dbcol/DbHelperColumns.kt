@@ -3,7 +3,7 @@ package dev.openrune.types.dbcol
 import dev.openrune.cache.filestore.definition.InterfaceType
 import dev.openrune.definition.type.DBRowType
 import dev.openrune.definition.type.EnumType
-import dev.openrune.definition.type.SpotAnimType
+import dev.openrune.types.aconverted.SpotanimType
 import dev.openrune.definition.type.widget.ComponentType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.NpcServerType
@@ -50,7 +50,7 @@ public fun DbHelper.component(internal: String): ComponentType =
 
 public fun DbHelper.coord(internal: String): CoordGrid = column(internal, CoordGridCodec)
 
-public fun DbHelper.spot(internal: String): SpotAnimType = column(internal, DbColumnCodec.SpotCodec)
+public fun DbHelper.spot(internal: String): SpotanimType = column(internal, DbColumnCodec.SpotCodec)
 public fun DbHelper.seq(internal: String): SequenceServerType = column(internal, DbColumnCodec.SeqCodec)
 
 public fun DbHelper.dbRow(internal: String): DBRowType = column(internal, DbRowTypeCodec)

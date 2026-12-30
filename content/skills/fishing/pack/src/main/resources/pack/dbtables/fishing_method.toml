@@ -1,0 +1,109 @@
+[[dbtable.fishing_method]]
+isServerOnly = true
+
+[columns]
+method_id = "INT"
+tool = "STRING"
+bait = "STRING"
+anim = "STRING"
+article = "STRING"
+msg = "STRING"
+alt_tool = "STRING"
+fallback = "INT"
+
+[[dbrow.fishing_method_net]]
+method_id = 0
+tool = "obj.net"
+anim = "seq.human_smallnet"
+article = "some"
+msg = "You need a small fishing net to fish here."
+fallback = -1
+
+[[dbrow.fishing_method_bait]]
+method_id = 1
+tool = "obj.fishing_rod"
+bait = "obj.fishing_bait"
+anim = "seq.human_fishing_casting"
+article = "a"
+msg = "You need a fishing rod to fish here."
+fallback = -1
+
+[[dbrow.fishing_method_lure]]
+method_id = 2
+tool = "obj.fly_fishing_rod"
+bait = "obj.feather"
+anim = "seq.human_fishing_casting"
+article = "a"
+msg = "You need a fly fishing rod to lure these fish."
+alt_tool = "obj.fishingrod_pearl_fly"
+fallback = -1
+
+[[dbrow.fishing_method_cage]]
+method_id = 3
+tool = "obj.lobster_pot"
+anim = "seq.human_lobster"
+article = "a"
+msg = "You need a lobster pot to catch these fish."
+fallback = -1
+
+[[dbrow.fishing_method_harpoon]]
+method_id = 4
+tool = "obj.harpoon"
+anim = "seq.human_harpoon"
+article = "a"
+msg = "You need a harpoon to catch these fish."
+fallback = 10
+
+[[dbrow.fishing_method_big_net]]
+method_id = 5
+tool = "obj.big_net"
+anim = "seq.human_largenet"
+article = "a"
+msg = "You need a big fishing net to catch these fish."
+fallback = -1
+
+[[dbrow.fishing_method_oily_rod]]
+method_id = 6
+tool = "obj.oily_fishing_rod"
+bait = "obj.fishing_bait"
+anim = "seq.human_fishing_casting"
+article = "a"
+msg = "You need an oily fishing rod to fish here."
+alt_tool = "obj.fishingrod_pearl_oily"
+fallback = -1
+
+[[dbrow.fishing_method_sandworm]]
+method_id = 7
+tool = "obj.fishing_rod"
+bait = "obj.piscarilius_sandworms"
+anim = "seq.human_fishing_casting"
+article = "a"
+msg = "You need a fishing rod to fish here."
+alt_tool = "obj.fishingrod_pearl"
+fallback = -1
+
+[[dbrow.fishing_method_dark_crab_cage]]
+method_id = 8
+tool = "obj.lobster_pot"
+bait = "obj.wilderness_fishing_bait"
+anim = "seq.human_lobster"
+article = "a"
+msg = "You need a lobster pot to catch these fish."
+fallback = -1
+
+[[dbrow.fishing_method_barbarian]]
+method_id = 9
+tool = "obj.brut_fishing_rod"
+bait = "obj.fishing_bait"
+anim = "seq.human_fishing_casting"
+article = "a"
+msg = "You need a barbarian rod to fish here."
+alt_tool = "obj.fishingrod_pearl_brut"
+fallback = -1
+
+[[dbrow.fishing_method_barehand]]
+method_id = 10
+anim = "seq.human_harpoon"
+article = "a"
+msg = "You need to learn how to fish with your bare hands first."
+fallback = -1

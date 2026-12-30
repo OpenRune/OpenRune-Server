@@ -1,0 +1,32 @@
+[[dbtable.sawmill_operators]]
+isServerOnly = true
+
+[columns]
+npc = "NPC"
+greeting = "STRING"
+explains_planks = { type = "BOOLEAN", default = false }
+acknowledges_supplies = "BOOLEAN"
+decline_option = "STRING"
+farewell = "STRING"
+
+[[dbrow.sawmill_operator_lumber_yard]]
+npc = "npc.poh_sawmill_opp"
+greeting = "Hello there. Do you want me to make some planks for you? I can make planks from wood, oak, teak and mahogany logs. Or would you like to buy some other housing supplies?"
+acknowledges_supplies = true
+decline_option = "I'm good, thanks."
+farewell = "Well come back when you want some. You'll struggle to find quality planks anywhere but here!"
+
+[[dbrow.sawmill_operator_prifddinas]]
+npc = "npc.prif_sawmill_operator"
+greeting = "Do you want me to make some planks for you? I can make planks from wood, oak, teak and mahogany logs. Or would you like to buy some other housing supplies?"
+explains_planks = true
+acknowledges_supplies = false
+decline_option = "Nothing, thanks"
+farewell = "Well come back when you want some. You can't get good quality planks anywhere but here!"
+
+[[dbrow.sawmill_operator_auburnvale]]
+npc = "npc.auburn_sawmill_operator"
+greeting = "Nilsal. Do you want me to make some planks for you? I can make planks from wood, oak, teak and mahogany logs. Or would you like to buy some other housing supplies?"
+acknowledges_supplies = true
+decline_option = "I'm good, thanks"
+farewell = "Well come back when you want some. You'll struggle to find quality planks anywhere but here!"
