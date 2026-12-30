@@ -141,6 +141,8 @@ constructor(
         const val CATCH_QUEUE = "queue.fishing_contest_catch"
         const val CAST_ANIM = "seq.human_fishing_casting"
         const val FIRST_CATCH_TICKS = 2
-        const val CATCH_TICKS = 6
+
+        /** Catches land 6 ticks apart: a queue re-added by its own handler loses a tick. */
+        const val CATCH_TICKS = 7
     }
 }
