@@ -11,6 +11,7 @@ import org.rsmod.api.config.aliases.ParamInt
 import org.rsmod.api.config.aliases.ParamObj
 import org.rsmod.api.config.refs.BaseParams
 import org.rsmod.api.enums.AutocastEnums.autocast_spells
+import org.rsmod.api.enums.SpellbookEnums.spellbook_jewellery_enchantments
 import org.rsmod.api.enums.SpellbookEnums.spellbooks
 
 public class MagicSpellRegistry {
@@ -47,6 +48,10 @@ public class MagicSpellRegistry {
             for (spellObj in spellList.values) {
                 spells[spellObj.id] = spellObj.toMagicSpell()
             }
+        }
+        for ((slot, spellObj) in spellbook_jewellery_enchantments.filterValuesNotNull()) {
+            if (slot == BACK_BUTTON) continue
+            spells[spellObj.id] = spellObj.toMagicSpell()
         }
 
         return spells
@@ -143,4 +148,9 @@ public class MagicSpellRegistry {
         } else {
             this
         }
+
+    private companion object {
+        /** The first entry of the jewellery submenu leads back to the spellbook. */
+        const val BACK_BUTTON = 0
+    }
 }

@@ -2465,13 +2465,13 @@ inherit = "obj.48_home_teleport"
 id = "obj.56_teleport_boat_to_me"
 inherit = "obj.56_teleport_boat_to_me"
 [item.params]
-"param.spell_castxp"=0
+"param.spell_castxp"=660
 
 [[item]]
 id = "obj.67_teleport_me_to_boat"
 inherit = "obj.67_teleport_me_to_boat"
 [item.params]
-"param.spell_castxp"=0
+"param.spell_castxp"=770
 
 [[item]]
 id = "obj.placeholder_blighted_sack_wave"
