@@ -6,7 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
@@ -37,7 +37,7 @@ public val rockCrabDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         29 weight "obj.coins" count 4
         6 weight "obj.coins" count 8
         8 weight "obj.coins" count 36
-        19 weight ringNothing()
+        19 weight nothing()
         2 weight "obj.fishing_bait" count 10
         2 weight "obj.opal_bolttips" count 5
         1 weight "obj.spinach_roll" count 1

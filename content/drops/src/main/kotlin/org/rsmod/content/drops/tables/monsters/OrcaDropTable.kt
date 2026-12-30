@@ -20,8 +20,10 @@ public val orcaDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     npcs = npcs("npc.sailing_orca"),
     preRoll = rsPlayerPrerollTable {
         1 outOf 70 weight "obj.echo_pearl" count 1
-        1 outOf 100 weight "obj.dragon_sheet" count 1..2
-        1 outOf 75 weight "obj.nails_dragon" count 5..10
+        2 outOf 400 weight "obj.dragon_sheet" count 1..2
+        1 outOf 400 weight "obj.sailing_boat_keel_part_dragon" count 1
+        1 outOf 400 weight "obj.sailing_boat_large_keel_part_dragon" count 1
+        1 outOf 75 weight "obj.nails_dragon" count 4..8
     },
     mainTable = rsPlayerWeightedTable(total = 92) {
         name("Orca Drops")

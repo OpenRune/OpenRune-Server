@@ -161,42 +161,39 @@ count = "250..350"
 [[main.entries]]
 weight = 3
 shared = "rareDrop"
+multiplier = 2
 
 [[main.entries]]
-weight = 13
-nothing = true
+weight = 5
 
-[[main.separate_rolls]]
-numerator = 25
-denominator = 2224
-
-[[main.separate_rolls.entries]]
-weight = 25
+[[main.entries.table]]
+weight = 5
 obj = "obj.cert_unidentified_kwuarm"
 count = 25
 
-[[main.separate_rolls]]
-numerator = 20
-denominator = 2224
-
-[[main.separate_rolls.entries]]
-weight = 20
+[[main.entries.table]]
+weight = 4
 obj = "obj.cert_unidentified_dwarf_weed"
 count = 25
 
-[[main.separate_rolls.entries]]
-weight = 20
+[[main.entries.table]]
+weight = 4
 obj = "obj.cert_unidentified_cadantine"
 count = 25
 
-[[main.separate_rolls]]
-numerator = 15
-denominator = 2224
-
-[[main.separate_rolls.entries]]
-weight = 15
+[[main.entries.table]]
+weight = 3
 obj = "obj.cert_unidentified_lantadyme"
 count = 25
+
+[[main.entries]]
+weight = 5
+shared = "treeHerbSeed"
+multiplier = 2
+
+[[main.entries]]
+weight = 3
+shared = "talisman"
 
 [[tertiary]]
 numerator = 1
@@ -204,5 +201,4 @@ denominator = 171
 clue = "elite"
 
 
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (13 weight)
 # Drops need manual (konar_key): Brimstone keys are dropped if killed on a Slayer task given by Konar quo Maten.

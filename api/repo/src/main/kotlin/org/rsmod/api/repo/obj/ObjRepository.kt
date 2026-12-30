@@ -25,13 +25,14 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
     private val delDurations = ArrayDeque<ObjDelDuration>()
     private val addDelayed = ConcurrentLinkedQueue<ObjAddDelayed>()
 
-    public fun add(obj: Obj, duration: Int, reveal: Int = DEFAULT_REVEAL_DELAY): Boolean {
+    public fun add(obj: Obj, duration: Int, reveal: Int? = null): Boolean {
         val register = register(obj, duration, reveal)
         return register.isSuccess()
     }
 
-    private fun register(obj: Obj, duration: Int, reveal: Int): ObjRegistryResult.Add {
+    private fun register(obj: Obj, duration: Int, revealDelay: Int?): ObjRegistryResult.Add {
         require(obj.count > 0) { "Obj must have a `count` higher than 0: $obj" }
+        val reveal = revealDelay ?: obj.defaultReveal()
         obj.setTimers(mapClock.cycle, mapClock + reveal, mapClock + duration)
         val register = registry.add(obj)
         when (register) {
@@ -52,7 +53,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
         duration: Int,
         receiver: Player? = null,
         count: Int = 1,
-        reveal: Int = DEFAULT_REVEAL_DELAY,
+        reveal: Int? = null,
     ): Obj {
         return add(RSCM.getReverseMapping(RSCMType.OBJ, type.id), coords, duration, receiver, count, reveal)
     }
@@ -63,7 +64,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
         duration: Int,
         receiver: Player? = null,
         count: Int = 1,
-        reveal: Int = DEFAULT_REVEAL_DELAY,
+        reveal: Int? = null,
     ): Obj {
         val obj =
             if (receiver != null) {
@@ -80,7 +81,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
         coords: CoordGrid,
         duration: Int,
         receiver: Player? = null,
-        reveal: Int = DEFAULT_REVEAL_DELAY,
+        reveal: Int? = null,
     ): Obj {
         val obj =
             if (receiver != null) {
@@ -105,7 +106,10 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
         return true
     }
 
-    private fun Obj.respawnRate(): Int = getObj(this).respawnRate
+    private fun Obj.defaultReveal(): Int =
+        if (isPrivate && !getObj(this).tradeable) Obj.NO_TIMER else DEFAULT_REVEAL_DELAY
+
+    private fun Obj.respawnRate(): Int = (getObj(this).respawnRate - 1).coerceAtLeast(0)
 
     private fun Obj.canRespawn(): Boolean = scope == ObjScope.Perm
 

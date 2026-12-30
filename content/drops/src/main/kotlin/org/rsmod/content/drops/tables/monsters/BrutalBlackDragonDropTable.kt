@@ -60,7 +60,7 @@ public val brutalBlackDragonDropTable: RSDropTable<Player, DropRollItem> = RSDro
             player -> !player.hasCompletedQuest("quest_monkeymadness2")
         }
         8 weight "obj.anglerfish" count 2
-        1 outOf 512 separate rsPlayerWeightedTable {
+        4 outOf 512 separate rsPlayerWeightedTable {
             1 weight "obj.dragon_platelegs" count 1
             1 weight "obj.dragon_plateskirt" count 1
             1 weight "obj.dragon_spear" count 1
@@ -71,7 +71,7 @@ public val brutalBlackDragonDropTable: RSDropTable<Player, DropRollItem> = RSDro
         3 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 20 weight "obj.arceuus_corpse_dragon" count 1
+        1 outOf 20 weight "obj.arceuus_corpse_dragon_initial" count 1
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
         1 outOf 10000 weight "obj.dragonfire_visage" count 1
         1 outOf 121 chance clue(ClueTier.Hard)

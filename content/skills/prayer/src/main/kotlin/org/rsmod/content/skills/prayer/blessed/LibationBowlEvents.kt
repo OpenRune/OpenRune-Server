@@ -43,7 +43,7 @@ class LibationBowlEvents : PluginScript() {
         }
         libationWineCharges = 400
         libationSunfire = if (sunfire) 1 else 0
-        objbox(wine, "You pour some blessed ${if (sunfire) "sunfire" else ""} wine into the libation bowl.")
+        objbox(wine, "You pour some blessed ${if (sunfire) "sunfire " else ""}wine into the libation bowl.")
     }
 
     private suspend fun ProtectedAccess.fillLibationBowlFromMenu() {

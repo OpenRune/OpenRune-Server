@@ -4,7 +4,7 @@ import dtx.rs.RSDropTable
 import dtx.rs.npcs
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
@@ -34,7 +34,7 @@ public val guardDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         4 weight "obj.coins" count 25
         4 weight "obj.coins" count 17
         2 weight "obj.coins" count 30
-        8 weight ringNothing()
+        8 weight nothing()
         6 weight "obj.iron_dagger" count 1
         3 weight "obj.body_talisman" count 1
         1 weight "obj.grain" count 1

@@ -336,3 +336,11 @@ id = "varn.nex_melee_lock"
 id = "varn.nex_curse_in"
 [[varn]]
 id = "varn.nex_curse_step"
+[[varn]]
+id = "varn.cerberus_attacks"
+[[varn]]
+id = "varn.cerberus_lair_ticks"
+[[varn]]
+id = "varn.cerberus_posture_at"
+[[varn]]
+id = "varn.cerberus_dying"

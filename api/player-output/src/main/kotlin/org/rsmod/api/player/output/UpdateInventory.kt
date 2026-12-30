@@ -18,6 +18,17 @@ public object UpdateInventory {
         player.client.write(message)
     }
 
+    /**
+     * Sends [inv] as the copy the client reads through its `invother` commands, such as the other
+     * player's side of a trade. Component ids below -70000 mark an inventory as mirrored.
+     */
+    public fun updateInvFullOther(player: Player, inv: Inventory) {
+        val highestSlot = inv.lastOccupiedSlot()
+        val provider = RspObjProvider(inv.objs)
+        val message = UpdateInvFull(-(70001 + inv.type.id), inv.type.id, highestSlot, provider)
+        player.client.write(message)
+    }
+
     /** @see [UpdateInvPartial] */
     public fun updateInvPartial(player: Player, inv: Inventory) {
         val changedSlots = inv.modifiedSlots.asSequence().iterator()

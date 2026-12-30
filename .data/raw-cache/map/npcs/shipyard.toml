@@ -10,3 +10,30 @@ coords = "0_32_42_34_34"
 
 ## Shipyard Concrete End
 
+[[spawn]]
+npc = "npc.seabird2"
+coords = "0_32_42_21_51"
+
+[[spawn]]
+npc = "npc.seabird2"
+coords = "0_32_42_44_53"
+
+[[spawn]]
+npc = "npc.seabird2"
+coords = "0_32_42_50_52"
+
+[[spawn]]
+npc = "npc.seabird2"
+coords = "0_32_42_53_45"
+
+[[spawn]]
+npc = "npc.shipyard_chief_mouser01"
+coords = "0_32_42_36_36"
+
+[[spawn]]
+npc = "npc.shipyard_chief_mouser02"
+coords = "0_32_42_25_37"
+
+[[spawn]]
+npc = "npc.shipyard_dog_ball"
+coords = "0_32_42_35_37"
