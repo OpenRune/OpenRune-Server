@@ -55,11 +55,6 @@ startBit = 6
 endBit = 17
 
 [[npc]]
-id = "npc.varlamore_thieving_house_owner_1"
-inherit = "npc.varlamore_thieving_house_owner_1"
-wanderRange = 2
-
-[[npc]]
 id = "npc.varlamore_thieving_house_owner_2"
 inherit = "npc.varlamore_thieving_house_owner_2"
 wanderRange = 2
