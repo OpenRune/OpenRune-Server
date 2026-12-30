@@ -53,7 +53,7 @@ class VarpsBeforeFirstTickTest {
 
         assertEquals(VarpReset, sent.first())
         assertEquals(expectedSync(), sent.varps())
-        assertEquals(12, sent.size)
+        assertEquals(13, sent.size)
         assertTrue(player.vars.backing.isEmpty())
     }
 
@@ -151,6 +151,7 @@ class VarpsBeforeFirstTickTest {
             varpId("varp.option_attackpriority") to 0,
             varpId("varp.option_attackpriority_npc") to 0,
             varpId("varp.follower_npc_secondary") to -1,
+            varpId("varp.music_current_track") to -1,
         ) + stored).toSortedMap().toList()
 
     private fun varpId(internal: String): Int = internal.asRSCM(RSCMType.VARP)
