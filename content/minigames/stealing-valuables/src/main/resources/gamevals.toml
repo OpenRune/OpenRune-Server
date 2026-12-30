@@ -1,7 +1,7 @@
 [gamevals.area]
-stealing_valuables_house_lavinia = 32470
-stealing_valuables_house_victor = 32471
-stealing_valuables_house_caius = 32472
+stealing_valuables_house_lavinia = 32301
+stealing_valuables_house_victor = 32302
+stealing_valuables_house_caius = 32303
 
 [gamevals.dbtable]
 stealing_valuables_house = 54800
