@@ -3,7 +3,9 @@ package org.rsmod.api.stats.plugin
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
+import jakarta.inject.Inject
 import org.rsmod.api.config.constants
+import org.rsmod.api.player.events.PlayerHealthRegenEvent
 import org.rsmod.api.player.hands
 import org.rsmod.api.player.stat.StatBoostDecayPrevention
 import org.rsmod.api.player.stat.baseHitpointsLvl
@@ -15,12 +17,13 @@ import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-public class StatRegenScript : PluginScript() {
+public class StatRegenScript @Inject constructor(private val eventBus: EventBus) : PluginScript() {
     private val regenStats by lazy { statNames().filter(StatDecayRules::regenerates) }
 
     override fun ScriptContext.startup() {
@@ -50,6 +53,7 @@ public class StatRegenScript : PluginScript() {
     }
 
     private fun Player.healthRegen() {
+        eventBus.publish(PlayerHealthRegenEvent(this))
         if (hitpoints >= baseHitpointsLvl) {
             return
         }
