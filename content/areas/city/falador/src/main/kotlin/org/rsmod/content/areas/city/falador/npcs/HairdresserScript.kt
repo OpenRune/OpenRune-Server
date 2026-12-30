@@ -14,6 +14,7 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.table.FacialHairStylesRow
 import org.rsmod.api.table.HairStylesRow
+import org.rsmod.content.other.savedappearance.saveAppearance
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.Appearance
 import org.rsmod.plugin.scripts.PluginScript
@@ -139,6 +140,7 @@ class HairdresserScript : PluginScript() {
         val appearance = player.appearance
         vars[VAR_ORIGINAL_KIT] = appearance.identKitSnapshot()[type.kitSlot] + 1
         vars[VAR_ORIGINAL_COLOUR] = appearance.coloursSnapshot()[HAIR_COLOUR_SLOT].toInt()
+        player.saveAppearance()
         if (close) {
             ifClose()
         }

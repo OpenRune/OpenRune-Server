@@ -22,12 +22,6 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.objtx.TransactionResult
 import org.rsmod.objtx.isOk
 
-/**
- * The transaction system uses a shared list in the backend for performance enhancements. Due to
- * this, we require thread-safety and set the execution mode to fit that requirement.
- *
- * @see [org.rsmod.objtx.TransactionInventory.reusableIndexList]
- */
 @Execution(ExecutionMode.SAME_THREAD)
 class InvTransactionsTest {
     @Test
