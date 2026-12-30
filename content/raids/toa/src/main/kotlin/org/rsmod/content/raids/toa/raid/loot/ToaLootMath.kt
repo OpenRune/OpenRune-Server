@@ -66,9 +66,10 @@ internal object ToaLootMath {
         return THREAD_BASE * (1 + KC_SCALING * min(killCount, THREAD_MAX_KC) / THREAD_MAX_KC)
     }
 
-    fun jewelChance(killCount: Int): Double {
-        val each = JEWEL_EACH * (1 + KC_SCALING * min(killCount, JEWEL_MAX_KC) / JEWEL_MAX_KC)
-        return each * JEWEL_COUNT
+    fun jewelChance(killCount: Int, allObtained: Boolean): Double {
+        val base = JEWEL_EACH * JEWEL_COUNT
+        if (allObtained) return base
+        return base * (1 + KC_SCALING * min(killCount, JEWEL_MAX_KC) / JEWEL_MAX_KC)
     }
 
     fun eliteClueChance(personalPoints: Int, combatAchievementBonus: Boolean): Double {

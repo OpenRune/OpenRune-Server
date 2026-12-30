@@ -46,8 +46,20 @@ class ToaLootRollerTest {
 
     @Test
     fun `jewel chance is four fiftieths scaling to triple at seventy five kills`() {
-        assertEquals(0.08, ToaLootMath.jewelChance(0), 1e-9)
-        assertEquals(0.24, ToaLootMath.jewelChance(75), 1e-9)
+        assertEquals(0.08, ToaLootMath.jewelChance(0, false), 1e-9)
+        assertEquals(0.24, ToaLootMath.jewelChance(75, false), 1e-9)
+        assertEquals(0.08, ToaLootMath.jewelChance(75, true), 1e-9)
+    }
+
+    @Test
+    fun `a jewel is a missing one until all four have been obtained`() {
+        val jewels = listOf("breach", "eye", "sun", "amascut")
+        fun roll(owned: Set<String>, allObtained: Boolean) =
+            roller(doubles = listOf(0.0), ints = listOf(0))
+                .rollJewel("a", 0, jewels, owned, allObtained)
+
+        assertEquals("sun", roll(setOf("breach", "eye"), allObtained = false))
+        assertEquals("breach", roll(setOf("breach", "eye"), allObtained = true))
     }
 
     @Test
@@ -149,7 +161,7 @@ class ToaLootRollerTest {
             ScriptedRandom(doubles, ints),
             pickCommon = { CommonDrop("coins", 1) },
             pickUnique = { _, _ -> "fang" },
-            uniqueBoost = { boost },
+            rateBoost = { boost },
         )
 
     private class ScriptedRandom(doubles: List<Double>, ints: List<Int>) : GameRandom {

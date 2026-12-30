@@ -29,6 +29,8 @@ internal object ToaKillCount {
 
     fun normalAndExpert(player: Player): Int = player.normal + player.expert
 
+    fun total(player: Player): Int = player.entry + player.normal + player.expert
+
     fun summary(player: Player): String = "${player.entry} / ${player.normal} / ${player.expert}"
 
     fun modeSuffix(mode: String): String = if (mode == NORMAL) "" else ": $mode Mode"
