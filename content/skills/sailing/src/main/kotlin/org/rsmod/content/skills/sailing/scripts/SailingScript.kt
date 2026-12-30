@@ -30,18 +30,21 @@ import org.rsmod.content.skills.sailing.BoatHeading
 import org.rsmod.content.skills.sailing.BoatLeft
 import org.rsmod.content.skills.sailing.BoatLeftReason
 import org.rsmod.content.skills.sailing.BoatMoveMode
+import org.rsmod.content.skills.sailing.BoatNames
 import org.rsmod.content.skills.sailing.BoatParts
 import org.rsmod.content.skills.sailing.BoatSelection.selectBoat
 import org.rsmod.content.skills.sailing.BoatSelectionMode
 import org.rsmod.content.skills.sailing.BoatSidepanel
 import org.rsmod.content.skills.sailing.BoatType
 import org.rsmod.content.skills.sailing.CargoHold
+import org.rsmod.content.skills.sailing.KegBonuses
 import org.rsmod.content.skills.sailing.OwnedBoat
 import org.rsmod.content.skills.sailing.PlayerBoats
 import org.rsmod.content.skills.sailing.SailButtons
 import org.rsmod.content.skills.sailing.SailingBoats
 import org.rsmod.content.skills.sailing.SailingPort
 import org.rsmod.content.skills.sailing.SailingPorts
+import org.rsmod.content.skills.sailing.Tool
 import org.rsmod.content.skills.sailing.WindCatcher
 import org.rsmod.content.skills.sailing.setVarbit
 import org.rsmod.content.skills.sailing.varbit
@@ -70,6 +73,9 @@ constructor(
     private val launcher: ProtectedAccessLauncher,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
+        // Reads their cache data now, so that missing data stops the boot.
+        listOf(BoatDeck, BoatNames, BoatSidepanel, CargoHold, KegBonuses, Tool)
+
         onEvent<GameLifecycle.StartCycle> { leftByTeleport() }
         // boat this tick, rather than a tick later.
         onEvent<GameLifecycle.LateCycle> { boats.tick() }
