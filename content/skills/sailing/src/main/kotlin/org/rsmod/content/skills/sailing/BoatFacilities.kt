@@ -81,11 +81,9 @@ public object BoatFacilities {
     private val DEFAULTS: Map<BoatType, Map<Int, Int>> =
         mapOf(BoatType.Raft to mapOf(0 to 15), BoatType.Skiff to mapOf(6 to 1), BoatType.Sloop to mapOf(10 to 1))
 
-    private val facilities: Map<Int, Facility> by lazy {
-        DbHelper.table(TABLE).associate { row -> row.id to read(row) }
-    }
+    private val facilities: Map<Int, Facility> = DbHelper.table(TABLE).associate { row -> row.id to read(row) }
 
-    private val hotspots: Map<BoatType, List<BoatHotspot>> by lazy {
+    private val hotspots: Map<BoatType, List<BoatHotspot>> =
         BoatType.entries.associateWith { type ->
             val row = SailingBoatRow.all().first { it.typeId == type.typeId }
             row.hotspot.mapIndexed { index, (coord, side, _, hotspotRow) ->
@@ -97,7 +95,6 @@ public object BoatFacilities {
                 BoatHotspot(index, tile, side, allowed)
             }
         }
-    }
 
     public fun facility(row: Int): Facility? = facilities[row]
 
