@@ -98,6 +98,30 @@ class BurnTimingTest {
             assertPulseDamage(2)
         }
 
+    @Test
+    fun GameTestState.`the buff bar counts the damage and the stacks a player has left`() =
+        runInjectedGameTest(Dependencies::class, null, BurnTimerScript::class) { (burn, _) ->
+            fun assertBuff(damage: Int, stacks: Int) {
+                assertEquals(damage, player.vars["varbit.player_own_burn_damage_total"])
+                assertEquals(stacks, player.vars["varbit.player_own_burn_damage_hitsplat_size"])
+            }
+
+            player.setCurrentLevel("stat.hitpoints", 99)
+            assertTrue(burn.inflict(player))
+            burn.tick(player)
+            assertBuff(damage = 9, stacks = 1)
+
+            assertTrue(burn.inflict(player))
+            assertBuff(damage = 19, stacks = 2)
+            repeat(9) { burn.tick(player) }
+            assertBuff(damage = 1, stacks = 2)
+            advance(ticks = 1)
+            assertBuff(damage = 1, stacks = 1)
+
+            burn.clear(player)
+            assertBuff(damage = 0, stacks = 0)
+        }
+
     private data class Dependencies @Inject constructor(
         val burn: Burn,
         val timers: NpcTimerProcessor,

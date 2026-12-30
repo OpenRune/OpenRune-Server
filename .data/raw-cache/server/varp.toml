@@ -949,6 +949,10 @@ scope = "Temp"
 transmit = "Never"
 
 [[varp]]
+id = "varp.burn_damage2"
+scope = "Temp"
+
+[[varp]]
 isServerOnly = true
 id = "varp.frostweaver_pending"
 scope = "Temp"

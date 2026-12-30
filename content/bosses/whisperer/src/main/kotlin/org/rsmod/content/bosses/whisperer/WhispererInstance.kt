@@ -198,7 +198,7 @@ constructor(
         npc.transmog(type, Int.MAX_VALUE)
         npc.copyStats(type)
         npc.assignUid()
-        deps.suppressAttacks(npc, FIRST_VOLLEY_DELAY - WHISPERER_ATTACK_RATE)
+        deps.suppressAttacks(npc, FIRST_VOLLEY_DELAY)
         if (target.isValidTarget()) npc.apPlayer2(target, aiPlayerInteractions)
     }
 
