@@ -88,8 +88,7 @@ class HunterRumours @Inject constructor(private val objRepo: ObjRepository, priv
         if (rumour.tracking?.rowId == tracking.rowId) rollPart(player, rumour)
     }
 
-    // UNVERIFIED: where its line and sound come among a catch's (Leagues capture only for deadfalls, net traps,
-    // pitfalls and moths; a guess for falconry, tracking, goats and the Herbiboar)
+    // UNVERIFIED: its place among a catch's lines and sounds, but for a box trap's (Leagues capture only, or guess)
     private fun rollPart(player: Player, rumour: HunterRumoursRow) {
         val pity = player.vars[PITY] + 1
         VarPlayerIntMapSetter.set(player, PITY, pity)

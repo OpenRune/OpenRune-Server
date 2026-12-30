@@ -51,8 +51,7 @@ constructor(
         soundSynth(OPEN_SYNTH)
     }
 
-    // UNVERIFIED: a sack is sent to the loot tracker, as a source of its own for each thing it gives (the form is a
-    // seed box's and a port task's sack's, no recording since has opened a Hunter's)
+    // UNVERIFIED: a sack is sent, a source for each thing, type 7 (guess from a seed box and a port task's sack)
     private fun ProtectedAccess.give(obj: String, count: Int) {
         invAddOrDrop(objRepo, obj, count)
         lootTracker.trackObj(player, TRACKED_AS, obj, count)
