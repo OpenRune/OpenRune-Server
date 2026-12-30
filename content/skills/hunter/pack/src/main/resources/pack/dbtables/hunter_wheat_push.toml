@@ -1,0 +1,35 @@
+[[dbtable.hunter_wheat_push]]
+isServerOnly = true
+
+[columns]
+low = "INT"
+high = "INT"
+ticks = "INT"
+xp = "INT"
+seq = "SEQ"
+message = "STRING"
+
+# UNVERIFIED: the lines and animations of the three on a normal world (Leagues captures only)
+[[dbrow.hunter_wheat_push_efficient]]
+low = 0
+high = 100
+ticks = 5
+xp = 4
+seq = "seq.ii_human_walk_thru_wheat_fast"
+message = "You use your strength to push through the wheat in the most efficient fashion."
+
+[[dbrow.hunter_wheat_push_normal]]
+low = 10
+high = 256
+ticks = 7
+xp = 2
+seq = "seq.ii_human_walk_thru_wheat_mid_speed"
+message = "You use your strength to push through the wheat."
+
+[[dbrow.hunter_wheat_push_hard]]
+low = 256
+high = 256
+ticks = 9
+xp = 0
+seq = "seq.ii_human_walk_thru_wheat_slowly"
+message = "You push through the wheat. It's hard work, though."
