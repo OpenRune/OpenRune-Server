@@ -1,0 +1,87 @@
+[[dbtable.crafting_tanning]]
+isServerOnly = true
+serializer = "production"
+
+[columns]
+cost = "INT"
+slot_letter = "STRING"
+slot_label = "STRING"
+
+[[dbrow.crafting_tan_soft_leather]]
+input = "obj.cow_hide"
+statReq = ["stat.crafting", 0]
+xp = 0
+output = "obj.leather"
+cost = 1
+slot_letter = "a"
+slot_label = "Soft leather"
+
+[[dbrow.crafting_tan_hard_leather]]
+input = "obj.cow_hide"
+statReq = ["stat.crafting", 0]
+xp = 0
+output = "obj.hard_leather"
+cost = 3
+slot_letter = "b"
+slot_label = "Hard leather"
+
+[[dbrow.crafting_tan_snakeskin_swamp]]
+input = "obj.templetrek_swamp_snake_hide"
+statReq = ["stat.crafting", 0]
+xp = 0
+output = "obj.village_snake_skin"
+cost = 20
+slot_letter = "c"
+slot_label = "Snakeskin"
+
+[[dbrow.crafting_tan_snakeskin]]
+input = "obj.village_snake_hide"
+statReq = ["stat.crafting", 0]
+xp = 0
+output = "obj.village_snake_skin"
+cost = 15
+slot_letter = "d"
+slot_label = "Snakeskin"
+
+[[dbrow.crafting_tan_green_dhide]]
+input = "obj.dragonhide_green"
+statReq = ["stat.crafting", 0]
+xp = 0
+output = "obj.dragon_leather"
+cost = 20
+slot_letter = "e"
+slot_label = "Green d'hide"
+
+[[dbrow.crafting_tan_blue_dhide]]
+input = "obj.dragonhide_blue"
+statReq = ["stat.crafting", 0]
+xp = 0
+output = "obj.dragon_leather_blue"
+cost = 20
+slot_letter = "f"
+slot_label = "Blue d'hide"
+
+[[dbrow.crafting_tan_red_dhide]]
+input = "obj.dragonhide_red"
+statReq = ["stat.crafting", 0]
+xp = 0
+output = "obj.dragon_leather_red"
+cost = 20
+slot_letter = "g"
+slot_label = "Red d'hide"
+
+[[dbrow.crafting_tan_black_dhide]]
+input = "obj.dragonhide_black"
+statReq = ["stat.crafting", 0]
+xp = 0
+output = "obj.dragon_leather_black"
+cost = 20
+slot_letter = "h"
+slot_label = "Black d'hide"
+
+[[dbrow.crafting_cure_yak_hide]]
+input = "obj.yak_hide"
+statReq = ["stat.crafting", 0]
+xp = 0
+output = "obj.yak_hide_cured"
+cost = 5

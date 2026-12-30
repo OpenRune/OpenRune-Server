@@ -1,0 +1,32 @@
+[[dbtable.pet_drops]]
+isServerOnly = true
+
+[columns]
+npc = "NPC"
+pet = "OBJ"
+rate = "INT"
+
+[[dbrow.pet_drop_mad_angel]]
+npc = "npc.mad_angel"
+pet = "obj.madangelpet"
+rate = 2000
+
+[[dbrow.pet_drop_mad_angel_quest]]
+npc = "npc.mad_angel_quest"
+pet = "obj.madangelpet"
+rate = 2000
+
+[[dbrow.pet_drop_inferno_tzkalzuk_placeholder]]
+npc = "npc.inferno_tzkalzuk_placeholder"
+pet = "obj.infernopet"
+rate = 100
+
+[[dbrow.pet_drop_maggot_king]]
+npc = "npc.maggot_king"
+pet = "obj.maggotkingpet"
+rate = 3500
+
+[[dbrow.pet_drop_gargboss_dusk_phase4]]
+npc = "npc.gargboss_dusk_phase4"
+pet = "obj.dawnpet"
+rate = 3000

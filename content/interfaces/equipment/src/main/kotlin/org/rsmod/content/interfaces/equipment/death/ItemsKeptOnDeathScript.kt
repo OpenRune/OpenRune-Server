@@ -2,10 +2,12 @@ package org.rsmod.content.interfaces.equipment.death
 
 import dev.openrune.definition.type.widget.IfEvent
 import jakarta.inject.Inject
-import java.util.Objects
 import kotlin.math.abs
 import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.config.refs.params
+import org.rsmod.api.death.PlayerDeathContext
 import org.rsmod.api.death.PlayerDeathDrops
+import org.rsmod.api.death.PlayerDeathHandling
 import org.rsmod.api.death.PlayerDeathHandlingResolver
 import org.rsmod.api.death.PlayerDeathPreviewContext
 import org.rsmod.api.death.UntradeableHandling
@@ -20,6 +22,7 @@ import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.utils.format.formatAmount
+import org.rsmod.content.other.gravestones.GraveFees
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
@@ -86,7 +89,7 @@ constructor(
         ifSetText(
             "component.deathkeep:value",
             "Guide risk value:<br><col=ffffff>" +
-                "${deathInventory.calculateRisk().formatAmount}</col>",
+                "${deathInventory.risk.formatAmount}</col>",
         )
     }
 
@@ -121,13 +124,8 @@ constructor(
     }
 
     private fun ProtectedAccess.createDeathInventory(settings: DeathSettings): DeathInventory {
-        val keptInventory = Inventory.create("inv.skill_guide_hunting_tracking")
         val lostInventory = Inventory.create("inv.deathkeep_items")
         val dataInventory = Inventory.create("inv.diango_hols_sack")
-
-        check(keptInventory.size == 4) {
-            "Size for `keptInventory` expected to be `4`. (size=${keptInventory.size})"
-        }
 
         check(lostInventory.size == dataInventory.size) {
             "Unexpected size mismatch for inventories: lost=$lostInventory, data=$dataInventory"
@@ -159,40 +157,88 @@ constructor(
             )
         val result = deathDrops.selectDrops(carried, rules, handling)
 
-        val neverKept = carried.filter { deathDrops.isNeverKept(it, rules) }
+        val entries =
+            markItems(result, handling, context).sortedByDescending { marketPriceSingle(it.obj) }
+        for (slot in dataInventory.indices) {
+            val entry = entries.getOrNull(slot)
+            lostInventory[slot] = entry?.obj
+            // Live marks the empty slots as kept.
+            dataInventory[slot] = entry?.marker ?: InvObj(MARKER_KEPT)
+        }
+
         val lost =
-            buildList {
-                addAll(result.lostTradeable)
-                if (handling.untradeableHandling != UntradeableHandling.KEEP) {
-                    addAll(result.lostUntradeable)
+            result.lostTradeable + result.lostUntradeable + result.supplyPile + result.deleted
+
+        return DeathInventory(
+            kept = result.protectedItems.take(PROTECTED_SLOTS),
+            lost = lostInventory,
+            data = dataInventory,
+            risk = lost.sumOf(::marketPriceTotal),
+        )
+    }
+
+    /** Pairs each item with the obj `deathkeep_left_redraw` reads to pick its section. */
+    private fun markItems(
+        result: PlayerDeathDrops.DeathDropResult,
+        handling: PlayerDeathHandling,
+        context: PlayerDeathContext,
+    ): List<MarkedObj> = buildList {
+        // The client lists bonds itself.
+        val alwaysKept = result.alwaysKept.filterNot { getInvObj(it).param(params.bond_item) }
+        for (obj in alwaysKept + result.protectedItems.drop(PROTECTED_SLOTS)) {
+            add(MarkedObj(obj, InvObj(MARKER_KEPT)))
+        }
+        for (obj in result.lostTradeable) {
+            add(MarkedObj(obj, lostMarker(obj, handling, context)))
+        }
+        for (obj in result.lostUntradeable) {
+            add(MarkedObj(obj, untradeableMarker(obj, handling, context)))
+        }
+        // UNVERIFIED: Live recordings all have supply piles turned off.
+        for (obj in result.supplyPile) {
+            add(MarkedObj(obj, InvObj(MARKER_DROPPED)))
+        }
+        for (obj in result.deleted) {
+            add(MarkedObj(obj, InvObj(MARKER_DELETED)))
+        }
+    }
+
+    private fun lostMarker(
+        obj: InvObj,
+        handling: PlayerDeathHandling,
+        context: PlayerDeathContext,
+    ): InvObj {
+        // UNVERIFIED: Items held by a retrieval service are listed with the gravestone.
+        if (handling.retrieval != null) {
+            return InvObj(MARKER_GRAVE)
+        }
+        if (!deathDrops.usesGrave(handling)) {
+            return InvObj(MARKER_DROPPED)
+        }
+        val fee = GraveFees.slotFee(marketPriceSingle(obj), obj.count, context.isIronman)
+        return amountMarker(MARKER_GRAVE, fee)
+    }
+
+    private fun untradeableMarker(
+        obj: InvObj,
+        handling: PlayerDeathHandling,
+        context: PlayerDeathContext,
+    ): InvObj =
+        when (handling.untradeableHandling) {
+            UntradeableHandling.DROP -> lostMarker(obj, handling, context)
+            UntradeableHandling.COINS ->
+                if (context.isPvpDeath) {
+                    InvObj(MARKER_DROPPED)
+                } else {
+                    amountMarker(MARKER_COINS, deathDrops.untradeableConversionValue(obj))
                 }
-                addAll(neverKept)
-            }
-
-        val keptAddResult = invMoveAll(keptInventory, result.kept)
-        val lostAddResult = invMoveAll(lostInventory, lost)
-
-        check(result.kept.isEmpty() || keptAddResult.success) {
-            "Could not add `inv` and `worn` into kept inventory. (result=$keptAddResult)"
+            UntradeableHandling.DESTROY -> InvObj(MARKER_DELETED)
+            UntradeableHandling.KEEP -> InvObj(MARKER_KEPT)
         }
 
-        check(lost.isEmpty() || lostAddResult.success) {
-            "Could not add `inv` and `worn` into lost inventory. (result=$lostAddResult)"
-        }
-
-        for (i in dataInventory.indices) {
-            dataInventory[i] = convertToDataObj(lostInventory[i])
-        }
-
-        return DeathInventory(keptInventory, lostInventory, dataInventory)
-    }
-
-    private fun convertToDataObj(obj: InvObj?): InvObj {
-        if (obj == null) {
-            return InvObj("obj.burntfish1")
-        }
-        return InvObj("obj.burntfish4", 1)
-    }
+    /** The client reads an amount as the marker's count minus one. */
+    private fun amountMarker(marker: String, amount: Long): InvObj =
+        InvObj(marker, (amount + 1).coerceAtMost(Int.MAX_VALUE.toLong()).toInt())
 
     private fun marketPriceSingle(obj: InvObj?): Long {
         if (obj == null) {
@@ -204,13 +250,14 @@ constructor(
 
     private fun marketPriceTotal(obj: InvObj?): Long = marketPriceSingle(obj) * (obj?.count ?: 0)
 
-    private fun DeathInventory.calculateRisk(): Long = lost.sumOf(::marketPriceTotal)
-
     private data class DeathInventory(
-        val kept: Inventory,
+        val kept: List<InvObj>,
         val lost: Inventory,
         val data: Inventory,
+        val risk: Long,
     )
+
+    private data class MarkedObj(val obj: InvObj, val marker: InvObj)
 
     private data class DeathSettings(
         val header: String = "",
@@ -221,8 +268,7 @@ constructor(
     )
 
     private fun ProtectedAccess.deathKeepInit(inventory: DeathInventory, settings: DeathSettings) {
-        val keepCount = inventory.kept.count(Objects::nonNull)
-        val keepObjs = inventory.kept.map { it?.id ?: -1 }
+        val keepObjs = List(PROTECTED_SLOTS) { inventory.kept.getOrNull(it)?.id ?: -1 }
         runClientScript(
             972,
             if (settings.skullActive) 1 else 0,
@@ -230,12 +276,23 @@ constructor(
             settings.wildernessLvl,
             if (settings.playerKill) 1 else 0,
             settings.header,
-            keepCount,
+            inventory.kept.size,
             keepObjs[0],
             keepObjs[1],
             keepObjs[2],
             keepObjs[3],
         )
+    }
+
+    private companion object {
+        private const val PROTECTED_SLOTS = 4
+        private const val MARKER_KEPT = "obj.burntfish1"
+        private const val MARKER_DELETED = "obj.burntfish3"
+        private const val MARKER_GRAVE = "obj.burntfish4"
+        private const val MARKER_COINS = "obj.hundred_pirate_burned_fishcake"
+
+        /** "Lost to the player who kills you", or "dropped near where you die" without a killer. */
+        private const val MARKER_DROPPED = "obj.jug_bad_wine"
     }
 }
 

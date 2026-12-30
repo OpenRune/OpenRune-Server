@@ -1,0 +1,62 @@
+[[dbtable.pyramid_plunder_artefact]]
+isServerOnly = true
+
+[columns]
+obj = "OBJ"
+price = "INT"
+material = "STRING"
+recharge_count = "INT"
+
+[[dbrow.pyramid_plunder_ivory_comb]]
+obj = "obj.ntk_ivory_comb"
+price = 50
+material = "pottery or ivory"
+recharge_count = 24
+
+[[dbrow.pyramid_plunder_scarab_pottery]]
+obj = "obj.ntk_scarab_pottery"
+price = 75
+material = "pottery or ivory"
+recharge_count = 24
+
+[[dbrow.pyramid_plunder_statuette_pottery]]
+obj = "obj.ntk_statuette_pottery"
+price = 100
+material = "pottery or ivory"
+recharge_count = 24
+
+[[dbrow.pyramid_plunder_seal_stone]]
+obj = "obj.ntk_seal_stone"
+price = 150
+material = "stone"
+recharge_count = 12
+
+[[dbrow.pyramid_plunder_scarab_stone]]
+obj = "obj.ntk_scarab_stone"
+price = 175
+material = "stone"
+recharge_count = 12
+
+[[dbrow.pyramid_plunder_statuette_stone]]
+obj = "obj.ntk_statuette_stone"
+price = 200
+material = "stone"
+recharge_count = 12
+
+[[dbrow.pyramid_plunder_seal_gold]]
+obj = "obj.ntk_seal_gold"
+price = 750
+material = "gold"
+recharge_count = 6
+
+[[dbrow.pyramid_plunder_scarab_gold]]
+obj = "obj.ntk_scarab_gold"
+price = 1000
+material = "gold"
+recharge_count = 6
+
+[[dbrow.pyramid_plunder_statuette_gold]]
+obj = "obj.ntk_statuette_gold"
+price = 1250
+material = "gold"
+recharge_count = 6

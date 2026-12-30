@@ -16,7 +16,7 @@ import org.rsmod.game.inv.Inventory
  * builder. The adapters name every argument: the generated property types depend on how the pack
  * declares its columns, so a positional call would quietly bind the wrong ones.
  *
- * The tables store XP in tenths — see the header comment on FletchingTables.kt. This is the only
+ * The tables store XP in tenths. This is the only
  * place that divides; no script should ever read a row's xp property directly.
  */
 private fun recipe(

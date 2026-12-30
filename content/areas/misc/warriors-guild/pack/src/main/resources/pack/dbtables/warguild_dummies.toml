@@ -1,0 +1,43 @@
+[[dbtable.warguild_dummies]]
+isServerOnly = true
+
+[columns]
+hole = "LOC"
+up = "LOC"
+attack_style = { type = "INT", default = 0 }
+attack_type = { type = "INT", default = 0 }
+
+[[dbrow.warguild_dummy_accurate]]
+hole = "loc.warguild_dummy_acc"
+up = "loc.warguild_dummy_acc_up"
+attack_style = 2
+
+[[dbrow.warguild_dummy_slash]]
+hole = "loc.warguild_dummy_slash"
+up = "loc.warguild_dummy_slash_up"
+attack_type = 2
+
+[[dbrow.warguild_dummy_aggressive]]
+hole = "loc.warguild_dummy_agg"
+up = "loc.warguild_dummy_agg_up"
+attack_style = 3
+
+[[dbrow.warguild_dummy_controlled]]
+hole = "loc.warguild_dummy_control"
+up = "loc.warguild_dummy_control_up"
+attack_style = 1
+
+[[dbrow.warguild_dummy_crush]]
+hole = "loc.warguild_dummy_crush"
+up = "loc.warguild_dummy_crush_up"
+attack_type = 3
+
+[[dbrow.warguild_dummy_stab]]
+hole = "loc.warguild_dummy_stab"
+up = "loc.warguild_dummy_stab_up"
+attack_type = 1
+
+[[dbrow.warguild_dummy_defensive]]
+hole = "loc.warguild_dummy_defend"
+up = "loc.warguild_dummy_defend_up"
+attack_style = 4

@@ -1,0 +1,1909 @@
+[[dbtable.settings_configs]]
+isServerOnly = true
+
+[columns]
+setting_id = "INT"
+varp = "VARP"
+varbit = "VARBIT"
+default = "INT"
+dropdown_enum = "ENUM"
+min = "INT"
+max = "INT"
+prompt = "STRING"
+enable_toggle = "DBROW"
+
+[[dbrow.setting_1]]
+setting_id = 1
+varbit = "varbit.chatbox_scrollbarside"
+
+[[dbrow.setting_2]]
+setting_id = 2
+varbit = "varbit.side_transparency"
+default = 1
+
+[[dbrow.setting_3]]
+setting_id = 3
+varbit = "varbit.option_hidexptolevel"
+
+[[dbrow.setting_4]]
+setting_id = 4
+varbit = "varbit.option_prayertooltips"
+
+[[dbrow.setting_5]]
+setting_id = 5
+varbit = "varbit.hitsplat_tint_disabled"
+
+[[dbrow.setting_6]]
+setting_id = 6
+varbit = "varbit.option_satooltips"
+
+[[dbrow.setting_7]]
+setting_id = 7
+varbit = "varbit.option_hide_rooftops"
+default = 1
+
+[[dbrow.setting_8]]
+setting_id = 8
+varbit = "varbit.orbs_disabled"
+
+[[dbrow.setting_9]]
+setting_id = 9
+varbit = "varbit.wiki_icon_disabled"
+default = 1
+
+[[dbrow.setting_10]]
+setting_id = 10
+varbit = "varbit.hpbar_hud_boss_disabled"
+
+[[dbrow.setting_11]]
+setting_id = 11
+varbit = "varbit.chatbox_transparency"
+
+[[dbrow.setting_13]]
+setting_id = 13
+varbit = "varbit.camera_zoom_mouse_disabled"
+
+[[dbrow.setting_16]]
+setting_id = 16
+varbit = "varbit.stone_combat_key"
+default = 1
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_17]]
+setting_id = 17
+varbit = "varbit.stone_prayer_key"
+default = 5
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_18]]
+setting_id = 18
+varbit = "varbit.stone_options1_key"
+default = 10
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_19]]
+setting_id = 19
+varbit = "varbit.stone_stats_key"
+default = 2
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_20]]
+setting_id = 20
+varbit = "varbit.stone_magic_key"
+default = 6
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_21]]
+setting_id = 21
+varbit = "varbit.stone_options2_key"
+default = 11
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_22]]
+setting_id = 22
+varbit = "varbit.stone_journal_key"
+default = 3
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_23]]
+setting_id = 23
+varbit = "varbit.stone_friends_key"
+default = 8
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_24]]
+setting_id = 24
+varbit = "varbit.stone_clanchat_key"
+default = 7
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_25]]
+setting_id = 25
+varbit = "varbit.stone_inv_key"
+default = 13
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_26]]
+setting_id = 26
+varbit = "varbit.stone_account_key"
+default = 9
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_27]]
+setting_id = 27
+varbit = "varbit.stone_music_key"
+default = 12
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_28]]
+setting_id = 28
+varbit = "varbit.stone_worn_key"
+default = 4
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_29]]
+setting_id = 29
+varbit = "varbit.stone_logout_key"
+dropdown_enum = "enum.keybinds"
+
+[[dbrow.setting_33]]
+setting_id = 33
+varbit = "varbit.music_unlock_text_toggle"
+
+[[dbrow.setting_34]]
+setting_id = 34
+varp = "varp.option_chat"
+
+[[dbrow.setting_35]]
+setting_id = 35
+varp = "varp.option_pm"
+default = 1
+
+[[dbrow.setting_36]]
+setting_id = 36
+varbit = "varbit.hide_pm_alongside_chatbox"
+
+[[dbrow.setting_37]]
+setting_id = 37
+varp = "varp.option_chatfilter_disabled"
+
+[[dbrow.setting_38]]
+setting_id = 38
+varbit = "varbit.option_lootnotification_on"
+default = 1
+min = 0
+max = 500000000
+prompt = "Set threshold value:"
+enable_toggle = "dbrow.setting_38"
+
+[[dbrow.setting_39]]
+setting_id = 39
+varbit = "varbit.option_lootnotification_value"
+default = 20000
+
+[[dbrow.setting_40]]
+setting_id = 40
+varbit = "varbit.option_lootnotification_untradeables"
+default = 1
+
+[[dbrow.setting_41]]
+setting_id = 41
+varbit = "varbit.boss_killcount_filtered"
+
+[[dbrow.setting_42]]
+setting_id = 42
+varbit = "varbit.option_dropwarning_on"
+default = 1
+
+[[dbrow.setting_43]]
+setting_id = 43
+varbit = "varbit.option_dropwarning_value"
+default = 30000
+min = 0
+max = 500000000
+prompt = "Set threshold value:"
+enable_toggle = "dbrow.setting_42"
+
+[[dbrow.setting_46]]
+setting_id = 46
+varbit = "varbit.transparent_chatbox_blockclick"
+
+[[dbrow.setting_47]]
+setting_id = 47
+varbit = "varbit.tli_storebutton_toggle_mobile"
+default = 1
+
+[[dbrow.setting_48]]
+setting_id = 48
+varp = "varp.option_mouse"
+
+[[dbrow.setting_49]]
+setting_id = 49
+varbit = "varbit.mousecam_disabled"
+
+[[dbrow.setting_50]]
+setting_id = 50
+varbit = "varbit.followerops_deprioritised"
+default = 1
+
+[[dbrow.setting_51]]
+setting_id = 51
+varbit = "varbit.desktop_shiftclickdrop_enabled"
+default = 1
+
+[[dbrow.setting_54]]
+setting_id = 54
+varbit = "varbit.hotkey_cannot_close_sidepanel"
+
+[[dbrow.setting_55]]
+setting_id = 55
+varp = "varp.option_attackpriority"
+default = 1
+
+[[dbrow.setting_56]]
+setting_id = 56
+varp = "varp.option_attackpriority_npc"
+default = 2
+
+[[dbrow.setting_57]]
+setting_id = 57
+varbit = "varbit.keybinding_esc_to_close"
+default = 1
+
+[[dbrow.setting_59]]
+setting_id = 59
+varbit = "varbit.option_acceptaid"
+default = 1
+
+[[dbrow.setting_60]]
+setting_id = 60
+varbit = "varbit.bounty_teleport_warning"
+
+[[dbrow.setting_61]]
+setting_id = 61
+varbit = "varbit.dareeyak_teleport_warning"
+default = 1
+
+[[dbrow.setting_62]]
+setting_id = 62
+varbit = "varbit.carrallagar_teleport_warning"
+default = 1
+
+[[dbrow.setting_63]]
+setting_id = 63
+varbit = "varbit.annakarl_teleport_warning"
+default = 1
+
+[[dbrow.setting_64]]
+setting_id = 64
+varbit = "varbit.ghorrock_teleport_warning"
+default = 1
+
+[[dbrow.setting_65]]
+setting_id = 65
+varbit = "varbit.alchemy_warning_untradeables"
+default = 1
+
+[[dbrow.setting_66]]
+setting_id = 66
+varbit = "varbit.alchemy_warning_valuethreshold"
+default = 30000
+min = 0
+max = 500000000
+prompt = "Set value threshold for alchemy warnings:"
+
+[[dbrow.setting_67]]
+setting_id = 67
+varbit = "varbit.teletab_ice_plateau_warning"
+
+[[dbrow.setting_68]]
+setting_id = 68
+varbit = "varbit.teletab_cemetery_warning"
+
+[[dbrow.setting_69]]
+setting_id = 69
+varbit = "varbit.teletab_wildycrabs_warning"
+
+[[dbrow.setting_70]]
+setting_id = 70
+varbit = "varbit.teletab_dareeyak_warning"
+
+[[dbrow.setting_71]]
+setting_id = 71
+varbit = "varbit.teletab_carrallangar_warning"
+
+[[dbrow.setting_72]]
+setting_id = 72
+varbit = "varbit.teletab_annakarl_warning"
+
+[[dbrow.setting_73]]
+setting_id = 73
+varbit = "varbit.teletab_ghorrock_warning"
+
+[[dbrow.setting_81]]
+setting_id = 81
+varbit = "varbit.br_custom_fog_colour"
+
+[[dbrow.setting_82]]
+setting_id = 82
+varbit = "varbit.option_precise_timing"
+default = 1
+
+[[dbrow.setting_83]]
+setting_id = 83
+varbit = "varbit.option_separate_hours"
+
+[[dbrow.setting_84]]
+setting_id = 84
+varbit = "varbit.gravestone_supplypiles_disabled"
+
+[[dbrow.setting_85]]
+setting_id = 85
+varbit = "varbit.option_collection_new_item"
+
+[[dbrow.setting_86]]
+setting_id = 86
+varbit = "varbit.side_container_steel"
+
+[[dbrow.setting_87]]
+setting_id = 87
+varp = "varp.option_chat_colour_public_opaque"
+
+[[dbrow.setting_88]]
+setting_id = 88
+varp = "varp.option_chat_colour_public_transparent"
+
+[[dbrow.setting_89]]
+setting_id = 89
+varp = "varp.option_chat_colour_private_opaque"
+
+[[dbrow.setting_90]]
+setting_id = 90
+varp = "varp.option_chat_colour_private_transparent"
+
+[[dbrow.setting_91]]
+setting_id = 91
+varp = "varp.option_chat_colour_private_split"
+
+[[dbrow.setting_92]]
+setting_id = 92
+varp = "varp.option_chat_colour_autochat_opaque"
+
+[[dbrow.setting_93]]
+setting_id = 93
+varp = "varp.option_chat_colour_autochat_transparent"
+
+[[dbrow.setting_94]]
+setting_id = 94
+varp = "varp.option_chat_colour_broadcast_opaque"
+
+[[dbrow.setting_95]]
+setting_id = 95
+varp = "varp.option_chat_colour_broadcast_transparent"
+
+[[dbrow.setting_96]]
+setting_id = 96
+varp = "varp.option_chat_colour_broadcast_split"
+
+[[dbrow.setting_97]]
+setting_id = 97
+varp = "varp.option_chat_colour_friendschat_opaque"
+
+[[dbrow.setting_98]]
+setting_id = 98
+varp = "varp.option_chat_colour_friendschat_transparent"
+
+[[dbrow.setting_99]]
+setting_id = 99
+varp = "varp.option_chat_colour_clanchat_opaque"
+
+[[dbrow.setting_100]]
+setting_id = 100
+varp = "varp.option_chat_colour_clanchat_transparent"
+
+[[dbrow.setting_101]]
+setting_id = 101
+varp = "varp.option_chat_colour_tradereq_opaque"
+
+[[dbrow.setting_102]]
+setting_id = 102
+varp = "varp.option_chat_colour_tradereq_transparent"
+
+[[dbrow.setting_103]]
+setting_id = 103
+varp = "varp.option_chat_colour_challengereq_opaque"
+
+[[dbrow.setting_104]]
+setting_id = 104
+varp = "varp.option_chat_colour_challengereq_transparent"
+
+[[dbrow.setting_105]]
+setting_id = 105
+varp = "varp.option_chat_colour_guestclan_opaque"
+
+[[dbrow.setting_106]]
+setting_id = 106
+varp = "varp.option_chat_colour_guestclan_transparent"
+
+[[dbrow.setting_110]]
+setting_id = 110
+varbit = "varbit.music_area_mode"
+
+[[dbrow.setting_111]]
+setting_id = 111
+varbit = "varbit.hpbar_hud_standard_disabled"
+
+[[dbrow.setting_112]]
+setting_id = 112
+varbit = "varbit.tile_highlighting_disabled"
+
+[[dbrow.setting_113]]
+setting_id = 113
+varp = "varp.option_highlighting_player_tile_colour"
+
+[[dbrow.setting_114]]
+setting_id = 114
+varbit = "varbit.mouseover_tooltips_disabled"
+
+[[dbrow.setting_115]]
+setting_id = 115
+varbit = "varbit.antidrag_enabled"
+
+[[dbrow.setting_116]]
+setting_id = 116
+varbit = "varbit.regen_indicator_disabled"
+
+[[dbrow.setting_118]]
+setting_id = 118
+varbit = "varbit.cox_helper_disabled"
+
+[[dbrow.setting_119]]
+setting_id = 119
+varbit = "varbit.settings_chat_timestamps"
+default = 1
+
+[[dbrow.setting_120]]
+setting_id = 120
+varbit = "varbit.fishing_spot_indicator_disabled"
+
+[[dbrow.setting_121]]
+setting_id = 121
+varbit = "varbit.fishing_spot_indicator_all_fish_disabled"
+
+[[dbrow.setting_122]]
+setting_id = 122
+varbit = "varbit.fishing_spot_indicator_more_info_disabled"
+
+[[dbrow.setting_123]]
+setting_id = 123
+varbit = "varbit.attack_style_enabled"
+
+[[dbrow.setting_124]]
+setting_id = 124
+varbit = "varbit.buff_bar_hidden"
+
+[[dbrow.setting_125]]
+setting_id = 125
+varbit = "varbit.buff_home_teleport_disabled"
+
+[[dbrow.setting_126]]
+setting_id = 126
+varbit = "varbit.buff_minigame_teleport_disabled"
+
+[[dbrow.setting_127]]
+setting_id = 127
+varbit = "varbit.buff_league_relics_hidden"
+
+[[dbrow.setting_128]]
+setting_id = 128
+varbit = "varbit.buff_bar_tooltips_hidden"
+
+[[dbrow.setting_129]]
+setting_id = 129
+varbit = "varbit.buff_teleblock_disabled"
+
+[[dbrow.setting_130]]
+setting_id = 130
+varbit = "varbit.buff_charge_spell_disabled"
+
+[[dbrow.setting_131]]
+setting_id = 131
+varbit = "varbit.buff_godwars_altar_disabled"
+
+[[dbrow.setting_132]]
+setting_id = 132
+varbit = "varbit.buff_dragonfire_shield_cooldown_disabled"
+
+[[dbrow.setting_133]]
+setting_id = 133
+varbit = "varbit.buff_imbued_heart_cooldown_disabled"
+
+[[dbrow.setting_134]]
+setting_id = 134
+varbit = "varbit.buff_vengeance_cooldown_disabled"
+
+[[dbrow.setting_135]]
+setting_id = 135
+varbit = "varbit.buff_vengeance_active_disabled"
+
+[[dbrow.setting_136]]
+setting_id = 136
+varbit = "varbit.buff_stamina_duration_disabled"
+
+[[dbrow.setting_137]]
+setting_id = 137
+varbit = "varbit.buff_prayer_enhance_duration_disabled"
+
+[[dbrow.setting_138]]
+setting_id = 138
+varbit = "varbit.buff_overload_duration_disabled"
+
+[[dbrow.setting_139]]
+setting_id = 139
+varbit = "varbit.buff_magic_imbue_duration_disabled"
+
+[[dbrow.setting_140]]
+setting_id = 140
+varbit = "varbit.buff_sire_stun_duration_disabled"
+
+[[dbrow.setting_141]]
+setting_id = 141
+varbit = "varbit.buff_freeze_duration_disabled"
+
+[[dbrow.setting_142]]
+setting_id = 142
+varbit = "varbit.buff_sotd_duration_disabled"
+
+[[dbrow.setting_143]]
+setting_id = 143
+varbit = "varbit.buff_divine_potion_duration_disabled"
+
+[[dbrow.setting_144]]
+setting_id = 144
+varbit = "varbit.buff_antifire_duration_disabled"
+
+[[dbrow.setting_145]]
+setting_id = 145
+varbit = "varbit.buff_antipoison_duration_disabled"
+
+[[dbrow.setting_146]]
+setting_id = 146
+varbit = "varbit.always_on_top"
+
+[[dbrow.setting_147]]
+setting_id = 147
+varbit = "varbit.mouseover_text_disabled"
+
+[[dbrow.setting_149]]
+setting_id = 149
+varbit = "varbit.stat_boosts_hud_tooltips_hidden"
+
+[[dbrow.setting_150]]
+setting_id = 150
+varbit = "varbit.stat_boosts_hud_num_displays"
+default = 5
+
+[[dbrow.setting_151]]
+setting_id = 151
+varbit = "varbit.stat_boosts_hud_display_relative"
+
+[[dbrow.setting_152]]
+setting_id = 152
+varbit = "varbit.buff_corruption_disabled"
+
+[[dbrow.setting_153]]
+setting_id = 153
+varbit = "varbit.buff_mark_of_darkness_disabled"
+
+[[dbrow.setting_154]]
+setting_id = 154
+varbit = "varbit.buff_shadow_veil_disabled"
+
+[[dbrow.setting_155]]
+setting_id = 155
+varbit = "varbit.buff_death_charge_disabled"
+
+[[dbrow.setting_156]]
+setting_id = 156
+varbit = "varbit.buff_ward_of_arceuus_disabled"
+
+[[dbrow.setting_157]]
+setting_id = 157
+varbit = "varbit.buff_resurrection_disabled"
+
+[[dbrow.setting_159]]
+setting_id = 159
+varbit = "varbit.ca_task_popup"
+
+[[dbrow.setting_160]]
+setting_id = 160
+varbit = "varbit.ca_task_recompletion_notifications"
+
+[[dbrow.setting_161]]
+setting_id = 161
+varbit = "varbit.ca_failure_notifications_enabled"
+
+[[dbrow.setting_162]]
+setting_id = 162
+varbit = "varbit.ca_failure_notifications_enabled"
+
+[[dbrow.setting_163]]
+setting_id = 163
+varbit = "varbit.agility_helper_disabled"
+
+[[dbrow.setting_164]]
+setting_id = 164
+varbit = "varbit.agility_helper_highlight_obstacles_enabled"
+default = 1
+
+[[dbrow.setting_165]]
+setting_id = 165
+varbit = "varbit.agility_helper_highlight_shortcuts"
+default = 2
+
+[[dbrow.setting_166]]
+setting_id = 166
+varbit = "varbit.minimap_zoom_lock_disabled"
+
+[[dbrow.setting_170]]
+setting_id = 170
+varbit = "varbit.buff_ammo_disabled"
+
+[[dbrow.setting_171]]
+setting_id = 171
+varbit = "varbit.option_collection_new_item"
+default = 3
+
+[[dbrow.setting_172]]
+setting_id = 172
+varbit = "varbit.highlighting_tile_mouseover_enabled"
+
+[[dbrow.setting_173]]
+setting_id = 173
+varbit = "varbit.highlighting_tile_mouseover_alwaysontop"
+
+[[dbrow.setting_174]]
+setting_id = 174
+varp = "varp.option_highlighting_tile_mouseover_colour"
+
+[[dbrow.setting_175]]
+setting_id = 175
+varbit = "varbit.highlighting_tile_current_enabled"
+
+[[dbrow.setting_176]]
+setting_id = 176
+varbit = "varbit.highlighting_tile_current_alwaysontop"
+
+[[dbrow.setting_177]]
+setting_id = 177
+varp = "varp.option_highlighting_tile_current_colour"
+
+[[dbrow.setting_178]]
+setting_id = 178
+varbit = "varbit.highlighting_tile_destination_enabled"
+
+[[dbrow.setting_179]]
+setting_id = 179
+varbit = "varbit.highlighting_tile_destination_alwaysontop"
+
+[[dbrow.setting_180]]
+setting_id = 180
+varp = "varp.option_highlighting_tile_destination_colour"
+
+[[dbrow.setting_181]]
+setting_id = 181
+varbit = "varbit.tli_storebutton_toggle_desktop"
+default = 1
+
+[[dbrow.setting_182]]
+setting_id = 182
+varbit = "varbit.iron_noloot_icon_disabled"
+
+[[dbrow.setting_183]]
+setting_id = 183
+varbit = "varbit.iron_noloot_message_disabled"
+
+[[dbrow.setting_184]]
+setting_id = 184
+varbit = "varbit.slayer_helper_disabled"
+
+[[dbrow.setting_185]]
+setting_id = 185
+varbit = "varbit.logout_notification_disabled"
+
+[[dbrow.setting_186]]
+setting_id = 186
+varbit = "varbit.buff_poison_damage_disabled"
+
+[[dbrow.setting_187]]
+setting_id = 187
+varbit = "varbit.ore_respawn_timer"
+default = 1
+
+[[dbrow.setting_188]]
+setting_id = 188
+varbit = "varbit.woodcutting_respawn_timer"
+default = 1
+
+[[dbrow.setting_189]]
+setting_id = 189
+varbit = "varbit.birdnest_notification_disabled"
+
+[[dbrow.setting_190]]
+setting_id = 190
+varbit = "varbit.mouseover_entity_highlights_enabled"
+
+[[dbrow.setting_191]]
+setting_id = 191
+varbit = "varbit.popout_xptracker_disabled"
+
+[[dbrow.setting_192]]
+setting_id = 192
+varbit = "varbit.gravestone_disable_warning"
+
+[[dbrow.setting_193]]
+setting_id = 193
+varp = "varp.option_chat_colour_gimchat_opaque"
+
+[[dbrow.setting_194]]
+setting_id = 194
+varp = "varp.option_chat_colour_gimchat_transparent"
+
+[[dbrow.setting_195]]
+setting_id = 195
+varbit = "varbit.option_chatbox_mode_autoset"
+default = 1
+
+[[dbrow.setting_196]]
+setting_id = 196
+varp = "varp.option_chat_colour_clanbroadcast_opaque"
+
+[[dbrow.setting_197]]
+setting_id = 197
+varp = "varp.option_chat_colour_clanbroadcast_transparent"
+
+[[dbrow.setting_198]]
+setting_id = 198
+varp = "varp.option_chat_colour_gimbroadcast_opaque"
+
+[[dbrow.setting_199]]
+setting_id = 199
+varp = "varp.option_chat_colour_gimbroadcast_transparent"
+
+[[dbrow.setting_200]]
+setting_id = 200
+varbit = "varbit.option_gim_loot_broadcast_threshold"
+
+[[dbrow.setting_201]]
+setting_id = 201
+varbit = "varbit.option_gim_loot_broadcasts_disabled"
+
+[[dbrow.setting_202]]
+setting_id = 202
+varbit = "varbit.option_gim_levelup_broadcasts_disabled"
+
+[[dbrow.setting_203]]
+setting_id = 203
+varbit = "varbit.option_gim_quest_broadcasts_disabled"
+
+[[dbrow.setting_204]]
+setting_id = 204
+varbit = "varbit.option_gim_ca_broadcasts_disabled"
+
+[[dbrow.setting_205]]
+setting_id = 205
+varbit = "varbit.trade_delay_disabled"
+
+[[dbrow.setting_206]]
+setting_id = 206
+varbit = "varbit.skull_prevent_enabled"
+default = 1
+
+[[dbrow.setting_207]]
+setting_id = 207
+varbit = "varbit.runinvert_mode"
+default = 3
+
+[[dbrow.setting_208]]
+setting_id = 208
+varbit = "varbit.buff_desert_damage_disabled"
+
+[[dbrow.setting_209]]
+setting_id = 209
+varbit = "varbit.mouseover_tooltips_hide_opcount"
+
+[[dbrow.setting_210]]
+setting_id = 210
+varbit = "varbit.agility_helper_highlight_shortcuts_overlay_disabled"
+
+[[dbrow.setting_212]]
+setting_id = 212
+varbit = "varbit.interact_entity_highlights_disabled"
+
+[[dbrow.setting_213]]
+setting_id = 213
+varbit = "varbit.buff_cannon_ammo_disabled"
+
+[[dbrow.setting_214]]
+setting_id = 214
+varbit = "varbit.questlist_sort_type"
+default = 11
+
+[[dbrow.setting_215]]
+setting_id = 215
+varbit = "varbit.questlist_hide_lackreqs"
+default = 1
+
+[[dbrow.setting_216]]
+setting_id = 216
+varbit = "varbit.questlist_hide_lackrecs"
+default = 1
+
+[[dbrow.setting_217]]
+setting_id = 217
+varbit = "varbit.questlist_hide_not_started"
+
+[[dbrow.setting_218]]
+setting_id = 218
+varbit = "varbit.questlist_hide_in_progress"
+
+[[dbrow.setting_219]]
+setting_id = 219
+varbit = "varbit.questlist_hide_completed"
+
+[[dbrow.setting_220]]
+setting_id = 220
+varbit = "varbit.questlist_hide_miniquests"
+
+[[dbrow.setting_221]]
+setting_id = 221
+varbit = "varbit.questlist_hide_quests"
+
+[[dbrow.setting_222]]
+setting_id = 222
+varbit = "varbit.questlist_larger_text"
+
+[[dbrow.setting_223]]
+setting_id = 223
+varbit = "varbit.questlist_disable_text_shadow"
+
+[[dbrow.setting_224]]
+setting_id = 224
+varp = "varp.questlist_colour_not_started"
+
+[[dbrow.setting_225]]
+setting_id = 225
+varp = "varp.questlist_colour_in_progress"
+
+[[dbrow.setting_226]]
+setting_id = 226
+varp = "varp.questlist_colour_completed"
+
+[[dbrow.setting_227]]
+setting_id = 227
+varp = "varp.questlist_colour_unavailable"
+
+[[dbrow.setting_229]]
+setting_id = 229
+varbit = "varbit.option_haptic_on_op_disabled"
+
+[[dbrow.setting_230]]
+setting_id = 230
+varbit = "varbit.option_haptic_on_drag_disabled"
+
+[[dbrow.setting_231]]
+setting_id = 231
+varbit = "varbit.option_haptic_on_minimenu_open_disabled"
+
+[[dbrow.setting_232]]
+setting_id = 232
+varbit = "varbit.option_haptic_on_minimenu_entry_hover_enabled"
+
+[[dbrow.setting_233]]
+setting_id = 233
+varbit = "varbit.option_minimenu_long_press_time"
+default = 300
+
+[[dbrow.setting_234]]
+setting_id = 234
+varbit = "varbit.examine_price_ge_enabled"
+default = 1
+
+[[dbrow.setting_235]]
+setting_id = 235
+varbit = "varbit.examine_price_alch_enabled"
+default = 1
+
+[[dbrow.setting_236]]
+setting_id = 236
+varbit = "varbit.antidrag_delay"
+default = 25
+
+[[dbrow.setting_237]]
+setting_id = 237
+varbit = "varbit.antidrag_key"
+default = 81
+dropdown_enum = 4302
+
+[[dbrow.setting_238]]
+setting_id = 238
+varbit = "varbit.antidrag_disablekey"
+dropdown_enum = 4302
+
+[[dbrow.setting_239]]
+setting_id = 239
+varbit = "varbit.questlist_disable_headers"
+
+[[dbrow.setting_240]]
+setting_id = 240
+varbit = "varbit.questlist_hide_unavailable"
+
+[[dbrow.setting_241]]
+setting_id = 241
+varbit = "varbit.stat_boosts_hud_hidden"
+
+[[dbrow.setting_242]]
+setting_id = 242
+varbit = "varbit.tog_helper_disabled"
+
+[[dbrow.setting_243]]
+setting_id = 243
+varbit = "varbit.hunter_trap_timers_disabled"
+
+[[dbrow.setting_244]]
+setting_id = 244
+varbit = "varbit.buff_water_charges_disabled"
+
+[[dbrow.setting_245]]
+setting_id = 245
+varbit = "varbit.herbiboar_helper_disabled"
+
+[[dbrow.setting_246]]
+setting_id = 246
+varbit = "varbit.buff_cannon_decay_disabled"
+
+[[dbrow.setting_247]]
+setting_id = 247
+varbit = "varbit.cannon_hud_disabled"
+
+[[dbrow.setting_248]]
+setting_id = 248
+varbit = "varbit.cannon_low_notification_enabled"
+default = 1
+
+[[dbrow.setting_249]]
+setting_id = 249
+varbit = "varbit.cannon_low_amount"
+default = 10
+
+[[dbrow.setting_250]]
+setting_id = 250
+varbit = "varbit.cannon_no_ammo_notification_enabled"
+default = 1
+
+[[dbrow.setting_251]]
+setting_id = 251
+varbit = "varbit.popout_panel_desktop_disabled"
+
+[[dbrow.setting_252]]
+setting_id = 252
+varbit = "varbit.popout_panel_mobile_enabled"
+default = 1
+
+[[dbrow.setting_253]]
+setting_id = 253
+varbit = "varbit.wilderness_lever_blockwarning_standard"
+
+[[dbrow.setting_254]]
+setting_id = 254
+varbit = "varbit.wilderness_lever_blockwarning_highrisk"
+
+[[dbrow.setting_255]]
+setting_id = 255
+varbit = "varbit.wildy_hub_warning"
+
+[[dbrow.setting_256]]
+setting_id = 256
+varbit = "varbit.wildy_canoe_warning"
+
+[[dbrow.setting_257]]
+setting_id = 257
+varbit = "varbit.option_content_recommender_hide"
+
+[[dbrow.setting_258]]
+setting_id = 258
+varbit = "varbit.option_npc_indicators_name"
+
+[[dbrow.setting_259]]
+setting_id = 259
+varbit = "varbit.option_npc_indicators_tile"
+
+[[dbrow.setting_260]]
+setting_id = 260
+varbit = "varbit.option_npc_indicators_outline_enabled"
+
+[[dbrow.setting_261]]
+setting_id = 261
+varbit = "varbit.option_npc_indicators_enabled"
+
+[[dbrow.setting_262]]
+setting_id = 262
+varp = "varp.option_npc_indicators_colour"
+
+[[dbrow.setting_263]]
+setting_id = 263
+varp = "varp.option_npc_indicators_text_colour"
+
+[[dbrow.setting_264]]
+setting_id = 264
+varbit = "varbit.option_npc_name_all"
+
+[[dbrow.setting_265]]
+setting_id = 265
+varbit = "varbit.option_minimap_icons_max_zoom_disabled"
+
+[[dbrow.setting_266]]
+setting_id = 266
+varp = "varp.option_npc_text_all_colour"
+
+[[dbrow.setting_268]]
+setting_id = 268
+varbit = "varbit.blast_furnace_helper_disabled"
+
+[[dbrow.setting_269]]
+setting_id = 269
+varbit = "varbit.blast_furnace_highlights_disabled"
+
+[[dbrow.setting_270]]
+setting_id = 270
+varbit = "varbit.option_cluehelper_overlay_enabled"
+
+[[dbrow.setting_271]]
+setting_id = 271
+varbit = "varbit.option_cluehelper_enabled"
+
+[[dbrow.setting_272]]
+setting_id = 272
+varbit = "varbit.option_cluehelper_worldmap_marker_enabled"
+
+[[dbrow.setting_273]]
+setting_id = 273
+varbit = "varbit.option_cluehelper_target_world_arrow_enabled"
+
+[[dbrow.setting_274]]
+setting_id = 274
+varbit = "varbit.option_cluehelper_menu_highlight_enabled"
+
+[[dbrow.setting_275]]
+setting_id = 275
+varbit = "varbit.option_cluehelper_infobox_enabled"
+
+[[dbrow.setting_276]]
+setting_id = 276
+varbit = "varbit.option_cluehelper_infobox_show_clue_text"
+
+[[dbrow.setting_277]]
+setting_id = 277
+varbit = "varbit.option_cluehelper_target_highlight_enabled"
+
+[[dbrow.setting_278]]
+setting_id = 278
+varbit = "varbit.option_item_retrieval_warning_disabled"
+
+[[dbrow.setting_279]]
+setting_id = 279
+varbit = "varbit.hitsplat_maxhit_disabled"
+
+[[dbrow.setting_280]]
+setting_id = 280
+varbit = "varbit.settings_hitsplat_threshold"
+default = 2
+min = 2
+max = 500
+prompt = "Set value threshold for max hits (2-500):"
+
+[[dbrow.setting_281]]
+setting_id = 281
+varbit = "varbit.option_camera_effect_baba_yaga_disabled"
+
+[[dbrow.setting_282]]
+setting_id = 282
+varbit = "varbit.trawler_camera_static"
+
+[[dbrow.setting_283]]
+setting_id = 283
+varbit = "varbit.option_camera_effect_barrows_disabled"
+
+[[dbrow.setting_284]]
+setting_id = 284
+varbit = "varbit.buff_statrenewal_duration_disabled"
+
+[[dbrow.setting_285]]
+setting_id = 285
+varbit = "varbit.buff_apmekens_sight_disabled"
+
+[[dbrow.setting_286]]
+setting_id = 286
+varbit = "varbit.buff_akkha_burn_duration_disabled"
+
+[[dbrow.setting_287]]
+setting_id = 287
+varbit = "varbit.buff_akkha_darkness_duration_disabled"
+
+[[dbrow.setting_288]]
+setting_id = 288
+varbit = "varbit.buff_akkha_freeze_duration_disabled"
+
+[[dbrow.setting_289]]
+setting_id = 289
+varbit = "varbit.buff_zebak_bleed_duration_disabled"
+
+[[dbrow.setting_290]]
+setting_id = 290
+varbit = "varbit.buff_toa_midraidloot_healing_duration_disabled"
+
+[[dbrow.setting_291]]
+setting_id = 291
+varbit = "varbit.buff_toa_midraidloot_prayer_duration_disabled"
+
+[[dbrow.setting_292]]
+setting_id = 292
+varbit = "varbit.buff_toa_midraidloot_energy_duration_disabled"
+
+[[dbrow.setting_293]]
+setting_id = 293
+varbit = "varbit.buff_toa_midraidloot_stats_duration_disabled"
+
+[[dbrow.setting_294]]
+setting_id = 294
+varbit = "varbit.settings_warning_confirmation_charter_ships"
+
+[[dbrow.setting_295]]
+setting_id = 295
+varbit = "varbit.settings_warning_confirmation_farming_protection"
+
+[[dbrow.setting_296]]
+setting_id = 296
+varbit = "varbit.wilderness_lever_first_op"
+
+[[dbrow.setting_297]]
+setting_id = 297
+varbit = "varbit.option_ge_price_buy_warning_disabled"
+
+[[dbrow.setting_298]]
+setting_id = 298
+varbit = "varbit.option_ge_price_sell_warning_disabled"
+
+[[dbrow.setting_299]]
+setting_id = 299
+varbit = "varbit.hpbar_hud_boss_name_disabled"
+
+[[dbrow.setting_300]]
+setting_id = 300
+varbit = "varbit.hpbar_hud_boss_compact_enabled"
+
+[[dbrow.setting_301]]
+setting_id = 301
+varbit = "varbit.hpbar_hud_boss_percentage_enabled"
+
+[[dbrow.setting_302]]
+setting_id = 302
+varbit = "varbit.settings_muspah_messages"
+
+[[dbrow.setting_303]]
+setting_id = 303
+varbit = "varbit.show_dialogue_in_chatbox"
+
+[[dbrow.setting_304]]
+setting_id = 304
+varbit = "varbit.show_mesbox_in_chatbox"
+
+[[dbrow.setting_305]]
+setting_id = 305
+varbit = "varbit.take_ammo_toggle"
+default = 1
+
+[[dbrow.setting_306]]
+setting_id = 306
+varbit = "varbit.take_runes_toggle"
+default = 1
+
+[[dbrow.setting_307]]
+setting_id = 307
+varbit = "varbit.buff_wbr_exit_cave"
+
+[[dbrow.setting_308]]
+setting_id = 308
+varbit = "varbit.wildy_hub_warning_highrisk"
+
+[[dbrow.setting_309]]
+setting_id = 309
+varbit = "varbit.wildy_canoe_warning_highrisk"
+
+[[dbrow.setting_311]]
+setting_id = 311
+varbit = "varbit.combat_level_decimal_enabled"
+
+[[dbrow.setting_312]]
+setting_id = 312
+varbit = "varbit.tradeoption_disabled"
+
+[[dbrow.setting_313]]
+setting_id = 313
+varbit = "varbit.purgeignored_permbanned_disabled"
+
+[[dbrow.setting_314]]
+setting_id = 314
+varbit = "varbit.purgeignored_permmuted_enabled"
+
+[[dbrow.setting_316]]
+setting_id = 316
+varbit = "varbit.option_fletch_dart_or_bolt_makex"
+default = 1
+
+[[dbrow.setting_317]]
+setting_id = 317
+varbit = "varbit.osm_minimap_toggle"
+
+[[dbrow.setting_320]]
+setting_id = 320
+varbit = "varbit.popout_loottools_disabled"
+
+[[dbrow.setting_321]]
+setting_id = 321
+varbit = "varbit.ground_items_enabled"
+default = 1
+
+[[dbrow.setting_322]]
+setting_id = 322
+varp = "varp.ground_items_t5_colour"
+
+[[dbrow.setting_323]]
+setting_id = 323
+varp = "varp.ground_items_t4_colour"
+
+[[dbrow.setting_324]]
+setting_id = 324
+varp = "varp.ground_items_t3_colour"
+
+[[dbrow.setting_325]]
+setting_id = 325
+varp = "varp.ground_items_t2_colour"
+
+[[dbrow.setting_326]]
+setting_id = 326
+varp = "varp.ground_items_t1_colour"
+
+[[dbrow.setting_327]]
+setting_id = 327
+varp = "varp.ground_items_custom_colour"
+
+[[dbrow.setting_328]]
+setting_id = 328
+varp = "varp.ground_items_t5_threshold"
+default = 10000000
+
+[[dbrow.setting_329]]
+setting_id = 329
+varp = "varp.ground_items_t4_threshold"
+default = 1000000
+
+[[dbrow.setting_330]]
+setting_id = 330
+varp = "varp.ground_items_t3_threshold"
+default = 100000
+
+[[dbrow.setting_331]]
+setting_id = 331
+varp = "varp.ground_items_t2_threshold"
+default = 20000
+
+[[dbrow.setting_332]]
+setting_id = 332
+varp = "varp.ground_items_t1_threshold"
+default = 1000
+
+[[dbrow.setting_333]]
+setting_id = 333
+varbit = "varbit.ground_items_price_type"
+
+[[dbrow.setting_334]]
+setting_id = 334
+varbit = "varbit.ground_items_despawn_time_enabled_desktop"
+default = 2
+
+[[dbrow.setting_335]]
+setting_id = 335
+varbit = "varbit.ground_items_despawn_time_enabled_mobile"
+
+[[dbrow.setting_336]]
+setting_id = 336
+varbit = "varbit.ground_items_visibility_time_enabled_desktop"
+
+[[dbrow.setting_337]]
+setting_id = 337
+varbit = "varbit.ground_items_visibility_time_enabled_mobile"
+
+[[dbrow.setting_338]]
+setting_id = 338
+varbit = "varbit.ground_items_edit_mode_enabled_desktop"
+default = 2
+
+[[dbrow.setting_339]]
+setting_id = 339
+varbit = "varbit.ground_items_edit_mode_enabled_mobile"
+
+[[dbrow.setting_340]]
+setting_id = 340
+varbit = "varbit.ground_items_modifier_key"
+default = 82
+dropdown_enum = 4975
+
+[[dbrow.setting_343]]
+setting_id = 343
+varbit = "varbit.option_loottracker_disabled"
+
+[[dbrow.setting_344]]
+setting_id = 344
+varbit = "varbit.option_loottracker_ignore_consumed_drops"
+
+[[dbrow.setting_346]]
+setting_id = 346
+varbit = "varbit.ground_items_display_price_disabled"
+
+[[dbrow.setting_347]]
+setting_id = 347
+varbit = "varbit.worldswitcher_disable_confirmation"
+
+[[dbrow.setting_348]]
+setting_id = 348
+varbit = "varbit.music_enableloop"
+default = 1
+
+[[dbrow.setting_350]]
+setting_id = 350
+varbit = "varbit.ground_items_max_lines"
+default = 5
+
+[[dbrow.setting_352]]
+setting_id = 352
+varbit = "varbit.lootingbag_useallitems"
+
+[[dbrow.setting_353]]
+setting_id = 353
+varbit = "varbit.lootingbag_ignore_food"
+
+[[dbrow.setting_354]]
+setting_id = 354
+varbit = "varbit.emptyondeath_runepouch"
+
+[[dbrow.setting_355]]
+setting_id = 355
+varbit = "varbit.emptyondeath_tacklebox"
+
+[[dbrow.setting_356]]
+setting_id = 356
+varbit = "varbit.emptyondeath_boltpouch"
+
+[[dbrow.setting_357]]
+setting_id = 357
+varbit = "varbit.emptyondeath_seedbox"
+
+[[dbrow.setting_358]]
+setting_id = 358
+varbit = "varbit.emptyondeath_essencepouch"
+
+[[dbrow.setting_359]]
+setting_id = 359
+varbit = "varbit.emptyondeath_herbsack"
+
+[[dbrow.setting_360]]
+setting_id = 360
+varbit = "varbit.option_skill_guide"
+default = 1
+
+[[dbrow.setting_362]]
+setting_id = 362
+varbit = "varbit.compass_reorientation_setheight"
+
+[[dbrow.setting_363]]
+setting_id = 363
+varbit = "varbit.buff_group_gathering_woodcutting_disabled"
+
+[[dbrow.setting_364]]
+setting_id = 364
+varbit = "varbit.buff_woodcutting_leprechaun_rainbows_setting"
+
+[[dbrow.setting_365]]
+setting_id = 365
+varbit = "varbit.crm_surprisepopup_blocked"
+
+[[dbrow.setting_366]]
+setting_id = 366
+varbit = "varbit.ground_items_untradeable_items_disabled"
+
+[[dbrow.setting_367]]
+setting_id = 367
+varbit = "varbit.quest_start_highlight"
+default = 2
+
+[[dbrow.setting_368]]
+setting_id = 368
+varbit = "varbit.quest_start_highlight_filter_requirements"
+default = 1
+
+[[dbrow.setting_369]]
+setting_id = 369
+varbit = "varbit.buff_scurrius_food_pile"
+
+[[dbrow.setting_370]]
+setting_id = 370
+varbit = "varbit.poison_karambwan_warning_disabled"
+
+[[dbrow.setting_371]]
+setting_id = 371
+varbit = "varbit.settings_gravestone_autoequip"
+default = 1
+
+[[dbrow.setting_372]]
+setting_id = 372
+varbit = "varbit.rightclick_report_abuse_disabled"
+
+[[dbrow.setting_373]]
+setting_id = 373
+varbit = "varbit.settings_barbarian_potion_makex"
+
+[[dbrow.setting_374]]
+setting_id = 374
+varbit = "varbit.option_trail_reminder_beginner"
+
+[[dbrow.setting_375]]
+setting_id = 375
+varbit = "varbit.option_trail_reminder_easy"
+
+[[dbrow.setting_376]]
+setting_id = 376
+varbit = "varbit.option_trail_reminder_medium"
+
+[[dbrow.setting_377]]
+setting_id = 377
+varbit = "varbit.option_trail_reminder_hard"
+
+[[dbrow.setting_378]]
+setting_id = 378
+varbit = "varbit.option_trail_reminder_elite"
+
+[[dbrow.setting_379]]
+setting_id = 379
+varbit = "varbit.option_trail_reminder_master"
+
+[[dbrow.setting_380]]
+setting_id = 380
+varbit = "varbit.auto_smash_vials"
+
+[[dbrow.setting_381]]
+setting_id = 381
+varbit = "varbit.brut_smash_pots_automatically"
+
+[[dbrow.setting_382]]
+setting_id = 382
+varbit = "varbit.settings_hit_sounds"
+
+[[dbrow.setting_383]]
+setting_id = 383
+varbit = "varbit.settings_hd_beta_enabled"
+
+[[dbrow.setting_384]]
+setting_id = 384
+varbit = "varbit.settings_hd_beta_full_hd_or_fake_sd"
+
+[[dbrow.setting_385]]
+setting_id = 385
+varbit = "varbit.buff_deadman_overload_potion"
+
+[[dbrow.setting_386]]
+setting_id = 386
+varbit = "varbit.death_waivecosmeticsprotection"
+
+[[dbrow.setting_387]]
+setting_id = 387
+varbit = "varbit.settings_transmit_pronouns"
+
+[[dbrow.setting_388]]
+setting_id = 388
+varbit = "varbit.buff_prayer_regeneration_potion_duration_disabled"
+
+[[dbrow.setting_389]]
+setting_id = 389
+varbit = "varbit.runenergy_autoenable"
+default = 20
+min = 0
+max = 100
+prompt = "Set energy threshold for auto-enabling run mode:"
+
+[[dbrow.setting_390]]
+setting_id = 390
+varbit = "varbit.buff_goading_potion_duration_disabled"
+
+[[dbrow.setting_391]]
+setting_id = 391
+varbit = "varbit.settings_minimenu_start_index_toggle"
+
+[[dbrow.setting_392]]
+setting_id = 392
+varbit = "varbit.settings_minimenu_start_index"
+
+[[dbrow.setting_394]]
+setting_id = 394
+varbit = "varbit.settings_minimenu_spacing"
+
+[[dbrow.setting_396]]
+setting_id = 396
+varbit = "varbit.settings_minimenu_filter_visual_feedback"
+
+[[dbrow.setting_397]]
+setting_id = 397
+varbit = "varbit.settings_minimenu_filter_target"
+
+[[dbrow.setting_398]]
+setting_id = 398
+varbit = "varbit.settings_minimenu_filter_entity"
+
+[[dbrow.setting_399]]
+setting_id = 399
+varbit = "varbit.settings_minimenu_filter_interface"
+
+[[dbrow.setting_400]]
+setting_id = 400
+varbit = "varbit.settings_minimenu_filter_walk"
+
+[[dbrow.setting_401]]
+setting_id = 401
+varbit = "varbit.settings_minimenu_filter_global_click"
+
+[[dbrow.setting_402]]
+setting_id = 402
+varbit = "varbit.settings_minimenu_filter_player"
+
+[[dbrow.setting_403]]
+setting_id = 403
+varbit = "varbit.settings_minimenu_filter_use"
+
+[[dbrow.setting_404]]
+setting_id = 404
+varbit = "varbit.settings_minimenu_filter_cancel"
+
+[[dbrow.setting_405]]
+setting_id = 405
+varbit = "varbit.settings_minimenu_filter_examine"
+
+[[dbrow.setting_406]]
+setting_id = 406
+varbit = "varbit.settings_minimenu_reordering_toggle"
+
+[[dbrow.setting_408]]
+setting_id = 408
+varbit = "varbit.osm_hide_hotkeys"
+
+[[dbrow.setting_409]]
+setting_id = 409
+varbit = "varbit.settings_mobile_tile_highlights_hidden"
+
+[[dbrow.setting_410]]
+setting_id = 410
+varbit = "varbit.settings_mobile_tile_highlight_enabled"
+
+[[dbrow.setting_413]]
+setting_id = 413
+varbit = "varbit.settings_mobile_taptodrop_enabled"
+
+[[dbrow.setting_414]]
+setting_id = 414
+varbit = "varbit.settings_osm_hotkeys_open_sidepanels_on_left"
+
+[[dbrow.setting_415]]
+setting_id = 415
+varbit = "varbit.settings_osm_hotkeys_show_empty_hotkeys"
+
+[[dbrow.setting_416]]
+setting_id = 416
+varbit = "varbit.option_npc_indicators_tagging_enabled"
+
+[[dbrow.setting_417]]
+setting_id = 417
+varbit = "varbit.popout_hiscores_globalclick_enabled"
+default = 1
+
+[[dbrow.setting_418]]
+setting_id = 418
+varbit = "varbit.buff_league_masteries_hidden"
+
+[[dbrow.setting_419]]
+setting_id = 419
+varbit = "varbit.settings_minimenu_scrollbar_toggle"
+
+[[dbrow.setting_420]]
+setting_id = 420
+varbit = "varbit.dream_plankspell_plain"
+
+[[dbrow.setting_421]]
+setting_id = 421
+varbit = "varbit.dream_plankspell_oak"
+
+[[dbrow.setting_422]]
+setting_id = 422
+varbit = "varbit.dream_plankspell_teak"
+
+[[dbrow.setting_423]]
+setting_id = 423
+varbit = "varbit.dream_plankspell_mahogany"
+
+[[dbrow.setting_424]]
+setting_id = 424
+varbit = "varbit.bank_depositbox_oplocu_askquantity"
+
+[[dbrow.setting_425]]
+setting_id = 425
+varbit = "varbit.option_camera_effect_combat_disabled"
+
+[[dbrow.setting_426]]
+setting_id = 426
+varbit = "varbit.option_camera_effect_atmospherics_disabled"
+
+[[dbrow.setting_427]]
+setting_id = 427
+varbit = "varbit.option_camera_effect_shamans_disabled"
+
+[[dbrow.setting_428]]
+setting_id = 428
+varbit = "varbit.option_camera_effect_olm_disabled"
+
+[[dbrow.setting_429]]
+setting_id = 429
+varbit = "varbit.option_camera_effect_monkey_madness_disabled"
+
+[[dbrow.setting_430]]
+setting_id = 430
+varbit = "varbit.settings_mobile_show_filter_stones_enabled"
+
+[[dbrow.setting_431]]
+setting_id = 431
+varbit = "varbit.clan_disable_lastseen"
+
+[[dbrow.setting_432]]
+setting_id = 432
+varbit = "varbit.alchemy_warning_forinventory_disabled"
+
+[[dbrow.setting_433]]
+setting_id = 433
+varbit = "varbit.settings_didyouknow_disabled"
+
+[[dbrow.setting_434]]
+setting_id = 434
+varp = "varp.option_chat_colour_didyouknow_opaque"
+
+[[dbrow.setting_435]]
+setting_id = 435
+varp = "varp.option_chat_colour_didyouknow_transparent"
+
+[[dbrow.setting_436]]
+setting_id = 436
+varbit = "varbit.option_camera_effect_snow_disabled"
+
+[[dbrow.setting_437]]
+setting_id = 437
+varbit = "varbit.buff_surge_potion_cooldown_disabled"
+
+[[dbrow.setting_439]]
+setting_id = 439
+varbit = "varbit.settings_hd_new_renderer_toggle"
+
+[[dbrow.setting_441]]
+setting_id = 441
+varbit = "varbit.settings_world_map_hotkey_disabled"
+
+[[dbrow.setting_442]]
+setting_id = 442
+varbit = "varbit.settings_interface_resizing"
+
+[[dbrow.setting_443]]
+setting_id = 443
+varbit = "varbit.buff_bowstring_spool_disabled"
+
+[[dbrow.setting_444]]
+setting_id = 444
+varbit = "varbit.buff_ent_totems_bonus_xp_disabled"
+
+[[dbrow.setting_445]]
+setting_id = 445
+varbit = "varbit.option_camera_effect_dom_disabled"
+
+[[dbrow.setting_446]]
+setting_id = 446
+varbit = "varbit.settings_farming_dig_disable_warning"
+
+[[dbrow.setting_447]]
+setting_id = 447
+varbit = "varbit.settings_mobile_minimenu_icon_enabled"
+default = 1
+
+[[dbrow.setting_448]]
+setting_id = 448
+varbit = "varbit.settings_birdhouse_seed_warning_enabled"
+
+[[dbrow.setting_449]]
+setting_id = 449
+varp = "varp.settings_birdhouse_seed_warning_value"
+default = 1000
+
+[[dbrow.setting_450]]
+setting_id = 450
+varbit = "varbit.option_cannonballs_load_x"
+
+[[dbrow.setting_451]]
+setting_id = 451
+varbit = "varbit.option_hidey_holes_equipped"
+
+[[dbrow.setting_452]]
+setting_id = 452
+varbit = "varbit.settings_ca_open_last_interface_disabled"
+
+[[dbrow.setting_453]]
+setting_id = 453
+varbit = "varbit.poll_booth_highlight_disabled"
+
+[[dbrow.setting_454]]
+setting_id = 454
+varbit = "varbit.settings_sailing_side_panel_onlyonboat"
+
+[[dbrow.setting_455]]
+setting_id = 455
+varbit = "varbit.sailing_charting_drink_crate_warning"
+
+[[dbrow.setting_456]]
+setting_id = 456
+varbit = "varbit.settings_sailing_charting_popup"
+
+[[dbrow.setting_457]]
+setting_id = 457
+varbit = "varbit.sailing_port_task_cancel_warning_disabled"
+
+[[dbrow.setting_458]]
+setting_id = 458
+varbit = "varbit.sailing_current_duck_hintarrow_disabled"
+
+[[dbrow.setting_459]]
+setting_id = 459
+varbit = "varbit.sailing_barracuda_trials_hintarrow_disabled"
+
+[[dbrow.setting_460]]
+setting_id = 460
+varbit = "varbit.settings_colourful_fade_disabled"
+
+[[dbrow.setting_461]]
+setting_id = 461
+varbit = "varbit.keep_sailing_boat_when_leaving_helm"
+
+[[dbrow.setting_462]]
+setting_id = 462
+varbit = "varbit.sailing_start_boat_when_setting_heading"
+
+[[dbrow.setting_463]]
+setting_id = 463
+varbit = "varbit.port_task_loading_bay_warning_dismissed"
+
+[[dbrow.setting_464]]
+setting_id = 464
+varbit = "varbit.sailing_show_charting_hints"
+
+[[dbrow.setting_465]]
+setting_id = 465
+varbit = "varbit.settings_sailing_dropitem_warning"
+
+[[dbrow.setting_466]]
+setting_id = 466
+varbit = "varbit.sailing_show_customisation_material_messages"
+default = 1
+
+[[dbrow.setting_467]]
+setting_id = 467
+varbit = "varbit.settings_cargo_in_hold_warning"
+
+[[dbrow.setting_469]]
+setting_id = 469
+varbit = "varbit.settings_ironman_cargo_warning"
+
+[[dbrow.setting_470]]
+setting_id = 470
+varbit = "varbit.settings_cargo_hold_privacy"
+
+[[dbrow.setting_471]]
+setting_id = 471
+varbit = "varbit.sailing_warning_teleportoffboat"
+
+[[dbrow.setting_472]]
+setting_id = 472
+varbit = "varbit.settings_new_menu_interface"
+default = 1
+
+[[dbrow.setting_473]]
+setting_id = 473
+varbit = "varbit.settings_new_menu_transparent_interface_disabled"
+default = 1
+
+[[dbrow.setting_474]]
+setting_id = 474
+varbit = "varbit.settings_runepouch_loadout_names_disabled"
+
+[[dbrow.setting_475]]
+setting_id = 475
+varbit = "varbit.settings_fairyring_mobile_keyboard_autoopen_disabled"
+
+[[dbrow.setting_476]]
+setting_id = 476
+varbit = "varbit.settings_quetzalwhistle_default_tp"
+
+[[dbrow.setting_477]]
+setting_id = 477
+varp = "varp.musicplay"
+
+[[dbrow.setting_478]]
+setting_id = 478
+varbit = "varbit.music_current_playlist"
+
+[[dbrow.setting_479]]
+setting_id = 479
+varbit = "varbit.use_previous_music_mode_on_login"
+
+[[dbrow.setting_480]]
+setting_id = 480
+varbit = "varbit.settings_music_default_track_on_area_entry"
+
+[[dbrow.setting_481]]
+setting_id = 481
+varbit = "varbit.dont_update_music_on_playlist_change"
+
+[[dbrow.setting_482]]
+setting_id = 482
+varbit = "varbit.use_shuffle_mode_on_manual_music_selection"
+
+[[dbrow.setting_483]]
+setting_id = 483
+varbit = "varbit.settings_music_player_hide_tracks"
+
+[[dbrow.setting_484]]
+setting_id = 484
+varbit = "varbit.settings_music_player_disable_text_shadow"
+
+[[dbrow.setting_485]]
+setting_id = 485
+varp = "varp.music_player_colour_locked"
+
+[[dbrow.setting_486]]
+setting_id = 486
+varp = "varp.music_player_colour_unlocked"
+
+[[dbrow.setting_487]]
+setting_id = 487
+varp = "varp.music_player_colour_playing"
+
+[[dbrow.setting_488]]
+setting_id = 488
+varp = "varp.music_player_colour_unavailable"
+
+[[dbrow.setting_493]]
+setting_id = 493
+varbit = "varbit.option_level_up_chatbox_list"
+default = 1
+
+[[dbrow.setting_494]]
+setting_id = 494
+varbit = "varbit.option_level_up_guide_list_disabled"
+
+[[dbrow.setting_500]]
+setting_id = 500
+varbit = "varbit.league_teleport_dragons_stepping_stones_warning"
+
+[[dbrow.setting_501]]
+setting_id = 501
+varbit = "varbit.settings_sailing_wind_on_orb_disabled"
