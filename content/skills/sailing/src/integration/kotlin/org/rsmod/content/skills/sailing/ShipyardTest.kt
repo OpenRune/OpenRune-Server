@@ -53,7 +53,6 @@ class ShipyardTest {
             assertTrue(client.filterIsInstance<UpdateInvFull>().single { it.inventoryId == hold }.combinedId > -70000)
 
             player.ifClose()
-            advance(1)
             assertTrue(client.anyOf<UpdateInvStopTransmit> { it.inventoryId == hold })
         }
 
