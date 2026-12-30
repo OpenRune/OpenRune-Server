@@ -1,0 +1,29 @@
+[[dbtable.hunter_pellem_armour]]
+isServerOnly = true
+
+[columns]
+recipe = "DBROW"
+fee = { type = "INT", default = 20000 }
+label = "STRING"
+furs = "STRING"
+
+[[dbrow.hunter_pellem_armour_top]]
+recipe = "dbrow.crafting_mixed_hide_top"
+label = "a mixed hide top"
+furs = "two sunlight antelope fur"
+
+[[dbrow.hunter_pellem_armour_legs]]
+recipe = "dbrow.crafting_mixed_hide_legs"
+label = "some mixed hide legs"
+furs = "three fox fur"
+
+[[dbrow.hunter_pellem_armour_boots]]
+recipe = "dbrow.crafting_mixed_hide_boots"
+fee = 17500
+label = "some mixed hide boots"
+furs = "one sunlight antelope fur"
+
+[[dbrow.hunter_pellem_armour_cape]]
+recipe = "dbrow.crafting_mixed_hide_cape"
+label = "a mixed hide cape"
+furs = "one jaguar fur"

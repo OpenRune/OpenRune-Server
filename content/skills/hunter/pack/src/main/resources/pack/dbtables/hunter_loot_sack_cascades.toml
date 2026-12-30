@@ -1,0 +1,26 @@
+[[dbtable.hunter_loot_sack_cascades]]
+isServerOnly = true
+
+[columns]
+entries = ["OBJ", "INT", "INT", "INT"]
+
+[[dbrow.hunter_loot_sack_herbs]]
+entries = [
+    ["obj.cert_unidentified_lantadyme", -30, 60, 34],
+    ["obj.cert_unidentified_cadantine", -10, 70, 13],
+    ["obj.cert_unidentified_kwuarm", 10, 85, 1],
+    ["obj.cert_unidentified_avantoe", 20, 100, 1],
+    ["obj.cert_unidentified_irit", 30, 115, 1],
+    ["obj.cert_unidentified_ranarr", 10, 170, 1],
+    ["obj.cert_unidentified_tarromin", 70, -20, 1],
+    ["obj.cert_unidentified_harralander", 256, 256, 1],
+]
+
+[[dbrow.hunter_loot_sack_logs]]
+entries = [
+    ["obj.cert_magic_logs", -60, 60, 50],
+    ["obj.cert_yew_logs", -50, 90, 36],
+    ["obj.cert_mahogany_logs", -40, 130, 24],
+    ["obj.cert_maple_logs", 0, 160, 1],
+    ["obj.cert_teak_logs", 256, 256, 1],
+]
