@@ -14,9 +14,7 @@ public object BoatNames {
 
     private val WORD_ROWS = intArrayOf(8545, 8546, 8547)
 
-    private val words: List<List<String>> by lazy {
-        WORD_ROWS.map { row -> SailingBoatNameOptionsRow.getRow(row).option }
-    }
+    private val words: List<List<String>> = WORD_ROWS.map { row -> SailingBoatNameOptionsRow.getRow(row).option }
 
     public fun of(player: Player, slot: Int): String {
         val parts =
