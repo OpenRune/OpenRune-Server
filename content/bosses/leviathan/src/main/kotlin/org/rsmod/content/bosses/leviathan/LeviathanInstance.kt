@@ -13,6 +13,7 @@ import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceScript
 import org.rsmod.api.instances.InstanceSession
 import org.rsmod.api.instances.withInstanceLeaveTransition
+import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -64,17 +65,29 @@ internal constructor(registry: BossInstanceRegistry, private val fights: Leviath
 
     private suspend fun ProtectedAccess.climb() {
         val session = manager.sessionForPlayer(player) ?: return
+        val awakened = !fights.hasBoss(session) && AWAKENERS_ORB in inv && confirmAwakening()
+        if (awakened && invDel(inv, AWAKENERS_ORB, 1).failure) return
         anim(CLIMB_SEQ)
         delay(1)
-        telejump(player.coords.translateX(CLIMB_DISTANCE))
+        telejump(player.coords.translateX(CLIMB_DISTANCE), TeleportType.Exempt)
         mes(HANDHOLDS_MESSAGE, ChatType.Spam)
         if (!fights.hasBoss(session)) {
-            fights.beginEncounter(session, player, SPAWN_DELAY)
+            fights.beginEncounter(session, player, SPAWN_DELAY, awakened)
         }
     }
 
+    private suspend fun ProtectedAccess.confirmAwakening(): Boolean =
+        choice2(
+            "Yes.",
+            true,
+            "No.",
+            false,
+            title = "Consume the awakener's orb to awaken the Leviathan?",
+        )
+
     private companion object {
         private const val ARENA_REGION = 8291
+        private const val AWAKENERS_ORB = "obj.dt2_awakeners_orb"
         private const val CLIMB_SEQ = "seq.human_reachforladder"
         private const val CLIMB_DISTANCE = 2
         private const val SPAWN_DELAY = 5
