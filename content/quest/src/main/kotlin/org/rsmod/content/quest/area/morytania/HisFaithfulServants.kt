@@ -9,6 +9,7 @@ import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.quest.manager.QuestScript
@@ -321,12 +322,12 @@ class HisFaithfulServants :
     private suspend fun ProtectedAccess.rubLamp() {
         startDialogue {
             val xp = (LAMP_XP * player.xpRate * player.globalXpRate).toInt()
-            val claim = choice2("Yes.", true, "No.", false, title = "Use the lamp to receive ${"%,d".format(xp)} Prayer experience?")
+            val claim = choice2("Yes.", true, "No.", false, title = "Use the lamp to receive ${xp.formatAmount} Prayer experience?")
             if (!claim || access.invDel(access.inv, "obj.hfs_reward_lamp").failure) return@startDialogue
             player.lampClaimed = true
             val gained = access.statAdvance("stat.prayer", LAMP_XP)
             access.soundSynth("synth.found_gem")
-            mesbox("<col=0000ff>Your wish has been granted!</col> You have been awarded ${"%,d".format(gained)} Prayer experience!")
+            mesbox("<col=0000ff>Your wish has been granted!</col><br>You have been awarded ${gained.formatAmount} Prayer experience!")
         }
     }
 

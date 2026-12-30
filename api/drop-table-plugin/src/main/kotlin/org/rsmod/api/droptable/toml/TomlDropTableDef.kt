@@ -42,6 +42,11 @@ public data class TomlWeightedEntry(
     val clue: String? = null,
     val quest: String? = null,
     val questMode: String? = null,
+    val area: String? = null,
+    val table: List<TomlWeightedEntry> = emptyList(),
+    val rolls: Int = 1,
+    val multiplier: Int = 1,
+    val also: List<TomlGuaranteedEntry> = emptyList(),
 )
 
 public data class TomlGuaranteedEntry(
@@ -54,6 +59,7 @@ public data class TomlGuaranteedEntry(
     val clue: String? = null,
     val quest: String? = null,
     val questMode: String? = null,
+    val area: String? = null,
 )
 
 public data class TomlChanceEntry(
@@ -67,19 +73,17 @@ public data class TomlChanceEntry(
     val shouldDropLootingBag: Boolean = false,
     val shouldDropBrimstoneKey: Boolean = false,
     val clue: String? = null,
-    val requireRingOfWealth: Boolean = false,
-    val excludeRingOfWealth: Boolean = false,
-    val requireWilderness: Boolean = false,
+    val wildernessClueBoost: Boolean? = null,
     val quest: String? = null,
     val questMode: String? = null,
+    val area: String? = null,
 )
 
 public data class TomlDropHooks(
     val shouldDropLootingBag: Boolean = false,
     val shouldDropBrimstoneKey: Boolean = false,
-    val requireRingOfWealth: Boolean = false,
-    val excludeRingOfWealth: Boolean = false,
-    val requireWilderness: Boolean = false,
+    val wildernessClueBoost: Boolean? = null,
     val quest: String? = null,
     val questMode: String? = null,
+    val area: String? = null,
 )

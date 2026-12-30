@@ -81,5 +81,4 @@ count = 1
 [[tertiary]]
 numerator = 1
 denominator = 62
-obj = "obj.league_clue_box_beginner"
-count = 1
+clue = "beginner"

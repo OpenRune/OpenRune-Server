@@ -36,11 +36,15 @@ quest_mode = "completed"
 weight = 1
 obj = "obj.viking_sword"
 count = 1
+quest = "quest_fremenniktrials"
+quest_mode = "completed"
 
 [[main.entries]]
 weight = 1
 obj = "obj.viking_shield"
 count = 1
+quest = "quest_fremenniktrials"
+quest_mode = "completed"
 
 [[main.entries]]
 weight = 42
@@ -128,6 +132,3 @@ nothing = true
 numerator = 1
 denominator = 121
 clue = "medium"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (33 weight)

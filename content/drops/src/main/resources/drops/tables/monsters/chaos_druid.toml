@@ -2,7 +2,6 @@ id = "Chaos druid Drops"
 npcs = ["npc.chaos_druid"]
 
 [main]
-total = 128
 name = "Chaos druid Drops"
 
 [[main.entries]]
@@ -14,7 +13,12 @@ count = 2
 weight = 4
 obj = "obj.xbows_crossbow_bolts_mithril"
 count = "2..12"
-quest = "quest_observatoryquest"
+
+[[main.entries]]
+weight = 1
+obj = "obj.xbows_crossbow_bolts_mithril"
+count = "2..12"
+quest = "quest_observatory"
 quest_mode = "not_completed"
 
 [[main.entries]]
@@ -85,16 +89,29 @@ count = 1
 weight = 1
 obj = "obj.unholy_symbol_mould"
 count = 1
-quest = "quest_observatoryquest"
+quest = "quest_observatory"
 quest_mode = "completed"
 
 [[main.entries]]
-weight = 46
+weight = 35
 shared = "herb"
+
+[[main.entries]]
+weight = 11
+shared = "herb"
+rolls = 2
 
 [[main.entries]]
 weight = 1
 shared = "gem"
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_druid"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"
 
 [[tertiary]]
 numerator = 1
@@ -106,5 +123,5 @@ should_drop_looting_bag = true
 [[tertiary]]
 numerator = 1
 denominator = 35
-obj = "obj.arceuus_corpse_chaosdruid"
+obj = "obj.arceuus_corpse_chaosdruid_initial"
 count = 1

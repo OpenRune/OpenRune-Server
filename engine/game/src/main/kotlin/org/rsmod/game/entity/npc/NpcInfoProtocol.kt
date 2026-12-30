@@ -27,6 +27,9 @@ public interface NpcInfoProtocol {
 
     public fun setFaceAngle(angle: Int, instant: Boolean)
 
+    /** Sets the direction that players see when the npc comes into their view. */
+    public fun setDirection(direction: Int) {}
+
     public fun setTransmog(type: Int)
 
     public fun resetTransmog(originalType: Int)

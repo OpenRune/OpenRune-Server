@@ -13,7 +13,6 @@ huntMode="hunt.constant_melee"
 huntRange=5
 attackRange=1
 [npc.params]
-"param.attackrate"=4
 "param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim"="seq.human_sword_slash"
 "param.defend_anim"="seq.human_sword_def"
@@ -27,7 +26,6 @@ huntMode="hunt.constant_melee"
 huntRange=5
 attackRange=1
 [npc.params]
-"param.attackrate"=4
 "param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim"="seq.human_sword_slash"
 "param.defend_anim"="seq.human_sword_def"
@@ -41,7 +39,6 @@ huntMode="hunt.constant_melee"
 huntRange=5
 attackRange=1
 [npc.params]
-"param.attackrate"=4
 "param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim"="seq.human_sword_slash"
 "param.defend_anim"="seq.human_sword_def"

@@ -3,7 +3,7 @@ npcs = ["npc.dov_armoured_zombie_varrock_melee_1", "npc.dov_armoured_zombie_varr
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_zombie_bone"
 count = 1
 quest = "quest_ragandboneman2"

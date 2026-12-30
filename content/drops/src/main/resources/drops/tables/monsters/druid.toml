@@ -97,3 +97,11 @@ count = 1
 [[main.entries]]
 weight = 26
 shared = "herb"
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_druid"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"

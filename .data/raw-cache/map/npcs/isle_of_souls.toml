@@ -912,3 +912,34 @@ coords = "0_35_45_24_8"
 
 ## Soul Wars Arena End
 
+[[spawn]]
+npc = "npc.crab_1"
+coords = "0_36_43_23_18"
+
+[[spawn]]
+npc = "npc.crab_3"
+coords = "0_36_43_19_20"
+
+[[spawn]]
+npc = "npc.crow"
+coords = "0_36_43_36_8"
+
+[[spawn]]
+npc = "npc.crow"
+coords = "0_36_43_38_10"
+
+[[spawn]]
+npc = "npc.gull1"
+coords = "0_36_43_0_21"
+
+[[spawn]]
+npc = "npc.gull1"
+coords = "0_36_43_26_0"
+
+[[spawn]]
+npc = "npc.gull1"
+coords = "0_36_43_43_19"
+
+[[spawn]]
+npc = "npc.sleve_mcdichael"
+coords = "0_36_43_26_9"

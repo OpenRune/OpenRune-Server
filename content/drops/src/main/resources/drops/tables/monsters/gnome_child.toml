@@ -1,0 +1,10 @@
+id = "Gnome child Drops"
+npcs = ["npc.gnomechildgreen", "npc.gnomechildblue", "npc.gnomechild"]
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_gnome_child"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"

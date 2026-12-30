@@ -97,14 +97,6 @@ count = 1
 
 [[main.entries]]
 weight = 13
-nothing = true
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 5
-
-[[main.separate_rolls.entries]]
-weight = 1
 obj = "obj.amulet_of_magic_cursed"
 count = 1
 
@@ -112,6 +104,3 @@ count = 1
 numerator = 1
 denominator = 121
 clue = "medium"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (13 weight)

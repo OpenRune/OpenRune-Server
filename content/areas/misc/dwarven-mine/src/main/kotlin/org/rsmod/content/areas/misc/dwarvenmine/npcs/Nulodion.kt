@@ -17,20 +17,29 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.table.McannonKitsRow
 import org.rsmod.content.other.multicannon.DwarfMulticannon
+import org.rsmod.content.quest.area.kandarin.dwarfcannon.DwarfCannonNulodion
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /** Nulodion, the cannon engineer at the north end of the Dwarven Mine. */
-class Nulodion @Inject constructor(private val shops: Shops, private val multicannon: DwarfMulticannon) :
-    PluginScript() {
+class Nulodion
+@Inject
+constructor(
+    private val shops: Shops,
+    private val multicannon: DwarfMulticannon,
+    private val questTalk: DwarfCannonNulodion,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1("npc.nulodion") { startDialogue(it.npc) { greeting() } }
         onOpNpc3("npc.nulodion") { openShop() }
     }
 
     private suspend fun Dialogue.greeting() {
+        if (questTalk.talk(this)) {
+            return
+        }
         chatPlayer(happy, "Hello.")
         chatNpc(happy, "Hello traveller, how's things?")
         chatPlayer(happy, "Not bad thanks, yourself?")

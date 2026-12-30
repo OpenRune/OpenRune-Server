@@ -19,6 +19,8 @@ import net.rsprot.protocol.api.suppliers.WorldEntityInfoSupplier
 import net.rsprot.protocol.common.client.OldSchoolClientType
 import net.rsprot.protocol.game.outgoing.info.worldentityinfo.WorldEntityAvatarFilter
 import net.rsprot.protocol.message.codec.incoming.provider.GameMessageConsumerRepositoryProvider
+import org.jire.netty.haproxy.HAProxyMode
+import org.jire.netty.haproxy.HAProxyTrustPredicate
 import org.rsmod.api.net.rsprot.provider.ExceptionHandlersProvider
 import org.rsmod.api.net.rsprot.provider.Js5GroupResponseProvider
 import org.rsmod.api.net.rsprot.provider.MessageConsumerProvider
@@ -89,6 +91,16 @@ constructor(
     override fun getWorldEntityInfoSupplier(): WorldEntityInfoSupplier {
         return WorldEntityProvider.provide()
     }
+
+    override val haproxyMode: HAProxyMode
+        get() {
+            val bridge = config.webSocket
+            val relaying = bridge.enabled && !bridge.directPipeline && bridge.proxyProtocol
+            return if (relaying) HAProxyMode.AUTO else HAProxyMode.OFF
+        }
+
+    override val haproxyTrustPredicate: HAProxyTrustPredicate
+        get() = HAProxyTrustPredicate.LOOPBACK_ONLY
 
     // start adv: disable netty backends to use rsprot off central
     override fun getBootstrapBuilder() = BootstrapBuilder().eventLoopGroupTypes(BootstrapBuilder.EventLoopGroupType.NIO)
