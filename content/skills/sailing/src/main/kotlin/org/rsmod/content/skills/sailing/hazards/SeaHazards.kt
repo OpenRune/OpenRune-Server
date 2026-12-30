@@ -14,6 +14,7 @@ import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.table.sailing.SailingHazardZoneRow
 import org.rsmod.content.skills.sailing.Boat
 import org.rsmod.content.skills.sailing.BoatHitpoints
 import org.rsmod.content.skills.sailing.BoatParts
@@ -48,13 +49,11 @@ public enum class Hazard(public val key: String, public val protectedBy: ((BoatS
 }
 
 /**
- * Where the hazardous waters are (resource `sailing/sea-hazards.tsv`): 8x8 zones taken from each
- * hazard's decor in the cache map, since the cache has no hazard areas of its own.
+ * Where the hazardous waters are, from the sailing pack: 8x8 zones taken from each hazard's decor in
+ * the cache map, since the cache has no hazard areas of its own.
  */
 public object HazardWaters {
-    private const val RESOURCE = "sailing/sea-hazards.tsv"
-
-    private val zones: Map<Int, Hazard> by lazy { load() }
+    private val zones: Map<Int, Hazard> = load()
 
     public fun at(x: Int, z: Int): Hazard? = zones[pack(x shr 3, z shr 3)]
 
@@ -66,24 +65,15 @@ public object HazardWaters {
 
     private fun load(): Map<Int, Hazard> {
         val map = HashMap<Int, Hazard>()
-        val stream = HazardWaters::class.java.classLoader.getResourceAsStream(RESOURCE) ?: return map
-        stream.bufferedReader().useLines { lines ->
-            for (line in lines) {
-                if (line.isBlank() || line.startsWith("#")) continue
-                val cols = line.split('\t')
-                if (cols.size < 3) continue
-                val hazard = Hazard.of(cols[0]) ?: continue
-                val zoneZ = cols[1].toInt()
-                for (run in cols[2].split(',')) {
-                    val bounds = run.split('-').map { it.toInt() }
-                    for (zoneX in bounds.first()..bounds.last()) {
-                        val key = pack(zoneX, zoneZ)
-                        val held = map[key]
-                        if (held == null || hazard.ordinal < held.ordinal) map[key] = hazard
-                    }
+        for (row in SailingHazardZoneRow.all()) {
+            val hazard = checkNotNull(Hazard.of(row.hazard)) { "No hazard ${row.hazard}" }
+            for ((first, last) in row.zoneX.chunked(2)) {
+                for (zoneX in first..last) {
+                    map.merge(pack(zoneX, row.zoneZ), hazard) { held, other -> minOf(held, other) }
                 }
             }
         }
+        check(map.isNotEmpty()) { "No sea hazard zones in the cache" }
         return map
     }
 }
@@ -125,6 +115,7 @@ constructor(
         var froze = false
     }
 
+    private val waters = HazardWaters
     private val exposures = HashMap<Boat, Exposure>()
 
     /** The hazard holding [boat] back now, if any. */
@@ -142,7 +133,7 @@ constructor(
                 continue
             }
             val motion = boat.motion
-            val hazard = HazardWaters.at(motion.tileX, motion.tileZ)
+            val hazard = waters.at(motion.tileX, motion.tileZ)
             val current = exposures[boat]
             if (hazard == null || (current != null && current.hazard != hazard)) {
                 leave(boat)

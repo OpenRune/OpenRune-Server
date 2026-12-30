@@ -21,3 +21,4 @@ sailing_charting_ocean_bonus_xp = 65454
 [gamevals.dbtable]
 sailing_crew_recruit = 65409
 sailing_charting_spot = 65410
+sailing_hazard_zone = 65420
