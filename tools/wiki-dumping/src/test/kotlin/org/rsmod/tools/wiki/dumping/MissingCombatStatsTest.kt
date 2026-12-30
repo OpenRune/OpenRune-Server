@@ -18,6 +18,7 @@ class MissingCombatStatsTest {
             "venom_resistance" to "Poisons",
             "elemental_weakness" to "Fire",
             "elemental_weakness_percent" to "40",
+            "respawn_time" to "25",
         )
 
     private val serverOnly =
@@ -28,6 +29,7 @@ class MissingCombatStatsTest {
             "param.venom_immunity" to 1,
             "param.elemental_weakness_type" to 3,
             "param.elemental_weakness_percent" to 40,
+            "respawnRate" to 25,
         )
 
     @Test

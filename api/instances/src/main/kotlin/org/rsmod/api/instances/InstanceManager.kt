@@ -345,7 +345,7 @@ constructor(
         val owned = sessions[ownedId] ?: return
         if (playerId in owned.occupants) {
             removeOccupant(player, owned, currentTick)
-        } else if (owned.owner == playerId) {
+        } else if (owned.occupants.isEmpty()) {
             destroy(owned)
         }
     }

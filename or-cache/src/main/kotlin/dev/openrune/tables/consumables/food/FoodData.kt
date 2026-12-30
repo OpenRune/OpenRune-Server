@@ -941,6 +941,42 @@ internal enum class FoodData(
         heal = 1,
         effect = "cider",
     ),
+    WINTER_SQIRKJUICE(
+        row = "dbrow.winter_sqirkjuice",
+        items = listOf(
+            "obj.osman_squirk_j_winter",
+            "obj.beer_glass",
+        ),
+        heal = 0,
+        effect = "winter_sqirkjuice",
+    ),
+    SPRING_SQIRKJUICE(
+        row = "dbrow.spring_sqirkjuice",
+        items = listOf(
+            "obj.osman_squirk_j_spring",
+            "obj.beer_glass",
+        ),
+        heal = 0,
+        effect = "spring_sqirkjuice",
+    ),
+    AUTUMN_SQIRKJUICE(
+        row = "dbrow.autumn_sqirkjuice",
+        items = listOf(
+            "obj.osman_squirk_j_autumn",
+            "obj.beer_glass",
+        ),
+        heal = 0,
+        effect = "autumn_sqirkjuice",
+    ),
+    SUMMER_SQIRKJUICE(
+        row = "dbrow.summer_sqirkjuice",
+        items = listOf(
+            "obj.osman_squirk_j_summer",
+            "obj.beer_glass",
+        ),
+        heal = 0,
+        effect = "summer_sqirkjuice",
+    ),
     AXEMANS_FOLLY(
         row = "dbrow.axemans_folly",
         items = listOf(

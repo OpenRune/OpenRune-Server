@@ -3,7 +3,8 @@ package org.rsmod.tools.wiki.dumping
 import org.rsmod.tools.wiki.dumping.wiki.bucket.MonsterInfobox
 
 /**
- * Picks the combat stats out of a monster's wiki infobox that the client cache leaves out.
+ * Picks the combat stats and respawn time out of a monster's wiki infobox that the client cache
+ * leaves out.
  *
  * The cache is the better source wherever it has a value, so the levels and bonuses it ships are
  * only taken from the wiki for an npc it has no stats for at all, like the Chambers of Xeric bosses.
@@ -42,6 +43,8 @@ object MissingCombatStats {
             "freeze_resistance" to "param.freeze_resistance",
         )
 
+    private const val DEFAULT_RESPAWN_RATE = 100
+
     private val WEAKNESSES = mapOf("air" to 0, "water" to 1, "earth" to 2, "fire" to 3)
 
     val WIKI_FIELDS: Set<String> =
@@ -49,6 +52,7 @@ object MissingCombatStats {
             CACHED_BONUSES.keys +
             SERVER_BONUSES.keys +
             setOf(
+                "respawn_time",
                 "poison_resistance",
                 "venom_resistance",
                 "elemental_weakness",
@@ -70,6 +74,7 @@ object MissingCombatStats {
                 putStats(wiki, CACHED_BONUSES, unset = 0)
             }
             putStats(wiki, SERVER_BONUSES, unset = 0)
+            respawnRate(wiki)?.let { put("respawnRate", it) }
             if (wiki.isImmune("poison_resistance")) put("param.poison_immunity", 1)
             venomImmunity(wiki)?.let { put("param.venom_immunity", it) }
             WEAKNESSES[wiki.fields["elemental_weakness"]?.lowercase()]?.let { type ->
@@ -89,6 +94,10 @@ object MissingCombatStats {
             wiki.number(field)?.takeIf { it != unset }?.let { put(property, it) }
         }
     }
+
+    /** The respawn tick counts, so 1 means zero ticks away, and the server never brings that back. */
+    private fun respawnRate(wiki: MonsterInfobox): Int? =
+        wiki.number("respawn_time")?.takeIf { it > 1 && it != DEFAULT_RESPAWN_RATE }
 
     /** 1 when venom only poisons the npc, 2 when it does nothing, as `constants` numbers them. */
     private fun venomImmunity(wiki: MonsterInfobox): Int? =

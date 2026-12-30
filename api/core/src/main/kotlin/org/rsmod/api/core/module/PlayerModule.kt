@@ -6,6 +6,7 @@ import org.rsmod.api.player.hook.GroundItemDropResolver
 import org.rsmod.api.player.hook.HeldEquipValidateHook
 import org.rsmod.api.player.hook.PlayerGroundItemDropHook
 import org.rsmod.api.player.hook.PlayerLocOpHook
+import org.rsmod.api.player.hook.PlayerLogoutRequestHook
 import org.rsmod.api.player.hook.PlayerNpcOpHook
 import org.rsmod.api.player.hook.PlayerObjTakeValidateHook
 import org.rsmod.api.player.hook.PlayerObjTakeValidator
@@ -26,6 +27,7 @@ public object PlayerModule : ExtendedModule() {
         newSetBinding<PlayerObjTakeValidateHook>()
         newSetBinding<PlayerNpcOpHook>()
         newSetBinding<PlayerLocOpHook>()
+        newSetBinding<PlayerLogoutRequestHook>()
         bindInstance<MusicPlayer>()
         bindInstance<ProtectedAccessContextFactory>()
         bindInstance<ProtectedAccessLauncher>()

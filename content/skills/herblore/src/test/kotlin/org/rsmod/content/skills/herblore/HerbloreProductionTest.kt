@@ -204,6 +204,12 @@ class HerbloreProductionTest {
     }
 
     @Test
+    fun `a row with an id above 65535 is found by name`() {
+        val potion = HerbloreFinishedRow.getRow("dbrow.herblore_restore_potion")
+        assertEquals("obj.3dosestatrestore", potion.outputGameval)
+    }
+
+    @Test
     fun `vanished huasca ingredients leave all other inputs untouched`() {
         val f = Fixture()
         val unfinished = HerbloreUnfinishedRow.getRow("dbrow.herblore_huasca_unfinished")
