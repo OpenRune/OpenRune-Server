@@ -113,6 +113,18 @@ class AerialFishingTest {
     }
 
     @Test
+    fun `room for one fish takes the catch and no spirit flake`() {
+        levels()
+        f.player.inv[0] = InvObj(AerialFishingScript.KING_WORM, 100)
+        f.player.inv[1] = InvObj(AerialFishingScript.SPIRIT_FLAKES, 100)
+        f.fill()
+        f.player.inv[27] = null
+        repeat(2) { catchFish() }
+        assertEquals(1L, (fishes + AerialFishingScript.GOLDEN_TENCH).sumOf(::held))
+        assertEquals(100L, f.total(AerialFishingScript.SPIRIT_FLAKES))
+    }
+
+    @Test
     fun `a blessing adds one fish to a catch for each time it says so`() {
         levels()
         f.player.worn[Wearpos.Quiver.slot] = InvObj("obj.zeah_blessing_elite", 1)

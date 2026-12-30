@@ -496,7 +496,8 @@ constructor(
         val goldenTench = ServerCacheManager.getItem(GOLDEN_TENCH)
         val type = if (tench) checkNotNull(goldenTench) else fish.fish
         val caught = if (tench) GOLDEN_TENCH else fish.fish.internalName
-        val flakes = SPIRIT_FLAKES in inv && inv.freeSpace() >= 2
+        // UNVERIFIED: room in an open barrel counts as room for the second fish (guess).
+        val flakes = SPIRIT_FLAKES in inv && invAdd(inv, caught, 2, autoCommit = false).success
         // UNVERIFIED: a golden tench gives the XP of the fish it replaces (guess).
         val fishingXp = fish.fishingXpTenths / 10.0 * xpMods.get(player, FISHING)
         val product =
@@ -511,7 +512,6 @@ constructor(
         val eaten = !fed && !tench
         if (eaten) publish(SkillingProductPrepareEvent(product))
         val landed = !eaten && awardSkillingProduct(product) == SkillingAwardResult.Success
-        // UNVERIFIED: a full inventory loses the fish though an open barrel has room (guess).
         if (!landed) creditLost(product)
         if (tench && !landed) invAddOrDrop(objRepo, GOLDEN_TENCH)
         var kept = if (landed || tench) 1 else 0
@@ -564,7 +564,7 @@ constructor(
         val blessing = extraFishChances.entries.firstOrNull { it.key in player.worn }?.value ?: 0
         val flakesChance = if (flakes) extraFishChances.getValue(SPIRIT_FLAKES) else 0
         val chance = flakesChance + blessing
-        if (chance == 0 || inv.isFull()) return 0
+        if (chance == 0) return 0
         val roll = random.of(100)
         if (roll >= chance) return 0
         val extra =
