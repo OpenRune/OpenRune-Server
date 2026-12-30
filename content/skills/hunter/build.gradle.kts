@@ -5,14 +5,17 @@ plugins {
 
 dependencies {
     implementation(projects.api.areaChecker)
-    implementation(projects.api.combat.combatCommons)
     implementation(projects.api.dropTable)
+    implementation(projects.api.combat.combatCommons)
     implementation(projects.api.dropTablePlugin)
     implementation(projects.api.spells)
     implementation(projects.api.utils.utilsSkills)
+    implementation(projects.content.drops)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.other.pets)
+    implementation(projects.content.other.treasureTrails)
     implementation(projects.content.quest)
+    implementation(projects.content.skills.crafting)
     implementation(projects.content.skills.magic.spellAttacks)
     implementation(projects.content.skills.magic.telekineticGrab)
     testImplementation(projects.api.invPlugin)

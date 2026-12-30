@@ -24,16 +24,14 @@ public object VarplayerCollisions {
             val varbitRange = varbit.asBitSet()
             if (varpBitSet.intersects(varbitRange)) {
                 results += Error.VarpBitCollision(varbit)
-                continue
             }
-
             varpBitSet.or(varbitRange)
         }
 
         return results
     }
 
-    private fun VarBitType.asBitSet(): BitSet = BitSet().apply { set(lsb, msb) }
+    private fun VarBitType.asBitSet(): BitSet = BitSet().apply { set(lsb, msb + 1) }
 
     public sealed class Error(public val varbit: VarBitType) {
         public class InvalidBaseVar(varbit: VarBitType) : Error(varbit) {

@@ -848,13 +848,7 @@ transmit = "Never"
 
 [[varp]]
 isServerOnly = true
-[[varp]]
 id = "varp.wilderness_boss_fee_nowarn"
-scope = "Perm"
-transmit = "Never"
-
-[[varp]]
-id = "varp.barrows_state"
 scope = "Perm"
 transmit = "Never"
 
@@ -947,6 +941,10 @@ isServerOnly = true
 id = "varp.burn_stacks"
 scope = "Temp"
 transmit = "Never"
+
+[[varp]]
+id = "varp.burn_damage2"
+scope = "Temp"
 
 [[varp]]
 isServerOnly = true

@@ -326,6 +326,19 @@ fun locAnim(at: TargetExpr.Single, anim: String): Effect = Effect.LocAnim(at, an
 
 fun knockback(anim: String, within: Area): Effect = Effect.Knockback(anim, within)
 
+fun pushBack(
+    anim: String,
+    tiles: Int,
+    stunTicks: Int,
+    startCycle: Int = 0,
+    endCycle: Int = 30,
+): Effect = Effect.PushBack(anim, tiles, stunTicks, startCycle, endCycle)
+
+fun playerAnim(seq: String, delay: Int = 0, target: TargetExpr = TargetExpr.CurrentTarget): Effect =
+    Effect.PlayerAnim(seq, delay, target)
+
+fun approach(ticks: Int): Effect = Effect.Approach(ticks)
+
 fun hitNpcs(
     on: List<TargetExpr.Single>,
     damage: DamageExpr,
@@ -355,6 +368,9 @@ fun bearingTo(to: TargetExpr.Single, from: TargetExpr.Single = TargetExpr.Centre
 
 fun toward(from: TargetExpr.Single, to: TargetExpr.Single, distance: Double): TargetExpr.Single =
     TargetExpr.Toward(from, to, distance)
+
+fun lineStep(from: TargetExpr.Single, to: TargetExpr.Single, step: Int): TargetExpr.Single =
+    TargetExpr.LineStep(from, to, step)
 
 fun targetWithin(distance: Int, of: TargetExpr.Single = TargetExpr.Centre): Condition =
     Condition.TargetWithin(distance, of)
