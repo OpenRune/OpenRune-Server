@@ -4,7 +4,7 @@ npcs = ["npc.upass_paladin1", "npc.upass_paladin1_vis"]
 [[guaranteed]]
 obj = "obj.paladinbadge1"
 count = 1
-quest = "quest_undergroundpassquest"
+quest = "quest_undergroundpass"
 quest_mode = "during"
 
 [main]

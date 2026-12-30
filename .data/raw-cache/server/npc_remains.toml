@@ -1,0 +1,2363 @@
+[[npc]]
+id = "npc.slayer_abberant_spectre_1"
+inherit = "npc.slayer_abberant_spectre_1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_abberant_spectre_2"
+inherit = "npc.slayer_abberant_spectre_2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_abberant_spectre_3"
+inherit = "npc.slayer_abberant_spectre_3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_abberant_spectre_4"
+inherit = "npc.slayer_abberant_spectre_4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_aberrantspectre_1_strongholdcave"
+inherit = "npc.slayer_aberrantspectre_1_strongholdcave"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_aberrantspectre_2_strongholdcave"
+inherit = "npc.slayer_aberrantspectre_2_strongholdcave"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost"
+inherit = "npc.ghost"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost2"
+inherit = "npc.ghost2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost3"
+inherit = "npc.ghost3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost4"
+inherit = "npc.ghost4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost5"
+inherit = "npc.ghost5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost6"
+inherit = "npc.ghost6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost7"
+inherit = "npc.ghost7"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost8"
+inherit = "npc.ghost8"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost_unaggressive"
+inherit = "npc.ghost_unaggressive"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost3_unaggressive"
+inherit = "npc.ghost3_unaggressive"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost5_unaggressive"
+inherit = "npc.ghost5_unaggressive"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost7_unaggressive"
+inherit = "npc.ghost7_unaggressive"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.yama_throne_occupied"
+inherit = "npc.yama_throne_occupied"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.poh_ogre"
+inherit = "npc.poh_ogre"
+[npc.params]
+"param.dropped_remains" = "obj.big_bones"
+
+[[npc]]
+id = "npc.macro_pheasant_model_1"
+inherit = "npc.macro_pheasant_model_1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.macro_pheasant_model_3"
+inherit = "npc.macro_pheasant_model_3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_cave_crawler_1"
+inherit = "npc.slayer_cave_crawler_1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_cave_crawler_2"
+inherit = "npc.slayer_cave_crawler_2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_cave_crawler_3"
+inherit = "npc.slayer_cave_crawler_3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_cave_crawler_4"
+inherit = "npc.slayer_cave_crawler_4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_gargoyle_1"
+inherit = "npc.slayer_gargoyle_1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_gargoyle_dead"
+inherit = "npc.slayer_gargoyle_dead"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_banshee_1"
+inherit = "npc.slayer_banshee_1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_rockslug"
+inherit = "npc.slayer_rockslug"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_rockslug_baby"
+inherit = "npc.slayer_rockslug_baby"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_jelly_2"
+inherit = "npc.slayer_jelly_2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_jelly_3"
+inherit = "npc.slayer_jelly_3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_jelly_4"
+inherit = "npc.slayer_jelly_4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_jelly_5"
+inherit = "npc.slayer_jelly_5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_jelly_6"
+inherit = "npc.slayer_jelly_6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_harpiebugswarm"
+inherit = "npc.slayer_harpiebugswarm"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ghost8_unaggressive"
+inherit = "npc.ghost8_unaggressive"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.house_ghost"
+inherit = "npc.house_ghost"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.house_ghost2"
+inherit = "npc.house_ghost2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.swamp_wallbeast"
+inherit = "npc.swamp_wallbeast"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.swamp_wallbeast_combat"
+inherit = "npc.swamp_wallbeast_combat"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.swamp_cave_slime"
+inherit = "npc.swamp_cave_slime"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.swamp_cave_bug"
+inherit = "npc.swamp_cave_bug"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.molanisk_giant_cave_bug"
+inherit = "npc.molanisk_giant_cave_bug"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_kraken"
+inherit = "npc.slayer_kraken"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_kraken_boss"
+inherit = "npc.slayer_kraken_boss"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.house_ghost3"
+inherit = "npc.house_ghost3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.house_ghost4"
+inherit = "npc.house_ghost4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.house_ghost5"
+inherit = "npc.house_ghost5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_mutated_zygomite_adolescent_cap_withop"
+inherit = "npc.slayer_mutated_zygomite_adolescent_cap_withop"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.slayer_mutated_zygomite_adolescent_cap_noop"
+inherit = "npc.slayer_mutated_zygomite_adolescent_cap_noop"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.slayer_mutated_zygomite_adult_cap_withop"
+inherit = "npc.slayer_mutated_zygomite_adult_cap_withop"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.deal_fever_spiders1"
+inherit = "npc.deal_fever_spiders1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_mutated_zygomite_adult_cap_noop"
+inherit = "npc.slayer_mutated_zygomite_adult_cap_noop"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.fd_damis_normal"
+inherit = "npc.fd_damis_normal"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fd_damis_tougher"
+inherit = "npc.fd_damis_tougher"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.deserttreasure_mummy_2"
+inherit = "npc.deserttreasure_mummy_2"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.deserttreasure_mummy_3"
+inherit = "npc.deserttreasure_mummy_3"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.deserttreasure_mummy_4"
+inherit = "npc.deserttreasure_mummy_4"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.deserttreasure_mummy_5"
+inherit = "npc.deserttreasure_mummy_5"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.deserttreasure_mummy_2_on_fire"
+inherit = "npc.deserttreasure_mummy_2_on_fire"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.deserttreasure_mummy_3_on_fire"
+inherit = "npc.deserttreasure_mummy_3_on_fire"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.deserttreasure_mummy_4_on_fire"
+inherit = "npc.deserttreasure_mummy_4_on_fire"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.deserttreasure_mummy_5_on_fire"
+inherit = "npc.deserttreasure_mummy_5_on_fire"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.contact_scarab_boss"
+inherit = "npc.contact_scarab_boss"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.contact_dummy_boss"
+inherit = "npc.contact_dummy_boss"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.zogre_human_brentle_vahn"
+inherit = "npc.zogre_human_brentle_vahn"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.roving_mossgiant"
+inherit = "npc.roving_mossgiant"
+[npc.params]
+"param.dropped_remains" = "obj.big_bones"
+
+[[npc]]
+id = "npc.ghast_vis"
+inherit = "npc.ghast_vis"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kalphite_worker"
+inherit = "npc.kalphite_worker"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kalphite_worker_strongholdcave"
+inherit = "npc.kalphite_worker_strongholdcave"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kalphite_soldier"
+inherit = "npc.kalphite_soldier"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kalphite_soldier_strongholdcave"
+inherit = "npc.kalphite_soldier_strongholdcave"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kalphite_lord"
+inherit = "npc.kalphite_lord"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kalphite_lord_strongholdcave"
+inherit = "npc.kalphite_lord_strongholdcave"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kalphite_worker_chamber"
+inherit = "npc.kalphite_worker_chamber"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kalphite_lord_chamber"
+inherit = "npc.kalphite_lord_chamber"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kalphite_queen"
+inherit = "npc.kalphite_queen"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kalphite_flyingqueen"
+inherit = "npc.kalphite_flyingqueen"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slagilith_hybernate"
+inherit = "npc.slagilith_hybernate"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.elemental_fire"
+inherit = "npc.elemental_fire"
+[npc.params]
+"param.dropped_remains" = "obj.ashes"
+
+[[npc]]
+id = "npc.elemental_earth"
+inherit = "npc.elemental_earth"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.elem1_qip_earth_elemental_rock_version"
+inherit = "npc.elem1_qip_earth_elemental_rock_version"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.elemental_air"
+inherit = "npc.elemental_air"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.elemental_water"
+inherit = "npc.elemental_water"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_cave_gargoyle"
+inherit = "npc.slayer_cave_gargoyle"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_fighter_tutor"
+inherit = "npc.barbassault_pen_fighter_tutor"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_ranger_tutor"
+inherit = "npc.barbassault_pen_ranger_tutor"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_runner_tutor"
+inherit = "npc.barbassault_pen_runner_tutor"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_healer_tutor"
+inherit = "npc.barbassault_pen_healer_tutor"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fairy2_dryhadguardian_1"
+inherit = "npc.fairy2_dryhadguardian_1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fairy2_dryhadguardian_2"
+inherit = "npc.fairy2_dryhadguardian_2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fairy2_dryhadguardian_3"
+inherit = "npc.fairy2_dryhadguardian_3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fairy2_dryhadguardian_4"
+inherit = "npc.fairy2_dryhadguardian_4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fairy2_dryhadguardian_5"
+inherit = "npc.fairy2_dryhadguardian_5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fairy2_dryhadguardian_6"
+inherit = "npc.fairy2_dryhadguardian_6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.chaoselemental"
+inherit = "npc.chaoselemental"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_mej1"
+inherit = "npc.tzhaar_mej1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_mej2"
+inherit = "npc.tzhaar_mej2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_mej3"
+inherit = "npc.tzhaar_mej3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_mej4"
+inherit = "npc.tzhaar_mej4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_mej5"
+inherit = "npc.tzhaar_mej5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_mej6"
+inherit = "npc.tzhaar_mej6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_mej7"
+inherit = "npc.tzhaar_mej7"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_hur1"
+inherit = "npc.tzhaar_hur1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_hur2"
+inherit = "npc.tzhaar_hur2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_hur3"
+inherit = "npc.tzhaar_hur3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_hur4"
+inherit = "npc.tzhaar_hur4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_hur5"
+inherit = "npc.tzhaar_hur5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_hur6"
+inherit = "npc.tzhaar_hur6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_xil1"
+inherit = "npc.tzhaar_xil1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_xil2"
+inherit = "npc.tzhaar_xil2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_xil3"
+inherit = "npc.tzhaar_xil3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_xil4"
+inherit = "npc.tzhaar_xil4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_xil5"
+inherit = "npc.tzhaar_xil5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_xil6"
+inherit = "npc.tzhaar_xil6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_ket1"
+inherit = "npc.tzhaar_ket1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_ket2"
+inherit = "npc.tzhaar_ket2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_ket3"
+inherit = "npc.tzhaar_ket3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_ket4"
+inherit = "npc.tzhaar_ket4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_ket5"
+inherit = "npc.tzhaar_ket5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_ket6"
+inherit = "npc.tzhaar_ket6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_ket7"
+inherit = "npc.tzhaar_ket7"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_spiritual_saradomin_warrior"
+inherit = "npc.godwars_spiritual_saradomin_warrior"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_spiritual_saradomin_ranger"
+inherit = "npc.godwars_spiritual_saradomin_ranger"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_spiritual_saradomin_mage"
+inherit = "npc.godwars_spiritual_saradomin_mage"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_spiritual_bandos_ranger"
+inherit = "npc.godwars_spiritual_bandos_ranger"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_spiritual_bandos_warrior"
+inherit = "npc.godwars_spiritual_bandos_warrior"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_spiritual_bandos_mage"
+inherit = "npc.godwars_spiritual_bandos_mage"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_pest_giantspider1"
+inherit = "npc.sos_pest_giantspider1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_pest_spider"
+inherit = "npc.sos_pest_spider"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_pest_scorpion"
+inherit = "npc.sos_pest_scorpion"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_pest_scorpion2"
+inherit = "npc.sos_pest_scorpion2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_fam_fleshcrawler"
+inherit = "npc.sos_fam_fleshcrawler"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_fam_fleshcrawler2"
+inherit = "npc.sos_fam_fleshcrawler2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_fam_fleshcrawler3"
+inherit = "npc.sos_fam_fleshcrawler3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_death_ghost"
+inherit = "npc.sos_death_ghost"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_death_ghost_b"
+inherit = "npc.sos_death_ghost_b"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_death_ghost_c"
+inherit = "npc.sos_death_ghost_c"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_death_ghost_d"
+inherit = "npc.sos_death_ghost_d"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_death_ghost2"
+inherit = "npc.sos_death_ghost2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_death_ghost2_b"
+inherit = "npc.sos_death_ghost2_b"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_death_ghost2_c"
+inherit = "npc.sos_death_ghost2_c"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sos_death_ghost2_d"
+inherit = "npc.sos_death_ghost2_d"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.mmsnailround_swamp"
+inherit = "npc.mmsnailround_swamp"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.mmsnailround_red+black"
+inherit = "npc.mmsnailround_red+black"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.mmsnailround_yellow"
+inherit = "npc.mmsnailround_yellow"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.mmsnailround_blue"
+inherit = "npc.mmsnailround_blue"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.mmsnailround_orange"
+inherit = "npc.mmsnailround_orange"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.mmsnailpoint_swamp"
+inherit = "npc.mmsnailpoint_swamp"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.mmsnailpoint_red+black"
+inherit = "npc.mmsnailpoint_red+black"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.mmsnailpoint_yellow"
+inherit = "npc.mmsnailpoint_yellow"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.mmsnailpoint_blue"
+inherit = "npc.mmsnailpoint_blue"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.earthwarrior"
+inherit = "npc.earthwarrior"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.icewarrior"
+inherit = "npc.icewarrior"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.icewarrior_low_wanderrange"
+inherit = "npc.icewarrior_low_wanderrange"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.otherworldly_being"
+inherit = "npc.otherworldly_being"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.magicaxe"
+inherit = "npc.magicaxe"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.monkey"
+inherit = "npc.monkey"
+[npc.params]
+"param.dropped_remains" = "obj.mm_normal_monkey_bones"
+
+[[npc]]
+id = "npc.icewarrior_queen"
+inherit = "npc.icewarrior_queen"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.shadow_warrior"
+inherit = "npc.shadow_warrior"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.rat"
+inherit = "npc.rat"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.rat_indoors"
+inherit = "npc.rat_indoors"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.giant_lobster"
+inherit = "npc.giant_lobster"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ahoy_tortured_soul"
+inherit = "npc.ahoy_tortured_soul"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.shadow_spider"
+inherit = "npc.shadow_spider"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.giantspider1"
+inherit = "npc.giantspider1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.giantspider2"
+inherit = "npc.giantspider2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.spider"
+inherit = "npc.spider"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.deadly_red_spider"
+inherit = "npc.deadly_red_spider"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ice_spider"
+inherit = "npc.ice_spider"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.poisonspider"
+inherit = "npc.poisonspider"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.scorpion"
+inherit = "npc.scorpion"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.poison_scorpion"
+inherit = "npc.poison_scorpion"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.smallscorpion"
+inherit = "npc.smallscorpion"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kingscorpion"
+inherit = "npc.kingscorpion"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_fightcave_swarm_boss"
+inherit = "npc.tzhaar_fightcave_swarm_boss"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_icefiend_1"
+inherit = "npc.godwars_icefiend_1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_spiritual_zamorak_warrior"
+inherit = "npc.godwars_spiritual_zamorak_warrior"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_spiritual_zamorak_ranger"
+inherit = "npc.godwars_spiritual_zamorak_ranger"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_spiritual_zamorak_mage"
+inherit = "npc.godwars_spiritual_zamorak_mage"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_spiritual_armadyl_warrior"
+inherit = "npc.godwars_spiritual_armadyl_warrior"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_spiritual_armadyl_ranger"
+inherit = "npc.godwars_spiritual_armadyl_ranger"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.godwars_spiritual_armadyl_mage"
+inherit = "npc.godwars_spiritual_armadyl_mage"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.hundred_culinaromancer_base"
+inherit = "npc.hundred_culinaromancer_base"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.icediamond_icewarrior"
+inherit = "npc.icediamond_icewarrior"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.possessed_pickaxe_stationary"
+inherit = "npc.possessed_pickaxe_stationary"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.san_tojalon"
+inherit = "npc.san_tojalon"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.irvig_senay"
+inherit = "npc.irvig_senay"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ranalph_devere"
+inherit = "npc.ranalph_devere"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.dragonslayer_ghost_1_key"
+inherit = "npc.dragonslayer_ghost_1_key"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.dragonslayer_ghost_2"
+inherit = "npc.dragonslayer_ghost_2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.dragonslayer_ghost_3"
+inherit = "npc.dragonslayer_ghost_3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.dragonslayer_ghost_4"
+inherit = "npc.dragonslayer_ghost_4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.dragonslayer_ghost_5"
+inherit = "npc.dragonslayer_ghost_5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.swan_kalphite_1"
+inherit = "npc.swan_kalphite_1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.swan_kalphite_2"
+inherit = "npc.swan_kalphite_2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.upass_little_spider"
+inherit = "npc.upass_little_spider"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slug2_giant_lobster_peaceful"
+inherit = "npc.slug2_giant_lobster_peaceful"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_icefiend_1"
+inherit = "npc.slayer_icefiend_1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.culinaromancer_froze"
+inherit = "npc.culinaromancer_froze"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.hundred_culinaromancer_book5"
+inherit = "npc.hundred_culinaromancer_book5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.hundred_culinaromancer_book4"
+inherit = "npc.hundred_culinaromancer_book4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.hundred_culinaromancer_book3"
+inherit = "npc.hundred_culinaromancer_book3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.hundred_culinaromancer_book2"
+inherit = "npc.hundred_culinaromancer_book2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.hundred_culinaromancer_book1"
+inherit = "npc.hundred_culinaromancer_book1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.hundred_culinaromancer_end"
+inherit = "npc.hundred_culinaromancer_end"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.hundred_culinaromancer_final"
+inherit = "npc.hundred_culinaromancer_final"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.hundred_culinaromancer_dead"
+inherit = "npc.hundred_culinaromancer_dead"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ice_queen"
+inherit = "npc.ice_queen"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.mm_skeleton"
+inherit = "npc.mm_skeleton"
+[npc.params]
+"param.dropped_remains" = "obj.mm_skeleton_bones"
+
+[[npc]]
+id = "npc.mm_jungle_scorpion"
+inherit = "npc.mm_jungle_scorpion"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.zq_mainzombie1"
+inherit = "npc.zq_mainzombie1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.zq_mainzombie2"
+inherit = "npc.zq_mainzombie2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.zq_mainzombie3"
+inherit = "npc.zq_mainzombie3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.grave_scorpion"
+inherit = "npc.grave_scorpion"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.dungeonspider"
+inherit = "npc.dungeonspider"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.macro_pheasant_model_2"
+inherit = "npc.macro_pheasant_model_2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.macro_pheasant_model_4"
+inherit = "npc.macro_pheasant_model_4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.brut_angry_spirit1"
+inherit = "npc.brut_angry_spirit1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.brut_angry_spirit2"
+inherit = "npc.brut_angry_spirit2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.brut_angry_spirit3"
+inherit = "npc.brut_angry_spirit3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.brut_angry_spirit_bad"
+inherit = "npc.brut_angry_spirit_bad"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_fighter_lv1"
+inherit = "npc.barbassault_pen_fighter_lv1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_fighter_lv2"
+inherit = "npc.barbassault_pen_fighter_lv2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_fighter_lv3"
+inherit = "npc.barbassault_pen_fighter_lv3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_fighter_lv4"
+inherit = "npc.barbassault_pen_fighter_lv4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_fighter_lv5"
+inherit = "npc.barbassault_pen_fighter_lv5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_fighter_lv6"
+inherit = "npc.barbassault_pen_fighter_lv6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_fighter_lv7"
+inherit = "npc.barbassault_pen_fighter_lv7"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_fighter_lv8"
+inherit = "npc.barbassault_pen_fighter_lv8"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_fighter_lv9"
+inherit = "npc.barbassault_pen_fighter_lv9"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_runner_lv1"
+inherit = "npc.barbassault_pen_runner_lv1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_runner_lv2"
+inherit = "npc.barbassault_pen_runner_lv2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_runner_lv3"
+inherit = "npc.barbassault_pen_runner_lv3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_runner_lv4"
+inherit = "npc.barbassault_pen_runner_lv4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_runner_lv5"
+inherit = "npc.barbassault_pen_runner_lv5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_runner_lv6"
+inherit = "npc.barbassault_pen_runner_lv6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_runner_lv7"
+inherit = "npc.barbassault_pen_runner_lv7"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_runner_lv8"
+inherit = "npc.barbassault_pen_runner_lv8"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_runner_lv9"
+inherit = "npc.barbassault_pen_runner_lv9"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_ranger_lv1"
+inherit = "npc.barbassault_pen_ranger_lv1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_ranger_lv2"
+inherit = "npc.barbassault_pen_ranger_lv2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_ranger_lv3"
+inherit = "npc.barbassault_pen_ranger_lv3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_ranger_lv4"
+inherit = "npc.barbassault_pen_ranger_lv4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_ranger_lv5"
+inherit = "npc.barbassault_pen_ranger_lv5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_ranger_lv6"
+inherit = "npc.barbassault_pen_ranger_lv6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_ranger_lv7"
+inherit = "npc.barbassault_pen_ranger_lv7"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_ranger_lv8"
+inherit = "npc.barbassault_pen_ranger_lv8"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_ranger_lv9"
+inherit = "npc.barbassault_pen_ranger_lv9"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_healer_lv1"
+inherit = "npc.barbassault_pen_healer_lv1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_healer_lv2"
+inherit = "npc.barbassault_pen_healer_lv2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_healer_lv3"
+inherit = "npc.barbassault_pen_healer_lv3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_healer_lv4"
+inherit = "npc.barbassault_pen_healer_lv4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_healer_lv5"
+inherit = "npc.barbassault_pen_healer_lv5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_healer_lv6"
+inherit = "npc.barbassault_pen_healer_lv6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_healer_lv7"
+inherit = "npc.barbassault_pen_healer_lv7"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_healer_lv8"
+inherit = "npc.barbassault_pen_healer_lv8"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.barbassault_pen_healer_lv9"
+inherit = "npc.barbassault_pen_healer_lv9"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.dagannoth_rock_lobster_2x2_loc"
+inherit = "npc.dagannoth_rock_lobster_2x2_loc"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ma2_boss_saradomin_spawning"
+inherit = "npc.ma2_boss_saradomin_spawning"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.guild_towerarcher1"
+inherit = "npc.guild_towerarcher1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.guild_towerarcher2"
+inherit = "npc.guild_towerarcher2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.guild_towerarcher3"
+inherit = "npc.guild_towerarcher3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.guild_towerarcher4"
+inherit = "npc.guild_towerarcher4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.lotr_steel_armour"
+inherit = "npc.lotr_steel_armour"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fairy2_rivertrollguardian_1"
+inherit = "npc.fairy2_rivertrollguardian_1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fairy2_rivertrollguardian_2"
+inherit = "npc.fairy2_rivertrollguardian_2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fairy2_rivertrollguardian_3"
+inherit = "npc.fairy2_rivertrollguardian_3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fairy2_rivertrollguardian_4"
+inherit = "npc.fairy2_rivertrollguardian_4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fairy2_rivertrollguardian_5"
+inherit = "npc.fairy2_rivertrollguardian_5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fairy2_rivertrollguardian_6"
+inherit = "npc.fairy2_rivertrollguardian_6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.macro_shade"
+inherit = "npc.macro_shade"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.shayzien_armour_1_noncombat"
+inherit = "npc.shayzien_armour_1_noncombat"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.shayzien_armour_2_noncombat"
+inherit = "npc.shayzien_armour_2_noncombat"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.shayzien_armour_3_noncombat"
+inherit = "npc.shayzien_armour_3_noncombat"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.shayzien_armour_4_noncombat"
+inherit = "npc.shayzien_armour_4_noncombat"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.shayzien_armour_5_noncombat"
+inherit = "npc.shayzien_armour_5_noncombat"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.mm2_tortured_gorilla_lab"
+inherit = "npc.mm2_tortured_gorilla_lab"
+[npc.params]
+"param.dropped_remains" = "obj.big_bones"
+
+[[npc]]
+id = "npc.mm2_tortured_gorilla_lab_defeated"
+inherit = "npc.mm2_tortured_gorilla_lab_defeated"
+[npc.params]
+"param.dropped_remains" = "obj.big_bones"
+
+[[npc]]
+id = "npc.kourend_ghost1"
+inherit = "npc.kourend_ghost1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kourend_ghost2"
+inherit = "npc.kourend_ghost2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kourend_pickaxe"
+inherit = "npc.kourend_pickaxe"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kourend_magicaxe"
+inherit = "npc.kourend_magicaxe"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kourend_banshee"
+inherit = "npc.kourend_banshee"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kourend_jelly"
+inherit = "npc.kourend_jelly"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.kourend_spectre"
+inherit = "npc.kourend_spectre"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.superior_cave_crawler"
+inherit = "npc.superior_cave_crawler"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.superior_banshee"
+inherit = "npc.superior_banshee"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.superior_kourend_banshee"
+inherit = "npc.superior_kourend_banshee"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.superior_rockslug"
+inherit = "npc.superior_rockslug"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.superior_jelly"
+inherit = "npc.superior_jelly"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.superior_kourend_jelly"
+inherit = "npc.superior_kourend_jelly"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.superior_abberant_spectre"
+inherit = "npc.superior_abberant_spectre"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.superior_kourend_spectre"
+inherit = "npc.superior_kourend_spectre"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.superior_gargoyle"
+inherit = "npc.superior_gargoyle"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.superior_gargoyle_dead"
+inherit = "npc.superior_gargoyle_dead"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.rc_zmi_runerunner"
+inherit = "npc.rc_zmi_runerunner"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.rc_zmi_runerunner2"
+inherit = "npc.rc_zmi_runerunner2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ma2_boss_guthix_spawning"
+inherit = "npc.ma2_boss_guthix_spawning"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ma2_boss_zamorak_spawning"
+inherit = "npc.ma2_boss_zamorak_spawning"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.raids_icedemon_noncombat"
+inherit = "npc.raids_icedemon_noncombat"
+[npc.params]
+"param.dropped_remains" = "obj.fiendish_ashes"
+
+[[npc]]
+id = "npc.tzhaar_ket_strong"
+inherit = "npc.tzhaar_ket_strong"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_hur_city1"
+inherit = "npc.tzhaar_hur_city1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_hur_city2"
+inherit = "npc.tzhaar_hur_city2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_hur_city3"
+inherit = "npc.tzhaar_hur_city3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_hur_city4"
+inherit = "npc.tzhaar_hur_city4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_hur_city5"
+inherit = "npc.tzhaar_hur_city5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tzhaar_hur_city6"
+inherit = "npc.tzhaar_hur_city6"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ma2_boss_saradomin"
+inherit = "npc.ma2_boss_saradomin"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ma2_boss_guthix"
+inherit = "npc.ma2_boss_guthix"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ma2_boss_zamorak"
+inherit = "npc.ma2_boss_zamorak"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.nylocas_boss_spawning"
+inherit = "npc.nylocas_boss_spawning"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tob_maiden_100"
+inherit = "npc.tob_maiden_100"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tob_maiden_70"
+inherit = "npc.tob_maiden_70"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tob_maiden_50"
+inherit = "npc.tob_maiden_50"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tob_maiden_30"
+inherit = "npc.tob_maiden_30"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fossil_zygomite_cap_withop"
+inherit = "npc.fossil_zygomite_cap_withop"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.fossil_zygomite_cap_noop"
+inherit = "npc.fossil_zygomite_cap_noop"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.hosdun_spider"
+inherit = "npc.hosdun_spider"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.zalcano_golem"
+inherit = "npc.zalcano_golem"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.vikingexile_youngling"
+inherit = "npc.vikingexile_youngling"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sw_tower_ghost1"
+inherit = "npc.sw_tower_ghost1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sw_tower_ghost2"
+inherit = "npc.sw_tower_ghost2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ice_spider_shortrange"
+inherit = "npc.ice_spider_shortrange"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.nylocas_boss_spawning_story"
+inherit = "npc.nylocas_boss_spawning_story"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.nylocas_boss_spawning_hard"
+inherit = "npc.nylocas_boss_spawning_hard"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tob_maiden_100_story"
+inherit = "npc.tob_maiden_100_story"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tob_maiden_100_hard"
+inherit = "npc.tob_maiden_100_hard"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.verzik_initial_hard"
+inherit = "npc.verzik_initial_hard"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.verzik_phase1_hard"
+inherit = "npc.verzik_phase1_hard"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.verzik_phase1_to2_transition_hard"
+inherit = "npc.verzik_phase1_to2_transition_hard"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.verzik_phase2_hard"
+inherit = "npc.verzik_phase2_hard"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.verzik_phase2_to3_transition_hard"
+inherit = "npc.verzik_phase2_to3_transition_hard"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.verzik_phase3_hard"
+inherit = "npc.verzik_phase3_hard"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.verzik_death_bat_hard"
+inherit = "npc.verzik_death_bat_hard"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_jelly_1"
+inherit = "npc.wild_cave_jelly_1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_jelly_2"
+inherit = "npc.wild_cave_jelly_2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_jelly_3"
+inherit = "npc.wild_cave_jelly_3"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_jelly_4"
+inherit = "npc.wild_cave_jelly_4"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_jelly_5"
+inherit = "npc.wild_cave_jelly_5"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ics_little_locust_vis"
+inherit = "npc.ics_little_locust_vis"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ullek_locust"
+inherit = "npc.ullek_locust"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.toa_kephri_boss_dead"
+inherit = "npc.toa_kephri_boss_dead"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.toa_baba"
+inherit = "npc.toa_baba"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.toa_baba_coffin"
+inherit = "npc.toa_baba_coffin"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.toa_baba_digging"
+inherit = "npc.toa_baba_digging"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wbr_poisonspider"
+inherit = "npc.wbr_poisonspider"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.leviathan_cutscene"
+inherit = "npc.leviathan_cutscene"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.vardorvis_cutscene"
+inherit = "npc.vardorvis_cutscene"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.vardorvis_base_quest"
+inherit = "npc.vardorvis_base_quest"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.vardorvis_base_postquest"
+inherit = "npc.vardorvis_base_postquest"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.league_superior_cave_crawler"
+inherit = "npc.league_superior_cave_crawler"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.league_superior_banshee"
+inherit = "npc.league_superior_banshee"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.league_superior_kourend_banshee"
+inherit = "npc.league_superior_kourend_banshee"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.league_superior_rockslug"
+inherit = "npc.league_superior_rockslug"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.league_superior_jelly"
+inherit = "npc.league_superior_jelly"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.league_superior_kourend_jelly"
+inherit = "npc.league_superior_kourend_jelly"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.league_superior_abberant_spectre"
+inherit = "npc.league_superior_abberant_spectre"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.league_superior_kourend_spectre"
+inherit = "npc.league_superior_kourend_spectre"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.league_superior_gargoyle"
+inherit = "npc.league_superior_gargoyle"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.league_superior_gargoyle_dead"
+inherit = "npc.league_superior_gargoyle_dead"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.varlamore_scorpion_savannah"
+inherit = "npc.varlamore_scorpion_savannah"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tapo_ice_spider_shortrange"
+inherit = "npc.tapo_ice_spider_shortrange"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.jelly_tapoyauik"
+inherit = "npc.jelly_tapoyauik"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.cave_crawler_ice_1"
+inherit = "npc.cave_crawler_ice_1"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.cave_crawler_ice_2"
+inherit = "npc.cave_crawler_ice_2"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.ice_warrior_tapoyauik"
+inherit = "npc.ice_warrior_tapoyauik"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.huey_head_defeated"
+inherit = "npc.huey_head_defeated"
+[npc.params]
+"param.dropped_remains" = "obj.big_bones"
+
+[[npc]]
+id = "npc.superior_cave_crawler_ice"
+inherit = "npc.superior_cave_crawler_ice"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.yama_throne_unoccupied"
+inherit = "npc.yama_throne_unoccupied"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.slayer_rockslug_crypt_of_tonali"
+inherit = "npc.slayer_rockslug_crypt_of_tonali"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.great_conch_hermit_crab"
+inherit = "npc.great_conch_hermit_crab"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.great_conch_hermit_crab_inactive_north"
+inherit = "npc.great_conch_hermit_crab_inactive_north"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.great_conch_hermit_crab_inactive_south"
+inherit = "npc.great_conch_hermit_crab_inactive_south"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.great_conch_hermit_crab_inactive_east"
+inherit = "npc.great_conch_hermit_crab_inactive_east"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.great_conch_hermit_crab_inactive_west"
+inherit = "npc.great_conch_hermit_crab_inactive_west"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.tinyscorpion"
+inherit = "npc.tinyscorpion"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sailing_charting_drink_crate_prying_times_effect_troll"
+inherit = "npc.sailing_charting_drink_crate_prying_times_effect_troll"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sailing_charting_drink_crate_corpse_reviver_effect"
+inherit = "npc.sailing_charting_drink_crate_corpse_reviver_effect"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.sailing_charting_drink_crate_fish_stoutier_effect"
+inherit = "npc.sailing_charting_drink_crate_fish_stoutier_effect"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.superior_chilled_jelly"
+inherit = "npc.superior_chilled_jelly"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_imp"
+inherit = "npc.wild_cave_imp"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_goblin"
+inherit = "npc.wild_cave_goblin"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_hobgoblin"
+inherit = "npc.wild_cave_hobgoblin"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_pyrefiend"
+inherit = "npc.wild_cave_pyrefiend"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_cyclops"
+inherit = "npc.wild_cave_cyclops"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_hellhound"
+inherit = "npc.wild_cave_hellhound"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_demon"
+inherit = "npc.wild_cave_demon"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_ork"
+inherit = "npc.wild_cave_ork"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_darkbeast"
+inherit = "npc.wild_cave_darkbeast"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_knight"
+inherit = "npc.wild_cave_knight"
+[npc.params]
+"param.dropped_remains" = -1
+
+[[npc]]
+id = "npc.wild_cave_dragon"
+inherit = "npc.wild_cave_dragon"
+[npc.params]
+"param.dropped_remains" = -1

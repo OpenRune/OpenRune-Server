@@ -99,8 +99,12 @@ weight = 2
 shared = "gem"
 
 [[main.entries]]
-weight = 29
+weight = 9
 nothing = true
+
+[[main.entries]]
+weight = 20
+shared = "uncommonSeed"
 
 
 # Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (29 weight)

@@ -3,7 +3,7 @@ npcs = ["npc.trollromance_ice_wolf_1", "npc.trollromance_ice_wolf_1b", "npc.trol
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_wolf_bone"
 count = 1
 quest = "quest_ragandboneman2"

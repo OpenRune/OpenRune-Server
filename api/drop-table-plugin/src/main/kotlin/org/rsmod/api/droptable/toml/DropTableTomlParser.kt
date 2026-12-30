@@ -1,5 +1,6 @@
 package org.rsmod.api.droptable.toml
 
+import dtx.core.Rollable
 import dtx.rs.RSDropTable
 import dtx.rs.RSGuaranteedTable
 import dtx.rs.RSPreRollTable
@@ -11,6 +12,7 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.DropWeightedTableScope
 import org.rsmod.api.droptable.PendingDropItemConfig
 import org.rsmod.api.droptable.addRateFirstItem
+import org.rsmod.api.droptable.combined
 import org.rsmod.api.droptable.dropRollable
 import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.requiresRollableWrapper
@@ -97,6 +99,9 @@ public object DropTableTomlParser {
             entry.nothing -> {
                 entry.weight weight nothing()
             }
+            entry.isCombined() -> {
+                entry.weight weight buildCombined(entry, resolver, sourcePath)
+            }
             entry.shared != null -> {
                 entry.weight weight resolver.sharedTable(entry.shared)
             }
@@ -111,9 +116,31 @@ public object DropTableTomlParser {
             else ->
                 error(
                     "Main entry in '$sourcePath' with weight ${entry.weight} " +
-                        "must define obj, clue, shared, or nothing = true.",
+                        "must define obj, clue, shared, table, or nothing = true.",
                 )
         }
+    }
+
+    private fun TomlWeightedEntry.isCombined(): Boolean =
+        table.isNotEmpty() || also.isNotEmpty() || rolls != 1 || multiplier != 1
+
+    private fun buildCombined(
+        entry: TomlWeightedEntry,
+        resolver: DropTableTomlResolver,
+        sourcePath: String,
+    ): Rollable<Player, DropRollItem> {
+        val base =
+            when {
+                entry.table.isNotEmpty() -> buildWeighted(entry.table, resolver, sourcePath)
+                entry.shared != null -> resolver.sharedTable(entry.shared)
+                else ->
+                    dropRollable(
+                        buildItem(entry.obj, entry.clue, parseCount(entry), entry.toHooks(), resolver)
+                    )
+            }
+        val also =
+            entry.also.map { buildItem(it.obj, it.clue, parseCount(it), it.toHooks(), resolver) }
+        return base.combined(entry.rolls, entry.multiplier, also)
     }
 
     private fun buildPreRoll(
@@ -135,19 +162,19 @@ public object DropTableTomlParser {
                 }
                 boostedIf(roll.boosted) {
                     roll.numerator outOf roll.denominator rolls
-                        buildSeparateRollTable(roll, resolver, sourcePath)
+                        buildWeighted(roll.entries, resolver, sourcePath)
                 }
             }
         }
     }
 
-    private fun buildSeparateRollTable(
-        roll: TomlSeparateRoll,
+    private fun buildWeighted(
+        entries: List<TomlWeightedEntry>,
         resolver: DropTableTomlResolver,
         sourcePath: String,
     ): RSWeightedTable<Player, DropRollItem> =
         rsPlayerWeightedTable {
-            for (entry in roll.entries) {
+            for (entry in entries) {
                 appendTomlWeightedEntry(entry, resolver, sourcePath)
             }
         }
@@ -260,6 +287,7 @@ public object DropTableTomlParser {
             shouldDropBrimstoneKey = shouldDropBrimstoneKey,
             quest = quest,
             questMode = questMode,
+            area = area,
         )
 
     private fun TomlGuaranteedEntry.toHooks(): TomlDropHooks =
@@ -268,16 +296,16 @@ public object DropTableTomlParser {
             shouldDropBrimstoneKey = shouldDropBrimstoneKey,
             quest = quest,
             questMode = questMode,
+            area = area,
         )
 
     private fun TomlChanceEntry.toHooks(): TomlDropHooks =
         TomlDropHooks(
             shouldDropLootingBag = shouldDropLootingBag,
             shouldDropBrimstoneKey = shouldDropBrimstoneKey,
-            requireRingOfWealth = requireRingOfWealth,
-            excludeRingOfWealth = excludeRingOfWealth,
-            requireWilderness = requireWilderness,
+            wildernessClueBoost = wildernessClueBoost,
             quest = quest,
             questMode = questMode,
+            area = area,
         )
 }

@@ -11,7 +11,9 @@ import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
 import org.rsmod.content.drops.hasCompletedQuest
+import org.rsmod.content.drops.standsIn
 import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.tatteredPageRoll
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -55,16 +57,9 @@ public val redDragonDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         5 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
-        // Drops Need Manual (rate): The drop rate to receive any tattered page is 1/10. When rolled, the player will receive the page they have the fewest of.
-        // Drops Need Manual (rate): Tattered pages and grubby keys are only dropped by those found in the Forthos Dungeon. The drop rate to receive any tattered page is 1/10. When rolled, the player will receive the page they have the fewest of.
-        1 outOf 10 weight "obj.hosdun_moon_page" count 1 condition { player ->
-            // Drops Need Manual: Tattered pages and grubby keys are only dropped by those found in the Forthos Dungeon.
-             true
-        }
-        1 outOf 10 weight "obj.hosdun_sun_page" count 1
-        1 outOf 10 weight "obj.hosdun_temple_page" count 1
-        1 outOf 40 weight "obj.arceuus_corpse_dragon" count 1
-        1 outOf 50 weight "obj.hosdun_grubby_key" count 1
+        onBuilder { tatteredPageRoll(10, "area.forthos_dungeon") }
+        1 outOf 40 weight "obj.arceuus_corpse_dragon_initial" count 1
+        1 outOf 50 weight "obj.hosdun_grubby_key" count 1 killCondition standsIn("area.forthos_dungeon")
         onBuilder { brimstoneKeyRoll() }
         1 outOf 121 chance clue(ClueTier.Hard)
     },

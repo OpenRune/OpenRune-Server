@@ -13,6 +13,6 @@ public val guardDogDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Guard dog Drops",
     npcs = npcs("npc.guarddog", "npc.hosidius_guarddog"),
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 25 weight "obj.arceuus_corpse_dog" count 1
+        1 outOf 25 weight "obj.arceuus_corpse_dog_initial" count 1
     },
 )

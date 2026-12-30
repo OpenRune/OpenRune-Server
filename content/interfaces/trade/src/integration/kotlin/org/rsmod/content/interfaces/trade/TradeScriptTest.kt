@@ -247,6 +247,37 @@ class TradeScriptTest {
         assertEquals(1, player.inv.count(untradeable))
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `a fresh ensouled head is offered as the tradeable head`(
+        complete: Boolean,
+        state: GameTestState,
+    ) = state.trade {
+        player.inv[0] = InvObj(FRESH_HEAD)
+        player.inv[1] = InvObj(FRESH_HEAD)
+        player.inv[2] = InvObj(HEAD)
+        open()
+        offer(player, 0, IfButtonOp.Op4)
+        advance()
+        assertEquals(2, player.tradeOffer.count(HEAD))
+        assertEquals(1, player.inv.count(HEAD))
+        assertEquals(0, player.inv.count(FRESH_HEAD))
+
+        if (complete) {
+            confirm()
+            acceptConfirm(player)
+            acceptConfirm(other)
+        } else {
+            player.closeModal()
+        }
+        advance()
+        assertClosed()
+        assertEquals(if (complete) 1 else 3, player.inv.count(HEAD))
+        assertEquals(if (complete) 2 else 0, other.inv.count(HEAD))
+        assertConserved(HEAD, 3)
+        assertConserved(FRESH_HEAD, 0)
+    }
+
     @Test
     fun GameTestState.`changes show value, free slots and the mirrored offer`() = trade {
         player.inv[0] = InvObj(COINS, 1500)
@@ -865,6 +896,8 @@ class TradeScriptTest {
         const val COINS = "obj.coins"
         const val DAGGER = "obj.bronze_dagger"
         const val SWORD = "obj.bronze_sword"
+        const val HEAD = "obj.arceuus_corpse_bear"
+        const val FRESH_HEAD = "obj.arceuus_corpse_bear_initial"
 
         const val NO_SPACE = "You don't have enough inventory space to take back all of your trade offer."
         const val UNAVAILABLE = "Trading is temporarily unavailable. Please try again later."
