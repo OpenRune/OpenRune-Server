@@ -162,8 +162,8 @@ class AscentOfArceuusQuest :
     fun isOwedReward(player: Player): Boolean =
         stage(player) == STAGE_COMPLETE && (!player.rewardClaimed || !hasPage(player))
 
-    // UNVERIFIED: that a player without enough room can collect the rest later.
-    fun claimReward(access: ProtectedAccess): Boolean {
+    // UNVERIFIED: that a player without enough room can collect the rest later, and the message.
+    fun claimReward(access: ProtectedAccess) {
         val player = access.player
         if (!hasPage(player)) {
             access.invAdd(access.inv, MEMOIR_PAGE)
@@ -171,7 +171,9 @@ class AscentOfArceuusQuest :
         if (!player.rewardClaimed && access.invAdd(access.inv, COINS, COIN_REWARD).success) {
             player.rewardClaimed = true
         }
-        return !isOwedReward(player)
+        if (isOwedReward(player)) {
+            access.mes("You do not have enough inventory space for the full reward.")
+        }
     }
 
     private fun hasPage(player: Player): Boolean =

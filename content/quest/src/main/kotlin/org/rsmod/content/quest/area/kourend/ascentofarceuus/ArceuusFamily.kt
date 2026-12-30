@@ -260,10 +260,7 @@ class ArceuusFamily @Inject constructor(private val quest: AscentOfArceuusQuest)
                 "Thank you for helping our people. Please accept these gifts, they are the least " +
                     "you deserve."
             )
-            if (!quest.claimReward(access)) {
-                // UNVERIFIED: the message without enough room.
-                access.mes("You do not have enough inventory space for the full reward.")
-            }
+            quest.claimReward(access)
         }
         answerQuestions()
     }

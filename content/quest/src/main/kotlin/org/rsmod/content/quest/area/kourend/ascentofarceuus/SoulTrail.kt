@@ -14,6 +14,7 @@ import org.rsmod.api.npc.owner.ownedBy
 import org.rsmod.api.player.output.MiscOutput
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onNpcQueue
@@ -40,6 +41,8 @@ constructor(
     private val npcDeath: NpcDeath,
     private val interactions: AiPlayerInteractions,
 ) : PluginScript() {
+    private var Player.currentHintArrow by intVarBit("varbit.current_hint_arrow")
+
     override fun ScriptContext.startup() {
         onOpLoc1("loc.arcquest_grave_op") { inspectGrave() }
         onOpLoc1("loc.arcquest_hunting_bush_op") { search(it.loc, "plant") }
@@ -74,8 +77,12 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.searchHideout() {
+        if (ownSoul(player) != null) {
+            mes("You can't do that while you're under attack!")
+            return
+        }
         rummage()
-        if (!canSee(player, TRACKS.lastIndex) || ownSoul(player) != null) {
+        if (!canSee(player, TRACKS.lastIndex)) {
             findNothing("plant")
             return
         }
@@ -86,6 +93,7 @@ constructor(
         soul.assignSpawnOwner(player, mapClock)
         soul.aiTimer(1)
         soul.opPlayer2(player, interactions)
+        player.currentHintArrow = HINT_ARROW_NPC
         MiscOutput.hintArrowReset(player)
         MiscOutput.hintArrowNpc(player, soul.slotId)
     }
@@ -130,6 +138,7 @@ constructor(
         // UNVERIFIED: how long the soul fights and how far it can be left behind.
         private const val SOUL_TICKS = 500
         private const val GIVE_UP_DISTANCE = 15
+        private const val HINT_ARROW_NPC = 7
 
         val TRACKS =
             listOf(
