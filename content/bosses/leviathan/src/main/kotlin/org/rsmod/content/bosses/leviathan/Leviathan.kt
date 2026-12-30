@@ -287,6 +287,7 @@ constructor(
         npc.movementLocked = true
         npc.apRequiresLineOfSight = false
         deps.npcRepo.add(npc, Int.MAX_VALUE)
+        npc.respawns = false
         instances.registerSessionNpc(player, npc)
 
         val fight = LeviathanFight(npc, arena)
