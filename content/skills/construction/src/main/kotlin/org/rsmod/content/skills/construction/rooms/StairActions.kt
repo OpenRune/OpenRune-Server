@@ -237,7 +237,5 @@ constructor(
 /** Everything one end of a staircase and the room around it cost together. */
 internal fun stairCost(end: FurnitureRow?, coins: Int): List<ObjCount> = buildList {
     end?.materialCost?.forEach { add(ObjCount(it.t0.id, it.t1)) }
-    if (coins > 0) add(ObjCount(COINS, coins))
+    if (coins > 0) add(ObjCount("obj.coins".asRSCM(RSCMType.OBJ), coins))
 }
-
-private val COINS: Int by lazy { "obj.coins".asRSCM(RSCMType.OBJ) }

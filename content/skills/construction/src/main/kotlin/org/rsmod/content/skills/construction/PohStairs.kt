@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.construction
 
+import org.rsmod.api.enums.PohStairEnums
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohRoomRow
 import org.rsmod.content.skills.construction.PohInstance.Companion.getRoom
@@ -13,28 +14,16 @@ import org.rsmod.game.entity.Player
 internal object PohStairs {
     private const val HOTSPOT = 0
 
-    private val STRAIGHT =
-        listOf(
-            "dbrow.poh_stairs_oak" to "dbrow.poh_stairs_oak_down",
-            "dbrow.poh_stairs_teak" to "dbrow.poh_stairs_teak_down",
-            "dbrow.poh_stairs_marble" to "dbrow.poh_stairs_marble_down",
-        )
-    private val SPIRAL =
-        listOf("dbrow.poh_spiralstairs_limestone", "dbrow.poh_spiralstairs_marble")
+    private val entrance: FurnitureRow = FurnitureRow.getRow("dbrow.poh_garden_centrepiece_5")
 
-    private val entrance: FurnitureRow by lazy {
-        FurnitureRow.getRow("dbrow.poh_garden_centrepiece_5")
-    }
-    private val ends: List<Pair<FurnitureRow, FurnitureRow>> by lazy {
-        (STRAIGHT + SPIRAL.map { it to it })
-            .map { (up, down) -> FurnitureRow.getRow(up) to FurnitureRow.getRow(down) }
-    }
-    private val endAbove: Map<Int, FurnitureRow> by lazy {
-        ends.associate { (up, down) -> up.rowId to down }
-    }
-    private val endBelow: Map<Int, FurnitureRow> by lazy {
-        ends.associate { (up, down) -> down.rowId to up }
-    }
+    /** Each staircase with its end on the floor above. Spiral ones are the same on both floors. */
+    private val ends: List<Pair<FurnitureRow, FurnitureRow>> =
+        PohStairEnums.poh_stair_ends.backing.map { (up, down) ->
+            FurnitureRow.getRow(up.id) to FurnitureRow.getRow(checkNotNull(down).id)
+        }
+
+    private val endAbove: Map<Int, FurnitureRow> = ends.associate { (up, down) -> up.rowId to down }
+    private val endBelow: Map<Int, FurnitureRow> = ends.associate { (up, down) -> down.rowId to up }
 
     fun isStairs(furniture: FurnitureRow): Boolean =
         furniture.rowId in endAbove || furniture.rowId in endBelow

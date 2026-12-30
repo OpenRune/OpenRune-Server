@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.construction.rooms
 
 import jakarta.inject.Inject
+import org.rsmod.api.enums.PohEnums
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -16,9 +17,9 @@ class ParlourActions @Inject constructor(
 ) : PluginScript() {
 
     override fun ScriptContext.startup() {
-        for ((unlit, lit) in FIREPLACES) {
+        for ((unlit, lit) in PohEnums.poh_lit_fireplaces.filterValuesNotNull()) {
             val id = PohLocResolver.requireLocId(unlit, op = 1, action = "Light fireplace")
-            onProtectedEvent<LocEvents.Op1>(id) { lightFireplace(it.loc, unlit, lit) }
+            onProtectedEvent<LocEvents.Op1>(id) { lightFireplace(it.loc, unlit.gameval, lit.gameval) }
         }
     }
 
@@ -42,11 +43,5 @@ class ParlourActions @Inject constructor(
 
     private companion object {
         private const val FIRE_DURATION = 250
-
-        val FIREPLACES = listOf(
-            "loc.poh_fireplace_1" to "loc.poh_fireplace_1_lit",
-            "loc.poh_fireplace_2" to "loc.poh_fireplace_2_lit",
-            "loc.poh_fireplace_3" to "loc.poh_fireplace_3_lit",
-        )
     }
 }

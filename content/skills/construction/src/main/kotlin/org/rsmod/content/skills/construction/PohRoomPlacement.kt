@@ -49,6 +49,9 @@ constructor(
 
     private val logger = InlineLogger()
     private val previewWall = "loc.poh_preview_wall".asRSCM(RSCMType.LOC)
+    private val viewerSetRoom = "clientscript.[clientscript,poh_viewer_setroom]".asRSCM(RSCMType.CLIENTSCRIPT)
+    private val viewerFinalise = "clientscript.[clientscript,script1382]".asRSCM(RSCMType.CLIENTSCRIPT)
+    private val addRoomInit = "clientscript.[clientscript,poh_add_room_init]".asRSCM(RSCMType.CLIENTSCRIPT)
     private val buildHotspotCategory = "category.poh_build_hotspot".asRSCM(RSCMType.CATEGORY)
     private val doorHotspotCategory = "category.poh_door_hotspot".asRSCM(RSCMType.CATEGORY)
 
@@ -168,7 +171,7 @@ constructor(
     ) {
         ifOpenMainModal("interface.poh_add_room")
         player.runClientScript(
-            CS2_ADD_ROOM_INIT,
+            addRoomInit,
             dev.openrune.rscm.RSCM.getRSCM("component.poh_add_room:list"),
             dev.openrune.rscm.RSCM.getRSCM("component.poh_add_room:scrollbar"),
         )
@@ -285,7 +288,7 @@ constructor(
             val packed =
                 PohFurniturePacking.packRoomData(cellX + 1, cellZ + 1, level, rotation, roomType, furnitureIndices)
             player.runClientScript(
-                CS2_VIEWER_SETROOM,
+                viewerSetRoom,
                 slotIndex + 1,
                 roomRow.rowId,
                 0,
@@ -304,7 +307,7 @@ constructor(
         val gridLevel = if (reset) 1 else determineViewerLevel()
 
         player.runClientScript(
-            CS2_VIEWER_FINALISE,
+            viewerFinalise,
             slotIndex,
             CoordGrid(minX + 1, minZ + 1, 0).packed,
             CoordGrid(maxX + 1, maxZ + 1, maxLevel).packed,
@@ -654,15 +657,6 @@ constructor(
             return limit
         }
 
-        private val CS2_VIEWER_SETROOM: Int by lazy {
-            "clientscript.[clientscript,poh_viewer_setroom]".asRSCM(RSCMType.CLIENTSCRIPT)
-        }
-        private val CS2_VIEWER_FINALISE: Int by lazy {
-            "clientscript.[clientscript,script1382]".asRSCM(RSCMType.CLIENTSCRIPT)
-        }
-        private val CS2_ADD_ROOM_INIT: Int by lazy {
-            "clientscript.[clientscript,poh_add_room_init]".asRSCM(RSCMType.CLIENTSCRIPT)
-        }
         private const val MAX_YARD = 9
         private const val MAX_LEVELS = 3
 

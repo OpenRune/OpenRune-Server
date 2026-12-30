@@ -17,9 +17,11 @@ object PohLocResolver {
     fun requireLocId(gameval: String): Int = requireLocType(gameval).id
 
     /** Fails startup when [gameval] is gone or lost [op], instead of leaving [action] dead. */
-    fun requireLocId(gameval: String, op: Int, action: String): Int {
-        val type = requireLocType(gameval)
-        check(type.offersOp(op)) { "House loc `$gameval` has no op$op to bind '$action' to." }
+    fun requireLocId(gameval: String, op: Int, action: String): Int =
+        requireLocId(requireLocType(gameval), op, action)
+
+    fun requireLocId(type: ObjectServerType, op: Int, action: String): Int {
+        check(type.offersOp(op)) { "House loc `${type.gameval}` has no op$op to bind '$action' to." }
         return type.id
     }
 

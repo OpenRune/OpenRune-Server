@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.construction.rooms
 
+import org.rsmod.api.enums.PohEnums
 import org.rsmod.api.mechanics.toxins.Toxin.cureAllToxins
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
@@ -17,8 +18,8 @@ class SuperiorGardenActions : PluginScript() {
     private var Player.specialEnergy by intVarp("varp.sa_energy")
 
     override fun ScriptContext.startup() {
-        for ((locName, tier) in POOL_TIERS) {
-            val id = PohLocResolver.requireLocId(locName, op = 1, action = "Drink")
+        for ((pool, tier) in PohEnums.poh_pool_tiers.filterValuesNotNull()) {
+            val id = PohLocResolver.requireLocId(pool, op = 1, action = "Drink")
             onProtectedEvent<LocEvents.Op1>(id) { drinkFromPool(tier) }
         }
     }
@@ -49,14 +50,6 @@ class SuperiorGardenActions : PluginScript() {
         private const val REJUVENATION = 3
         private const val FANCY_REJUVENATION = 4
         private const val ORNATE_REJUVENATION = 5
-
-        val POOL_TIERS = listOf(
-            "loc.poh_pool_restoration" to 1,
-            "loc.poh_pool_revitalisation" to REVITALISATION,
-            "loc.poh_pool_rejuvenation" to REJUVENATION,
-            "loc.poh_pool_recovery" to FANCY_REJUVENATION,
-            "loc.poh_pool_regeneration" to ORNATE_REJUVENATION,
-        )
 
         val RESTORABLE_STATS = listOf(
             "stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic",

@@ -89,7 +89,7 @@ internal class PohDoors @Inject constructor(private val locRepo: LocRepository) 
                 .map { it.asRSCM(RSCMType.LOC) }
                 .toSet()
 
-        val STYLE_LEAVES: Map<Int, Pair<DoorLeaf, DoorLeaf>> by lazy {
+        val STYLE_LEAVES: Map<Int, Pair<DoorLeaf, DoorLeaf>> =
             ConstructionHouseStyleRow.all()
                 .filter { it.doorClosedL != null }
                 .associate {
@@ -97,10 +97,8 @@ internal class PohDoors @Inject constructor(private val locRepo: LocRepository) 
                     val right = DoorLeaf(it.doorClosedR!!, it.doorOpenR!!, clockwise = true)
                     it.styleId to (left to right)
                 }
-        }
 
-        private val LEAVES: Map<Int, DoorLeaf> by lazy {
-            val house = STYLE_LEAVES.values.flatMap { it.toList() }
+        private val LEAVES: Map<Int, DoorLeaf> = buildMap {
             val dungeon =
                 ConstructionDungeonDoorRow.all().flatMap {
                     listOf(
@@ -108,7 +106,10 @@ internal class PohDoors @Inject constructor(private val locRepo: LocRepository) 
                         DoorLeaf(it.closedR, it.openR, clockwise = false),
                     )
                 }
-            (house + dungeon).flatMap { listOf(it.closed.id to it, it.open.id to it) }.toMap()
+            for (leaf in STYLE_LEAVES.values.flatMap { it.toList() } + dungeon) {
+                put(leaf.closed.id, leaf)
+                put(leaf.open.id, leaf)
+            }
         }
     }
 }

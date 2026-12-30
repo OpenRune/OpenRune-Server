@@ -1,11 +1,9 @@
 package org.rsmod.content.skills.construction.rooms
 
-import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcMode
 import dev.openrune.types.NpcServerType
 import jakarta.inject.Inject
+import org.rsmod.api.enums.PohEnums
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -37,13 +35,12 @@ constructor(
     private val attached = HashMap<HouseSession, MutableMap<CoordGrid, LocInfo>>()
 
     override fun ScriptContext.startup() {
-        for ((furniture, npc) in DUMMIES) {
+        for ((furniture, dummy) in PohEnums.poh_combat_dummies.filterValuesNotNull()) {
             val id = PohLocResolver.requireLocId(furniture, op = 1, action = "Attach")
-            val type = checkNotNull(ServerCacheManager.getNpc(npc.asRSCM(RSCMType.NPC)))
-            onProtectedEvent<LocEvents.Op1>(id) { attach(it.loc, type) }
-            onOpNpc3(npc) { detach(it.npc) }
-            onOpNpc5(npc) { mes("You need to be in building mode to do that.") }
-            onNpcHit(type) { this.npc.hitpoints = this.npc.baseHitpointsLvl }
+            onProtectedEvent<LocEvents.Op1>(id) { attach(it.loc, dummy) }
+            onOpNpc3(dummy.gameval) { detach(it.npc) }
+            onOpNpc5(dummy.gameval) { mes("You need to be in building mode to do that.") }
+            onNpcHit(dummy) { this.npc.hitpoints = this.npc.baseHitpointsLvl }
         }
         pohInstance.addCloseListener(attached::remove)
     }
@@ -77,13 +74,5 @@ constructor(
     private companion object {
         /** Melee, ranged and magic, one bit each. */
         const val ALL_STYLES = 7
-
-        val DUMMIES =
-            listOf(
-                "loc.poh_combat_dummy" to "npc.poh_combat_dummy_npc",
-                "loc.poh_combat_dummy_undeadslayer" to "npc.poh_combat_dummy_undeadslayer_npc",
-                "loc.poh_combat_dummy_upgraded_1_undead" to
-                    "npc.poh_combat_dummy_upgraded_undeadslayer_npc",
-            )
     }
 }

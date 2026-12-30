@@ -364,6 +364,7 @@ rather than copied. Audited against the rev-243 dump:
 | `enum.poh_hotspot_markers` | none | the hotspot-index ↔ marker-loc link is never sent to the client |
 | `enum.poh_furniture_locs`, `construction_multi_tile` | none | the built loc is placed by the server, so the client never needs the mapping; furniture made of several parts is in the second one only |
 | `enum.poh_nail_bend_chances` | none | only the server rolls for bent nails |
+| the other `enum.poh_*` in `construction_enums.toml` | none | what a loc does or turns into: seats, stairs, trapdoors, fireplaces, combat dummies, lecterns, and the tiers of pools, chests and boxes |
 | `construction_style_furniture` | none | windows and floor decorations that look different in every house style |
 | `construction_chapel_theme` | none | which altar and statue go with the icon in the chapel |
 | `construction_dungeon_door` | none | the open and closed locs, success chances and XP of dungeon doors |

@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.construction.rooms
 
 import jakarta.inject.Inject
+import org.rsmod.api.enums.PohEnums
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -30,13 +31,13 @@ class DungeonActions @Inject constructor(
         val closed = mutableSetOf<Int>()
         val open = mutableSetOf<Int>()
         val ladders = mutableSetOf<Int>()
-        for (pair in TRAPDOOR_PAIRS) {
-            val closedId = PohLocResolver.requireLocId(pair.closed, op = 1, action = "Open trapdoor")
-            val openId = PohLocResolver.requireLocId(pair.open, op = 1, action = "Use trapdoor")
+        for ((shut, opened) in PohEnums.poh_open_trapdoors.filterValuesNotNull()) {
+            val closedId = PohLocResolver.requireLocId(shut, op = 1, action = "Open trapdoor")
+            val openId = PohLocResolver.requireLocId(opened, op = 1, action = "Use trapdoor")
             closed += closedId
             open += openId
-            closedToOpenName[closedId] = pair.open
-            openToClosedName[openId] = pair.closed
+            closedToOpenName[closedId] = opened.gameval
+            openToClosedName[openId] = shut.gameval
         }
         for (name in LADDERS) ladders += PohLocResolver.requireLocId(name, op = 1, action = "Climb ladder")
         trapdoorClosedIds = closed
@@ -132,15 +133,7 @@ class DungeonActions @Inject constructor(
         with(roomRemoval) { removeRoom(room.cellX, room.cellZ, targetLevel) }
     }
 
-    private data class TrapdoorPair(val closed: String, val open: String)
-
     private companion object {
-        private val TRAPDOOR_PAIRS = listOf(
-            TrapdoorPair("loc.poh_trapdoor_oak_7", "loc.poh_trapdoor_oak_open_7"),
-            TrapdoorPair("loc.poh_trapdoor_teak_7", "loc.poh_trapdoor_teak_open_7"),
-            TrapdoorPair("loc.poh_trapdoor_mag_7", "loc.poh_trapdoor_mag_open_7"),
-        )
-
         private val LADDERS = listOf(
             "loc.poh_dungeon_ladder_oak",
             "loc.poh_dungeon_ladder_teak",

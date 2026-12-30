@@ -5,11 +5,11 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.aconverted.EnumHelper
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
 import kotlin.random.Random
 import org.rsmod.api.attr.AttributeKey
+import org.rsmod.api.enums.PohFurnitureEnums
 import org.rsmod.api.player.events.interact.LocCategoryEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
@@ -38,9 +38,22 @@ class PohBuildingMode @Inject constructor(
     private val logger = InlineLogger()
 
     override fun ScriptContext.startup() {
+        loadTables()
         onOpLocCategory5("category.poh_build_hotspot") { openBuildMenu(it) }
         onOpLocCategory4("category.poh_built_furniture") { upgradeFurniture(it.loc) }
         onOpLocCategory5("category.poh_built_furniture") { removeFurniturePrompt(it) }
+    }
+
+    /** These objects read their data on first use. Naming them makes missing data fail at boot. */
+    private fun loadTables() {
+        listOf(
+            PohDefinitions,
+            PohFurnitureParts,
+            PohNails,
+            PohNexusTeleports,
+            PohStairs,
+            PohStyledFurniture,
+        )
     }
 
     private class BuiltFurniture(
@@ -450,21 +463,14 @@ class PohBuildingMode @Inject constructor(
 
     companion object {
 
-        private val MAX_FURNITURE_SLOTS: Int by lazy {
-            EnumHelper.of("enum.poh_furniture_creation_slots".asRSCM(RSCMType.ENUM))
-                .enum
-                .values
-                .keys
-                .count { (it as? Number)?.toInt()?.let { slot -> slot > 0 } == true }
-        }
+        private val MAX_FURNITURE_SLOTS =
+            PohFurnitureEnums.poh_furniture_creation_slots.keys.count { it > 0 }
 
-        private val CS2_FURNITURE_ENTRY: Int by lazy {
+        private val CS2_FURNITURE_ENTRY: Int =
             "clientscript.[clientscript,poh_furniture_creation_entry]".asRSCM(RSCMType.CLIENTSCRIPT)
-        }
-        private val CS2_FURNITURE_FINALISE: Int by lazy {
+        private val CS2_FURNITURE_FINALISE: Int =
             "clientscript.[clientscript,script1406]"
                 .asRSCM(RSCMType.CLIENTSCRIPT)
-        }
         private val HAMMERS =
             listOf("obj.hammer", "obj.imcando_hammer", "obj.imcando_hammer_offhand")
 
@@ -475,7 +481,7 @@ class PohBuildingMode @Inject constructor(
         private val SAWS =
             listOf("obj.poh_saw", "obj.wearable_saw", "obj.wearable_saw_offhand")
 
-        private val NEXUS_LOCS: Set<Int> by lazy {
+        private val NEXUS_LOCS: Set<Int> =
             listOf(
                 "loc.poh_nexus_portal_1",
                 "loc.poh_nexus_portal_2",
@@ -483,7 +489,6 @@ class PohBuildingMode @Inject constructor(
                 "loc.poh_nexus_portal_league_5",
             )
                 .mapTo(HashSet()) { it.asRSCM(RSCMType.LOC) }
-        }
 
         // UNVERIFIED: wording
         const val NEXUS_REMOVAL_WARNING =

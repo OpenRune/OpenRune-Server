@@ -79,6 +79,18 @@ poh_furniture_locs = 65459
 poh_furniture_xp = 65458
 poh_hotspot_markers = 65457
 poh_nail_bend_chances = 65456
+poh_prize_chest_limits = 65455
+poh_stair_variants = 65454
+poh_stair_ends = 65453
+poh_seats = 65452
+poh_lit_fireplaces = 65449
+poh_combat_dummies = 65448
+poh_open_trapdoors = 65447
+poh_jewellery_box_tiers = 65446
+poh_nexus_tiers = 65445
+poh_crystal_ball_tiers = 65444
+poh_lectern_tablets = 65443
+poh_pool_tiers = 65442
 
 [gamevals.dbrow]
 construction_costume_unit_teak_treasure_chest = 63505

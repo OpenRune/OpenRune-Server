@@ -3,6 +3,7 @@ package org.rsmod.content.skills.construction.rooms
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import org.rsmod.api.enums.PohEnums
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.mes
@@ -35,7 +36,7 @@ class AchievementGalleryActions : PluginScript() {
             onProtectedEvent<LocEvents.Op1>(id) { switchOccult() }
         }
 
-        for ((box, tier) in JEWELLERY_BOX_TIERS) {
+        for ((box, tier) in PohEnums.poh_jewellery_box_tiers.filterValuesNotNull()) {
             val id = PohLocResolver.requireLocId(box, op = 2, action = "Teleport menu")
             onProtectedEvent<LocEvents.Op2>(id) { openJewelleryBox(tier) }
         }
@@ -133,9 +134,8 @@ class AchievementGalleryActions : PluginScript() {
         val ADVENTURE_LOGS =
             listOf("loc.poh_adventure_log_1", "loc.poh_adventure_log_2", "loc.poh_adventure_log_3")
 
-        val CS2_JEWELLERY_BOX_INIT: Int by lazy {
+        val CS2_JEWELLERY_BOX_INIT: Int =
             "clientscript.[clientscript,poh_jewellery_box_init]".asRSCM(RSCMType.CLIENTSCRIPT)
-        }
 
         const val BOOK_MODERN = 0
         const val BOOK_ANCIENT = 1
@@ -147,12 +147,6 @@ class AchievementGalleryActions : PluginScript() {
             BOOK_ANCIENT to "ancient",
             BOOK_LUNAR to "lunar",
             BOOK_ARCEUUS to "arceuus",
-        )
-
-        val JEWELLERY_BOX_TIERS = listOf(
-            "loc.poh_jewellery_box_1" to 1,
-            "loc.poh_jewellery_box_2" to 2,
-            "loc.poh_jewellery_box_3" to 3,
         )
 
         val JEWELLERY_BOX_NAMES = arrayOf("Basic", "Fancy", "Ornate")

@@ -2,9 +2,9 @@ package org.rsmod.content.skills.construction.rooms
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.EnumHelper
+import org.rsmod.api.enums.NamedEnums
+import org.rsmod.api.enums.PohEnums
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.ClientScripts
@@ -33,16 +33,15 @@ class StudyActions : PluginScript() {
             onProtectedEvent<LocEvents.Op1>(id) { observeTelescope() }
         }
 
-        for ((name, tier) in CRYSTAL_BALL_TIERS) {
-            PohLocResolver.requireLocId(name)
+        for ((ball, tier) in PohEnums.poh_crystal_ball_tiers.filterValuesNotNull()) {
             for (staff in stavesOf(tier)) {
-                onOpLocU(name, staff) { attuneStaff(tier, staff) }
+                onOpLocU(ball.gameval, staff) { attuneStaff(tier, staff) }
             }
         }
 
-        for ((name, enumId) in LECTERN_ENUMS) {
-            val id = PohLocResolver.requireLocId(name, op = 1, action = "Study lectern")
-            onProtectedEvent<LocEvents.Op1>(id) { openLectern(enumId) }
+        for ((lectern, tablets) in NamedEnums.poh_lectern_tablets.filterValuesNotNull()) {
+            val id = PohLocResolver.requireLocId(lectern, op = 1, action = "Study lectern")
+            onProtectedEvent<LocEvents.Op1>(id) { openLectern(tablets.id) }
         }
 
         onIfClose("interface.teletabs_craft_if") {
@@ -93,8 +92,8 @@ class StudyActions : PluginScript() {
             else -> MYSTIC_STAVES
         }
 
-    private suspend fun ProtectedAccess.openLectern(tabletEnum: String) {
-        player.teletabEnum = tabletEnum.asRSCM(RSCMType.ENUM)
+    private suspend fun ProtectedAccess.openLectern(tabletEnum: Int) {
+        player.teletabEnum = tabletEnum
         player.tabletSpellbook = 0
         player.tabletToMake = 0
 
@@ -113,7 +112,7 @@ class StudyActions : PluginScript() {
         makeTablets(selectedTablet, tabletEnum)
     }
 
-    private suspend fun ProtectedAccess.makeTablets(tabletIndex: Int, tabletEnum: String) {
+    private suspend fun ProtectedAccess.makeTablets(tabletIndex: Int, tabletEnum: Int) {
         val tabletObj = lecternTablets(tabletEnum).getOrNull(tabletIndex - 1) ?: return
         val tabletDef = TABLET_DATA[tabletObj] ?: return
 
@@ -155,12 +154,6 @@ class StudyActions : PluginScript() {
     private companion object {
         val TELESCOPE_LOCS = listOf("loc.poh_telescope_1", "loc.poh_telescope_2", "loc.poh_telescope_3")
 
-        val CRYSTAL_BALL_TIERS = listOf(
-            "loc.poh_crystalball_1" to 1,
-            "loc.poh_crystalball_2" to 2,
-            "loc.poh_crystalball_3" to 3,
-        )
-
         val ELEMENT_RUNES = listOf("obj.airrune", "obj.waterrune", "obj.earthrune", "obj.firerune")
 
         val BASIC_STAVES = listOf(
@@ -176,19 +169,8 @@ class StudyActions : PluginScript() {
             "obj.mystic_earth_staff", "obj.mystic_fire_staff",
         )
 
-        val LECTERN_ENUMS = listOf(
-            "loc.poh_lectern_1" to "enum.poh_lectern_tablets_1",
-            "loc.poh_lectern_2" to "enum.poh_lectern_tablets_1",
-            "loc.poh_lectern_3" to "enum.poh_lectern_tablets_3",
-            "loc.poh_lectern_4" to "enum.poh_lectern_tablets_4",
-            "loc.poh_lectern_5" to "enum.poh_lectern_tablets_5",
-            "loc.poh_lectern_6" to "enum.poh_lectern_tablets_6",
-            "loc.poh_lectern_7" to "enum.poh_lectern_tablets_7",
-            "loc.poh_lectern_8" to "enum.poh_lectern_tablets_8",
-        )
-
-        private fun lecternTablets(tabletEnum: String): List<String> =
-            EnumHelper.of(tabletEnum.asRSCM(RSCMType.ENUM))
+        private fun lecternTablets(tabletEnum: Int): List<String> =
+            EnumHelper.of(tabletEnum)
                 .enum
                 .values
                 .entries

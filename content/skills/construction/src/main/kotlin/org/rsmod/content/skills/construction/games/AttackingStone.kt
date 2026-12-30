@@ -219,9 +219,8 @@ constructor(
         private const val DUMMY_XP_RATE = 0.025
         private const val CHIP_CHANCE = 10
 
-        private val NPC_IDS: Set<Int> by lazy {
+        private val NPC_IDS: Set<Int> =
             Stone.entries.flatMap { it.stages }.mapTo(HashSet()) { it.asRSCM(RSCMType.NPC) }
-        }
 
         fun isStone(npc: Npc): Boolean = npc.id in NPC_IDS
     }

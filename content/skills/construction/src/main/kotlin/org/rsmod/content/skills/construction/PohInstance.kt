@@ -614,43 +614,35 @@ constructor(
         private val GARDEN_ROOM_TYPES =
             setOf(PohDefinitions.GARDEN_ROOM_TYPE, PohDefinitions.FORMAL_GARDEN_ROOM_TYPE)
 
-        private val EXIT_PORTAL_ROWS: Set<Int> by lazy {
+        private val EXIT_PORTAL_ROWS: Set<Int> =
             setOf(
                 "dbrow.poh_garden_centrepiece_1".asRSCM(RSCMType.DBROW),
                 "dbrow.poh_garden_centrepiece_6".asRSCM(RSCMType.DBROW),
             )
-        }
 
         private const val ENTRY_SOUND = "synth.poh_teleport"
         private const val SILENCE_MIDI = "midi.silence"
         private const val HOUSE_MIDI = "midi.home_sweet_home"
         private const val LOADING_OVERLAY_TICKS = 2
 
-        private val CENTREPIECE_MARKERS: Set<Int> by lazy {
+        private val CENTREPIECE_MARKERS: Set<Int> =
             setOf(
                 "loc.poh_crude_garden_1".asRSCM(RSCMType.LOC),
                 "loc.poh_posh_garden_1".asRSCM(RSCMType.LOC),
             )
-        }
-        private val EXIT_PORTAL_LOC_ID: Int by lazy {
-            "loc.poh_exit_portal".asRSCM(RSCMType.LOC)
-        }
+        private val EXIT_PORTAL_LOC_ID: Int = "loc.poh_exit_portal".asRSCM(RSCMType.LOC)
         fun isMarker(loc: LocInfo): Boolean {
             val category = ServerCacheManager.getObject(loc.id)?.category
             return category == BUILD_MODE_CATEGORY || category == DOOR_HOTSPOT_CATEGORY
         }
 
-        private val BUILD_MODE_CATEGORY: Int by lazy {
+        private val BUILD_MODE_CATEGORY: Int =
             "category.poh_build_hotspot".asRSCM(RSCMType.CATEGORY)
-        }
-        private val DOOR_HOTSPOT_CATEGORY: Int by lazy {
+        private val DOOR_HOTSPOT_CATEGORY: Int =
             "category.poh_door_hotspot".asRSCM(RSCMType.CATEGORY)
-        }
-        private val DYNAMIC_WINDOW_PLACEHOLDER: Int by lazy {
-            "loc.poh_dynamic_window".asRSCM(RSCMType.LOC)
-        }
+        private val DYNAMIC_WINDOW_PLACEHOLDER: Int = "loc.poh_dynamic_window".asRSCM(RSCMType.LOC)
 
-        private val CHAPEL_WINDOW_HOTSPOTS: IntArray by lazy {
+        private val CHAPEL_WINDOW_HOTSPOTS: IntArray =
             listOf(
                     "loc.poh_chapelwindow_hotspot_lumbridge",
                     "loc.poh_chapelwindow_hotspot_rellekka",
@@ -668,17 +660,11 @@ constructor(
                 )
                 .map { it.asRSCM(RSCMType.LOC) }
                 .toIntArray()
-        }
 
-        private val styleRows: Map<Int, ConstructionHouseStyleRow> by lazy {
+        private val styleRows: Map<Int, ConstructionHouseStyleRow> =
             ConstructionHouseStyleRow.all().associateBy { it.styleId }
-        }
-        private val STYLE_WINDOW_LOCS: Map<Int, Int> by lazy {
-            styleRows.mapValues { it.value.window.id }
-        }
-        private val STYLE_WALL_LOCS: Map<Int, Int> by lazy {
-            styleRows.mapValues { it.value.wall.id }
-        }
+        private val STYLE_WINDOW_LOCS: Map<Int, Int> = styleRows.mapValues { it.value.window.id }
+        private val STYLE_WALL_LOCS: Map<Int, Int> = styleRows.mapValues { it.value.wall.id }
 
         private const val ROOFTOP_ZONE_Z_OFFSET = 2
 

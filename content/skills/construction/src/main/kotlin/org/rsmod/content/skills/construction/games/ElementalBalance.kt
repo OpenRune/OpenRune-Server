@@ -71,9 +71,28 @@ constructor(
 
     private val rounds = HashMap<HouseSession, Round>()
 
-    private val catalog: List<SpellInfo> by lazy {
+    override fun ScriptContext.startup() {
+        for ((index, orb) in ORBS.withIndex()) {
+            val locId =
+                PohLocResolver.requireLocId(orb.loc, op = 1, action = "Activate elemental balance")
+            onProtectedEvent<LocEvents.Op1>(locId) { startOrJoin(index, it.loc.coords) }
+        }
+        val orbTypes =
+            ORBS.flatMap { it.looks }.mapNotNull { ServerCacheManager.getNpc(RSCM.getRSCM(it)) }
+        val catalog = elementalSpells()
+        for (orbType in orbTypes) {
+            for (info in catalog) {
+                val component = info.spell.component
+                onApNpcT(orbType, component) { castOnOrb(it.npc, info) }
+            }
+        }
+        pohInstance.addLeaveListener { leaveCleanup(it) }
+        pohInstance.addCloseListener { rounds[it]?.let(::endRound) }
+    }
+
+    private fun elementalSpells(): List<SpellInfo> {
         val powers = mapOf("strike" to 1, "bolt" to 2, "blast" to 3, "wave" to 4, "surge" to 5)
-        spells.combatSpells().mapNotNull { spell ->
+        return spells.combatSpells().mapNotNull { spell ->
             val name = spell.name.lowercase()
             val element =
                 when {
@@ -87,24 +106,6 @@ constructor(
                 ?: return@mapNotNull null
             SpellInfo(element, power, spell)
         }
-    }
-
-    override fun ScriptContext.startup() {
-        for ((index, orb) in ORBS.withIndex()) {
-            val locId =
-                PohLocResolver.requireLocId(orb.loc, op = 1, action = "Activate elemental balance")
-            onProtectedEvent<LocEvents.Op1>(locId) { startOrJoin(index, it.loc.coords) }
-        }
-        val orbTypes =
-            ORBS.flatMap { it.looks }.mapNotNull { ServerCacheManager.getNpc(RSCM.getRSCM(it)) }
-        for (orbType in orbTypes) {
-            for (info in catalog) {
-                val component = info.spell.component
-                onApNpcT(orbType, component) { castOnOrb(it.npc, info) }
-            }
-        }
-        pohInstance.addLeaveListener { leaveCleanup(it) }
-        pohInstance.addCloseListener { rounds[it]?.let(::endRound) }
     }
 
     private fun ProtectedAccess.startOrJoin(tier: Int, locCoords: CoordGrid) {

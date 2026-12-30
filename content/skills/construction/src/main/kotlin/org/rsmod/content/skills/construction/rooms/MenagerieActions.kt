@@ -284,20 +284,13 @@ constructor(
         const val INV = "inv.poh_menagerie_pets"
         const val MAX_PET_INDEX = 67
 
-        val CS_INITLIST: Int by lazy {
+        val CS_INITLIST: Int =
             "clientscript.[clientscript,poh_menagerie_initlist]".asRSCM(RSCMType.CLIENTSCRIPT)
-        }
-        val CS_INITROAMING: Int by lazy {
+        val CS_INITROAMING: Int =
             "clientscript.[clientscript,poh_menagerie_initroaming]".asRSCM(RSCMType.CLIENTSCRIPT)
-        }
-        val CS_PETLIST: Int by lazy {
+        val CS_PETLIST: Int =
             "clientscript.[clientscript,poh_menagerie_petlist]".asRSCM(RSCMType.CLIENTSCRIPT)
-        }
-        val PET_ROSTER_ENUM: Int by lazy {
-            "enum.pet_insurance_pets".asRSCM(RSCMType.ENUM)
-        }
-        val PARAM_MULTIFORM_ENUM: Int by lazy {
-            "param.poh_pet_multiform_enum".asRSCM(RSCMType.PARAM)
-        }
+        val PET_ROSTER_ENUM: Int = "enum.pet_insurance_pets".asRSCM(RSCMType.ENUM)
+        val PARAM_MULTIFORM_ENUM: Int = "param.poh_pet_multiform_enum".asRSCM(RSCMType.PARAM)
     }
 }

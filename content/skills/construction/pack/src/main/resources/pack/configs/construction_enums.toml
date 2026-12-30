@@ -1279,3 +1279,173 @@ valueType = "INT"
 "obj.nails_adamant" = 8
 "obj.nails_rune" = 2
 "obj.nails_dragon" = 2
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_prize_chest_limits"
+keyType = "LOC"
+valueType = "INT"
+
+[enum.values]
+"loc.poh_prize_chest_oak_closed" = 20000
+"loc.poh_prize_chest_teak_closed" = 50000
+"loc.poh_prize_chest_mag_closed" = 100000
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_stair_variants"
+keyType = "DBROW"
+valueType = "DBROW"
+
+[enum.values]
+"dbrow.poh_dummy_hall1" = "dbrow.poh_dummy_hall1a"
+"dbrow.poh_dummy_hall2" = "dbrow.poh_dummy_hall2a"
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_stair_ends"
+keyType = "DBROW"
+valueType = "DBROW"
+
+[enum.values]
+"dbrow.poh_stairs_oak" = "dbrow.poh_stairs_oak_down"
+"dbrow.poh_stairs_teak" = "dbrow.poh_stairs_teak_down"
+"dbrow.poh_stairs_marble" = "dbrow.poh_stairs_marble_down"
+"dbrow.poh_spiralstairs_limestone" = "dbrow.poh_spiralstairs_limestone"
+"dbrow.poh_spiralstairs_marble" = "dbrow.poh_spiralstairs_marble"
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_seats"
+keyType = "LOC"
+valueType = "SEQ"
+
+[enum.values]
+"loc.poh_throne_1" = "seq.chair_sit_ready_throne_1"
+"loc.poh_throne_2" = "seq.chair_sit_ready_throne_2"
+"loc.poh_throne_3" = "seq.chair_sit_ready_throne_3"
+"loc.poh_throne_4" = "seq.chair_sit_ready_throne_4"
+"loc.poh_throne_5" = "seq.chair_sit_ready_throne_5"
+"loc.poh_throne_6" = "seq.chair_sit_ready_throne_6"
+"loc.poh_throne_7" = "seq.chair_sit_ready_throne_7"
+"loc.poh_chair1" = "seq.chair_sit_ready_chair1"
+"loc.poh_chair2" = "seq.chair_sit_ready_chair2"
+"loc.poh_chair3" = "seq.chair_sit_ready_chair3"
+"loc.poh_chair4" = "seq.chair_sit_ready_chair4"
+"loc.poh_chair5" = "seq.chair_sit_ready_chair5"
+"loc.poh_chair6" = "seq.chair_sit_ready_chair6"
+"loc.poh_chair7" = "seq.chair_sit_ready_chair7"
+"loc.poh_diningchairs_1" = "seq.chair_sit_ready_diningchairs_1"
+"loc.poh_diningchairs_2" = "seq.chair_sit_ready_diningchairs_2"
+"loc.poh_diningchairs_3" = "seq.chair_sit_ready_diningchairs_3"
+"loc.poh_diningchairs_4" = "seq.chair_sit_ready_diningchairs_4"
+"loc.poh_diningchairs_5" = "seq.chair_sit_ready_diningchairs_5"
+"loc.poh_diningchairs_6" = "seq.chair_sit_ready_diningchairs_6"
+"loc.poh_diningchairs_7" = "seq.chair_sit_ready_diningchairs_7"
+"loc.poh_throneroom_bench_1" = "seq.chair_sit_ready_diningchairs_4"
+"loc.poh_throneroom_bench_2" = "seq.chair_sit_ready_diningchairs_6"
+"loc.poh_throneroom_bench_3" = "seq.chair_sit_ready_diningchairs_7"
+"loc.poh_garden_bench_teak_left" = "seq.chair_sit_ready_garden_bench_teak_left"
+"loc.poh_garden_bench_teak_right" = "seq.chair_sit_ready_garden_bench_teak_right"
+"loc.poh_garden_bench_gnome_left" = "seq.chair_sit_ready_garden_bench_gnome_left"
+"loc.poh_garden_bench_gnome_right" = "seq.chair_sit_ready_garden_bench_gnome_right"
+"loc.poh_garden_bench_marble_left" = "seq.chair_sit_ready_garden_bench_marble_left"
+"loc.poh_garden_bench_marble_right" = "seq.chair_sit_ready_garden_bench_marble_right"
+"loc.poh_garden_bench_obsidian_left" = "seq.chair_sit_ready_garden_bench_obsidian_left"
+"loc.poh_garden_bench_obsidian_right" = "seq.chair_sit_ready_garden_bench_obsidian_right"
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_lit_fireplaces"
+keyType = "LOC"
+valueType = "LOC"
+
+[enum.values]
+"loc.poh_fireplace_1" = "loc.poh_fireplace_1_lit"
+"loc.poh_fireplace_2" = "loc.poh_fireplace_2_lit"
+"loc.poh_fireplace_3" = "loc.poh_fireplace_3_lit"
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_combat_dummies"
+keyType = "LOC"
+valueType = "NPC"
+
+[enum.values]
+"loc.poh_combat_dummy" = "npc.poh_combat_dummy_npc"
+"loc.poh_combat_dummy_undeadslayer" = "npc.poh_combat_dummy_undeadslayer_npc"
+"loc.poh_combat_dummy_upgraded_1_undead" = "npc.poh_combat_dummy_upgraded_undeadslayer_npc"
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_open_trapdoors"
+keyType = "LOC"
+valueType = "LOC"
+
+[enum.values]
+"loc.poh_trapdoor_oak_7" = "loc.poh_trapdoor_oak_open_7"
+"loc.poh_trapdoor_teak_7" = "loc.poh_trapdoor_teak_open_7"
+"loc.poh_trapdoor_mag_7" = "loc.poh_trapdoor_mag_open_7"
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_jewellery_box_tiers"
+keyType = "LOC"
+valueType = "INT"
+
+[enum.values]
+"loc.poh_jewellery_box_1" = 1
+"loc.poh_jewellery_box_2" = 2
+"loc.poh_jewellery_box_3" = 3
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_nexus_tiers"
+keyType = "LOC"
+valueType = "INT"
+
+[enum.values]
+"loc.poh_nexus_portal_1" = 1
+"loc.poh_nexus_portal_2" = 2
+"loc.poh_nexus_portal_3" = 3
+"loc.poh_nexus_portal_league_5" = 3
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_crystal_ball_tiers"
+keyType = "LOC"
+valueType = "INT"
+
+[enum.values]
+"loc.poh_crystalball_1" = 1
+"loc.poh_crystalball_2" = 2
+"loc.poh_crystalball_3" = 3
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_lectern_tablets"
+keyType = "LOC"
+valueType = "ENUM"
+
+[enum.values]
+"loc.poh_lectern_1" = "enum.poh_lectern_tablets_1"
+"loc.poh_lectern_2" = "enum.poh_lectern_tablets_1"
+"loc.poh_lectern_3" = "enum.poh_lectern_tablets_3"
+"loc.poh_lectern_4" = "enum.poh_lectern_tablets_4"
+"loc.poh_lectern_5" = "enum.poh_lectern_tablets_5"
+"loc.poh_lectern_6" = "enum.poh_lectern_tablets_6"
+"loc.poh_lectern_7" = "enum.poh_lectern_tablets_7"
+"loc.poh_lectern_8" = "enum.poh_lectern_tablets_8"
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_pool_tiers"
+keyType = "LOC"
+valueType = "INT"
+
+[enum.values]
+"loc.poh_pool_restoration" = 1
+"loc.poh_pool_revitalisation" = 2
+"loc.poh_pool_rejuvenation" = 3
+"loc.poh_pool_recovery" = 4
+"loc.poh_pool_regeneration" = 5

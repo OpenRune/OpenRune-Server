@@ -525,8 +525,6 @@ constructor(
         private val KEPT_WHEN_BANKING =
             listOf("obj.hammer", "obj.poh_saw", "obj.eyeglo_crystal_saw", "obj.coins")
 
-        private val MONEY_BAG_LOC: Int by lazy {
-            "loc.poh_servant_moneybag".asRSCM(RSCMType.LOC)
-        }
+        private val MONEY_BAG_LOC: Int = "loc.poh_servant_moneybag".asRSCM(RSCMType.LOC)
     }
 }

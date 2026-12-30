@@ -14,6 +14,8 @@ import org.rsmod.game.entity.Player
 
 @Isolated
 class PohRoomMovesTest {
+    private val stairs = FurnitureRow.getRow("dbrow.poh_stairs_oak")
+
     @Test
     fun `an upstairs hall is refused where its ground floor half would replace a room`() {
         val player = houseWithStairs()
@@ -151,8 +153,6 @@ class PohRoomMovesTest {
         const val DUNGEON_CORRIDOR = 17
 
         const val CHAIR = 1
-
-        val stairs: FurnitureRow by lazy { FurnitureRow.getRow("dbrow.poh_stairs_oak") }
 
         @JvmStatic
         @BeforeAll

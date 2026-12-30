@@ -26,6 +26,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class MenagerieStorageTest {
     private val followers = mockk<PetFollowers>(relaxed = true)
     private val actions = MenagerieActions(mockk(), followers, mockk(), mockk())
+    private val petType = ServerCacheManager.getItem(InvObj(PET).id)!!
     private val player = Player()
     private val menagerie = player.invMap.getOrPut("inv.poh_menagerie_pets")
 
@@ -90,8 +91,6 @@ class MenagerieStorageTest {
     private companion object {
         const val PET = "obj.abyssalsire_pet"
         const val FILLER = "obj.penancepet"
-
-        val petType by lazy { ServerCacheManager.getItem(InvObj(PET).id)!! }
 
         @JvmStatic
         @BeforeAll

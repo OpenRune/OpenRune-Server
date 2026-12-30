@@ -3,6 +3,7 @@ package org.rsmod.content.skills.construction
 import dev.openrune.types.ObjectServerType
 import org.rsmod.api.enums.PohEnums
 import org.rsmod.api.enums.PohFurnitureEnums
+import org.rsmod.api.enums.PohStairEnums
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohHotspotRow
 import org.rsmod.api.table.PohRoomRow
@@ -35,13 +36,16 @@ object PohDefinitions {
     const val SKILL_HALL_ROOM_TYPE = 7
     const val QUEST_HALL_ROOM_TYPE = 9
 
-    /** Halls by their room type, with the variant that has a hole in its floor for stairs. */
-    private val STAIR_VARIANTS = mapOf(SKILL_HALL_ROOM_TYPE to 8, QUEST_HALL_ROOM_TYPE to 10)
-
     val rooms: List<PohRoomRow> = PohRoomRow.all()
     val hotspots: List<PohHotspotRow> = PohHotspotRow.all()
 
     val roomsByRoomType: Map<Int, PohRoomRow> = rooms.associateBy { it.roomType }
+
+    /** Halls by their room type, with the variant that has a hole in its floor for stairs. */
+    private val stairVariants: Map<Int, PohRoomRow> =
+        PohStairEnums.poh_stair_variants.backing.entries.associate { (hall, variant) ->
+            PohRoomRow.getRow(hall.id).roomType to PohRoomRow.getRow(checkNotNull(variant).id)
+        }
 
     private val builtLocs: Map<Int, ObjectServerType?> =
         PohFurnitureEnums.poh_furniture_locs.backing.mapKeys { it.key.id }
@@ -87,11 +91,9 @@ object PohDefinitions {
     fun isBuildable(furniture: FurnitureRow): Boolean =
         getMultiTileDef(furniture) != null || resolveBuiltLoc(furniture) != null
 
-    fun stairDownVariant(roomType: Int): PohRoomRow? {
-        val variant = STAIR_VARIANTS[roomType] ?: roomType.takeIf(STAIR_VARIANTS::containsValue)
-        return variant?.let(roomsByRoomType::get)
-    }
+    fun stairDownVariant(roomType: Int): PohRoomRow? =
+        stairVariants[roomType] ?: stairVariants.values.firstOrNull { it.roomType == roomType }
 
     fun stairBaseVariant(roomType: Int): PohRoomRow? =
-        STAIR_VARIANTS.entries.firstOrNull { it.value == roomType }?.key?.let(roomsByRoomType::get)
+        stairVariants.entries.firstOrNull { it.value.roomType == roomType }?.key?.let(roomsByRoomType::get)
 }

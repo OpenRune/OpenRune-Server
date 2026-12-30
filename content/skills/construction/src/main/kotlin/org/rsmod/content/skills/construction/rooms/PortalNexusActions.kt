@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
+import org.rsmod.api.enums.NamedEnums
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.hook.ItemTeleportCaster
 import org.rsmod.api.player.hook.TeleportType
@@ -36,7 +37,7 @@ constructor(
 ) : PluginScript() {
 
     override fun ScriptContext.startup() {
-        for ((nexus, tier) in NEXUS_TIERS) {
+        for ((nexus, tier) in NamedEnums.poh_nexus_tiers.filterValuesNotNull()) {
             val id = PohLocResolver.requireLocId(nexus, op = 3, action = "Configuration")
             onProtectedEvent<LocEvents.Op1>(id) { teleportByLeftClick(tier) }
             onProtectedEvent<LocEvents.Op2>(id) { openTeleportMenu(tier) }
@@ -255,14 +256,6 @@ constructor(
             listOf(
                 "component.telenexus_teleport:extra_key_listeners",
                 "component.telenexus_teleport:rows2",
-            )
-
-        val NEXUS_TIERS =
-            listOf(
-                "loc.poh_nexus_portal_1" to 1,
-                "loc.poh_nexus_portal_2" to 2,
-                "loc.poh_nexus_portal_3" to 3,
-                "loc.poh_nexus_portal_league_5" to 3,
             )
     }
 }

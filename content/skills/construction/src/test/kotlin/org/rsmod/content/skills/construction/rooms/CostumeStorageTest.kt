@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.construction.rooms
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.types.InvScope
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -12,6 +13,7 @@ import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.table.construction.ConstructionCostumeUnitRow
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.entity.Player
@@ -22,6 +24,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 @Isolated
 class CostumeStorageTest {
+    private val actions = CostumeRoomActions(mockk())
+
     @Test
     fun `withdrawing into a full backpack leaves the piece in storage`() {
         val player = Player()
@@ -89,6 +93,18 @@ class CostumeStorageTest {
         assertEquals(1, storage.count(PIECE))
     }
 
+    @Test
+    fun `every storage in the cache is private and holds all the costumes it accepts`() {
+        for ((storage, units) in ConstructionCostumeUnitRow.all().groupBy { it.storage }) {
+            val type = ServerCacheManager.getInventory(storage)!!
+            val accepted = units.flatMap { it.costumes }.toSet().flatMap(actions::storableObjs).toSet()
+
+            assertTrue(accepted.isNotEmpty(), "${type.gameval} accepts nothing")
+            assertTrue(type.size >= accepted.size, "${type.gameval} is too small")
+            assertEquals(InvScope.Perm, type.scope, type.gameval)
+        }
+    }
+
     private fun move(player: Player, from: Inventory, into: Inventory, obj: String): Boolean {
         val objId = ServerCacheManager.getItem(obj)!!.id
         var moved = false
@@ -111,8 +127,6 @@ class CostumeStorageTest {
         const val STORAGE = "inv.poh_costume_room_armour_inv"
         const val PIECE = "obj.rune_platebody"
         const val FILLER = "obj.beer"
-
-        private val actions = CostumeRoomActions(mockk())
 
         @JvmStatic
         @BeforeAll

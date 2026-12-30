@@ -206,8 +206,7 @@ class CostumeRoomActions @Inject constructor(private val pohInstance: PohInstanc
     }
 
     private companion object {
-        private val CS2_COSTUMES_INIT: Int by lazy {
+        private val CS2_COSTUMES_INIT: Int =
             "clientscript.[clientscript,poh_costumes_init]".asRSCM(RSCMType.CLIENTSCRIPT)
-        }
     }
 }
