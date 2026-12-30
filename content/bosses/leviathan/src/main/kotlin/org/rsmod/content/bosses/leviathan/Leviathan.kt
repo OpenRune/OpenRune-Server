@@ -317,6 +317,7 @@ constructor(
         if (awakened) awaken(npc)
         deps.npcRepo.add(npc, Int.MAX_VALUE)
         instances.registerSessionNpc(player, npc)
+        session.bestTimeKey = if (awakened) AWAKENED_TIME_KEY else session.key
 
         val fight = LeviathanFight(npc, arena, awakened)
         fights[npc] = fight
@@ -690,6 +691,7 @@ constructor(
         private const val SMOKE_MAX_HIT = 60
         private const val SMOKE_MAX_HIT_AWAKENED = 75
 
+        private const val AWAKENED_TIME_KEY = "leviathan_awakened"
         private const val AWAKENED_HITPOINTS = 2_700
         private const val AWAKENED_ATTACK = 525
         private const val AWAKENED_STRENGTH = 630

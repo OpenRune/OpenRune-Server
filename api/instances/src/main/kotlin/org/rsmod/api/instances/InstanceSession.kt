@@ -31,6 +31,9 @@ class InstanceSession(
 
     var bossFightStartTick: Int? = null
 
+    /** Best times are kept per key, so a variant such as an awakened boss sets its own. */
+    var bestTimeKey: String = key
+
     var state: SessionState = SessionState.Active
         private set
 
