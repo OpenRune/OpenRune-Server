@@ -1,0 +1,80 @@
+[[dbtable.spirit_tree_destinations]]
+isServerOnly = true
+
+[columns]
+title = "STRING"
+coords = "COORDGRID"
+quest = "STRING"
+quest_started = "BOOLEAN"
+unlock_varbit = "VARBIT"
+planted = "BOOLEAN"
+house = "BOOLEAN"
+departure_quest = "STRING"
+
+[[dbrow.spirit_tree_tree_gnome_village]]
+title = "Tree Gnome Village"
+coords = [2542, 3170, 0]
+
+[[dbrow.spirit_tree_gnome_stronghold]]
+title = "Gnome Stronghold"
+coords = [2461, 3444, 0]
+departure_quest = "quest_grandtree"
+
+[[dbrow.spirit_tree_battlefield_of_khazard]]
+title = "Battlefield of Khazard"
+coords = [2555, 3259, 0]
+
+[[dbrow.spirit_tree_grand_exchange]]
+title = "Grand Exchange"
+coords = [3185, 3508, 0]
+
+[[dbrow.spirit_tree_feldip_hills]]
+title = "Feldip Hills"
+coords = [2488, 2850, 0]
+
+[[dbrow.spirit_tree_prifddinas]]
+title = "Prifddinas"
+coords = [3274, 6123, 0]
+quest = "quest_songoftheelves"
+
+[[dbrow.spirit_tree_port_sarim]]
+title = "Port Sarim"
+coords = [3058, 3257, 0]
+planted = true
+
+[[dbrow.spirit_tree_etceteria]]
+title = "Etceteria"
+coords = [2613, 3855, 0]
+planted = true
+
+[[dbrow.spirit_tree_brimhaven]]
+title = "Brimhaven"
+coords = [2800, 3203, 0]
+planted = true
+
+[[dbrow.spirit_tree_hosidius]]
+title = "Hosidius"
+coords = [1693, 3540, 0]
+planted = true
+
+[[dbrow.spirit_tree_farming_guild]]
+title = "Farming Guild"
+coords = [1251, 3750, 0]
+planted = true
+
+[[dbrow.spirit_tree_house]]
+title = "Your house"
+coords = [0, 0, 0]
+house = true
+
+[[dbrow.spirit_tree_poison_waste]]
+title = "Poison Waste"
+coords = [2339, 3109, 0]
+quest = "quest_pathofglouphrie"
+quest_started = true
+
+[[dbrow.spirit_tree_laguna_aurorae]]
+title = "Laguna Aurorae"
+coords = [1202, 2785, 0]
+quest = "quest_pandemonium"
+unlock_varbit = "varbit.laguna_aurorae_visited"

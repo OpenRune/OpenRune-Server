@@ -1,0 +1,263 @@
+# Furniture that looks different in every house style. `decorative` and `stained` hold one window
+# per chapel theme, in the order of `ordinal` in construction_chapel_theme.
+[[dbtable.construction_style_furniture]]
+isServerOnly = true
+
+[columns]
+style_id = "INT"
+shutters = "LOC"
+decorative = "LOC"
+stained = "LOC"
+floor_decor = "LOC"
+
+[[dbrow.construction_style_furniture_rimmington]]
+style_id = 1
+shutters = "loc.poh_rimmington_window_shutters"
+decorative = [
+    "loc.poh_rimmington_window_saradomin",
+    "loc.poh_rimmington_window_zamorak",
+    "loc.poh_rimmington_window_guthix",
+    "loc.poh_rimmington_window_bob",
+    "loc.poh_rimmington_window_gnomechild",
+    "loc.poh_rimmington_window_bingo_01",
+]
+stained = [
+    "loc.poh_rimmington_window_saradomin2",
+    "loc.poh_rimmington_window_zamorak2",
+    "loc.poh_rimmington_window_guthix2",
+    "loc.poh_rimmington_window_bob2",
+    "loc.poh_rimmington_window_gnomechild2",
+    "loc.poh_rimmington_window_bingo_02",
+]
+floor_decor = "loc.poh_floordecor_rimmington"
+
+[[dbrow.construction_style_furniture_lumbridge]]
+style_id = 2
+shutters = "loc.poh_lumbridge_window_shutters"
+decorative = [
+    "loc.poh_lumbridge_window_saradomin",
+    "loc.poh_lumbridge_window_zamorak",
+    "loc.poh_lumbridge_window_guthix",
+    "loc.poh_lumbridge_window_bob",
+    "loc.poh_lumbridge_window_gnomechild",
+    "loc.poh_lumbridge_window_bingo_01",
+]
+stained = [
+    "loc.poh_lumbridge_window_saradomin2",
+    "loc.poh_lumbridge_window_zamorak2",
+    "loc.poh_lumbridge_window_guthix2",
+    "loc.poh_lumbridge_window_bob2",
+    "loc.poh_lumbridge_window_gnomechild2",
+    "loc.poh_lumbridge_window_bingo_02",
+]
+floor_decor = "loc.poh_floordecor_lumbridge"
+
+[[dbrow.construction_style_furniture_pollnivneach]]
+style_id = 3
+shutters = "loc.poh_pollnivneach_window_shutters"
+decorative = [
+    "loc.poh_pollnivneach_window_saradomin",
+    "loc.poh_pollnivneach_window_zamorak",
+    "loc.poh_pollnivneach_window_guthix",
+    "loc.poh_pollnivneach_window_bob",
+    "loc.poh_pollnivneach_window_gnomechild",
+    "loc.poh_pollnivneach_window_bingo_01",
+]
+stained = [
+    "loc.poh_pollnivneach_window_saradomin2",
+    "loc.poh_pollnivneach_window_zamorak2",
+    "loc.poh_pollnivneach_window_guthix2",
+    "loc.poh_pollnivneach_window_bob2",
+    "loc.poh_pollnivneach_window_gnomechild2",
+    "loc.poh_pollnivneach_window_bingo_02",
+]
+floor_decor = "loc.poh_floordecor_pollnivneach"
+
+[[dbrow.construction_style_furniture_rellekka]]
+style_id = 4
+shutters = "loc.poh_rellekka_window_shutters"
+decorative = [
+    "loc.poh_rellekka_window_saradomin",
+    "loc.poh_rellekka_window_zamorak",
+    "loc.poh_rellekka_window_guthix",
+    "loc.poh_rellekka_window_bob",
+    "loc.poh_rellekka_window_gnomechild",
+    "loc.poh_rellekka_window_bingo_01",
+]
+stained = [
+    "loc.poh_rellekka_window_saradomin2",
+    "loc.poh_rellekka_window_zamorak2",
+    "loc.poh_rellekka_window_guthix2",
+    "loc.poh_rellekka_window_bob2",
+    "loc.poh_rellekka_window_gnomechild2",
+    "loc.poh_rellekka_window_bingo_02",
+]
+floor_decor = "loc.poh_floordecor_rellekka"
+
+[[dbrow.construction_style_furniture_brimhaven]]
+style_id = 5
+shutters = "loc.poh_brimhaven_window_shutters"
+decorative = [
+    "loc.poh_brimhaven_window_saradomin",
+    "loc.poh_brimhaven_window_zamorak",
+    "loc.poh_brimhaven_window_guthix",
+    "loc.poh_brimhaven_window_bob",
+    "loc.poh_brimhaven_window_gnomechild",
+    "loc.poh_brimhaven_window_bingo_01",
+]
+stained = [
+    "loc.poh_brimhaven_window_saradomin2",
+    "loc.poh_brimhaven_window_zamorak2",
+    "loc.poh_brimhaven_window_guthix2",
+    "loc.poh_brimhaven_window_bob2",
+    "loc.poh_brimhaven_window_gnomechild2",
+    "loc.poh_brimhaven_window_bingo_02",
+]
+floor_decor = "loc.poh_floordecor_brimhaven"
+
+[[dbrow.construction_style_furniture_yanille]]
+style_id = 6
+shutters = "loc.poh_yanille_window_shutters"
+decorative = [
+    "loc.poh_yanille_window_saradomin",
+    "loc.poh_yanille_window_zamorak",
+    "loc.poh_yanille_window_guthix",
+    "loc.poh_yanille_window_bob",
+    "loc.poh_yanille_window_gnomechild",
+    "loc.poh_yanille_window_bingo_01",
+]
+stained = [
+    "loc.poh_yanille_window_saradomin2",
+    "loc.poh_yanille_window_zamorak2",
+    "loc.poh_yanille_window_guthix2",
+    "loc.poh_yanille_window_bob2",
+    "loc.poh_yanille_window_gnomechild2",
+    "loc.poh_yanille_window_bingo_02",
+]
+floor_decor = "loc.poh_floordecor_yanille"
+
+[[dbrow.construction_style_furniture_deathly]]
+style_id = 7
+shutters = "loc.poh_deathly_window_shutters"
+decorative = [
+    "loc.poh_deathly_window_saradomin",
+    "loc.poh_deathly_window_zamorak",
+    "loc.poh_deathly_window_guthix",
+    "loc.poh_deathly_window_bob",
+    "loc.poh_deathly_window_gnomechild",
+    "loc.poh_deathly_window_bingo_01",
+]
+stained = [
+    "loc.poh_deathly_window_saradomin2",
+    "loc.poh_deathly_window_zamorak2",
+    "loc.poh_deathly_window_guthix2",
+    "loc.poh_deathly_window_bob2",
+    "loc.poh_deathly_window_gnomechild2",
+    "loc.poh_deathly_window_bingo_02",
+]
+floor_decor = "loc.poh_floordecor_deathly"
+
+[[dbrow.construction_style_furniture_twisted]]
+style_id = 8
+shutters = "loc.poh_twisted_window_shutters"
+decorative = [
+    "loc.poh_twisted_window_saradomin",
+    "loc.poh_twisted_window_zamorak",
+    "loc.poh_twisted_window_guthix",
+    "loc.poh_twisted_window_bob",
+    "loc.poh_twisted_window_gnomechild",
+    "loc.poh_twisted_window_bingo_01",
+]
+stained = [
+    "loc.poh_twisted_window_saradomin2",
+    "loc.poh_twisted_window_zamorak2",
+    "loc.poh_twisted_window_guthix2",
+    "loc.poh_twisted_window_bob2",
+    "loc.poh_twisted_window_gnomechild2",
+    "loc.poh_twisted_window_bingo_02",
+]
+floor_decor = "loc.poh_floordecor_deathly"
+
+[[dbrow.construction_style_furniture_hosidius]]
+style_id = 9
+shutters = "loc.poh_hosidius_window_shutters"
+decorative = [
+    "loc.poh_hosidius_window_saradomin",
+    "loc.poh_hosidius_window_zamorak",
+    "loc.poh_hosidius_window_guthix",
+    "loc.poh_hosidius_window_bob",
+    "loc.poh_hosidius_window_gnomechild",
+    "loc.poh_hosidius_window_bingo_01",
+]
+stained = [
+    "loc.poh_hosidius_window_saradomin2",
+    "loc.poh_hosidius_window_zamorak2",
+    "loc.poh_hosidius_window_guthix2",
+    "loc.poh_hosidius_window_bob2",
+    "loc.poh_hosidius_window_gnomechild2",
+    "loc.poh_hosidius_window_bingo_02",
+]
+floor_decor = "loc.poh_floordecor_rimmington"
+
+[[dbrow.construction_style_furniture_xmas2020]]
+style_id = 10
+shutters = "loc.poh_xmas2020_window_shutters"
+decorative = [
+    "loc.poh_xmas2020_window_saradomin",
+    "loc.poh_xmas2020_window_zamorak",
+    "loc.poh_xmas2020_window_guthix",
+    "loc.poh_xmas2020_window_bob",
+    "loc.poh_xmas2020_window_gnomechild",
+    "loc.poh_xmas2020_window_bingo_01",
+]
+stained = [
+    "loc.poh_xmas2020_window_saradomin2",
+    "loc.poh_xmas2020_window_zamorak2",
+    "loc.poh_xmas2020_window_guthix2",
+    "loc.poh_xmas2020_window_bob2",
+    "loc.poh_xmas2020_window_gnomechild2",
+    "loc.poh_xmas2020_window_bingo_02",
+]
+floor_decor = "loc.poh_floordecor_rimmington"
+
+[[dbrow.construction_style_furniture_canifis]]
+style_id = 11
+shutters = "loc.poh_canifis_window_shutters"
+decorative = [
+    "loc.poh_canifis_window_saradomin",
+    "loc.poh_canifis_window_zamorak",
+    "loc.poh_canifis_window_guthix",
+    "loc.poh_canifis_window_bob",
+    "loc.poh_canifis_window_gnomechild",
+    "loc.poh_canifis_window_bingo_01",
+]
+stained = [
+    "loc.poh_canifis_window_saradomin2",
+    "loc.poh_canifis_window_zamorak2",
+    "loc.poh_canifis_window_guthix2",
+    "loc.poh_canifis_window_bob2",
+    "loc.poh_canifis_window_gnomechild2",
+    "loc.poh_canifis_window_bingo_02",
+]
+floor_decor = "loc.poh_floordecor_rellekka"
+
+[[dbrow.construction_style_furniture_civitas]]
+style_id = 12
+shutters = "loc.poh_civitas_window_shutters"
+decorative = [
+    "loc.poh_civitas_window_saradomin",
+    "loc.poh_civitas_window_zamorak",
+    "loc.poh_civitas_window_guthix",
+    "loc.poh_civitas_window_bob",
+    "loc.poh_civitas_window_gnomechild",
+    "loc.poh_civitas_window_bingo_01",
+]
+stained = [
+    "loc.poh_civitas_window_saradomin2",
+    "loc.poh_civitas_window_zamorak2",
+    "loc.poh_civitas_window_guthix2",
+    "loc.poh_civitas_window_bob2",
+    "loc.poh_civitas_window_gnomechild2",
+    "loc.poh_civitas_window_bingo_02",
+]
+floor_decor = "loc.poh_floordecor_rimmington"

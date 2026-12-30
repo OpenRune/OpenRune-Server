@@ -1,0 +1,195 @@
+[[dbtable.construction_house_style]]
+isServerOnly = true
+
+[columns]
+style_id = "INT"
+window = "LOC"
+wall = "LOC"
+door_closed_l = "LOC"
+door_closed_r = "LOC"
+door_open_l = "LOC"
+door_open_r = "LOC"
+level_req = "INT"
+cost = "INT"
+jingle = "STRING"
+template_index = "INT"
+name = "STRING"
+cost_label = "STRING"
+
+[[dbrow.construction_house_style_0]]
+style_id = 1
+template_index = 0
+window = "loc.poh_rimmington_window_shutters"
+wall = "loc.village_wall"
+door_closed_l = "loc.village_door_l"
+door_closed_r = "loc.village_door_r"
+door_open_l = "loc.village_door_l_open"
+door_open_r = "loc.village_door_r_open"
+level_req = 1
+cost = 5000
+jingle = "jingle.poh_rimmington"
+name = "Basic wood"
+cost_label = "5,000 coins"
+
+[[dbrow.construction_house_style_1]]
+style_id = 2
+template_index = 1
+window = "loc.poh_lumbridge_window_shutters"
+wall = "loc.brickwall"
+door_closed_l = "loc.poordoor_double_inner"
+door_closed_r = "loc.poordoor_doubler_inner"
+door_open_l = "loc.openpoordoor_double_inner"
+door_open_r = "loc.openpoordoor_doubler_inner"
+level_req = 10
+cost = 5000
+jingle = "jingle.poh_lumbridge"
+name = "Basic stone"
+cost_label = "5,000 coins"
+
+[[dbrow.construction_house_style_2]]
+style_id = 3
+template_index = 2
+window = "loc.poh_pollnivneach_window_shutters"
+wall = "loc.desertwall"
+door_closed_l = "loc.desert_door_l"
+door_closed_r = "loc.desert_door_r"
+door_open_l = "loc.desert_door_l_open"
+door_open_r = "loc.desert_door_r_open"
+level_req = 20
+cost = 7500
+jingle = "jingle.poh_pollniveach"
+name = "Whitewashed stone"
+cost_label = "7,500 coins"
+
+[[dbrow.construction_house_style_3]]
+style_id = 4
+template_index = 3
+window = "loc.poh_rellekka_window_shutters"
+wall = "loc.viking_longhall_wall_inner"
+door_closed_l = "loc.rellekka_poh_doubledoorl"
+door_closed_r = "loc.rellekka_poh_doubledoor"
+door_open_l = "loc.rellekka_poh_doubledoorl_open"
+door_open_r = "loc.rellekka_poh_doubledoor_open"
+level_req = 30
+cost = 10000
+jingle = "jingle.poh_rellekka"
+name = "Fremennik-style wood"
+cost_label = "10,000 coins"
+
+[[dbrow.construction_house_style_4]]
+style_id = 5
+template_index = 4
+window = "loc.poh_brimhaven_window_shutters"
+wall = "loc.poh_timberwall"
+door_closed_l = "loc.timberwall_doorl"
+door_closed_r = "loc.timberwall_door"
+door_open_l = "loc.timberwall_doorl_open"
+door_open_r = "loc.timberwall_door_open"
+level_req = 40
+cost = 15000
+jingle = "jingle.poh_brimhaven"
+name = "Tropical wood"
+cost_label = "15,000 coins"
+
+[[dbrow.construction_house_style_5]]
+style_id = 6
+template_index = 5
+window = "loc.poh_yanille_window_shutters"
+wall = "loc.yanille_poh_wall"
+door_closed_l = "loc.yanille_poh_double_doorl"
+door_closed_r = "loc.yanille_poh_double_door"
+door_open_l = "loc.yanille_poh_double_doorl_open"
+door_open_r = "loc.yanille_poh_double_door_open"
+level_req = 50
+cost = 25000
+jingle = "jingle.poh_yanille"
+name = "Fancy stone"
+cost_label = "25,000 coins"
+
+[[dbrow.construction_house_style_6]]
+style_id = 7
+template_index = 6
+window = "loc.poh_deathly_window_shutters"
+wall = "loc.deathly_poh_wall"
+door_closed_l = "loc.deathly_poh_double_doorl"
+door_closed_r = "loc.deathly_poh_double_door"
+door_open_l = "loc.deathly_poh_double_doorl_open"
+door_open_r = "loc.deathly_poh_double_door_open"
+level_req = 1
+cost = 35000
+jingle = "jingle.poh_canifis"
+name = "Deathly mansion"
+cost_label = "35,000 coins"
+
+[[dbrow.construction_house_style_7]]
+style_id = 8
+template_index = 7
+window = "loc.twisted_poh_wall_window_inner"
+wall = "loc.twisted_poh_wall_window_inner"
+door_closed_l = "loc.twisted_poh_doubledoorl"
+door_closed_r = "loc.twisted_poh_doubledoor"
+door_open_l = "loc.twisted_poh_doubledoorl_open"
+door_open_r = "loc.twisted_poh_doubledoor_open"
+level_req = 1
+cost = 0
+name = "Twisted theme"
+cost_label = "Twisted blueprints"
+
+[[dbrow.construction_house_style_8]]
+style_id = 9
+template_index = 8
+window = "loc.hosidius_poh_wall_window"
+wall = "loc.hosidius_poh_wall_window"
+door_closed_l = "loc.hosidius_poh_doubledoorl"
+door_closed_r = "loc.hosidius_poh_doubledoor"
+door_open_l = "loc.hosidius_poh_doubledoorl_open"
+door_open_r = "loc.hosidius_poh_doubledoor_open"
+level_req = 1
+cost = 0
+name = "Hosidius house"
+cost_label = "Hosidius blueprints"
+
+[[dbrow.construction_house_style_9]]
+style_id = 10
+template_index = 9
+window = "loc.xmas2020_poh_wall_window"
+wall = "loc.xmas2020_poh_wall_window"
+door_closed_l = "loc.xmas2020_poh_doubledoorl"
+door_closed_r = "loc.xmas2020_poh_doubledoor"
+door_open_l = "loc.xmas2020_poh_doubledoorl_open"
+door_open_r = "loc.xmas2020_poh_doubledoor_open"
+level_req = 1
+cost = 35000
+jingle = "jingle.poh_wintry"
+name = "Cosy cabin"
+cost_label = "35,000 coins"
+
+[[dbrow.construction_house_style_10]]
+style_id = 12
+template_index = 10
+window = "loc.civitas_poh_wall_window"
+wall = "loc.civitas_poh_wall_window"
+door_closed_l = "loc.civitas_poh_door_l"
+door_closed_r = "loc.civitas_poh_door_r"
+door_open_l = "loc.civitas_poh_door_l_open"
+door_open_r = "loc.civitas_poh_door_r_open"
+level_req = 70
+cost = 35000
+jingle = "jingle.poh_civitas_jingle"
+name = "Civitas"
+cost_label = "35,000 coins"
+
+[[dbrow.construction_house_style_11]]
+style_id = 11
+template_index = 11
+window = "loc.canifis_poh_wall_window_inner"
+wall = "loc.canifis_poh_wall_window_inner"
+door_closed_l = "loc.canifis_poh_doubledoorl"
+door_closed_r = "loc.canifis_poh_doubledoor"
+door_open_l = "loc.canifis_poh_doubledoorl_open"
+door_open_r = "loc.canifis_poh_doubledoor_open"
+level_req = 60
+cost = 10000
+jingle = "jingle.poh_canafis_jingle"
+name = "Canifis"
+cost_label = "10,000 coins"

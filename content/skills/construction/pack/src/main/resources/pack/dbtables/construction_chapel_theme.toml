@@ -1,0 +1,126 @@
+# What the chapel is dedicated to by the icon above its altar: one altar and statue per tier.
+[[dbtable.construction_chapel_theme]]
+isServerOnly = true
+
+[columns]
+ordinal = "INT"
+icon = "OBJ"
+altar = "LOC"
+statue = "LOC"
+
+[[dbrow.construction_chapel_theme_saradomin]]
+ordinal = 0
+icon = [
+    "obj.poh_symbol_saradomin",
+    "obj.poh_icon_saradomin",
+]
+altar = [
+    "loc.poh_altar_saradomin_1",
+    "loc.poh_altar_saradomin_2",
+    "loc.poh_altar_saradomin_3",
+    "loc.poh_altar_saradomin_4",
+    "loc.poh_altar_saradomin_5",
+    "loc.poh_altar_saradomin_6",
+    "loc.poh_altar_saradomin_7",
+]
+statue = [
+    "loc.poh_statue_monk",
+    "loc.poh_statue_angel",
+    "loc.poh_statue_saradomin",
+]
+
+[[dbrow.construction_chapel_theme_zamorak]]
+ordinal = 1
+icon = [
+    "obj.poh_symbol_zamorak",
+    "obj.poh_icon_zamorak",
+]
+altar = [
+    "loc.poh_altar_zamorak_1",
+    "loc.poh_altar_zamorak_2",
+    "loc.poh_altar_zamorak_3",
+    "loc.poh_altar_zamorak_4",
+    "loc.poh_altar_zamorak_5",
+    "loc.poh_altar_zamorak_6",
+    "loc.poh_altar_zamorak_7",
+]
+statue = [
+    "loc.poh_statue_lucien",
+    "loc.poh_statue_delrith",
+    "loc.poh_statue_zamorak",
+]
+
+[[dbrow.construction_chapel_theme_guthix]]
+ordinal = 2
+icon = [
+    "obj.poh_symbol_guthix",
+    "obj.poh_icon_guthix",
+]
+altar = [
+    "loc.poh_altar_guthix_1",
+    "loc.poh_altar_guthix_2",
+    "loc.poh_altar_guthix_3",
+    "loc.poh_altar_guthix_4",
+    "loc.poh_altar_guthix_5",
+    "loc.poh_altar_guthix_6",
+    "loc.poh_altar_guthix_7",
+]
+statue = [
+    "loc.poh_statue_druid",
+    "loc.poh_statue_juna",
+    "loc.poh_statue_guthix",
+]
+
+[[dbrow.construction_chapel_theme_bob]]
+ordinal = 3
+icon = "obj.poh_icon_bob"
+altar = [
+    "loc.poh_altar_saradomin_1",
+    "loc.poh_altar_saradomin_2",
+    "loc.poh_altar_saradomin_3",
+    "loc.poh_altar_saradomin_4",
+    "loc.poh_altar_saradomin_5",
+    "loc.poh_altar_saradomin_6",
+    "loc.poh_altar_saradomin_7",
+]
+statue = [
+    "loc.poh_statue_bob1",
+    "loc.poh_statue_bob2",
+    "loc.poh_statue_bob3",
+]
+
+[[dbrow.construction_chapel_theme_gnomechild]]
+ordinal = 4
+icon = "obj.poh_icon_gnomechild"
+altar = [
+    "loc.poh_altar_gnomechild_1",
+    "loc.poh_altar_gnomechild_2",
+    "loc.poh_altar_gnomechild_3",
+    "loc.poh_altar_gnomechild_4",
+    "loc.poh_altar_gnomechild_5",
+    "loc.poh_altar_gnomechild_6",
+    "loc.poh_altar_gnomechild_7",
+]
+statue = [
+    "loc.poh_statue_gnome1",
+    "loc.poh_statue_gnome2",
+    "loc.poh_statue_gnome3",
+]
+
+[[dbrow.construction_chapel_theme_grid_master]]
+ordinal = 5
+icon = "obj.bingo_altar_icon_scroll"
+altar = [
+    "loc.poh_altar_saradomin_1",
+    "loc.poh_altar_saradomin_2",
+    "loc.poh_altar_saradomin_3",
+    "loc.poh_altar_saradomin_4",
+    "loc.poh_altar_saradomin_5",
+    "loc.poh_altar_saradomin_6",
+    "loc.poh_altar_saradomin_7",
+]
+statue = [
+    "loc.poh_statue_bob1",
+    "loc.poh_statue_bob2",
+    "loc.poh_statue_bob3",
+]

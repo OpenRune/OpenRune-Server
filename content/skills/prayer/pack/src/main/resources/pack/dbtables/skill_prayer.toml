@@ -1,0 +1,197 @@
+[[dbtable.skill_prayer]]
+isServerOnly = true
+
+[columns]
+item = "OBJ"
+exp = "INT"
+ashes = { type = "BOOLEAN", default = false }
+prayer_restore = { type = "INT", default = 0 }
+
+[[dbrow.bones]]
+item = "obj.bones"
+exp = 5
+prayer_restore = 1
+
+[[dbrow.wolfbones]]
+item = "obj.wolf_bones"
+exp = 5
+prayer_restore = 1
+
+[[dbrow.burntbones]]
+item = "obj.bones_burnt"
+exp = 5
+prayer_restore = 1
+
+[[dbrow.monkeybones]]
+item = "obj.mm_normal_monkey_bones"
+exp = 5
+prayer_restore = 1
+
+[[dbrow.batbones]]
+item = "obj.bat_bones"
+exp = 5
+prayer_restore = 1
+
+[[dbrow.bigbones]]
+item = "obj.big_bones"
+exp = 15
+prayer_restore = 2
+
+[[dbrow.giantbones]]
+item = "obj.giant_bones"
+exp = 150
+prayer_restore = 5
+
+[[dbrow.bullbones]]
+item = "obj.bull_bones"
+exp = 40
+prayer_restore = 3
+
+[[dbrow.jogrebones]]
+item = "obj.tbwt_jogre_bones"
+exp = 15
+prayer_restore = 2
+
+[[dbrow.wyrmlingbones]]
+item = "obj.babywyrm_bones"
+exp = 21
+prayer_restore = 2
+
+[[dbrow.zogrebones]]
+item = "obj.zogre_bones"
+exp = 23
+prayer_restore = 2
+
+[[dbrow.shaikahanbones]]
+item = "obj.tbwt_beast_bones"
+exp = 25
+prayer_restore = 2
+
+[[dbrow.babydragonbones]]
+item = "obj.babydragon_bones"
+exp = 30
+prayer_restore = 3
+
+[[dbrow.wyrmbones]]
+item = "obj.wyrm_bones"
+exp = 50
+prayer_restore = 3
+
+[[dbrow.wyvernbones]]
+item = "obj.wyvern_bones"
+exp = 72
+prayer_restore = 4
+
+[[dbrow.dragonbones]]
+item = "obj.dragon_bones"
+exp = 72
+prayer_restore = 4
+
+[[dbrow.drakebones]]
+item = "obj.drake_bones"
+exp = 80
+prayer_restore = 4
+
+[[dbrow.fayrgbones]]
+item = "obj.zogre_ancestral_bones_fayg"
+exp = 84
+prayer_restore = 4
+
+[[dbrow.lavadragonbones]]
+item = "obj.lava_dragon_bones"
+exp = 85
+prayer_restore = 4
+
+[[dbrow.raurgbones]]
+item = "obj.zogre_ancestral_bones_raurg"
+exp = 96
+prayer_restore = 4
+
+[[dbrow.hydrabones]]
+item = "obj.hydra_bones"
+exp = 110
+prayer_restore = 4
+
+[[dbrow.dagannothbones]]
+item = "obj.dagannoth_king_bones"
+exp = 125
+prayer_restore = 4
+
+[[dbrow.ourgbones]]
+item = "obj.zogre_ancestral_bones_ourg"
+exp = 140
+prayer_restore = 5
+
+[[dbrow.superiordragonbones]]
+item = "obj.dragon_bones_superior"
+exp = 150
+prayer_restore = 5
+
+[[dbrow.alansbones]]
+item = "obj.alan_bones"
+exp = 3
+prayer_restore = 1
+
+[[dbrow.bonesapeatoll]]
+item = "obj.mm_skeleton_bones"
+exp = 3
+prayer_restore = 1
+
+[[dbrow.bleachedbones]]
+item = "obj.shade_bleached_bones"
+exp = 5
+prayer_restore = 1
+
+[[dbrow.smallzombiemonkeybones]]
+item = "obj.mm_small_zombie_monkey_bones"
+exp = 5
+prayer_restore = 1
+
+[[dbrow.largezombiemonkeybones]]
+item = "obj.mm_large_zombie_monkey_bones"
+exp = 5
+prayer_restore = 1
+
+[[dbrow.smallninjamonkeybones]]
+item = "obj.mm_small_ninja_monkey_bones"
+exp = 16
+prayer_restore = 2
+
+[[dbrow.mediumninjamonkeybones]]
+item = "obj.mm_medium_ninja_monkey_bones"
+exp = 18
+prayer_restore = 2
+
+[[dbrow.gorillabones]]
+item = "obj.mm_normal_gorilla_monkey_bones"
+exp = 18
+prayer_restore = 2
+
+[[dbrow.beardedgorillabones]]
+item = "obj.mm_bearded_gorilla_monkey_bones"
+exp = 20
+
+[[dbrow.fiendishashes]]
+item = "obj.fiendish_ashes"
+exp = 10
+ashes = true
+
+[[dbrow.vileashes]]
+item = "obj.vile_ashes"
+exp = 25
+ashes = true
+
+[[dbrow.maliciousashes]]
+item = "obj.malicious_ashes"
+exp = 65
+ashes = true
+
+[[dbrow.abyssalashes]]
+item = "obj.abyssal_ashes"
+exp = 85
+ashes = true
+
+[[dbrow.infernalashes]]
+item = "obj.infernal_ashes"
+exp = 110
+ashes = true

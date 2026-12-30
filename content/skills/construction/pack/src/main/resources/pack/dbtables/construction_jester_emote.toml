@@ -1,0 +1,117 @@
+[[dbtable.construction_jester_emote]]
+isServerOnly = true
+
+[columns]
+announcement = "STRING"
+emote = "SEQ"
+loop = "SEQ"
+
+[[dbrow.construction_jester_emote_dance]]
+announcement = "performs a little dance"
+emote = "seq.emote_dance"
+loop = "seq.emote_dance_loop"
+
+[[dbrow.construction_jester_emote_dance_scottish]]
+announcement = "does a jig"
+emote = "seq.emote_dance_scottish"
+loop = "seq.emote_dance_scottish_loop"
+
+[[dbrow.construction_jester_emote_dance_spin]]
+announcement = "spins around"
+emote = "seq.emote_dance_spin"
+loop = "seq.emote_dance_spin_loop"
+
+[[dbrow.construction_jester_emote_dance_headbang]]
+announcement = "headbangs"
+emote = "seq.emote_dance_headbang"
+loop = "seq.emote_dance_headbang_loop"
+
+[[dbrow.construction_jester_emote_wave]]
+announcement = "waves"
+emote = "seq.emote_wave"
+loop = "seq.emote_wave_loop"
+
+[[dbrow.construction_jester_emote_cheer]]
+announcement = "cheers"
+emote = "seq.emote_cheer"
+loop = "seq.emote_cheer_loop"
+
+[[dbrow.construction_jester_emote_clap]]
+announcement = "claps"
+emote = "seq.emote_clap"
+loop = "seq.emote_clap_loop"
+
+[[dbrow.construction_jester_emote_bow]]
+announcement = "takes a bow"
+emote = "seq.emote_bow"
+loop = "seq.emote_bow_loop"
+
+[[dbrow.construction_jester_emote_beckon]]
+announcement = "beckons"
+emote = "seq.emote_beckon"
+loop = "seq.emote_beckon_loop"
+
+[[dbrow.construction_jester_emote_shrug]]
+announcement = "shrugs"
+emote = "seq.emote_shrug"
+loop = "seq.emote_shrug_loop"
+
+[[dbrow.construction_jester_emote_laugh]]
+announcement = "laughs"
+emote = "seq.emote_laugh"
+loop = "seq.emote_laugh_loop"
+
+[[dbrow.construction_jester_emote_yes]]
+announcement = "nods yes"
+emote = "seq.emote_yes"
+loop = "seq.emote_yes_loop"
+
+[[dbrow.construction_jester_emote_no]]
+announcement = "shakes his head"
+emote = "seq.emote_no"
+loop = "seq.emote_no_loop"
+
+[[dbrow.construction_jester_emote_think]]
+announcement = "looks thoughtful"
+emote = "seq.emote_think"
+loop = "seq.emote_think_loop"
+
+[[dbrow.construction_jester_emote_angry]]
+announcement = "looks angry"
+emote = "seq.emote_angry"
+loop = "seq.emote_angry_loop"
+
+[[dbrow.construction_jester_emote_cry]]
+announcement = "cries"
+emote = "seq.emote_cry"
+loop = "seq.emote_cry_loop"
+
+[[dbrow.construction_jester_emote_panic]]
+announcement = "panics"
+emote = "seq.emote_panic"
+loop = "seq.emote_panic_loop"
+
+[[dbrow.construction_jester_emote_ya_boo_sucks]]
+announcement = "blows a raspberry"
+emote = "seq.emote_ya_boo_sucks"
+loop = "seq.emote_ya_boo_sucks_loop"
+
+[[dbrow.construction_jester_emote_blow_kiss]]
+announcement = "blows a kiss"
+emote = "seq.emote_blow_kiss"
+loop = "seq.emote_blow_kiss_loop"
+
+[[dbrow.construction_jester_emote_yawn]]
+announcement = "yawns"
+emote = "seq.emote_yawn"
+loop = "seq.emote_yawn_loop"
+
+[[dbrow.construction_jester_emote_fremmenik_salute]]
+announcement = "salutes"
+emote = "seq.emote_fremmenik_salute"
+loop = "seq.emote_fremmenik_salute_loop"
+
+[[dbrow.construction_jester_emote_jump_with_joy]]
+announcement = "jumps for joy"
+emote = "seq.emote_jump_with_joy"
+loop = "seq.emote_jump_with_joy_loop"

@@ -1,0 +1,133 @@
+# The bosses a house can show off once `kills` is above zero: in the lair display with their `jar`,
+# and those with a `topiary` as a shape for the garden bush too.
+[[dbtable.construction_boss_display]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+ordinal = "INT"
+jar = "OBJ"
+display = "LOC"
+kills = "VARP"
+topiary = "LOC"
+
+[[dbrow.construction_boss_display_kraken]]
+name = "Kraken"
+ordinal = 0
+jar = "obj.jar_of_dirt"
+display = "loc.poh_display_kraken"
+kills = "varp.total_kraken_boss_kills"
+topiary = "loc.poh_topiary_kraken"
+
+[[dbrow.construction_boss_display_zulrah]]
+name = "Zulrah"
+ordinal = 1
+jar = "obj.jar_of_swamp"
+display = "loc.poh_display_zulrah"
+kills = "varp.total_snakeboss_kills"
+topiary = "loc.poh_topiary_zulrah"
+
+[[dbrow.construction_boss_display_kq]]
+name = "Kalphite Queen"
+ordinal = 2
+jar = "obj.jar_of_sand"
+display = "loc.poh_display_kq"
+kills = "varp.total_kalphite_kills"
+topiary = "loc.poh_topiary_kq"
+
+[[dbrow.construction_boss_display_cerberus]]
+name = "Cerberus"
+ordinal = 3
+jar = "obj.jar_of_souls"
+display = "loc.poh_display_cerberus"
+kills = "varp.total_cerberus_kills"
+topiary = "loc.poh_topiary_cerb"
+
+[[dbrow.construction_boss_display_sire]]
+name = "Abyssal Sire"
+ordinal = 4
+jar = "obj.jar_of_miasma"
+display = "loc.poh_display_sire"
+kills = "varp.total_abyssalsire_kills"
+topiary = "loc.poh_topiary_sire"
+
+[[dbrow.construction_boss_display_skotizo]]
+name = "Skotizo"
+ordinal = 5
+jar = "obj.jar_of_darkness"
+display = "loc.poh_display_skotizo"
+kills = "varp.total_cata_boss_kills"
+topiary = "loc.poh_topiary_skotizo"
+
+[[dbrow.construction_boss_display_gargoyle]]
+name = "Grotesque Guardians"
+ordinal = 6
+jar = "obj.jar_of_stone"
+display = "loc.poh_display_gargoyle"
+kills = "varp.total_gargboss_kills"
+
+[[dbrow.construction_boss_display_vorkath]]
+name = "Vorkath"
+ordinal = 7
+jar = "obj.jar_of_decay"
+display = "loc.poh_display_vorkath"
+kills = "varp.total_vorkath_kills"
+topiary = "loc.poh_topiary_vorkath"
+
+[[dbrow.construction_boss_display_hydra]]
+name = "Alchemical Hydra"
+ordinal = 8
+jar = "obj.jar_of_chemicals"
+display = "loc.poh_display_hydra"
+kills = "varp.total_hydraboss_kills"
+topiary = "loc.poh_topiary_hydra"
+
+[[dbrow.construction_boss_display_sarachnis]]
+name = "Sarachnis"
+ordinal = 9
+jar = "obj.jar_of_eyes"
+display = "loc.poh_display_sarachnis"
+kills = "varp.total_sarachnis_kills"
+
+[[dbrow.construction_boss_display_nightmare]]
+name = "The Nightmare"
+ordinal = 10
+jar = "obj.jar_of_dreams"
+display = "loc.poh_display_nightmare"
+kills = "varp.total_nightmare_kills"
+topiary = "loc.poh_topiary_nightmare"
+
+[[dbrow.construction_boss_display_corp]]
+name = "Corporeal Beast"
+ordinal = 11
+jar = "obj.jar_of_spirits"
+display = "loc.poh_display_corp"
+kills = "varp.total_corp_kills"
+
+[[dbrow.construction_boss_display_thermy]]
+name = "Thermonuclear Smoke Devil"
+ordinal = 12
+jar = "obj.jar_of_smoke"
+display = "loc.poh_display_thermy"
+kills = "varp.kc_thermonuclear_smoke_devil"
+
+[[dbrow.construction_boss_display_araxyte]]
+name = "Araxxor"
+ordinal = 13
+jar = "obj.jar_of_venom"
+display = "loc.poh_display_araxyte"
+kills = "varp.total_araxxor_kills"
+
+[[dbrow.construction_boss_display_gryphon]]
+name = "Shellbane Gryphon"
+ordinal = 14
+jar = "obj.jar_of_feathers"
+display = "loc.poh_display_gryphon"
+kills = "varp.total_gryphon_boss_kills"
+
+[[dbrow.construction_boss_display_angel]]
+name = "Mad Angel"
+ordinal = 15
+jar = "obj.jar_of_light"
+display = "loc.poh_display_angel"
+kills = "varp.total_mad_angel_kills"

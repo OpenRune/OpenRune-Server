@@ -1,0 +1,77 @@
+[[dbtable.construction_house_location]]
+isServerOnly = true
+
+[columns]
+location_id = "INT"
+cost = "INT"
+menu_order = "INT"
+level = "INT"
+portal = "LOC"
+quest = "STRING"
+visited_varbit = "VARBIT"
+
+[[dbrow.construction_house_location_rimmington]]
+location_id = 1
+cost = 5_000
+menu_order = 0
+level = 1
+portal = "loc.poh_rimmington_portal"
+
+[[dbrow.construction_house_location_taverley]]
+location_id = 2
+cost = 5_000
+menu_order = 1
+level = 10
+portal = "loc.poh_taverly_portal"
+
+[[dbrow.construction_house_location_pollnivneach]]
+location_id = 3
+cost = 7_500
+menu_order = 2
+level = 20
+portal = "loc.poh_pollnivneach_portal"
+
+[[dbrow.construction_house_location_hosidius]]
+location_id = 8
+cost = 8_750
+menu_order = 3
+level = 25
+portal = "loc.poh_kourend_portal"
+visited_varbit = "varbit.zeah_playerhasvisited"
+
+[[dbrow.construction_house_location_rellekka]]
+location_id = 4
+cost = 10_000
+menu_order = 4
+level = 30
+portal = "loc.poh_rellekka_portal"
+
+[[dbrow.construction_house_location_aldarin]]
+location_id = 13
+cost = 12_500
+menu_order = 5
+level = 35
+portal = "loc.poh_aldarin_portal"
+visited_varbit = "varbit.varlamore_visited"
+
+[[dbrow.construction_house_location_brimhaven]]
+location_id = 5
+cost = 15_000
+menu_order = 6
+level = 40
+portal = "loc.poh_brimhaven_portal"
+
+[[dbrow.construction_house_location_yanille]]
+location_id = 6
+cost = 25_000
+menu_order = 7
+level = 50
+portal = "loc.poh_yanille_portal"
+
+[[dbrow.construction_house_location_prifddinas]]
+location_id = 9
+cost = 50_000
+menu_order = 8
+level = 70
+portal = "loc.poh_prifddinas_portal"
+quest = "quest_songoftheelves"

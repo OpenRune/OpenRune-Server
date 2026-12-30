@@ -1,0 +1,1863 @@
+[[dbtable.construction_multi_tile]]
+isServerOnly = true
+
+[columns]
+furniture_obj = "OBJ"
+marker = "LOC"
+built = "LOC"
+# Where a part that fits a single tile goes, counted in rows from the north-west corner.
+tile = "INT"
+
+[[dbrow.construction_multi_tile_poh_rug_1_4518]]
+furniture_obj = "obj.poh_rug_1"
+marker = "loc.poh_parlour_4_middle"
+built = "loc.poh_rugmiddle1"
+
+[[dbrow.construction_multi_tile_poh_rug_1_4519]]
+furniture_obj = "obj.poh_rug_1"
+marker = "loc.poh_parlour_4_side"
+built = "loc.poh_rugside1"
+
+[[dbrow.construction_multi_tile_poh_rug_1_4520]]
+furniture_obj = "obj.poh_rug_1"
+marker = "loc.poh_parlour_4_corner"
+built = "loc.poh_rugcorner1"
+
+[[dbrow.construction_multi_tile_poh_rug_1_15264]]
+furniture_obj = "obj.poh_rug_1"
+marker = "loc.poh_bedroom_5_middle"
+built = "loc.poh_rugmiddle1"
+
+[[dbrow.construction_multi_tile_poh_rug_1_15265]]
+furniture_obj = "obj.poh_rug_1"
+marker = "loc.poh_bedroom_5_side"
+built = "loc.poh_rugside1"
+
+[[dbrow.construction_multi_tile_poh_rug_1_15266]]
+furniture_obj = "obj.poh_rug_1"
+marker = "loc.poh_bedroom_5_corner"
+built = "loc.poh_rugcorner1"
+
+[[dbrow.construction_multi_tile_poh_rug_1_15272]]
+furniture_obj = "obj.poh_rug_1"
+marker = "loc.poh_chapel_5_middle"
+built = "loc.poh_rugmiddle1"
+
+[[dbrow.construction_multi_tile_poh_rug_1_15273]]
+furniture_obj = "obj.poh_rug_1"
+marker = "loc.poh_chapel_5_side"
+built = "loc.poh_rugside1"
+
+[[dbrow.construction_multi_tile_poh_rug_1_15274]]
+furniture_obj = "obj.poh_rug_1"
+marker = "loc.poh_chapel_5_corner"
+built = "loc.poh_rugcorner1"
+
+[[dbrow.construction_multi_tile_poh_rug_1_33347]]
+furniture_obj = "obj.poh_rug_1"
+marker = "loc.poh_telenexus_2_middle"
+built = "loc.poh_rugmiddle1"
+
+[[dbrow.construction_multi_tile_poh_rug_1_33349]]
+furniture_obj = "obj.poh_rug_1"
+marker = "loc.poh_telenexus_2_side"
+built = "loc.poh_rugside1"
+
+[[dbrow.construction_multi_tile_poh_rug_1_33350]]
+furniture_obj = "obj.poh_rug_1"
+marker = "loc.poh_telenexus_2_corner"
+built = "loc.poh_rugcorner1"
+
+[[dbrow.construction_multi_tile_poh_rug_2_4518]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_parlour_4_middle"
+built = "loc.poh_rugmiddle2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_4519]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_parlour_4_side"
+built = "loc.poh_rugside2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_4520]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_parlour_4_corner"
+built = "loc.poh_rugcorner2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_15264]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_bedroom_5_middle"
+built = "loc.poh_rugmiddle2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_15265]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_bedroom_5_side"
+built = "loc.poh_rugside2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_15266]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_bedroom_5_corner"
+built = "loc.poh_rugcorner2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_15272]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_chapel_5_middle"
+built = "loc.poh_rugmiddle2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_15273]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_chapel_5_side"
+built = "loc.poh_rugside2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_15274]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_chapel_5_corner"
+built = "loc.poh_rugcorner2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_33347]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_telenexus_2_middle"
+built = "loc.poh_rugmiddle2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_33349]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_telenexus_2_side"
+built = "loc.poh_rugside2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_33350]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_telenexus_2_corner"
+built = "loc.poh_rugcorner2"
+
+[[dbrow.construction_multi_tile_poh_rug_3_4518]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_parlour_4_middle"
+built = "loc.poh_rugmiddle3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_4519]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_parlour_4_side"
+built = "loc.poh_rugside3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_4520]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_parlour_4_corner"
+built = "loc.poh_rugcorner3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_15264]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_bedroom_5_middle"
+built = "loc.poh_rugmiddle3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_15265]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_bedroom_5_side"
+built = "loc.poh_rugside3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_15266]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_bedroom_5_corner"
+built = "loc.poh_rugcorner3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_15272]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_chapel_5_middle"
+built = "loc.poh_rugmiddle3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_15273]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_chapel_5_side"
+built = "loc.poh_rugside3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_15274]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_chapel_5_corner"
+built = "loc.poh_rugcorner3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_33347]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_telenexus_2_middle"
+built = "loc.poh_rugmiddle3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_33349]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_telenexus_2_side"
+built = "loc.poh_rugside3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_33350]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_telenexus_2_corner"
+built = "loc.poh_rugcorner3"
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_simple_41031]]
+furniture_obj = "obj.poh_leaguehall_rug_simple"
+marker = "loc.poh_leaguehall_rug_middle_hotspot"
+built = "loc.poh_leaguehall_rug_middle_1"
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_simple_41032]]
+furniture_obj = "obj.poh_leaguehall_rug_simple"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_side_1"
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_simple_41033]]
+furniture_obj = "obj.poh_leaguehall_rug_simple"
+marker = "loc.poh_leaguehall_rug_corner_hotspot"
+built = "loc.poh_leaguehall_rug_corner_1"
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_decorative_41031]]
+furniture_obj = "obj.poh_leaguehall_rug_decorative"
+marker = "loc.poh_leaguehall_rug_middle_hotspot"
+built = "loc.poh_leaguehall_rug_middle_2"
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_decorative_41032]]
+furniture_obj = "obj.poh_leaguehall_rug_decorative"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_side_2"
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_decorative_41033]]
+furniture_obj = "obj.poh_leaguehall_rug_decorative"
+marker = "loc.poh_leaguehall_rug_corner_hotspot"
+built = "loc.poh_leaguehall_rug_corner_2"
+
+[[dbrow.construction_multi_tile_poh_bookcase_1_4521]]
+furniture_obj = "obj.poh_bookcase_1"
+marker = "loc.poh_parlour_5"
+built = "loc.poh_bookcase1"
+
+[[dbrow.construction_multi_tile_poh_bookcase_1_4522]]
+furniture_obj = "obj.poh_bookcase_1"
+marker = "loc.poh_parlour_5_scrolls"
+built = "loc.poh_bookcase_scrolls1"
+
+[[dbrow.construction_multi_tile_poh_bookcase_2_4521]]
+furniture_obj = "obj.poh_bookcase_2"
+marker = "loc.poh_parlour_5"
+built = "loc.poh_bookcase2"
+
+[[dbrow.construction_multi_tile_poh_bookcase_2_4522]]
+furniture_obj = "obj.poh_bookcase_2"
+marker = "loc.poh_parlour_5_scrolls"
+built = "loc.poh_bookcase_scrolls2"
+
+[[dbrow.construction_multi_tile_poh_bookcase_3_4521]]
+furniture_obj = "obj.poh_bookcase_3"
+marker = "loc.poh_parlour_5"
+built = "loc.poh_bookcase3"
+
+[[dbrow.construction_multi_tile_poh_bookcase_3_4522]]
+furniture_obj = "obj.poh_bookcase_3"
+marker = "loc.poh_parlour_5_scrolls"
+built = "loc.poh_bookcase_scrolls3"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zen_29126]]
+furniture_obj = "obj.poh_superior_garden_theme_zen"
+marker = "loc.poh_superior_garden_hotspot_theme_path_1"
+built = "loc.poh_theme_zen_path"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zen_29127]]
+furniture_obj = "obj.poh_superior_garden_theme_zen"
+marker = "loc.poh_superior_garden_hotspot_theme_path_2"
+built = "loc.poh_theme_zen_path"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zen_29128]]
+furniture_obj = "obj.poh_superior_garden_theme_zen"
+marker = "loc.poh_superior_garden_hotspot_theme_path_3"
+built = "loc.poh_theme_zen_path"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zen_29129]]
+furniture_obj = "obj.poh_superior_garden_theme_zen"
+marker = "loc.poh_superior_garden_hotspot_theme_pathcorner"
+built = "loc.poh_theme_zen_path_corner"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zen_29125]]
+furniture_obj = "obj.poh_superior_garden_theme_zen"
+marker = "loc.poh_superior_garden_hotspot_theme_edge"
+built = "loc.poh_theme_zen_edge"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zen_29124]]
+furniture_obj = "obj.poh_superior_garden_theme_zen"
+marker = "loc.poh_superior_garden_hotspot_theme_innercorner"
+built = "loc.poh_theme_zen_inner_corner"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zen_29123]]
+furniture_obj = "obj.poh_superior_garden_theme_zen"
+marker = "loc.poh_superior_garden_hotspot_theme_outercorner"
+built = "loc.poh_theme_zen_outer_corner"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zen_29130]]
+furniture_obj = "obj.poh_superior_garden_theme_zen"
+marker = "loc.poh_superior_garden_hotspot_theme_feature"
+built = "loc.poh_theme_zen_hero"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zanaris_29126]]
+furniture_obj = "obj.poh_superior_garden_theme_zanaris"
+marker = "loc.poh_superior_garden_hotspot_theme_path_1"
+built = "loc.poh_theme_zanaris_path"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zanaris_29127]]
+furniture_obj = "obj.poh_superior_garden_theme_zanaris"
+marker = "loc.poh_superior_garden_hotspot_theme_path_2"
+built = "loc.poh_theme_zanaris_path"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zanaris_29128]]
+furniture_obj = "obj.poh_superior_garden_theme_zanaris"
+marker = "loc.poh_superior_garden_hotspot_theme_path_3"
+built = "loc.poh_theme_zanaris_path"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zanaris_29129]]
+furniture_obj = "obj.poh_superior_garden_theme_zanaris"
+marker = "loc.poh_superior_garden_hotspot_theme_pathcorner"
+built = "loc.poh_theme_zanaris_path_corner"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zanaris_29125]]
+furniture_obj = "obj.poh_superior_garden_theme_zanaris"
+marker = "loc.poh_superior_garden_hotspot_theme_edge"
+built = "loc.poh_theme_zanaris_edge"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zanaris_29124]]
+furniture_obj = "obj.poh_superior_garden_theme_zanaris"
+marker = "loc.poh_superior_garden_hotspot_theme_innercorner"
+built = "loc.poh_theme_zanaris_inner_corner"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zanaris_29123]]
+furniture_obj = "obj.poh_superior_garden_theme_zanaris"
+marker = "loc.poh_superior_garden_hotspot_theme_outercorner"
+built = "loc.poh_theme_zanaris_outer_corner"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_zanaris_29130]]
+furniture_obj = "obj.poh_superior_garden_theme_zanaris"
+marker = "loc.poh_superior_garden_hotspot_theme_feature"
+built = "loc.poh_theme_zanaris_hero"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_tzhaar_29126]]
+furniture_obj = "obj.poh_superior_garden_theme_tzhaar"
+marker = "loc.poh_superior_garden_hotspot_theme_path_1"
+built = "loc.poh_theme_tzhaar_path_1"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_tzhaar_29127]]
+furniture_obj = "obj.poh_superior_garden_theme_tzhaar"
+marker = "loc.poh_superior_garden_hotspot_theme_path_2"
+built = "loc.poh_theme_tzhaar_path_2"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_tzhaar_29128]]
+furniture_obj = "obj.poh_superior_garden_theme_tzhaar"
+marker = "loc.poh_superior_garden_hotspot_theme_path_3"
+built = "loc.poh_theme_tzhaar_path_3"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_tzhaar_29129]]
+furniture_obj = "obj.poh_superior_garden_theme_tzhaar"
+marker = "loc.poh_superior_garden_hotspot_theme_pathcorner"
+built = "loc.poh_theme_tzhaar_path_4"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_tzhaar_29125]]
+furniture_obj = "obj.poh_superior_garden_theme_tzhaar"
+marker = "loc.poh_superior_garden_hotspot_theme_edge"
+built = "loc.poh_theme_tzhaar_edge"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_tzhaar_29124]]
+furniture_obj = "obj.poh_superior_garden_theme_tzhaar"
+marker = "loc.poh_superior_garden_hotspot_theme_innercorner"
+built = "loc.poh_theme_tzhaar_inner_corner"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_tzhaar_29123]]
+furniture_obj = "obj.poh_superior_garden_theme_tzhaar"
+marker = "loc.poh_superior_garden_hotspot_theme_outercorner"
+built = "loc.poh_theme_tzhaar_outer_corner"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_theme_tzhaar_29130]]
+furniture_obj = "obj.poh_superior_garden_theme_tzhaar"
+marker = "loc.poh_superior_garden_hotspot_theme_feature"
+built = "loc.poh_theme_tzhaar_hero"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_redwood_fence_29131]]
+furniture_obj = "obj.poh_superior_garden_redwood_fence"
+marker = "loc.poh_superior_garden_hotspot_fence_middle"
+built = "loc.poh_redwood_fence_middle"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_redwood_fence_29132]]
+furniture_obj = "obj.poh_superior_garden_redwood_fence"
+marker = "loc.poh_superior_garden_hotspot_fence_post"
+built = "loc.poh_redwood_fence_post"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_redwood_fence_29133]]
+furniture_obj = "obj.poh_superior_garden_redwood_fence"
+marker = "loc.poh_superior_garden_hotspot_fence_post_m"
+built = "loc.poh_redwood_fence_post_m"
+
+[[dbrow.construction_multi_tile_poh_fencing7_29131]]
+furniture_obj = "obj.poh_fencing7"
+marker = "loc.poh_superior_garden_hotspot_fence_middle"
+built = "loc.poh_fencing7"
+
+[[dbrow.construction_multi_tile_poh_fencing7_29132]]
+furniture_obj = "obj.poh_fencing7"
+marker = "loc.poh_superior_garden_hotspot_fence_post"
+built = "loc.poh_fencing7"
+
+[[dbrow.construction_multi_tile_poh_fencing7_29133]]
+furniture_obj = "obj.poh_fencing7"
+marker = "loc.poh_superior_garden_hotspot_fence_post_m"
+built = "loc.poh_fencing7"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_obsidian_fence_29131]]
+furniture_obj = "obj.poh_superior_garden_obsidian_fence"
+marker = "loc.poh_superior_garden_hotspot_fence_middle"
+built = "loc.poh_obsidian_fence_middle"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_obsidian_fence_29132]]
+furniture_obj = "obj.poh_superior_garden_obsidian_fence"
+marker = "loc.poh_superior_garden_hotspot_fence_post"
+built = "loc.poh_obsidian_fence_post"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_obsidian_fence_29133]]
+furniture_obj = "obj.poh_superior_garden_obsidian_fence"
+marker = "loc.poh_superior_garden_hotspot_fence_post_m"
+built = "loc.poh_obsidian_fence_post_m"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_teak_29136]]
+furniture_obj = "obj.poh_superior_garden_bench_teak"
+marker = "loc.poh_superior_garden_hotspot_seating_a_left"
+built = "loc.poh_garden_bench_teak_left"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_teak_29137]]
+furniture_obj = "obj.poh_superior_garden_bench_teak"
+marker = "loc.poh_superior_garden_hotspot_seating_a_right"
+built = "loc.poh_garden_bench_teak_right"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_teak_29138]]
+furniture_obj = "obj.poh_superior_garden_bench_teak"
+marker = "loc.poh_superior_garden_hotspot_seating_b_left"
+built = "loc.poh_garden_bench_teak_left"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_teak_29139]]
+furniture_obj = "obj.poh_superior_garden_bench_teak"
+marker = "loc.poh_superior_garden_hotspot_seating_b_right"
+built = "loc.poh_garden_bench_teak_right"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_mahogany_29136]]
+furniture_obj = "obj.poh_superior_garden_bench_mahogany"
+marker = "loc.poh_superior_garden_hotspot_seating_a_left"
+built = "loc.poh_garden_bench_gnome_left"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_mahogany_29137]]
+furniture_obj = "obj.poh_superior_garden_bench_mahogany"
+marker = "loc.poh_superior_garden_hotspot_seating_a_right"
+built = "loc.poh_garden_bench_gnome_right"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_mahogany_29138]]
+furniture_obj = "obj.poh_superior_garden_bench_mahogany"
+marker = "loc.poh_superior_garden_hotspot_seating_b_left"
+built = "loc.poh_garden_bench_gnome_left"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_mahogany_29139]]
+furniture_obj = "obj.poh_superior_garden_bench_mahogany"
+marker = "loc.poh_superior_garden_hotspot_seating_b_right"
+built = "loc.poh_garden_bench_gnome_right"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_marble_29136]]
+furniture_obj = "obj.poh_superior_garden_bench_marble"
+marker = "loc.poh_superior_garden_hotspot_seating_a_left"
+built = "loc.poh_garden_bench_marble_left"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_marble_29137]]
+furniture_obj = "obj.poh_superior_garden_bench_marble"
+marker = "loc.poh_superior_garden_hotspot_seating_a_right"
+built = "loc.poh_garden_bench_marble_right"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_marble_29138]]
+furniture_obj = "obj.poh_superior_garden_bench_marble"
+marker = "loc.poh_superior_garden_hotspot_seating_b_left"
+built = "loc.poh_garden_bench_marble_left"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_marble_29139]]
+furniture_obj = "obj.poh_superior_garden_bench_marble"
+marker = "loc.poh_superior_garden_hotspot_seating_b_right"
+built = "loc.poh_garden_bench_marble_right"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_obsidian_29136]]
+furniture_obj = "obj.poh_superior_garden_bench_obsidian"
+marker = "loc.poh_superior_garden_hotspot_seating_a_left"
+built = "loc.poh_garden_bench_obsidian_left"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_obsidian_29137]]
+furniture_obj = "obj.poh_superior_garden_bench_obsidian"
+marker = "loc.poh_superior_garden_hotspot_seating_a_right"
+built = "loc.poh_garden_bench_obsidian_right"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_obsidian_29138]]
+furniture_obj = "obj.poh_superior_garden_bench_obsidian"
+marker = "loc.poh_superior_garden_hotspot_seating_b_left"
+built = "loc.poh_garden_bench_obsidian_left"
+
+[[dbrow.construction_multi_tile_poh_superior_garden_bench_obsidian_29139]]
+furniture_obj = "obj.poh_superior_garden_bench_obsidian"
+marker = "loc.poh_superior_garden_hotspot_seating_b_right"
+built = "loc.poh_garden_bench_obsidian_right"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_oak_4l]]
+furniture_obj = "obj.poh_dungeon_door_oak"
+marker = "loc.poh_dungeon_4l"
+built = "loc.poh_dungeon_ldoor_oak"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_oak_4r]]
+furniture_obj = "obj.poh_dungeon_door_oak"
+marker = "loc.poh_dungeon_4r"
+built = "loc.poh_dungeon_rdoor_oak"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_oak_5l]]
+furniture_obj = "obj.poh_dungeon_door_oak"
+marker = "loc.poh_dungeon_5l"
+built = "loc.poh_dungeon_ldoor_oak"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_oak_5r]]
+furniture_obj = "obj.poh_dungeon_door_oak"
+marker = "loc.poh_dungeon_5r"
+built = "loc.poh_dungeon_rdoor_oak"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_oak_6l]]
+furniture_obj = "obj.poh_dungeon_door_oak"
+marker = "loc.poh_oubliette_6_l"
+built = "loc.poh_dungeon_ldoor_oak"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_oak_6r]]
+furniture_obj = "obj.poh_dungeon_door_oak"
+marker = "loc.poh_oubliette_6_r"
+built = "loc.poh_dungeon_rdoor_oak"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_oak_7l]]
+furniture_obj = "obj.poh_dungeon_door_oak"
+marker = "loc.poh_oubliette_7_l"
+built = "loc.poh_dungeon_ldoor_oak"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_oak_7r]]
+furniture_obj = "obj.poh_dungeon_door_oak"
+marker = "loc.poh_oubliette_7_r"
+built = "loc.poh_dungeon_rdoor_oak"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_steel_4l]]
+furniture_obj = "obj.poh_dungeon_door_steel"
+marker = "loc.poh_dungeon_4l"
+built = "loc.poh_dungeon_ldoor_steel"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_steel_4r]]
+furniture_obj = "obj.poh_dungeon_door_steel"
+marker = "loc.poh_dungeon_4r"
+built = "loc.poh_dungeon_rdoor_steel"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_steel_5l]]
+furniture_obj = "obj.poh_dungeon_door_steel"
+marker = "loc.poh_dungeon_5l"
+built = "loc.poh_dungeon_ldoor_steel"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_steel_5r]]
+furniture_obj = "obj.poh_dungeon_door_steel"
+marker = "loc.poh_dungeon_5r"
+built = "loc.poh_dungeon_rdoor_steel"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_steel_6l]]
+furniture_obj = "obj.poh_dungeon_door_steel"
+marker = "loc.poh_oubliette_6_l"
+built = "loc.poh_dungeon_ldoor_steel"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_steel_6r]]
+furniture_obj = "obj.poh_dungeon_door_steel"
+marker = "loc.poh_oubliette_6_r"
+built = "loc.poh_dungeon_rdoor_steel"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_steel_7l]]
+furniture_obj = "obj.poh_dungeon_door_steel"
+marker = "loc.poh_oubliette_7_l"
+built = "loc.poh_dungeon_ldoor_steel"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_steel_7r]]
+furniture_obj = "obj.poh_dungeon_door_steel"
+marker = "loc.poh_oubliette_7_r"
+built = "loc.poh_dungeon_rdoor_steel"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_marble_4l]]
+furniture_obj = "obj.poh_dungeon_door_marble"
+marker = "loc.poh_dungeon_4l"
+built = "loc.poh_dungeon_ldoor_marble"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_marble_4r]]
+furniture_obj = "obj.poh_dungeon_door_marble"
+marker = "loc.poh_dungeon_4r"
+built = "loc.poh_dungeon_rdoor_marble"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_marble_5l]]
+furniture_obj = "obj.poh_dungeon_door_marble"
+marker = "loc.poh_dungeon_5l"
+built = "loc.poh_dungeon_ldoor_marble"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_marble_5r]]
+furniture_obj = "obj.poh_dungeon_door_marble"
+marker = "loc.poh_dungeon_5r"
+built = "loc.poh_dungeon_rdoor_marble"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_marble_6l]]
+furniture_obj = "obj.poh_dungeon_door_marble"
+marker = "loc.poh_oubliette_6_l"
+built = "loc.poh_dungeon_ldoor_marble"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_marble_6r]]
+furniture_obj = "obj.poh_dungeon_door_marble"
+marker = "loc.poh_oubliette_6_r"
+built = "loc.poh_dungeon_rdoor_marble"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_marble_7l]]
+furniture_obj = "obj.poh_dungeon_door_marble"
+marker = "loc.poh_oubliette_7_l"
+built = "loc.poh_dungeon_ldoor_marble"
+
+[[dbrow.construction_multi_tile_poh_dungeon_door_marble_7r]]
+furniture_obj = "obj.poh_dungeon_door_marble"
+marker = "loc.poh_oubliette_7_r"
+built = "loc.poh_dungeon_rdoor_marble"
+
+[[dbrow.construction_multi_tile_poh_oubliette_pool_mid]]
+furniture_obj = "obj.poh_oubliette_pool"
+marker = "loc.poh_oubliette_1"
+built = "loc.poh_oubliette_pool_mid"
+
+[[dbrow.construction_multi_tile_poh_oubliette_pool_side]]
+furniture_obj = "obj.poh_oubliette_pool"
+marker = "loc.poh_oubliette_1_side"
+built = "loc.poh_oubliette_pool_side"
+
+[[dbrow.construction_multi_tile_poh_oubliette_pool_corner]]
+furniture_obj = "obj.poh_oubliette_pool"
+marker = "loc.poh_oubliette_1_corner"
+built = "loc.poh_oubliette_pool_corner"
+
+[[dbrow.construction_multi_tile_poh_oubliette_spikes_mid]]
+furniture_obj = "obj.poh_oubliette_spikes"
+marker = "loc.poh_oubliette_1"
+built = "loc.poh_oubliette_spikes_mid"
+
+[[dbrow.construction_multi_tile_poh_oubliette_spikes_side]]
+furniture_obj = "obj.poh_oubliette_spikes"
+marker = "loc.poh_oubliette_1_side"
+built = "loc.poh_oubliette_spikes_side"
+
+[[dbrow.construction_multi_tile_poh_oubliette_spikes_corner]]
+furniture_obj = "obj.poh_oubliette_spikes"
+marker = "loc.poh_oubliette_1_corner"
+built = "loc.poh_oubliette_spikes_corner"
+
+[[dbrow.construction_multi_tile_poh_cage_dungeon_oak_front]]
+furniture_obj = "obj.poh_cage_dungeon_oak"
+marker = "loc.poh_oubliette_2_front"
+built = "loc.poh_cage_dungeon_oak"
+
+[[dbrow.construction_multi_tile_poh_cage_dungeon_oak_door]]
+furniture_obj = "obj.poh_cage_dungeon_oak"
+marker = "loc.poh_oubliette_2_door"
+built = "loc.poh_cage_dungeon_oak_door"
+
+[[dbrow.construction_multi_tile_poh_cage_dungeon_oak_steel_front]]
+furniture_obj = "obj.poh_cage_dungeon_oak+steel"
+marker = "loc.poh_oubliette_2_front"
+built = "loc.poh_cage_dungeon_oak+steel"
+
+[[dbrow.construction_multi_tile_poh_cage_dungeon_oak_steel_door]]
+furniture_obj = "obj.poh_cage_dungeon_oak+steel"
+marker = "loc.poh_oubliette_2_door"
+built = "loc.poh_cage_dungeon_oak+steel_door"
+
+[[dbrow.construction_multi_tile_poh_cage_dungeon_steel_front]]
+furniture_obj = "obj.poh_cage_dungeon_steel"
+marker = "loc.poh_oubliette_2_front"
+built = "loc.poh_cage_dungeon_steel"
+
+[[dbrow.construction_multi_tile_poh_cage_dungeon_steel_door]]
+furniture_obj = "obj.poh_cage_dungeon_steel"
+marker = "loc.poh_oubliette_2_door"
+built = "loc.poh_cage_dungeon_steel_door"
+
+[[dbrow.construction_multi_tile_poh_cage_dungeon_steel_spikes_front]]
+furniture_obj = "obj.poh_cage_dungeon_steel+spikes"
+marker = "loc.poh_oubliette_2_front"
+built = "loc.poh_cage_dungeon_steel+spikes"
+
+[[dbrow.construction_multi_tile_poh_cage_dungeon_steel_spikes_door]]
+furniture_obj = "obj.poh_cage_dungeon_steel+spikes"
+marker = "loc.poh_oubliette_2_door"
+built = "loc.poh_cage_dungeon_steel+spikes_door"
+
+[[dbrow.construction_multi_tile_poh_cage_dungeon_bones_front]]
+furniture_obj = "obj.poh_cage_dungeon_bones"
+marker = "loc.poh_oubliette_2_front"
+built = "loc.poh_cage_dungeon_bones"
+
+[[dbrow.construction_multi_tile_poh_cage_dungeon_bones_door]]
+furniture_obj = "obj.poh_cage_dungeon_bones"
+marker = "loc.poh_oubliette_2_door"
+built = "loc.poh_cage_dungeon_bones_door"
+
+[[dbrow.construction_multi_tile_poh_hedge1_end]]
+furniture_obj = "obj.poh_hedge1"
+marker = "loc.poh_posh_garden_5end"
+built = "loc.poh_hedgeend1"
+
+[[dbrow.construction_multi_tile_poh_hedge1_mid]]
+furniture_obj = "obj.poh_hedge1"
+marker = "loc.poh_posh_garden_5mid"
+built = "loc.poh_hedgemiddle1"
+
+[[dbrow.construction_multi_tile_poh_hedge1_cor]]
+furniture_obj = "obj.poh_hedge1"
+marker = "loc.poh_posh_garden_5cor"
+built = "loc.poh_hedgecorner1"
+
+[[dbrow.construction_multi_tile_poh_hedge2_end]]
+furniture_obj = "obj.poh_hedge2"
+marker = "loc.poh_posh_garden_5end"
+built = "loc.poh_hedgeend2"
+
+[[dbrow.construction_multi_tile_poh_hedge2_mid]]
+furniture_obj = "obj.poh_hedge2"
+marker = "loc.poh_posh_garden_5mid"
+built = "loc.poh_hedgemiddle2"
+
+[[dbrow.construction_multi_tile_poh_hedge2_cor]]
+furniture_obj = "obj.poh_hedge2"
+marker = "loc.poh_posh_garden_5cor"
+built = "loc.poh_hedgecorner2"
+
+[[dbrow.construction_multi_tile_poh_hedge3_end]]
+furniture_obj = "obj.poh_hedge3"
+marker = "loc.poh_posh_garden_5end"
+built = "loc.poh_hedgeend3"
+
+[[dbrow.construction_multi_tile_poh_hedge3_mid]]
+furniture_obj = "obj.poh_hedge3"
+marker = "loc.poh_posh_garden_5mid"
+built = "loc.poh_hedgemiddle3"
+
+[[dbrow.construction_multi_tile_poh_hedge3_cor]]
+furniture_obj = "obj.poh_hedge3"
+marker = "loc.poh_posh_garden_5cor"
+built = "loc.poh_hedgecorner3"
+
+[[dbrow.construction_multi_tile_poh_hedge4_end]]
+furniture_obj = "obj.poh_hedge4"
+marker = "loc.poh_posh_garden_5end"
+built = "loc.poh_hedgeend4"
+
+[[dbrow.construction_multi_tile_poh_hedge4_mid]]
+furniture_obj = "obj.poh_hedge4"
+marker = "loc.poh_posh_garden_5mid"
+built = "loc.poh_hedgemiddle4"
+
+[[dbrow.construction_multi_tile_poh_hedge4_cor]]
+furniture_obj = "obj.poh_hedge4"
+marker = "loc.poh_posh_garden_5cor"
+built = "loc.poh_hedgecorner4"
+
+[[dbrow.construction_multi_tile_poh_hedge5_end]]
+furniture_obj = "obj.poh_hedge5"
+marker = "loc.poh_posh_garden_5end"
+built = "loc.poh_hedgeend5"
+
+[[dbrow.construction_multi_tile_poh_hedge5_mid]]
+furniture_obj = "obj.poh_hedge5"
+marker = "loc.poh_posh_garden_5mid"
+built = "loc.poh_hedgemiddle5"
+
+[[dbrow.construction_multi_tile_poh_hedge5_cor]]
+furniture_obj = "obj.poh_hedge5"
+marker = "loc.poh_posh_garden_5cor"
+built = "loc.poh_hedgecorner5"
+
+[[dbrow.construction_multi_tile_poh_hedge6_end]]
+furniture_obj = "obj.poh_hedge6"
+marker = "loc.poh_posh_garden_5end"
+built = "loc.poh_hedgeend6"
+
+[[dbrow.construction_multi_tile_poh_hedge6_mid]]
+furniture_obj = "obj.poh_hedge6"
+marker = "loc.poh_posh_garden_5mid"
+built = "loc.poh_hedgemiddle6"
+
+[[dbrow.construction_multi_tile_poh_hedge6_cor]]
+furniture_obj = "obj.poh_hedge6"
+marker = "loc.poh_posh_garden_5cor"
+built = "loc.poh_hedgecorner6"
+
+[[dbrow.construction_multi_tile_poh_hedge7_end]]
+furniture_obj = "obj.poh_hedge7"
+marker = "loc.poh_posh_garden_5end"
+built = "loc.poh_hedgeend7"
+
+[[dbrow.construction_multi_tile_poh_hedge7_mid]]
+furniture_obj = "obj.poh_hedge7"
+marker = "loc.poh_posh_garden_5mid"
+built = "loc.poh_hedgemiddle7"
+
+[[dbrow.construction_multi_tile_poh_hedge7_cor]]
+furniture_obj = "obj.poh_hedge7"
+marker = "loc.poh_posh_garden_5cor"
+built = "loc.poh_hedgecorner7"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_1_feature]]
+furniture_obj = "obj.poh_menagerie_habitat_1"
+marker = "loc.poh_menagerie_habitat_feature"
+built = "loc.poh_menagerie_habitat_feature_1"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_1_ground_middle]]
+furniture_obj = "obj.poh_menagerie_habitat_1"
+marker = "loc.poh_menagerie_habitat_ground_middle"
+built = "loc.poh_menagerie_habitat_ground_middle_1"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_1_ground_side]]
+furniture_obj = "obj.poh_menagerie_habitat_1"
+marker = "loc.poh_menagerie_habitat_ground_side"
+built = "loc.poh_menagerie_habitat_ground_side_1"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_1_ground_corner]]
+furniture_obj = "obj.poh_menagerie_habitat_1"
+marker = "loc.poh_menagerie_habitat_ground_corner"
+built = "loc.poh_menagerie_habitat_ground_corner_1"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_2_feature]]
+furniture_obj = "obj.poh_menagerie_habitat_2"
+marker = "loc.poh_menagerie_habitat_feature"
+built = "loc.poh_menagerie_habitat_feature_2"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_2_ground_middle]]
+furniture_obj = "obj.poh_menagerie_habitat_2"
+marker = "loc.poh_menagerie_habitat_ground_middle"
+built = "loc.poh_menagerie_habitat_ground_middle_2"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_2_ground_side]]
+furniture_obj = "obj.poh_menagerie_habitat_2"
+marker = "loc.poh_menagerie_habitat_ground_side"
+built = "loc.poh_menagerie_habitat_ground_side_2"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_2_ground_corner]]
+furniture_obj = "obj.poh_menagerie_habitat_2"
+marker = "loc.poh_menagerie_habitat_ground_corner"
+built = "loc.poh_menagerie_habitat_ground_corner_2"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_3_feature]]
+furniture_obj = "obj.poh_menagerie_habitat_3"
+marker = "loc.poh_menagerie_habitat_feature"
+built = "loc.poh_menagerie_habitat_feature_3"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_3_ground_middle]]
+furniture_obj = "obj.poh_menagerie_habitat_3"
+marker = "loc.poh_menagerie_habitat_ground_middle"
+built = "loc.poh_menagerie_habitat_ground_middle_3"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_3_ground_side]]
+furniture_obj = "obj.poh_menagerie_habitat_3"
+marker = "loc.poh_menagerie_habitat_ground_side"
+built = "loc.poh_menagerie_habitat_ground_side_3"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_3_ground_corner]]
+furniture_obj = "obj.poh_menagerie_habitat_3"
+marker = "loc.poh_menagerie_habitat_ground_corner"
+built = "loc.poh_menagerie_habitat_ground_corner_3"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_4_feature]]
+furniture_obj = "obj.poh_menagerie_habitat_4"
+marker = "loc.poh_menagerie_habitat_feature"
+built = "loc.poh_menagerie_habitat_feature_4"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_4_ground_middle]]
+furniture_obj = "obj.poh_menagerie_habitat_4"
+marker = "loc.poh_menagerie_habitat_ground_middle"
+built = "loc.poh_menagerie_habitat_ground_middle_4"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_4_ground_side]]
+furniture_obj = "obj.poh_menagerie_habitat_4"
+marker = "loc.poh_menagerie_habitat_ground_side"
+built = "loc.poh_menagerie_habitat_ground_side_4"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_4_ground_corner]]
+furniture_obj = "obj.poh_menagerie_habitat_4"
+marker = "loc.poh_menagerie_habitat_ground_corner"
+built = "loc.poh_menagerie_habitat_ground_corner_4"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_5_feature]]
+furniture_obj = "obj.poh_menagerie_habitat_5"
+marker = "loc.poh_menagerie_habitat_feature"
+built = "loc.poh_menagerie_habitat_feature_5"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_5_ground_middle]]
+furniture_obj = "obj.poh_menagerie_habitat_5"
+marker = "loc.poh_menagerie_habitat_ground_middle"
+built = "loc.poh_menagerie_habitat_ground_middle_5"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_5_ground_side]]
+furniture_obj = "obj.poh_menagerie_habitat_5"
+marker = "loc.poh_menagerie_habitat_ground_side"
+built = "loc.poh_menagerie_habitat_ground_side_5"
+
+[[dbrow.construction_multi_tile_poh_menagerie_habitat_5_ground_corner]]
+furniture_obj = "obj.poh_menagerie_habitat_5"
+marker = "loc.poh_menagerie_habitat_ground_corner"
+built = "loc.poh_menagerie_habitat_ground_corner_5"
+
+[[dbrow.construction_multi_tile_poh_fencing7_posh_garden_4]]
+furniture_obj = "obj.poh_fencing7"
+marker = "loc.poh_posh_garden_4"
+built = "loc.poh_fencing7"
+
+[[dbrow.construction_multi_tile_poh_bookcase_1_study_7]]
+furniture_obj = "obj.poh_bookcase_1"
+marker = "loc.poh_study_7"
+built = "loc.poh_bookcase1"
+
+[[dbrow.construction_multi_tile_poh_bookcase_1_hall2_7]]
+furniture_obj = "obj.poh_bookcase_1"
+marker = "loc.poh_hall2_7"
+built = "loc.poh_bookcase1"
+
+[[dbrow.construction_multi_tile_poh_bookcase_2_study_7]]
+furniture_obj = "obj.poh_bookcase_2"
+marker = "loc.poh_study_7"
+built = "loc.poh_bookcase2"
+
+[[dbrow.construction_multi_tile_poh_bookcase_2_hall2_7]]
+furniture_obj = "obj.poh_bookcase_2"
+marker = "loc.poh_hall2_7"
+built = "loc.poh_bookcase2"
+
+[[dbrow.construction_multi_tile_poh_bookcase_3_study_7]]
+furniture_obj = "obj.poh_bookcase_3"
+marker = "loc.poh_study_7"
+built = "loc.poh_bookcase3"
+
+[[dbrow.construction_multi_tile_poh_bookcase_3_hall2_7]]
+furniture_obj = "obj.poh_bookcase_3"
+marker = "loc.poh_hall2_7"
+built = "loc.poh_bookcase3"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_wall_combat]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_wall_combat"
+built = "loc.poh_boxing_ringwall_white"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_wall_combat_agility]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_wall_combat_agility"
+built = "loc.poh_boxing_ringwall_white"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_wall_ranging_combat]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_wall_ranging_combat"
+built = "loc.poh_boxing_ringwall_white"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_wall_everything]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_wall_everything"
+built = "loc.poh_boxing_ringwall_white"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_wall_redcorner]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_wall_redcorner"
+built = "loc.poh_boxing_ringwall_red"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_wall_bluecorner]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_wall_bluecorner"
+built = "loc.poh_boxing_ringwall_blue"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_wall_cobat_corner]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_wall_cobat_corner"
+built = "loc.poh_boxing_ringwall_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_wall_combat_agility_corner]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_wall_combat_agility_corner"
+built = "loc.poh_boxing_ringwall_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_floor_ne]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_floor_ne"
+built = "loc.poh_boxing_ring_mat_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_floor_nw]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_floor_nw"
+built = "loc.poh_boxing_ring_mat_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_floor_sw]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_floor_sw"
+built = "loc.poh_boxing_ring_mat_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_floor_se]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_floor_se"
+built = "loc.poh_boxing_ring_mat_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_floor_n]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_floor_n"
+built = "loc.poh_boxing_ring_mat_side"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_floor_s]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_floor_s"
+built = "loc.poh_boxing_ring_mat_side"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_floor_side]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_floor_side"
+built = "loc.poh_boxing_ring_mat_side"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_1_gr_1_floor_middle]]
+furniture_obj = "obj.poh_combat_ring_1"
+marker = "loc.poh_gr_1_floor_middle"
+built = "loc.poh_boxing_ring_mat_middle"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_wall_combat]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_wall_combat"
+built = "loc.poh_fencing_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_wall_combat_agility]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_wall_combat_agility"
+built = "loc.poh_fencing_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_wall_ranging_combat]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_wall_ranging_combat"
+built = "loc.poh_fencing_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_wall_everything]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_wall_everything"
+built = "loc.poh_fencing_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_wall_redcorner]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_wall_redcorner"
+built = "loc.poh_fencing_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_wall_bluecorner]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_wall_bluecorner"
+built = "loc.poh_fencing_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_wall_cobat_corner]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_wall_cobat_corner"
+built = "loc.poh_fencing_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_wall_combat_agility_corner]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_wall_combat_agility_corner"
+built = "loc.poh_fencing_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_floor_ne]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_floor_ne"
+built = "loc.poh_fencing_ring_mat_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_floor_nw]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_floor_nw"
+built = "loc.poh_fencing_ring_mat_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_floor_sw]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_floor_sw"
+built = "loc.poh_fencing_ring_mat_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_floor_se]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_floor_se"
+built = "loc.poh_fencing_ring_mat_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_floor_n]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_floor_n"
+built = "loc.poh_fencing_ring_mat_side"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_floor_s]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_floor_s"
+built = "loc.poh_fencing_ring_mat_side"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_floor_side]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_floor_side"
+built = "loc.poh_fencing_ring_mat_side"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_2_gr_1_floor_middle]]
+furniture_obj = "obj.poh_combat_ring_2"
+marker = "loc.poh_gr_1_floor_middle"
+built = "loc.poh_fencing_ring_mat_middle"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_wall_combat]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_wall_combat"
+built = "loc.poh_combat_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_wall_combat_agility]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_wall_combat_agility"
+built = "loc.poh_combat_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_wall_ranging_combat]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_wall_ranging_combat"
+built = "loc.poh_combat_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_wall_everything]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_wall_everything"
+built = "loc.poh_combat_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_wall_redcorner]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_wall_redcorner"
+built = "loc.poh_combat_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_wall_bluecorner]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_wall_bluecorner"
+built = "loc.poh_combat_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_wall_cobat_corner]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_wall_cobat_corner"
+built = "loc.poh_combat_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_wall_combat_agility_corner]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_wall_combat_agility_corner"
+built = "loc.poh_combat_ringwall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_floor_ne]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_floor_ne"
+built = "loc.poh_combat_mat_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_floor_nw]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_floor_nw"
+built = "loc.poh_combat_mat_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_floor_sw]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_floor_sw"
+built = "loc.poh_combat_mat_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_floor_se]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_floor_se"
+built = "loc.poh_combat_mat_corner"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_floor_n]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_floor_n"
+built = "loc.poh_combat_mat_side"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_floor_s]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_floor_s"
+built = "loc.poh_combat_mat_side"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_floor_side]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_floor_side"
+built = "loc.poh_combat_mat_side"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_3_gr_1_floor_middle]]
+furniture_obj = "obj.poh_combat_ring_3"
+marker = "loc.poh_gr_1_floor_middle"
+built = "loc.poh_combat_mat_middle"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_4_gr_1_wall_ranging]]
+furniture_obj = "obj.poh_combat_ring_4"
+marker = "loc.poh_gr_1_wall_ranging"
+built = "loc.poh_magic_circle_wall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_4_gr_1_wall_ranging_agility]]
+furniture_obj = "obj.poh_combat_ring_4"
+marker = "loc.poh_gr_1_wall_ranging_agility"
+built = "loc.poh_magic_circle_wall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_4_gr_1_wall_ranging_combat]]
+furniture_obj = "obj.poh_combat_ring_4"
+marker = "loc.poh_gr_1_wall_ranging_combat"
+built = "loc.poh_magic_circle_wall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_4_gr_1_wall_everything]]
+furniture_obj = "obj.poh_combat_ring_4"
+marker = "loc.poh_gr_1_wall_everything"
+built = "loc.poh_magic_circle_wall"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_4_gr_1_floor_nw]]
+furniture_obj = "obj.poh_combat_ring_4"
+marker = "loc.poh_gr_1_floor_nw"
+built = "loc.poh_magic_circle_mat"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_4_gr_1_floor_se]]
+furniture_obj = "obj.poh_combat_ring_4"
+marker = "loc.poh_gr_1_floor_se"
+built = "loc.poh_magic_circle_mat"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_5_gr_1_wall_agility]]
+furniture_obj = "obj.poh_combat_ring_5"
+marker = "loc.poh_gr_1_wall_agility"
+built = "loc.poh_agility_rail"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_5_gr_1_wall_ranging_agility]]
+furniture_obj = "obj.poh_combat_ring_5"
+marker = "loc.poh_gr_1_wall_ranging_agility"
+built = "loc.poh_agility_rail"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_5_gr_1_wall_combat_agility]]
+furniture_obj = "obj.poh_combat_ring_5"
+marker = "loc.poh_gr_1_wall_combat_agility"
+built = "loc.poh_agility_rail"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_5_gr_1_wall_combat_agility_corner]]
+furniture_obj = "obj.poh_combat_ring_5"
+marker = "loc.poh_gr_1_wall_combat_agility_corner"
+built = "loc.poh_agility_rail"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_5_gr_1_wall_everything]]
+furniture_obj = "obj.poh_combat_ring_5"
+marker = "loc.poh_gr_1_wall_everything"
+built = "loc.poh_agility_rail"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_5_gr_1_floor_nw]]
+furniture_obj = "obj.poh_combat_ring_5"
+marker = "loc.poh_gr_1_floor_nw"
+built = "loc.poh_balancebeam_endl"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_5_gr_1_floor_n]]
+furniture_obj = "obj.poh_combat_ring_5"
+marker = "loc.poh_gr_1_floor_n"
+built = "loc.poh_balancebeam_middle"
+
+[[dbrow.construction_multi_tile_poh_combat_ring_5_gr_1_floor_ne]]
+furniture_obj = "obj.poh_combat_ring_5"
+marker = "loc.poh_gr_1_floor_ne"
+built = "loc.poh_balancebeam_endr"
+
+[[dbrow.construction_multi_tile_poh_menagerie_combatring_1_menagerie_combatring_hotspot]]
+furniture_obj = "obj.poh_menagerie_combatring_1"
+marker = "loc.poh_menagerie_combatring_hotspot"
+built = "loc.poh_menagerie_combatring_1"
+
+[[dbrow.construction_multi_tile_poh_menagerie_combatring_1_menagerie_combatring_mat_hotspot]]
+furniture_obj = "obj.poh_menagerie_combatring_1"
+marker = "loc.poh_menagerie_combatring_mat_hotspot"
+built = "loc.poh_menagerie_combatring_mat"
+
+[[dbrow.construction_multi_tile_poh_menagerie_combatring_2_menagerie_combatring_hotspot]]
+furniture_obj = "obj.poh_menagerie_combatring_2"
+marker = "loc.poh_menagerie_combatring_hotspot"
+built = "loc.poh_menagerie_combatring_2"
+
+[[dbrow.construction_multi_tile_poh_menagerie_combatring_2_menagerie_combatring_mat_hotspot]]
+furniture_obj = "obj.poh_menagerie_combatring_2"
+marker = "loc.poh_menagerie_combatring_mat_hotspot"
+built = "loc.poh_menagerie_combatring_mat"
+
+[[dbrow.construction_multi_tile_poh_menagerie_combatring_3_menagerie_combatring_hotspot]]
+furniture_obj = "obj.poh_menagerie_combatring_3"
+marker = "loc.poh_menagerie_combatring_hotspot"
+built = "loc.poh_menagerie_combatring_3"
+
+[[dbrow.construction_multi_tile_poh_menagerie_combatring_3_menagerie_combatring_mat_hotspot]]
+furniture_obj = "obj.poh_menagerie_combatring_3"
+marker = "loc.poh_menagerie_combatring_mat_hotspot"
+built = "loc.poh_menagerie_combatring_mat"
+
+[[dbrow.construction_multi_tile_poh_oubliette_fire_oubliette_1]]
+furniture_obj = "obj.poh_oubliette_fire"
+marker = "loc.poh_oubliette_1"
+built = "loc.poh_oubliette_invisible_floor_mid"
+
+[[dbrow.construction_multi_tile_poh_oubliette_fire_oubliette_1_side]]
+furniture_obj = "obj.poh_oubliette_fire"
+marker = "loc.poh_oubliette_1_side"
+built = "loc.poh_oubliette_invisible_floor_side"
+
+[[dbrow.construction_multi_tile_poh_oubliette_fire_oubliette_1_corner]]
+furniture_obj = "obj.poh_oubliette_fire"
+marker = "loc.poh_oubliette_1_corner"
+built = "loc.poh_oubliette_invisible_floor_corner"
+
+[[dbrow.construction_multi_tile_poh_oub_monster1_oubliette_1]]
+furniture_obj = "obj.poh_oub_monster1"
+marker = "loc.poh_oubliette_1"
+built = "loc.poh_oubliette_invisible_floor_mid"
+
+[[dbrow.construction_multi_tile_poh_oub_monster1_oubliette_1_side]]
+furniture_obj = "obj.poh_oub_monster1"
+marker = "loc.poh_oubliette_1_side"
+built = "loc.poh_oubliette_invisible_floor_side"
+
+[[dbrow.construction_multi_tile_poh_oub_monster1_oubliette_1_corner]]
+furniture_obj = "obj.poh_oub_monster1"
+marker = "loc.poh_oubliette_1_corner"
+built = "loc.poh_oubliette_invisible_floor_corner"
+
+[[dbrow.construction_multi_tile_poh_oubliette_fire_oubliette_1_type8]]
+furniture_obj = "obj.poh_oubliette_fire"
+marker = "loc.poh_oubliette_1_type8"
+built = "loc.poh_oubliette_floor_fire"
+
+[[dbrow.construction_multi_tile_poh_oubliette_fire_oubliette_1_type8_ogre]]
+furniture_obj = "obj.poh_oubliette_fire"
+marker = "loc.poh_oubliette_1_type8_ogre"
+built = "loc.poh_oubliette_floor_fire"
+
+[[dbrow.construction_multi_tile_poh_oub_monster1_oubliette_1_type8_ogre]]
+furniture_obj = "obj.poh_oub_monster1"
+marker = "loc.poh_oubliette_1_type8_ogre"
+built = "loc.poh_oub_monster1"
+
+[[dbrow.construction_multi_tile_poh_tool_store_1_workshop_3a]]
+furniture_obj = "obj.poh_tool_store_1"
+marker = "loc.poh_workshop_3a"
+built = "loc.poh_tools1"
+
+[[dbrow.construction_multi_tile_poh_tool_store_2_workshop_3a]]
+furniture_obj = "obj.poh_tool_store_2"
+marker = "loc.poh_workshop_3a"
+built = "loc.poh_tools1"
+
+[[dbrow.construction_multi_tile_poh_tool_store_2_workshop_3b]]
+furniture_obj = "obj.poh_tool_store_2"
+marker = "loc.poh_workshop_3b"
+built = "loc.poh_tools2"
+
+[[dbrow.construction_multi_tile_poh_tool_store_3_workshop_3a]]
+furniture_obj = "obj.poh_tool_store_3"
+marker = "loc.poh_workshop_3a"
+built = "loc.poh_tools1"
+
+[[dbrow.construction_multi_tile_poh_tool_store_3_workshop_3b]]
+furniture_obj = "obj.poh_tool_store_3"
+marker = "loc.poh_workshop_3b"
+built = "loc.poh_tools2"
+
+[[dbrow.construction_multi_tile_poh_tool_store_3_workshop_3c]]
+furniture_obj = "obj.poh_tool_store_3"
+marker = "loc.poh_workshop_3c"
+built = "loc.poh_tools3"
+
+[[dbrow.construction_multi_tile_poh_tool_store_4_workshop_3a]]
+furniture_obj = "obj.poh_tool_store_4"
+marker = "loc.poh_workshop_3a"
+built = "loc.poh_tools1"
+
+[[dbrow.construction_multi_tile_poh_tool_store_4_workshop_3b]]
+furniture_obj = "obj.poh_tool_store_4"
+marker = "loc.poh_workshop_3b"
+built = "loc.poh_tools2"
+
+[[dbrow.construction_multi_tile_poh_tool_store_4_workshop_3c]]
+furniture_obj = "obj.poh_tool_store_4"
+marker = "loc.poh_workshop_3c"
+built = "loc.poh_tools3"
+
+[[dbrow.construction_multi_tile_poh_tool_store_4_workshop_3d]]
+furniture_obj = "obj.poh_tool_store_4"
+marker = "loc.poh_workshop_3d"
+built = "loc.poh_tools4"
+
+[[dbrow.construction_multi_tile_poh_tool_store_5_workshop_3a]]
+furniture_obj = "obj.poh_tool_store_5"
+marker = "loc.poh_workshop_3a"
+built = "loc.poh_tools1"
+
+[[dbrow.construction_multi_tile_poh_tool_store_5_workshop_3b]]
+furniture_obj = "obj.poh_tool_store_5"
+marker = "loc.poh_workshop_3b"
+built = "loc.poh_tools2"
+
+[[dbrow.construction_multi_tile_poh_tool_store_5_workshop_3c]]
+furniture_obj = "obj.poh_tool_store_5"
+marker = "loc.poh_workshop_3c"
+built = "loc.poh_tools3"
+
+[[dbrow.construction_multi_tile_poh_tool_store_5_workshop_3d]]
+furniture_obj = "obj.poh_tool_store_5"
+marker = "loc.poh_workshop_3d"
+built = "loc.poh_tools4"
+
+[[dbrow.construction_multi_tile_poh_tool_store_5_workshop_3e]]
+furniture_obj = "obj.poh_tool_store_5"
+marker = "loc.poh_workshop_3e"
+built = "loc.poh_tools5"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_1_kitchen_2]]
+furniture_obj = "obj.poh_kitchen_shelves_1"
+marker = "loc.poh_kitchen_2"
+built = "loc.poh_kitchen_shelves_1"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_1_kitchen_2_crockery]]
+furniture_obj = "obj.poh_kitchen_shelves_1"
+marker = "loc.poh_kitchen_2_crockery"
+built = "loc.poh_kitchen_crockery_1"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_2_kitchen_2]]
+furniture_obj = "obj.poh_kitchen_shelves_2"
+marker = "loc.poh_kitchen_2"
+built = "loc.poh_kitchen_shelves_2"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_2_kitchen_2_crockery]]
+furniture_obj = "obj.poh_kitchen_shelves_2"
+marker = "loc.poh_kitchen_2_crockery"
+built = "loc.poh_kitchen_crockery_2"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_3_kitchen_2]]
+furniture_obj = "obj.poh_kitchen_shelves_3"
+marker = "loc.poh_kitchen_2"
+built = "loc.poh_kitchen_shelves_3"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_3_kitchen_2_crockery]]
+furniture_obj = "obj.poh_kitchen_shelves_3"
+marker = "loc.poh_kitchen_2_crockery"
+built = "loc.poh_kitchen_crockery_3"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_4_kitchen_2]]
+furniture_obj = "obj.poh_kitchen_shelves_4"
+marker = "loc.poh_kitchen_2"
+built = "loc.poh_kitchen_shelves_4"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_4_kitchen_2_crockery]]
+furniture_obj = "obj.poh_kitchen_shelves_4"
+marker = "loc.poh_kitchen_2_crockery"
+built = "loc.poh_kitchen_crockery_4"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_5_kitchen_2]]
+furniture_obj = "obj.poh_kitchen_shelves_5"
+marker = "loc.poh_kitchen_2"
+built = "loc.poh_kitchen_shelves_5"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_5_kitchen_2_crockery]]
+furniture_obj = "obj.poh_kitchen_shelves_5"
+marker = "loc.poh_kitchen_2_crockery"
+built = "loc.poh_kitchen_crockery_5"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_6_kitchen_2]]
+furniture_obj = "obj.poh_kitchen_shelves_6"
+marker = "loc.poh_kitchen_2"
+built = "loc.poh_kitchen_shelves_6"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_6_kitchen_2_crockery]]
+furniture_obj = "obj.poh_kitchen_shelves_6"
+marker = "loc.poh_kitchen_2_crockery"
+built = "loc.poh_kitchen_crockery_6"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_7_kitchen_2]]
+furniture_obj = "obj.poh_kitchen_shelves_7"
+marker = "loc.poh_kitchen_2"
+built = "loc.poh_kitchen_shelves_7"
+
+[[dbrow.construction_multi_tile_poh_kitchen_shelves_7_kitchen_2_crockery]]
+furniture_obj = "obj.poh_kitchen_shelves_7"
+marker = "loc.poh_kitchen_2_crockery"
+built = "loc.poh_kitchen_crockery_7"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_parlour_4_middle]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_parlour_4_middle"
+built = "loc.poh_deadman_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_parlour_4_side]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_parlour_4_side"
+built = "loc.poh_deadman_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_parlour_4_corner]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_parlour_4_corner"
+built = "loc.poh_deadman_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_bedroom_5_middle]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_bedroom_5_middle"
+built = "loc.poh_deadman_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_bedroom_5_side]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_bedroom_5_side"
+built = "loc.poh_deadman_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_bedroom_5_corner]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_bedroom_5_corner"
+built = "loc.poh_deadman_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_chapel_5_middle]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_chapel_5_middle"
+built = "loc.poh_deadman_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_chapel_5_side]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_chapel_5_side"
+built = "loc.poh_deadman_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_chapel_5_corner]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_chapel_5_corner"
+built = "loc.poh_deadman_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_telenexus_2_middle]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_telenexus_2_middle"
+built = "loc.poh_deadman_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_telenexus_2_side]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_telenexus_2_side"
+built = "loc.poh_deadman_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_telenexus_2_corner]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_telenexus_2_corner"
+built = "loc.poh_deadman_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_parlour_4_middle]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_parlour_4_middle"
+built = "loc.poh_league5_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_parlour_4_side]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_parlour_4_side"
+built = "loc.poh_league5_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_parlour_4_corner]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_parlour_4_corner"
+built = "loc.poh_league5_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_bedroom_5_middle]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_bedroom_5_middle"
+built = "loc.poh_league5_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_bedroom_5_side]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_bedroom_5_side"
+built = "loc.poh_league5_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_bedroom_5_corner]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_bedroom_5_corner"
+built = "loc.poh_league5_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_chapel_5_middle]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_chapel_5_middle"
+built = "loc.poh_league5_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_chapel_5_side]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_chapel_5_side"
+built = "loc.poh_league5_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_chapel_5_corner]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_chapel_5_corner"
+built = "loc.poh_league5_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_telenexus_2_middle]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_telenexus_2_middle"
+built = "loc.poh_league5_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_telenexus_2_side]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_telenexus_2_side"
+built = "loc.poh_league5_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_telenexus_2_corner]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_telenexus_2_corner"
+built = "loc.poh_league5_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_rug_2_hall1_1_middle]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_hall1_1_middle"
+built = "loc.poh_rugmiddle2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_hall1_1_side]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_hall1_1_side"
+built = "loc.poh_rugside2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_hall1_1_corner]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_hall1_1_corner"
+built = "loc.poh_rugcorner2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_hall2_1_middle]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_hall2_1_middle"
+built = "loc.poh_rugmiddle2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_hall2_1_side]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_hall2_1_side"
+built = "loc.poh_rugside2"
+
+[[dbrow.construction_multi_tile_poh_rug_2_hall2_1_corner]]
+furniture_obj = "obj.poh_rug_2"
+marker = "loc.poh_hall2_1_corner"
+built = "loc.poh_rugcorner2"
+
+[[dbrow.construction_multi_tile_poh_rug_3_hall1_1_middle]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_hall1_1_middle"
+built = "loc.poh_rugmiddle3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_hall1_1_side]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_hall1_1_side"
+built = "loc.poh_rugside3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_hall1_1_corner]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_hall1_1_corner"
+built = "loc.poh_rugcorner3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_hall2_1_middle]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_hall2_1_middle"
+built = "loc.poh_rugmiddle3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_hall2_1_side]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_hall2_1_side"
+built = "loc.poh_rugside3"
+
+[[dbrow.construction_multi_tile_poh_rug_3_hall2_1_corner]]
+furniture_obj = "obj.poh_rug_3"
+marker = "loc.poh_hall2_1_corner"
+built = "loc.poh_rugcorner3"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_hall1_1_middle]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_hall1_1_middle"
+built = "loc.poh_deadman_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_hall1_1_side]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_hall1_1_side"
+built = "loc.poh_deadman_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_hall1_1_corner]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_hall1_1_corner"
+built = "loc.poh_deadman_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_hall2_1_middle]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_hall2_1_middle"
+built = "loc.poh_deadman_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_hall2_1_side]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_hall2_1_side"
+built = "loc.poh_deadman_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_deadman_hall2_1_corner]]
+furniture_obj = "obj.poh_rug_deadman"
+marker = "loc.poh_hall2_1_corner"
+built = "loc.poh_deadman_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_hall1_1_middle]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_hall1_1_middle"
+built = "loc.poh_league5_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_hall1_1_side]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_hall1_1_side"
+built = "loc.poh_league5_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_hall1_1_corner]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_hall1_1_corner"
+built = "loc.poh_league5_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_hall2_1_middle]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_hall2_1_middle"
+built = "loc.poh_league5_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_hall2_1_side]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_hall2_1_side"
+built = "loc.poh_league5_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_hall2_1_corner]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_hall2_1_corner"
+built = "loc.poh_league5_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_leaguehall_middle]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_leaguehall_rug_middle_hotspot"
+built = "loc.poh_league5_rugmiddle"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_leaguehall_side]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_league5_rugside"
+
+[[dbrow.construction_multi_tile_poh_rug_league_5_leaguehall_corner]]
+furniture_obj = "obj.poh_rug_league_5"
+marker = "loc.poh_leaguehall_rug_corner_hotspot"
+built = "loc.poh_league5_rugcorner"
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_01]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_corner_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_01"
+tile = 0
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_02]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_02"
+tile = 1
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_03]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_03"
+tile = 2
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_04]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_04"
+tile = 3
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_05]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_05"
+tile = 4
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_06]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_corner_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_06"
+tile = 5
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_07]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_07"
+tile = 6
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_08]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_middle_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_08"
+tile = 7
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_09]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_middle_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_09"
+tile = 8
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_10]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_middle_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_10"
+tile = 9
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_11]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_middle_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_11"
+tile = 10
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_12]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_12"
+tile = 11
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_13]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_13"
+tile = 12
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_14]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_middle_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_14"
+tile = 13
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_15]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_middle_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_15"
+tile = 14
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_16]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_middle_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_16"
+tile = 15
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_17]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_middle_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_17"
+tile = 16
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_18]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_18"
+tile = 17
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_19]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_corner_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_19"
+tile = 18
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_20]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_20"
+tile = 19
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_21]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_21"
+tile = 20
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_22]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_22"
+tile = 21
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_23]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_side_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_23"
+tile = 22
+
+[[dbrow.construction_multi_tile_poh_leaguehall_rug_trailblazer_24]]
+furniture_obj = "obj.poh_leaguehall_rug_trailblazer"
+marker = "loc.poh_leaguehall_rug_corner_hotspot"
+built = "loc.poh_leaguehall_rug_trailblazer_24"
+tile = 23
