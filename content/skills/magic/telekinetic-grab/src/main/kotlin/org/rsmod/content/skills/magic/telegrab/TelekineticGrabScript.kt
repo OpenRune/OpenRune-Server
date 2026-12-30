@@ -54,8 +54,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.grab(obj: Obj) {
-        val spellObj = ServerCacheManager.getItem(TelekineticGrab.SPELL_OBJ) ?: return
-        val spell = spells.getObjSpell(spellObj) ?: return
+        val spellObj = checkNotNull(ServerCacheManager.getItem(TelekineticGrab.SPELL_OBJ)) { "No item for spell: ${TelekineticGrab.SPELL_OBJ}" }
+        val spell = checkNotNull(spells.getObjSpell(spellObj)) { "No spell for item: ${TelekineticGrab.SPELL_OBJ}" }
         val type = ServerCacheManager.getItem(obj.type) ?: return
         if (objInteractions.hasScriptedTake(obj, type)) {
             mes(Constants.dm_default)
