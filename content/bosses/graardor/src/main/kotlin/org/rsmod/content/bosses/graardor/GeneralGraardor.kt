@@ -86,7 +86,8 @@ class GeneralGraardor @Inject constructor(deps: BossDeps) : BossPluginScript(dep
         private const val BODYGUARD_CATEGORY = "category.godwars_bandos_bodyguard"
         private const val BODYGUARD_SEARCH_RADIUS = 10
 
-        private val ROOM = area(spawnTile(-8, -7), spawnTile(4, 11))
+        /** The room and its door tile. */
+        private val ROOM = area(spawnTile(-9, -7), spawnTile(4, 11))
 
         private val SHOCKWAVE =
             ProjectileConfig.fixed(

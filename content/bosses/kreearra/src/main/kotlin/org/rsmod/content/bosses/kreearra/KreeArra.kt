@@ -110,10 +110,13 @@ class KreeArra @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
 
             phase("combat") {
                 weightedSelectorRandom {
+                    val outOfReach = Unchallenged and !WithinMeleeRange
                     +random(windRanged, weight = 1, requires = !Unchallenged)
                     +random(magic, weight = 1, requires = !Unchallenged)
                     +random(claw, weight = 1, requires = Unchallenged and WithinMeleeRange)
-                    +random(swoop, weight = 1, requires = Unchallenged and !WithinMeleeRange)
+                    +random(swoop, weight = 1, requires = outOfReach and !SwoopBlocked)
+                    +random(windRanged, weight = 1, requires = outOfReach and SwoopBlocked)
+                    +random(magic, weight = 1, requires = outOfReach and SwoopBlocked)
                 }
             }
         }
@@ -159,7 +162,8 @@ class KreeArra @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
         // UNVERIFIED: 140 of 313 recorded tornadoes pushed the player.
         private const val BLOW_BACK_PERCENT = 45
 
-        private val ROOM = area(spawnTile(-8, -6), spawnTile(10, 6))
+        /** The room and its door tile, where players arrive. */
+        private val ROOM = area(spawnTile(-8, -7), spawnTile(10, 6))
 
         // UNVERIFIED: how flight time grows with distance; every recorded one was six tiles away.
         private val TORNADO =
@@ -179,6 +183,13 @@ class KreeArra @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
                 npc.vars["varn.lastcombat"] + constants.combat_activecombat_delay <
                     npc.currentMapClock
             }
+
+        // UNVERIFIED: tornadoes when his bodyguards stand in the way of a swoop.
+        private val SwoopBlocked =
+            Condition.LastAbility("swoop") and
+                Condition.Custom { npc, _ ->
+                    npc.lastMovement <= npc.currentMapClock - SWOOP_TICKS
+                }
     }
 }
 
