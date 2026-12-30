@@ -1,0 +1,108 @@
+[[varp]]
+id = "varp.saved_look_kits_1"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.saved_look_kits_2"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.saved_look_kits_3"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.saved_look_kits_4"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.saved_look_colours"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.saved_look_kit_head"
+varp = "varp.saved_look_kits_1"
+startBit = 0
+endBit = 14
+
+[[varbit]]
+id = "varbit.saved_look_kit_jaw"
+varp = "varp.saved_look_kits_1"
+startBit = 15
+endBit = 29
+
+[[varbit]]
+id = "varbit.saved_look_kit_torso"
+varp = "varp.saved_look_kits_2"
+startBit = 0
+endBit = 14
+
+[[varbit]]
+id = "varbit.saved_look_kit_arms"
+varp = "varp.saved_look_kits_2"
+startBit = 15
+endBit = 29
+
+[[varbit]]
+id = "varbit.saved_look_kit_hands"
+varp = "varp.saved_look_kits_3"
+startBit = 0
+endBit = 14
+
+[[varbit]]
+id = "varbit.saved_look_kit_legs"
+varp = "varp.saved_look_kits_3"
+startBit = 15
+endBit = 29
+
+[[varbit]]
+id = "varbit.saved_look_kit_feet"
+varp = "varp.saved_look_kits_4"
+startBit = 0
+endBit = 14
+
+[[varbit]]
+id = "varbit.saved_look_body_type"
+varp = "varp.saved_look_kits_4"
+startBit = 15
+endBit = 15
+
+[[varbit]]
+id = "varbit.saved_look_stored"
+varp = "varp.saved_look_kits_4"
+startBit = 16
+endBit = 16
+
+[[varbit]]
+id = "varbit.saved_look_colour_hair"
+varp = "varp.saved_look_colours"
+startBit = 0
+endBit = 5
+
+[[varbit]]
+id = "varbit.saved_look_colour_torso"
+varp = "varp.saved_look_colours"
+startBit = 6
+endBit = 11
+
+[[varbit]]
+id = "varbit.saved_look_colour_legs"
+varp = "varp.saved_look_colours"
+startBit = 12
+endBit = 17
+
+[[varbit]]
+id = "varbit.saved_look_colour_feet"
+varp = "varp.saved_look_colours"
+startBit = 18
+endBit = 23
+
+[[varbit]]
+id = "varbit.saved_look_colour_skin"
+varp = "varp.saved_look_colours"
+startBit = 24
+endBit = 29

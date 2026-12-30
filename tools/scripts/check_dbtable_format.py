@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Fail when a change adds db tables with the old Kotlin DSL, and write converted TOML.
+"""Convert Kotlin DSL db tables to TOML when a change adds or edits them.
 
-Only files changed against --base are inspected, and only tables that the change
-adds. Existing tables already on the base branch are left alone. The packer reads
-TOML from pack/src/main/resources/pack/dbtables/. This check does not need a cache
-build.
+Only files changed against --base are inspected. A PR that does not add or edit a
+Kotlin DSL table passes. With --apply, a complete conversion rewrites the tree
+and exits 2. Incomplete conversions still fail. The packer reads TOML from
+pack/src/main/resources/pack/dbtables/. This check does not need a cache build.
 """
 
 from __future__ import annotations
@@ -52,6 +52,7 @@ def main() -> int:
     parser.add_argument("--root", default=".")
     parser.add_argument("--report", required=True)
     parser.add_argument("--base", default="origin/main", help="ref to diff against")
+    parser.add_argument("--apply", action="store_true", help="rewrite convertible DSL tables as TOML")
     args = parser.parse_args()
 
     root = Path(args.root).resolve()
@@ -66,15 +67,36 @@ def main() -> int:
     sources = dsl_sources(root, args.base)
     converted: list[Converted] = []
     for source in sources:
-        converted.extend(new_tables(root, source, args.base))
+        converted.extend(convert_file(source))
 
     for item in converted:
         (converted_dir / f"{item.table}.toml").write_text(item.toml, encoding="utf-8")
 
+    if not sources:
+        report = build_report(root, sources, converted)
+        (report_dir / "report.txt").write_text(report, encoding="utf-8")
+        sys.stdout.write(report)
+        return 0
+
+    if args.apply:
+        applied, edits, reason = apply_conversion(root, sources, converted)
+        if applied:
+            report = build_apply_report(edits)
+            (report_dir / "report.txt").write_text(report, encoding="utf-8")
+            (report_dir / "edits.txt").write_text("\n".join(edits) + "\n", encoding="utf-8")
+            sys.stdout.write(report)
+            return 2
+        report = build_report(root, sources, converted)
+        if reason:
+            report += f"\n{reason}\n"
+        (report_dir / "report.txt").write_text(report, encoding="utf-8")
+        sys.stdout.write(report)
+        return 1
+
     report = build_report(root, sources, converted)
     (report_dir / "report.txt").write_text(report, encoding="utf-8")
     sys.stdout.write(report)
-    return 1 if sources else 0
+    return 1
 
 
 def dsl_sources(root: Path, base: str) -> list[Path]:
@@ -87,38 +109,10 @@ def dsl_sources(root: Path, base: str) -> list[Path]:
         path = root / relative
         if not path.is_file():
             continue
-        if new_tables(root, path, base) or new_packed_override(root, path, base):
+        text = path.read_text(encoding="utf-8")
+        if DSL.search(text) or packed_override(text):
             hits.append(path)
     return hits
-
-
-def new_tables(root: Path, path: Path, base: str) -> list[Converted]:
-    relative = path.relative_to(root).as_posix()
-    current = path.read_text(encoding="utf-8")
-    previous = base_text(root, base, relative)
-    added = table_names(current) - table_names(previous)
-    if not added and not (DSL.search(current) and not table_names(previous) and path_is_new(root, base, relative)):
-        return []
-    converted = [item for item in convert_file(path) if item.table in added or not table_names(previous)]
-    if converted:
-        return converted
-    if added:
-        return [Converted(name, "", path) for name in sorted(added)]
-    return []
-
-
-def new_packed_override(root: Path, path: Path, base: str) -> bool:
-    relative = path.relative_to(root).as_posix()
-    current = path.read_text(encoding="utf-8")
-    if not packed_override(current):
-        return False
-    return not packed_override(base_text(root, base, relative))
-
-
-def table_names(text: str) -> set[str]:
-    return {match.group(1) for match in TABLE.finditer(text)} | {
-        match.group(1) for match in PRODUCTION.finditer(text)
-    }
 
 
 def changed_kotlin(root: Path, base: str) -> list[str]:
@@ -129,16 +123,6 @@ def changed_kotlin(root: Path, base: str) -> list[str]:
     names.update(run_git(root, "diff", "--name-only", "--diff-filter=ACMR", "HEAD", "--", "*.kt").splitlines())
     names.update(run_git(root, "ls-files", "--others", "--exclude-standard", "--", "*.kt").splitlines())
     return sorted(name.replace("\\", "/") for name in names if name.endswith(".kt"))
-
-
-def base_text(root: Path, base: str, relative: str) -> str:
-    merge = (run_git(root, "merge-base", base, "HEAD") or "").strip() or base
-    shown = run_git(root, "show", f"{merge}:{relative}", check=False)
-    return shown if shown is not None else ""
-
-
-def path_is_new(root: Path, base: str, relative: str) -> bool:
-    return base_text(root, base, relative) == ""
 
 
 def run_git(root: Path, *args: str, check: bool = True) -> str | None:
@@ -421,6 +405,192 @@ def suggested_path(root: Path, item: Converted) -> str:
     return f"pack/src/main/resources/pack/dbtables/{item.table}.toml"
 
 
+def conversion_complete(source: Path, converted: list[Converted]) -> bool:
+    text = source.read_text(encoding="utf-8")
+    expected = {match.group(1) for match in TABLE.finditer(text)} | {
+        match.group(1) for match in PRODUCTION.finditer(text)
+    }
+    got = {item.table: item.toml for item in converted if item.source == source}
+    if expected and set(got) != expected:
+        return False
+    if packed_override(text) and not expected:
+        return True
+    if not expected:
+        return False
+    for toml in got.values():
+        if not toml.strip() or "Conversion needs a manual rewrite" in toml:
+            return False
+        if 'serializer = "production"' in toml:
+            if "[[dbrow." not in toml:
+                return False
+            continue
+        if "[columns]" not in toml:
+            return False
+        columns = toml.split("[columns]", 1)[1]
+        if not re.search(r"^[A-Za-z0-9_]+ = ", columns, re.M):
+            return False
+        if "[[dbrow." not in toml:
+            return False
+    return True
+
+
+def declared_names(text: str) -> set[str]:
+    return set(re.findall(r"\b(?:object|class|fun)\s+([A-Za-z_][A-Za-z0-9_]*)", text))
+
+
+def rewrite_plugin_pack(text: str) -> str | None:
+    if not packed_override(text):
+        return None
+    updated = re.sub(
+        r"\n\s*override fun dbTables\(\):[^\n]*\n?",
+        "\n",
+        text,
+        count=1,
+    )
+    updated = re.sub(r"\nimport dev\.openrune\.definition\.dbtables\.DBTable\n", "\n", updated)
+    updated = re.sub(
+        r"class (\w+PluginPack) : PluginPack\(\) \{\s*\}",
+        r"class \1 : PluginPack()",
+        updated,
+    )
+    return updated if updated != text else None
+
+
+def gamevals_file(root: Path, toml_path: Path) -> Path:
+    relative = toml_path.relative_to(root).as_posix()
+    pack = re.search(r"(.*/pack)/src/main/resources/", relative)
+    if pack:
+        module = pack.group(1)[: -len("/pack")] if pack.group(1).endswith("/pack") else pack.group(1)
+        for candidate in (
+            root / module / "src/main/resources/gamevals.toml",
+            root / pack.group(1) / "src/main/resources/gamevals.toml",
+        ):
+            if candidate.is_file() or candidate.parent.is_dir():
+                return candidate
+    module = re.search(r"(.*/content/.+?)/pack/", relative)
+    if module:
+        return root / module.group(1) / "src/main/resources/gamevals.toml"
+    return root / "or-cache/src/main/resources/gamevals.toml"
+
+
+def gameval_section_names(text: str, table: str) -> set[str]:
+    match = re.search(rf"^\[gamevals\.{re.escape(table)}\]\s*$", text, re.M)
+    if not match:
+        return set()
+    rest = text[match.end() :]
+    next_header = re.search(r"^\[", rest, re.M)
+    body = rest[: next_header.start()] if next_header else rest
+    return {found.group(1) for found in re.finditer(r"^([A-Za-z0-9_]+)\s*=", body, re.M)}
+
+
+def ensure_gamevals(root: Path, path: Path, tables: set[str], rows: set[str]) -> list[str]:
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    edits: list[str] = []
+    relative = path.relative_to(root).as_posix()
+    for table, names in (("dbtable", tables), ("dbrow", rows)):
+        missing = [name for name in sorted(names) if name not in gameval_section_names(text, table)]
+        if not missing:
+            continue
+        block = "".join(f"{name} = -1\n" for name in missing)
+        header = f"[gamevals.{table}]"
+        if header in text:
+            text = text.replace(header + "\n", header + "\n" + block, 1)
+        else:
+            if text and not text.endswith("\n"):
+                text += "\n"
+            if text:
+                text += "\n"
+            text += header + "\n" + block
+        edits.extend(f"added {table}.{name} = -1 in {relative}" for name in missing)
+    if edits:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return edits
+
+
+def remaining_references(root: Path, names: set[str], ignore: set[Path]) -> list[str]:
+    hits: list[str] = []
+    if not names:
+        return hits
+    pattern = re.compile(r"\b(?:" + "|".join(re.escape(name) for name in sorted(names)) + r")\b")
+    for folder in ("content", "api", "or-cache"):
+        base = root / folder
+        if not base.is_dir():
+            continue
+        for path in base.rglob("*.kt"):
+            if path in ignore or "/src/test/" in path.as_posix() or "/src/integration/" in path.as_posix():
+                continue
+            text = path.read_text(encoding="utf-8")
+            if pattern.search(text):
+                hits.append(path.relative_to(root).as_posix())
+    return hits
+
+
+def apply_conversion(
+    root: Path,
+    sources: list[Path],
+    converted: list[Converted],
+) -> tuple[bool, list[str], str]:
+    by_source: dict[Path, list[Converted]] = {}
+    for item in converted:
+        by_source.setdefault(item.source, []).append(item)
+
+    rewrites: list[tuple[Path, str]] = []
+    deletions: list[Path] = []
+    writes: list[tuple[Path, str]] = []
+    declared: set[str] = set()
+
+    for source in sources:
+        text = source.read_text(encoding="utf-8")
+        items = by_source.get(source, [])
+        if not conversion_complete(source, converted):
+            return False, [], f"{source.relative_to(root).as_posix()} could not be converted automatically."
+        pack_rewrite = rewrite_plugin_pack(text)
+        if pack_rewrite is not None:
+            rewrites.append((source, pack_rewrite))
+        elif "/pack/" in source.relative_to(root).as_posix() and DSL.search(text):
+            deletions.append(source)
+            declared |= declared_names(text)
+        else:
+            return False, [], f"{source.relative_to(root).as_posix()} is not a pack table file CI can rewrite."
+        for item in items:
+            writes.append((root / suggested_path(root, item), item.toml))
+
+    leftovers = remaining_references(root, declared, set(deletions) | {path for path, _ in rewrites})
+    if leftovers:
+        return False, [], "Converted tables are still referenced from: " + ", ".join(leftovers)
+
+    edits: list[str] = []
+    tables: dict[Path, set[str]] = {}
+    rows: dict[Path, set[str]] = {}
+    for path, toml in writes:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(toml, encoding="utf-8")
+        edits.append(f"wrote {path.relative_to(root).as_posix()}")
+        gamevals = gamevals_file(root, path)
+        tables.setdefault(gamevals, set()).update(re.findall(r"^\[\[dbtable\.([A-Za-z0-9_]+)\]\]", toml, re.M))
+        rows.setdefault(gamevals, set()).update(re.findall(r"^\[\[dbrow\.([A-Za-z0-9_]+)\]\]", toml, re.M))
+    for path, text in rewrites:
+        path.write_text(text, encoding="utf-8")
+        edits.append(f"emptied dbTables() in {path.relative_to(root).as_posix()}")
+    for path in deletions:
+        path.unlink()
+        edits.append(f"deleted {path.relative_to(root).as_posix()}")
+    for path in sorted(set(tables) | set(rows), key=lambda item: item.as_posix()):
+        edits.extend(ensure_gamevals(root, path, tables.get(path, set()), rows.get(path, set())))
+    return True, edits, ""
+
+
+def build_apply_report(edits: list[str]) -> str:
+    lines = [
+        "Converted Kotlin DSL db tables to TOML.",
+        "",
+        "Edited:",
+    ]
+    lines.extend(f"- {edit}" for edit in edits)
+    return "\n".join(lines) + "\n"
+
+
 def build_report(root: Path, sources: list[Path], converted: list[Converted]) -> str:
     if not sources:
         return "No new db tables use the old Kotlin DSL.\n"
@@ -431,7 +601,7 @@ def build_report(root: Path, sources: list[Path], converted: list[Converted]) ->
         "Leave PluginPack.dbTables() empty; the packer loads that directory automatically.",
         "Use RSCM symbols rather than raw ids, and put defaults on the column.",
         "",
-        "Changed files that add Kotlin DSL tables:",
+        "Changed files that add or edit Kotlin DSL tables:",
     ]
     for source in sources:
         lines.append(f"- {source.relative_to(root).as_posix()}")

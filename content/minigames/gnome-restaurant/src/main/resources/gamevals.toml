@@ -1,0 +1,84 @@
+[gamevals.dbtable]
+gnome_restaurant_training = 55504
+gnome_restaurant_orders = 55505
+gnome_restaurant_customers = 55506
+
+[gamevals.dbrow]
+gnome_training_toad_crunchies = 55603
+gnome_training_chocchip_crunchies = 55604
+gnome_training_toad_batta = 55605
+gnome_training_cheese_tomato_batta = 55606
+gnome_training_fruit_blast = 55607
+gnome_training_pineapple_punch = 55608
+gnome_training_wizard_blizzard = 55609
+gnome_training_short_green_guy = 55610
+gnome_order_fruit_blast = 55613
+gnome_order_pineapple_punch = 55614
+gnome_order_toad_crunchies = 55615
+gnome_order_spicy_crunchies = 55616
+gnome_order_worm_crunchies = 55617
+gnome_order_chocchip_crunchies = 55618
+gnome_order_wizard_blizzard = 55619
+gnome_order_sgg = 55620
+gnome_order_fruit_batta = 55621
+gnome_order_toad_batta = 55622
+gnome_order_worm_batta = 55623
+gnome_order_vegetable_batta = 55624
+gnome_order_cheese_tom_batta = 55625
+gnome_order_worm_hole = 55626
+gnome_order_drunk_dragon = 55627
+gnome_order_choc_saturday = 55628
+gnome_order_veg_ball = 55629
+gnome_order_blurberry_special = 55630
+gnome_order_tangled_toads_legs = 55631
+gnome_order_chocolate_bomb = 55632
+gnome_customer_burkor = 55633
+gnome_customer_brimstail = 55634
+gnome_customer_errdo = 55635
+gnome_customer_coach = 55636
+gnome_customer_gulluck = 55637
+gnome_customer_rometti = 55638
+gnome_customer_damwin = 55639
+gnome_customer_eebel = 55640
+gnome_customer_ermin = 55641
+gnome_customer_femi = 55642
+gnome_customer_vemmeldo = 55643
+gnome_customer_heckel = 55644
+gnome_customer_meegle = 55645
+gnome_customer_narnode = 55646
+gnome_customer_perrdur = 55647
+gnome_customer_froono = 55648
+gnome_customer_sarble = 55649
+gnome_customer_nacklepen = 55650
+gnome_customer_wurbel = 55651
+gnome_customer_dalila = 55652
+gnome_customer_ferrnook = 55653
+gnome_customer_gimblewap = 55654
+gnome_customer_spanfipple = 55655
+gnome_customer_brambickle = 55656
+gnome_customer_bleemadge = 55657
+gnome_customer_daerkin = 55658
+gnome_customer_dalbur = 55659
+gnome_customer_klemfoodle = 55660
+gnome_customer_ninto = 55661
+gnome_customer_caranock = 55662
+gnome_customer_garkor = 55663
+gnome_customer_garkor_guardian = 55664
+gnome_customer_gnormadium = 55665
+gnome_customer_hazelmere = 55666
+gnome_customer_bolren = 55667
+gnome_customer_schepbur = 55668
+gnome_customer_penwie = 55669
+gnome_customer_imblewyn = 55670
+gnome_customer_manglethorp = 55671
+gnome_customer_onglewip = 55672
+gnome_customer_wingstone = 55673
+
+[gamevals.varp]
+gnome_restaurant_cooking_training = 55500
+gnome_restaurant_cocktail_training = 55501
+gnome_recipe_book_open = 55502
+
+[gamevals.timer]
+gnome_restaurant_delivery = 55500
+gnome_restaurant_food_order = 55501

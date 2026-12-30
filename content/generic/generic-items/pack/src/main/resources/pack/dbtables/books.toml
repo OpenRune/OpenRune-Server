@@ -4,6 +4,7 @@ isServerOnly = true
 [columns]
 title = "STRING"
 pages = "STRING"
+pictures = "OBJ"
 
 [[dbrow.book_on_baxtorian]]
 title = "Book on Baxtorian"
@@ -30,4 +31,83 @@ pages = [
     "On moving through the forest,<br>it is impossible to miss that<br>the footsteps of the ents<br>occasionally causes<br>spectacular growths to<br>emerge. My understanding is<br>that by walking through these<br>growths, one can feel more<br>connected to the ent that<br>left it behind.<br><br>I've not collected enough<br>information to confirm, but I<br>believe the ents offer more<br>reward to those connected to",
     "them.<br><br>I'm sure there is more that I<br>have not yet discovered so I<br>will keep working to build a<br>stronger picture of how this<br>ritual process works.",
     "",
+]
+
+# UNVERIFIED: where the lines of the last two recipes break.
+[[dbrow.giannes_cook_book]]
+title = "Gianne's Cook Book"
+pages = [
+    "<col=000080>Gnome Bowls</col><br><br>Chocolate Bomb<br>Tangled Toad's Legs<br>Worm Hole<br>Veg Ball<br><br><col=000080>Gnome Crunchies</col><br><br>Worm Crunchies<br>Choc Chip Crunchies<br>Spicy Crunchies<br>Toad Crunchies",
+    "<col=000080>Gnome Battas</col><br><br>Worm Batta<br>Toad Batta<br>Cheese & Tomato Batta<br>Fruit Batta<br>Vegetable Batta",
+    "<col=000080>Chocolate Bomb</col><br><br><br><br><br><br><br><br>Knead a ball of Gianne<br>dough into a gnomebowl<br>mould. Bake this briefly.<br>Decadently add four bars of<br>chocolate to the bowl and top<br>with one sprig of equa leaves.<br>Bake the bowl in the oven to",
+    "melt the chocolate. Then mix<br>in two big dollops of cream<br>and finally sprinkle chocolate<br>dust all over.<br><br><br>Chocolate is a relatively<br>recent cooking ingredients<br>for gnomes, having been<br>imported from human lands.",
+    "<col=000080>Tangled Toad's Legs</col><br><br><br><br><br><br><br><br>Shape a portion of fresh<br>Gianne dough into a<br>gnomebowl mould. Bake this<br>until it is slightly springy.<br>Add to the bowl... 4 pairs of<br>toad's legs 2 portions of<br>cheese 2 sprigs of equa",
+    "leaves 2 dashes of gnome<br>spice 1 bunch of dwellberries<br>Bake the dish in the oven<br>once more prior to serving.<br><br><br>Tangled Toads Legs was a<br>special dish created by gnome<br>chef Deelie to celebrate the<br>first Healthorg the Great<br>Day.",
+    "<col=000080>Worm Hole</col><br><br><br><br><br><br><br><br>Starting with a gnomebowl<br>mould, shape a portion of<br>fresh Gianne dough into a<br>rough bowl. Bake this until it<br>is firm to the touch. Add to<br>the bowl four king worms,<br>two onions and a dash of",
+    "gnome spices. Bake the bowl<br>in the oven once more. To<br>finish the dish simply add a<br>topping of equa leaves.<br><br><br>Worms are specially favoured<br>by gnomes as they<br>purportedly aid virility.",
+    "<col=000080>Veg Ball</col><br><br><br><br><br><br><br><br>As with all gnomebowl dishes,<br>throw a ball of fresh Gianne<br>dough into a mould. Bake<br>this as usual. Bake this<br>briefly. Add to the bowl two<br>onions, two potatoes and a<br>dash of gnome spices. Bake",
+    "the bowl in the oven once<br>more. To finish simply top<br>with equa leaves.<br><br><br>Vegetable dishes are seen as<br>luxurious food, since for most<br>of gnome history growing<br>vegetables was harder than<br>finding toads and worms",
+    "<col=000080>Worm Crunchies</col><br><br><br><br><br><br><br><br>Using a crunchy tray, form<br>a portion of Gianne dough<br>into small evenly sized balls.<br>Heat these briefly in an<br>oven. Mix into the dough<br>balls two king worms, one<br>sprig of equa leaves and a",
+    "shake of gnome spices. Bake<br>the crunchies for a short<br>time in the oven. Sprinkle<br>generously with gnome spices<br>to finish.<br><br><br>Crunchies were invented<br>accidentally by Pukkamay,<br>who was Deelie's assistant<br>before his sacking. He started<br>a successful crunchy making<br>business before dying in a<br>bizarre Terrorbird accident.",
+    "<col=000080>Choc Chip Crunchies</col><br><br><br><br><br><br><br><br>Fill up a crunchy tray with<br>balls of Gianne dough. Heat<br>these briefly in a warm oven.<br>Break up two bars of<br>chocolate and mix these with<br>the balls of dough. Next add<br>a little gnome spice to each",
+    "ball. Bake the crunchies for a<br>short time in the oven. Top<br>the crunchies with a<br>sprinkling of chocolate dust to<br>finish.<br><br><br>(A large chocolate stain<br>covers the rest of the page.)",
+    "<col=000080>Spicy Crunchies</col><br><br><br><br><br><br><br><br>Using a crunchy tray, form<br>a portion of Gianne dough<br>into small evenly sized balls.<br>Heat these briefly in a warm<br>oven. Add a generous shake<br>of spice and two sprigs of<br>equa leaves to the dough",
+    "balls. Bake the crunchies for<br>a short time in the oven.<br>Sprinkle a load more gnome<br>spice over the cookies to<br>finish.<br><br><br>The special mix of herbs and<br>spices in gnome spice is a<br>closely guarded secret. It is<br>rumoured to contain (the<br>rest is scribbled out)",
+    "<col=000080>Toad Crunchies</col><br><br><br><br><br><br><br><br>Fill a crunchy tray with<br>Gianne dough as normal.<br>Heat these briefly in a warm<br>oven. Mix into the dough<br>balls two pairs of toad's legs<br>and a shake of gnome spices.<br>Bake the crunchies for a",
+    "short time in the oven. Finish<br>the crunchies with a<br>sprinkling of equa leaves.<br><br><br>When Pukkamay first made<br>toad crunchies, everyone<br>thought he was mad. 'Chewy<br>toads, in crunchies? It'll<br>never work' they said - how<br>wrong they were...",
+    "<col=000080>Worm Batta</col><br><br><br><br><br><br><br><br>First take some fresh Gianne<br>dough and place it in a batta<br>tin. Bake the dough until it is<br>lightly browned. Take one<br>king worm, some gnome spice<br>and a little cheese. Add these<br>to the batta before briefly",
+    "baking it in the oven once<br>more. Finish the batta with a<br>topping of equa leaves.<br><br><br>Battas are usually cooked by<br>gnome mother during the<br>cold winter months.",
+    "<col=000080>Toad Batta</col><br><br><br><br><br><br><br><br>Mould some Gianne dough<br>into a batta tin. Bake the tin<br>until it is almost cooked.<br>Next add some prime toad's<br>legs, a sprig of equa leaves<br>and some spice along with<br>some cheese to the batta.",
+    "Bake the batta in the oven<br>once more and serve hot.<br><br><br>Toad battas are sometimes<br>called Toad in the Hole.<br>Apparently there is a similar<br>human dish that uses<br>sausages. How odd.",
+    "<col=000080>Cheese & Tomato Batta</col><br><br><br><br><br><br><br><br>Place some Gianne dough in<br>a batta tin. Bake it as<br>normal. Top the plain batta<br>with equal quantities of cheese<br>and tomato. Place the batta<br>in the oven once more until<br>all the cheese has melted.",
+    "Finish the dish with a<br>sprinkling of equa leaves.<br><br><br>The combination of cheese<br>and tomato was discovered<br>by the explorer Wingstone<br>while was visiting the human<br>lands. Apparently it's used a<br>lot in a strange flat human<br>dish called a pizza.",
+    "<col=000080>Fruit Batta</col><br><br><br><br><br><br><br><br>Prepare Gianne dough in a<br>batta tin as normal. Bake the<br>dough for a short while. Top<br>the batta with chunks of<br>pineapple, orange and lime.<br>Lay four sprigs of equa<br>leaves on top of the batta",
+    "before baking it in the oven<br>once more. Finish the batta<br>with a sprinkling of gnome<br>spices.<br><br><br>Battas are normally savoury<br>dish, and the fruit batta is<br>definitely an acquired taste.",
+    "<col=000080>Vegetable Batta</col><br><br><br><br><br><br><br><br>Place some Gianne dough in<br>a batta tin and bake as<br>normal. Add to the plain<br>batta two tomatos, one onion,<br>one cabbage and some<br>dwellberries. Top the batta<br>with cheese and briefly place",
+    "it in the oven once more.<br>Finish the dish with a<br>sprinkling of equa leaves.<br><br><br>There's no better batta than<br>a vegetable batta.",
+]
+pictures = [
+    "obj.chocolate_bomb",
+    "obj.tangled_toads_legs",
+    "obj.worm_hole",
+    "obj.veg_ball",
+    "obj.worm_crunchies",
+    "obj.chocchip_crunchies",
+    "obj.spicy_crunchies",
+    "obj.toad_crunchies",
+    "obj.worm_batta",
+    "obj.toad_batta",
+    "obj.cheese+tom_batta",
+    "obj.fruit_batta",
+    "obj.vegetable_batta",
+]
+
+[[dbrow.blurberry_cocktail_guide]]
+title = "The Blurberry Cocktail Guide"
+pages = [
+    "",
+    "<br><col=000080>Cocktail Recipes</col><br><br><br>Blurberry Special<br>Chocolate Saturday<br>Drunk Dragon<br>Fruit Blast<br>Pineapple Punch<br>Short Green Guy<br>Wizard Blizzard",
+    "<col=000080>Blurberry Special</col><br><br><br><br><br><br><br>Ingredients:<br><br>1 shot vodka<br>1 shot gin<br>1 shot brandy<br>Juice 2 lemons<br>Juice 1 orange",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker. Shake<br>well and pour into a glass.<br>Add diced orange followed by<br>chunks of lemon. Top the<br>glass with a slice of lime and<br>finish with some equa leaves.",
+    "<col=000080>Chocolate Saturday</col><br><br><br><br><br><br><br>Ingredients:<br><br>1 shot whisky<br>1 sprig of equa leaves<br>Dash of milk<br>1 bar of chocolate",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker along<br>with a crumbled chocolate<br>bar. Shake well and pour into<br>a glass. Warm it in an oven,<br>then add fresh cream. Finally<br>sprinkle with chocolate dust.",
+    "<col=000080>Drunk Dragon</col><br><br><br><br><br><br><br>Ingredients:<br><br>1 shot vodka<br>1 shot gin<br>Dwellberry juice",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker. Shake<br>well and pour into a glass.<br>Add diced pineapple then top<br>with fresh cream.<br>Heat the drink briefly in a<br>warm oven before serving.",
+    "<col=000080>Fruit Blast</col><br><br><br><br><br><br><br>Ingredients:<br><br>Juice 1 pineapple<br>Juice 1 orange<br>Juice 1 lemon",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker. Shake<br>well and pour into a glass.<br>Simply top with slices of fresh<br>lemon to finish this light and<br>refreshing mix.",
+    "<col=000080>Pineapple Punch</col><br><br><br><br><br><br><br>Ingredients:<br><br>Juice 1 lemon<br>Juice 1 orange<br>Juice 2 pineapples",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker. Shake<br>well and pour into a glass.<br>Add chunks of pineapple<br>followed by diced lime.<br>Finish the drink by placing a<br>single slice of orange on top.",
+    "<col=000080>Short Green Guy (SGG)</col><br><br><br><br><br><br><br>Ingredients:<br><br>1 shot vodka<br>Juice 3 limes",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker. Shake<br>well and pour into a glass.<br>Add a sprinkling of equa<br>leaves followed by a single<br>lime slice to finish this gnome<br>classic.",
+    "<col=000080>Wizard Blizzard</col><br><br><br><br><br><br><br>Ingredients:<br><br>2 shots vodka<br>1 shot gin<br>Juice 1 orange<br>Juice 1 lime<br>Juice 1 lemon",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker. Shake<br>well and pour into a glass.<br>Add pineapple chunks to the<br>drink.<br>Finally finish this magical<br>concoction with slices of lime.",
+]
+pictures = [
+    "obj.blurberry_special",
+    "obj.chocolate_saturday",
+    "obj.drunk_dragon",
+    "obj.fruit_blast",
+    "obj.pineapple_punch",
+    "obj.sgg",
+    "obj.wizard_blizzard",
 ]

@@ -66,6 +66,9 @@ constructor(
                 openGoldCrafting()
             } else if (hasSilverCraftingBars()) {
                 openSilverCrafting()
+            } else {
+                val fallback = smeltHooks.firstOrNull { it.claimsAsFallback(player) }
+                if (fallback != null) with(fallback) { smelt() }
             }
         }
 
