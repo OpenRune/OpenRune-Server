@@ -133,6 +133,8 @@ public data class McpConfig(
     val port: Int = 7770,
     /** Where a client on this machine runs OpenRune-DeveloperTools, for the dashboard. */
     @JsonProperty("client-port") val clientPort: Int = 7780,
+    /** Download every RSProx recording bin on MCP start. Off by default; the API is used instead. */
+    @JsonProperty("download-recordings") val downloadRecordings: Boolean = false,
 )
 
 /**

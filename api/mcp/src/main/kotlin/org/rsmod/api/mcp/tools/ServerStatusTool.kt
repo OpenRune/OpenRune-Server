@@ -24,14 +24,8 @@ constructor(
         description = "World, revision, uptime, game cycle and how many players and npcs there are.",
     ) {
     override fun call(args: McpArgs): Any = gameThread.call {
-        mapOf(
-            "name" to config.name,
-            "world" to config.world,
-            "revision" to config.revision,
-            "uptimeMs" to ManagementFactory.getRuntimeMXBean().uptime,
-            "cycle" to mapClock.cycle,
-            "players" to players.count(),
-            "npcs" to npcs.count(),
-        )
+        "${config.name} world=${config.world} rev=${config.revision} " +
+            "cycle=${mapClock.cycle} players=${players.count()} npcs=${npcs.count()} " +
+            "up=${ManagementFactory.getRuntimeMXBean().uptime}ms"
     }
 }

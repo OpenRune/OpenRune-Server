@@ -19,18 +19,9 @@ constructor(private val gameThread: GameThread, private val players: PlayerList)
         val name = args.stringOrNull("name").orEmpty()
         return gameThread.call {
             val found = players.filter { it.displayName.contains(name, ignoreCase = true) }
-            mapOf(
-                "players" to
-                    found.map {
-                        mapOf(
-                            "name" to it.displayName,
-                            "combatLevel" to it.combatLevel,
-                            "x" to it.x,
-                            "z" to it.z,
-                            "level" to it.level,
-                        )
-                    }
-            )
+            found.joinToString("\n") {
+                "${it.displayName} combat=${it.combatLevel} ${it.x},${it.z},${it.level}"
+            }.ifBlank { "no players" }
         }
     }
 }

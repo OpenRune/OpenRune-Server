@@ -14,6 +14,8 @@ import java.time.Duration
 internal class ClientLink(private val port: Int) {
     private val http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()
 
+    fun rpc(body: ByteArray): ByteArray? = forward("POST", "/mcp", body)?.body()
+
     /** The client's answer, null when no client with the plugin is running. */
     fun forward(method: String, path: String, body: ByteArray): HttpResponse<ByteArray>? {
         val request =
