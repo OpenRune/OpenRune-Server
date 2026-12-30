@@ -1,0 +1,135 @@
+package org.rsmod.tools.mcp.recordings
+
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertContains
+import kotlin.test.assertEquals
+import kotlinx.coroutines.runBlocking
+
+class RecordingStoreTest {
+    @Test
+    fun `caches a recording summary by id`() = runBlocking {
+        val dataDir = Files.createTempDirectory("rsprox-cache")
+        val root = Files.createTempDirectory("rsprox-root")
+        Files.writeString(root.resolve("game.yml"), "revision: 243\n")
+        var hits = 0
+        val engine =
+            MockEngine {
+                hits++
+                respond(
+                    content = """{"recording":{"name":"abcdabcdabcdabcdabcdabcdabcdabcd","revision":243},"citation":"cite"}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        HttpClient(engine).use { client ->
+            val store = RecordingStore(client, dataDir, root)
+            val first = store.get("abcdabcdabcdabcdabcdabcdabcdabcd", from = null, to = null)
+            val second = store.get("abcdabcdabcdabcdabcdabcdabcdabcd", from = null, to = null)
+            assertContains(first, "abcdabcdabcdabcdabcdabcdabcdabcd")
+            assertContains(first, "rev 243")
+            assertEquals(first, second)
+            assertEquals(1, hits)
+            assertEquals(
+                true,
+                Files.isRegularFile(
+                    dataDir.resolve("recordings").resolve("abcdabcdabcdabcdabcdabcdabcdabcd").resolve("summary.json"),
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun `search hits include world type and revision`() = runBlocking {
+        val dataDir = Files.createTempDirectory("rsprox-search")
+        val root = Files.createTempDirectory("rsprox-search-root")
+        Files.writeString(root.resolve("game.yml"), "revision: 243\n")
+        val id = "abcdabcdabcdabcdabcdabcdabcdabcd"
+        val engine =
+            MockEngine { request ->
+                val path = request.url.encodedPath
+                val body =
+                    if (path.contains("/search")) {
+                        """{"results":[{"recording":"$id","tick":12,"kind":"dialogue",""" +
+                            """"text":"Hans: Hello."}],"count_capped":false}"""
+                    } else {
+                        """{"recording":{"name":"$id","revision":243,""" +
+                            """"world_type":"normal","world":301}}"""
+                    }
+                respond(
+                    content = body,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        HttpClient(engine).use { client ->
+            val store = RecordingStore(client, dataDir, root)
+            val output = store.search("hans", kind = null, page = 1)
+            assertContains(output, id)
+            assertContains(output, "t12")
+            assertContains(output, "dialogue")
+            assertContains(output, "Hans: Hello.")
+        }
+    }
+
+    @Test
+    fun `dialogue extract lists conversation highlights`() = runBlocking {
+        val dataDir = Files.createTempDirectory("rsprox-dialogue")
+        val root = Files.createTempDirectory("rsprox-dialogue-root")
+        Files.writeString(root.resolve("game.yml"), "revision: 243\n")
+        val id = "abcdabcdabcdabcdabcdabcdabcdabcd"
+        val engine =
+            MockEngine {
+                respond(
+                    content =
+                        """{"recording":{"name":"$id","revision":243,"world_type":"normal"},""" +
+                            """"citation":"cite","highlights":{"conversations":[""" +
+                            """{"from":10,"to":18,"text":"Hans: Hello there."}]}}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        HttpClient(engine).use { client ->
+            val store = RecordingStore(client, dataDir, root)
+            val output = store.dialogue(id, from = null, to = null)
+            assertContains(output, "Hans: Hello there.")
+            assertContains(output, "t10-18")
+        }
+    }
+
+    @Test
+    fun `conditions are formatted like a recording list`() = runBlocking {
+        val dataDir = Files.createTempDirectory("rsprox-cond")
+        val root = Files.createTempDirectory("rsprox-cond-root")
+        Files.writeString(root.resolve("game.yml"), "revision: 243\n")
+        val engine =
+            MockEngine {
+                respond(
+                    content =
+                        """
+                        {"results":[{"name":"abcdabcdabcdabcdabcdabcdabcdabcd","revision":243,
+                        "world":301,"world_type":"normal","duration_ticks":100,"matches":4,
+                        "first_tick":12,"auto_description":"Talked to Hans."}],
+                        "total":1,"has_next":false}
+                        """.trimIndent(),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        HttpClient(engine).use { client ->
+            val store = RecordingStore(client, dataDir, root)
+            val output = store.conditions("npc", "hans", 1)
+            assertContains(output, "npc hans")
+            assertContains(output, "abcdabcdabcdabcdabcdabcdabcdabcd rev 243")
+            assertContains(output, "world 301 normal")
+            assertContains(output, "Talked to Hans.")
+            assertContains(output, "first t12")
+        }
+    }
+}

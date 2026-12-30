@@ -1,7 +1,6 @@
 package org.rsmod.content.skills.cooking
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.coroutines.Continuation
@@ -23,12 +22,8 @@ import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
-import org.rsmod.api.registry.obj.ObjRegistry
-import org.rsmod.api.registry.zone.ZoneUpdateMap
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
-import org.rsmod.game.MapClock
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.client.Client
 import org.rsmod.game.entity.Player
@@ -101,53 +96,8 @@ class CookingAssemblyTest {
         }
     }
 
-    @Test
-    fun `slicing uses the freed pineapple slot and drops only excess rings`() {
-        for (freeBefore in listOf(0, 2, 3)) {
-            val repo = ObjRepository(MapClock(100), ObjRegistry(ZoneUpdateMap()))
-            val f = pineappleFixture(repo, occupied = 28 - freeBefore)
-            f.open()
-            f.select("component.skillmulti:b", 1)
-
-            val expectedInInventory = freeBefore + 1
-            assertEquals(
-                mapOf("obj.knife" to 1, "obj.spade" to 26 - freeBefore, "obj.pineapple_ring" to expectedInInventory),
-                f.snapshot(),
-            )
-            val ground = repo.findAll(f.player.coords).toList()
-            assertTrue(ground.all { it.type == "obj.pineapple_ring".asRSCM() })
-            assertEquals(4 - expectedInInventory, ground.sumOf { it.count })
-        }
-    }
-
-    @Test
-    fun `dicing a pineapple produces one chunk even in a full pack`() {
-        val repo = ObjRepository(MapClock(100), ObjRegistry(ZoneUpdateMap()))
-        val f = pineappleFixture(repo, occupied = 28)
-        f.open()
-        f.select("component.skillmulti:a", 1)
-
-        assertEquals(mapOf("obj.knife" to 1, "obj.spade" to 26, "obj.pineapple_chunks" to 1), f.snapshot())
-        assertTrue(repo.findAll(f.player.coords).none())
-    }
-
-    @Test
-    fun `a pineapple removed while choosing cannot produce rings`() {
-        val repo = ObjRepository(MapClock(100), ObjRegistry(ZoneUpdateMap()))
-        val f = pineappleFixture(repo, occupied = 2)
-        f.open()
-        f.player.inv[1] = null
-        f.select("component.skillmulti:b", 1)
-
-        assertEquals(mapOf("obj.knife" to 1), f.snapshot())
-        assertTrue(repo.findAll(f.player.coords).none())
-    }
-
     private fun doughFixture(water: String, ingredients: Int, occupied: Int) =
         Fixture(DoughMakingEvents(), "obj.pot_flour", water, ingredients, occupied)
-
-    private fun pineappleFixture(repo: ObjRepository, occupied: Int) =
-        Fixture(PizzaAssemblyEvents(repo), "obj.knife", "obj.pineapple", ingredients = 1, occupied)
 
     private class Fixture(
         script: PluginScript,

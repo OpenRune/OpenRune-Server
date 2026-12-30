@@ -1,0 +1,42 @@
+[[dbtable.ancient_ring]]
+isServerOnly = true
+
+[columns]
+old_ring = "OBJ"
+old_icon = "OBJ"
+vestige = "OBJ"
+icon = "OBJ"
+ring = "OBJ"
+boss_kills = "VARP"
+
+[[dbrow.ancient_ring_ultor]]
+old_ring = "obj.berzerker_ring"
+old_icon = "obj.berserker_icon"
+vestige = "obj.ultor_vestige"
+icon = "obj.ultor_icon"
+ring = "obj.ultor_ring"
+boss_kills = "varp.total_vardorvis_kills"
+
+[[dbrow.ancient_ring_venator]]
+old_ring = "obj.ranger_ring"
+old_icon = "obj.archer_icon"
+vestige = "obj.venator_vestige"
+icon = "obj.venator_icon"
+ring = "obj.venator_ring"
+boss_kills = "varp.total_leviathan_kills"
+
+[[dbrow.ancient_ring_bellator]]
+old_ring = "obj.warrior_ring"
+old_icon = "obj.warrior_icon"
+vestige = "obj.bellator_vestige"
+icon = "obj.bellator_icon"
+ring = "obj.bellator_ring"
+boss_kills = "varp.total_whisperer_kills"
+
+[[dbrow.ancient_ring_magus]]
+old_ring = "obj.seer_ring"
+old_icon = "obj.seer_icon"
+vestige = "obj.magus_vestige"
+icon = "obj.magus_icon"
+ring = "obj.magus_ring"
+boss_kills = "varp.total_duke_sucellus_kills"

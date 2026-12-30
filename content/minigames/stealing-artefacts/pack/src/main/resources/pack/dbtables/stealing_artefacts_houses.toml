@@ -1,0 +1,39 @@
+[[dbtable.stealing_artefacts_houses]]
+isServerOnly = true
+
+[columns]
+task = "INT"
+drawers = "LOC"
+location = "STRING"
+
+# The tasks are numbered as in the RuneLite plugin pajlads/StealingArtefacts.
+# UNVERIFIED: the locations, the wiki only quotes the western house.
+[[dbrow.stealing_artefacts_north]]
+task = 1
+drawers = "loc.piscarilius_burglary_drawers_n"
+location = "northern"
+
+[[dbrow.stealing_artefacts_south_east]]
+task = 2
+drawers = "loc.piscarilius_burglary_drawers_se"
+location = "south-eastern"
+
+[[dbrow.stealing_artefacts_south]]
+task = 3
+drawers = "loc.piscarilius_burglary_drawers_s"
+location = "southern"
+
+[[dbrow.stealing_artefacts_south_west]]
+task = 4
+drawers = "loc.piscarilius_burglary_drawers_sw"
+location = "south-western"
+
+[[dbrow.stealing_artefacts_west]]
+task = 5
+drawers = "loc.piscarilius_burglary_drawers_w"
+location = "western"
+
+[[dbrow.stealing_artefacts_north_west]]
+task = 6
+drawers = "loc.piscarilius_burglary_drawers_nw"
+location = "north-western"

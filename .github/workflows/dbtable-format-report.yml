@@ -17,8 +17,7 @@ jobs:
   report:
     if: >-
       github.event.workflow_run.conclusion == 'failure' &&
-      (github.event.workflow_run.event == 'pull_request' ||
-       github.event.workflow_run.event == 'workflow_dispatch')
+      github.event.workflow_run.event == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -51,12 +50,18 @@ jobs:
             exit 0
           fi
 
+          if ! grep -qE 'Changed files that add or edit Kotlin DSL tables|Packed Kotlin tables|The old DSL could not be converted|could not be converted automatically|still referenced from|not a pack table file' "$report_dir/report.txt"; then
+            echo "No unconverted Kotlin DSL tables were reported; skipping the format comment."
+            exit 0
+          fi
+
           marker='<!-- openrune-check-dbtable-format -->'
           {
             echo "$marker"
             echo "## Use the new db table TOML format"
             echo
             echo "New db tables must be written as TOML, not the old Kotlin DSL."
+            echo "This check only flags new or edited tables still written with the old Kotlin DSL."
             echo
             printf 'Commit `%s` · [Full report and converted files](%s)\n\n' "$RUN_HEAD" "$RUN_URL"
             head -c 20000 "$report_dir/report.txt" | tr '\r' ' ' | sed 's/^/    /'
