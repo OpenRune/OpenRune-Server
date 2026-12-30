@@ -1,0 +1,79 @@
+[[dbtable.enchanted_bolts]]
+isServerOnly = true
+
+[columns]
+effect = "STRING"
+bolt = "OBJ"
+dragon_bolt = "OBJ"
+pvm_per_mille = "INT"
+pvp_per_mille = "INT"
+
+[[dbrow.enchanted_bolt_opal]]
+effect = "opal"
+bolt = "obj.xbows_crossbow_bolts_bronze_tipped_opal_enchanted"
+dragon_bolt = "obj.dragon_bolts_enchanted_opal"
+pvm_per_mille = 50
+pvp_per_mille = 50
+
+[[dbrow.enchanted_bolt_jade]]
+effect = "jade"
+bolt = "obj.xbows_crossbow_bolts_blurite_tipped_jade_enchanted"
+dragon_bolt = "obj.dragon_bolts_enchanted_jade"
+pvm_per_mille = 60
+pvp_per_mille = 60
+
+[[dbrow.enchanted_bolt_pearl]]
+effect = "pearl"
+bolt = "obj.xbows_crossbow_bolts_iron_tipped_pearl_enchanted"
+dragon_bolt = "obj.dragon_bolts_enchanted_pearl"
+pvm_per_mille = 60
+pvp_per_mille = 60
+
+[[dbrow.enchanted_bolt_topaz]]
+effect = "topaz"
+bolt = "obj.xbows_crossbow_bolts_steel_tipped_redtopaz_enchanted"
+dragon_bolt = "obj.dragon_bolts_enchanted_topaz"
+pvm_per_mille = 0
+pvp_per_mille = 40
+
+[[dbrow.enchanted_bolt_sapphire]]
+effect = "sapphire"
+bolt = "obj.xbows_crossbow_bolts_mithril_tipped_sapphire_enchanted"
+dragon_bolt = "obj.dragon_bolts_enchanted_sapphire"
+pvm_per_mille = 250
+pvp_per_mille = 50
+
+[[dbrow.enchanted_bolt_emerald]]
+effect = "emerald"
+bolt = "obj.xbows_crossbow_bolts_mithril_tipped_emerald_enchanted"
+dragon_bolt = "obj.dragon_bolts_enchanted_emerald"
+pvm_per_mille = 550
+pvp_per_mille = 540
+
+[[dbrow.enchanted_bolt_ruby]]
+effect = "ruby"
+bolt = "obj.xbows_crossbow_bolts_adamantite_tipped_ruby_enchanted"
+dragon_bolt = "obj.dragon_bolts_enchanted_ruby"
+pvm_per_mille = 60
+pvp_per_mille = 110
+
+[[dbrow.enchanted_bolt_diamond]]
+effect = "diamond"
+bolt = "obj.xbows_crossbow_bolts_adamantite_tipped_diamond_enchanted"
+dragon_bolt = "obj.dragon_bolts_enchanted_diamond"
+pvm_per_mille = 100
+pvp_per_mille = 50
+
+[[dbrow.enchanted_bolt_dragonstone]]
+effect = "dragonstone"
+bolt = "obj.xbows_crossbow_bolts_runite_tipped_dragonstone_enchanted"
+dragon_bolt = "obj.dragon_bolts_enchanted_dragonstone"
+pvm_per_mille = 60
+pvp_per_mille = 60
+
+[[dbrow.enchanted_bolt_onyx]]
+effect = "onyx"
+bolt = "obj.xbows_crossbow_bolts_runite_tipped_onyx_enchanted"
+dragon_bolt = "obj.dragon_bolts_enchanted_onyx"
+pvm_per_mille = 110
+pvp_per_mille = 100

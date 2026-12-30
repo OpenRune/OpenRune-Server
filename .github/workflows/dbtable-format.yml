@@ -1,0 +1,117 @@
+name: DB Table Format
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      pull_request:
+        description: PR number when called from PR Checks
+        required: false
+        type: number
+  push:
+    branches: [main]
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: dbtable-format-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    name: db table format
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Download OSRS gameval snapshot
+        id: snapshot
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/scripts/download_gameval_snapshot.py "$RUNNER_TEMP/osrs-gamevals"
+
+      - name: Check db table format
+        id: check
+        run: |
+          report_dir="$RUNNER_TEMP/dbtable-format"
+          mkdir -p "$report_dir"
+          printf '%s\n' "${{ inputs.pull_request || github.event.pull_request.number || 0 }}" > "$report_dir/pr-number.txt"
+
+          status=0
+          base="${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}"
+          if [[ "$base" =~ ^0+$ ]]; then
+            base="origin/main"
+          fi
+          python3 tools/scripts/check_dbtable_format.py --base "$base" --report "$report_dir" 2>&1 |
+            tee "$report_dir/check.log" || status=$?
+
+          if [[ ! -s "$report_dir/report.txt" ]]; then
+            tail -80 "$report_dir/check.log" > "$report_dir/report.txt"
+          fi
+
+          # Packed Kotlin tables need a compile. If the source check already failed,
+          # the converted TOML is enough; otherwise confirm no pack still returns DSL tables.
+          if [[ "$status" -eq 0 ]]; then
+            ./gradlew :or-cache:checkDbTableFormat "-PdbTableFormatBase=$base" --console=plain 2>&1 |
+              tee -a "$report_dir/check.log" || status=$?
+            if [[ -f or-cache/build/reports/dbtable-format/report.txt ]]; then
+              cp or-cache/build/reports/dbtable-format/report.txt "$report_dir/report.txt"
+            fi
+            if [[ -d or-cache/build/reports/dbtable-format/converted ]]; then
+              mkdir -p "$report_dir/converted"
+              cp -R or-cache/build/reports/dbtable-format/converted/. "$report_dir/converted/"
+            fi
+          fi
+
+          {
+            echo "## DB table format"
+            echo
+            if [[ "$status" -eq 0 ]]; then
+              echo "No new db tables use the old Kotlin DSL."
+            else
+              echo "New db tables must use the TOML format, not the old Kotlin DSL."
+              echo
+              echo '```'
+              head -c 40000 "$report_dir/report.txt"
+              echo
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$status" -ne 0 ]]; then
+            while IFS= read -r file; do
+              echo "::error file=$file::Use the new db table TOML format instead of the old Kotlin DSL."
+            done < <(grep -E '^- .+\.kt$' "$report_dir/report.txt" | sed 's/^- //')
+          fi
+          exit "$status"
+
+      - name: Upload converted TOML
+        if: ${{ !cancelled() && steps.check.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: dbtable-format-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dbtable-format
+          if-no-files-found: error

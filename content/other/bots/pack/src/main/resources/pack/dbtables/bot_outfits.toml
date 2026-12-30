@@ -1,0 +1,265 @@
+[[dbtable.bot_outfits]]
+isServerOnly = true
+
+[columns]
+style = "STRING"
+min_combat = "INT"
+max_combat = "INT"
+items = "OBJ"
+
+[[dbrow.bot_outfit_ironman]]
+style = "ironman"
+min_combat = 3
+max_combat = 126
+items = [
+    "obj.ironman_helm",
+    "obj.ironman_platebody",
+    "obj.ironman_platelegs",
+]
+
+[[dbrow.bot_outfit_hardcore_ironman]]
+style = "hardcore_ironman"
+min_combat = 3
+max_combat = 126
+items = [
+    "obj.hardcore_ironman_helm",
+    "obj.hardcore_ironman_platebody",
+    "obj.hardcore_ironman_platelegs",
+]
+
+[[dbrow.bot_outfit_ultimate_ironman]]
+style = "ultimate_ironman"
+min_combat = 3
+max_combat = 126
+items = [
+    "obj.ultimate_ironman_helm",
+    "obj.ultimate_ironman_platebody",
+    "obj.ultimate_ironman_platelegs",
+]
+
+[[dbrow.bot_outfit_group_ironman]]
+style = "group_ironman"
+min_combat = 3
+max_combat = 126
+items = [
+    "obj.group_ironman_helm",
+    "obj.group_ironman_platebody02",
+    "obj.group_ironman_platelegs",
+]
+
+[[dbrow.bot_outfit_hardcore_group_ironman]]
+style = "hardcore_group_ironman"
+min_combat = 3
+max_combat = 126
+items = [
+    "obj.hardcore_group_ironman_helm",
+    "obj.hardcore_group_ironman_platebody02",
+    "obj.hardcore_group_ironman_platelegs",
+]
+
+[[dbrow.bot_outfit_unranked_group_ironman]]
+style = "unranked_group_ironman"
+min_combat = 3
+max_combat = 126
+items = [
+    "obj.group_ironman_helm_unranked",
+    "obj.group_ironman_platebody02_unranked",
+    "obj.group_ironman_platelegs_unranked",
+]
+
+[[dbrow.bot_outfit_wealthy_torva]]
+style = "wealthy"
+min_combat = 115
+max_combat = 126
+items = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.ghrazi_rapier",
+    "obj.infernal_cape",
+    "obj.primordial_boots",
+    "obj.ferocious_gloves",
+    "obj.amulet_of_glory",
+]
+
+[[dbrow.bot_outfit_wealthy_bandos]]
+style = "wealthy"
+min_combat = 100
+max_combat = 120
+items = [
+    "obj.neitiznot_faceguard",
+    "obj.bandos_chestplate",
+    "obj.bandos_skirt",
+    "obj.bandos_boots",
+    "obj.abyssal_whip",
+    "obj.tzhaar_cape_fire",
+    "obj.amulet_of_glory",
+]
+
+[[dbrow.bot_outfit_wealthy_armadyl]]
+style = "wealthy"
+min_combat = 105
+max_combat = 123
+items = [
+    "obj.armadyl_helmet",
+    "obj.armadyl_chestplate",
+    "obj.armadyl_skirt",
+    "obj.twisted_bow",
+    "obj.pegasian_boots",
+    "obj.cape_of_legends",
+    "obj.amulet_of_glory",
+]
+
+[[dbrow.bot_outfit_wealthy_ancestral]]
+style = "wealthy"
+min_combat = 110
+max_combat = 126
+items = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.tumekens_shadow",
+    "obj.occult_necklace",
+    "obj.eternal_boots",
+    "obj.infernal_cape",
+]
+
+[[dbrow.bot_outfit_wealthy_partyhat]]
+style = "wealthy"
+min_combat = 90
+max_combat = 126
+items = [
+    "obj.blue_partyhat",
+    "obj.rune_platebody",
+    "obj.rune_platelegs",
+    "obj.abyssal_whip",
+    "obj.amulet_of_glory",
+    "obj.ring_of_wealth",
+]
+
+[[dbrow.bot_outfit_wealthy_santa]]
+style = "wealthy"
+min_combat = 80
+max_combat = 126
+items = [
+    "obj.santa_hat",
+    "obj.bandos_chestplate",
+    "obj.bandos_skirt",
+    "obj.abyssal_whip",
+    "obj.amulet_of_glory",
+]
+
+[[dbrow.bot_outfit_graceful]]
+style = "graceful"
+min_combat = 30
+max_combat = 110
+items = [
+    "obj.graceful_hood",
+    "obj.graceful_cape",
+    "obj.graceful_top",
+    "obj.graceful_legs",
+    "obj.graceful_gloves",
+    "obj.graceful_boots",
+]
+
+[[dbrow.bot_outfit_adventurer_rune]]
+style = "adventurer"
+min_combat = 45
+max_combat = 80
+items = [
+    "obj.rune_full_helm",
+    "obj.rune_platebody",
+    "obj.rune_platelegs",
+    "obj.rune_kiteshield",
+    "obj.rune_scimitar",
+    "obj.amulet_of_power",
+]
+
+[[dbrow.bot_outfit_adventurer_dragon]]
+style = "adventurer"
+min_combat = 60
+max_combat = 95
+items = [
+    "obj.dragon_med_helm",
+    "obj.dragon_chainbody",
+    "obj.dragon_platelegs",
+    "obj.dragon_scimitar",
+    "obj.dragon_boots",
+    "obj.amulet_of_glory",
+]
+
+[[dbrow.bot_outfit_adventurer_mystic]]
+style = "adventurer"
+min_combat = 40
+max_combat = 85
+items = [
+    "obj.mystic_hat",
+    "obj.mystic_robe_top",
+    "obj.mystic_robe_bottom",
+    "obj.staff_of_fire",
+    "obj.amulet_of_magic",
+    "obj.mystic_boots",
+]
+
+[[dbrow.bot_outfit_adventurer_iron]]
+style = "adventurer"
+min_combat = 15
+max_combat = 40
+items = [
+    "obj.iron_full_helm",
+    "obj.iron_platebody",
+    "obj.iron_platelegs",
+    "obj.iron_scimitar",
+]
+
+[[dbrow.bot_outfit_adventurer_ranger]]
+style = "adventurer"
+min_combat = 25
+max_combat = 70
+items = [
+    "obj.coif",
+    "obj.hardleather_body",
+    "obj.leather_chaps",
+    "obj.magic_shortbow",
+    "obj.leather_vambraces",
+    "obj.leather_boots",
+]
+
+[[dbrow.bot_outfit_skiller_lumberjack]]
+style = "lumberjack"
+min_combat = 3
+max_combat = 70
+items = [
+    "obj.forestry_lumberjack_hat",
+    "obj.forestry_lumberjack_top",
+    "obj.forestry_lumberjack_legs",
+    "obj.forestry_lumberjack_boots",
+]
+
+[[dbrow.bot_outfit_skiller_prospector]]
+style = "prospector"
+min_combat = 3
+max_combat = 70
+items = [
+    "obj.motherlode_reward_hat",
+    "obj.motherlode_reward_top",
+    "obj.motherlode_reward_legs",
+    "obj.motherlode_reward_boots",
+]
+
+[[dbrow.bot_outfit_skiller_angler]]
+style = "angler"
+min_combat = 3
+max_combat = 70
+items = [
+    "obj.spirit_angler_hat",
+    "obj.spirit_angler_top",
+    "obj.spirit_angler_legs",
+    "obj.spirit_angler_boots",
+]
+
+[[dbrow.bot_outfit_plain]]
+style = "plain"
+min_combat = 3
+max_combat = 45
+items = ["obj.leather_boots", "obj.amulet_of_power"]

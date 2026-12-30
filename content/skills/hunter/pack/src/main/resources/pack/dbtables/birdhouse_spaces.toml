@@ -1,0 +1,32 @@
+[[dbtable.birdhouse_spaces]]
+isServerOnly = true
+
+[columns]
+loc = "LOC"
+transmit_varp = "VARP"
+seeded_varp = "VARP"
+seeds_varp = "VARP"
+
+[[dbrow.birdhouse_space_1]]
+loc = "loc.birdhouse_1"
+transmit_varp = "varp.birdhouse_transmit_a"
+seeded_varp = "varp.birdhouse_seeded_a"
+seeds_varp = "varp.birdhouse_seeds_a"
+
+[[dbrow.birdhouse_space_2]]
+loc = "loc.birdhouse_2"
+transmit_varp = "varp.birdhouse_transmit_b"
+seeded_varp = "varp.birdhouse_seeded_b"
+seeds_varp = "varp.birdhouse_seeds_b"
+
+[[dbrow.birdhouse_space_3]]
+loc = "loc.birdhouse_3"
+transmit_varp = "varp.birdhouse_transmit_c"
+seeded_varp = "varp.birdhouse_seeded_c"
+seeds_varp = "varp.birdhouse_seeds_c"
+
+[[dbrow.birdhouse_space_4]]
+loc = "loc.birdhouse_4"
+transmit_varp = "varp.birdhouse_transmit_d"
+seeded_varp = "varp.birdhouse_seeded_d"
+seeds_varp = "varp.birdhouse_seeds_d"

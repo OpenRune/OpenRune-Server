@@ -525,6 +525,42 @@ private class RowPropertyCodegen(
                 else -> emitUniformSlots(col, slots, slots.first(), multi, prop)
             }
         }
+        emitProductionRecipe()
+    }
+
+    /** Recipe accessors for production tables. Packed columns stay as they are. */
+    private fun emitProductionRecipe() {
+        val names = def.columns.map { it.simpleName }.toSet()
+        if ("input" !in names || "input_amount" !in names || "stat_req" !in names) return
+        val item = ClassName("dev.openrune.types", "ItemServerType")
+        val stat = ClassName("dev.openrune.types", "StatType")
+        val tuple2 = ClassName(PKG_TABLES, "Tuple2")
+        extraClassImports += item
+        extraClassImports += stat
+        extraClassImports += tuple2
+        tupleUsed += 2
+        val inputMulti = def.columns.first { it.simpleName == "input" }.maxValues > 1
+        val amountMulti = def.columns.first { it.simpleName == "input_amount" }.maxValues > 1
+        val inputsBody = when {
+            inputMulti && amountMulti ->
+                "input.indices.map { Tuple2(input[it], inputAmount.getOrElse(it) { 1 }) }"
+            inputMulti ->
+                "input.map { Tuple2(it, inputAmount) }"
+            amountMulti ->
+                "listOf(Tuple2(input, inputAmount.firstOrNull() ?: 1))"
+            else ->
+                "listOf(Tuple2(input, inputAmount))"
+        }
+        addGetterProp(
+            "recipeInputs",
+            listType.parameterizedBy(tuple2.parameterizedBy(item, INT)),
+            CodeBlock.of(inputsBody),
+        )
+        addGetterProp(
+            "recipeStatReqs",
+            listType.parameterizedBy(tuple2.parameterizedBy(stat, INT)),
+            CodeBlock.of("statReq"),
+        )
     }
 
     private fun emitMixedSlots(

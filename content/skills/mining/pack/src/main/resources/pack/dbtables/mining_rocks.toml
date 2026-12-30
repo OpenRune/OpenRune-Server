@@ -1,0 +1,568 @@
+[[dbtable.mining_rocks]]
+isServerOnly = true
+
+[columns]
+rock_object = "LOC"
+level = "INT"
+xp = "INT"
+ore_item = "OBJ"
+respawn_cycles = { type = "INT", default = 0 }
+success_rate_low = "INT"
+success_rate_high = "INT"
+deplete_mechanic = "INT"
+empty_rock_object = "LOC"
+clue_base_chance = { type = "INT", default = 0 }
+deplete_min_amount = "INT"
+deplete_max_amount = "INT"
+mining_wall = { type = "BOOLEAN", default = false }
+mining_gloves = { type = "INT", default = 0 }
+varrock_armour_level = { type = "INT", default = 0 }
+mining_cape = { type = "BOOLEAN", default = false }
+celestial_ring = { type = "BOOLEAN", default = false }
+
+[[dbrow.mining_clayrock]]
+rock_object = ["loc.clayrock1", "loc.clayrock2"]
+level = 1
+xp = 50
+ore_item = "obj.clay"
+respawn_cycles = 2
+success_rate_low = 128
+success_rate_high = 400
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 741600
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_copperrock]]
+rock_object = ["loc.copperrock1", "loc.copperrock2"]
+level = 1
+xp = 175
+ore_item = "obj.copper_ore"
+respawn_cycles = 4
+success_rate_low = 100
+success_rate_high = 350
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 741600
+mining_gloves = 1
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_tinrock]]
+rock_object = ["loc.tinrock1", "loc.tinrock2"]
+level = 1
+xp = 175
+ore_item = "obj.tin_ore"
+respawn_cycles = 4
+success_rate_low = 100
+success_rate_high = 350
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 741600
+mining_gloves = 1
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_bluriterock]]
+rock_object = ["loc.blurite_rock_1", "loc.blurite_rock_2"]
+level = 10
+xp = 175
+ore_item = "obj.blurite_ore"
+respawn_cycles = 42
+success_rate_low = 90
+success_rate_high = 350
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 741600
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_ironrock]]
+rock_object = ["loc.ironrock1", "loc.ironrock2"]
+level = 15
+xp = 350
+ore_item = "obj.iron_ore"
+respawn_cycles = 9
+success_rate_low = 96
+success_rate_high = 350
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 741600
+mining_gloves = 1
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_silverrock]]
+rock_object = ["loc.silverrock1", "loc.silverrock2"]
+level = 20
+xp = 400
+ore_item = "obj.silver_ore"
+respawn_cycles = 100
+success_rate_low = 25
+success_rate_high = 200
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 741600
+mining_gloves = 1
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_leadrock]]
+rock_object = "loc.leadrock1"
+level = 25
+xp = 405
+ore_item = "obj.lead_ore"
+respawn_cycles = 10
+success_rate_low = 110
+success_rate_high = 255
+deplete_mechanic = 1
+empty_rock_object = "loc.leadrock1_empty"
+clue_base_chance = 290641
+mining_gloves = 1
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_coalrock]]
+rock_object = ["loc.coalrock1", "loc.coalrock2"]
+level = 30
+xp = 500
+ore_item = "obj.coal"
+respawn_cycles = 50
+success_rate_low = 16
+success_rate_high = 100
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 290640
+mining_gloves = 1
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_gemrock]]
+rock_object = ["loc.gemrock1", "loc.gemrock"]
+level = 40
+xp = 650
+respawn_cycles = 99
+success_rate_low = 28
+success_rate_high = 70
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks1"
+clue_base_chance = 211866
+
+[[dbrow.mining_goldrock]]
+rock_object = ["loc.goldrock1", "loc.goldrock2"]
+level = 40
+xp = 650
+ore_item = "obj.gold_ore"
+respawn_cycles = 100
+success_rate_low = 7
+success_rate_high = 75
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 296640
+mining_gloves = 1
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_mithrilrock]]
+rock_object = ["loc.mithrilrock1", "loc.mithrilrock2"]
+level = 55
+xp = 800
+ore_item = "obj.mithril_ore"
+respawn_cycles = 200
+success_rate_low = 4
+success_rate_high = 50
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 148320
+mining_gloves = 3
+varrock_armour_level = 2
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_lovakiterock]]
+rock_object = ["loc.lovakite_rock1", "loc.lovakite_rock2"]
+level = 65
+xp = 600
+ore_item = "obj.lovakite_ore"
+respawn_cycles = 59
+success_rate_low = 2
+success_rate_high = 50
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 245562
+varrock_armour_level = 2
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_adamantiterock]]
+rock_object = ["loc.adamantiterock1", "loc.adamantiterock2"]
+level = 70
+xp = 950
+ore_item = "obj.adamantite_ore"
+respawn_cycles = 400
+success_rate_low = 2
+success_rate_high = 25
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 59328
+mining_gloves = 3
+varrock_armour_level = 3
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_nickelrock]]
+rock_object = "loc.nickelrock1"
+level = 74
+xp = 805
+ore_item = "obj.nickel_ore"
+respawn_cycles = 200
+success_rate_low = -1
+success_rate_high = 25
+deplete_mechanic = 1
+empty_rock_object = "loc.nickelrock1_empty"
+clue_base_chance = 59328
+varrock_armour_level = 4
+
+[[dbrow.mining_runiterock]]
+rock_object = ["loc.runiterock1", "loc.runiterock2"]
+level = 85
+xp = 1250
+ore_item = "obj.runite_ore"
+respawn_cycles = 1200
+success_rate_low = 1
+success_rate_high = 18
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 42377
+mining_gloves = 2
+varrock_armour_level = 4
+
+[[dbrow.mining_amethystrock]]
+rock_object = ["loc.amethystrock1", "loc.amethystrock2"]
+level = 92
+xp = 2400
+ore_item = "obj.amethyst"
+respawn_cycles = 125
+success_rate_low = -18
+success_rate_high = 10
+deplete_mechanic = 2
+empty_rock_object = "loc.amethystrock_empty"
+clue_base_chance = 46350
+deplete_min_amount = 2
+deplete_max_amount = 3
+mining_wall = true
+mining_gloves = 2
+varrock_armour_level = 4
+
+[[dbrow.mining_essence]]
+rock_object = "loc.blankrunestone"
+level = 1
+xp = 50
+ore_item = "obj.blankrune"
+success_rate_low = 256
+success_rate_high = 256
+deplete_mechanic = 3
+clue_base_chance = 317647
+mining_wall = true
+
+[[dbrow.mining_softclayrock]]
+rock_object = ["loc.softclayrock1", "loc.softclayrock2"]
+level = 70
+xp = 50
+ore_item = "obj.softclay"
+respawn_cycles = 2
+success_rate_low = 256
+success_rate_high = 256
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 148320
+varrock_armour_level = 2
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_limestonerock]]
+rock_object = [
+    "loc.limestone_rock1",
+    "loc.limestone_rock2",
+    "loc.limestone_rock3",
+]
+level = 10
+xp = 265
+ore_item = "obj.limestone"
+respawn_cycles = 6
+success_rate_low = 100
+success_rate_high = 350
+deplete_mechanic = 1
+empty_rock_object = "loc.limestone_rock_noore"
+clue_base_chance = 741600
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_volcanicash]]
+rock_object = "loc.fossil_ashpile"
+level = 22
+xp = 100
+ore_item = "obj.fossil_volcanic_ash"
+respawn_cycles = 50
+success_rate_low = 50
+success_rate_high = 200
+deplete_mechanic = 1
+empty_rock_object = "loc.fossil_ashpile_empty"
+clue_base_chance = 741600
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_sandstonerock]]
+rock_object = "loc.enakh_sandstone_rocks"
+level = 35
+xp = 300
+ore_item = "obj.enakh_sandstone_tiny"
+respawn_cycles = 6
+success_rate_low = 50
+success_rate_high = 200
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 500000
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_denseessence]]
+rock_object = "loc.arceuus_runestone_top_mine"
+level = 38
+xp = 120
+ore_item = "obj.arceuus_essence_block"
+success_rate_low = 256
+success_rate_high = 256
+deplete_mechanic = 3
+clue_base_chance = 317647
+mining_wall = true
+
+[[dbrow.mining_volcanicsulphur]]
+rock_object = [
+    "loc.sulphur_rock_01",
+    "loc.sulphur_rock_02",
+    "loc.sulphur_rock_03",
+]
+level = 42
+xp = 250
+ore_item = "obj.lovakengj_sulphur"
+respawn_cycles = 20
+success_rate_low = 40
+success_rate_high = 180
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 400000
+varrock_armour_level = 1
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_graniterock]]
+rock_object = "loc.enakh_granite_rocks"
+level = 45
+xp = 500
+ore_item = "obj.enakh_granite_tiny"
+respawn_cycles = 6
+success_rate_low = 40
+success_rate_high = 180
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+clue_base_chance = 400000
+varrock_armour_level = 2
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_rubiumrock]]
+rock_object = "loc.rubiumrock1"
+level = 48
+xp = 300
+ore_item = "obj.rubium_splinters"
+respawn_cycles = 50
+success_rate_low = 30
+success_rate_high = 150
+deplete_mechanic = 1
+empty_rock_object = "loc.rubiumrock1_empty"
+clue_base_chance = 300000
+varrock_armour_level = 2
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_lunarore]]
+rock_object = ["loc.lunar_mine_stalagmite_twin", "loc.lunar_mine_stalagmite_small"]
+level = 60
+xp = 0
+ore_item = "obj.quest_lunar_magic_ore"
+respawn_cycles = 100
+success_rate_low = 50
+success_rate_high = 150
+deplete_mechanic = 1
+empty_rock_object = "loc.rocks2"
+
+[[dbrow.mining_daeyaltshard]]
+rock_object = "loc.daeyalt_stone_top_active"
+level = 60
+xp = 50
+ore_item = "obj.daeyalt_shard"
+respawn_cycles = 10
+success_rate_low = 50
+success_rate_high = 200
+deplete_mechanic = 1
+empty_rock_object = "loc.daeyalt_stone_top"
+clue_base_chance = 200000
+varrock_armour_level = 2
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_rubiumgeode]]
+rock_object = "loc.rubiumdeposit1"
+level = 68
+xp = 550
+ore_item = "obj.rubium_geode"
+respawn_cycles = 50
+success_rate_low = 20
+success_rate_high = 100
+deplete_mechanic = 1
+empty_rock_object = "loc.rubiumdeposit1_empty"
+clue_base_chance = 200000
+varrock_armour_level = 2
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_saltrock_red]]
+rock_object = "loc.my2arm_saltrock_red"
+level = 72
+xp = 50
+ore_item = "obj.red_salt"
+respawn_cycles = 20
+success_rate_low = 50
+success_rate_high = 200
+deplete_mechanic = 1
+empty_rock_object = "loc.my2arm_saltrock_empty"
+clue_base_chance = 200000
+varrock_armour_level = 3
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_saltrock_blue]]
+rock_object = "loc.my2arm_saltrock_blue"
+level = 72
+xp = 50
+ore_item = "obj.blue_salt"
+respawn_cycles = 20
+success_rate_low = 50
+success_rate_high = 200
+deplete_mechanic = 1
+empty_rock_object = "loc.my2arm_saltrock_empty"
+clue_base_chance = 200000
+varrock_armour_level = 3
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_saltrock_green]]
+rock_object = "loc.my2arm_saltrock_green"
+level = 72
+xp = 50
+ore_item = "obj.green_salt"
+respawn_cycles = 20
+success_rate_low = 50
+success_rate_high = 200
+deplete_mechanic = 1
+empty_rock_object = "loc.my2arm_saltrock_empty"
+clue_base_chance = 200000
+varrock_armour_level = 3
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_saltrock_basalt]]
+rock_object = "loc.my2arm_saltrock_special"
+level = 72
+xp = 50
+ore_item = "obj.basalt"
+respawn_cycles = 20
+success_rate_low = 50
+success_rate_high = 200
+deplete_mechanic = 1
+empty_rock_object = "loc.my2arm_saltrock_empty"
+clue_base_chance = 200000
+varrock_armour_level = 3
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_ancientessence]]
+rock_object = "loc.ancient_essence_rock_active"
+level = 75
+xp = 135
+ore_item = "obj.ancient_essence"
+respawn_cycles = 40
+success_rate_low = 20
+success_rate_high = 100
+deplete_mechanic = 1
+empty_rock_object = "loc.ancient_essence_rock_empty"
+clue_base_chance = 150000
+varrock_armour_level = 3
+mining_cape = true
+celestial_ring = true
+
+[[dbrow.mining_calcified]]
+rock_object = [
+    "loc.varlamore_mining_rock",
+    "loc.varlamore_mining_rock02",
+    "loc.varlamore_mining_rock03",
+    "loc.varlamore_mining_rock04",
+]
+level = 41
+xp = 330
+ore_item = "obj.blessed_bone_shard"
+respawn_cycles = 50
+success_rate_low = 12
+success_rate_high = 80
+deplete_mechanic = 4
+empty_rock_object = "loc.varlamore_mining_rock_empty"
+clue_base_chance = 741600
+
+[[dbrow.mining_dukesalt]]
+rock_object = "loc.duke_sucellus_salt"
+level = 1
+xp = 50
+ore_item = "obj.duke_sucellus_salt"
+success_rate_low = 255
+success_rate_high = 255
+deplete_mechanic = 3
+
+[[dbrow.mining_gauntlet_rock]]
+rock_object = "loc.gauntlet_rock"
+level = 1
+xp = 100
+ore_item = "obj.gauntlet_ore"
+respawn_cycles = 2147483647
+success_rate_low = 255
+success_rate_high = 255
+deplete_mechanic = 2
+empty_rock_object = "loc.gauntlet_rock_depleted"
+deplete_min_amount = 3
+deplete_max_amount = 3
+
+[[dbrow.mining_gauntlet_rock_hm]]
+rock_object = "loc.gauntlet_rock_hm"
+level = 1
+xp = 100
+ore_item = "obj.gauntlet_ore_hm"
+respawn_cycles = 2147483647
+success_rate_low = 255
+success_rate_high = 255
+deplete_mechanic = 2
+empty_rock_object = "loc.gauntlet_rock_depleted_hm"
+deplete_min_amount = 3
+deplete_max_amount = 3

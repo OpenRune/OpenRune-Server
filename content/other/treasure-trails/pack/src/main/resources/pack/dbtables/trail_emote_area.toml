@@ -1,0 +1,20 @@
+[[dbtable.trail_emote_area]]
+isServerOnly = true
+
+[columns]
+step = "DBROW"
+coords = "COORDGRID"
+
+[[dbrow.trail_emote_area_al_kharid_mine]]
+step = "dbrow.cluehelper_emote_beginner_4"
+coords = [
+    [3301, 3274, 0],
+    [3300, 3282, 0],
+    [3300, 3290, 0],
+    [3300, 3298, 0],
+    [3300, 3306, 0],
+]
+
+[[dbrow.trail_emote_area_ardougne_mill]]
+step = "dbrow.cluehelper_emote_easy_9"
+coords = [2635, 3385, 2]

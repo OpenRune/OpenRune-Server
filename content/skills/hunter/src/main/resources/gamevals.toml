@@ -2,6 +2,9 @@
 hunter_rabbit_snare = 48334
 hunter_trap_rules = 38011
 hunter_outfit = 31742
+hunter_bird_house = 42099
+birdhouse_types = 56003
+birdhouse_spaces = 65431
 hunter_traps = 56004
 hunter_trap_creatures = 56005
 
@@ -9,6 +12,20 @@ hunter_trap_creatures = 56005
 hunter_rabbit_snare = 42817
 hunter_trap_rules = 31150
 hunter_outfit = 41213
+hunter_bird_house = 53180
+birdhouse_type_normal = 60163
+birdhouse_type_oak = 60164
+birdhouse_type_willow = 60165
+birdhouse_type_teak = 60166
+birdhouse_type_maple = 60167
+birdhouse_type_mahogany = 60168
+birdhouse_type_yew = 60169
+birdhouse_type_magic = 60170
+birdhouse_type_redwood = 60171
+birdhouse_space_1 = 37795
+birdhouse_space_2 = 31496
+birdhouse_space_3 = 40867
+birdhouse_space_4 = 49001
 hunter_trap_bird_snare = 60172
 hunter_trap_box_trap = 60173
 hunter_trap_rabbit_snare = 40823
@@ -31,6 +48,8 @@ hunter_traps = 436
 [gamevals.enum]
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
+birdhouse_seed_weights = 24073
+birdhouse_clue_nest_rates = 38617
 
 [gamevals.area]
 hunter_trap_blast_furnace = 32751
