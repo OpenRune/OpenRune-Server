@@ -200,13 +200,18 @@ data class GeneratedDropTableSpec(
                 .flatMap { (subsection, sectionEntries) ->
                     sectionEntries
                         .groupBy { it.weight ?: 1 }
-                        .map { (accessNumerator, weightEntries) ->
-                            SeparateRollSpec(
-                                subsection = subsection,
-                                accessNumerator = accessNumerator,
-                                accessDenominator = denominator,
-                                entries = weightEntries,
-                            )
+                        .flatMap { (weight, weightEntries) ->
+                            // The wiki rate is per item, so a shared roll needs the combined chance.
+                            val fitsOneRoll = weight * weightEntries.size <= denominator
+                            val rolls = if (fitsOneRoll) listOf(weightEntries) else weightEntries.map(::listOf)
+                            rolls.map { rollEntries ->
+                                SeparateRollSpec(
+                                    subsection = subsection,
+                                    accessNumerator = weight * rollEntries.size,
+                                    accessDenominator = denominator,
+                                    entries = rollEntries,
+                                )
+                            }
                         }
                 }
         }
@@ -225,13 +230,12 @@ object DropTableCodeGenerator {
         require(specs.isNotEmpty())
 
         val builder = StringBuilder()
-        val needsNothingIfRing =
+        val needsNothing =
             specs.any { spec ->
-                spec.main.any { it.isNothing } ||
+                mainMaxRollRequiresNothing(spec) ||
+                    spec.main.any { it.isNothing } ||
                     spec.separateRolls.any { roll -> roll.entries.any { it.isNothing } }
             }
-        val needsNothingPadding = specs.any(::mainMaxRollRequiresNothing)
-        val needsNothingImports = needsNothingIfRing || needsNothingPadding
         val needsPreRoll = specs.any { it.preRoll.isNotEmpty() || it.preRollSeparateRolls.isNotEmpty() }
         val needsBodyTypeConstants =
             specs.any { spec ->
@@ -263,13 +267,9 @@ object DropTableCodeGenerator {
             specs.any { spec ->
                 spec.allResolvedEntries().any { it.clueTier() != null }
             }
-        val needsRingOfWealthChecks =
+        val needsWildernessClueBoost =
             specs.any { spec ->
                 spec.tertiary.any { it.ringOfWealthClueRate() != null }
-            }
-        val needsWildernessChecks =
-            specs.any { spec ->
-                spec.tertiary.any { it.ringOfWealthClueRate()?.requiresWilderness == true }
             }
         builder.appendFileHeader(
             packageName = packageName,
@@ -281,9 +281,7 @@ object DropTableCodeGenerator {
                 specs.any { spec ->
                     spec.subtableAccesses.any { !it.herbRollVariants.isNullOrEmpty() }
                 },
-            needsNothingImports = needsNothingImports,
-            needsNothingPadding = needsNothingPadding,
-            needsNothingIfRing = needsNothingIfRing,
+            needsNothing = needsNothing,
             needsPreRoll = needsPreRoll,
             needsBodyTypeConstants = needsBodyTypeConstants,
             needsLootingBagChecks = needsLootingBagChecks,
@@ -292,8 +290,7 @@ object DropTableCodeGenerator {
             needsQuestChecks = needsQuestChecks,
             needsDropRollableImports = needsDropRollableImports,
             needsClueScrollTransformImports = needsClueScrollTransformImports,
-            needsRingOfWealthChecks = needsRingOfWealthChecks,
-            needsWildernessChecks = needsWildernessChecks,
+            needsWildernessClueBoost = needsWildernessClueBoost,
         )
         for ((index, spec) in specs.withIndex()) {
             if (index > 0) {
@@ -326,9 +323,7 @@ object DropTableCodeGenerator {
         packageName: String,
         needsSharedDropTables: Boolean,
         needsInlineHerbTables: Boolean,
-        needsNothingImports: Boolean,
-        needsNothingPadding: Boolean,
-        needsNothingIfRing: Boolean,
+        needsNothing: Boolean,
         needsPreRoll: Boolean,
         needsBodyTypeConstants: Boolean,
         needsLootingBagChecks: Boolean,
@@ -337,8 +332,7 @@ object DropTableCodeGenerator {
         needsQuestChecks: Boolean,
         needsDropRollableImports: Boolean,
         needsClueScrollTransformImports: Boolean,
-        needsRingOfWealthChecks: Boolean,
-        needsWildernessChecks: Boolean,
+        needsWildernessClueBoost: Boolean,
     ) {
         appendLine("package $packageName")
         appendLine()
@@ -386,19 +380,11 @@ object DropTableCodeGenerator {
             appendLine("import org.rsmod.api.droptable.ClueTier")
             appendLine("import org.rsmod.api.droptable.clue")
         }
-        if (needsRingOfWealthChecks) {
-            appendLine("import org.rsmod.api.droptable.wearingRingOfWealth")
+        if (needsWildernessClueBoost) {
+            appendLine("import org.rsmod.content.drops.hasWildernessClueBoost")
         }
-        if (needsWildernessChecks) {
-            appendLine("import org.rsmod.api.area.checker.isInWilderness")
-        }
-        if (needsNothingImports) {
-            if (needsNothingPadding) {
-                appendLine("import org.rsmod.api.droptable.nothing")
-            }
-            if (needsNothingIfRing) {
-                appendLine("import org.rsmod.api.droptable.ringNothing")
-            }
+        if (needsNothing) {
+            appendLine("import org.rsmod.api.droptable.nothing")
         }
         appendLine("import org.rsmod.api.droptable.RegisterDropTable")
         appendLine("import org.rsmod.game.entity.Player")
@@ -887,7 +873,7 @@ object DropTableCodeGenerator {
         if (roll.entries.size == 1) {
             val entry = roll.entries.first()
             if (entry.isNothing) {
-                appendLine("$indent${roll.accessNumerator} outOf ${roll.accessDenominator} separate ringNothing()")
+                appendLine("$indent${roll.accessNumerator} outOf ${roll.accessDenominator} separate nothing()")
                 return
             }
             appendResolvedDropLine(
@@ -909,7 +895,7 @@ object DropTableCodeGenerator {
     private fun StringBuilder.appendWeightedLine(entry: ResolvedDropEntry, indent: String) {
         val weight = entry.weight ?: return
         if (entry.isNothing) {
-            appendLine("$indent$weight weight ringNothing()")
+            appendLine("$indent$weight weight nothing()")
             return
         }
         appendResolvedDropLine(
@@ -928,10 +914,10 @@ object DropTableCodeGenerator {
         lineSuffix: String = "",
         fallbackSuffix: String = "",
         useRollable: Boolean = true,
-        clueRollModifier: ClueTertiaryRollModifier? = null,
+        wildernessClueBoost: Boolean? = null,
     ) {
         if (entry.canUseItemChainSyntax()) {
-            appendObjectDropLine(entry, indent, header, lineSuffix, clueRollModifier)
+            appendObjectDropLine(entry, indent, header, lineSuffix, wildernessClueBoost)
             return
         }
         appendDropRollLine(
@@ -940,7 +926,7 @@ object DropTableCodeGenerator {
             indent,
             suffix = fallbackSuffix,
             useRollable = useRollable,
-            clueRollModifier = clueRollModifier,
+            wildernessClueBoost = wildernessClueBoost,
         )
     }
 
@@ -949,11 +935,11 @@ object DropTableCodeGenerator {
         indent: String,
         header: String,
         suffix: String = "",
-        clueRollModifier: ClueTertiaryRollModifier? = null,
+        wildernessClueBoost: Boolean? = null,
     ) {
         val count = entry.dropSpecCount()
         val countMax = entry.dropSpecCountMax()
-        val conditionBody = entry.conditionBody(clueRollModifier)
+        val conditionBody = entry.conditionBody(wildernessClueBoost)
         val killConditionBody = entry.killConditionBody()
         val hasTransform = entry.wikiNotes.hasTransformItem
         val hasManualCondition = entry.wikiNotes.hasCondition
@@ -1029,7 +1015,7 @@ object DropTableCodeGenerator {
                     numerator = weight,
                     outOf = export.denominator,
                     indent = inner,
-                    clueRollModifier = export.modifier,
+                    wildernessClueBoost = export.wildernessBoost,
                 )
             }
         }
@@ -1041,27 +1027,19 @@ object DropTableCodeGenerator {
         outOf: Int,
         indent: String,
         fallbackRollKeyword: String = "chance",
-        clueRollModifier: ClueTertiaryRollModifier? = null,
+        wildernessClueBoost: Boolean? = null,
     ) {
         appendResolvedDropLine(
             entry = entry,
             indent = indent,
             header = "$numerator outOf $outOf weight ${entry.obj.kotlinString()}",
             fallbackPrefix = "$indent$numerator outOf $outOf $fallbackRollKeyword ",
-            clueRollModifier = clueRollModifier,
+            wildernessClueBoost = wildernessClueBoost,
         )
     }
 
-    private fun ResolvedDropEntry.conditionBody(clueRollModifier: ClueTertiaryRollModifier? = null): String? {
-        if (clueRollModifier?.excludeRingOfWealth == true) {
-            return ringOfWealthConditionBody(requireWealth = false, requireWilderness = false)
-        }
-        if (clueRollModifier?.requireRingOfWealth == true) {
-            return ringOfWealthConditionBody(
-                requireWealth = true,
-                requireWilderness = clueRollModifier.requireWilderness,
-            )
-        }
+    private fun ResolvedDropEntry.conditionBody(wildernessClueBoost: Boolean? = null): String? {
+        wildernessClueBoost?.let { return "player -> ${wildernessClueBoostExpression(it)}" }
         return when {
             requiresLootingBagCondition() ->
                 "player -> player.shouldDropLootingBag()"
@@ -1073,22 +1051,8 @@ object DropTableCodeGenerator {
         }
     }
 
-    private fun ringOfWealthConditionExpression(requireWealth: Boolean, requireWilderness: Boolean): String {
-        val checks = mutableListOf<String>()
-        checks +=
-            if (requireWealth) {
-                "player.wearingRingOfWealth()"
-            } else {
-                "!player.wearingRingOfWealth()"
-            }
-        if (requireWilderness) {
-            checks += "player.coords.isInWilderness()"
-        }
-        return checks.joinToString(" && ")
-    }
-
-    private fun ringOfWealthConditionBody(requireWealth: Boolean, requireWilderness: Boolean): String =
-        "player -> ${ringOfWealthConditionExpression(requireWealth, requireWilderness)}"
+    private fun wildernessClueBoostExpression(boosted: Boolean): String =
+        if (boosted) "player.hasWildernessClueBoost()" else "!player.hasWildernessClueBoost()"
 
     private fun ResolvedDropEntry.killConditionBody(): String? =
         if (requiresBrimstoneKeyCondition()) {
@@ -1103,22 +1067,22 @@ object DropTableCodeGenerator {
         indent: String,
         suffix: String = "",
         useRollable: Boolean = false,
-        clueRollModifier: ClueTertiaryRollModifier? = null,
+        wildernessClueBoost: Boolean? = null,
     ) {
         val expression =
             if (useRollable) {
-                entry.rollableExpression(indent, clueRollModifier)
+                entry.rollableExpression(indent, wildernessClueBoost)
             } else {
-                entry.dropRollExpression(indent, clueRollModifier)
+                entry.dropRollExpression(indent, wildernessClueBoost)
             }
         appendLine("$prefix$expression$suffix")
     }
 
     private fun ResolvedDropEntry.rollableExpression(
         indent: String = "",
-        clueRollModifier: ClueTertiaryRollModifier? = null,
+        wildernessClueBoost: Boolean? = null,
     ): String {
-        val item = dropRollExpression(indent, clueRollModifier)
+        val item = dropRollExpression(indent, wildernessClueBoost)
         return if (bonusDrops.isNotEmpty()) {
             "dropRollable($item)"
         } else {
@@ -1128,7 +1092,7 @@ object DropTableCodeGenerator {
 
     private fun ResolvedDropEntry.dropRollExpression(
         indent: String = "",
-        clueRollModifier: ClueTertiaryRollModifier? = null,
+        wildernessClueBoost: Boolean? = null,
     ): String {
         val count = dropSpecCount()
         val countMax = dropSpecCountMax()
@@ -1136,9 +1100,7 @@ object DropTableCodeGenerator {
         val needsBrimstoneKeyCondition = requiresBrimstoneKeyCondition()
         val questRequirement = wikiNotes.questRequirements.firstOrNull()
         val needsQuestCondition = questRequirement != null
-        val wealthConditionBody = clueRollModifier?.let { modifier ->
-            ringOfWealthConditionExpression(modifier.requireRingOfWealth, modifier.requireWilderness)
-        }
+        val wealthConditionBody = wildernessClueBoost?.let(::wildernessClueBoostExpression)
 
         clueExpression(wealthConditionBody?.let { "player -> $it" })?.let { return it }
 

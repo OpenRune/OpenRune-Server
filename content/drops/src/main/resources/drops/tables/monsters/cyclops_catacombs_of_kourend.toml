@@ -119,8 +119,20 @@ weight = 2
 shared = "gem"
 
 [[main.entries]]
-weight = 3
+weight = 1
+shared = "uncommonSeed"
+
+[[main.entries]]
+weight = 2
 nothing = true
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_cyclops"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"
 
 [[tertiary]]
 numerator = 1
@@ -138,6 +150,3 @@ count = 1
 numerator = 1
 denominator = 486
 clue = "hard"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (3 weight)

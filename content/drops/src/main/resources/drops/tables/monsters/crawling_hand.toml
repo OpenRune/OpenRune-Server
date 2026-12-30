@@ -46,28 +46,33 @@ obj = "obj.emerald_ring"
 count = 1
 
 [[main.entries]]
-weight = 21
-obj = "obj.coins"
-count = 5
+weight = 53
+nothing = true
 
 [[main.entries]]
-weight = 23
+weight = 24
 obj = "obj.coins"
 count = 8
+
+[[main.entries]]
+weight = 13
+obj = "obj.4dose1energy"
+count = 1
 
 [[main.entries]]
 weight = 2
 shared = "gem"
 
-[[main.entries]]
-weight = 46
-nothing = true
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_crawling_hand"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"
 
 [[tertiary]]
 numerator = 1
 denominator = 500
 obj = "obj.poh_trophydrop_crawlinghand"
 count = 1
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (46 weight)

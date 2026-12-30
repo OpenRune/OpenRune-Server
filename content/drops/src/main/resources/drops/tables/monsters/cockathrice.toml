@@ -68,11 +68,6 @@ count = 15
 [[main.entries]]
 weight = 12
 obj = "obj.coins"
-count = 5
-
-[[main.entries]]
-weight = 12
-obj = "obj.coins"
 count = 28
 
 [[main.entries]]
@@ -81,18 +76,18 @@ obj = "obj.coins"
 count = 62
 
 [[main.entries]]
-weight = 3
-obj = "obj.coins"
-count = 42
-
-[[main.entries]]
-weight = 1
-obj = "obj.coins"
+weight = 21
+obj = "obj.limpwurt_root"
 count = 1
 
 [[main.entries]]
-weight = 21
-obj = "obj.limpwurt_root"
+weight = 12
+obj = "obj.2dose1energy"
+count = 1
+
+[[main.entries]]
+weight = 4
+obj = "obj.4dose1energy"
 count = 1
 
 [[main.entries]]
