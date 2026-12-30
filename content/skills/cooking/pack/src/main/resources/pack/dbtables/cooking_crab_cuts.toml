@@ -1,0 +1,33 @@
+[[dbtable.cooking_crab_cuts]]
+isServerOnly = true
+serializer = "production"
+
+[[dbrow.cooking_cut_red_crab]]
+input = "obj.red_crab"
+statReq = ["stat.cooking", 21]
+xp = 5
+output = "obj.raw_red_crab_meat"
+
+[[dbrow.cooking_cut_blue_crab]]
+input = "obj.blue_crab"
+statReq = ["stat.cooking", 48]
+xp = 8
+output = "obj.raw_blue_crab_meat"
+
+[[dbrow.cooking_cut_rainbow_crab_a]]
+input = "obj.rainbow_crab_a"
+statReq = ["stat.cooking", 77]
+xp = 12
+output = "obj.raw_rainbow_crab_meat"
+
+[[dbrow.cooking_cut_rainbow_crab_b]]
+input = "obj.rainbow_crab_b"
+statReq = ["stat.cooking", 77]
+xp = 12
+output = "obj.raw_rainbow_crab_meat"
+
+[[dbrow.cooking_cut_rainbow_crab_c]]
+input = "obj.rainbow_crab_c"
+statReq = ["stat.cooking", 77]
+xp = 12
+output = "obj.raw_rainbow_crab_meat"

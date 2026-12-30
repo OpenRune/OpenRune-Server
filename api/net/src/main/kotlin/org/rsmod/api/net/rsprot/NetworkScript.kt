@@ -211,8 +211,12 @@ constructor(
                 z = npc.z,
                 spawnCycle = mapClock.cycle,
                 direction = npc.respawnDir.id,
+                specific = npc.visibleToOwnerOnly,
             )
         npc.infoProtocol = RspNpcInfo(rspAvatar)
+        if (npc.visibleToOwnerOnly) {
+            service.infoProtocols.npcInfoProtocol.getOrNull(npc.spawnOwner.slotId)?.setSpecific(rspAvatar)
+        }
     }
 
     private fun deleteNpcAvatar(npc: Npc) {

@@ -6,14 +6,12 @@ import dev.openrune.types.varp.VarpServerType
 import dev.openrune.types.varp.baseVar
 import dev.openrune.types.varp.bits
 import org.rsmod.api.player.output.VarpSync
-import org.rsmod.game.client.Client
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerPersistenceHints
 import org.rsmod.game.vars.VarPlayerIntMap
 import org.rsmod.utils.bits.withBits
 
 public class VarPlayerIntMapDelegate(
-    private val client: Client<Any, Any>,
     private val vars: VarPlayerIntMap,
     private val engineLoggedIn: Boolean,
     private val player: Player,
@@ -49,9 +47,9 @@ public class VarPlayerIntMapDelegate(
 
         val transmit = varp.transmit
         if (transmit.always) {
-            VarpSync.writeVarp(client, varp, value)
+            VarpSync.writeVarp(player, varp, value)
         } else if (transmit.onDiff && previous != value) {
-            VarpSync.writeVarp(client, varp, value)
+            VarpSync.writeVarp(player, varp, value)
         }
 
         if (previous != value) {
@@ -70,7 +68,6 @@ public class VarPlayerIntMapDelegate(
         fun from(player: Player): VarPlayerIntMapDelegate {
             val engineLoggedIn = player.processedMapClock > 0
             return VarPlayerIntMapDelegate(
-                client = player.client,
                 vars = player.vars,
                 engineLoggedIn = engineLoggedIn,
                 player = player,

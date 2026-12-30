@@ -1,0 +1,12 @@
+[[area]]
+name = "Kruk's Dungeon laboratory"
+area_id = "area.kruks_dungeon_laboratory"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [2880, 9088],
+    [2944, 9088],
+    [2944, 9152],
+    [2880, 9152],
+]
