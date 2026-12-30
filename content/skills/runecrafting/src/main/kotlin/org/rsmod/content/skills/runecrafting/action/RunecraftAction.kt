@@ -41,10 +41,14 @@ object RunecraftAction {
         }
 
     suspend fun ProtectedAccess.preCraft() {
-        anim("seq.human_runecraft")
-        spotanim("spotanim.runecrafting", height = 100)
-        soundSynth(RUNECRAFT_SOUND)
+        playCraftEffects(spotanimHeight = 100)
         delay(RUNECRAFT_WAIT_CYCLE)
+    }
+
+    private fun ProtectedAccess.playCraftEffects(spotanimHeight: Int) {
+        anim("seq.human_runecraft")
+        spotanim("spotanim.runecrafting", height = spotanimHeight)
+        soundSynth(RUNECRAFT_SOUND)
     }
 
     suspend fun ProtectedAccess.craftRune(
@@ -447,7 +451,7 @@ object RunecraftAction {
             return
         }
 
-        preCraft()
+        playCraftEffects(spotanimHeight = 92)
 
         val daeyaltCount = inv.physicalCount(DAEYALT_ESSENCE)
         val useDaeyalt = daeyaltCount > 0
