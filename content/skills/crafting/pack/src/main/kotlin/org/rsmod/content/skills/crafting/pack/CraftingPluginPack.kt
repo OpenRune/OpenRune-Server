@@ -11,5 +11,6 @@ class CraftingPluginPack : PluginPack() {
             Crafting.tanning(),
             Crafting.silver(),
             Crafting.gold(),
+            AncientRings.rings(),
         )
 }
