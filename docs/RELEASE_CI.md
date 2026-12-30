@@ -1,6 +1,6 @@
 # Release CI
 
-OpenRune Server ships runnable releases through the [Release Server](../workflows/release-server.yml) GitHub Actions workflow. Each run produces a self-contained zip you can extract and start with `java -jar server.jar`.
+OpenRune Server ships runnable releases through the [Release Server](../.github/workflows/release-server.yml) GitHub Actions workflow. Each run produces a self-contained zip you can extract and start with `java -jar server.jar`.
 
 ## What the workflow does
 

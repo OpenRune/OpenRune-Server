@@ -4,6 +4,12 @@ burn_stacks = 101
 [gamevals.varp]
 burn_stacks = 64950
 
+[gamevals.queue]
+burn_next_hit = 64910
+
+[gamevals.struct]
+buff_burn = 989
+
 [gamevals.timer]
 burn_npc = 64910
 burn_player = 64911

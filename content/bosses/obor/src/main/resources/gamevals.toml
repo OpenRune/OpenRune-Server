@@ -1,0 +1,5 @@
+[gamevals.varp]
+obor_lair_unlocked = 65350
+
+[gamevals.bas]
+obor_climb = 30

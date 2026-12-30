@@ -52,7 +52,6 @@ data class BearDen(
     val key: String,
     val bossNpc: String,
     val multi: Boolean,
-    val attackRate: Int,
     val meleeHit: IntRange,
     val rangedMaxHit: Int,
     val trapHit: IntRange,
@@ -79,7 +78,6 @@ val ARTIO_DEN =
         key = "artio",
         bossNpc = "npc.callisto_singles",
         multi = false,
-        attackRate = 5,
         meleeHit = 15..35,
         rangedMaxHit = 17,
         trapHit = 5..8,
@@ -99,7 +97,6 @@ val CALLISTO_DEN =
         key = "callisto",
         bossNpc = "npc.callisto",
         multi = true,
-        attackRate = 4,
         meleeHit = 35..55,
         rangedMaxHit = 31,
         trapHit = 8..15,
@@ -138,10 +135,11 @@ abstract class WildernessBear(
 
     override val spec =
         boss(den.bossNpc) {
-            stats(attackRate = den.attackRate)
+            stats(attackRate = RANGED_ATTACK_DELAY)
 
             val melee =
                 ability(MELEE) {
+                    attackDelay = MELEE_ATTACK_DELAY
                     anim("seq.npc_callisto_attack_melee01")
                     hit {
                         damage(den.meleeHit).roll()
@@ -178,6 +176,7 @@ abstract class WildernessBear(
 
             val magic =
                 ability(MAGIC) {
+                    attackDelay = MAGIC_ATTACK_DELAY
                     anim("seq.npc_callisto_attack_magic01")
                     include(external(magicHandler))
                     include(external(postAttackHandler))
@@ -240,7 +239,7 @@ abstract class WildernessBear(
         npc.vars[ROARS_VARN] = roars + 1
         npc.anim("seq.npc_callisto_enraged01")
         npc.spotanim(den.roarSpotanim)
-        deps.encounter(npc).lastAbilityTick = deps.mapClock.cycle
+        deps.encounter(npc).nextAttackTick = deps.mapClock.cycle + ROAR_ATTACK_DELAY
         deps.worldQueues.add(1) { if (npc.isValidTarget()) deployTraps(npc) }
     }
 
@@ -411,6 +410,10 @@ abstract class WildernessBear(
         private const val MELEE_WEIGHT = 250
         private const val RANGED_WEIGHT = 6
         private const val MAGIC_WEIGHT = 1
+        private const val RANGED_ATTACK_DELAY = 5
+        private const val MELEE_ATTACK_DELAY = 6
+        private const val ROAR_ATTACK_DELAY = 6
+        private const val MAGIC_ATTACK_DELAY = 8
         private val ROAR_THRESHOLDS = listOf(66, 33)
 
         private const val TRAP_LOC = "loc.callisto_trap_loc"
