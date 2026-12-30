@@ -34,7 +34,6 @@ constructor(private val random: GameRandom, private val books: LibraryBooks) {
         this.start = start
     }
 
-    /** A few bookcases take two turns when the books are dealt out, so they can hold two books. */
     fun booksAt(coords: CoordGrid): List<ArceuusLibraryBooksRow> =
         books.all.filter { find(it) == coords }
 

@@ -4,7 +4,6 @@ import dev.openrune.definition.dbtables.DBTable
 import dev.openrune.definition.dbtables.dbTable
 import dev.openrune.definition.util.VarType
 
-/** The visitors who want a book, and what they say about it. */
 object LibraryCustomerTable {
     private const val ID = 0
     private const val NPC = 1

@@ -11,17 +11,20 @@ class LibraryBooks {
 
     fun byId(id: Int): ArceuusLibraryBooksRow = all.first { it.id == id }
 
-    /** The library only parts with this book once it has played its part in the quest. */
     fun isAvailable(player: Player, book: ArceuusLibraryBooksRow): Boolean =
         book.bookGameval != VARLAMORE_ENVOY ||
-            QuestRequirements.hasCompleted(player, DEPTHS_OF_DESPAIR)
+            QuestRequirements.hasReached(
+                player,
+                "quest_depthsofdespair",
+                "varbit.hosidiusquest",
+                RECOMMENDED_BY_GALANA,
+            )
 
     private companion object {
         const val VARLAMORE_ENVOY = "obj.hosidiusquest_book"
-        const val DEPTHS_OF_DESPAIR = "quest_depthsofdespair"
+        const val RECOMMENDED_BY_GALANA = 3
     }
 }
 
-/** What the visitors call the book, which is also what its item says when examined. */
 internal val ArceuusLibraryBooksRow.fullName: String
     get() = book.examine

@@ -8,6 +8,7 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.table.ArceuusLibraryBooksRow
+import org.rsmod.api.table.BooksRow
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -19,16 +20,15 @@ class LibraryBookScript @Inject constructor(private val books: LibraryBooks) : P
         for (book in books.all) {
             onOpHeld1(book.book) {
                 when (book.bookGameval) {
-                    in LETTERS -> readLetter(book)
-                    in POEMS -> readPoem(book)
-                    else -> readBook(book)
+                    in LETTERS -> readLetter(book.text)
+                    in POEMS -> readPoem(book.text)
+                    else -> readBook(book.text)
                 }
             }
             onOpHeld5(book.book) { discard(book, it.slot) }
         }
     }
 
-    /** Dropped books vanish, so nobody can hoard copies on the floor. */
     private fun ProtectedAccess.discard(book: ArceuusLibraryBooksRow, slot: Int) {
         if (invDel(inv, book.bookGameval, slot = slot).success) {
             soundSynth("synth.put_down")
@@ -36,7 +36,7 @@ class LibraryBookScript @Inject constructor(private val books: LibraryBooks) : P
     }
 
     // UNVERIFIED: that the player does not hold up the letters and the poems like a book.
-    private fun ProtectedAccess.readLetter(book: ArceuusLibraryBooksRow) {
+    private fun ProtectedAccess.readLetter(book: BooksRow) {
         val lines = book.pages.single().split(LINE_BREAK)
         ifOpenMainModal("interface.letterscroll")
         ifSetText("component.letterscroll:lj_title", "<col=3f3f3f>${book.title}</col>")
@@ -45,7 +45,7 @@ class LibraryBookScript @Inject constructor(private val books: LibraryBooks) : P
         }
     }
 
-    private fun ProtectedAccess.readPoem(book: ArceuusLibraryBooksRow) {
+    private fun ProtectedAccess.readPoem(book: BooksRow) {
         ifOpenMainModal("interface.longscroll")
         runClientScript(
             "clientscript.[clientscript,longscroll_setup]".asRSCM(RSCMType.CLIENTSCRIPT),
@@ -54,7 +54,7 @@ class LibraryBookScript @Inject constructor(private val books: LibraryBooks) : P
         )
     }
 
-    private suspend fun ProtectedAccess.readBook(book: ArceuusLibraryBooksRow) {
+    private suspend fun ProtectedAccess.readBook(book: BooksRow) {
         player.leftPage = 0
         anim("seq.human_readbook")
         openPages(book)
@@ -68,7 +68,7 @@ class LibraryBookScript @Inject constructor(private val books: LibraryBooks) : P
         }
     }
 
-    private fun ProtectedAccess.turnPage(book: ArceuusLibraryBooksRow, forward: Boolean) {
+    private fun ProtectedAccess.turnPage(book: BooksRow, forward: Boolean) {
         val target = player.leftPage + if (forward) 2 else -2
         if (target in book.pages.indices) {
             player.leftPage = target
@@ -83,22 +83,27 @@ class LibraryBookScript @Inject constructor(private val books: LibraryBooks) : P
         openPages(book)
     }
 
-    private fun ProtectedAccess.openPages(book: ArceuusLibraryBooksRow) {
+    private fun ProtectedAccess.openPages(book: BooksRow) {
         val left = player.leftPage
         ifSetText("component.book:title", book.title)
-        writePage(LEFT_LINES, book.pages.getOrNull(left))
-        writePage(RIGHT_LINES, book.pages.getOrNull(left + 1))
         ifSetText("component.book:page_left_number", "${left + 1}")
         ifSetText("component.book:page_right_number", "${left + 2}")
-        ifSetHide(PAGE_LEFT, left == 0)
+        writePage(LEFT_LINES, LEFT_MODELS, book.pages.getOrNull(left))
+        writePage(RIGHT_LINES, RIGHT_MODELS, book.pages.getOrNull(left + 1))
         ifSetHide(PAGE_RIGHT, left + 2 >= book.pages.size)
+        ifSetHide(PAGE_LEFT, left == 0)
         ifOpenMainModal("interface.book")
     }
 
-    private fun ProtectedAccess.writePage(components: List<String>, page: String?) {
-        val lines = page.orEmpty().split(LINE_BREAK)
-        for ((index, component) in components.withIndex()) {
-            ifSetText(component, lines.getOrElse(index) { "" })
+    private fun ProtectedAccess.writePage(
+        lines: List<String>,
+        models: List<String>,
+        page: String?,
+    ) {
+        val text = page.orEmpty().split(LINE_BREAK)
+        for ((index, line) in lines.withIndex()) {
+            ifSetText(line, text.getOrElse(index) { "" })
+            ifSetHide(models[index], true)
         }
     }
 
@@ -149,6 +154,42 @@ class LibraryBookScript @Inject constructor(private val books: LibraryBooks) : P
                 "component.book:page_right_text_13",
                 "component.book:page_right_text_14",
                 "component.book:page_right_text_15",
+            )
+        val LEFT_MODELS =
+            listOf(
+                "component.book:page_left_model_1",
+                "component.book:page_left_model_2",
+                "component.book:page_left_model_3",
+                "component.book:page_left_model_4",
+                "component.book:page_left_model_5",
+                "component.book:page_left_model_6",
+                "component.book:page_left_model_7",
+                "component.book:page_left_model_8",
+                "component.book:page_left_model_9",
+                "component.book:page_left_model_10",
+                "component.book:page_left_model_11",
+                "component.book:page_left_model_12",
+                "component.book:page_left_model_13",
+                "component.book:page_left_model_14",
+                "component.book:page_left_model_15",
+            )
+        val RIGHT_MODELS =
+            listOf(
+                "component.book:page_right_model_1",
+                "component.book:page_right_model_2",
+                "component.book:page_right_model_3",
+                "component.book:page_right_model_4",
+                "component.book:page_right_model_5",
+                "component.book:page_right_model_6",
+                "component.book:page_right_model_7",
+                "component.book:page_right_model_8",
+                "component.book:page_right_model_9",
+                "component.book:page_right_model_10",
+                "component.book:page_right_model_11",
+                "component.book:page_right_model_12",
+                "component.book:page_right_model_13",
+                "component.book:page_right_model_14",
+                "component.book:page_right_model_15",
             )
         val LETTER_LINES =
             listOf(

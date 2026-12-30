@@ -13,6 +13,9 @@ import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.events.interact.NpcUDefaultEvents
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quest.manager.QuestRequirementMode
+import org.rsmod.content.quest.manager.QuestRequirementPolicy
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
@@ -50,6 +53,25 @@ class ArceuusLibraryTest {
             assertEquals(1, player.inv.count(KILLING))
             assertEquals(1, player.inv.count(IDEOLOGY))
             assertEquals(2, player.inv.count { it != null })
+        }
+
+    @Test
+    fun GameTestState.`the envoy turns up once galana recommends it`() =
+        runLibraryTest { library ->
+            val previous = QuestRequirements.activePolicy()
+            try {
+                QuestRequirements.install(
+                    QuestRequirementPolicy(QuestRequirementMode.RespectProgress)
+                )
+                library.bookcases.arrange(order = 1, start = 181)
+                for ((stage, copies) in listOf(2 to 0, 3 to 1)) {
+                    player.setVarBit("varbit.hosidiusquest", stage)
+                    search(CoordGrid(1624, 3792, 0))
+                    assertEquals(copies, player.inv.count(ENVOY))
+                }
+            } finally {
+                QuestRequirements.install(previous)
+            }
         }
 
     @Test
@@ -208,6 +230,7 @@ class ArceuusLibraryTest {
     private companion object {
         val ENTRANCE = CoordGrid(1633, 3805, 0)
         const val BYRNE = "obj.arceuus_library_byrnespeech"
+        const val ENVOY = "obj.hosidiusquest_book"
         const val HOSIDIUS = "obj.arceuus_library_hosidiusletter"
         const val IDEOLOGY = "obj.arceuus_library_ideologydarkness"
         const val KILLING = "obj.arceuus_library_killingking"

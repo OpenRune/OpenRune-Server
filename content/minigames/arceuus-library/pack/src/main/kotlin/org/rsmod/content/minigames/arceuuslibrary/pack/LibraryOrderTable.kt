@@ -5,7 +5,6 @@ import dev.openrune.definition.dbtables.DBTableBuilder
 import dev.openrune.definition.dbtables.dbTable
 import dev.openrune.definition.util.VarType
 
-/** The orders in which the library deals its books out to the bookcases. */
 object LibraryOrderTable {
     private const val BOOKS = 0
 

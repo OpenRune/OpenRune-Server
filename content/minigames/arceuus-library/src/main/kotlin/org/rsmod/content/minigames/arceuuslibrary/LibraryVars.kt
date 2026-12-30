@@ -12,7 +12,6 @@ private const val DELIVERED = 63
 private var Player.requestedBook by intVarBit("varbit.zeah_library_fetchbook")
 private var Player.lastCustomer by intVarBit("varbit.zeah_library_bookhunter")
 
-/** The id of the book the player has promised to bring to someone. */
 val Player.openRequest: Int?
     get() = requestedBook.takeIf { lastCustomer != 0 && it != DELIVERED }
 

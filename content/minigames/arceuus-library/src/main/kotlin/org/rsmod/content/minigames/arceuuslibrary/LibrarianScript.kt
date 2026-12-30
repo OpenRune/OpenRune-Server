@@ -7,7 +7,6 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** The two librarians, and Horphis, who does not want a book from anyone. */
 class LibrarianScript
 @Inject
 constructor(private val bookcases: Bookcases, private val books: LibraryBooks) : PluginScript() {

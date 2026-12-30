@@ -113,6 +113,7 @@ constructor(private val books: LibraryBooks, private val random: GameRandom) : P
             return
         }
         player.completeRequest()
+        // TODO: complete the easy Kourend & Kebos diary task once there are diaries.
         chatNpc(happy, customer.thanks)
     }
 

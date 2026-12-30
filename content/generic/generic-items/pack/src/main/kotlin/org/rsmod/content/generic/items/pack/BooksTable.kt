@@ -2,6 +2,7 @@ package org.rsmod.content.generic.items.pack
 
 import dev.openrune.definition.dbtables.dbTable
 import dev.openrune.definition.util.VarType
+import org.rsmod.content.generic.items.pack.ArceuusLibraryBooks.arceuusLibraryBooks
 
 object BooksTable {
     const val TITLE = 0
@@ -251,5 +252,7 @@ object BooksTable {
                     page(),
                 )
             }
+
+            arceuusLibraryBooks()
         }
 }

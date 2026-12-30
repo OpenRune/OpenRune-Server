@@ -70,7 +70,6 @@ constructor(
     }
 
     private companion object {
-        /** 80 to 100 minutes. */
         val SHUFFLE_CYCLES = 8_000..10_000
         const val SHUFFLE_MESSAGE =
             "<col=800000>You hear the shifting of books due to a mysterious force...or are you " +

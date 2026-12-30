@@ -11,4 +11,5 @@ dependencies {
     implementation(projects.api.random)
     implementation(projects.content.quest)
     integrationImplementation(projects.api.generated)
+    integrationImplementation(projects.content.quest)
 }
