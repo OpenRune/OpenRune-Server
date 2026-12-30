@@ -23,6 +23,7 @@ class LootSackTest {
     private val f = HunterFixture()
     private val script = HunterLootSackScript(ObjRepository(MapClock(100), registry), mockk(relaxed = true), HunterLootTracker())
     private val sack = HunterLootSacksRow.all().first()
+    private val uniques = HunterLootSackScript.TRADEABLE.map { InvObj(it, 1).id }
 
     private fun totals(objs: List<Pair<Int, Int>>): Map<Int, Long> =
         objs.groupBy({ it.first }, { it.second.toLong() }).mapValues { it.value.sum() }
@@ -36,9 +37,12 @@ class LootSackTest {
     @Test
     fun `one sack opened twice rolls once`() {
         f.player.inv[0] = InvObj(sack.sack.internalName, 1)
-        repeat(2) { f.call(script, "open", sack) }
+        f.call(script, "open", sack)
+        val first = rolled()
+        f.call(script, "open", sack)
+        assertEquals(first, rolled())
         assertEquals(0L, f.total(sack.sack.internalName))
-        assertEquals(sack.rolls, rolled().size)
+        assertEquals(sack.rolls, first.count { (obj) -> obj !in uniques })
         assertEquals(totals(rolled()), totals(held() + dropped()))
     }
 
@@ -49,7 +53,7 @@ class LootSackTest {
         f.call(script, "open", sack)
         assertEquals(1L, f.total(sack.sack.internalName))
         assertEquals(27L, f.total(DAGGER))
-        assertEquals(sack.rolls, rolled().size)
+        assertEquals(sack.rolls, rolled().count { (obj) -> obj !in uniques })
         assertEquals(totals(rolled()), totals(dropped()))
     }
 
