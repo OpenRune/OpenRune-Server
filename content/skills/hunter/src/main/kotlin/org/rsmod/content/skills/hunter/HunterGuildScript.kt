@@ -577,7 +577,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
                         chatOption = "What do you do here?",
                         chat =
                             listOf(
-                                player("What do you do here?"),
+                                Line(true, "What do you do here?") { neutral },
                                 npc("Hunting, mostly."),
                                 player("Hmm, I probably could've guessed that."),
                                 npc("Perhaps you confused me for Teco over there? He's more into plants and all that."),

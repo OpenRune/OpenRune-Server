@@ -97,7 +97,7 @@ class PellemScript @Inject constructor(private val shops: Shops) : PluginScript(
     }
 
     private suspend fun Dialogue.aboutHim() {
-        chatPlayer(quiz, "What do you do here?")
+        chatPlayer(neutral, "What do you do here?")
         chatNpc(neutral, "I'm just a fur trader. I come across from the city most days.")
         chatPlayer(quiz, "Are you a hunter too?")
         chatNpc(neutral, "Oh no, that life isn't for me. I'm just a tailor.")

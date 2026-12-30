@@ -58,7 +58,7 @@ class HunterShopsScript @Inject constructor(private val shops: Shops) : PluginSc
         chatNpc(happy, "Hi there. How's it going?")
         val choice = choice3("What do you do here?", 1, "What have you got for sale?", 2, "Never mind.", 3)
         if (choice == 1) {
-            chatPlayer(quiz, "What do you do here?")
+            chatPlayer(neutral, "What do you do here?")
             chatNpc(
                 happy,
                 "I keep the hunters well equipped! I can sell you hunting equipment at a reasonable price.",
