@@ -1,0 +1,19 @@
+[gamevals.dbtable]
+stealing_artefacts_houses = 55510
+
+[gamevals.dbrow]
+stealing_artefacts_north = 53400
+stealing_artefacts_south_east = 53401
+stealing_artefacts_south = 53402
+stealing_artefacts_south_west = 53403
+stealing_artefacts_west = 53404
+stealing_artefacts_north_west = 53405
+
+[gamevals.enum]
+stealing_artefacts_bridge_guards = 53400
+
+[gamevals.queue]
+stealing_artefacts_caught = 55510
+
+[gamevals.timer]
+stealing_artefacts_carrying = 55510

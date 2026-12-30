@@ -1,8 +1,5 @@
 package org.rsmod.api.player.output
 
-import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import org.rsmod.api.config.refs.params
@@ -13,8 +10,17 @@ public fun Player.spam(text: String): Unit = mes(text, ChatType.Spam)
 
 /** @see [MessageGame] */
 public fun Player.mes(text: String, type: ChatType = ChatType.GameMessage) {
+    GameMessages.listener?.onMes(this, text, type)
     val message = MessageGame(type.id, text)
     client.write(message)
+}
+
+public fun interface GameMessageListener {
+    public fun onMes(player: Player, text: String, type: ChatType)
+}
+
+public object GameMessages {
+    @Volatile public var listener: GameMessageListener? = null
 }
 
 public fun Player.objExamine(type: ItemServerType, count: Int, marketPrice: Int) {
@@ -88,6 +94,4 @@ public enum class ChatType(public val id: Int) {
     NpcSay(116),
     DidYouKnow(117),
     LevelUpMessage(118),
-
-
 }

@@ -1,0 +1,363 @@
+[[dbtable.gnome_restaurant_customers]]
+isServerOnly = true
+
+[columns]
+id = "INT"
+npc = "NPC"
+name = "STRING"
+order_name = "STRING"
+hard = { type = "BOOLEAN", default = false }
+hint = "STRING"
+thanks = "STRING"
+tip_line = { type = "STRING", default = "You must have had to travel a long way to get this to me. Here's a little something extra as a tip." }
+
+# UNVERIFIED: the numbers. Recorded are only Rometti (6), Meegle (13), Froono (16) and Dalila (20).
+[[dbrow.gnome_customer_burkor]]
+id = 1
+npc = "npc.aluft_gnomeknight"
+name = "Burkor"
+order_name = "Burkor"
+hint = "Burkor keeps guard in the tower just south east of the Gnomeball field."
+thanks = "Thank you. Can't talk now I'm on duty."
+
+[[dbrow.gnome_customer_brimstail]]
+id = 2
+npc = "npc.gnome_brimstail"
+name = "Brimstail"
+order_name = "Brimstail"
+hint = "Brimstail has a cave in the Western side of the Stronghold."
+thanks = "You have my gratitude, young delivery person!"
+
+[[dbrow.gnome_customer_errdo]]
+id = 3
+npc = "npc.pilot_grand_tree"
+name = "Captain Errdo"
+order_name = "Captain Errdo"
+hint = "Captain Errdo is the gnome pilot stationed upstairs."
+thanks = "An excellent delivery. Thank you."
+
+[[dbrow.gnome_customer_coach]]
+id = 4
+npc = "npc.gnome_ball_coach"
+name = "Coach"
+order_name = "Coach"
+hint = "You'll find Coach by the Gnomeball pitch, unsurprisingly."
+thanks = "Ah, sustenance! Thanks."
+
+[[dbrow.gnome_customer_gulluck]]
+id = 5
+npc = "npc.gnome_gulluck"
+name = "Gulluck"
+order_name = "Gulluck"
+hint = "Gulluck is the local armourer, he's upstairs in the Grand Tree."
+thanks = "Thanks. Hmph."
+
+[[dbrow.gnome_customer_rometti]]
+id = 6
+npc = "npc.gnome_rometti"
+name = "Rometti"
+order_name = "Rometti"
+hint = "Rometti is the gnome Master Tailor. His shop of beautiful pastel robes can be found in the North East Corner of the Grand Tree."
+thanks = "Ooh, Thank you darling."
+
+[[dbrow.gnome_customer_damwin]]
+id = 7
+npc = "npc.aluft_gnome_cheerleader"
+name = "Damwin"
+order_name = "Damwin"
+hint = "Damwin likes to have a drink with the Gnomeball fans after the match."
+thanks = "Ooh, thanks a lot dearie."
+
+[[dbrow.gnome_customer_eebel]]
+id = 8
+npc = "npc.aluft_customer_male"
+name = "Eebel"
+order_name = "Eebel"
+hint = "Eebel lives in a hut in the southern end of the stronghold, near to Brimstail's cave."
+thanks = "I didn't expect a human to deliver my order! Thank you very much."
+
+[[dbrow.gnome_customer_ermin]]
+id = 9
+npc = "npc.aluft_customer_spinner"
+name = "Ermin"
+order_name = "Ermin"
+hint = "Ermin is one of the flax spinners in the South East of the Stronghold."
+thanks = "Ahhh. Thank you, I'll take few minutes from spinning to enjoy this."
+
+[[dbrow.gnome_customer_femi]]
+id = 10
+npc = "npc.grandtree_femi"
+name = "Femi"
+order_name = "Femi"
+hint = "Femi delivers goods to the Stronghold, she can usually be found just outside the Stronghold gates."
+thanks = "Thanks. Yummy."
+
+[[dbrow.gnome_customer_vemmeldo]]
+id = 11
+npc = "npc.gnome_bank_guard"
+name = "Guard Vemmeldo"
+order_name = "Guard Vemmeldo"
+hint = "Guard Vemmeldo is in charge of bank security at the bank in the main part of the Stronghold."
+thanks = "Thank you. Be vigilant."
+
+[[dbrow.gnome_customer_heckel]]
+id = 12
+npc = "npc.gnome_heckelfunch"
+name = "Heckel Funch"
+order_name = "Heckel Funch"
+hint = "Heckel Funch runs the cocktail ingredient shop on the other side of the Grand Tree,"
+thanks = "Hey! Thanks a lot mate. You're a diamond."
+
+[[dbrow.gnome_customer_meegle]]
+id = 13
+npc = "npc.aluft_gnome_terrorbird_trainer"
+name = "Meegle"
+order_name = "Meegle"
+hint = "Meegle breeds Terrorbirds, in the big Terrorbird pen to the West of the Village."
+thanks = "Ah, just in time for a break. Thank you."
+
+[[dbrow.gnome_customer_narnode]]
+id = 14
+npc = "npc.grandtree_narnode"
+name = "King Narnode"
+order_name = "His Royal Highness King Narnode"
+hint = "The King has a throne in the base of the Grand tree."
+thanks = "Thank you my son."
+
+[[dbrow.gnome_customer_perrdur]]
+id = 15
+npc = "npc.aluft_gnome_customer_one"
+name = "Perrdur"
+order_name = "Perrdur"
+hint = "Perrdur is sitting in the gnome restaurant with his domineering wife Dalila."
+thanks = "Thank you dear, This looks as if it might be edible for a change!"
+
+[[dbrow.gnome_customer_froono]]
+id = 16
+npc = "npc.aluft_gnome_child"
+name = "Froono"
+order_name = "Froono"
+hint = "Froono likes to look down on the Magic trees in the South of the Stronghold."
+thanks = "Hee Hee Hee. It worked! Thanks mister."
+
+[[dbrow.gnome_customer_sarble]]
+id = 17
+npc = "npc.aluft_toad_handler"
+name = "Sarble"
+order_name = "Sarble"
+hint = "Sarble keeps an eye on the toads and the worms near the pond."
+thanks = "Thank you kindly, you might want to grab some toads and worms while you are here."
+
+[[dbrow.gnome_customer_nacklepen]]
+id = 18
+npc = "npc.gnome_tortoise_trainer"
+name = "Trainer Nacklepen"
+order_name = "Trainer Nacklepen"
+hint = "Nacklepen is the giant tortoise trainer, he hangs around the tortoise training pen north west of the Grand Tree."
+thanks = "Huzzah!"
+
+[[dbrow.gnome_customer_wurbel]]
+id = 19
+npc = "npc.aluft_gnomeball_fan"
+name = "Wurbel"
+order_name = "Wurbel"
+hint = "Wurbel likes to watch the Gnomeball. He always tries to get a good view."
+thanks = "Come on guys, I've got a blurberry special riding on this one. Oh my order? Thanks."
+
+[[dbrow.gnome_customer_dalila]]
+id = 20
+npc = "npc.aluft_gnome_customer_two"
+name = "Dalila"
+order_name = "Dalila"
+hint = "Dalila is sitting in the gnome restaurant with her long- suffering husband."
+thanks = "Ah my order. At last...."
+
+[[dbrow.gnome_customer_ferrnook]]
+id = 21
+npc = "npc.aluft_gnome_diplomat_varrock"
+name = "Ambassador Ferrnook"
+order_name = "Ambassador Ferrnook"
+hard = true
+hint = "Ambassador Ferrnook is attempting to get an audience with the King in Varrock."
+thanks = "Excellent. A taste of home."
+
+[[dbrow.gnome_customer_gimblewap]]
+id = 22
+npc = "npc.aluft_gnome_diplomat_ardougne"
+name = "Ambassador Gimblewap"
+order_name = "Ambassador Gimblewap"
+hard = true
+hint = "Ambassador Gimblewap is conducting negotiations in Ardougne Castle."
+thanks = "Many thanks. This will help wile away the time whilst I'm waiting for an audience."
+
+[[dbrow.gnome_customer_spanfipple]]
+id = 23
+npc = "npc.aluft_gnome_diplomat_falador"
+name = "Ambassador Spanfipple"
+order_name = "Ambassador Spanfipple"
+hard = true
+hint = "Ambassador Spanfipple is conducting negotiations in the White Knight Castle in Falador."
+thanks = "Thank you kindly. I haven't got used to this human food and drink yet."
+
+[[dbrow.gnome_customer_brambickle]]
+id = 24
+npc = "npc.aluft_gnome_explorer_mountain"
+name = "Brambickle"
+order_name = "Brambickle"
+hard = true
+hint = "Brave Brambickle is off exploring the Northern peaks of Trollweiss Mountain."
+thanks = "Brrrr. This will warm me up, I'm bored of snow and Troll food."
+
+[[dbrow.gnome_customer_bleemadge]]
+id = 25
+npc = "npc.pilot_white_wolf"
+name = "Captain Bleemadge"
+order_name = "Captain Bleemadge"
+hard = true
+hint = "Captain Bleemadge has the misfortune to be stationed on the top of White Wolf Mountain."
+thanks = "Aahh, the smell of home, there's nothing like it. Thanks."
+
+[[dbrow.gnome_customer_daerkin]]
+id = 26
+npc = "npc.aluft_pilot_daerkin"
+name = "Captain Daerkin"
+order_name = "Captain Daerkin"
+hard = true
+hint = "Captain Daerkin is a gnome pilot, though currently off duty. You should find him somewhere in Al Kharid, he likes to watch a good fight."
+thanks = "Excellent. Just what I need whilst watching the duels."
+
+[[dbrow.gnome_customer_dalbur]]
+id = 27
+npc = "npc.pilot_al_kharid"
+name = "Captain Dalbur"
+order_name = "Captain Dalbur"
+hard = true
+hint = "Captain Dalbur is stationed in Al Kharid."
+thanks = "Good show old chap, nothing like a reminder of home."
+
+[[dbrow.gnome_customer_klemfoodle]]
+id = 28
+npc = "npc.pilot_karamja"
+name = "Captain Klemfoodle"
+order_name = "Captain Klemfoodle"
+hard = true
+hint = "Captain Klemfoodle is stationed on the eastern coast of Karamja."
+thanks = "Very good, very good. Its good to taste real gnomish flavours."
+
+[[dbrow.gnome_customer_ninto]]
+id = 29
+npc = "npc.aluft_pilot_ninto"
+name = "Captain Ninto"
+order_name = "Captain Ninto"
+hard = true
+hint = "Captain Ninto is an off duty gnome pilot usually stationed on White Wolf Mountain, he should be found somewhere nearby - probably the closest place that sells beer."
+thanks = "Aaa shomefing ter go wiv my beer. Thish dwarf beerz quite shtrong you know..."
+
+[[dbrow.gnome_customer_caranock]]
+id = 30
+npc = "npc.mm_caranock"
+name = "G.L.O. Caranock"
+order_name = "G.L.O Caranock"
+hard = true
+hint = "G.L.O Caranock? I'm not sure where he is I'm afraid."
+thanks = "Just hand over the order human."
+
+[[dbrow.gnome_customer_garkor]]
+id = 31
+npc = ["npc.mm_garkor", "npc.mm2_garkor_breach_multi"]
+name = "Garkor"
+order_name = "Garkor"
+hard = true
+hint = "Garkor. How interesting. I thought he was missing after a gnome glider incident. I'm sure I heard some monkeys in the background when he called."
+thanks = "You found me. Excellent. I wasn't sure the order would get here."
+
+[[dbrow.gnome_customer_garkor_guardian]]
+id = 32
+npc = "npc.mm2_garkor_postquest"
+name = "Garkor"
+order_name = "Garkor"
+hard = true
+hint = "Garkor's the Grand Tree Guardian now. He'll be in the official guardian's residence, near the Grand Tree."
+thanks = "Always good to see you again, @name."
+tip_line = "I guess you didn't travel far, but since it's you... Here's a little something extra as a tip."
+
+[[dbrow.gnome_customer_gnormadium]]
+id = 33
+npc = "npc.gnormadium_avlafrim"
+name = "Gnormadium Avlafrim"
+order_name = "Gnormadium Avlafrim"
+hard = true
+hint = "Gnormadium is all the way south in the Feldips."
+thanks = "Oh my! I've had nothing to eat or drink but chompy birds and smelly water for days. Thank you."
+
+[[dbrow.gnome_customer_hazelmere]]
+id = 34
+npc = "npc.grandtree_hazelmere_multi"
+name = "Hazelmere"
+order_name = "Hazelmere"
+hard = true
+hint = "I believe Hazelmere has a hut on an Island East of Yanille."
+thanks = "*Hazelmere nods his thanks*"
+
+[[dbrow.gnome_customer_bolren]]
+id = 35
+npc = "npc.king_bolren"
+name = "King Bolren"
+order_name = "King Bolren"
+hard = true
+hint = "King Bolren rules the Gnome Tree Village, inside the maze."
+thanks = "Thank you. I don't have any gnome cooks here. I should really do something about that."
+
+[[dbrow.gnome_customer_schepbur]]
+id = 36
+npc = "npc.gnome_tortoise_commander"
+name = "Lieutenant Schepbur"
+order_name = "Lieutenant Schepbur"
+hard = true
+hint = "Lieutenant Schepbur commands the Battle Tortoises on the Khazard Battlefield."
+thanks = "Soon Gnome Cuisine will take over the world! Thanks."
+
+[[dbrow.gnome_customer_penwie]]
+id = 37
+npc = "npc.aluft_gnome_explorer_jungle"
+name = "Penwie"
+order_name = "Penwie"
+hard = true
+hint = "Penwie the explorer is investigating the Island of Karamja."
+thanks = "At last a taste of home!"
+
+[[dbrow.gnome_customer_imblewyn]]
+id = 38
+npc = "npc.aluft_gnome_mage_2"
+name = "Professor Imblewyn"
+order_name = "Professor Imblewyn"
+hard = true
+hint = "Professor Imblewyn is studying human magic in the Mages Guild in Yanille."
+thanks = "Hmmm, I wonder... Oh. My order. Thank you - mind you don't get any food or drink on the books."
+
+[[dbrow.gnome_customer_manglethorp]]
+id = 39
+npc = "npc.aluft_gnome_inventor"
+name = "Professor Manglethorp"
+order_name = "Professor Manglethorp"
+hard = true
+hint = "Professor Manglethorp is visiting some engineers in Keldagrim."
+thanks = "Just what I need. Dwarven cuisine is a bit ... solid for my tastes."
+
+[[dbrow.gnome_customer_onglewip]]
+id = 40
+npc = "npc.aluft_gnome_mage"
+name = "Professor Onglewip"
+order_name = "Professor Onglewip"
+hard = true
+hint = "Professor Onglewip is visiting the Wizards in the Wizards Tower."
+thanks = "Ah, now that's a familiar smell. Thank you."
+
+[[dbrow.gnome_customer_wingstone]]
+id = 41
+npc = "npc.aluft_gnome_explorer_safari"
+name = "Wingstone"
+order_name = "Wingstone"
+hard = true
+hint = "Wingstone the explorer is surveying the Southern half of the Kharidian Desert."
+thanks = "This will hit the spot. Oh yes. Thanks."
