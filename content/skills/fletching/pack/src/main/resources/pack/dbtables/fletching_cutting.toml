@@ -1,0 +1,701 @@
+[[dbtable.fletching_cutting]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Cut"
+
+[defaults]
+tool = "obj.knife"
+
+[columns]
+ticks = "INT"
+tool = "OBJ"
+message = "STRING"
+menu = "INT"
+sound = "STRING"
+first_ticks = "INT"
+menu_slot = "INT"
+menu_label = "STRING"
+menu_title = "STRING"
+knife_after = "INT"
+output_max = "INT"
+slayer_unlock = "INT"
+quest = "STRING"
+quest_var = "STRING"
+quest_stage = "INT"
+exact_tool = "BOOLEAN"
+
+[[dbrow.fletching_arrow_shaft_from_logs]]
+input = "obj.logs"
+statReq = ["stat.fletching", 1]
+xp = 50
+output = [["obj.arrow_shaft", 15]]
+ticks = 3
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+first_ticks = 2
+menu_slot = 0
+menu_label = "15 arrow shafts"
+knife_after = 2
+
+[[dbrow.fletching_brew_scrapey_bark_from_brew_scrapey_logs]]
+input = "obj.brew_scrapey_logs"
+statReq = ["stat.fletching", 1]
+xp = 500
+output = "obj.brew_scrapey_bark"
+ticks = 0
+message = "You carefully cut the bark from the logs."
+menu = 22
+
+[[dbrow.fletching_seeking_arrow_shaft_from_sap_treated_logs]]
+input = "obj.sap_treated_logs"
+statReq = ["stat.fletching", 1]
+xp = 50
+output = [["obj.seeking_arrow_shaft", 15]]
+ticks = 2
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+knife_after = 2
+
+[[dbrow.fletching_javelin_shaft_from_logs]]
+input = "obj.logs"
+statReq = ["stat.fletching", 3]
+xp = 50
+output = [["obj.javelin_shaft", 15]]
+ticks = 3
+message = "You carefully cut the wood into {count} javelin shafts."
+menu = 0
+first_ticks = 2
+menu_slot = 1
+menu_label = "15 javelin shafts"
+knife_after = 1
+
+[[dbrow.fletching_ogre_arrow_shaft_from_achey_tree_logs]]
+input = "obj.achey_tree_logs"
+statReq = ["stat.fletching", 5]
+xp = 32
+output = [["obj.ogre_arrow_shaft", 2]]
+ticks = 2
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+sound = "synth.fletch"
+menu_slot = 0
+menu_label = "Ogre arrow shafts"
+menu_title = "How many logs do you wish to fletch?"
+knife_after = 2
+output_max = 6
+quest = "quest_bigchompybirdhunting"
+quest_var = "varp.chompybird"
+quest_stage = 1
+
+[[dbrow.fletching_unstrung_shortbow_from_logs]]
+input = "obj.logs"
+statReq = ["stat.fletching", 5]
+xp = 50
+output = "obj.unstrung_shortbow"
+ticks = 3
+message = "You carefully cut the wood into a shortbow."
+menu = 0
+first_ticks = 2
+menu_slot = 2
+menu_label = "Shortbow"
+knife_after = 1
+
+[[dbrow.fletching_xbows_crossbow_stock_wood_from_logs]]
+input = "obj.logs"
+statReq = ["stat.fletching", 9]
+xp = 60
+output = "obj.xbows_crossbow_stock_wood"
+ticks = 3
+message = "You carefully cut the wood into a crossbow stock."
+menu = 0
+first_ticks = 2
+menu_slot = 4
+menu_label = "Crossbow stock"
+knife_after = 1
+
+[[dbrow.fletching_unstrung_longbow_from_logs]]
+input = "obj.logs"
+statReq = ["stat.fletching", 10]
+xp = 100
+output = "obj.unstrung_longbow"
+ticks = 3
+message = "You carefully cut the wood into a longbow."
+menu = 0
+first_ticks = 2
+menu_slot = 3
+menu_label = "Longbow"
+knife_after = 1
+
+[[dbrow.fletching_arrow_shaft_from_oak_logs]]
+input = "obj.oak_logs"
+statReq = ["stat.fletching", 15]
+xp = 100
+output = [["obj.arrow_shaft", 30]]
+ticks = 3
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+first_ticks = 2
+menu_slot = 0
+menu_label = "30 arrow shafts"
+knife_after = 2
+
+[[dbrow.fletching_seeking_arrow_shaft_from_sap_treated_oak_logs]]
+input = "obj.sap_treated_oak_logs"
+statReq = ["stat.fletching", 15]
+xp = 100
+output = [["obj.seeking_arrow_shaft", 30]]
+ticks = 2
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+knife_after = 2
+
+[[dbrow.fletching_unstrung_oak_shortbow_from_oak_logs]]
+input = "obj.oak_logs"
+statReq = ["stat.fletching", 20]
+xp = 165
+output = "obj.unstrung_oak_shortbow"
+ticks = 3
+message = "You carefully cut the wood into a shortbow."
+menu = 0
+first_ticks = 2
+menu_slot = 2
+menu_label = "Oak shortbow"
+knife_after = 1
+
+[[dbrow.fletching_xbows_crossbow_stock_oak_from_oak_logs]]
+input = "obj.oak_logs"
+statReq = ["stat.fletching", 24]
+xp = 160
+output = "obj.xbows_crossbow_stock_oak"
+ticks = 3
+message = "You carefully cut the wood into a crossbow stock."
+menu = 0
+first_ticks = 2
+menu_slot = 4
+menu_label = "Crossbow stock"
+knife_after = 1
+
+[[dbrow.fletching_unstrung_oak_longbow_from_oak_logs]]
+input = "obj.oak_logs"
+statReq = ["stat.fletching", 25]
+xp = 250
+output = "obj.unstrung_oak_longbow"
+ticks = 3
+message = "You carefully cut the wood into a longbow."
+menu = 0
+first_ticks = 2
+menu_slot = 3
+menu_label = "Oak longbow"
+knife_after = 1
+
+[[dbrow.fletching_oak_shield_from_oak_logs]]
+input = [["obj.oak_logs", 2]]
+statReq = ["stat.fletching", 27]
+xp = 500
+output = "obj.oak_shield"
+ticks = 7
+message = "You carefully cut the wood into a shield."
+menu = 0
+menu_slot = 5
+knife_after = 1
+
+[[dbrow.fletching_arrow_shaft_from_willow_logs]]
+input = "obj.willow_logs"
+statReq = ["stat.fletching", 30]
+xp = 150
+output = [["obj.arrow_shaft", 45]]
+ticks = 3
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+first_ticks = 2
+menu_slot = 0
+menu_label = "45 arrow shafts"
+knife_after = 2
+
+[[dbrow.fletching_seeking_arrow_shaft_from_sap_treated_willow_logs]]
+input = "obj.sap_treated_willow_logs"
+statReq = ["stat.fletching", 30]
+xp = 150
+output = [["obj.seeking_arrow_shaft", 45]]
+ticks = 2
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+knife_after = 2
+
+[[dbrow.fletching_unstrung_willow_shortbow_from_willow_logs]]
+input = "obj.willow_logs"
+statReq = ["stat.fletching", 35]
+xp = 333
+output = "obj.unstrung_willow_shortbow"
+ticks = 3
+message = "You carefully cut the wood into a shortbow."
+menu = 0
+first_ticks = 2
+menu_slot = 2
+menu_label = "Willow shortbow"
+knife_after = 1
+
+[[dbrow.fletching_xbows_crossbow_stock_willow_from_willow_logs]]
+input = "obj.willow_logs"
+statReq = ["stat.fletching", 39]
+xp = 220
+output = "obj.xbows_crossbow_stock_willow"
+ticks = 3
+message = "You carefully cut the wood into a crossbow stock."
+menu = 0
+first_ticks = 2
+menu_slot = 4
+menu_label = "Crossbow stock"
+knife_after = 1
+
+[[dbrow.fletching_unstrung_willow_longbow_from_willow_logs]]
+input = "obj.willow_logs"
+statReq = ["stat.fletching", 40]
+xp = 415
+output = "obj.unstrung_willow_longbow"
+ticks = 3
+message = "You carefully cut the wood into a longbow."
+menu = 0
+first_ticks = 2
+menu_slot = 3
+menu_label = "Willow longbow"
+knife_after = 1
+
+[[dbrow.fletching_willow_shield_from_willow_logs]]
+input = [["obj.willow_logs", 2]]
+statReq = ["stat.fletching", 42]
+xp = 830
+output = "obj.willow_shield"
+ticks = 7
+message = "You carefully cut the wood into a shield."
+menu = 0
+menu_slot = 5
+knife_after = 1
+
+[[dbrow.fletching_arrow_shaft_from_maple_logs]]
+input = "obj.maple_logs"
+statReq = ["stat.fletching", 45]
+xp = 200
+output = [["obj.arrow_shaft", 60]]
+ticks = 3
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+first_ticks = 2
+menu_slot = 0
+menu_label = "60 arrow shafts"
+knife_after = 2
+
+[[dbrow.fletching_seeking_arrow_shaft_from_sap_treated_maple_logs]]
+input = "obj.sap_treated_maple_logs"
+statReq = ["stat.fletching", 45]
+xp = 200
+output = [["obj.seeking_arrow_shaft", 60]]
+ticks = 2
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+knife_after = 2
+
+[[dbrow.fletching_xbows_crossbow_stock_teak_from_teak_logs]]
+input = "obj.teak_logs"
+statReq = ["stat.fletching", 46]
+xp = 270
+output = "obj.xbows_crossbow_stock_teak"
+ticks = 3
+message = "You carefully cut the wood into a crossbow stock."
+menu = 0
+first_ticks = 2
+menu_slot = 4
+menu_label = "Crossbow stock"
+knife_after = 1
+
+[[dbrow.fletching_unstrung_maple_shortbow_from_maple_logs]]
+input = "obj.maple_logs"
+statReq = ["stat.fletching", 50]
+xp = 500
+output = "obj.unstrung_maple_shortbow"
+ticks = 3
+message = "You carefully cut the wood into a shortbow."
+menu = 0
+first_ticks = 2
+menu_slot = 2
+menu_label = "Maple shortbow"
+knife_after = 1
+
+[[dbrow.fletching_xbows_crossbow_stock_maple_from_maple_logs]]
+input = "obj.maple_logs"
+statReq = ["stat.fletching", 54]
+xp = 320
+output = "obj.xbows_crossbow_stock_maple"
+ticks = 3
+message = "You carefully cut the wood into a crossbow stock."
+menu = 0
+first_ticks = 2
+menu_slot = 4
+menu_label = "Crossbow stock"
+knife_after = 1
+
+[[dbrow.fletching_unstrung_maple_longbow_from_maple_logs]]
+input = "obj.maple_logs"
+statReq = ["stat.fletching", 55]
+xp = 583
+output = "obj.unstrung_maple_longbow"
+ticks = 3
+message = "You carefully cut the wood into a longbow."
+menu = 0
+first_ticks = 2
+menu_slot = 3
+menu_label = "Maple longbow"
+knife_after = 1
+
+[[dbrow.fletching_maple_shield_from_maple_logs]]
+input = [["obj.maple_logs", 2]]
+statReq = ["stat.fletching", 57]
+xp = 1165
+output = "obj.maple_shield"
+ticks = 7
+message = "You carefully cut the wood into a shield."
+menu = 0
+menu_slot = 5
+knife_after = 1
+
+[[dbrow.fletching_arrow_shaft_from_yew_logs]]
+input = "obj.yew_logs"
+statReq = ["stat.fletching", 60]
+xp = 250
+output = [["obj.arrow_shaft", 75]]
+ticks = 3
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+first_ticks = 2
+menu_slot = 0
+menu_label = "75 arrow shafts"
+knife_after = 2
+
+[[dbrow.fletching_seeking_arrow_shaft_from_sap_treated_yew_logs]]
+input = "obj.sap_treated_yew_logs"
+statReq = ["stat.fletching", 60]
+xp = 250
+output = [["obj.seeking_arrow_shaft", 75]]
+ticks = 2
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+knife_after = 2
+
+[[dbrow.fletching_xbows_crossbow_stock_mahogany_from_mahogany_logs]]
+input = "obj.mahogany_logs"
+statReq = ["stat.fletching", 61]
+xp = 410
+output = "obj.xbows_crossbow_stock_mahogany"
+ticks = 3
+message = "You carefully cut the wood into a crossbow stock."
+menu = 0
+first_ticks = 2
+menu_slot = 4
+menu_label = "Crossbow stock"
+knife_after = 1
+
+[[dbrow.fletching_unstrung_yew_shortbow_from_yew_logs]]
+input = "obj.yew_logs"
+statReq = ["stat.fletching", 65]
+xp = 675
+output = "obj.unstrung_yew_shortbow"
+ticks = 3
+message = "You carefully cut the wood into a shortbow."
+menu = 0
+first_ticks = 2
+menu_slot = 2
+menu_label = "Yew shortbow"
+knife_after = 1
+
+[[dbrow.fletching_xbows_crossbow_stock_yew_from_yew_logs]]
+input = "obj.yew_logs"
+statReq = ["stat.fletching", 69]
+xp = 500
+output = "obj.xbows_crossbow_stock_yew"
+ticks = 3
+message = "You carefully cut the wood into a crossbow stock."
+menu = 0
+first_ticks = 2
+menu_slot = 4
+menu_label = "Crossbow stock"
+knife_after = 1
+
+[[dbrow.fletching_blisterwood_stake_from_blisterwood_logs]]
+input = "obj.blisterwood_logs"
+statReq = ["stat.fletching", 70]
+xp = 0
+output = [["obj.blisterwood_stake", 5]]
+ticks = 3
+message = "You carefully cut the wood into {count} stakes."
+menu = 22
+knife_after = 1
+
+[[dbrow.fletching_unstrung_yew_longbow_from_yew_logs]]
+input = "obj.yew_logs"
+statReq = ["stat.fletching", 70]
+xp = 750
+output = "obj.unstrung_yew_longbow"
+ticks = 3
+message = "You carefully cut the wood into a longbow."
+menu = 0
+first_ticks = 2
+menu_slot = 3
+menu_label = "Yew longbow"
+knife_after = 1
+
+[[dbrow.fletching_yew_shield_from_yew_logs]]
+input = [["obj.yew_logs", 2]]
+statReq = ["stat.fletching", 72]
+xp = 1500
+output = "obj.yew_shield"
+ticks = 7
+message = "You carefully cut the wood into a shield."
+menu = 0
+menu_slot = 5
+knife_after = 1
+
+[[dbrow.fletching_atlatl_dart_shaft_from_ent_branch]]
+input = "obj.ent_branch"
+statReq = ["stat.fletching", 74]
+xp = 300
+output = [["obj.atlatl_dart_shaft", 100]]
+ticks = 3
+message = "You carefully cut the branch into {count} dart shafts."
+menu = 22
+knife_after = 1
+
+[[dbrow.fletching_arrow_shaft_from_magic_logs]]
+input = "obj.magic_logs"
+statReq = ["stat.fletching", 75]
+xp = 300
+output = [["obj.arrow_shaft", 90]]
+ticks = 3
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+first_ticks = 2
+menu_slot = 0
+menu_label = "90 arrow shafts"
+knife_after = 2
+
+[[dbrow.fletching_seeking_arrow_shaft_from_sap_treated_magic_logs]]
+input = "obj.sap_treated_magic_logs"
+statReq = ["stat.fletching", 75]
+xp = 300
+output = [["obj.seeking_arrow_shaft", 90]]
+ticks = 2
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+knife_after = 2
+
+[[dbrow.fletching_xbows_crossbow_stock_magic_from_magic_logs]]
+input = "obj.magic_logs"
+statReq = ["stat.fletching", 78]
+xp = 700
+output = "obj.xbows_crossbow_stock_magic"
+ticks = 3
+message = "You carefully cut the wood into a crossbow stock."
+menu = 0
+first_ticks = 2
+menu_slot = 4
+menu_label = "Crossbow stock"
+knife_after = 1
+
+[[dbrow.fletching_unstrung_magic_shortbow_from_magic_logs]]
+input = "obj.magic_logs"
+statReq = ["stat.fletching", 80]
+xp = 833
+output = "obj.unstrung_magic_shortbow"
+ticks = 3
+message = "You carefully cut the wood into a shortbow."
+menu = 0
+first_ticks = 2
+menu_slot = 2
+menu_label = "Magic shortbow"
+knife_after = 1
+
+[[dbrow.fletching_unstrung_magic_longbow_from_magic_logs]]
+input = "obj.magic_logs"
+statReq = ["stat.fletching", 85]
+xp = 915
+output = "obj.unstrung_magic_longbow"
+ticks = 3
+message = "You carefully cut the wood into a longbow."
+menu = 0
+first_ticks = 2
+menu_slot = 3
+menu_label = "Magic longbow"
+knife_after = 1
+
+[[dbrow.fletching_magic_shield_from_magic_logs]]
+input = [["obj.magic_logs", 2]]
+statReq = ["stat.fletching", 87]
+xp = 1830
+output = "obj.magic_shield"
+ticks = 7
+message = "You carefully cut the wood into a shield."
+menu = 0
+menu_slot = 5
+knife_after = 1
+
+[[dbrow.fletching_arrow_shaft_from_redwood_logs]]
+input = "obj.redwood_logs"
+statReq = ["stat.fletching", 90]
+xp = 350
+output = [["obj.arrow_shaft", 105]]
+ticks = 3
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+first_ticks = 2
+menu_slot = 0
+menu_label = "105 arrow shafts"
+knife_after = 2
+
+[[dbrow.fletching_redwood_hiking_staff_from_redwood_logs]]
+input = "obj.redwood_logs"
+statReq = ["stat.fletching", 90]
+xp = 105
+output = "obj.redwood_hiking_staff"
+ticks = 3
+message = "You carefully cut the wood into a hiking staff."
+menu = 0
+menu_slot = 6
+knife_after = 1
+
+[[dbrow.fletching_seeking_arrow_shaft_from_sap_treated_redwood_logs]]
+input = "obj.sap_treated_redwood_logs"
+statReq = ["stat.fletching", 90]
+xp = 350
+output = [["obj.seeking_arrow_shaft", 105]]
+ticks = 2
+message = "You carefully cut the wood into {count} arrow shafts."
+menu = 0
+knife_after = 2
+
+[[dbrow.fletching_redwood_shield_from_redwood_logs]]
+input = [["obj.redwood_logs", 2]]
+statReq = ["stat.fletching", 92]
+xp = 2160
+output = "obj.redwood_shield"
+ticks = 7
+message = "You carefully cut the wood into a shield."
+menu = 0
+menu_slot = 5
+knife_after = 1
+
+[[dbrow.fletching_unstrung_zogre_bow_from_achey_tree_logs]]
+input = ["obj.achey_tree_logs", "obj.wolf_bones"]
+statReq = ["stat.fletching", 30]
+xp = 450
+output = "obj.unstrung_zogre_bow"
+ticks = 3
+message = "You carefully cut the wood into an unstrung composite bow."
+menu = 0
+menu_slot = 3
+menu_label = "Unstrung composite bow"
+menu_title = "How many logs do you wish to fletch?"
+knife_after = 1
+quest = "quest_zogreflesheaters"
+quest_var = "varbit.thzfe_makecompozogrebow"
+quest_stage = 1
+
+[[dbrow.fletching_vmq4_root_kindling_from_vmq4_roots]]
+input = "obj.vmq4_roots"
+statReq = ["stat.fletching", 52]
+xp = 100
+output = [["obj.vmq4_root_kindling", 4]]
+ticks = 2
+message = "You carefully cut the roots into {count} pieces of kindling."
+menu = 22
+knife_after = 1
+
+[[dbrow.fletching_greenman_statue_from_maple_logs]]
+input = [
+    "obj.maple_logs",
+    ["obj.ent_branch", 5],
+    "obj.greenman_mask"
+]
+statReq = ["stat.fletching", 53]
+xp = 550
+output = "obj.greenman_statue"
+ticks = 4
+message = "You carefully carve the wood into a statue."
+menu = 22
+knife_after = 1
+
+[[dbrow.fletching_camphor_blowpipe_empty_from_camphor_logs]]
+input = [["obj.camphor_logs", 2], "obj.squid_beak"]
+statReq = ["stat.fletching", 58]
+xp = 1400
+output = "obj.camphor_blowpipe_empty"
+ticks = 3
+message = "You carve the wood into a blowpipe."
+menu = 22
+exact_tool = true
+
+[[dbrow.fletching_blisterwood_sickle_from_blisterwood_logs]]
+input = ["obj.blisterwood_logs", "obj.silver_sickle_ruby_enchanted"]
+statReq = ["stat.fletching", 60]
+xp = 820
+output = "obj.blisterwood_sickle"
+ticks = 1
+message = "You attach the blisterwood to the sickle."
+menu = 22
+
+[[dbrow.fletching_hg_hunter_spear_from_teak_logs]]
+input = [
+    "obj.teak_logs",
+    ["obj.hg_speartip", 5],
+    ["obj.hunting_jerboa_tail", 5]
+]
+statReq = ["stat.fletching", 60]
+xp = 95
+output = [["obj.hg_hunter_spear", 5]]
+ticks = 3
+message = "You fletch {count} hunter's spears."
+menu = 22
+knife_after = 1
+
+[[dbrow.fletching_blisterwood_sickle_enhanced_from_blisterwood_logs]]
+input = ["obj.blisterwood_logs", "obj.silver_sickle_diamond_enchanted"]
+statReq = ["stat.fletching", 70]
+xp = 940
+output = "obj.blisterwood_sickle_enhanced"
+ticks = 1
+message = "You attach the blisterwood to the sickle."
+menu = 22
+
+[[dbrow.fletching_ironwood_blowpipe_empty_from_ironwood_logs]]
+input = [["obj.ironwood_logs", 2], "obj.squid_beak"]
+statReq = ["stat.fletching", 72]
+xp = 1700
+output = "obj.ironwood_blowpipe_empty"
+ticks = 3
+message = "You carve the wood into a blowpipe."
+menu = 22
+exact_tool = true
+
+[[dbrow.fletching_greenman_wall_decoration_from_yew_logs]]
+input = [
+    "obj.yew_logs",
+    ["obj.ent_branch", 5],
+    "obj.greenman_mask"
+]
+statReq = ["stat.fletching", 79]
+xp = 700
+output = "obj.greenman_wall_decoration"
+ticks = 2
+message = "You carefully carve the wood into a wall decoration."
+menu = 22
+knife_after = 1
+
+[[dbrow.fletching_rosewood_blowpipe_empty_from_rosewood_logs]]
+input = [["obj.rosewood_logs", 2], "obj.squid_beak"]
+statReq = ["stat.fletching", 84]
+xp = 2000
+output = "obj.rosewood_blowpipe_empty"
+ticks = 3
+message = "You carve the wood into a blowpipe."
+menu = 22
+exact_tool = true

@@ -1,0 +1,281 @@
+[[dbtable.stat_components]]
+isServerOnly = true
+
+[columns]
+component = "COMPONENT"
+stat = "STAT"
+bit = "INT"
+levelup_label = "STRING"
+levelup_layer = "COMPONENT"
+levelup_jingle = "JINGLE"
+levelup_jingle_alt = "JINGLE"
+levelup_rule = "INT"
+levelup_threshold = "INT"
+levelup_prefix = "STRING"
+levelup_list = "VARBIT"
+
+[[dbrow.agility_stat]]
+component = "component.stats:agility"
+stat = "stat.agility"
+bit = 8
+levelup_label = "Agility"
+levelup_layer = "component.levelup_display:agility"
+levelup_jingle = "jingle.advance_agility"
+levelup_rule = 0
+levelup_list = "varbit.levelup_list_agility"
+
+[[dbrow.attack_stat]]
+component = "component.stats:attack"
+stat = "stat.attack"
+bit = 1
+levelup_label = "Attack"
+levelup_layer = "component.levelup_display:attack"
+levelup_jingle = "jingle.advance_attack"
+levelup_jingle_alt = "jingle.advance_attack2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_attack"
+
+[[dbrow.construction_stat]]
+component = "component.stats:construction"
+stat = "stat.construction"
+bit = 22
+levelup_label = "Construction"
+levelup_layer = "component.levelup_display:construction"
+levelup_jingle = "jingle.advance_carpentry"
+levelup_jingle_alt = "jingle.advance_carpentry2"
+levelup_rule = 5
+levelup_list = "varbit.levelup_list_construction"
+
+[[dbrow.cooking_stat]]
+component = "component.stats:cooking"
+stat = "stat.cooking"
+bit = 16
+levelup_label = "Cooking"
+levelup_layer = "component.levelup_display:cooking"
+levelup_jingle = "jingle.advance_cooking"
+levelup_jingle_alt = "jingle.advance_cooking2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_cooking"
+
+[[dbrow.crafting_stat]]
+component = "component.stats:crafting"
+stat = "stat.crafting"
+bit = 11
+levelup_label = "Crafting"
+levelup_layer = "component.levelup_display:crafting"
+levelup_jingle = "jingle.advance_crafting"
+levelup_jingle_alt = "jingle.advance_crafting2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_crafting"
+
+[[dbrow.defence_stat]]
+component = "component.stats:defence"
+stat = "stat.defence"
+bit = 5
+levelup_label = "Defence"
+levelup_layer = "component.levelup_display:defence"
+levelup_jingle = "jingle.advance_defense"
+levelup_jingle_alt = "jingle.advance_defense2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_defence"
+
+[[dbrow.farming_stat]]
+component = "component.stats:farming"
+stat = "stat.farming"
+bit = 21
+levelup_label = "Farming"
+levelup_layer = "component.levelup_display:farming"
+levelup_jingle = "jingle.farming_levelup"
+levelup_jingle_alt = "jingle.farming_levelup_2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_farming"
+
+[[dbrow.firemaking_stat]]
+component = "component.stats:firemaking"
+stat = "stat.firemaking"
+bit = 17
+levelup_label = "Firemaking"
+levelup_layer = "component.levelup_display:firemaking"
+levelup_jingle = "jingle.advance_firemarking"
+levelup_jingle_alt = "jingle.advance_firemarking2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_firemaking"
+
+[[dbrow.fishing_stat]]
+component = "component.stats:fishing"
+stat = "stat.fishing"
+bit = 15
+levelup_label = "Fishing"
+levelup_layer = "component.levelup_display:fishing"
+levelup_jingle = "jingle.advance_fishing"
+levelup_jingle_alt = "jingle.advance_fishing2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_fishing"
+
+[[dbrow.fletching_stat]]
+component = "component.stats:fletching"
+stat = "stat.fletching"
+bit = 19
+levelup_label = "Fletching"
+levelup_layer = "component.levelup_display:fletching"
+levelup_jingle = "jingle.advance_fletching"
+levelup_jingle_alt = "jingle.advance_fletching2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_fletching"
+
+[[dbrow.herblore_stat]]
+component = "component.stats:herblore"
+stat = "stat.herblore"
+bit = 9
+levelup_label = "Herblore"
+levelup_layer = "component.levelup_display:herblore"
+levelup_jingle = "jingle.advance_herblaw"
+levelup_jingle_alt = "jingle.advance_herblaw2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_herblore"
+
+[[dbrow.hitpoints_stat]]
+component = "component.stats:hitpoints"
+stat = "stat.hitpoints"
+bit = 6
+levelup_label = "Hitpoints"
+levelup_layer = "component.levelup_display:hitpoints"
+levelup_jingle = "jingle.advance_hitpoints"
+levelup_jingle_alt = "jingle.advance_hitpoints2"
+levelup_rule = 3
+levelup_threshold = 50
+levelup_prefix = "Your Hitpoints are now"
+levelup_list = "varbit.levelup_list_hitpoints"
+
+[[dbrow.hunter_stat]]
+component = "component.stats:hunter"
+stat = "stat.hunter"
+bit = 23
+levelup_label = "Hunter"
+levelup_layer = "component.levelup_display:hunter"
+levelup_jingle = "jingle.advance_hunting"
+levelup_jingle_alt = "jingle.advance_hunting2"
+levelup_rule = 4
+levelup_list = "varbit.levelup_list_hunter"
+
+[[dbrow.magic_stat]]
+component = "component.stats:magic"
+stat = "stat.magic"
+bit = 4
+levelup_label = "Magic"
+levelup_layer = "component.levelup_display:magic"
+levelup_jingle = "jingle.advance_magic"
+levelup_jingle_alt = "jingle.advance_magic2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_magic"
+
+[[dbrow.mining_stat]]
+component = "component.stats:mining"
+stat = "stat.mining"
+bit = 13
+levelup_label = "Mining"
+levelup_layer = "component.levelup_display:mining"
+levelup_jingle = "jingle.advance_mining"
+levelup_jingle_alt = "jingle.advance_mining2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_mining"
+
+[[dbrow.prayer_stat]]
+component = "component.stats:prayer"
+stat = "stat.prayer"
+bit = 7
+levelup_label = "Prayer"
+levelup_layer = "component.levelup_display:prayer"
+levelup_jingle = "jingle.advance_prayer"
+levelup_jingle_alt = "jingle.advance_prayer2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_prayer"
+
+[[dbrow.ranged_stat]]
+component = "component.stats:ranged"
+stat = "stat.ranged"
+bit = 3
+levelup_label = "Ranged"
+levelup_layer = "component.levelup_display:ranged"
+levelup_jingle = "jingle.advance_ranged"
+levelup_jingle_alt = "jingle.advance_ranged2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_ranged"
+
+[[dbrow.runecraft_stat]]
+component = "component.stats:runecraft"
+stat = "stat.runecrafting"
+bit = 12
+levelup_label = "Runecraft"
+levelup_layer = "component.levelup_display:runecraft"
+levelup_jingle = "jingle.advance_runecraft"
+levelup_jingle_alt = "jingle.advance_runecraft2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_runecraft"
+
+[[dbrow.slayer_stat]]
+component = "component.stats:slayer"
+stat = "stat.slayer"
+bit = 20
+levelup_label = "Slayer"
+levelup_layer = "component.levelup_display:slayer"
+levelup_jingle = "jingle.advance_slayer"
+levelup_jingle_alt = "jingle.advance_slayer2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_slayer"
+
+[[dbrow.smithing_stat]]
+component = "component.stats:smithing"
+stat = "stat.smithing"
+bit = 14
+levelup_label = "Smithing"
+levelup_layer = "component.levelup_display:smithing"
+levelup_jingle = "jingle.advance_smithing"
+levelup_jingle_alt = "jingle.advance_smithing2"
+levelup_rule = 2
+levelup_list = "varbit.levelup_list_smithing"
+
+[[dbrow.strength_stat]]
+component = "component.stats:strength"
+stat = "stat.strength"
+bit = 2
+levelup_label = "Strength"
+levelup_layer = "component.levelup_display:strength"
+levelup_jingle = "jingle.advance_strength"
+levelup_jingle_alt = "jingle.advance_strength2"
+levelup_rule = 3
+levelup_threshold = 50
+levelup_list = "varbit.levelup_list_strength"
+
+[[dbrow.thieving_stat]]
+component = "component.stats:thieving"
+stat = "stat.thieving"
+bit = 10
+levelup_label = "Thieving"
+levelup_layer = "component.levelup_display:thieving"
+levelup_jingle = "jingle.advance_thieving"
+levelup_jingle_alt = "jingle.advance_thieving2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_thieving"
+
+[[dbrow.woodcutting_stat]]
+component = "component.stats:woodcutting"
+stat = "stat.woodcutting"
+bit = 18
+levelup_label = "Woodcutting"
+levelup_layer = "component.levelup_display:woodcutting"
+levelup_jingle = "jingle.advance_woodcutting"
+levelup_jingle_alt = "jingle.advance_woodcutting2"
+levelup_rule = 1
+levelup_list = "varbit.levelup_list_woodcutting"
+
+[[dbrow.sailing_stat]]
+component = "component.stats:sailing"
+stat = "stat.sailing"
+bit = 24
+levelup_label = "Sailing"
+levelup_layer = "component.levelup_display:sailing"
+levelup_jingle = "jingle.advance_sailing"
+levelup_jingle_alt = "jingle.advance_sailing2"
+levelup_rule = 6
+levelup_list = "varbit.levelup_list_sailing"

@@ -1,0 +1,88 @@
+[[dbtable.fishing_spot_def]]
+isServerOnly = true
+
+[columns]
+spot_id = "INT"
+content = "STRING"
+op1 = { type = "INT", default = 0 }
+op3 = "INT"
+
+[[dbrow.fishing_spot_net_bait]]
+spot_id = 0
+content = "content.net_bait_fishing_spot"
+op3 = 1
+
+[[dbrow.fishing_spot_lure_bait]]
+spot_id = 1
+content = "content.lure_bait_fishing_spot"
+op1 = 2
+op3 = 1
+
+[[dbrow.fishing_spot_cage_harpoon]]
+spot_id = 2
+content = "content.cage_harpoon_fishing_spot"
+op1 = 3
+op3 = 4
+
+[[dbrow.fishing_spot_big_net_harpoon]]
+spot_id = 3
+content = "content.big_net_harpoon_fishing_spot"
+op1 = 5
+op3 = 4
+
+[[dbrow.fishing_spot_monkfish]]
+spot_id = 4
+content = "content.monkfish_fishing_spot"
+op3 = -1
+
+[[dbrow.fishing_spot_slimy_eel]]
+spot_id = 5
+content = "content.slimy_eel_fishing_spot"
+op1 = 1
+op3 = -1
+
+[[dbrow.fishing_spot_cave_eel]]
+spot_id = 6
+content = "content.cave_eel_fishing_spot"
+op1 = 1
+op3 = -1
+
+[[dbrow.fishing_spot_lava_eel]]
+spot_id = 7
+content = "content.lava_eel_fishing_spot"
+op1 = 6
+op3 = -1
+
+[[dbrow.fishing_spot_anglerfish]]
+spot_id = 8
+content = "content.anglerfish_fishing_spot"
+op1 = 7
+op3 = -1
+
+[[dbrow.fishing_spot_dark_crab]]
+spot_id = 9
+content = "content.dark_crab_fishing_spot"
+op1 = 8
+op3 = -1
+
+[[dbrow.fishing_spot_infernal_eel]]
+spot_id = 10
+content = "content.infernal_eel_fishing_spot"
+op1 = 6
+op3 = -1
+
+[[dbrow.fishing_spot_karambwanji]]
+spot_id = 11
+content = "content.karambwanji_fishing_spot"
+op3 = -1
+
+[[dbrow.fishing_spot_barbarian]]
+spot_id = 12
+content = "content.barbarian_fishing_spot"
+op1 = 9
+op3 = -1
+
+[[dbrow.fishing_spot_minnow]]
+spot_id = 13
+content = "content.minnow_fishing_spot"
+op3 = -1

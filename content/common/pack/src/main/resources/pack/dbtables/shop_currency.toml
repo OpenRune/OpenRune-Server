@@ -1,0 +1,33 @@
+[[dbtable.shop_currency]]
+isServerOnly = true
+
+[columns]
+key = "STRING"
+singular_name = "STRING"
+plural_name = "STRING"
+obj = "OBJ"
+varbit = "VARBIT"
+
+[[dbrow.shop_currency_standard_gp]]
+key = "currency.standard_gp"
+singular_name = "coin"
+plural_name = "coins"
+obj = "obj.coins"
+
+[[dbrow.shop_currency_stardust]]
+key = "currency.stardust"
+singular_name = "stardust"
+plural_name = "stardust"
+obj = "obj.star_dust"
+
+[[dbrow.shop_currency_golden_nugget]]
+key = "currency.golden_nugget"
+singular_name = "golden nugget"
+plural_name = "golden nuggets"
+obj = "obj.motherlode_nugget"
+
+[[dbrow.shop_currency_unidentified_minerals]]
+key = "currency.unidentified_minerals"
+singular_name = "unidentified mineral"
+plural_name = "unidentified minerals"
+obj = "obj.mguild_minerals"

@@ -1,0 +1,22 @@
+[gamevals.varp]
+saved_look_kits_1 = 53406
+saved_look_kits_2 = 53407
+saved_look_kits_3 = 53408
+saved_look_kits_4 = 53409
+saved_look_colours = 53410
+
+[gamevals.varbit]
+saved_look_kit_head = 53406
+saved_look_kit_jaw = 53407
+saved_look_kit_torso = 53408
+saved_look_kit_arms = 53409
+saved_look_kit_hands = 53410
+saved_look_kit_legs = 53411
+saved_look_kit_feet = 53412
+saved_look_body_type = 53413
+saved_look_stored = 53414
+saved_look_colour_hair = 53415
+saved_look_colour_torso = 53416
+saved_look_colour_legs = 53417
+saved_look_colour_feet = 53418
+saved_look_colour_skin = 53419

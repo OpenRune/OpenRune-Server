@@ -1,0 +1,16 @@
+[gamevals.dbtable]
+sorceress_garden = 65474
+
+[gamevals.dbrow]
+sorceress_garden_winter = 63505
+sorceress_garden_spring = 63504
+sorceress_garden_autumn = 63503
+sorceress_garden_summer = 63502
+
+[gamevals.queue]
+sorceress_garden_caught = 65509
+sorceress_garden_squeeze = 65508
+
+[gamevals.projanim]
+sorceress_garden_elemental_curse = 65520
+sorceress_garden_apprentice_curse = 65519

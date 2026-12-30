@@ -1,5 +1,7 @@
 package org.rsmod.content.bosses.moons
 
+import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCMType
 import org.rsmod.api.table.PmoonMoonsRow
 import org.rsmod.content.bosses.moons.neypotzli.NeypotzliMoon
 import org.rsmod.map.CoordGrid
@@ -15,8 +17,8 @@ enum class Moon(rowName: String, val hook: NeypotzliMoon, val selfDamage: SelfDa
     val npc: String = row.npc
     val statue: String = row.statue
     val area: String = row.area
-    val deadVarbit: String = row.deadVarbit
-    val killsVarp: String = row.killsVarp
+    val deadVarbit: String = RSCM.getReverseMapping(RSCMType.VARBIT, row.deadVarbit)
+    val killsVarp: String = RSCM.getReverseMapping(RSCMType.VARP, row.killsVarp)
     val deathSpotanim: String = row.deathSpotanim
     val southWest: CoordGrid = row.southWest
     val flatArmour: Int = row.flatArmour

@@ -3,8 +3,6 @@ package org.rsmod.content.quest.area.portsarim.piratestreasure
 import jakarta.inject.Inject
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
-import org.rsmod.api.death.NpcDeathKillContext
-import org.rsmod.api.death.NpcDeathKillHook
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.npc.owner.assignSpawnOwner
@@ -36,6 +34,7 @@ constructor(
     private val mapClock: MapClock,
 ) : PluginScript(), SpadeDigHook {
     private var Player.gardenerAppeared by intVarBit("varbit.pirates_treasure_gardener")
+    private var Player.currentHintArrow by intVarBit("varbit.current_hint_arrow")
 
     override fun ScriptContext.startup() {
         onAiTimer(GARDENER) { watchOwner(npc) }
@@ -49,7 +48,17 @@ constructor(
             mes("I can't dig up anything with him attacking me!")
             return false
         }
-        return true
+        if (player.gardenerAppeared == 0 || !inv.hasFreeSpace()) {
+            return true
+        }
+        mes("You dig a hole in the ground...")
+        anim("seq.human_dig")
+        soundSynth("synth.digspade")
+        delay(TREASURE_DIG_TICKS)
+        if (!quest.unearthTreasure(this)) {
+            mes(NO_SPACE_MESSAGE)
+        }
+        return false
     }
 
     override suspend fun ProtectedAccess.dig() {
@@ -58,9 +67,7 @@ constructor(
             spawnGardener(player)
             return
         }
-        if (!quest.unearthTreasure(this)) {
-            mes("You don't have enough inventory space to do that.")
-        }
+        mes(NO_SPACE_MESSAGE)
     }
 
     private fun spawnGardener(player: Player) {
@@ -69,6 +76,9 @@ constructor(
         npcRepo.add(gardener, LIFESPAN)
         gardener.assignSpawnOwner(player, mapClock.cycle)
         gardener.say(SHOUT)
+        player.currentHintArrow = 0
+        MiscOutput.hintArrowReset(player)
+        player.currentHintArrow = HINT_ARROW_GARDENER
         MiscOutput.hintArrowNpc(player, gardener.slotId)
         gardener.opPlayer2(player, aiPlayerInteractions)
     }
@@ -96,6 +106,9 @@ constructor(
         const val SPAWN_OFFSET_X = 2
         const val LIFESPAN = 500
         const val LEASH = 12
+        const val TREASURE_DIG_TICKS = 4
+        const val HINT_ARROW_GARDENER = 7
+        const val NO_SPACE_MESSAGE = "You don't have enough inventory space to do that."
 
         val DIG_SPOTS = setOf(CoordGrid(2999, 3383, 0), CoordGrid(3000, 3383, 0))
     }
@@ -111,14 +124,5 @@ class PiratesTreasureGardenerAttackHook : NpcAttackValidateHook {
 
     private companion object {
         const val NOT_YOUR_TARGET_MESSAGE = "This is not your target."
-    }
-}
-
-class PiratesTreasureGardenerKillHook : NpcDeathKillHook {
-    override fun onKill(context: NpcDeathKillContext) {
-        val npc = context.npc
-        if (npc.isType(PiratesTreasureDig.GARDENER) && npc.isSpawnOwnedBy(context.hero)) {
-            MiscOutput.hintArrowReset(context.hero)
-        }
     }
 }

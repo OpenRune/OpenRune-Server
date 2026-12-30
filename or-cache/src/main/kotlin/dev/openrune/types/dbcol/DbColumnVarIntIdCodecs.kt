@@ -42,6 +42,8 @@ public object VarpIdCodec : IntVarIdCodec(CacheVarLiteral.VARP)
 
 public object VarbitIdCodec : IntVarIdCodec(ServerCacheManager.VARBIT)
 
+public object JingleIdCodec : IntVarIdCodec(CacheVarLiteral.JINGLE)
+
 public object DbtableIdCodec : IntVarIdCodec(CacheVarLiteral.DBTABLE)
 
 public object NamedObjIdCodec : IntVarIdCodec(CacheVarLiteral.NAMEDOBJ)

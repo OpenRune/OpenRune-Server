@@ -1,0 +1,38 @@
+[[dbtable.toa_het_seal]]
+isServerOnly = true
+
+[columns]
+team_size = "INT"
+hp = "INT"
+
+[[dbrow.toa_het_seal_1]]
+team_size = 1
+hp = 119
+
+[[dbrow.toa_het_seal_2]]
+team_size = 2
+hp = 225
+
+[[dbrow.toa_het_seal_3]]
+team_size = 3
+hp = 321
+
+[[dbrow.toa_het_seal_4]]
+team_size = 4
+hp = 417
+
+[[dbrow.toa_het_seal_5]]
+team_size = 5
+hp = 512
+
+[[dbrow.toa_het_seal_6]]
+team_size = 6
+hp = 608
+
+[[dbrow.toa_het_seal_7]]
+team_size = 7
+hp = 704
+
+[[dbrow.toa_het_seal_8]]
+team_size = 8
+hp = 800

@@ -1,0 +1,127 @@
+[[dbtable.farming_patch]]
+isServerOnly = true
+
+[columns]
+kind = "STRING"
+patches = { type = ["LOC", "VARP", "STRING", "COORDGRID"], slots = ["loc", "varp", "area", "coord"] }
+disease_free = { type = ["STRING", "STRING", "INT"], slots = ["site", "variable", "value"] }
+xp_bonus = { type = ["STRING", "STRING", "INT"], slots = ["site", "variable", "value"] }
+yield_bonus = { type = ["STRING", "STRING", "INT"], slots = ["site", "variable", "value"] }
+access = { type = ["STRING", "STRING", "STRING", "INT", "STRING"], slots = ["site", "quest", "varbit", "value", "message"] }
+
+[[dbrow.farming_patch_allotment]]
+kind = "ALLOTMENT"
+patches = [
+    { loc = "loc.farming_veg_patch_1", varp = "varp.farming_patch_00", area = "south_falador", coord = [3050, 3307, 0] },
+    { loc = "loc.farming_veg_patch_2", varp = "varp.farming_patch_01", area = "south_falador", coord = [3055, 3303, 0] },
+    { loc = "loc.farming_veg_patch_7", varp = "varp.farming_patch_12", area = "west_port_phasmatys", coord = [3597, 3525, 0] },
+    { loc = "loc.farming_veg_patch_8", varp = "varp.farming_patch_13", area = "west_port_phasmatys", coord = [3602, 3521, 0] },
+    { loc = "loc.farming_veg_patch_3", varp = "varp.farming_patch_04", area = "north_catherby", coord = [2805, 3466, 0] },
+    { loc = "loc.farming_veg_patch_4", varp = "varp.farming_patch_05", area = "north_catherby", coord = [2805, 3459, 0] },
+    { loc = "loc.farming_veg_patch_5", varp = "varp.farming_patch_08", area = "north_ardougne", coord = [2662, 3377, 0] },
+    { loc = "loc.farming_veg_patch_6", varp = "varp.farming_patch_09", area = "north_ardougne", coord = [2662, 3370, 0] },
+    { loc = "loc.farming_veg_patch_10", varp = "varp.farming_patch_16", area = "southwest_hosidius", coord = [1733, 3554, 0] },
+    { loc = "loc.farming_veg_patch_11", varp = "varp.farming_patch_17", area = "southwest_hosidius", coord = [1730, 3550, 0] },
+    { loc = "loc.farming_veg_patch_9", varp = "varp.farming_patch_20", area = "harmony_island_allotment", coord = [3794, 2833, 0] },
+    { loc = "loc.farming_veg_patch_14", varp = "varp.farming_patch_24", area = "prifddinas_allotment_flower", coord = [3288, 6101, 0] },
+    { loc = "loc.farming_veg_patch_15", varp = "varp.farming_patch_25", area = "prifddinas_allotment_flower", coord = [3288, 6095, 0] },
+    { loc = "loc.farming_veg_patch_16", varp = "varp.farming_patch_31", area = "ortus_farm", coord = [1581, 3098, 0] },
+    { loc = "loc.farming_veg_patch_17", varp = "varp.farming_patch_32", area = "ortus_farm", coord = [1585, 3094, 0] },
+]
+
+disease_free = [
+    { site = "southwest_hosidius", variable = "varbit.kourend_diary_easy_complete", value = 1 },
+]
+
+xp_bonus = [
+    { site = "south_falador", variable = "varbit.falador_diary_medium_complete", value = 10 },
+]
+
+access = [
+    { site = "harmony_island_allotment", quest = "quest_greatbrainrobbery", varbit = "", value = 0, message = "You need to complete The Great Brain Robbery to use this patch." },
+    { site = "prifddinas_allotment_flower", quest = "quest_songoftheelves", varbit = "varbit.sote", value = 200, message = "You need to complete Song of the Elves to use this patch." },
+]
+
+
+[[dbrow.farming_patch_flower]]
+kind = "FLOWER"
+patches = [
+    { loc = "loc.farming_flower_patch_1", varp = "varp.farming_patch_02", area = "south_falador", coord = [3054, 3307, 0] },
+    { loc = "loc.farming_flower_patch_4", varp = "varp.farming_patch_14", area = "west_port_phasmatys", coord = [3601, 3525, 0] },
+    { loc = "loc.farming_flower_patch_2", varp = "varp.farming_patch_06", area = "north_catherby", coord = [2809, 3463, 0] },
+    { loc = "loc.farming_flower_patch_3", varp = "varp.farming_patch_10", area = "north_ardougne", coord = [2666, 3374, 0] },
+    { loc = "loc.farming_flower_patch_5", varp = "varp.farming_patch_18", area = "southwest_hosidius", coord = [1734, 3554, 0] },
+    { loc = "loc.farming_flower_patch_7", varp = "varp.farming_patch_26", area = "prifddinas_allotment_flower", coord = [3292, 6099, 0] },
+    { loc = "loc.farming_flower_patch_8", varp = "varp.farming_patch_33", area = "ortus_farm", coord = [1585, 3098, 0] },
+    { loc = "loc.farming_flower_patch_9", varp = "varp.farming_patch_35", area = "kastori_flower", coord = [1352, 3022, 0] },
+]
+
+disease_free = [
+    { site = "southwest_hosidius", variable = "varbit.kourend_diary_easy_complete", value = 1 },
+]
+
+xp_bonus = [
+    { site = "south_falador", variable = "varbit.falador_diary_medium_complete", value = 10 },
+]
+
+access = [
+    { site = "prifddinas_allotment_flower", quest = "quest_songoftheelves", varbit = "varbit.sote", value = 200, message = "You need to complete Song of the Elves to use this patch." },
+]
+
+
+[[dbrow.farming_patch_herb]]
+kind = "HERB"
+patches = [
+    { loc = "loc.farming_herb_patch_1", varp = "varp.farming_patch_03", area = "south_falador", coord = [3058, 3311, 0] },
+    { loc = "loc.farming_herb_patch_4", varp = "varp.farming_patch_15", area = "west_port_phasmatys", coord = [3605, 3529, 0] },
+    { loc = "loc.farming_herb_patch_2", varp = "varp.farming_patch_07", area = "north_catherby", coord = [2813, 3463, 0] },
+    { loc = "loc.farming_herb_patch_3", varp = "varp.farming_patch_11", area = "north_ardougne", coord = [2670, 3374, 0] },
+    { loc = "loc.farming_herb_patch_6", varp = "varp.farming_patch_19", area = "southwest_hosidius", coord = [1738, 3550, 0] },
+    { loc = "loc.myarm_herbpatch", varp = "varp.farming_patch_27", area = "troll_stronghold_herb", coord = [2826, 3694, 0] },
+    { loc = "loc.farming_herb_patch_5", varp = "varp.farming_patch_28", area = "harmony_island_herb", coord = [3789, 2837, 0] },
+    { loc = "loc.my2arm_herbpatch", varp = "varp.farming_patch_29", area = "weiss_herb", coord = [2848, 3934, 0] },
+    { loc = "loc.farming_herb_patch_8", varp = "varp.farming_patch_34", area = "ortus_farm", coord = [1581, 3094, 0] },
+]
+
+disease_free = [
+    { site = "troll_stronghold_herb", variable = "", value = 0 },
+    { site = "weiss_herb", variable = "", value = 0 },
+    { site = "harmony_island_herb", variable = "", value = 0 },
+    { site = "southwest_hosidius", variable = "varbit.kourend_diary_easy_complete", value = 1 },
+    { site = "ortus_farm", variable = "varp.colosseum_glory", value = 16000 },
+]
+
+xp_bonus = [
+    { site = "south_falador", variable = "varbit.falador_diary_medium_complete", value = 10 },
+]
+
+yield_bonus = [
+    { site = "north_catherby", variable = "varbit.kandarin_diary_medium_complete", value = 10 },
+    { site = "north_catherby", variable = "varbit.kandarin_diary_hard_complete", value = 17 },
+    { site = "north_catherby", variable = "varbit.kandarin_diary_elite_complete", value = 25 },
+    { site = "southwest_hosidius", variable = "varbit.kourend_diary_hard_complete", value = 10 },
+]
+
+access = [
+    { site = "troll_stronghold_herb", quest = "quest_myarmsbigadventure", varbit = "", value = 0, message = "You need to complete My Arm's Big Adventure to use this patch." },
+    { site = "harmony_island_herb", quest = "", varbit = "varbit.morytania_diary_elite_complete", value = 1, message = "You need to complete the elite Morytania Diary to use this patch." },
+    { site = "weiss_herb", quest = "", varbit = "varbit.my2arm_status", value = 205, message = "You need to build the Fire of Nourishment to use this patch." },
+]
+
+
+[[dbrow.farming_patch_tree]]
+kind = "TREE"
+patches = [
+    { loc = "loc.farming_tree_patch_4", varp = "varp.farming_patch_46", area = "lumbridge_tree", coord = [3192, 3230, 0] },
+    { loc = "loc.farming_tree_patch_3", varp = "varp.farming_patch_47", area = "varrock_tree", coord = [3228, 3458, 0] },
+    { loc = "loc.farming_tree_patch_2", varp = "varp.farming_patch_48", area = "falador_park_tree", coord = [3003, 3372, 0] },
+    { loc = "loc.farming_tree_patch_1", varp = "varp.farming_patch_49", area = "taverley_tree", coord = [2935, 3437, 0] },
+    { loc = "loc.farming_tree_patch_5", varp = "varp.farming_patch_50", area = "gnome_stronghold_tree", coord = [2435, 3414, 0] },
+    { loc = "loc.farming_tree_patch_6", varp = "varp.farming_patch_51", area = "farming_guild_tree", coord = [1231, 3735, 0] },
+    { loc = "loc.farming_tree_patch_7", varp = "varp.farming_patch_52", area = "nemus_retreat_tree", coord = [1365, 3320, 0] },
+]
+
+disease_free = [
+    { site = "falador_park_tree", variable = "varbit.falador_diary_elite_complete", value = 1 },
+]
+

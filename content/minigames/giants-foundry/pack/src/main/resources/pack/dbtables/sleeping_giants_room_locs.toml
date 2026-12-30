@@ -1,0 +1,68 @@
+[[dbtable.sleeping_giants_room_locs]]
+isServerOnly = true
+
+[columns]
+real = "LOC"
+coords = "COORDGRID"
+cutscene = "LOC"
+quest = "LOC"
+
+[[dbrow.sleeping_giants_room_loc_trip_hammer]]
+real = "loc.giants_foundry_trip_hammer"
+coords = [3363, 11496, 0]
+cutscene = "loc.giants_foundry_trip_hammer_broken_cutscene"
+quest = "loc.giants_foundry_trip_hammer_quest_multi"
+
+[[dbrow.sleeping_giants_room_loc_grindstone]]
+real = "loc.giants_foundry_grindstone"
+coords = [3361, 11491, 0]
+cutscene = "loc.giants_foundry_grindstone_broken_cutscene"
+quest = "loc.giants_foundry_grindstone_quest_multi"
+
+[[dbrow.sleeping_giants_room_loc_polishing_wheel]]
+real = "loc.giants_foundry_polishing_wheel"
+coords = [3362, 11484, 0]
+cutscene = "loc.giants_foundry_polishing_wheel_broken_cutscene"
+quest = "loc.giants_foundry_polishing_wheel_quest_multi"
+
+[[dbrow.sleeping_giants_room_loc_crucible]]
+real = "loc.giants_foundry_crucible_multi"
+coords = [3373, 11488, 0]
+cutscene = "loc.giants_foundry_crucible_empty_cutscene"
+quest = "loc.giants_foundry_crucible_empty_quest"
+
+[[dbrow.sleeping_giants_room_loc_mould_jig]]
+real = "loc.giants_foundry_mould_jig"
+coords = [3370, 11488, 0]
+cutscene = "loc.giants_foundry_jig_empty_cutscene"
+quest = "loc.giants_foundry_jig_empty_quest"
+
+[[dbrow.sleeping_giants_room_loc_chest]]
+real = "loc.giants_foundry_chest"
+coords = [3375, 11493, 0]
+cutscene = "loc.giants_foundry_chest_cutscene"
+quest = "loc.giants_foundry_chest_quest"
+
+[[dbrow.sleeping_giants_room_loc_lava_pool]]
+real = "loc.giants_foundry_lava_pool"
+coords = [3372, 11497, 0]
+cutscene = "loc.giants_foundry_lava_pool_cutscene"
+quest = "loc.giants_foundry_lava_pool_quest"
+
+[[dbrow.sleeping_giants_room_loc_waterfall]]
+real = "loc.giants_foundry_waterfall"
+coords = [3357, 11488, 0]
+cutscene = "loc.giants_foundry_waterfall_cutscene"
+quest = "loc.giants_foundry_waterfall_quest"
+
+[[dbrow.sleeping_giants_room_loc_preform_storage]]
+real = "loc.giants_foundry_preform_storage"
+coords = [3369, 11501, 0]
+cutscene = "loc.giants_foundry_preform_storage_empty_cutscene"
+quest = "loc.giants_foundry_preform_storage_empty_quest"
+
+[[dbrow.sleeping_giants_room_loc_supply_box]]
+real = "loc.giants_foundry_supply_box_multi"
+coords = [3370, 11483, 0]
+cutscene = "loc.giants_foundry_supply_box_cutscene"
+quest = "loc.giants_foundry_supply_box_quest"

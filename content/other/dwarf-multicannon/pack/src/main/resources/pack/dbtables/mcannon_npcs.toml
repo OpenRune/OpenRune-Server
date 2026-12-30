@@ -1,0 +1,42 @@
+[[dbtable.mcannon_npcs]]
+isServerOnly = true
+
+[columns]
+npcs = "NPC"
+
+[[dbrow.mcannon_destroyers]]
+npcs = [
+    "npc.king_dragon",
+    "npc.kalphite_queen",
+    "npc.kalphite_flyingqueen",
+    "npc.smoke_devil_boss",
+    "npc.myarm_giant_roc",
+]
+
+[[dbrow.mcannon_untargeted]]
+npcs = [
+    "npc.zeah_sandcrab",
+    "npc.zeah_sandcrab_small",
+    "npc.fossil_ammonitecrab",
+    "npc.kolhuman",
+    "npc.kologre",
+    "npc.kolspider",
+    "npc.kolethereal",
+    "npc.koldemon",
+    "npc.zamorak_mage",
+    "npc.saradomin_mage",
+    "npc.guthix_mage",
+]
+
+[[dbrow.mcannon_damage_immune]]
+npcs = [
+    "npc.mm2_demon_gorilla_1_melee",
+    "npc.mm2_demon_gorilla_1_ranged",
+    "npc.mm2_demon_gorilla_1_magic",
+    "npc.mm2_demon_gorilla_2_melee",
+    "npc.mm2_demon_gorilla_2_ranged",
+    "npc.mm2_demon_gorilla_2_magic",
+    "npc.slayer_kursk_1",
+    "npc.slayer_kursk_2",
+    "npc.superior_kurask",
+]

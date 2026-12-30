@@ -21,6 +21,8 @@ import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.map.CoordGrid
 
+private const val COMBAT_LOOT_SOURCE = 1
+
 @Singleton
 public class NpcDeath
 @Inject
@@ -56,15 +58,26 @@ constructor(
         access.death(npcRepo, players, animationClientDelay, extraAnimationTicks) { ticks ->
             access.findHero(players)?.let { onAnimation(it, ticks) }
         }
-        return access.npc.spawnDeathDrops(dropCoords)
+        return access.npc.spawnDeathDrops(dropCoords, registerLootSource = false)
     }
 
-    private fun Npc.spawnDeathDrops(dropCoords: CoordGrid): NpcDeathKillContext? {
+    private fun Npc.spawnDeathDrops(
+        dropCoords: CoordGrid,
+        registerLootSource: Boolean = true,
+    ): NpcDeathKillContext? {
         // TODO: Drop tables.
         val hero = findHero(players)
         if (hero != null) {
             val duration = hero.lootDropDuration ?: constants.lootdrop_duration
             val lootTrackerEventId = nextLootTrackerEventId()
+            if (registerLootSource) {
+                ClientScripts.lootTrackerAddNpcSource(
+                    hero,
+                    visType.id,
+                    lootTrackerEventId,
+                    COMBAT_LOOT_SOURCE,
+                )
+            }
 
             val remainsParam = paramOrNull(params.dropped_remains)
             val explicitlyNoRemains = remainsParam == null && type.hasParam(params.dropped_remains.raw)
