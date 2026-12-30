@@ -37,6 +37,14 @@ class ToaLootRollerTest {
     }
 
     @Test
+    fun `entry mode gives three quarters of the rounded quantity`() {
+        assertEquals(91, ToaLootMath.commonQuantity(12_289, 100, 0))
+        assertEquals(8, ToaLootMath.commonQuantity(12_289, 1_100, 0))
+        assertEquals(2, ToaLootMath.commonQuantity(12_289, 3_200, 145))
+        assertEquals(122, ToaLootMath.commonQuantity(12_289, 100, 150))
+    }
+
+    @Test
     fun `thread chance scales to triple at fifteen kills and drops once owned`() {
         assertEquals(0.1, ToaLootMath.threadChance(0, false), 1e-9)
         assertEquals(0.3, ToaLootMath.threadChance(15, false), 1e-9)

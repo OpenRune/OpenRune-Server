@@ -12,6 +12,8 @@ internal object ToaLootMath {
     private const val UNIQUE_BASE_DIVISOR = 10_500.0
     private const val UNIQUE_LEVEL_STEP = 20.0
     private const val UNIQUE_CHANCE_CAP = 0.55
+    private const val NORMAL_FROM_LEVEL = 150
+    private const val ENTRY_SCALE = 0.75
     private const val BOOST_FROM_LEVEL = 300
     private const val BOOST_BASE = 1.15
     private const val BOOST_PER_FIVE_LEVELS = 0.01
@@ -43,12 +45,13 @@ internal object ToaLootMath {
 
     fun commonQuantity(points: Int, divisor: Int, raidLevel: Int): Int {
         if (divisor <= 0) return 1
-        var quantity = points.toDouble() / divisor
-        if (raidLevel >= BOOST_FROM_LEVEL) {
-            quantity *=
-                BOOST_BASE + BOOST_PER_FIVE_LEVELS * (raidLevel - BOOST_FROM_LEVEL) / 5.0
-        }
-        return max(1, floor(quantity + EPSILON).toInt())
+        val scale =
+            when {
+                raidLevel < NORMAL_FROM_LEVEL -> ENTRY_SCALE
+                raidLevel < BOOST_FROM_LEVEL -> 1.0
+                else -> BOOST_BASE + BOOST_PER_FIVE_LEVELS * (raidLevel - BOOST_FROM_LEVEL) / 5.0
+            }
+        return max(1, floor(points / divisor * scale + EPSILON).toInt())
     }
 
     fun petChance(points: Int, raidLevel: Int): Double {
