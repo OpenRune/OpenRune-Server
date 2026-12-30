@@ -2,18 +2,15 @@ package org.rsmod.content.drops.tables.monsters
 
 import dtx.rs.RSDropTable
 import dtx.rs.npcs
-import dtx.rs.areas
-import org.rsmod.api.droptable.rsPlayerGuaranteedTable
+import dtx.rs.rsWeightedTable
+import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.RegisterDropTable
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
-import dtx.rs.rsWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.content.drops.tables.shared.doubleRollHerbDropTable
 import org.rsmod.content.drops.tables.shared.herbDropTable
-import org.rsmod.content.drops.tables.shared.tripleRollHerbDropTable
-import org.rsmod.api.droptable.DropRollItem
-import org.rsmod.api.droptable.ringNothing
-import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -38,7 +35,7 @@ public val chaosDruidWarriorDropTable: RSDropTable<Player, DropRollItem> = RSDro
         15 weight "obj.coins" count 3
         3 weight "obj.coins" count 29
         1 weight "obj.coins" count 10
-        37 weight ringNothing()
+        37 weight nothing()
         1 weight "obj.limpwurt_seed" count 1
         1 weight "obj.1dose2defense" count 1
 
@@ -49,6 +46,6 @@ public val chaosDruidWarriorDropTable: RSDropTable<Player, DropRollItem> = RSDro
         1 weight SharedDropTables.gem
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 25 weight "obj.arceuus_corpse_chaosdruid" count 1
+        1 outOf 25 weight "obj.arceuus_corpse_chaosdruid_initial" count 1
     },
 )

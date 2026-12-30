@@ -166,7 +166,7 @@ weight = 1
 shared = "rareDrop"
 
 [[main.separate_rolls]]
-numerator = 1
+numerator = 9
 denominator = 9
 
 [[main.separate_rolls.entries]]
@@ -217,7 +217,7 @@ count = 1
 [[tertiary]]
 numerator = 1
 denominator = 20
-obj = "obj.arceuus_corpse_kalphite"
+obj = "obj.arceuus_corpse_kalphite_initial"
 count = 1
 
 [[tertiary]]

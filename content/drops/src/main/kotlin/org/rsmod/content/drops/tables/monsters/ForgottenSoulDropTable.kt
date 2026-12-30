@@ -2,17 +2,13 @@ package org.rsmod.content.drops.tables.monsters
 
 import dtx.rs.RSDropTable
 import dtx.rs.npcs
-import dtx.rs.areas
-import org.rsmod.api.droptable.rsPlayerGuaranteedTable
-import org.rsmod.api.droptable.rsPlayerTertiaryTable
-import org.rsmod.api.droptable.rsPlayerWeightedTable
 import dtx.rs.rsWeightedTable
+import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.RegisterDropTable
+import org.rsmod.api.droptable.rsPlayerWeightedTable
+import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.content.drops.tables.shared.doubleRollHerbDropTable
 import org.rsmod.content.drops.tables.shared.herbDropTable
-import org.rsmod.content.drops.tables.shared.tripleRollHerbDropTable
-import org.rsmod.api.droptable.DropRollItem
-import org.rsmod.api.droptable.nothing
-import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -39,7 +35,7 @@ public val forgottenSoulDropTable: RSDropTable<Player, DropRollItem> = RSDropTab
         2 weight "obj.bodyrune" count 10..30
         1 weight "obj.naturerune" count 3..5
         5 weight "obj.coins" count 3
-        5 weight "obj.coins" count 5
+        5 weight "obj.coins" count 8
         20 weight "obj.coins" count 40..140
         10 weight "obj.cert_vial_water" count 2..4
         8 weight "obj.net" count 1
@@ -50,6 +46,6 @@ public val forgottenSoulDropTable: RSDropTable<Player, DropRollItem> = RSDropTab
             35 weight herbDropTable
             9 weight doubleRollHerbDropTable
         }
-        1 weight nothing()
+        1 weight SharedDropTables.gem
     },
 )

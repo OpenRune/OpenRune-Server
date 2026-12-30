@@ -104,6 +104,7 @@ numerator = 1
 denominator = 200
 obj = "obj.varlamore_key_half_1"
 count = 1
+area = "area.tapoyauik"
 
 [[tertiary]]
 numerator = 10

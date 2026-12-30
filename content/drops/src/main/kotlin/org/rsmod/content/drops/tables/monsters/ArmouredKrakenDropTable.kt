@@ -19,9 +19,9 @@ public val armouredKrakenDropTable: RSDropTable<Player, DropRollItem> = RSDropTa
     tableIdentifier = "Armoured kraken Drops",
     npcs = npcs("npc.sailing_armoured_kraken"),
     preRoll = rsPlayerPrerollTable {
-        1 outOf 1280 weight "obj.sailing_boat_large_keel_part_dragon" count 1
-        1 outOf 1280 weight "obj.sailing_boat_keel_part_dragon" count 1
-        1 outOf 90 weight "obj.dragon_sheet" count 1..2
+        1 outOf 540 weight "obj.sailing_boat_large_keel_part_dragon" count 1
+        1 outOf 540 weight "obj.sailing_boat_keel_part_dragon" count 1
+        4 outOf 540 weight "obj.dragon_sheet" count 1..2
         1 outOf 500 weight "obj.bottled_storm" count 1
         1 outOf 2000 weight "obj.sailing_paint_inky" count 1
     },

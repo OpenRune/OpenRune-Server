@@ -1,19 +1,21 @@
 package org.rsmod.content.drops.toml
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dtx.rs.RSPrerollTableBuilder
 import dtx.rs.RSWeightedTable
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.area.checker.AreaChecker
-import org.rsmod.api.area.checker.isInWilderness
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.PendingDropItemConfig
 import org.rsmod.api.droptable.toml.DropTableTomlResolver
 import org.rsmod.api.droptable.toml.TomlDropHooks
-import org.rsmod.api.droptable.wearingRingOfWealth
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.hasWildernessClueBoost
 import org.rsmod.content.drops.shouldDropBrimstoneKey
 import org.rsmod.content.drops.shouldDropLootingBag
+import org.rsmod.content.drops.standsIn
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.content.quest.manager.Quest
 import org.rsmod.content.quest.manager.QuestRequirement
@@ -49,6 +51,7 @@ constructor(
             config.condition = andCondition(config.condition) { player -> player.shouldDropLootingBag() }
         } else if (hooks.quest != null) {
             val quest = hooks.quest!!
+            "dbrow.$quest".asRSCM(RSCMType.DBROW)
             val questCondition: (Player) -> Boolean =
                 when (hooks.questMode?.lowercase()) {
                     "completed" -> { player ->
@@ -69,18 +72,16 @@ constructor(
                 }
             config.condition = andCondition(config.condition, questCondition)
         }
-        if (hooks.requireRingOfWealth) {
-            config.condition = andCondition(config.condition) { player -> player.wearingRingOfWealth() }
+        hooks.wildernessClueBoost?.let { boosted ->
+            config.condition =
+                andCondition(config.condition) { player -> player.hasWildernessClueBoost(areaChecker) == boosted }
         }
-        if (hooks.excludeRingOfWealth) {
-            config.condition = andCondition(config.condition) { player -> !player.wearingRingOfWealth() }
-        }
-        if (hooks.requireWilderness) {
-            config.condition = andCondition(config.condition) { player -> player.coords.isInWilderness(areaChecker) }
-        }
+        hooks.area?.let { area -> config.killCondition = standsIn(area) }
         if (hooks.shouldDropBrimstoneKey) {
+            val existing = config.killCondition
             config.killCondition = { player, npc, areaChecker ->
-                player.shouldDropBrimstoneKey(npc, areaChecker)
+                existing?.invoke(player, npc, areaChecker) != false &&
+                    player.shouldDropBrimstoneKey(npc, areaChecker)
             }
         }
     }
@@ -99,6 +100,10 @@ constructor(
                 "gem" to SharedDropTables.gem,
                 "seed" to SharedDropTables.seed,
                 "rareSeed" to SharedDropTables.rareSeed,
+                "uncommonSeed" to SharedDropTables.uncommonSeed,
+                "treeHerbSeed" to SharedDropTables.treeHerbSeed,
+                "allotmentSeed" to SharedDropTables.allotmentSeed,
+                "talisman" to SharedDropTables.talisman,
                 "megaRare" to SharedDropTables.megaRare,
                 "rareDrop" to SharedDropTables.rareDrop,
             )

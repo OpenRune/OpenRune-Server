@@ -1,0 +1,93 @@
+id = "Farmer Members-only"
+npcs = ["npc.farmer1", "npc.farmer2", "npc.farmer3", "npc.farmer1_f", "npc.farmer2_f", "npc.farmer3_f", "npc.farmer4"]
+
+[main]
+total = 128
+name = "Farmer Members-only"
+
+[[main.entries]]
+weight = 2
+obj = "obj.earthrune"
+count = 4
+
+[[main.entries]]
+weight = 2
+obj = "obj.firerune"
+count = 6
+
+[[main.entries]]
+weight = 2
+obj = "obj.mindrune"
+count = 9
+
+[[main.entries]]
+weight = 1
+obj = "obj.chaosrune"
+count = 2
+
+[[main.entries]]
+weight = 38
+obj = "obj.coins"
+count = 3
+
+[[main.entries]]
+weight = 1
+obj = "obj.coins"
+count = 25
+
+[[main.entries]]
+weight = 28
+nothing = true
+
+[[main.entries]]
+weight = 5
+obj = "obj.fishing_bait"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.rake"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.earth_talisman"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.gardening_boots"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.dibber"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.secateurs"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.watering_can_8"
+count = 1
+
+[[main.entries]]
+weight = 11
+shared = "herb"
+
+[[main.entries]]
+weight = 27
+shared = "allotmentSeed"
+
+[[tertiary]]
+numerator = 1
+denominator = 90
+clue = "beginner"
+
+[[tertiary]]
+numerator = 1
+denominator = 121
+clue = "easy"

@@ -1,5 +1,5 @@
 id = "Shade Drops"
-npcs = ["npc.macro_shade", "npc.kourend_shade"]
+npcs = ["npc.macro_shade", "npc.kourend_shade", "npc.rag3_shade"]
 
 [main]
 total = 128
