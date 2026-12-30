@@ -31,3 +31,9 @@ key = "currency.unidentified_minerals"
 singular_name = "unidentified mineral"
 plural_name = "unidentified minerals"
 obj = "obj.mguild_minerals"
+
+[[dbrow.shop_currency_molch_pearl]]
+key = "currency.molch_pearl"
+singular_name = "molch pearl"
+plural_name = "molch pearls"
+obj = "obj.aerial_fishing_pearl"

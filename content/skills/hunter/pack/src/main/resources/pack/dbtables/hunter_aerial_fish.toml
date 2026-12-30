@@ -1,0 +1,47 @@
+[[dbtable.hunter_aerial_fish]]
+isServerOnly = true
+
+[columns]
+fish = "OBJ"
+roll = "INT"
+fishing_level = "INT"
+fishing_xp_tenths = "INT"
+hunter_level = "INT"
+hunter_xp_tenths = "INT"
+cooking_xp_tenths = "INT"
+
+[[dbrow.hunter_aerial_fish_greater_siren]]
+fish = "obj.aerial_fishing_greater_siren"
+roll = 82
+fishing_level = 91
+fishing_xp_tenths = 1000
+hunter_level = 87
+hunter_xp_tenths = 1300
+cooking_xp_tenths = 250
+
+[[dbrow.hunter_aerial_fish_mottled_eel]]
+fish = "obj.aerial_fishing_mottled_eel"
+roll = 67
+fishing_level = 73
+fishing_xp_tenths = 650
+hunter_level = 68
+hunter_xp_tenths = 900
+cooking_xp_tenths = 200
+
+[[dbrow.hunter_aerial_fish_common_tench]]
+fish = "obj.aerial_fishing_common_tench"
+roll = 52
+fishing_level = 56
+fishing_xp_tenths = 400
+hunter_level = 51
+hunter_xp_tenths = 450
+cooking_xp_tenths = 100
+
+[[dbrow.hunter_aerial_fish_bluegill]]
+fish = "obj.aerial_fishing_bluegill"
+roll = 0
+fishing_level = 43
+fishing_xp_tenths = 115
+hunter_level = 35
+hunter_xp_tenths = 165
+cooking_xp_tenths = 35
