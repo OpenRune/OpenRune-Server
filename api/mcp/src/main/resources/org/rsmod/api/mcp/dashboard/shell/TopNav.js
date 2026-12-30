@@ -1,5 +1,5 @@
 import { html } from "../core/html.js";
-import { clientVersion, connected } from "../core/connection.js";
+import { sources } from "../core/sources.js";
 import { Button } from "../ui/Button.js";
 import { Lozenge } from "../ui/Lozenge.js";
 import { sideNavOpen } from "./SideNav.js";
@@ -14,16 +14,13 @@ export function TopNav({ feature }) {
 			</div>
 			<div class="top-nav-center">${feature.TopBar && html`<${feature.TopBar} />`}</div>
 			<div class="top-nav-end" role="status">
-				${connected.value && html`<span class="client-version">Server ${clientVersion.value}</span>`}
-				<${Connection} />
+				${sources.map(source => html`<${Connection} key=${source.id} source=${source} />`)}
 			</div>
 		</header>
 	`;
 }
 
-function Connection() {
-	if (connected.value === null) return html`<${Lozenge}>Connecting<//>`;
-	return connected.value
-		? html`<${Lozenge} tone="success">Connected<//>`
-		: html`<${Lozenge} tone="danger">Offline<//>`;
+function Connection({ source: { title, connected, version } }) {
+	if (connected.value) return html`<span title=${`Version ${version.value}`}><${Lozenge} tone="success">${title}<//></span>`;
+	return html`<${Lozenge}>${title} ${connected.value === null ? "connecting" : "off"}<//>`;
 }

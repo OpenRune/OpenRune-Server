@@ -16,8 +16,8 @@ export function CallDetails({ call, onClose }) {
 			<header class="issue-header">
 				<${KindIcon} kind=${call.kind} /><span class="call-label">${call.label}</span>
 				<span class="issue-actions">
-					${findTool(call.tool) && html`
-						<${Button} variant="subtle" icon="rotate-cw" onClick=${() => openTool(call.tool, call.args)}>Run again<//>
+					${findTool(call.source, call.tool) && html`
+						<${Button} variant="subtle" icon="rotate-cw" onClick=${() => openTool(call.source, call.tool, call.args)}>Run again<//>
 					`}
 					${onClose
 						? html`<${Button} variant="subtle" icon="x" aria-label="Close details" onClick=${onClose} />`
@@ -38,6 +38,7 @@ export function CallDetails({ call, onClose }) {
 					<h3>Details</h3>
 					<dl>
 						<dt>Status</dt><dd><${Status} call=${call} /></dd>
+						<dt>Source</dt><dd>${call.source.title}</dd>
 						<dt>Type</dt><dd><${KindIcon} kind=${call.kind} />${KINDS.find(({ id }) => id === call.kind).single}</dd>
 						<dt>Run by</dt><dd>${call.fromDashboard ? "You" : "Your AI"}</dd>
 						<dt>Duration</dt><dd>${formatDuration(call.durationMs)}</dd>

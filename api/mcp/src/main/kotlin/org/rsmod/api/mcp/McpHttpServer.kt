@@ -9,11 +9,15 @@ import java.net.URI
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-/** Serves MCP on `/mcp`, the calls made so far on `/log` and the dashboard everywhere else. */
+/**
+ * Serves MCP on `/mcp`, the calls made so far on `/log`, the same two of a game client below
+ * `/client/` and the dashboard everywhere else.
+ */
 internal class McpHttpServer(
     port: Int,
     private val protocol: McpProtocol,
     private val dashboard: DashboardFiles,
+    private val client: ClientLink,
 ) {
     private val logger = InlineLogger()
     private val address = InetSocketAddress(InetAddress.getLoopbackAddress(), port)
@@ -49,13 +53,14 @@ internal class McpHttpServer(
 
     private fun answer(exchange: HttpExchange) {
         val path = exchange.requestURI.path
-        val expectedMethod = if (path == "/mcp") "POST" else "GET"
+        val expectedMethod = if (path.endsWith("/mcp")) "POST" else "GET"
         when {
             !isLocal(exchange) -> exchange.respond(403, "Only pages of this server may ask.")
             exchange.requestMethod != expectedMethod ->
                 exchange.respond(405, "Use $expectedMethod.")
             path == "/mcp" -> answerMcp(exchange)
             path == "/log" -> answerLog(exchange)
+            path.startsWith(CLIENT_PATH) -> answerForClient(exchange)
             else -> answerFile(exchange, path)
         }
     }
@@ -74,17 +79,35 @@ internal class McpHttpServer(
         runCatching { URI(url).host }.getOrNull()?.lowercase() in LOCAL_HOSTS
 
     private fun answerMcp(exchange: HttpExchange) {
-        val body = exchange.requestBody.readNBytes(MAX_REQUEST_BYTES + 1)
-        if (body.size > MAX_REQUEST_BYTES) {
-            exchange.respond(413, "The request is too large.")
-            return
-        }
+        val body = readBody(exchange) ?: return
         val answer = protocol.handle(body)
         if (answer == null) {
             exchange.sendResponseHeaders(202, NO_BODY)
         } else {
             exchange.respond(200, "application/json", answer.toString().toByteArray())
         }
+    }
+
+    private fun readBody(exchange: HttpExchange): ByteArray? {
+        val body = exchange.requestBody.readNBytes(MAX_REQUEST_BYTES + 1)
+        if (body.size <= MAX_REQUEST_BYTES) {
+            return body
+        }
+        exchange.respond(413, "The request is too large.")
+        return null
+    }
+
+    /** No client running is the normal state of a server and answered with 204, not an error. */
+    private fun answerForClient(exchange: HttpExchange) {
+        val body = readBody(exchange) ?: return
+        val path = exchange.requestURI.toString().removePrefix(CLIENT_PATH)
+        val answer = client.forward(exchange.requestMethod, "/$path", body)
+        if (answer == null) {
+            exchange.sendResponseHeaders(204, NO_BODY)
+            return
+        }
+        val contentType = answer.headers().firstValue("Content-Type").orElse("application/json")
+        exchange.respond(answer.statusCode(), contentType, answer.body())
     }
 
     private fun answerLog(exchange: HttpExchange) {
@@ -118,6 +141,7 @@ internal class McpHttpServer(
     private companion object {
         private const val MAX_REQUEST_BYTES = 2 * 1024 * 1024
         private const val NO_BODY = -1L
+        private const val CLIENT_PATH = "/client/"
         private val LOCAL_HOSTS = setOf("localhost", "127.0.0.1", "[::1]")
     }
 }

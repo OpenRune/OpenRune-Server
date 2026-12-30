@@ -1,6 +1,6 @@
 import { render } from "preact";
 import { html } from "./core/html.js";
-import { connected } from "./core/connection.js";
+import { server } from "./core/sources.js";
 import { route } from "./core/router.js";
 import { features } from "./features/index.js";
 import { PageHeader } from "./shell/PageHeader.js";
@@ -13,7 +13,7 @@ function App() {
 	const { feature, view } = route.value;
 	return html`
 		<a class="skip-link" href="#main" onClick=${skipToMain}>Skip to content</a>
-		${connected.value === false && html`
+		${server.connected.value === false && html`
 			<div class="banner" role="alert">
 				<${Icon} name="triangle-alert" />
 				The server isn't answering. Start it with mcp enabled in game.yml, this page reconnects by itself.

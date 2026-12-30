@@ -1,6 +1,6 @@
 import { useEffect } from "preact/hooks";
 import { html } from "../../core/html.js";
-import { connected } from "../../core/connection.js";
+import { client } from "../../core/sources.js";
 import { Button } from "../../ui/Button.js";
 import { Icon } from "../../ui/Icon.js";
 import { SectionMessage } from "../../ui/SectionMessage.js";
@@ -16,7 +16,7 @@ const LIST_INTERVAL_MS = 2000;
 
 export function InspectView() {
 	const id = currentId.value;
-	const isConnected = connected.value;
+	const isConnected = client.connected.value && client.canRun.value;
 
 	useEffect(() => {
 		if (!isConnected) return;
@@ -33,6 +33,7 @@ export function InspectView() {
 		if (shouldRead) inspect(id);
 	}, [id, shouldRead]);
 
+	if (!isConnected && !current.value) return html`<${NoClient} />`;
 	if (openInterfaces.value === null) return html`<div class="content none">Reading the open interfaces</div>`;
 	if (!listedInterfaces.value.length) return html`<${NothingOpen} />`;
 
@@ -56,6 +57,19 @@ export function InspectView() {
 			</div>
 			${node && html`<${Properties} key=${`${id}:${node.key}`} node=${node} canEdit=${isOpen.value} />`}
 		</div>
+	`;
+}
+
+function NoClient() {
+	const isOutdated = client.connected.value;
+	return html`
+		<section class="empty">
+			<span class="empty-icon"><${Icon} name="app-window" size=${32} /></span>
+			<h2>${isOutdated ? "The client's plugin is out of date" : "The client is not running"}</h2>
+			<p>${isOutdated
+				? "Restart the client to update OpenRune-DeveloperTools. It then shows its interfaces here."
+				: "Interfaces are read from the game client. Start it with OpenRune-DeveloperTools enabled, this page connects by itself."}</p>
+		</section>
 	`;
 }
 

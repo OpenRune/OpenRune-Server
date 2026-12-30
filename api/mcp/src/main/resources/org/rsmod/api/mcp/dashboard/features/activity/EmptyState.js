@@ -17,7 +17,7 @@ function EmptyState() {
 	const command = `claude mcp add --transport http openrune-server ${location.origin}/mcp`;
 	return html`
 		<${Frame} icon="activity" title="Waiting for the first call">
-			<p>Everything your AI does on the game server shows up here. To connect Claude Code, run this once:</p>
+			<p>Everything your AI does on the server or in a running client shows up here. To connect Claude Code to the server, run this once:</p>
 			<div class="empty-command"><code>${command}</code><${CopyButton} text=${command} /></div>
 		<//>
 	`;

@@ -1,17 +1,15 @@
-import { connected } from "./connection.js";
-
 const TIMEOUT_MS = 5000;
 
-export async function getJson(path) {
-	let response;
+/** The data at a path of a source, null while that source is not running. */
+export async function getJson(source, path) {
 	try {
-		response = await fetch(path, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+		const response = await fetch(source.path + path, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+		if (!response.ok) throw new Error(`${path} answered ${response.status}`);
+		const data = response.status === 204 ? null : await response.json();
+		source.connected.value = data !== null;
+		return data;
 	} catch (error) {
-		connected.value = false;
+		source.connected.value = false;
 		throw error;
 	}
-	if (!response.ok) throw new Error(`${path} answered ${response.status}`);
-	const data = await response.json();
-	connected.value = true;
-	return data;
 }

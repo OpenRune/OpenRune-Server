@@ -1,5 +1,6 @@
 import { signal } from "@preact/signals";
 import { loadNames } from "../../core/names.js";
+import { client } from "../../core/sources.js";
 import { calls } from "../activity/calls.js";
 import { toText } from "./fields.js";
 import { SOURCES } from "./sources.js";
@@ -15,7 +16,7 @@ export async function loadChoices() {
 
 /** The conditions of wait_for each use only a few of its fields, so only those are shown. */
 export function fieldsFor(tool, draft) {
-	if (tool.name !== "wait_for") return tool.fields;
+	if (!isWaitFor(tool)) return tool.fields;
 	const condition = choices.value.conditions[draft.condition];
 	const { needs = [], uses = [] } = condition ?? {};
 	const wanted = ["condition", ...needs, ...uses, "timeoutMs"];
@@ -23,17 +24,22 @@ export function fieldsFor(tool, draft) {
 		.map(field => ({ ...field, required: field.required || needs.includes(field.name), help: shortHelp(field) }));
 }
 
+const isWaitFor = tool => tool.source === client && tool.name === "wait_for";
+
 /** The help lists every condition, or names those a field is for. The form shows both by itself. */
 const shortHelp = ({ name, help }) => name === "condition" ? help.replace(/:.*$/, ".") : help.replace(/^[a-z_/]+: /, "");
 
 /**
- * How a field is best filled in: { pick } for a few fixed values, { many } for several of them, or
+ * How a field is best filled in. The server says so itself for its fields, choices.json does for the
+ * client's: { pick } for a few fixed values, { many } for several of them, or
  * { load } for a searchable list. Lists marked `only` accept nothing else, `isOwnOnly` ones hold
  * nothing but values used before.
  */
 export function choiceFor(tool, field) {
-	const isCondition = tool.name === "wait_for" && field.name === "condition";
-	const choice = choices.value.fields[`${tool.name}.${field.name}`] ?? choices.value.fields[field.name] ?? {};
+	if (field.options) return { pick: field.options.map(value => ({ value })) };
+	const isCondition = isWaitFor(tool) && field.name === "condition";
+	const known = tool.source === client ? choices.value.fields : {};
+	const choice = known[`${tool.name}.${field.name}`] ?? known[field.name] ?? {};
 	if (choice.pick) return { pick: choice.pick.map(toOption) };
 	if (choice.many) return { many: choice.many };
 	const own = isCondition ? async () => [{ title: "Conditions", options: conditionOptions() }]
@@ -59,8 +65,8 @@ const conditionOptions = () => Object.entries(choices.value.conditions).map(([va
 /** Values of earlier calls. An x is no use without its y, so a tile is offered as a whole. */
 function recentValues(tool, field) {
 	const options = new Map();
-	for (const { tool: name, args } of calls.value) {
-		if (name !== tool.name || args[field.name] === undefined) continue;
+	for (const { source, tool: name, args } of calls.value) {
+		if (source !== tool.source || name !== tool.name || args[field.name] === undefined) continue;
 		const value = toText(args[field.name]);
 		const isTile = field.name === "x" && args.y !== undefined;
 		const option = isTile ? { value, title: `${args.x}, ${args.y}`, fill: { y: args.y, plane: args.plane } } : { value };

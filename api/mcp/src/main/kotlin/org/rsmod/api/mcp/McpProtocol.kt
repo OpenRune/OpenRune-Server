@@ -67,13 +67,16 @@ internal class McpProtocol(tools: Collection<McpTool>) {
                 mapOf(
                     "type" to "object",
                     "properties" to
-                        tool.fields.associate {
-                            it.name to mapOf("type" to it.type, "description" to it.help)
-                        },
+                        tool.fields.associate { it.name to describe(it) },
                     "required" to tool.fields.filter(McpField::required).map(McpField::name),
                 ),
             "annotations" to mapOf("readOnlyHint" to tool.readOnly),
         )
+
+    private fun describe(field: McpField): Map<String, Any> {
+        val schema = mapOf("type" to field.type, "description" to field.help)
+        return if (field.options.isEmpty()) schema else schema + ("enum" to field.options)
+    }
 
     private fun callTool(id: JsonNode?, params: JsonNode): ObjectNode {
         val name = params.path("name").asText()

@@ -20,7 +20,7 @@ export function SideNav({ current }) {
 		<nav class="side-nav" aria-label="Side navigation">
 			<div class="project">
 				<span class="project-avatar"><${Icon} name="terminal" size=${18} /></span>
-				<div><strong>Developer Tools</strong><span>Local server</span></div>
+				<div><strong>Developer Tools</strong><span>Server and client</span></div>
 			</div>
 			${features.map(feature => html`
 				<a key=${feature.id} class="side-nav-item" href=${linkTo(feature, feature.views[0])}

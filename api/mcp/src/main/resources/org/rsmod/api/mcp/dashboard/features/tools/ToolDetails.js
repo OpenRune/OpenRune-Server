@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { html } from "../../core/html.js";
 import { formatDuration, formatTime } from "../../core/format.js";
+import { client } from "../../core/sources.js";
 import { Button } from "../../ui/Button.js";
 import { Lozenge } from "../../ui/Lozenge.js";
 import { SectionMessage } from "../../ui/SectionMessage.js";
@@ -18,10 +19,10 @@ const FEW_FIELDS = 6;
 
 export function ToolDetails({ tool }) {
 	const kind = KINDS.find(({ id }) => id === tool.kind);
-	const ownRun = run.value?.tool === tool.name ? run.value : null;
+	const ownRun = run.value?.tool === tool.key ? run.value : null;
 	return html`
 		<article class="issue">
-			<header class="issue-header"><${KindIcon} kind=${tool.kind} /><span class="call-label">${kind.single}</span></header>
+			<header class="issue-header"><${KindIcon} kind=${tool.kind} /><span class="call-label">${tool.source.title}, ${kind.single.toLowerCase()}</span></header>
 			<h2>${tool.name}</h2>
 			<div class="issue-columns">
 				<div class="issue-main">
@@ -39,7 +40,7 @@ function Form({ tool, isRunning }) {
 	const form = useRef(null);
 	const [errors, setErrors] = useState({});
 	const [showAll, setShowAll] = useState(false);
-	const draft = draftOf(tool.name);
+	const draft = draftOf(tool);
 
 	const fields = fieldsFor(tool, draft);
 	const optional = fields.filter(field => !field.required);
@@ -52,7 +53,7 @@ function Form({ tool, isRunning }) {
 	}, [errors]);
 
 	const change = values => {
-		setDraft(tool.name, { ...draftOf(tool.name), ...values });
+		setDraft(tool, { ...draftOf(tool), ...values });
 		if (Object.keys(values).some(name => errors[name])) {
 			setErrors(Object.fromEntries(Object.entries(errors).filter(([name]) => !(name in values))));
 		}
@@ -70,7 +71,7 @@ function Form({ tool, isRunning }) {
 		if (!Object.keys(found).length) runTool(tool, args);
 	};
 	const reset = () => {
-		setDraft(tool.name, {});
+		setDraft(tool, {});
 		setErrors({});
 	};
 
@@ -90,9 +91,9 @@ function Form({ tool, isRunning }) {
 				<//>
 			`}
 			<div class="tool-actions">
-				${isRunning
-					? html`<${Button} icon="square" onClick=${stopRun}>Stop<//>`
-					: html`<${Button} variant="primary" icon="play" type="submit">Run<//>`}
+				${isRunning && tool.source === client
+					? html`<${Button} icon="square" onClick=${() => stopRun(tool)}>Stop<//>`
+					: html`<${Button} variant="primary" icon="play" type="submit" disabled=${isRunning}>Run<//>`}
 				${Object.values(draft).some(Boolean) && html`<${Button} variant="subtle" onClick=${reset}>Clear fields<//>`}
 				${isRunning && html`<${Lozenge} tone="information">Running<//>`}
 			</div>
@@ -122,7 +123,7 @@ function Outcome({ tool, run: { state, args, runningTool, ...outcome } }) {
 }
 
 function RecentCalls({ tool }) {
-	const recent = calls.value.filter(call => call.tool === tool.name).slice(0, 5);
+	const recent = calls.value.filter(call => call.source === tool.source && call.tool === tool.name).slice(0, 5);
 	const open = call => {
 		clearFilters();
 		pin(call);

@@ -1,11 +1,14 @@
-import { signal } from "@preact/signals";
+import { effect, signal } from "@preact/signals";
 import { loadNames } from "../../core/names.js";
+import { client } from "../../core/sources.js";
 
 /** { id: { name, components: { child: name } } } */
 const names = signal({});
 
-export const loadInterfaceNames = () => loadNames("interfaces").then(
-	list => { names.value = list; }, error => console.warn("Interfaces are shown by number", error));
+export const loadInterfaceNames = () => effect(() => {
+	if (!client.connected.value || !client.canRun.value) return;
+	loadNames("interfaces").then(list => { names.value = list; }, error => console.warn("Interfaces are shown by number", error));
+});
 
 export const interfaceName = id => names.value[id]?.name ?? `interface ${id}`;
 

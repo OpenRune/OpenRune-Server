@@ -28,15 +28,21 @@ private constructor(
     public val type: String,
     public val help: String,
     public val required: Boolean,
+    /** The only values allowed, which the dashboard offers as a list. Empty allows any. */
+    public val options: List<String>,
 ) {
     public companion object {
         public fun integer(name: String, help: String, required: Boolean = false): McpField =
-            McpField(name, "integer", help, required)
+            McpField(name, "integer", help, required, emptyList())
 
-        public fun string(name: String, help: String, required: Boolean = false): McpField =
-            McpField(name, "string", help, required)
+        public fun string(
+            name: String,
+            help: String,
+            required: Boolean = false,
+            options: List<String> = emptyList(),
+        ): McpField = McpField(name, "string", help, required, options)
 
         public fun boolean(name: String, help: String, required: Boolean = false): McpField =
-            McpField(name, "boolean", help, required)
+            McpField(name, "boolean", help, required, emptyList())
     }
 }

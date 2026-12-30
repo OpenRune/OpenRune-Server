@@ -1,4 +1,5 @@
 import { poll } from "../../core/poll.js";
+import { sources } from "../../core/sources.js";
 import { refresh } from "./calls.js";
 import { ListView } from "./ListView.js";
 import { SummaryView } from "./SummaryView.js";
@@ -18,5 +19,5 @@ export const activity = {
 	],
 	TopBar,
 	Actions,
-	start: () => poll(refresh, 800),
+	start: () => sources.forEach(source => poll(() => refresh(source), 800)),
 };

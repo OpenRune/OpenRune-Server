@@ -1,6 +1,7 @@
 import { batch, computed, signal } from "@preact/signals";
 import { callTool, read } from "../../core/mcp.js";
 import { route } from "../../core/router.js";
+import { client } from "../../core/sources.js";
 import { componentSymbol, interfaceName } from "./names.js";
 import { buildTree, toHex } from "./widgets.js";
 
@@ -78,7 +79,7 @@ function change(node, values) {
 	const target = childIndex === undefined ? { componentId } : { componentId, childIndex };
 	latestRead++; // whatever is being read right now is out of date
 	const own = lastChange = lastChange.then(async () => {
-		const { content, isError } = await callTool("set_widget", { ...target, ...values });
+		const { content, isError } = await callTool(client, "set_widget", { ...target, ...values });
 		if (isError) throw new Error(content[0].text);
 	}).then(() => null, error => error.message).then(async failure => {
 		if (own === lastChange) await inspect(currentId.value);

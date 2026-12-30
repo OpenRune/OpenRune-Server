@@ -14,7 +14,7 @@ class McpHttpServerTest {
         object : McpTool("double", "Doubles.", listOf(McpField.integer("x", "A number.", true))) {
             override fun call(args: McpArgs): Any = mapOf("doubled" to args.int("x") * 2)
         }
-    private val server = McpHttpServer(0, McpProtocol(listOf(double)), DashboardFiles())
+    private val server = McpHttpServer(0, McpProtocol(listOf(double)), DashboardFiles(), ClientLink(1))
 
     @BeforeEach fun start() = server.start()
 
@@ -58,6 +58,24 @@ class McpHttpServerTest {
         }
     }
 
+    @Test
+    fun `passes requests on to a client, if one is running`() {
+        assertEquals(204, send("GET /client/log").status)
+
+        val page = McpHttpServer(0, McpProtocol(listOf()), DashboardFiles(), ClientLink(server.port))
+        page.start()
+        try {
+            val host = "127.0.0.1:${page.port}"
+            val body = call("double", """{"x": 4}""")
+            val answer = send("POST /client/mcp", body, host = host, port = page.port)
+            assertEquals("""{"doubled":8}""", answer.json["result"]["content"][0]["text"].asText())
+            val log = send("GET /client/log?after=0", host = host, port = page.port)
+            assertEquals(1, log.json["entries"].size())
+        } finally {
+            page.stop()
+        }
+    }
+
     private fun call(tool: String, args: String, meta: String = "{}"): String =
         """{"jsonrpc": "2.0", "id": 1, "method": "tools/call",
             "params": {"name": "$tool", "arguments": $args, "_meta": $meta}}"""
@@ -68,8 +86,9 @@ class McpHttpServerTest {
         body: String = "",
         vararg headers: Pair<String, String>,
         host: String = "127.0.0.1:${server.port}",
+        port: Int = server.port,
     ): Response =
-        Socket("127.0.0.1", server.port).use { socket ->
+        Socket("127.0.0.1", port).use { socket ->
             val lines =
                 listOf("$request HTTP/1.1", "Host: $host", "Connection: close") +
                     "Content-Length: ${body.toByteArray().size}" +

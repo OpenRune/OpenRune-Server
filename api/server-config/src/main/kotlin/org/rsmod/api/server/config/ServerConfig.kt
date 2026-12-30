@@ -128,7 +128,12 @@ public data class ServerConfig(
  * so it is off by default and only ever answers on this machine.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public data class McpConfig(val enabled: Boolean = false, val port: Int = 7770)
+public data class McpConfig(
+    val enabled: Boolean = false,
+    val port: Int = 7770,
+    /** Where a client on this machine runs OpenRune-DeveloperTools, for the dashboard. */
+    @JsonProperty("client-port") val clientPort: Int = 7780,
+)
 
 /**
  * Bridge that lets a browser webclient (which only speaks WebSocket) reach this server's

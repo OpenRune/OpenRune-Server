@@ -1,6 +1,7 @@
 import { useRef } from "preact/hooks";
 import { html } from "../../core/html.js";
 import { formatDuration, formatTime, plural, summarize } from "../../core/format.js";
+import { sources } from "../../core/sources.js";
 import { Button } from "../../ui/Button.js";
 import { ErrorBoundary } from "../../ui/ErrorBoundary.js";
 import { Lozenge } from "../../ui/Lozenge.js";
@@ -8,7 +9,7 @@ import { Menu } from "../../ui/Menu.js";
 import { CallDetails } from "./CallDetails.js";
 import { KindIcon, Status } from "./CallParts.js";
 import {
-	clearFilters, currentCall, missed, onlyFailed, onlyKind, pin, search, totals, visibleCalls,
+	clearFilters, currentCall, missed, onlyFailed, onlyKind, onlySource, pin, search, totals, visibleCalls,
 } from "./calls.js";
 import { KINDS } from "./kinds.js";
 
@@ -33,15 +34,17 @@ export function ListView() {
 	`;
 }
 
+const SOURCES = [{ id: null, title: "Server and client" }, ...sources];
 const TYPES = [
 	{ id: null, title: "All types" },
 	...KINDS.map(({ id, title }) => ({ id, title, before: html`<${KindIcon} kind=${id} />` })),
 ];
 
 function Filters() {
-	const isFiltered = Boolean(search.value || onlyKind.value || onlyFailed.value);
+	const isFiltered = Boolean(search.value || onlySource.value || onlyKind.value || onlyFailed.value);
 	return html`
 		<div class="filters">
+			<${Menu} label="Source" options=${SOURCES} value=${onlySource.value} onChange=${id => { onlySource.value = id; }} />
 			<${Menu} label="Type" options=${TYPES} value=${onlyKind.value} onChange=${id => { onlyKind.value = id; }} />
 			<${Button} aria-pressed=${onlyFailed.value} onClick=${() => { onlyFailed.value = !onlyFailed.value; }}>
 				Failed only <span class="badge">${totals.value.failed.toLocaleString()}</span>
@@ -49,7 +52,7 @@ function Filters() {
 			${isFiltered && html`<${Button} variant="subtle" onClick=${clearFilters}>Clear filters<//>`}
 			<span class="filters-count">
 				${missed.value > 0 && html`
-					<span title="The server keeps its last 100 calls. These were gone before this page could fetch them.">
+					<span title="Server and client each keep their last 100 calls. These were gone before this page could fetch them.">
 						<${Lozenge} tone="warning">${plural(missed.value, "call")} missed<//>
 					</span>
 				`}

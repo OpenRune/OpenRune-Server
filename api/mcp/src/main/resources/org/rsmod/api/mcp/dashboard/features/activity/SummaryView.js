@@ -75,7 +75,7 @@ function StatusOverview({ done, failed }) {
 
 function RecentActivity() {
 	return html`
-		<${Tile} title="Recent activity" note="The latest calls on the server.">
+		<${Tile} title="Recent activity" note="The latest calls on the server and in the client.">
 			<ol class="feed">
 				${calls.value.slice(0, 6).map(call => html`
 					<li key=${call.key}>
@@ -115,20 +115,21 @@ function TypesOfCalls({ count, kinds }) {
 function BusiestTools() {
 	const tools = new Map();
 	for (const call of calls.value) {
-		const tool = tools.get(call.tool) ?? { name: call.tool, kind: call.kind, calls: 0, durationMs: 0 };
+		const tool = tools.get(`${call.source.id}:${call.tool}`) ?? { name: call.tool, source: call.source, kind: call.kind, calls: 0, durationMs: 0 };
 		tool.calls++;
 		tool.durationMs += call.durationMs;
-		tools.set(call.tool, tool);
+		tools.set(`${call.source.id}:${call.tool}`, tool);
 	}
 	const busiest = [...tools.values()].sort((a, b) => b.calls - a.calls || b.durationMs - a.durationMs).slice(0, 5);
 	return html`
 		<${Tile} title="Busiest tools" note="Most used among the calls in the list.">
 			<table class="shares">
-				<thead><tr><th>Tool</th><th class="number">Calls</th><th class="number">Average</th></tr></thead>
+				<thead><tr><th>Tool</th><th class="number">Source</th><th class="number">Calls</th><th class="number">Average</th></tr></thead>
 				<tbody>
 					${busiest.map(tool => html`
-						<tr key=${tool.name}>
+						<tr key=${`${tool.source.id}:${tool.name}`}>
 							<td><${KindIcon} kind=${tool.kind} />${tool.name}</td>
+							<td class="number">${tool.source.title}</td>
 							<td class="number">${tool.calls}</td>
 							<td class="number">${formatDuration(tool.durationMs / tool.calls)}</td>
 						</tr>

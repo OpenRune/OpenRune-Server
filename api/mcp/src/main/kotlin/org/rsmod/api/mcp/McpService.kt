@@ -18,8 +18,9 @@ constructor(private val config: ServerConfig, private val tools: Set<McpTool>) :
         if (!config.mcp.enabled) {
             return
         }
+        val client = ClientLink(config.mcp.clientPort)
         val dashboard = DashboardFiles(Path.of(DASHBOARD_SOURCES))
-        val server = McpHttpServer(config.mcp.port, McpProtocol(tools), dashboard)
+        val server = McpHttpServer(config.mcp.port, McpProtocol(tools), dashboard, client)
         try {
             server.start()
         } catch (e: IOException) {
