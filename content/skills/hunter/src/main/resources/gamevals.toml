@@ -49,7 +49,7 @@ hunter_traps = 436
 hunter_trap_limits = 65442
 hunter_trap_prohibited_areas = 65437
 birdhouse_seed_weights = 24073
-birdhouse_clue_nest_rates = 65448
+birdhouse_clue_nest_rates = 38617
 
 [gamevals.area]
 hunter_trap_blast_furnace = 32751
