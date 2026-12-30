@@ -15,6 +15,7 @@ import org.rsmod.content.quest.area.draynor.vampyreslayer.CountDraynorAttackHook
 import org.rsmod.content.quest.area.draynor.vampyreslayer.VampyreSlayerQuest
 import org.rsmod.content.quest.area.falador.doricsquest.DoricsQuest
 import org.rsmod.content.quest.area.falador.knightssword.KnightsSwordQuest
+import org.rsmod.content.quest.area.kourend.queenofthieves.QueenOfThievesQuest
 import org.rsmod.content.quest.area.lumbridge.RuneMysteriesQuest
 import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest
 import org.rsmod.content.quest.area.lumbridge.xmarksthespot.XMarksTheSpotQuest
@@ -56,6 +57,7 @@ public class QuestModule : PluginModule() {
         bindInstance<DruidicRitualQuest>()
         bindInstance<PrinceAliRescueQuest>()
         bindInstance<DisguiseMakers>()
+        bindInstance<QueenOfThievesQuest>()
         addSetBinding<SpellQuestRequirement>(PolicySpellQuestRequirement::class.java)
         addSetBinding<BookcaseSearchHook>(TouristCentreBookcases::class.java)
         addSetBinding<SpadeDigHook>(XMarksTheSpotQuest::class.java)
