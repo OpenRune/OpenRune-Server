@@ -43,20 +43,18 @@ class HouseObelisk : PluginScript() {
 
     private suspend fun ProtectedAccess.setDestination() {
         if (!checkHardDiary()) return
-        val labels = obelisks.map { it.name } + "Cancel"
+        val labels = obelisks.map { it.name }
         val picked = menu("Select Obelisk destination", hotkeys = true, choices = labels)
-        val destination = obelisks.getOrNull(picked) ?: return
-        player.savedDestination = picked + 1
-        // UNVERIFIED: confirmation wording
-        mes("The obelisks will now send you to ${destination.name}.")
+        if (picked in obelisks.indices) {
+            player.savedDestination = picked + 1
+        }
     }
 
     private suspend fun ProtectedAccess.travel(destination: TeleportDestinationRow) {
         if (!confirmWilderness()) return
-        anim("seq.human_teleport_other_impact")
-        spotanim("spotanim.wilderness_portal")
+        anim("seq.human_wilderness_portal")
         delay(TRAVEL_TICKS)
-        telejump(destination.coords)
+        telejump(random.of(destination.coords, PAD_RADIUS))
         resetAnim()
         player.spam("Ancient magic teleports you to a place within the wilderness!")
     }
@@ -86,6 +84,7 @@ class HouseObelisk : PluginScript() {
         const val OBELISK_WARNING = 7
         const val ACCEPT = 1
         const val TRAVEL_TICKS = 2
+        const val PAD_RADIUS = 1
         const val WARNING_TEXT =
             "The obelisk will teleport you into the <col=ff0000>Wilderness</col>.<br><br>" +
                 "Do you really wish to go there?"
