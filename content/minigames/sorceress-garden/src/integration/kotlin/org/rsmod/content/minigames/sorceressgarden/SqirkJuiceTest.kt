@@ -13,6 +13,9 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest
 import org.rsmod.content.quest.area.alkharid.princealirescue.npcs.Osman
+import org.rsmod.content.quest.manager.QuestRequirementMode
+import org.rsmod.content.quest.manager.QuestRequirementPolicy
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
 
@@ -61,8 +64,7 @@ class SqirkJuiceTest {
             player.setVarp("varp.princequest", PrinceAliRescueQuest.STAGE_COMPLETE)
             carry(SUMMER_JUICE to 2, "obj.osman_squirk_j_winter" to 1, GLASS to 1)
 
-            val osman = Npc("npc.contact_osman_multi", player.coords.translateZ(1))
-            player.withProtectedAccess { check(eventBus.publish(this, NpcEvents.Op1(osman))) }
+            talkToOsman()
             click("component.chat_left:continue")
             click("component.chatmenu:options", option = 1)
             click("component.chat_right:continue")
@@ -71,6 +73,35 @@ class SqirkJuiceTest {
             assertEquals(1, player.inv.occupiedSpace())
             assertEquals(6350.0, player.statMap.getFineXP("stat.thieving") / 10.0)
         }
+
+    @Test
+    fun GameTestState.`osman follows the quest policy for players who never started`() =
+        runGameTest(Osman::class) {
+            val previous = QuestRequirements.activePolicy()
+            try {
+                for ((mode, talksAboutSqirks) in
+                    listOf(
+                        QuestRequirementMode.AssumeCompleted to true,
+                        QuestRequirementMode.RespectProgress to false,
+                    )) {
+                    QuestRequirements.install(QuestRequirementPolicy(mode))
+                    talkToOsman()
+                    click("component.chat_left:continue")
+                    click("component.chatmenu:options", option = 1)
+                    click("component.chat_right:continue")
+
+                    assertEquals(talksAboutSqirks, player.ui.containsModal("interface.chatmenu"))
+                    player.ifClose()
+                }
+            } finally {
+                QuestRequirements.install(previous)
+            }
+        }
+
+    private fun GameTestScope.talkToOsman() {
+        val osman = Npc("npc.contact_osman_multi", player.coords.translateZ(1))
+        player.withProtectedAccess { check(eventBus.publish(this, NpcEvents.Op1(osman))) }
+    }
 
     private fun GameTestScope.carry(vararg supplies: Pair<String, Int>) {
         player.clearAllInvs()
