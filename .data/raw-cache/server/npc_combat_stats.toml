@@ -1,6 +1,3 @@
-# Generated from the wiki by `gradlew :tools:wiki-dumping:dumpNpcCombatStats`.
-# To correct an npc by hand, set the value in npcs.toml and generate this file again.
-
 [[npc]]
 id = "npc.molanisk"
 inherit = "npc.molanisk"

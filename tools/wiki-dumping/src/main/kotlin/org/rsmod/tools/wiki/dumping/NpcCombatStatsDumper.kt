@@ -22,6 +22,7 @@ private const val LIVE_CACHE = ".data/cache/LIVE"
 /**
  * Writes the npc combat stats the client cache does not ship to `npc_combat_stats.toml`, from the
  * wiki's monster infoboxes. A stat another config already sets for an npc is left to that config.
+ * To correct an npc by hand, set the value in `npcs.toml` and run this again.
  *
  *     ./gradlew :tools:wiki-dumping:dumpNpcCombatStats
  *
@@ -107,11 +108,9 @@ private fun configuredProperties(root: Path): Map<Int, Set<String>> {
 }
 
 private fun toml(entries: List<Pair<String, Map<String, Int>>>): String = buildString {
-    appendLine("# Generated from the wiki by `gradlew :tools:wiki-dumping:dumpNpcCombatStats`.")
-    appendLine("# To correct an npc by hand, set the value in npcs.toml and generate this file again.")
     for ((symbol, stats) in entries) {
         val (params, levels) = stats.entries.partition { it.key.startsWith("param.") }
-        appendLine()
+        if (isNotEmpty()) appendLine()
         appendLine("[[npc]]")
         appendLine("id = \"$symbol\"")
         appendLine("inherit = \"$symbol\"")
