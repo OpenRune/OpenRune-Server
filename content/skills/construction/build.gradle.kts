@@ -21,5 +21,6 @@ dependencies {
     implementation(projects.content.generic.genericLocs)
     implementation(projects.content.other.pets)
     implementation(projects.content.quest)
+    implementation(projects.content.skills.crafting)
     testImplementation(projects.api.invStorage)
 }

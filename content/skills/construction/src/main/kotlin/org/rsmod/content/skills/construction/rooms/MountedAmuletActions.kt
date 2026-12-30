@@ -1,6 +1,5 @@
 package org.rsmod.content.skills.construction.rooms
 
-import dev.openrune.ServerCacheManager
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.hook.ItemTeleportCaster
@@ -9,8 +8,6 @@ import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onProtectedEvent
-import org.rsmod.api.table.TeleportJewelleryDestinationsRow
-import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.skills.construction.AmuletSpot
 import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.content.skills.construction.PohMountedAmulet
@@ -79,12 +76,5 @@ constructor(
                 PohMountedAmulet.DigsitePendant -> TeleportStyle.Standard
             }
         with(caster) { cast(TeleportType.Standard, spot.destination.coords, style) }
-    }
-
-    private fun ProtectedAccess.isUnlocked(destination: TeleportJewelleryDestinationsRow): Boolean {
-        val quest = destination.quest
-        if (quest != null && !QuestRequirements.hasCompleted(player, quest)) return false
-        val varbit = destination.unlockVarbit?.let(ServerCacheManager::getVarbit) ?: return true
-        return player.vars[varbit] != 0
     }
 }

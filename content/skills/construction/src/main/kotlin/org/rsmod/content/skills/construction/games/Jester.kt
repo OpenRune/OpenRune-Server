@@ -2,8 +2,6 @@ package org.rsmod.content.skills.construction.games
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
 import org.rsmod.api.game.process.GameLifecycle
@@ -14,6 +12,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onProtectedEvent
+import org.rsmod.api.table.construction.ConstructionJesterEmoteRow
 import org.rsmod.content.skills.construction.HouseSession
 import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.content.skills.construction.rooms.PohLocResolver
@@ -57,10 +56,8 @@ constructor(
 
     override fun ScriptContext.startup() {
         emotePool =
-            POOL.mapNotNull { (announce, op1, op2) ->
-                val id1 = getAnimId(op1) ?: return@mapNotNull null
-                val id2 = getAnimId(op2) ?: return@mapNotNull null
-                Emote(announce, op1, setOf(id1, id2))
+            ConstructionJesterEmoteRow.all().map {
+                Emote(it.announcement, it.emoteGameval, setOf(it.emote.id, it.loop.id))
             }
 
         val locId = PohLocResolver.requireLocId(LOC, op = 1, action = "Activate jester")
@@ -71,9 +68,6 @@ constructor(
         pohInstance.addLeaveListener { leave(it) }
         pohInstance.addCloseListener { rounds[it]?.let(::endRound) }
     }
-
-    private fun getAnimId(seqName: String): Int? =
-        ServerCacheManager.getAnim(seqName.asRSCM(RSCMType.SEQ))?.id
 
     private fun ProtectedAccess.startRound(coords: CoordGrid) {
         val session = pohInstance.sessionOf(player)
@@ -212,31 +206,5 @@ constructor(
         const val WINDOW_TICKS = 8
         const val COUNTDOWN_FROM = 3
         const val COUNTDOWN_HOLD = 2
-
-        val POOL =
-            listOf(
-                Triple("performs a little dance", "seq.emote_dance", "seq.emote_dance_loop"),
-                Triple("does a jig", "seq.emote_dance_scottish", "seq.emote_dance_scottish_loop"),
-                Triple("spins around", "seq.emote_dance_spin", "seq.emote_dance_spin_loop"),
-                Triple("headbangs", "seq.emote_dance_headbang", "seq.emote_dance_headbang_loop"),
-                Triple("waves", "seq.emote_wave", "seq.emote_wave_loop"),
-                Triple("cheers", "seq.emote_cheer", "seq.emote_cheer_loop"),
-                Triple("claps", "seq.emote_clap", "seq.emote_clap_loop"),
-                Triple("takes a bow", "seq.emote_bow", "seq.emote_bow_loop"),
-                Triple("beckons", "seq.emote_beckon", "seq.emote_beckon_loop"),
-                Triple("shrugs", "seq.emote_shrug", "seq.emote_shrug_loop"),
-                Triple("laughs", "seq.emote_laugh", "seq.emote_laugh_loop"),
-                Triple("nods yes", "seq.emote_yes", "seq.emote_yes_loop"),
-                Triple("shakes his head", "seq.emote_no", "seq.emote_no_loop"),
-                Triple("looks thoughtful", "seq.emote_think", "seq.emote_think_loop"),
-                Triple("looks angry", "seq.emote_angry", "seq.emote_angry_loop"),
-                Triple("cries", "seq.emote_cry", "seq.emote_cry_loop"),
-                Triple("panics", "seq.emote_panic", "seq.emote_panic_loop"),
-                Triple("blows a raspberry", "seq.emote_ya_boo_sucks", "seq.emote_ya_boo_sucks_loop"),
-                Triple("blows a kiss", "seq.emote_blow_kiss", "seq.emote_blow_kiss_loop"),
-                Triple("yawns", "seq.emote_yawn", "seq.emote_yawn_loop"),
-                Triple("salutes", "seq.emote_fremmenik_salute", "seq.emote_fremmenik_salute_loop"),
-                Triple("jumps for joy", "seq.emote_jump_with_joy", "seq.emote_jump_with_joy_loop"),
-            )
     }
 }

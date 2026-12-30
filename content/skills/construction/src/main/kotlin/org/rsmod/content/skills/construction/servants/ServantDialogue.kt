@@ -15,6 +15,7 @@ import org.rsmod.api.script.onOpNpc2
 import org.rsmod.api.script.onOpNpcU
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.script.onProtectedEvent
+import org.rsmod.api.table.SawmillPlanksRow
 import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.content.skills.construction.PohVars.pohMoneyBag
 import org.rsmod.game.entity.Npc
@@ -263,29 +264,15 @@ constructor(
     private suspend fun Dialogue.sawmillDialogue(state: ServantState) {
         chatPlayer(neutral, "I'd like you to take some logs to the sawmill.")
         chatNpc(neutral, "What kind of logs?")
-        val logObj =
-            when (
-                choice4(
-                    "Logs",
-                    1,
-                    "Oak logs",
-                    2,
-                    "Teak logs",
-                    3,
-                    "Mahogany logs",
-                    4,
-                )
-            ) {
-                1 -> "obj.logs"
-                2 -> "obj.oak_logs"
-                3 -> "obj.teak_logs"
-                4 -> "obj.mahogany_logs"
-                else -> return
-            }
+        // UNVERIFIED: how the kinds of logs are offered
+        val kinds = SawmillPlanksRow.all()
+        val picked = access.menu("Select the logs", hotkeys = true, kinds.map { it.logs.name })
+        access.ifClose()
+        val planks = kinds.getOrNull(picked) ?: return
         val count = access.countDialog("How many should I convert? (max ${state.type.capacity})")
         if (count <= 0) return
         val held = servantNpc.heldInv(player)
-        if (!ServantSawmill.sendToSawmill(player, state.type, access.inv, held, logObj, count)) {
+        if (!ServantSawmill.sendToSawmill(player, state.type, access.inv, held, planks, count)) {
             chatNpc(sad, "I'm unable to do that right now. Check you have enough logs and coins.")
             return
         }

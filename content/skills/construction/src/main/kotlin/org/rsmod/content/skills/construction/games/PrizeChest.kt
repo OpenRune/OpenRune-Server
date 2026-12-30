@@ -1,16 +1,14 @@
 package org.rsmod.content.skills.construction.games
 
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.invtx.invAddOrDrop
-import org.rsmod.api.invtx.invTransaction
-import org.rsmod.api.invtx.select
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.content.skills.construction.PohVars.pohPrizeCoins
+import org.rsmod.content.skills.construction.rooms.exchange
+import org.rsmod.content.skills.construction.rooms.some
 import org.rsmod.content.skills.construction.rooms.takeAll
 import org.rsmod.content.skills.construction.servants.ObjCount
 import org.rsmod.game.entity.Player
@@ -74,40 +72,22 @@ constructor(private val pohInstance: PohInstance, private val objRepo: ObjReposi
 
 internal fun depositPrize(host: Player, inv: Inventory, amount: Int, limit: Int): Boolean {
     if (amount !in 1..limit - host.pohPrizeCoins) return false
-    if (!takeAll(host, inv, listOf(ObjCount(COINS, amount)))) return false
+    if (!takeAll(host, inv, listOf(some("obj.coins", amount)))) return false
     host.pohPrizeCoins += amount
     return true
 }
 
 internal fun withdrawPrize(host: Player, inv: Inventory): Boolean =
-    payOut(host, inv, host, key = null)
+    payOut(host, inv, host, take = emptyList())
 
 /** Swaps the prize key of [winner] for everything in the chest of [host], or changes nothing. */
 internal fun drawPrize(winner: Player, inv: Inventory, host: Player): Boolean =
-    payOut(winner, inv, host, key = PRIZE_KEY)
+    payOut(winner, inv, host, take = listOf(some("obj.poh_prize_key")))
 
-private fun payOut(receiver: Player, inv: Inventory, host: Player, key: Int?): Boolean {
+private fun payOut(receiver: Player, inv: Inventory, host: Player, take: List<ObjCount>): Boolean {
     val coins = host.pohPrizeCoins
     if (coins <= 0) return false
-    val result =
-        receiver.invTransaction(inv) {
-            val target = select(inv)
-            if (key != null) {
-                delete {
-                    from = target
-                    obj = key
-                    strictCount = 1
-                }
-            }
-            insert {
-                into = target
-                obj = COINS
-                strictCount = coins
-            }
-        }
-    if (result.success) host.pohPrizeCoins = 0
-    return result.success
+    if (!exchange(receiver, inv, take, give = listOf(some("obj.coins", coins)))) return false
+    host.pohPrizeCoins = 0
+    return true
 }
-
-private val COINS = "obj.coins".asRSCM(RSCMType.OBJ)
-private val PRIZE_KEY = "obj.poh_prize_key".asRSCM(RSCMType.OBJ)

@@ -3,8 +3,11 @@ package org.rsmod.content.skills.construction.rooms
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import org.rsmod.api.enums.PohEnums
+import jakarta.inject.Inject
+import org.rsmod.api.enums.PohJewelleryBoxEnums
 import org.rsmod.api.player.events.interact.LocEvents
+import org.rsmod.api.player.hook.ItemTeleportCaster
+import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
@@ -14,11 +17,11 @@ import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.game.entity.Player
-import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class AchievementGalleryActions : PluginScript() {
+class AchievementGalleryActions @Inject constructor(private val caster: ItemTeleportCaster) :
+    PluginScript() {
 
     private var Player.spellbook: Int by intVarBit("varbit.spellbook")
 
@@ -36,7 +39,7 @@ class AchievementGalleryActions : PluginScript() {
             onProtectedEvent<LocEvents.Op1>(id) { switchOccult() }
         }
 
-        for ((box, tier) in PohEnums.poh_jewellery_box_tiers.filterValuesNotNull()) {
+        for ((box, tier) in PohJewelleryBoxEnums.poh_jewellery_box_tiers.filterValuesNotNull()) {
             val id = PohLocResolver.requireLocId(box, op = 2, action = "Teleport menu")
             onProtectedEvent<LocEvents.Op2>(id) { openJewelleryBox(tier) }
         }
@@ -102,33 +105,28 @@ class AchievementGalleryActions : PluginScript() {
     }
 
     private suspend fun ProtectedAccess.openJewelleryBox(tier: Int) {
+        val destinations = JewelleryBox.destinationsOf(tier)
+        val unlocked = JewelleryBox.unlockedBits { isUnlocked(it) }
         val title = "${JEWELLERY_BOX_NAMES[tier - 1]} Jewellery Box"
 
         ifOpenMainModal("interface.poh_jewellery_box")
-        player.runClientScript(CS2_JEWELLERY_BOX_INIT, tier, title, 15)
-        ifSetEvents("component.poh_jewellery_box:universe", 0..30, IfEvent.PauseButton)
+        player.runClientScript(CS2_JEWELLERY_BOX_INIT, tier, title, unlocked)
+        ifSetEvents(
+            "component.poh_jewellery_box:universe",
+            destinations.indices,
+            IfEvent.PauseButton,
+        )
 
-        val input = pauseButton()
-        val slot = input.subcomponent
-
-        if (slot < 0 || slot >= JEWELLERY_TELEPORTS.size) return
-
-        val maxSlot = when (tier) {
-            1 -> 8
-            2 -> 18
-            else -> JEWELLERY_TELEPORTS.size
-        }
-        if (slot >= maxSlot) {
-            mes("Your jewellery box doesn't support that teleport.")
+        val slot = pauseButton().subcomponent
+        ifClose()
+        val destination = destinations.getOrNull(slot) ?: return
+        val lock = JewelleryBox.lockOf(slot)
+        if (lock != null && unlocked and (1 shl lock) == 0) {
+            mesbox("You have not yet unlocked that destination.")
             return
         }
-
-        val dest = JEWELLERY_TELEPORTS[slot]
-        ifClose()
-        teleport(dest.coords)
+        with(caster) { cast(TeleportType.Standard, landing(destination)) }
     }
-
-    private data class JewelleryDest(val name: String, val coords: CoordGrid)
 
     private companion object {
         val ADVENTURE_LOGS =
@@ -150,35 +148,5 @@ class AchievementGalleryActions : PluginScript() {
         )
 
         val JEWELLERY_BOX_NAMES = arrayOf("Basic", "Fancy", "Ornate")
-
-        val JEWELLERY_TELEPORTS = listOf(
-            JewelleryDest("Emir's Arena", CoordGrid(3316, 3234, 0)),
-            JewelleryDest("Castle Wars", CoordGrid(2441, 3089, 0)),
-            JewelleryDest("Ferox Enclave", CoordGrid(3365, 3162, 0)),
-            JewelleryDest("Fortis Colosseum", CoordGrid(1792, 3109, 0)),
-            JewelleryDest("Burthorpe", CoordGrid(2898, 3545, 0)),
-            JewelleryDest("Barbarian Outpost", CoordGrid(2518, 3570, 0)),
-            JewelleryDest("Corporeal Beast", CoordGrid(2965, 4382, 2)),
-            JewelleryDest("Tears of Guthix", CoordGrid(3251, 9516, 2)),
-            JewelleryDest("Wintertodt Camp", CoordGrid(1631, 3945, 0)),
-            JewelleryDest("Warriors' Guild", CoordGrid(2878, 3546, 0)),
-            JewelleryDest("Champions' Guild", CoordGrid(3191, 3364, 0)),
-            JewelleryDest("Monastery", CoordGrid(3051, 3499, 0)),
-            JewelleryDest("Ranging Guild", CoordGrid(2656, 3439, 0)),
-            JewelleryDest("Fishing Guild", CoordGrid(2611, 3392, 0)),
-            JewelleryDest("Mining Guild", CoordGrid(3016, 3339, 0)),
-            JewelleryDest("Crafting Guild", CoordGrid(2933, 3290, 0)),
-            JewelleryDest("Cooking Guild", CoordGrid(3143, 3442, 0)),
-            JewelleryDest("Woodcutting Guild", CoordGrid(1659, 3504, 0)),
-            JewelleryDest("Farming Guild", CoordGrid(1248, 3718, 0)),
-            JewelleryDest("Miscellania", CoordGrid(2527, 3859, 0)),
-            JewelleryDest("Grand Exchange", CoordGrid(3164, 3464, 0)),
-            JewelleryDest("Falador Park", CoordGrid(2995, 3374, 0)),
-            JewelleryDest("Dondakan's Rock", CoordGrid(2819, 10155, 0)),
-            JewelleryDest("Edgeville", CoordGrid(3088, 3490, 0)),
-            JewelleryDest("Karamja", CoordGrid(2912, 3171, 0)),
-            JewelleryDest("Draynor Village", CoordGrid(3104, 3249, 0)),
-            JewelleryDest("Al Kharid", CoordGrid(3292, 3163, 0)),
-        )
     }
 }

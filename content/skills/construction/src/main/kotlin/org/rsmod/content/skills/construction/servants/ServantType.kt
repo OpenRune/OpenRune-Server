@@ -1,20 +1,25 @@
 package org.rsmod.content.skills.construction.servants
 
-enum class ServantType(
-    val displayName: String,
-    val npcName: String,
-    val levelReq: Int,
-    val hireCost: Int,
-    val wagePerTrip: Int,
-    val capacity: Int,
-    val tripTicks: Int,
-    val canSawmill: Boolean,
-) {
-    Rick("Rick", "npc.poh_servant_dogsbody", 20, 500, 63, 6, 100, false),
-    Maid("Maid", "npc.poh_servant_waiter_woman", 25, 1000, 125, 10, 70, false),
-    Cook("Cook", "npc.poh_servant_cook_woman", 30, 3000, 375, 16, 47, true),
-    Butler("Butler", "npc.poh_servant_maitre_d_man", 40, 5000, 625, 20, 20, true),
-    DemonButler("Demon Butler", "npc.poh_servant_demon", 50, 10000, 1250, 26, 12, true);
+import org.rsmod.api.table.construction.ConstructionServantRow
+
+/** The servants in the order their type is saved in. */
+enum class ServantType(row: String) {
+    Rick("dbrow.construction_servant_rick"),
+    Maid("dbrow.construction_servant_maid"),
+    Cook("dbrow.construction_servant_cook"),
+    Butler("dbrow.construction_servant_butler"),
+    DemonButler("dbrow.construction_servant_demon_butler");
+
+    private val data = ConstructionServantRow.getRow(row)
+
+    val displayName: String = data.name
+    val npcName: String = data.npcGameval
+    val levelReq: Int = data.level
+    val hireCost: Int = data.hireCost
+    val wagePerTrip: Int = data.wage
+    val capacity: Int = data.capacity
+    val tripTicks: Int = data.tripTicks
+    val canSawmill: Boolean = data.sawmill
 
     companion object {
         fun fromOrdinal(id: Int): ServantType? = entries.getOrNull(id)

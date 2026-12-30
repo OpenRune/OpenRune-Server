@@ -300,6 +300,25 @@ The list order comes from `enum.poh_nexus_teleport_order`, names and costs from 
 `interface.telenexus_teleport` is the menu of the finished nexus. It resumes on the row that was
 clicked or on its key.
 
+### Lectern — `interface.teletabs_craft_if` (403)
+
+The client reads the list of tablets from `varp.teletab_enum` and the chosen one from
+`varbit.tablet_to_make`, counted from 1. Every tablet button, the quantity buttons and `confirm`
+send a plain button op. The quantity is `varp.makexcrafting`, which the crafting windows share.
+
+`param.spell_parent_obj` on a tablet names its spell, so level, runes and XP come from the spell.
+The seven jewellery enchantments are in a submenu of the spellbook, `enum_5285`, which
+`MagicSpellRegistry` loads next to the spellbooks.
+
+Clay and runes are taken when the tablet is done, not when it is started.
+
+### Jewellery box — `interface.poh_jewellery_box` (590)
+
+The window has 9 slots in the basic box, 19 in the fancy one and 27 in the ornate one. The last
+argument of `poh_jewellery_box_init` is a set of bits for the destinations that need unlocking, and
+a missing bit strikes out all of its slots: 0 Tears of Guthix, 1 Great Kourend, 2 Miscellania,
+3 Dondakan's Rock and 4 Fortis Colosseum. `enum.poh_jewellery_box_locks` maps slots to bits.
+
 ### Other verified option lists
 
 - Spirit tree (superior garden): Tree Gnome Village, Gnome Stronghold, Battlefield of Khazard,
@@ -365,6 +384,12 @@ rather than copied. Audited against the rev-243 dump:
 | `enum.poh_furniture_locs`, `construction_multi_tile` | none | the built loc is placed by the server, so the client never needs the mapping; furniture made of several parts is in the second one only |
 | `enum.poh_nail_bend_chances` | none | only the server rolls for bent nails |
 | the other `enum.poh_*` in `construction_enums.toml` | none | what a loc does or turns into: seats, stairs, trapdoors, fireplaces, combat dummies, lecterns, and the tiers of pools, chests and boxes |
+| `construction_dispenser`, `enum.poh_dispenser_labels` | none | what shelves, larders and tool racks hand out, and the wording of the menu |
+| `construction_tea`, `construction_barrel` | none | the steps of making tea, and what each barrel pours |
+| `construction_crystal_ball` | none | the staves each ball attunes and the runes it takes |
+| `construction_attack_stone`, `construction_elemental_orb`, `construction_jester_emote` | none | the npcs and emotes of the games room |
+| `construction_servant` | none | level, wage, capacity and speed of the servants |
+| `enum.poh_jewellery_box_teleports` | none | the slots of the box window; the places are rows of `teleport_jewellery_destinations` |
 | `construction_style_furniture` | none | windows and floor decorations that look different in every house style |
 | `construction_chapel_theme` | none | which altar and statue go with the icon in the chapel |
 | `construction_dungeon_door` | none | the open and closed locs, success chances and XP of dungeon doors |
@@ -434,6 +459,8 @@ larder reads 3,840 instead of 480).
 - The costume room does not limit how many sets a tier holds, and only stores one of each piece.
 - The ranging games count every throw as a game of its own instead of ten throws with a score board.
 - The ornate combat dummy can't be swapped to its other kinds.
+- The jewellery box does not offer its last destination on right click, and the Fortis Colosseum is
+  open to everyone.
 - Guests travel through the host's nexus, but that has not been tried with a second player.
 - Texts nothing could confirm are marked `UNVERIFIED` in the code.
 - The costume room, menagerie, trophy hall, bookcase, jewellery box, scrying pool, hangman, ranging

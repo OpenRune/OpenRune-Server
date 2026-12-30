@@ -1412,17 +1412,6 @@ valueType = "INT"
 
 [[enum]]
 isServerOnly = true
-id = "enum.poh_crystal_ball_tiers"
-keyType = "LOC"
-valueType = "INT"
-
-[enum.values]
-"loc.poh_crystalball_1" = 1
-"loc.poh_crystalball_2" = 2
-"loc.poh_crystalball_3" = 3
-
-[[enum]]
-isServerOnly = true
 id = "enum.poh_lectern_tablets"
 keyType = "LOC"
 valueType = "ENUM"
@@ -1449,3 +1438,104 @@ valueType = "INT"
 "loc.poh_pool_rejuvenation" = 3
 "loc.poh_pool_recovery" = 4
 "loc.poh_pool_regeneration" = 5
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_dispenser_labels"
+keyType = "OBJ"
+valueType = "STRING"
+
+[enum.values]
+"obj.poh_kettle_empty" = "A kettle."
+"obj.poh_teapot_clay_empty" = "A teapot."
+"obj.poh_claycup_empty" = "A clay cup."
+"obj.beer_glass" = "An empty beer glass."
+"obj.poh_teapot_porcelain_empty" = "A teapot."
+"obj.poh_chinacup_empty" = "A porcelain cup."
+"obj.cake_tin" = "A cake tin."
+"obj.bowl_empty" = "A bowl."
+"obj.piedish" = "A pie dish."
+"obj.pot_empty" = "An empty pot."
+"obj.poh_teapot_giltporcelain_empty" = "A teapot."
+"obj.poh_giltchinacup_empty" = "A porcelain cup."
+"obj.chefs_hat" = "A Chef's hat."
+"obj.poh_tea_leaves" = "Tea leaves."
+"obj.bucket_milk" = "A bucket of milk."
+"obj.egg" = "An egg."
+"obj.pot_flour" = "A pot of flour."
+"obj.potato" = "A potato."
+"obj.garlic" = "A garlic."
+"obj.onion" = "An onion."
+"obj.cheese" = "Cheese."
+"obj.poh_saw" = "A saw."
+"obj.hammer" = "A hammer."
+"obj.chisel" = "A chisel."
+"obj.shears" = "A pair of shears."
+"obj.bucket_empty" = "A bucket."
+"obj.knife" = "A knife."
+"obj.spade" = "A spade."
+"obj.tinderbox" = "A tinderbox."
+"obj.brown_apron" = "A brown apron."
+"obj.glassblowingpipe" = "A glassblowing pipe."
+"obj.needle" = "A needle."
+"obj.amulet_mould" = "An amulet mould."
+"obj.necklace_mould" = "A necklace mould."
+"obj.ring_mould" = "A ring mould."
+"obj.holy_symbol_mould" = "A holy mould."
+"obj.jewl_bracelet_mould" = "A bracelet mould."
+"obj.tiara_mould" = "A tiara mould."
+"obj.rake" = "A rake."
+"obj.gardening_trowel" = "A trowel."
+"obj.dibber" = "A seed dibber."
+"obj.watering_can_8" = "A watering can."
+"obj.secateurs" = "A pair of secateurs."
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_jewellery_box_teleports"
+keyType = "INT"
+valueType = "DBROW"
+
+[enum.values]
+0 = "dbrow.teleport_jewellery_dueling_emir_s_arena"
+1 = "dbrow.teleport_jewellery_dueling_castle_wars"
+2 = "dbrow.teleport_jewellery_dueling_ferox_enclave"
+3 = "dbrow.teleport_jewellery_dueling_fortis_colosseum"
+4 = "dbrow.teleport_jewellery_games_burthorpe"
+5 = "dbrow.teleport_jewellery_games_barbarian_outpost"
+6 = "dbrow.teleport_jewellery_games_corporeal_beast"
+7 = "dbrow.teleport_jewellery_games_tears_of_guthix"
+8 = "dbrow.teleport_jewellery_games_wintertodt_camp"
+9 = "dbrow.teleport_jewellery_combat_warriors_guild"
+10 = "dbrow.teleport_jewellery_combat_champions_guild"
+11 = "dbrow.teleport_jewellery_combat_monastery"
+12 = "dbrow.teleport_jewellery_combat_ranging_guild"
+13 = "dbrow.teleport_jewellery_skills_fishing_guild"
+14 = "dbrow.teleport_jewellery_skills_mining_guild"
+15 = "dbrow.teleport_jewellery_skills_crafting_guild"
+16 = "dbrow.teleport_jewellery_skills_cooking_guild"
+17 = "dbrow.teleport_jewellery_skills_woodcutting_guild"
+18 = "dbrow.teleport_jewellery_skills_farming_guild"
+19 = "dbrow.teleport_jewellery_wealth_miscellania"
+20 = "dbrow.teleport_jewellery_wealth_grand_exchange"
+21 = "dbrow.teleport_jewellery_wealth_falador"
+22 = "dbrow.teleport_jewellery_wealth_dondakan"
+23 = "dbrow.teleport_jewellery_glory_edgeville"
+24 = "dbrow.teleport_jewellery_glory_karamja"
+25 = "dbrow.teleport_jewellery_glory_draynor_village"
+26 = "dbrow.teleport_jewellery_glory_al_kharid"
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_jewellery_box_locks"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+3 = 4
+7 = 0
+8 = 1
+17 = 1
+18 = 1
+19 = 2
+22 = 3

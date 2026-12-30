@@ -1,8 +1,7 @@
 package org.rsmod.content.skills.construction.games
 
-import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM
 import dev.openrune.types.NpcMode
+import dev.openrune.types.NpcServerType
 import jakarta.inject.Inject
 import kotlin.math.abs
 import kotlin.random.Random
@@ -16,6 +15,7 @@ import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onApNpcT
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.spells.MagicSpellRegistry
+import org.rsmod.api.table.construction.ConstructionElementalOrbRow
 import org.rsmod.content.skills.construction.HouseSession
 import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.content.skills.construction.rooms.PohLocResolver
@@ -44,24 +44,11 @@ constructor(
         AIR,
     }
 
-    /** The npcs an orb turns into, each colour from very slight to glowing bright. */
-    private class Orb(
-        val loc: String,
-        val white: String,
-        val red: List<String>,
-        val blue: List<String>,
-        val green: List<String>,
-        val cyan: List<String>,
-    ) {
-        val looks: List<String>
-            get() = red + blue + green + cyan + white
-    }
-
     private class SpellInfo(val element: Element, val power: Int, val spell: MagicSpell)
 
     private class Round(
         val session: HouseSession,
-        val tier: Int,
+        val look: ConstructionElementalOrbRow,
         val orb: Npc,
         var fireWater: Int = 0,
         var earthAir: Int = 0,
@@ -72,13 +59,13 @@ constructor(
     private val rounds = HashMap<HouseSession, Round>()
 
     override fun ScriptContext.startup() {
-        for ((index, orb) in ORBS.withIndex()) {
+        val rows = ConstructionElementalOrbRow.all()
+        for (row in rows) {
             val locId =
-                PohLocResolver.requireLocId(orb.loc, op = 1, action = "Activate elemental balance")
-            onProtectedEvent<LocEvents.Op1>(locId) { startOrJoin(index, it.loc.coords) }
+                PohLocResolver.requireLocId(row.orb, op = 1, action = "Activate elemental balance")
+            onProtectedEvent<LocEvents.Op1>(locId) { startOrJoin(row, it.loc.coords) }
         }
-        val orbTypes =
-            ORBS.flatMap { it.looks }.mapNotNull { ServerCacheManager.getNpc(RSCM.getRSCM(it)) }
+        val orbTypes = rows.flatMap { it.red + it.blue + it.green + it.cyan + it.white }
         val catalog = elementalSpells()
         for (orbType in orbTypes) {
             for (info in catalog) {
@@ -108,7 +95,7 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.startOrJoin(tier: Int, locCoords: CoordGrid) {
+    private fun ProtectedAccess.startOrJoin(look: ConstructionElementalOrbRow, locCoords: CoordGrid) {
         val session = pohInstance.sessionOf(player)
         if (session == null) {
             mes("You can only play elemental balance inside a house.")
@@ -124,13 +111,12 @@ constructor(
             }
             return
         }
-        val type = ServerCacheManager.getNpc(RSCM.getRSCM(ORBS[tier].white)) ?: return
-        val orb = Npc(type, locCoords)
+        val orb = Npc(look.white, locCoords)
         npcRepo.add(orb, duration = Int.MAX_VALUE)
         orb.respawns = false
         orb.mode = NpcMode.None
         orb.ignoreCombatInteractions = true
-        val round = Round(session, tier, orb)
+        val round = Round(session, look, orb)
         do {
             round.fireWater = Random.nextInt(-6, 7)
             round.earthAir = Random.nextInt(-6, 7)
@@ -195,8 +181,8 @@ constructor(
         return "The orb glows ${parts.joinToString(" and ")}. Cast opposing elements to balance it."
     }
 
-    private fun variantName(round: Round): String {
-        val orb = ORBS[round.tier]
+    private fun variantOf(round: Round): NpcServerType {
+        val orb = round.look
         if (isWhite(round)) return orb.white
         val (balance, positive, negative) =
             if (abs(round.fireWater) >= abs(round.earthAir)) {
@@ -208,8 +194,7 @@ constructor(
     }
 
     private fun refreshOrb(round: Round) {
-        val type = ServerCacheManager.getNpc(RSCM.getRSCM(variantName(round))) ?: return
-        round.orb.transmog(type, duration = Int.MAX_VALUE)
+        round.orb.transmog(variantOf(round), duration = Int.MAX_VALUE)
     }
 
     private fun endRound(round: Round) {
@@ -230,130 +215,4 @@ constructor(
             5 -> "seq.human_cast_surge"
             else -> "seq.human_caststrike"
         }
-
-    private companion object {
-        val ORBS =
-            listOf(
-                Orb(
-                    loc = "loc.poh_elemental_orb_1",
-                    white = "npc.poh_elemental_balance_1",
-                    red =
-                        listOf(
-                            "npc.poh_elemental_balance_1_red1",
-                            "npc.poh_elemental_balance_1_red2",
-                            "npc.poh_elemental_balance_1_red3",
-                            "npc.poh_elemental_balance_1_red4",
-                            "npc.poh_elemental_balance_1_red5",
-                            "npc.poh_elemental_balance_1_red6",
-                        ),
-                    blue =
-                        listOf(
-                            "npc.poh_elemental_balance_1_blue1",
-                            "npc.poh_elemental_balance_1_blue2",
-                            "npc.poh_elemental_balance_1_blue3",
-                            "npc.poh_elemental_balance_1_blue4",
-                            "npc.poh_elemental_balance_1_blue5",
-                            "npc.poh_elemental_balance_1_blue6",
-                        ),
-                    green =
-                        listOf(
-                            "npc.poh_elemental_balance_1_green1",
-                            "npc.poh_elemental_balance_1_green2",
-                            "npc.poh_elemental_balance_1_green3",
-                            "npc.poh_elemental_balance_1_green4",
-                            "npc.poh_elemental_balance_1_green5",
-                            "npc.poh_elemental_balance_1_green6",
-                        ),
-                    cyan =
-                        listOf(
-                            "npc.poh_elemental_balance_1_cyan1",
-                            "npc.poh_elemental_balance_1_cyan2",
-                            "npc.poh_elemental_balance_1_cyan3",
-                            "npc.poh_elemental_balance_1_cyan4",
-                            "npc.poh_elemental_balance_1_cyan5",
-                            "npc.poh_elemental_balance_1_cyan6",
-                        ),
-                ),
-                Orb(
-                    loc = "loc.poh_elemental_orb_2",
-                    white = "npc.poh_elemental_balance_2",
-                    red =
-                        listOf(
-                            "npc.poh_elemental_balance_2_red1",
-                            "npc.poh_elemental_balance_2_red2",
-                            "npc.poh_elemental_balance_2_red3",
-                            "npc.poh_elemental_balance_2_red4",
-                            "npc.poh_elemental_balance_2_red5",
-                            "npc.poh_elemental_balance_2_red6",
-                        ),
-                    blue =
-                        listOf(
-                            "npc.poh_elemental_balance_2_blue1",
-                            "npc.poh_elemental_balance_2_blue2",
-                            "npc.poh_elemental_balance_2_blue3",
-                            "npc.poh_elemental_balance_2_blue4",
-                            "npc.poh_elemental_balance_2_blue5",
-                            "npc.poh_elemental_balance_2_blue6",
-                        ),
-                    green =
-                        listOf(
-                            "npc.poh_elemental_balance_2_green1",
-                            "npc.poh_elemental_balance_2_green2",
-                            "npc.poh_elemental_balance_2_green3",
-                            "npc.poh_elemental_balance_2_green4",
-                            "npc.poh_elemental_balance_2_green5",
-                            "npc.poh_elemental_balance_2_green6",
-                        ),
-                    cyan =
-                        listOf(
-                            "npc.poh_elemental_balance_2_cyan1",
-                            "npc.poh_elemental_balance_2_cyan2",
-                            "npc.poh_elemental_balance_2_cyan3",
-                            "npc.poh_elemental_balance_2_cyan4",
-                            "npc.poh_elemental_balance_2_cyan5",
-                            "npc.poh_elemental_balance_2_cyan6",
-                        ),
-                ),
-                Orb(
-                    loc = "loc.poh_elemental_orb_3",
-                    white = "npc.poh_elemental_balance_3",
-                    red =
-                        listOf(
-                            "npc.poh_elemental_balance_3_red1",
-                            "npc.poh_elemental_balance_3_red2",
-                            "npc.poh_elemental_balance_3_red3",
-                            "npc.poh_elemental_balance_3_red4",
-                            "npc.poh_elemental_balance_3_red5",
-                            "npc.poh_elemental_balance_3_red6",
-                        ),
-                    blue =
-                        listOf(
-                            "npc.poh_elemental_balance_3_blue1",
-                            "npc.poh_elemental_balance_3_blue2",
-                            "npc.poh_elemental_balance_3_blue3",
-                            "npc.poh_elemental_balance_3_blue4",
-                            "npc.poh_elemental_balance_3_blue5",
-                            "npc.poh_elemental_balance_3_blue6",
-                        ),
-                    green =
-                        listOf(
-                            "npc.poh_elemental_balance_3_green1",
-                            "npc.poh_elemental_balance_3_green2",
-                            "npc.poh_elemental_balance_3_green3",
-                            "npc.poh_elemental_balance_3_green4",
-                            "npc.poh_elemental_balance_3_green5",
-                            "npc.poh_elemental_balance_3_green6",
-                        ),
-                    cyan =
-                        listOf(
-                            "npc.poh_elemental_balance_3_cyan1",
-                            "npc.poh_elemental_balance_3_cyan2",
-                            "npc.poh_elemental_balance_3_cyan3",
-                            "npc.poh_elemental_balance_3_cyan4",
-                            "npc.poh_elemental_balance_3_cyan5",
-                            "npc.poh_elemental_balance_3_cyan6",
-                        ),
-                ),
-            )
-    }
 }

@@ -2,8 +2,6 @@ package org.rsmod.content.skills.construction.rooms
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.ItemServerType
-import org.rsmod.api.invtx.invTransaction
-import org.rsmod.api.invtx.select
 import org.rsmod.api.spells.runes.combo.ComboRune
 import org.rsmod.content.skills.construction.NexusLayout
 import org.rsmod.content.skills.construction.PohNexus
@@ -84,18 +82,7 @@ private fun coverWithCombos(
 /** Takes every item of [cost] from [inv], or nothing at all. */
 internal fun takeAll(player: Player, inv: Inventory, cost: List<ObjCount>): Boolean {
     if (cost.isEmpty() || cost.any { it.count <= 0 }) return false
-    val result =
-        player.invTransaction(inv) {
-            val source = select(inv)
-            for (item in cost) {
-                delete {
-                    from = source
-                    obj = item.obj
-                    strictCount = item.count
-                }
-            }
-        }
-    return result.success
+    return exchange(player, inv, take = cost, give = emptyList())
 }
 
 /** What the teleports in [layout] cost that [player] has not paid for yet. */
