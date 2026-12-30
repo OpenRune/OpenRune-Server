@@ -6,11 +6,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.attr.AttributeKey
+import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.HeldBanksideEvents
 import org.rsmod.api.player.events.interact.HeldObjEvents
-import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
-import org.rsmod.api.player.events.skilling.SkillingActionContext
-import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.fishing.scripts.FishBarrelScript
@@ -54,33 +52,30 @@ class FishingContainerConservationTest {
         }
 
     @Test
-    fun GameTestState.`an aerial fish is stored once a catch, and never when it is gone or lost`() =
+    fun GameTestState.`with a full inventory an aerial fish fills an open barrel once, then is refused`() =
         runGameTest(FishBarrelScript::class) {
-            player.clearInv()
+            seedBarrel(27)
+            for (slot in player.inv.indices) player.inv[slot] = InvObj(HARPOON, 1)
             player.inv[0] = InvObj(BARREL, 1)
-            player.inv[1] = InvObj(EEL, 1)
 
-            completeCatch(EEL, count = 0)
-            assertEquals(0, storedOf(EEL))
-            assertEquals(1, player.inv.count(EEL))
+            assertTrue(player.invAdd(player.inv, EEL).success)
+            assertTrue(player.invAdd(player.inv, EEL).failure)
 
-            repeat(2) { completeCatch(EEL, count = 1) }
+            assertEquals(27, stored())
             assertEquals(1, storedOf(EEL))
             assertEquals(0, player.inv.count(EEL))
         }
 
     @Test
-    fun GameTestState.`an aerial fish stays in the inventory when the barrel is full`() =
+    fun GameTestState.`an aerial fish enters an open barrel and stays outside a full one`() =
         runGameTest(FishBarrelScript::class) {
-            seedBarrel(28)
+            seedBarrel(27)
             player.clearInv()
             player.inv[0] = InvObj(BARREL, 1)
-            player.inv[1] = InvObj(EEL, 1)
 
-            completeCatch(EEL, count = 1)
+            repeat(2) { assertTrue(player.invAdd(player.inv, EEL).success) }
 
-            assertEquals(28, stored())
-            assertEquals(0, storedOf(EEL))
+            assertEquals(1, storedOf(EEL))
             assertEquals(1, player.inv.count(EEL))
         }
 
@@ -277,19 +272,6 @@ class FishingContainerConservationTest {
             remaining -= round
         }
         check(stored() == count) { "Barrel seeded with ${stored()} instead of $count." }
-    }
-
-    private fun GameTestScope.completeCatch(obj: String, count: Int) {
-        val type = checkNotNull(ServerCacheManager.getItem(obj))
-        val product =
-            SkillingActionContext.Product(
-                skill = "stat.fishing",
-                item = obj,
-                count = count,
-                experienceGranted = 0.0,
-                source = SkillingProductSource.Fishing(type),
-            )
-        eventBus.publish(SkillingActionCompleteEvent(player, product))
     }
 
     private fun GameTestScope.stored(): Int =
