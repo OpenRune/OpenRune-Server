@@ -1,0 +1,42 @@
+[[dbtable.sleeping_giants_repairs]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+state_varbit = "VARBIT"
+broken_loc = "LOC"
+repaired_loc = "LOC"
+oak_logs = "INT"
+nails = "INT"
+wool = { type = "BOOLEAN", default = false }
+hammer = "BOOLEAN"
+chisel = { type = "BOOLEAN", default = false }
+
+[[dbrow.sleeping_giants_repair_hammer]]
+name = "Trip hammer"
+state_varbit = "varbit.sleeping_giants_repair_hammer"
+broken_loc = "loc.giants_foundry_trip_hammer_broken_quest"
+repaired_loc = "loc.giants_foundry_trip_hammer_quest"
+oak_logs = 1
+nails = 5
+hammer = true
+
+[[dbrow.sleeping_giants_repair_grindstone]]
+name = "Grindstone"
+state_varbit = "varbit.sleeping_giants_repair_grind"
+broken_loc = "loc.giants_foundry_grindstone_broken_quest"
+repaired_loc = "loc.giants_foundry_grindstone_quest"
+oak_logs = 0
+nails = 0
+hammer = false
+chisel = true
+
+[[dbrow.sleeping_giants_repair_polishing_wheel]]
+name = "Polishing wheel"
+state_varbit = "varbit.sleeping_giants_repair_polish"
+broken_loc = "loc.giants_foundry_polishing_wheel_broken_quest"
+repaired_loc = "loc.giants_foundry_polishing_wheel_quest"
+oak_logs = 2
+nails = 5
+wool = true
+hammer = true

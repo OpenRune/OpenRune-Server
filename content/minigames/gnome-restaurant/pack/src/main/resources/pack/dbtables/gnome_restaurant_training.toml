@@ -1,0 +1,105 @@
+[[dbtable.gnome_restaurant_training]]
+isServerOnly = true
+
+[columns]
+dish = "OBJ"
+premade = "OBJ"
+utensil = "OBJ"
+supplies = "OBJ"
+
+[[dbrow.gnome_training_toad_crunchies]]
+dish = "obj.toad_crunchies"
+premade = "obj.premade_toad_crunchies"
+utensil = "obj.crunchy_tray"
+supplies = [
+    "obj.toads_legs",
+    "obj.toads_legs",
+    "obj.gnome_spice",
+    "obj.equa_leaves",
+    "obj.gianne_dough",
+    "obj.crunchy_tray",
+]
+
+[[dbrow.gnome_training_chocchip_crunchies]]
+dish = "obj.chocchip_crunchies"
+premade = "obj.premade_chocchip_crunchies"
+utensil = "obj.crunchy_tray"
+supplies = ["obj.chocolate_bar", "obj.chocolate_bar", "obj.chocolate_dust", "obj.gianne_dough"]
+
+[[dbrow.gnome_training_toad_batta]]
+dish = "obj.toad_batta"
+premade = "obj.premade_toad_batta"
+utensil = "obj.batta_tin"
+supplies = [
+    "obj.cheese",
+    "obj.gianne_dough",
+    "obj.equa_leaves",
+    "obj.gnome_spice",
+    "obj.toads_legs",
+    "obj.batta_tin",
+]
+
+[[dbrow.gnome_training_cheese_tomato_batta]]
+dish = "obj.cheese+tom_batta"
+premade = "obj.premade_cheese+tom_batta"
+utensil = "obj.batta_tin"
+supplies = ["obj.gianne_dough", "obj.cheese", "obj.tomato", "obj.equa_leaves"]
+
+[[dbrow.gnome_training_fruit_blast]]
+dish = "obj.fruit_blast"
+premade = "obj.premade_fruit_blast"
+utensil = "obj.cocktail_shaker"
+supplies = [
+    "obj.lemon",
+    "obj.lemon",
+    "obj.orange",
+    "obj.pineapple",
+    "obj.cocktail_glass_empty",
+    "obj.knife",
+    "obj.cocktail_shaker",
+]
+
+[[dbrow.gnome_training_pineapple_punch]]
+dish = "obj.pineapple_punch"
+premade = "obj.premade_pineapple_punch"
+utensil = "obj.cocktail_shaker"
+supplies = [
+    "obj.cocktail_glass_empty",
+    "obj.pineapple",
+    "obj.pineapple",
+    "obj.pineapple",
+    "obj.lemon",
+    "obj.lime",
+    "obj.orange",
+    "obj.orange",
+]
+
+[[dbrow.gnome_training_wizard_blizzard]]
+dish = "obj.wizard_blizzard"
+premade = "obj.premade_wizard_blizzard"
+utensil = "obj.cocktail_shaker"
+supplies = [
+    "obj.cocktail_glass_empty",
+    "obj.vodka",
+    "obj.vodka",
+    "obj.gin",
+    "obj.orange",
+    "obj.pineapple",
+    "obj.lemon",
+    "obj.lime",
+    "obj.lime",
+]
+
+[[dbrow.gnome_training_short_green_guy]]
+dish = "obj.sgg"
+premade = "obj.premade_sgg"
+utensil = "obj.cocktail_shaker"
+supplies = [
+    "obj.cocktail_glass_empty",
+    "obj.vodka",
+    "obj.lime",
+    "obj.lime",
+    "obj.lime",
+    "obj.lime",
+    "obj.equa_leaves",
+]

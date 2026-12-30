@@ -27,6 +27,12 @@ internal data class TileBindings(
     }
 }
 
+private fun lineStep(from: CoordGrid, to: CoordGrid, step: Int): CoordGrid {
+    val length = from.chebyshevDistance(to)
+    if (step >= length) return to
+    return from.translate((to.x - from.x) * step / length, (to.z - from.z) * step / length)
+}
+
 /** Where a condition is evaluated inside an effect: its tile resolution and bound tile sets. */
 interface TileScope {
     fun tile(expr: TargetExpr.Single): CoordGrid
@@ -64,6 +70,7 @@ internal fun Npc.resolveTile(
             val from = resolve(expr.from)
             Angles.step(from, Angles.bearing(from, resolve(expr.to)), expr.distance)
         }
+        is TargetExpr.LineStep -> lineStep(resolve(expr.from), resolve(expr.to), expr.step)
         is TargetExpr.RandomWalkableTile -> {
             val center = resolve(expr.of)
             randomWalkable?.invoke(center, expr.radius) ?: center

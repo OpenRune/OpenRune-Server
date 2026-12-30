@@ -1,0 +1,71 @@
+[gamevals.dbtable]
+hunter_rabbit_snare = 48334
+hunter_trap_rules = 38011
+hunter_outfit = 31742
+hunter_bird_house = 42099
+birdhouse_types = 56003
+birdhouse_spaces = 65431
+hunter_traps = 56004
+hunter_trap_creatures = 56005
+
+[gamevals.dbrow]
+hunter_rabbit_snare = 42817
+hunter_trap_rules = 31150
+hunter_outfit = 41213
+hunter_bird_house = 53180
+birdhouse_type_normal = 60163
+birdhouse_type_oak = 60164
+birdhouse_type_willow = 60165
+birdhouse_type_teak = 60166
+birdhouse_type_maple = 60167
+birdhouse_type_mahogany = 60168
+birdhouse_type_yew = 60169
+birdhouse_type_magic = 60170
+birdhouse_type_redwood = 60171
+birdhouse_space_1 = 37795
+birdhouse_space_2 = 31496
+birdhouse_space_3 = 40867
+birdhouse_space_4 = 49001
+hunter_trap_bird_snare = 60172
+hunter_trap_box_trap = 60173
+hunter_trap_rabbit_snare = 40823
+hunter_trap_creature_crimson_swift = 60174
+hunter_trap_creature_golden_warbler = 60175
+hunter_trap_creature_copper_longtail = 60176
+hunter_trap_creature_cerulean_twitch = 60177
+hunter_trap_creature_tropical_wagtail = 60178
+hunter_trap_creature_ferret = 60179
+hunter_trap_creature_chinchompa = 60180
+hunter_trap_creature_chinchompa_big = 60181
+hunter_trap_creature_chinchompa_black = 60182
+hunter_trap_creature_jerboa = 60183
+hunter_trap_creature_letvek = 41483
+hunter_trap_creature_white_rabbit = 40387
+
+[gamevals.timer]
+hunter_traps = 436
+
+[gamevals.enum]
+hunter_trap_limits = 65442
+hunter_trap_prohibited_areas = 65437
+birdhouse_seed_weights = 24073
+birdhouse_clue_nest_rates = 38617
+
+[gamevals.area]
+hunter_trap_blast_furnace = 32751
+hunter_trap_dwarves = 32749
+hunter_trap_wintertodt = 32698
+hunter_trap_ungael = 19231
+hunter_trap_tempoross_cove = 24496
+hunter_trap_strange_force = 32744
+hunter_trap_damp = 32750
+hunter_trap_ancient_power = 12676
+hunter_trap_underwater = 11575
+hunter_trap_vampyres = 16750
+hunter_trap_shura = 32746
+hunter_trap_nomad = 32748
+hunter_trap_ogres = 32747
+hunter_trap_soft_ground = 32745
+hunter_trap_bank = 32697
+hunter_trap_wall_safes = 32695
+hunter_trap_no_trap = 32696

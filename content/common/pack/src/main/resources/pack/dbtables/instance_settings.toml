@@ -1,0 +1,342 @@
+[[dbtable.instance_settings]]
+isServerOnly = true
+
+[columns]
+key = "STRING"
+exit_coord = "COORDGRID"
+fee = { type = "INT", default = 0 }
+max_players = "INT"
+time_limit_minutes = { type = "INT", default = 0 }
+grace_minutes = "INT"
+boss_npc = "NPC"
+boss_name = "STRING"
+recommended_combat = "INT"
+team_size = "INT"
+loot_multiplier = "STRING"
+description = "STRING"
+enter_coord = "COORDGRID"
+enter_object = "LOC"
+exit_object = "LOC"
+fee_from_bank = { type = "BOOLEAN", default = false }
+
+[[dbrow.instance_obor]]
+key = "obor"
+exit_coord = [3095, 9833, 0]
+max_players = 1
+grace_minutes = 5
+boss_npc = "npc.hillgiant_boss"
+boss_name = "Obor"
+recommended_combat = [40, 70]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "The Hill Titan in his lair beneath Edgeville."
+enter_coord = [3091, 9815, 0]
+enter_object = ["loc.hillgiant_boss_entrance_r", "loc.hillgiant_boss_entrance_l"]
+exit_object = ["loc.hillgiant_boss_exit_r", "loc.hillgiant_boss_exit_l"]
+
+[[dbrow.instance_scurrius]]
+key = "scurrius"
+exit_coord = [3281, 9870, 0]
+max_players = 20
+grace_minutes = 10
+boss_npc = ["npc.rat_boss_normal", "npc.rat_boss_instance"]
+boss_name = "Scurrius"
+recommended_combat = [60, 90]
+team_size = 20
+loot_multiplier = "x1.0"
+description = "King of the rats."
+enter_coord = [3290, 9868, 0]
+enter_object = "loc.rat_boss_entrance"
+exit_object = "loc.rat_boss_exit"
+
+[[dbrow.instance_kbd]]
+key = "kbd"
+exit_coord = [3067, 10254, 0]
+fee = 50000
+max_players = 5
+grace_minutes = 10
+boss_npc = "npc.king_dragon"
+boss_name = "King Black Dragon"
+recommended_combat = [80, 90]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "King of the dragons."
+enter_coord = [2271, 4681, 0]
+enter_object = "loc.dragonkinginlever"
+exit_object = "loc.dragonkingoutlever"
+
+[[dbrow.instance_graardor]]
+key = "graardor"
+exit_coord = [2862, 5354, 2]
+max_players = 20
+grace_minutes = 10
+boss_npc = "npc.godwars_bandos_avatar"
+boss_name = "General Graardor"
+recommended_combat = [80, 90]
+team_size = 20
+loot_multiplier = "x1.0"
+description = "Leader of Bandos' forces in the God Wars Dungeon."
+enter_coord = [2864, 5354, 2]
+enter_object = "loc.godwars_dungeon_door_bandos"
+exit_object = "loc.godwars_dungeon_bandos_altar01"
+
+[[dbrow.instance_kreearra]]
+key = "kreearra"
+exit_coord = [2839, 5294, 2]
+max_players = 20
+grace_minutes = 10
+boss_npc = "npc.godwars_armadyl_avatar"
+boss_name = "Kree'arra"
+recommended_combat = [80, 90]
+team_size = 20
+loot_multiplier = "x1.0"
+description = "Armadyl's aerial commander in the God Wars Dungeon."
+enter_coord = [2839, 5295, 2]
+enter_object = "loc.godwars_dungeon_door_armadyl"
+exit_object = "loc.godwars_dungeon_armadyl_altar01"
+
+[[dbrow.instance_zilyana]]
+key = "zilyana"
+exit_coord = [2909, 5265, 0]
+max_players = 20
+grace_minutes = 10
+boss_npc = "npc.godwars_saradomin_avatar"
+boss_name = "Commander Zilyana"
+recommended_combat = [80, 90]
+team_size = 20
+loot_multiplier = "x1.0"
+description = "Leader of Saradomin's forces in the God Wars Dungeon."
+enter_coord = [2908, 5265, 0]
+enter_object = "loc.godwars_dungeon_door_saradomin"
+exit_object = "loc.godwars_dungeon_saradomin_altar01"
+
+[[dbrow.instance_kril]]
+key = "kril"
+exit_coord = [2925, 5333, 2]
+max_players = 20
+grace_minutes = 10
+boss_npc = "npc.godwars_zamorak_avatar"
+boss_name = "K'ril Tsutsaroth"
+recommended_combat = [80, 90]
+team_size = 20
+loot_multiplier = "x1.0"
+description = "Leader of Zamorak's forces in the God Wars Dungeon."
+enter_coord = [2925, 5332, 2]
+enter_object = "loc.godwars_dungeon_door_zamorak"
+exit_object = "loc.godwars_dungeon_zamorak_altar01"
+
+[[dbrow.instance_cowboss]]
+key = "cowboss"
+exit_coord = [3252, 3267, 0]
+max_players = 1
+grace_minutes = 5
+boss_npc = "npc.cowboss"
+boss_name = "Brutus"
+recommended_combat = [30, 30]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "The prize bull of the Lumbridge cow field. Dodge his charge and slam."
+enter_coord = [3262, 3294, 0]
+enter_object = ["loc.fencegate_l_cowboss_start", "loc.fencegate_r_cowboss_start"]
+exit_object = ["loc.fencegate_l_cowboss_exit", "loc.fencegate_r_cowboss_exit"]
+
+[[dbrow.instance_vardorvis]]
+key = "vardorvis"
+exit_coord = [1117, 3428, 0]
+max_players = 1
+grace_minutes = 10
+boss_npc = "npc.vardorvis"
+boss_name = "Vardorvis"
+recommended_combat = [100, 126]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "The axe-bound horror at the heart of the Stranglewood ritual site."
+enter_coord = [1119, 3428, 0]
+enter_object = ["loc.dt2_stranglewood_boss_entry", "loc.dt2_stranglewood_boss_entry_op"]
+exit_object = "loc.vardorvis_exit"
+
+[[dbrow.instance_muspah]]
+key = "muspah"
+exit_coord = [2909, 10317, 0]
+max_players = 1
+grace_minutes = 10
+boss_npc = "npc.muspah"
+boss_name = "Phantom Muspah"
+recommended_combat = [90, 126]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "A phantom creature bound between the mortal and abyssal planes."
+enter_coord = [2859, 4259, 0]
+enter_object = "loc.ghorrock_dungeon_cave_entry"
+exit_object = "loc.ghorrock_dungeon_cave_exit"
+
+[[dbrow.instance_whisperer]]
+key = "whisperer"
+exit_coord = [2656, 6393, 0]
+max_players = 1
+grace_minutes = 10
+boss_npc = ["npc.whisperer_spawn", "npc.whisperer"]
+boss_name = "The Whisperer"
+recommended_combat = [100, 126]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "A siren corrupted by the blackstone, submerged in the sunken cathedral."
+enter_coord = [2656, 6382, 0]
+enter_object = "loc.dt2_vault_whisperer_statue_normal"
+exit_object = "loc.whisperer_exit"
+
+[[dbrow.instance_duke_sucellus]]
+key = "duke_sucellus"
+exit_coord = [3039, 6432, 0]
+max_players = 1
+grace_minutes = 10
+boss_npc = ["npc.duke_sucellus_asleep", "npc.duke_sucellus_awake"]
+boss_name = "Duke Sucellus"
+recommended_combat = [100, 126]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "The frozen, slumbering duke of the Ghorrock asylum."
+enter_coord = [3039, 6435, 0]
+enter_object = "loc.dt2_ghorrock_gate_boss"
+exit_object = "loc.duke_sucellus_escape"
+
+[[dbrow.instance_doom_of_mokhaiotl]]
+key = "doom_of_mokhaiotl"
+exit_coord = [1311, 9556, 0]
+max_players = 1
+grace_minutes = 10
+boss_npc = "npc.dom_boss"
+boss_name = "Doom of Mokhaiotl"
+recommended_combat = [100, 126]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "The delving demon of the Ruins of Mokhaiotl."
+enter_coord = [1311, 9559, 0]
+enter_object = "loc.dom_entrance"
+exit_object = "loc.dom_entrance_exit"
+
+[[dbrow.instance_kraken]]
+key = "kraken"
+exit_coord = [2280, 10016, 0]
+fee = 25000
+max_players = 1
+grace_minutes = 10
+boss_npc = ["npc.slayer_kraken_boss", "npc.slayer_kraken_boss_whirlpool"]
+boss_name = "Kraken"
+recommended_combat = [85, 110]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "The kraken that lurks in the depths of the cove."
+enter_coord = [2280, 10022, 0]
+enter_object = "loc.slayer_cave_kraken_boss_entrance"
+exit_object = "loc.slayer_cave_kraken_boss_exit"
+fee_from_bank = true
+
+[[dbrow.instance_leviathan]]
+key = "leviathan"
+exit_coord = [2064, 6436, 0]
+max_players = 1
+grace_minutes = 10
+boss_npc = "npc.leviathan"
+boss_name = "The Leviathan"
+recommended_combat = [100, 126]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "A colossal sea serpent lurking beneath the waters of the Scar."
+enter_coord = [2067, 6370, 0]
+enter_object = "loc.dt2_scar_boat_camp"
+exit_object = ["loc.dt2_scar_boat_island_escape", "loc.dt2_scar_boat_island_leave"]
+
+[[dbrow.instance_amoxliatl]]
+key = "amoxliatl"
+exit_coord = [1602, 9631, 0]
+max_players = 1
+grace_minutes = 10
+boss_npc = "npc.amoxliatl"
+boss_name = "Amoxliatl"
+recommended_combat = [70, 90]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "A powerful frost nagua dwelling beneath the ruins of Cam Torum."
+enter_coord = [1371, 4511, 0]
+enter_object = "loc.vmq3_ruins_door_multi"
+exit_object = "loc.amoxliatl_exit"
+
+[[dbrow.instance_araxxor]]
+key = "araxxor"
+exit_coord = [3658, 9815, 0]
+max_players = 1
+grace_minutes = 10
+boss_npc = "npc.araxxor"
+boss_name = "Araxxor"
+recommended_combat = [100, 126]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "The venomous matriarch of the Araxyte caves."
+enter_coord = [3647, 9816, 0]
+enter_object = "loc.araxxor_boss_tunnel_multi"
+exit_object = "loc.araxxor_cave_outer_tunnel_op_4"
+
+[[dbrow.instance_mad_angel]]
+key = "mad_angel"
+exit_coord = [2539, 2215, 0]
+max_players = 1
+grace_minutes = 10
+boss_npc = ["npc.mad_angel", "npc.mad_angel_initial"]
+boss_name = "Mad Angel"
+recommended_combat = [90, 99]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "A shattered angel bound to the Wyrmscraig cathedral, roused from its pew."
+enter_coord = [2537, 2215, 0]
+enter_object = "loc.wyrmscraig_cathedral_pew_broken_climb"
+exit_object = "loc.wyrmscraig_cathedral_pew_broken_exit"
+
+[[dbrow.instance_nex]]
+key = "nex"
+exit_coord = [2909, 5203, 0]
+max_players = 60
+grace_minutes = 10
+boss_npc = ["npc.nex_spawning", "npc.nex"]
+boss_name = "Nex"
+recommended_combat = [90, 126]
+team_size = 60
+loot_multiplier = "x1.0"
+description = "The fifth general of Zaros, imprisoned beneath the God Wars Dungeon."
+enter_coord = [2910, 5203, 0]
+enter_object = "loc.nex_fight_barrier"
+
+[[dbrow.instance_fight_caves]]
+key = "fight_caves"
+exit_coord = [2438, 5170, 0]
+max_players = 1
+grace_minutes = 10
+boss_npc = "npc.tzhaar_fightcave_swarm_boss"
+boss_name = "TzHaar Fight Cave"
+recommended_combat = [70, 126]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "Survive 63 waves of TzHaar and defeat TzTok-Jad."
+enter_coord = [2411, 5114, 0]
+enter_object = "loc.tzhaar_fightcave_wall_entrance"
+exit_object = "loc.tzhaar_fightcave_wall_exit"
+
+[[dbrow.instance_vorkath]]
+key = "vorkath"
+exit_coord = [2272, 4052, 0]
+max_players = 1
+grace_minutes = 10
+boss_npc = "npc.vorkath"
+boss_name = "Vorkath"
+recommended_combat = [110, 126]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "A reanimated dragon guarding Ungael. Bring antifire and a way to cure poison."
+enter_coord = [2272, 4052, 0]
+enter_object = "loc.ungael_crater_entrance"
+exit_object = [
+    "loc.ungael_crater_entrance_instance",
+    "loc.ungael_crater_entrance_instance_leave",
+    "loc.ungael_crater_exit_op_instance",
+    "loc.ungael_crater_exit_op",
+]

@@ -1,0 +1,173 @@
+[[dbtable.toa_rooms]]
+isServerOnly = true
+
+[columns]
+zone_x = "INT"
+zone_z = "INT"
+kind = "STRING"
+spawn = "COORDGRID"
+spawn_spread_x = { type = "INT", default = 0 }
+spawn_spread_z = { type = "INT", default = 0 }
+challenge_spawn = "COORDGRID"
+challenge_min = "COORDGRID"
+challenge_max = "COORDGRID"
+osmumten_tile = "COORDGRID"
+drop_tile = "COORDGRID"
+challenge_name = "STRING"
+min_level = { type = "INT", default = 0 }
+max_level = "INT"
+next = "DBROW"
+
+[[dbrow.toa_room_main_hall]]
+zone_x = 440
+zone_z = 640
+kind = "MAIN_HALL"
+spawn = [3550, 5161, 0]
+spawn_spread_x = 2
+max_level = 3
+
+[[dbrow.toa_room_reward]]
+zone_x = 456
+zone_z = 640
+kind = "REWARD"
+spawn = [3680, 5170, 0]
+osmumten_tile = [3680, 5143, 0]
+max_level = 3
+
+[[dbrow.toa_room_wardens_first]]
+zone_x = 472
+zone_z = 640
+kind = "WARDENS"
+spawn = [3807, 5176, 1]
+spawn_spread_x = 2
+challenge_spawn = [3808, 5166, 1]
+challenge_min = [3792, 5137, 1]
+challenge_max = [3825, 5171, 1]
+osmumten_tile = [3808, 5158, 1]
+challenge_name = "The Wardens"
+max_level = 3
+next = "dbrow.toa_room_wardens_second"
+
+[[dbrow.toa_room_wardens_second]]
+zone_x = 488
+zone_z = 640
+kind = "WARDENS"
+spawn = [3935, 5168, 1]
+spawn_spread_x = 2
+challenge_spawn = [3936, 5157, 1]
+challenge_min = [3924, 5151, 1]
+challenge_max = [3947, 5166, 1]
+drop_tile = [3936, 5154, 1]
+challenge_name = "The Wardens"
+max_level = 1
+next = "dbrow.toa_room_reward"
+
+[[dbrow.toa_room_scabaras_puzzle]]
+zone_x = 440
+zone_z = 656
+kind = "PUZZLE"
+spawn = [3523, 5279, 0]
+spawn_spread_z = 2
+challenge_spawn = [3575, 5280, 0]
+challenge_min = [3533, 5268, 0]
+challenge_max = [3574, 5292, 0]
+challenge_name = "Path of Scabaras"
+max_level = 3
+next = "dbrow.toa_room_scabaras_boss"
+
+[[dbrow.toa_room_het_puzzle]]
+zone_x = 456
+zone_z = 656
+kind = "PUZZLE"
+spawn = [3698, 5279, 0]
+spawn_spread_z = 2
+challenge_spawn = [3667, 5280, 0]
+challenge_min = [3670, 5267, 0]
+challenge_max = [3690, 5293, 0]
+challenge_name = "Path of Het"
+max_level = 3
+next = "dbrow.toa_room_het_boss"
+
+[[dbrow.toa_room_apmeken_puzzle]]
+zone_x = 472
+zone_z = 656
+kind = "PUZZLE"
+spawn = [3792, 5279, 0]
+spawn_spread_z = 2
+challenge_spawn = [3814, 5280, 0]
+challenge_min = [3797, 5267, 0]
+challenge_max = [3819, 5293, 0]
+challenge_name = "Path of Apmeken"
+max_level = 3
+next = "dbrow.toa_room_apmeken_boss"
+
+[[dbrow.toa_room_crondis_puzzle]]
+zone_x = 488
+zone_z = 656
+kind = "PUZZLE"
+spawn = [3954, 5279, 0]
+spawn_spread_z = 2
+challenge_spawn = [3943, 5280, 0]
+challenge_min = [3923, 5250, 0]
+challenge_max = [3949, 5311, 0]
+challenge_name = "Path of Crondis"
+max_level = 3
+next = "dbrow.toa_room_crondis_boss"
+
+[[dbrow.toa_room_scabaras_boss]]
+zone_x = 440
+zone_z = 672
+kind = "BOSS"
+spawn = [3535, 5408, 0]
+spawn_spread_z = 2
+challenge_spawn = [3544, 5408, 0]
+challenge_min = [3543, 5400, 0]
+challenge_max = [3559, 5416, 0]
+osmumten_tile = [3558, 5408, 0]
+challenge_name = "Kephri"
+max_level = 3
+next = "dbrow.toa_room_main_hall"
+
+[[dbrow.toa_room_het_boss]]
+zone_x = 456
+zone_z = 672
+kind = "BOSS"
+spawn = [3698, 5406, 1]
+spawn_spread_z = 2
+challenge_spawn = [3689, 5408, 1]
+challenge_min = [3670, 5395, 1]
+challenge_max = [3691, 5419, 1]
+osmumten_tile = [3673, 5407, 1]
+challenge_name = "Akkha"
+max_level = 3
+next = "dbrow.toa_room_main_hall"
+
+[[dbrow.toa_room_apmeken_boss]]
+zone_x = 472
+zone_z = 672
+kind = "BOSS"
+spawn = [3790, 5407, 0]
+spawn_spread_z = 2
+challenge_spawn = [3800, 5408, 0]
+challenge_min = [3796, 5399, 0]
+challenge_max = [3823, 5418, 0]
+osmumten_tile = [3817, 5408, 0]
+drop_tile = [3817, 5408, 0]
+challenge_name = "Ba-Ba"
+max_level = 3
+next = "dbrow.toa_room_main_hall"
+
+[[dbrow.toa_room_crondis_boss]]
+zone_x = 488
+zone_z = 672
+kind = "BOSS"
+spawn = [3958, 5407, 0]
+spawn_spread_z = 2
+challenge_spawn = [3941, 5408, 0]
+challenge_min = [3904, 5387, 0]
+challenge_max = [3962, 5429, 0]
+osmumten_tile = [3928, 5408, 0]
+drop_tile = [3927, 5408, 0]
+challenge_name = "Zebak"
+max_level = 3
+next = "dbrow.toa_room_main_hall"

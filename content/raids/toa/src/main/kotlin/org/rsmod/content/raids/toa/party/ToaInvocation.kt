@@ -46,7 +46,7 @@ class ToaInvocation private constructor(private val row: ToaInvocationsRow) {
 
         fun of(symbol: String): ToaInvocation {
             RSCM.requireRSCM(RSCMType.DBROW, symbol)
-            return byRowId.getValue(symbol.asRSCM() and 0xFFFF)
+            return byRowId.getValue(symbol.asRSCM())
         }
 
         private fun categoryOf(cacheValue: Int): ToaInvocationCategory =

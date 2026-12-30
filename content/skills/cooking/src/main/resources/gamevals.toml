@@ -16,6 +16,11 @@ brewing_pints_drawn_4 = 64477
 [gamevals.dbtable]
 cooking_foods =65531
 cooking_ales =65530
+gnome_cooking_bases = 55500
+gnome_cooking_dishes = 55501
+gnome_cooking_cocktails = 55502
+cooking_cut_fruit = 55503
+gnome_cooking_ranges = 55507
 
 [gamevals.timer]
 cooking_wine_ferment =15
@@ -25,6 +30,8 @@ brewing_ferment = 4449
 [gamevals.queue]
 cooking_cook =65535
 wine_mix =65534
+gnome_cooking_bake = 55500
+cooking_cut_fruit = 55501
 
 [gamevals.dbrow]
 cooking_shrimp =65414
@@ -81,3 +88,47 @@ ale_axemans_folly =65365
 ale_chefs_delight =65364
 ale_slayers_respite =65363
 ale_cider =65362
+gnome_cooking_base_batta = 55576
+gnome_cooking_base_crunchies = 55577
+gnome_cooking_base_bowl = 55578
+gnome_cooking_dish_7 = 55579
+gnome_cooking_dish_8 = 55580
+gnome_cooking_dish_9 = 55581
+gnome_cooking_dish_10 = 55582
+gnome_cooking_dish_11 = 55583
+gnome_cooking_dish_12 = 55584
+gnome_cooking_dish_13 = 55585
+gnome_cooking_dish_14 = 55586
+gnome_cooking_dish_15 = 55587
+gnome_cooking_dish_16 = 55588
+gnome_cooking_dish_17 = 55589
+gnome_cooking_dish_18 = 55590
+gnome_cooking_dish_19 = 55591
+gnome_cooking_cocktail_0 = 55592
+gnome_cooking_cocktail_1 = 55593
+gnome_cooking_cocktail_2 = 55594
+gnome_cooking_cocktail_3 = 55595
+gnome_cooking_cocktail_4 = 55596
+gnome_cooking_cocktail_5 = 55597
+gnome_cooking_cocktail_6 = 55598
+cooking_cut_fruit_lemon = 55599
+cooking_cut_fruit_lime = 55600
+cooking_cut_fruit_orange = 55601
+cooking_cut_fruit_pineapple = 55602
+gnome_cooking_range_standard = 55674
+gnome_cooking_range_hosidius = 55675
+
+[gamevals.param]
+gnome_cuisine = 1056
+gnome_cuisine_finished = 1057
+gnome_cuisine_level = 1060
+gnome_cuisine_ingredient_1 = 1063
+gnome_cuisine_ingredient_1_count = 1064
+gnome_cuisine_ingredient_2 = 1065
+gnome_cuisine_ingredient_2_count = 1066
+gnome_cuisine_ingredient_3 = 1067
+gnome_cuisine_ingredient_3_count = 1068
+gnome_cuisine_ingredient_4 = 1069
+gnome_cuisine_ingredient_4_count = 1070
+gnome_cuisine_ingredient_5 = 1071
+gnome_cuisine_ingredient_5_count = 1072

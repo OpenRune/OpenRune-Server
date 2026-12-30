@@ -1,0 +1,50 @@
+[[dbtable.roguesden_trap]]
+isServerOnly = true
+
+[columns]
+loc = "LOC"
+player_seq = "SEQ"
+loc_seq = "SEQ"
+synths = "STRING"
+
+[[dbrow.roguesden_trap_floor_spikes]]
+loc = "loc.roguesden_trap_floor_spikes"
+player_seq = "seq.agilityarena_player_spiked"
+loc_seq = "seq.agilityarena_floorspikes_activate"
+synths = "synth.floor_spikes"
+
+[[dbrow.roguesden_trap_spring_tile]]
+loc = "loc.roguesden_trap_floor_springtile"
+player_seq = "seq.rogue_springy_death"
+loc_seq = "seq.roguesden_spring_trap"
+synths = "synth.spring_floor"
+
+[[dbrow.roguesden_trap_explosion]]
+loc = "loc.roguesden_trap_floor_explosion"
+player_seq = "seq.roguesden_player_explosion"
+loc_seq = "seq.rogue_explosion"
+synths = "synth.explosion"
+
+[[dbrow.roguesden_trap_wall_spikes]]
+loc = "loc.roguesden_trap_wall_spikes"
+player_seq = "seq.agilityarena_player_spiked"
+loc_seq = "seq.rogue_wall_spikes"
+synths = "synth.floor_spikes"
+
+[[dbrow.roguesden_trap_poison_gas]]
+loc = "loc.roguesden_trap_wall_poison_gas"
+player_seq = "seq.roguesden_player_poison_choke"
+loc_seq = "seq.rogue_poison_gas"
+synths = "synth.steam_mid"
+
+[[dbrow.roguesden_trap_crusher]]
+loc = "loc.roguesden_trap_wall_crusher"
+player_seq = "seq.human_mm_flyback"
+loc_seq = "seq.rogue_wall_crush"
+synths = ["synth.wall_crusher", "synth.wall_crushed"]
+
+[[dbrow.roguesden_trap_spinning_blades]]
+loc = "loc.roguesden_trap_floor_scytheblade"
+player_seq = "seq.human_mm_flyback"
+loc_seq = "seq.rogue_scytheblades_twist"
+synths = "synth.rogue_spinblades_2"
