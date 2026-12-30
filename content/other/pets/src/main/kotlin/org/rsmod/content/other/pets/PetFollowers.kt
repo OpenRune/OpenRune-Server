@@ -102,6 +102,18 @@ constructor(
         return form
     }
 
+    fun pickUp(access: ProtectedAccess): Boolean {
+        val player = access.player
+        val form = followerForm(player) ?: return false
+        if (access.inv.isFull()) {
+            access.mes("You don't have enough inventory space to pick up your follower.")
+            return false
+        }
+        dismiss(player)
+        access.invAdd(access.inv, form.obj, 1)
+        return true
+    }
+
     fun call(player: Player): Boolean {
         val npc = follower(player) ?: return false
         npc.teleport(collision, besideTile(player))

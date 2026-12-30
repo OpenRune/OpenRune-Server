@@ -575,14 +575,6 @@ npc = "npc.ii_common_impling_precursor"
 coords = "0_46_53_23_19"
 
 [[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_47_53_12_32"
-
-[[spawn]]
-npc = "npc.ii_rare_impling_precursor"
-coords = "0_45_54_24_33"
-
-[[spawn]]
 npc = "npc.kaqemeex"
 coords = "0_45_54_45_30"
 
