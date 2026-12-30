@@ -134,12 +134,14 @@ numerator = 1
 denominator = 90
 obj = "obj.frozen_tear"
 count = 5
+area = "area.tapoyauik"
 
 [[tertiary]]
 numerator = 1
 denominator = 1354
 obj = "obj.varlamore_key_half_1"
 count = 1
+area = "area.tapoyauik"
 
 [[tertiary]]
 numerator = 1

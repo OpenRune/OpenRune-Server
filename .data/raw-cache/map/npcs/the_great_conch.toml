@@ -158,7 +158,6 @@ coords = "0_48_39_53_38"
 npc = "npc.tortugan_leff"
 coords = "0_49_37_39_20"
 
-# UNVERIFIED: his tile (guess: in the square the wiki draws for his stall)
 [[spawn]]
 npc = "npc.tortugan_strom"
 coords = "0_49_37_23_40"

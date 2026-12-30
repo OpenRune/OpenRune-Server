@@ -83,7 +83,11 @@ weight = 18
 shared = "rareSeed"
 
 [[main.entries]]
-weight = 16
+weight = 15
+shared = "allotmentSeed"
+
+[[main.entries]]
+weight = 1
 nothing = true
 
 [[main.separate_rolls]]
@@ -97,8 +101,16 @@ count = 1
 
 [[tertiary]]
 numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_cave_horror"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"
+
+[[tertiary]]
+numerator = 1
 denominator = 30
-obj = "obj.arceuus_corpse_horror"
+obj = "obj.arceuus_corpse_horror_initial"
 count = 1
 
 [[tertiary]]
@@ -117,6 +129,3 @@ count = 1
 numerator = 1
 denominator = 121
 clue = "hard"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (16 weight)

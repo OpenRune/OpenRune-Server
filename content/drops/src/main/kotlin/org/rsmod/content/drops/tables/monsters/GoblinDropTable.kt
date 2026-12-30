@@ -6,7 +6,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.isOnQuest
@@ -30,12 +30,12 @@ public val goblinDropTable2: RSDropTable<Player, DropRollItem> = RSDropTable(
         2 weight "obj.bronze_javelin" count 5
         1 weight "obj.chaosrune" count 1
         1 weight "obj.naturerune" count 1
-        34 weight "obj.coins" count 1
-        13 weight "obj.coins" count 3
+        34 weight "obj.coins" count 8
+        13 weight "obj.2dose1energy" count 1
         8 weight "obj.coins" count 5
         7 weight "obj.coins" count 16
         3 weight "obj.coins" count 24
-        8 weight ringNothing()
+        8 weight nothing()
         9 weight "obj.hammer" count 1
         2 weight "obj.slice_goblin_history_book" count 1
         10 weight "obj.goblin_armour" count 1 condition { player ->
@@ -49,10 +49,10 @@ public val goblinDropTable2: RSDropTable<Player, DropRollItem> = RSDropTable(
         2 weight SharedDropTables.herb
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 4 weight "obj.rag_goblin_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_goblin_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman1")
         }
-        1 outOf 30 weight "obj.arceuus_corpse_goblin" count 1
+        1 outOf 30 weight "obj.arceuus_corpse_goblin_initial" count 1
         1 outOf 5000 weight "obj.champions_challenge_goblin" count 1
         1 outOf 80 chance clue(ClueTier.Beginner)
     },

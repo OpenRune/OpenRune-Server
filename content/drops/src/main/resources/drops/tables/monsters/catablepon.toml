@@ -94,8 +94,14 @@ weight = 2
 shared = "gem"
 
 [[main.entries]]
-weight = 14
+weight = 1
+shared = "allotmentSeed"
+
+[[main.entries]]
+weight = 13
 nothing = true
 
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (14 weight)
+[[tertiary]]
+numerator = 1
+denominator = 95
+clue = "medium"

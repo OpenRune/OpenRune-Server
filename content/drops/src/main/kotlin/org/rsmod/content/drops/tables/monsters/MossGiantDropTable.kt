@@ -6,7 +6,6 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.isOnQuest
@@ -38,7 +37,7 @@ public val mossGiantDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         1 weight "obj.deathrune" count 3
         1 weight "obj.bloodrune" count 1
         19 weight "obj.coins" count 37
-        11 weight "obj.coins" count 2
+        8 weight "obj.coins" count 2
         10 weight "obj.coins" count 119
         2 weight "obj.coins" count 300
         6 weight "obj.steel_bar" count 1
@@ -47,16 +46,16 @@ public val mossGiantDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
 
         5 weight SharedDropTables.herb
         4 weight SharedDropTables.gem
-        32 weight nothing()
+        35 weight SharedDropTables.uncommonSeed
     },
     tertiaries = rsPlayerTertiaryTable {
         1 outOf 3 weight "obj.looting_bag" count 1 condition {
             player -> player.shouldDropLootingBag()
         }
-        1 outOf 4 weight "obj.rag_moss_giant_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_moss_giant_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman2")
         }
-        1 outOf 24 weight "obj.arceuus_corpse_giant" count 1
+        1 outOf 24 weight "obj.arceuus_corpse_giant_initial" count 1
         1 outOf 150 weight "obj.mossy_key" count 1
         1 outOf 400 weight "obj.dorgesh_construction_bone" count 1
         1 outOf 5000 weight "obj.champions_challenge_giant" count 1
