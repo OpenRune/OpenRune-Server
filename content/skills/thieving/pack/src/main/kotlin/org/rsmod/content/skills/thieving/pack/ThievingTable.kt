@@ -573,6 +573,7 @@ object ThievingTable {
                         "npc.varlamore_wealthy_citizen_d",
                     ),
                 stunTicks = 7,
+                caughtShout = "Get out of my pockets!",
                 pouch = "obj.pickpocket_coin_pouch_varlamore_wealthy",
                 pouchCoins = 85..85,
                 lowercaseName = true,
