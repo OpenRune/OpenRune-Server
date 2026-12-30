@@ -7,16 +7,22 @@ import dev.openrune.types.aconverted.SpotanimType
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.game.process.GameLifecycle
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.script.onArea
+import org.rsmod.api.script.onAreaExit
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.table.MusicRow
 import org.rsmod.api.table.hunter.HunterCropCirclesRow
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
@@ -37,6 +43,9 @@ constructor(
     private val worldRepo: WorldRepository,
     private val collision: CollisionFlagMap,
     private val random: GameRandom,
+    private val playerList: PlayerList,
+    private val areas: AreaChecker,
+    private val music: MusicPlayer,
 ) : PluginScript() {
     private var tick = 0
     private var first = 0
@@ -50,11 +59,20 @@ constructor(
         get() = ROW.fields[(first + tick / STAY_TICKS) % ROW.fields.size].t0
 
     override fun ScriptContext.startup() {
+        // UNVERIFIED: which field comes first after a server's start (guess)
         first = random.of(ROW.fields.size)
         onEvent<GameLifecycle.LateCycle> {
             process(tick % STAY_TICKS)
             tick++
         }
+        // UNVERIFIED: the bounds of 12 fields no recording walks through, and the uncrossed sides of the others (guess)
+        // UNVERIFIED: that the song plays on for one who is still there when the circle goes (guess)
+        for (field in ROW.fields) {
+            onArea(field.t2) { if (field.t0 == current) music.enterPlace(player, SONG) }
+            onAreaExit(field.t2) { music.exitPlace(player, SONG) }
+        }
+        onArea(ZANARIS_FIELD) { music.enterPlace(player, SONG) }
+        onAreaExit(ZANARIS_FIELD) { music.exitPlace(player, SONG) }
         onCommand("cropcircle") {
             requiredRights = Rights.ADMINISTRATOR
             desc = "Move the crop circle to the nearest field, drawn"
@@ -80,6 +98,7 @@ constructor(
         if (ROW.fields[field].t0 != centre) circle().forEach { locRepo.del(it, Int.MAX_VALUE) }
         first = field
         tick = DRAWN_TICK
+        playSong()
     }
 
     private fun arrive() {
@@ -88,6 +107,14 @@ constructor(
         npcRepo.add(npc, DRAWN_TICK)
         drawer = npc.uid
         puff()
+        playSong()
+    }
+
+    private fun playSong() {
+        val area = ROW.fields.first { it.t0 == centre }.t2
+        for (player in playerList) {
+            if (areas.inArea(area, player.coords)) music.enterPlace(player, SONG)
+        }
     }
 
     private fun step(side: Int, step: Int) {
@@ -133,7 +160,9 @@ constructor(
 
     private companion object {
         val ROW = HunterCropCirclesRow.getRow("dbrow.hunter_crop_circles")
+        val SONG = MusicRow.getRow("dbrow.music_impetuous_clue")
 
+        const val ZANARIS_FIELD = "area.hunter_crop_circle_zanaris"
         const val DRAWER = "npc.ii_impling_circle_drawer"
         const val PUSH_SYNTH = "synth.ii_push_thru_wheat"
         const val PUSH_SOUND_DELAY = 10
