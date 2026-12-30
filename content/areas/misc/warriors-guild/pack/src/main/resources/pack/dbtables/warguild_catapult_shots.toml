@@ -1,0 +1,37 @@
+[[dbtable.warguild_catapult_shots]]
+isServerOnly = true
+
+[columns]
+stance = "INT"
+spotanim = "INT"
+defend_seq = "SEQ"
+fail_seq = "SEQ"
+name = "STRING"
+
+[[dbrow.warguild_catapult_stab]]
+stance = 0
+spotanim = 679
+defend_seq = "seq.warguild_spike_def"
+fail_seq = "seq.warguild_spike_fail"
+name = "spiky ball"
+
+[[dbrow.warguild_catapult_crush]]
+stance = 1
+spotanim = 680
+defend_seq = "seq.warguild_blunt_def"
+fail_seq = "seq.warguild_blunt_fail"
+name = "flung anvil"
+
+[[dbrow.warguild_catapult_slash]]
+stance = 2
+spotanim = 681
+defend_seq = "seq.warguild_blade_def"
+fail_seq = "seq.warguild_blade_fail"
+name = "slashing blades"
+
+[[dbrow.warguild_catapult_magic]]
+stance = 3
+spotanim = 682
+defend_seq = "seq.warguild_mage_def"
+fail_seq = "seq.warguild_mage_fail"
+name = "magic missile"

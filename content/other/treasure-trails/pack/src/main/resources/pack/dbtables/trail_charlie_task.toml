@@ -1,0 +1,86 @@
+[[dbtable.trail_charlie_task]]
+isServerOnly = true
+
+[columns]
+step = "DBROW"
+obj = "OBJ"
+
+[[dbrow.trail_charlie_task_trout]]
+step = "dbrow.cluehelper_skillchallenge_beginner_0"
+obj = "obj.trout"
+
+[[dbrow.trail_charlie_task_pike]]
+step = "dbrow.cluehelper_skillchallenge_beginner_1"
+obj = "obj.pike"
+
+[[dbrow.trail_charlie_task_raw_herring]]
+step = "dbrow.cluehelper_skillchallenge_beginner_2"
+obj = "obj.raw_herring"
+
+[[dbrow.trail_charlie_task_raw_trout]]
+step = "dbrow.cluehelper_skillchallenge_beginner_3"
+obj = "obj.raw_trout"
+
+[[dbrow.trail_charlie_task_iron_ore]]
+step = "dbrow.cluehelper_skillchallenge_beginner_4"
+obj = "obj.iron_ore"
+
+[[dbrow.trail_charlie_task_iron_dagger]]
+step = "dbrow.cluehelper_skillchallenge_beginner_5"
+obj = "obj.iron_dagger"
+
+[[dbrow.trail_charlie_task_leather_body]]
+step = "dbrow.cluehelper_skillchallenge_beginner_6"
+obj = "obj.leather_armour"
+
+[[dbrow.trail_charlie_task_leather_chaps]]
+step = "dbrow.cluehelper_skillchallenge_beginner_7"
+obj = "obj.leather_chaps"
+
+[[dbrow.trail_sherlock_task_dragon_scimitar]]
+step = "dbrow.cluehelper_skillchallenge_elite_0"
+obj = "obj.dragon_scimitar"
+
+[[dbrow.trail_sherlock_task_nature_rune]]
+step = "dbrow.cluehelper_skillchallenge_elite_2"
+obj = "obj.naturerune"
+
+[[dbrow.trail_sherlock_task_super_defence]]
+step = "dbrow.cluehelper_skillchallenge_elite_6"
+obj = "obj.3dose2defense"
+
+[[dbrow.trail_sherlock_task_green_dhide_body]]
+step = "dbrow.cluehelper_skillchallenge_elite_8"
+obj = "obj.dragonhide_body"
+
+[[dbrow.trail_sherlock_task_yew_longbow]]
+step = "dbrow.cluehelper_skillchallenge_elite_9"
+obj = "obj.yew_longbow"
+
+[[dbrow.trail_sherlock_task_black_warlock]]
+step = "dbrow.cluehelper_skillchallenge_elite_11"
+obj = "obj.butterfly_jar_warlock"
+
+[[dbrow.trail_sherlock_task_red_chinchompa]]
+step = "dbrow.cluehelper_skillchallenge_elite_12"
+obj = "obj.chinchompa_big_captured"
+
+[[dbrow.trail_sherlock_task_mithril_ore]]
+step = "dbrow.cluehelper_skillchallenge_elite_13"
+obj = "obj.mithril_ore"
+
+[[dbrow.trail_sherlock_task_mithril_2h]]
+step = "dbrow.cluehelper_skillchallenge_elite_14"
+obj = "obj.mithril_2h_sword"
+
+[[dbrow.trail_sherlock_task_raw_shark]]
+step = "dbrow.cluehelper_skillchallenge_elite_15"
+obj = "obj.raw_shark"
+
+[[dbrow.trail_sherlock_task_yew_logs]]
+step = "dbrow.cluehelper_skillchallenge_elite_16"
+obj = "obj.yew_logs"
+
+[[dbrow.trail_sherlock_task_swordfish]]
+step = "dbrow.cluehelper_skillchallenge_elite_19"
+obj = "obj.swordfish"
