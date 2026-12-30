@@ -161,12 +161,12 @@ object TeleportTables {
                 ),
             "wilderness_obelisk" to
                 listOf(
-                    Destination("Level 13", 3156, 3620, wilderness = true),
-                    Destination("Level 19", 3227, 3667, wilderness = true),
-                    Destination("Level 27", 3035, 3732, wilderness = true),
-                    Destination("Level 35", 3106, 3794, wilderness = true),
-                    Destination("Level 44", 2980, 3866, wilderness = true),
-                    Destination("Level 50", 3307, 3916, wilderness = true),
+                    Destination("Level 13 Wilderness", 3156, 3620, wilderness = true),
+                    Destination("Level 19 Wilderness", 3227, 3667, wilderness = true),
+                    Destination("Level 27 Wilderness", 3035, 3732, wilderness = true),
+                    Destination("Level 35 Wilderness", 3106, 3794, wilderness = true),
+                    Destination("Level 44 Wilderness", 2980, 3866, wilderness = true),
+                    Destination("Level 50 Wilderness", 3307, 3916, wilderness = true),
                 ),
             "glider" to
                 listOf(
