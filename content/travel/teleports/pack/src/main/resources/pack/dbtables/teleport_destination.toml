@@ -207,42 +207,42 @@ wilderness = true
 
 [[dbrow.teleport_dest_wilderness_obelisk_0]]
 network = "wilderness_obelisk"
-name = "Level 13"
+name = "Level 13 Wilderness"
 coords = [3156, 3620, 0]
 wilderness = true
 
 [[dbrow.teleport_dest_wilderness_obelisk_1]]
 network = "wilderness_obelisk"
 ordinal = 1
-name = "Level 19"
+name = "Level 19 Wilderness"
 coords = [3227, 3667, 0]
 wilderness = true
 
 [[dbrow.teleport_dest_wilderness_obelisk_2]]
 network = "wilderness_obelisk"
 ordinal = 2
-name = "Level 27"
+name = "Level 27 Wilderness"
 coords = [3035, 3732, 0]
 wilderness = true
 
 [[dbrow.teleport_dest_wilderness_obelisk_3]]
 network = "wilderness_obelisk"
 ordinal = 3
-name = "Level 35"
+name = "Level 35 Wilderness"
 coords = [3106, 3794, 0]
 wilderness = true
 
 [[dbrow.teleport_dest_wilderness_obelisk_4]]
 network = "wilderness_obelisk"
 ordinal = 4
-name = "Level 44"
+name = "Level 44 Wilderness"
 coords = [2980, 3866, 0]
 wilderness = true
 
 [[dbrow.teleport_dest_wilderness_obelisk_5]]
 network = "wilderness_obelisk"
 ordinal = 5
-name = "Level 50"
+name = "Level 50 Wilderness"
 coords = [3307, 3916, 0]
 wilderness = true
 
