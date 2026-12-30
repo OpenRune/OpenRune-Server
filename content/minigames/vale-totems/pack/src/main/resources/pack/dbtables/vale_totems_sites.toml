@@ -1,0 +1,625 @@
+[[dbtable.vale_totems_sites]]
+isServerOnly = true
+
+[columns]
+base = "LOC"
+offerings = "LOC"
+ent = "NPC"
+spirits = "NPC"
+base_varbit = "VARBIT"
+carved_varbit = "VARBIT"
+part_varbits = "VARBIT"
+decorations_varbit = "VARBIT"
+decay_varbit = "VARBIT"
+points_varbit = "VARBIT"
+animal_varbits = "VARBIT"
+spirit_varbits = "VARBIT"
+trail_buff_varbit = "VARBIT"
+totem = "COORDGRID"
+offerings_tile = "COORDGRID"
+ent_tile = "COORDGRID"
+spirit_tiles = "COORDGRID"
+scenery = "COORDGRID"
+to_scenery = "COORDGRID"
+scenery_tick = "INT"
+to_totem = "COORDGRID"
+
+[[dbrow.vale_totems_site_1]]
+base = "loc.ent_totems_site_1_base"
+offerings = "loc.ent_totems_site_1_offerings"
+ent = "npc.ent_totems_ent_destination_1"
+spirits = [
+    "npc.ent_totems_site_1_animal_a_1",
+    "npc.ent_totems_site_1_animal_b_1",
+    "npc.ent_totems_site_1_animal_c_1",
+    "npc.ent_totems_site_1_animal_d_1",
+    "npc.ent_totems_site_1_animal_e_1",
+]
+base_varbit = "varbit.ent_totems_site_1_base"
+carved_varbit = "varbit.ent_totems_site_1_base_carved"
+part_varbits = [
+    "varbit.ent_totems_site_1_low",
+    "varbit.ent_totems_site_1_mid",
+    "varbit.ent_totems_site_1_top",
+]
+decorations_varbit = "varbit.ent_totems_site_1_decorations"
+decay_varbit = "varbit.ent_totems_site_1_decay"
+points_varbit = "varbit.ent_totems_site_1_points"
+animal_varbits = [
+    "varbit.ent_totems_site_1_animal_1",
+    "varbit.ent_totems_site_1_animal_2",
+    "varbit.ent_totems_site_1_animal_3",
+]
+spirit_varbits = [
+    "varbit.ent_totems_site_1_multianimal_a_1",
+    "varbit.ent_totems_site_1_multianimal_b_1",
+    "varbit.ent_totems_site_1_multianimal_c_1",
+    "varbit.ent_totems_site_1_multianimal_d_1",
+    "varbit.ent_totems_site_1_multianimal_e_1",
+]
+trail_buff_varbit = "varbit.ent_totems_site_1_trail_buff_active"
+totem = [1370, 3375, 0]
+offerings_tile = [1370, 3374, 0]
+ent_tile = [1370, 3372, 0]
+spirit_tiles = [
+    [1367, 3372, 0],
+    [1371, 3382, 0],
+    [1364, 3380, 0],
+    [1373, 3376, 0],
+    [1377, 3382, 0],
+]
+scenery = [
+    [1382, 3348, 0],
+    [1384, 3351, 0],
+    [1386, 3347, 0],
+]
+to_scenery = [
+    [1397, 3331, 0],
+    [1396, 3333, 0],
+    [1395, 3335, 0],
+    [1393, 3336, 0],
+    [1392, 3336, 0],
+    [1391, 3337, 0],
+    [1391, 3342, 0],
+    [1391, 3344, 0],
+    [1386, 3344, 0],
+    [1385, 3345, 0],
+    [1384, 3346, 0],
+    [1384, 3349, 0],
+]
+scenery_tick = 46
+to_totem = [
+    [1385, 3349, 0],
+    [1386, 3351, 0],
+    [1386, 3353, 0],
+    [1385, 3355, 0],
+    [1385, 3362, 0],
+    [1374, 3362, 0],
+    [1372, 3363, 0],
+    [1370, 3365, 0],
+    [1369, 3367, 0],
+    [1369, 3371, 0],
+]
+
+[[dbrow.vale_totems_site_2]]
+base = "loc.ent_totems_site_2_base"
+offerings = "loc.ent_totems_site_2_offerings"
+ent = "npc.ent_totems_ent_destination_2"
+spirits = [
+    "npc.ent_totems_site_2_animal_a_1",
+    "npc.ent_totems_site_2_animal_b_1",
+    "npc.ent_totems_site_2_animal_c_1",
+    "npc.ent_totems_site_2_animal_d_1",
+    "npc.ent_totems_site_2_animal_e_1",
+]
+base_varbit = "varbit.ent_totems_site_2_base"
+carved_varbit = "varbit.ent_totems_site_2_base_carved"
+part_varbits = [
+    "varbit.ent_totems_site_2_low",
+    "varbit.ent_totems_site_2_mid",
+    "varbit.ent_totems_site_2_top",
+]
+decorations_varbit = "varbit.ent_totems_site_2_decorations"
+decay_varbit = "varbit.ent_totems_site_2_decay"
+points_varbit = "varbit.ent_totems_site_2_points"
+animal_varbits = [
+    "varbit.ent_totems_site_2_animal_1",
+    "varbit.ent_totems_site_2_animal_2",
+    "varbit.ent_totems_site_2_animal_3",
+]
+spirit_varbits = [
+    "varbit.ent_totems_site_2_multianimal_a_1",
+    "varbit.ent_totems_site_2_multianimal_b_1",
+    "varbit.ent_totems_site_2_multianimal_c_1",
+    "varbit.ent_totems_site_2_multianimal_d_1",
+    "varbit.ent_totems_site_2_multianimal_e_1",
+]
+trail_buff_varbit = "varbit.ent_totems_site_2_trail_buff_active"
+totem = [1346, 3319, 0]
+offerings_tile = [1347, 3319, 0]
+ent_tile = [1348, 3319, 0]
+spirit_tiles = [
+    [1344, 3322, 0],
+    [1339, 3312, 0],
+    [1350, 3312, 0],
+    [1351, 3319, 0],
+    [1349, 3324, 0],
+]
+scenery = [
+    [1345, 3337, 0],
+    [1346, 3333, 0],
+    [1351, 3333, 0],
+]
+to_scenery = [
+    [1370, 3369, 0],
+    [1369, 3367, 0],
+    [1369, 3366, 0],
+    [1370, 3365, 0],
+    [1372, 3363, 0],
+    [1374, 3361, 0],
+    [1375, 3359, 0],
+    [1376, 3357, 0],
+    [1374, 3355, 0],
+    [1372, 3353, 0],
+    [1372, 3347, 0],
+    [1370, 3345, 0],
+    [1369, 3344, 0],
+    [1366, 3341, 0],
+    [1365, 3341, 0],
+    [1363, 3339, 0],
+    [1352, 3339, 0],
+    [1349, 3336, 0],
+]
+scenery_tick = 55
+to_totem = [
+    [1349, 3331, 0],
+    [1350, 3329, 0],
+    [1350, 3326, 0],
+    [1349, 3325, 0],
+    [1349, 3320, 0],
+]
+
+[[dbrow.vale_totems_site_3]]
+base = "loc.ent_totems_site_3_base"
+offerings = "loc.ent_totems_site_3_offerings"
+ent = "npc.ent_totems_ent_destination_3"
+spirits = [
+    "npc.ent_totems_site_3_animal_a_1",
+    "npc.ent_totems_site_3_animal_b_1",
+    "npc.ent_totems_site_3_animal_c_1",
+    "npc.ent_totems_site_3_animal_d_1",
+    "npc.ent_totems_site_3_animal_e_1",
+]
+base_varbit = "varbit.ent_totems_site_3_base"
+carved_varbit = "varbit.ent_totems_site_3_base_carved"
+part_varbits = [
+    "varbit.ent_totems_site_3_low",
+    "varbit.ent_totems_site_3_mid",
+    "varbit.ent_totems_site_3_top",
+]
+decorations_varbit = "varbit.ent_totems_site_3_decorations"
+decay_varbit = "varbit.ent_totems_site_3_decay"
+points_varbit = "varbit.ent_totems_site_3_points"
+animal_varbits = [
+    "varbit.ent_totems_site_3_animal_1",
+    "varbit.ent_totems_site_3_animal_2",
+    "varbit.ent_totems_site_3_animal_3",
+]
+spirit_varbits = [
+    "varbit.ent_totems_site_3_multianimal_a_1",
+    "varbit.ent_totems_site_3_multianimal_b_1",
+    "varbit.ent_totems_site_3_multianimal_c_1",
+    "varbit.ent_totems_site_3_multianimal_d_1",
+    "varbit.ent_totems_site_3_multianimal_e_1",
+]
+trail_buff_varbit = "varbit.ent_totems_site_3_trail_buff_active"
+totem = [1385, 3274, 0]
+offerings_tile = [1385, 3275, 0]
+ent_tile = [1385, 3276, 0]
+spirit_tiles = [
+    [1384, 3271, 0],
+    [1382, 3281, 0],
+    [1392, 3267, 0],
+    [1390, 3275, 0],
+    [1384, 3277, 0],
+]
+scenery = [
+    [1360, 3290, 0],
+    [1356, 3290, 0],
+    [1355, 3294, 0],
+]
+to_scenery = [
+    [1350, 3319, 0],
+    [1351, 3318, 0],
+    [1353, 3316, 0],
+    [1353, 3312, 0],
+    [1354, 3310, 0],
+    [1354, 3302, 0],
+    [1354, 3300, 0],
+    [1357, 3297, 0],
+    [1357, 3293, 0],
+    [1358, 3292, 0],
+]
+scenery_tick = 45
+to_totem = [
+    [1363, 3292, 0],
+    [1366, 3289, 0],
+    [1367, 3289, 0],
+    [1368, 3290, 0],
+    [1375, 3290, 0],
+    [1378, 3287, 0],
+    [1378, 3285, 0],
+    [1381, 3282, 0],
+    [1381, 3281, 0],
+    [1383, 3279, 0],
+    [1385, 3277, 0],
+]
+
+[[dbrow.vale_totems_site_4]]
+base = "loc.ent_totems_site_4_base"
+offerings = "loc.ent_totems_site_4_offerings"
+ent = "npc.ent_totems_ent_destination_4"
+spirits = [
+    "npc.ent_totems_site_4_animal_a_1",
+    "npc.ent_totems_site_4_animal_b_1",
+    "npc.ent_totems_site_4_animal_c_1",
+    "npc.ent_totems_site_4_animal_d_1",
+    "npc.ent_totems_site_4_animal_e_1",
+]
+base_varbit = "varbit.ent_totems_site_4_base"
+carved_varbit = "varbit.ent_totems_site_4_base_carved"
+part_varbits = [
+    "varbit.ent_totems_site_4_low",
+    "varbit.ent_totems_site_4_mid",
+    "varbit.ent_totems_site_4_top",
+]
+decorations_varbit = "varbit.ent_totems_site_4_decorations"
+decay_varbit = "varbit.ent_totems_site_4_decay"
+points_varbit = "varbit.ent_totems_site_4_points"
+animal_varbits = [
+    "varbit.ent_totems_site_4_animal_1",
+    "varbit.ent_totems_site_4_animal_2",
+    "varbit.ent_totems_site_4_animal_3",
+]
+spirit_varbits = [
+    "varbit.ent_totems_site_4_multianimal_a_1",
+    "varbit.ent_totems_site_4_multianimal_b_1",
+    "varbit.ent_totems_site_4_multianimal_c_1",
+    "varbit.ent_totems_site_4_multianimal_d_1",
+    "varbit.ent_totems_site_4_multianimal_e_1",
+]
+trail_buff_varbit = "varbit.ent_totems_site_4_trail_buff_active"
+totem = [1413, 3286, 0]
+offerings_tile = [1412, 3286, 0]
+ent_tile = [1410, 3286, 0]
+spirit_tiles = [
+    [1410, 3286, 0],
+    [1412, 3292, 0],
+    [1406, 3289, 0],
+    [1409, 3289, 0],
+    [1412, 3289, 0],
+]
+scenery = [
+    [1408, 3294, 0],
+    [1403, 3298, 0],
+    [1404, 3293, 0],
+]
+to_scenery = [
+    [1385, 3277, 0],
+    [1384, 3279, 0],
+    [1382, 3281, 0],
+    [1382, 3282, 0],
+    [1381, 3283, 0],
+    [1381, 3285, 0],
+    [1379, 3287, 0],
+    [1379, 3291, 0],
+    [1384, 3296, 0],
+    [1397, 3296, 0],
+    [1398, 3297, 0],
+    [1398, 3298, 0],
+    [1398, 3299, 0],
+    [1399, 3300, 0],
+    [1405, 3300, 0],
+    [1407, 3298, 0],
+]
+scenery_tick = 58
+to_totem = [
+    [1408, 3298, 0],
+    [1409, 3298, 0],
+    [1412, 3295, 0],
+    [1412, 3290, 0],
+    [1410, 3288, 0],
+]
+
+[[dbrow.vale_totems_site_5]]
+base = "loc.ent_totems_site_5_base"
+offerings = "loc.ent_totems_site_5_offerings"
+ent = "npc.ent_totems_ent_destination_5"
+spirits = [
+    "npc.ent_totems_site_5_animal_a_1",
+    "npc.ent_totems_site_5_animal_b_1",
+    "npc.ent_totems_site_5_animal_c_1",
+    "npc.ent_totems_site_5_animal_d_1",
+    "npc.ent_totems_site_5_animal_e_1",
+]
+base_varbit = "varbit.ent_totems_site_5_base"
+carved_varbit = "varbit.ent_totems_site_5_base_carved"
+part_varbits = [
+    "varbit.ent_totems_site_5_low",
+    "varbit.ent_totems_site_5_mid",
+    "varbit.ent_totems_site_5_top",
+]
+decorations_varbit = "varbit.ent_totems_site_5_decorations"
+decay_varbit = "varbit.ent_totems_site_5_decay"
+points_varbit = "varbit.ent_totems_site_5_points"
+animal_varbits = [
+    "varbit.ent_totems_site_5_animal_1",
+    "varbit.ent_totems_site_5_animal_2",
+    "varbit.ent_totems_site_5_animal_3",
+]
+spirit_varbits = [
+    "varbit.ent_totems_site_5_multianimal_a_1",
+    "varbit.ent_totems_site_5_multianimal_b_1",
+    "varbit.ent_totems_site_5_multianimal_c_1",
+    "varbit.ent_totems_site_5_multianimal_d_1",
+    "varbit.ent_totems_site_5_multianimal_e_1",
+]
+trail_buff_varbit = "varbit.ent_totems_site_5_trail_buff_active"
+totem = [1438, 3305, 0]
+offerings_tile = [1438, 3306, 0]
+ent_tile = [1437, 3307, 0]
+spirit_tiles = [
+    [1435, 3302, 0],
+    [1437, 3310, 0],
+    [1442, 3302, 0],
+    [1442, 3307, 0],
+    [1433, 3306, 0],
+]
+scenery = [
+    [1425, 3309, 0],
+    [1426, 3305, 0],
+    [1421, 3303, 0],
+]
+to_scenery = [
+    [1410, 3289, 0],
+    [1412, 3289, 0],
+    [1414, 3291, 0],
+    [1418, 3295, 0],
+    [1418, 3297, 0],
+    [1419, 3298, 0],
+    [1419, 3308, 0],
+    [1421, 3308, 0],
+    [1422, 3309, 0],
+]
+scenery_tick = 42
+to_totem = [
+    [1422, 3318, 0],
+    [1429, 3318, 0],
+    [1430, 3317, 0],
+    [1436, 3317, 0],
+    [1436, 3315, 0],
+    [1437, 3314, 0],
+    [1437, 3309, 0],
+]
+
+[[dbrow.vale_totems_site_6]]
+base = "loc.ent_totems_site_6_base"
+offerings = "loc.ent_totems_site_6_offerings"
+ent = "npc.ent_totems_ent_destination_6"
+spirits = [
+    "npc.ent_totems_site_6_animal_a_1",
+    "npc.ent_totems_site_6_animal_b_1",
+    "npc.ent_totems_site_6_animal_c_1",
+    "npc.ent_totems_site_6_animal_d_1",
+    "npc.ent_totems_site_6_animal_e_1",
+]
+base_varbit = "varbit.ent_totems_site_6_base"
+carved_varbit = "varbit.ent_totems_site_6_base_carved"
+part_varbits = [
+    "varbit.ent_totems_site_6_low",
+    "varbit.ent_totems_site_6_mid",
+    "varbit.ent_totems_site_6_top",
+]
+decorations_varbit = "varbit.ent_totems_site_6_decorations"
+decay_varbit = "varbit.ent_totems_site_6_decay"
+points_varbit = "varbit.ent_totems_site_6_points"
+animal_varbits = [
+    "varbit.ent_totems_site_6_animal_1",
+    "varbit.ent_totems_site_6_animal_2",
+    "varbit.ent_totems_site_6_animal_3",
+]
+spirit_varbits = [
+    "varbit.ent_totems_site_6_multianimal_a_1",
+    "varbit.ent_totems_site_6_multianimal_b_1",
+    "varbit.ent_totems_site_6_multianimal_c_1",
+    "varbit.ent_totems_site_6_multianimal_d_1",
+    "varbit.ent_totems_site_6_multianimal_e_1",
+]
+trail_buff_varbit = "varbit.ent_totems_site_6_trail_buff_active"
+totem = [1477, 3332, 0]
+offerings_tile = [1478, 3332, 0]
+ent_tile = [1479, 3332, 0]
+spirit_tiles = [
+    [1479, 3329, 0],
+    [1470, 3339, 0],
+    [1484, 3325, 0],
+    [1479, 3325, 0],
+    [1483, 3329, 0],
+]
+scenery = [
+    [1465, 3315, 0],
+    [1467, 3308, 0],
+    [1470, 3310, 0],
+]
+to_scenery = [
+    [1437, 3314, 0],
+    [1438, 3315, 0],
+    [1443, 3315, 0],
+    [1445, 3315, 0],
+    [1446, 3315, 0],
+    [1447, 3314, 0],
+    [1448, 3314, 0],
+    [1450, 3312, 0],
+    [1468, 3312, 0],
+]
+scenery_tick = 52
+to_totem = [
+    [1468, 3313, 0],
+    [1469, 3315, 0],
+    [1470, 3317, 0],
+    [1470, 3319, 0],
+    [1472, 3321, 0],
+    [1474, 3322, 0],
+    [1476, 3324, 0],
+    [1477, 3325, 0],
+    [1479, 3325, 0],
+    [1479, 3330, 0],
+]
+
+[[dbrow.vale_totems_site_7]]
+base = "loc.ent_totems_site_7_base"
+offerings = "loc.ent_totems_site_7_offerings"
+ent = "npc.ent_totems_ent_destination_7"
+spirits = [
+    "npc.ent_totems_site_7_animal_a_1",
+    "npc.ent_totems_site_7_animal_b_1",
+    "npc.ent_totems_site_7_animal_c_1",
+    "npc.ent_totems_site_7_animal_d_1",
+    "npc.ent_totems_site_7_animal_e_1",
+]
+base_varbit = "varbit.ent_totems_site_7_base"
+carved_varbit = "varbit.ent_totems_site_7_base_carved"
+part_varbits = [
+    "varbit.ent_totems_site_7_low",
+    "varbit.ent_totems_site_7_mid",
+    "varbit.ent_totems_site_7_top",
+]
+decorations_varbit = "varbit.ent_totems_site_7_decorations"
+decay_varbit = "varbit.ent_totems_site_7_decay"
+points_varbit = "varbit.ent_totems_site_7_points"
+animal_varbits = [
+    "varbit.ent_totems_site_7_animal_1",
+    "varbit.ent_totems_site_7_animal_2",
+    "varbit.ent_totems_site_7_animal_3",
+]
+spirit_varbits = [
+    "varbit.ent_totems_site_7_multianimal_a_1",
+    "varbit.ent_totems_site_7_multianimal_b_1",
+    "varbit.ent_totems_site_7_multianimal_c_1",
+    "varbit.ent_totems_site_7_multianimal_d_1",
+    "varbit.ent_totems_site_7_multianimal_e_1",
+]
+trail_buff_varbit = "varbit.ent_totems_site_7_trail_buff_active"
+totem = [1453, 3341, 0]
+offerings_tile = [1452, 3341, 0]
+ent_tile = [1450, 3341, 0]
+spirit_tiles = [
+    [1450, 3340, 0],
+    [1446, 3345, 0],
+    [1446, 3342, 0],
+    [1453, 3338, 0],
+    [1448, 3341, 0],
+]
+scenery = [
+    [1433, 3334, 0],
+    [1432, 3330, 0],
+    [1438, 3330, 0],
+]
+to_scenery = [
+    [1479, 3325, 0],
+    [1477, 3325, 0],
+    [1475, 3323, 0],
+    [1473, 3322, 0],
+    [1472, 3320, 0],
+    [1470, 3320, 0],
+    [1468, 3319, 0],
+    [1466, 3319, 0],
+    [1464, 3321, 0],
+    [1463, 3322, 0],
+    [1454, 3322, 0],
+    [1450, 3326, 0],
+    [1449, 3327, 0],
+    [1438, 3327, 0],
+    [1436, 3329, 0],
+    [1436, 3332, 0],
+]
+scenery_tick = 55
+to_totem = [
+    [1435, 3333, 0],
+    [1435, 3343, 0],
+    [1435, 3344, 0],
+    [1436, 3345, 0],
+    [1442, 3345, 0],
+    [1446, 3341, 0],
+    [1448, 3341, 0],
+]
+
+[[dbrow.vale_totems_site_8]]
+base = "loc.ent_totems_site_8_base"
+offerings = "loc.ent_totems_site_8_offerings"
+ent = "npc.ent_totems_ent_destination_8"
+spirits = [
+    "npc.ent_totems_site_8_animal_a_1",
+    "npc.ent_totems_site_8_animal_b_1",
+    "npc.ent_totems_site_8_animal_c_1",
+    "npc.ent_totems_site_8_animal_d_1",
+    "npc.ent_totems_site_8_animal_e_1",
+]
+base_varbit = "varbit.ent_totems_site_8_base"
+carved_varbit = "varbit.ent_totems_site_8_base_carved"
+part_varbits = [
+    "varbit.ent_totems_site_8_low",
+    "varbit.ent_totems_site_8_mid",
+    "varbit.ent_totems_site_8_top",
+]
+decorations_varbit = "varbit.ent_totems_site_8_decorations"
+decay_varbit = "varbit.ent_totems_site_8_decay"
+points_varbit = "varbit.ent_totems_site_8_points"
+animal_varbits = [
+    "varbit.ent_totems_site_8_animal_1",
+    "varbit.ent_totems_site_8_animal_2",
+    "varbit.ent_totems_site_8_animal_3",
+]
+spirit_varbits = [
+    "varbit.ent_totems_site_8_multianimal_a_1",
+    "varbit.ent_totems_site_8_multianimal_b_1",
+    "varbit.ent_totems_site_8_multianimal_c_1",
+    "varbit.ent_totems_site_8_multianimal_d_1",
+    "varbit.ent_totems_site_8_multianimal_e_1",
+]
+trail_buff_varbit = "varbit.ent_totems_site_8_trail_buff_active"
+totem = [1398, 3329, 0]
+offerings_tile = [1398, 3330, 0]
+ent_tile = [1398, 3331, 0]
+spirit_tiles = [
+    [1395, 3326, 0],
+    [1395, 3336, 0],
+    [1405, 3331, 0],
+    [1401, 3330, 0],
+    [1403, 3335, 0],
+]
+scenery = [
+    [1415, 3335, 0],
+    [1414, 3333, 0],
+    [1410, 3335, 0],
+]
+to_scenery = [
+    [1446, 3341, 0],
+    [1442, 3345, 0],
+    [1429, 3345, 0],
+    [1428, 3346, 0],
+    [1426, 3346, 0],
+    [1425, 3345, 0],
+    [1422, 3345, 0],
+    [1420, 3344, 0],
+    [1413, 3337, 0],
+]
+scenery_tick = 52
+to_totem = [
+    [1408, 3337, 0],
+    [1408, 3336, 0],
+    [1407, 3334, 0],
+    [1405, 3332, 0],
+    [1402, 3332, 0],
+    [1400, 3330, 0],
+]

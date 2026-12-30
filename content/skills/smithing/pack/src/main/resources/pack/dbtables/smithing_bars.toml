@@ -1,0 +1,109 @@
+[[dbtable.smithing_bars]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Smelt"
+
+[columns]
+smithXp = "INT"
+smithXpAlternate = "INT"
+prefix = "STRING"
+
+[[dbrow.bronze]]
+input = ["obj.tin_ore", "obj.copper_ore"]
+statReq = ["stat.smithing", 1]
+xp = 62
+output = "obj.bronze_bar"
+smithXp = 125
+prefix = "bronze"
+
+[[dbrow.blurite]]
+input = "obj.blurite_ore"
+statReq = ["stat.smithing", 13]
+xp = 80
+output = "obj.blurite_bar"
+smithXp = 175
+smithXpAlternate = 80
+prefix = "blurite"
+
+[[dbrow.iron]]
+input = "obj.iron_ore"
+statReq = ["stat.smithing", 15]
+xp = 125
+output = "obj.iron_bar"
+smithXp = 250
+prefix = "iron"
+
+[[dbrow.silver]]
+input = "obj.silver_ore"
+statReq = ["stat.smithing", 20]
+xp = 137
+output = "obj.silver_bar"
+smithXp = 500
+prefix = "silver"
+
+[[dbrow.lead]]
+input = [["obj.lead_ore", 2]]
+statReq = ["stat.smithing", 25]
+xp = 155
+output = "obj.lead_bar"
+smithXp = 0
+prefix = "lead"
+
+[[dbrow.steel]]
+input = ["obj.iron_ore", ["obj.coal", 2]]
+statReq = ["stat.smithing", 30]
+xp = 175
+output = "obj.steel_bar"
+smithXp = 375
+prefix = "steel"
+
+[[dbrow.gold]]
+input = "obj.gold_ore"
+statReq = ["stat.smithing", 40]
+xp = 225
+output = "obj.gold_bar"
+smithXp = 900
+smithXpAlternate = 562
+prefix = "gold"
+
+[[dbrow.lovakite]]
+input = ["obj.lovakite_ore", ["obj.coal", 2]]
+statReq = ["stat.smithing", 45]
+xp = 200
+output = "obj.lovakite_bar"
+smithXp = 600
+prefix = "shayzien"
+
+[[dbrow.mithril]]
+input = ["obj.mithril_ore", ["obj.coal", 4]]
+statReq = ["stat.smithing", 50]
+xp = 300
+output = "obj.mithril_bar"
+smithXp = 500
+prefix = "mithril"
+
+[[dbrow.adamantite]]
+input = ["obj.adamantite_ore", ["obj.coal", 6]]
+statReq = ["stat.smithing", 70]
+xp = 375
+output = "obj.adamantite_bar"
+smithXp = 625
+prefix = "adamant"
+
+[[dbrow.cupronickel]]
+input = ["obj.nickel_ore", ["obj.copper_ore", 2]]
+statReq = ["stat.smithing", 74]
+xp = 420
+output = "obj.cupronickel_bar"
+smithXp = 0
+prefix = "cupronickel"
+
+[[dbrow.runite]]
+input = ["obj.runite_ore", ["obj.coal", 8]]
+statReq = ["stat.smithing", 85]
+xp = 500
+output = "obj.runite_bar"
+smithXp = 750
+prefix = "rune"

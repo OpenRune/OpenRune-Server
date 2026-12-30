@@ -1,0 +1,103 @@
+[[dbtable.roguesden_section]]
+isServerOnly = true
+
+[columns]
+xp_tenths = "INT"
+areas = "COORDGRID"
+
+[[dbrow.roguesden_section_0]]
+xp_tenths = 0
+areas = [[3042, 4992, 1], [3071, 5008, 1]]
+
+[[dbrow.roguesden_section_1]]
+xp_tenths = 3
+areas = [[2992, 4992, 1], [3041, 5007, 1]]
+
+[[dbrow.roguesden_section_2]]
+xp_tenths = 7
+areas = [[2944, 4992, 1], [2991, 5015, 1]]
+
+[[dbrow.roguesden_section_3]]
+xp_tenths = 11
+areas = [
+    [2944, 5016, 1],
+    [2967, 5047, 1],
+    [2968, 5016, 1],
+    [2975, 5023, 1],
+    [2976, 5016, 1],
+    [2991, 5017, 1],
+]
+
+[[dbrow.roguesden_section_4]]
+xp_tenths = 14
+areas = [
+    [2944, 5048, 1],
+    [2959, 5087, 1],
+    [2960, 5048, 1],
+    [2967, 5071, 1],
+]
+
+[[dbrow.roguesden_section_5]]
+xp_tenths = 18
+areas = [
+    [2960, 5072, 1],
+    [2983, 5087, 1],
+    [2984, 5080, 1],
+    [3007, 5087, 1],
+    [2944, 5088, 1],
+    [3007, 5119, 1],
+]
+
+[[dbrow.roguesden_section_6]]
+xp_tenths = 31
+areas = [
+    [3024, 5072, 1],
+    [3031, 5079, 1],
+    [3008, 5080, 1],
+    [3031, 5119, 1],
+]
+
+[[dbrow.roguesden_section_7]]
+xp_tenths = 45
+areas = [[3032, 5064, 1], [3071, 5119, 1]]
+
+[[dbrow.roguesden_section_8]]
+xp_tenths = 58
+areas = [[3032, 5040, 1], [3071, 5063, 1]]
+
+[[dbrow.roguesden_section_9]]
+xp_tenths = 72
+areas = [
+    [3016, 5009, 1],
+    [3071, 5039, 1],
+    [2992, 5032, 1],
+    [3015, 5039, 1],
+]
+
+[[dbrow.roguesden_section_10]]
+xp_tenths = 100
+areas = [
+    [2992, 5008, 1],
+    [3015, 5031, 1],
+    [2976, 5018, 1],
+    [2991, 5023, 1],
+    [2984, 5040, 1],
+    [3007, 5079, 1],
+]
+
+[[dbrow.roguesden_section_11]]
+xp_tenths = 110
+areas = [
+    [2968, 5024, 1],
+    [2991, 5039, 1],
+    [2968, 5040, 1],
+    [2983, 5071, 1],
+    [3008, 5054, 1],
+    [3031, 5071, 1],
+    [3008, 5072, 1],
+    [3023, 5079, 1],
+]
+
+[[dbrow.roguesden_section_12]]
+xp_tenths = 120
+areas = [[3008, 5040, 1], [3031, 5053, 1]]

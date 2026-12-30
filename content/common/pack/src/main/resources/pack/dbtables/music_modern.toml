@@ -1,0 +1,39 @@
+[[dbtable.music_modern]]
+isServerOnly = true
+
+[columns]
+area = "STRING"
+tracks = "DBROW"
+auto_script = "BOOLEAN"
+
+[[dbrow.music_modern_lumbridge]]
+area = "lumbridge"
+tracks = [
+    "dbrow.music_autumn_voyage",
+    "dbrow.music_book_of_spells",
+    "dbrow.music_dream",
+    "dbrow.music_flute_salad",
+    "dbrow.music_harmony",
+    "dbrow.music_yesteryear",
+]
+auto_script = true
+
+[[dbrow.music_modern_death_office]]
+area = "death_office"
+tracks = "dbrow.music_restinpeace"
+auto_script = false
+
+[[dbrow.music_modern_camdozaal_ruins]]
+area = "camdozaal_ruins"
+tracks = "dbrow.music_camdozaal_ruins"
+auto_script = true
+
+[[dbrow.music_modern_camdozaal_vault]]
+area = "camdozaal_vault"
+tracks = "dbrow.music_camdozaal_vault"
+auto_script = true
+
+[[dbrow.music_modern_corsair_cove]]
+area = "corsair_cove"
+tracks = "dbrow.music_ontheshore"
+auto_script = true

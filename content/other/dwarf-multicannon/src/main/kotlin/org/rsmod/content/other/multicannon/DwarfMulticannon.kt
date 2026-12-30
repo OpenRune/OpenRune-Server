@@ -752,8 +752,8 @@ constructor(
         val broken: String = row.broken.internalName
         val fireSeqs: List<String> = row.fireSeqs.map { it.internalName }
         val turnSeqs: List<String> = row.turnSeqs.map { it.internalName }
-        val projectile: Int = row.projectile
-        val graniteProjectile: Int = row.graniteProjectile
+        val projectile: Int = row.projectile.id
+        val graniteProjectile: Int = row.graniteProjectile.id
         val ornamented: Boolean = row.rowId == ORNAMENT_KIT_ROW.asRSCM(RSCMType.DBROW)
     }
 

@@ -3,6 +3,7 @@ package dev.openrune.tools
 import dev.openrune.cache.tools.iftype.dsl.InterfaceInherit
 import dev.openrune.cache.tools.iftype.toml.loadInterfaceToml
 import dev.openrune.definition.dbtables.DBTable
+import dev.openrune.definition.dbtables.toml.DbTableToml
 import dev.openrune.gamevals.GameValProvider
 import dev.openrune.gamevals.GamevalDumper.childNames
 import dev.openrune.gamevals.GamevalDumper.standardizeName
@@ -46,7 +47,11 @@ internal object ProjectGamevalNames {
                 }
         }
 
-        for (table in baseTables + packs.flatMap { it.dbTableSchemas() }) {
+        val packTables = packs.flatMap { it.dbTableSchemas() } +
+            packs.mapNotNull { it.dbTableDirectory() }
+                .distinctBy { it.canonicalPath }
+                .flatMap { DbTableToml.decodeDirectory(it) }
+        for (table in baseTables + packTables) {
             val parent = table.rscmName ?: "table_${table.tableId}"
             val children = table.columns.map { (id, column) ->
                 (column.rscmName ?: "col_$id") to ((table.tableId shl 16) or id)

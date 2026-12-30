@@ -1,0 +1,67 @@
+[[dbtable.runecrafting_tiara]]
+isServerOnly = true
+
+[columns]
+item = "OBJ"
+alter = "LOC"
+xp = "INT"
+
+[[dbrow.runecrafting_tiara_air]]
+item = "obj.tiara_air"
+alter = "loc.air_altar"
+xp = 25
+
+[[dbrow.runecrafting_tiara_mind]]
+item = "obj.tiara_mind"
+alter = "loc.mind_altar"
+xp = 27
+
+[[dbrow.runecrafting_tiara_water]]
+item = "obj.tiara_water"
+alter = "loc.water_altar"
+xp = 30
+
+[[dbrow.runecrafting_tiara_earth]]
+item = "obj.tiara_earth"
+alter = "loc.earth_altar"
+xp = 32
+
+[[dbrow.runecrafting_tiara_fire]]
+item = "obj.tiara_fire"
+alter = "loc.fire_altar"
+xp = 35
+
+[[dbrow.runecrafting_tiara_body]]
+item = "obj.tiara_body"
+alter = "loc.body_altar"
+xp = 37
+
+[[dbrow.runecrafting_tiara_cosmic]]
+item = "obj.tiara_cosmic"
+alter = "loc.cosmic_altar"
+xp = 40
+
+[[dbrow.runecrafting_tiara_chaos]]
+item = "obj.tiara_chaos"
+alter = "loc.chaos_altar"
+xp = 42
+
+[[dbrow.runecrafting_tiara_nature]]
+item = "obj.tiara_nature"
+alter = "loc.nature_altar"
+xp = 45
+
+[[dbrow.runecrafting_tiara_law]]
+item = "obj.tiara_law"
+alter = "loc.law_altar"
+xp = 47
+
+[[dbrow.runecrafting_tiara_death]]
+item = "obj.tiara_death"
+alter = "loc.death_altar"
+xp = 50
+
+[[dbrow.runecrafting_tiara_wrath]]
+item = "obj.tiara_wrath"
+alter = "loc.wrath_altar"
+xp = 52
