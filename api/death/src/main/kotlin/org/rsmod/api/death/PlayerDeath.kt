@@ -67,9 +67,11 @@ constructor(
         val deathCoords = player.coords
         handleDeathDrops(player, deathCoords)
 
-        mes("Oh dear, you are dead!")
         midiSong("midi.silence")
-        player.midiJingle("jingle.death2", lengthMillis = 4_718)
+        if (hooked == null || !respawnPoint.announceDeath(player)) {
+            mes("Oh dear, you are dead!")
+            player.midiJingle("jingle.death2", lengthMillis = 4_718)
+        }
         telejump(randomRespawn ?: respawn, TeleportType.Exempt)
         resetAnim()
         resetPlayerState()
@@ -107,10 +109,12 @@ constructor(
         val context = buildContext(player, deathCoords, killer)
         val handling = handlingResolver.resolve(context)
 
-        val emptied = storageHooks.flatMap { it.empty(player, context.isPvpDeath) }
-        val result = drops.withLost(drops.selectDrops(player, context, handling), emptied)
-        drops.applyDrops(player, result, handling, deathCoords)
-        drops.spawnRemains(deathCoords, handling)
+        if (!handling.safe) {
+            val emptied = storageHooks.flatMap { it.empty(player, context.isPvpDeath) }
+            val result = drops.withLost(drops.selectDrops(player, context, handling), emptied)
+            drops.applyDrops(player, result, handling, deathCoords)
+            drops.spawnRemains(deathCoords, handling)
+        }
 
         player.attr.remove(DEATH_KILLER_ATTR)
         player.attr.remove(DEATH_CAUSE_ATTR)

@@ -1,0 +1,39 @@
+[[enum]]
+isServerOnly = true
+id = "enum.hunter_trap_limits"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+1 = 2
+40 = 3
+60 = 4
+80 = 5
+
+[[enum]]
+isServerOnly = true
+id = "enum.hunter_trap_prohibited_areas"
+keyType = "AREA"
+valueType = "STRING"
+
+[enum.values]
+# UNVERIFIED: that these lines and the one for indoors refuse the snares too (guess; the wiki has them for box traps)
+"area.hunter_trap_blast_furnace" = "The foreman won't be happy if you set up a trap here."
+"area.hunter_trap_dwarves" = "The dwarves won't be happy if you set up a trap here."
+"area.hunter_trap_wintertodt" = "Ignisia won't be happy if you setup a trap here."
+"area.hunter_trap_ungael" = "It's far too cold for you to setup a trap here."
+"area.hunter_trap_tempoross_cove" = "It's too wet and windy for you to set up a trap here."
+"area.hunter_trap_strange_force" = "A strange magical force won't let you setup a trap here."
+"area.hunter_trap_damp" = "It's far too damp for you to setup a trap here."
+"area.hunter_trap_ancient_power" = "An ancient power won't let you setup a trap here."
+"area.hunter_trap_underwater" = "It's just a little too damp for you to set up a trap here."
+"area.hunter_trap_vampyres" = "The vampyres won't be happy if you set up a trap here."
+"area.hunter_trap_shura" = "Shura won't be happy if you set up a trap here."
+"area.hunter_trap_nomad" = "Nomad won't be happy if you setup a trap here."
+"area.hunter_trap_ogres" = "The ogres won't be happy if you set up a trap here"
+"area.hunter_trap_soft_ground" = "The ground is too soft for you to set up a trap here."
+"area.hunter_trap_bank" = "You can't setup a trap here."
+"area.hunter_trap_wall_safes" = "There isn't anything to catch indoors!"
+# UNVERIFIED: the line on fairy rings, in the Lizardman Temple and in the Farming Guild (guess; the wiki has none)
+"area.hunter_trap_no_trap" = "You can't lay a trap here."
+"area.farming_guild_advanced" = "You can't lay a trap here."
