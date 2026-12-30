@@ -9,16 +9,15 @@ import org.rsmod.map.CoordGrid
 public object ChartingData {
     public const val FULL_BONUS_XP: Int = 100000
 
-    private val xp: EnumTypeMap<Int, Int> by lazy { intEnum("enum.sailing_charting_xp") }
+    private val xp: EnumTypeMap<Int, Int> = intEnum("enum.sailing_charting_xp")
 
-    private val seaBonusXp: EnumTypeMap<Int, Int> by lazy { intEnum("enum.sailing_charting_sea_bonus_xp") }
+    private val seaBonusXp: EnumTypeMap<Int, Int> = intEnum("enum.sailing_charting_sea_bonus_xp")
 
-    private val oceanBonusXp: EnumTypeMap<Int, Int> by lazy { intEnum("enum.sailing_charting_ocean_bonus_xp") }
+    private val oceanBonusXp: EnumTypeMap<Int, Int> = intEnum("enum.sailing_charting_ocean_bonus_xp")
 
     /** Each task's data by its `sailing_charting_core` row. */
-    public val spots: Map<Int, ChartingSpotData> by lazy {
+    public val spots: Map<Int, ChartingSpotData> =
         SailingChartingSpotRow.all().associate { it.task.rowId to it.toData() }
-    }
 
     public fun xp(type: ChartingType): Int = xp[type.table] ?: 0
 

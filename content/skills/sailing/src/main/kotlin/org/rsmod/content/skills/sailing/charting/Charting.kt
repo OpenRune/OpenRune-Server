@@ -92,11 +92,11 @@ public object Charting {
     public const val TUTOR_MET: String = "varbit.sailing_charting_tutor_met"
     private const val SPOT_WORDS = 12
 
-    public val seas: Map<Int, ChartingSea> by lazy { loadSeas() }
+    public val seas: Map<Int, ChartingSea> = loadSeas()
 
-    public val spots: Map<Int, ChartingSpot> by lazy { loadSpots() }
+    public val spots: Map<Int, ChartingSpot> = loadSpots()
 
-    public val spotsByKey: Map<String, ChartingSpot> by lazy { spots.values.associateBy { it.key } }
+    public val spotsByKey: Map<String, ChartingSpot> = spots.values.associateBy { it.key }
 
     public fun spot(key: String): ChartingSpot? = spotsByKey[key]
 
