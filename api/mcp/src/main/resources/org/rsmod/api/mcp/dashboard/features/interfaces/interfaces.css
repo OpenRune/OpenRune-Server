@@ -1,0 +1,59 @@
+.inspect { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr) auto; padding: 0 0 0 24px; }
+
+.tree { min-height: 0; overflow: auto; margin-bottom: 16px; padding: 4px; border: 1px solid var(--border); border-radius: var(--radius); }
+.tree-row { display: flex; align-items: center; gap: 6px; min-height: 28px; padding-right: 8px; border-radius: var(--radius-small); color: var(--text); }
+.tree-row:hover { background: var(--neutral); text-decoration: none; }
+.tree-row[aria-current] { background: var(--selected); }
+.tree-row[aria-current] .tree-name { color: var(--link); }
+.tree-row[data-hidden] { opacity: .55; }
+.tree-row > a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 28px; color: inherit; }
+.tree-row > a:hover { text-decoration: none; }
+.tree-row .icon { color: var(--text-subtle); }
+.tree-row:not(.tree-interface) { padding-left: calc((var(--depth) - 1) * 14px + 4px); }
+.tree-interface { padding-left: 6px; font-weight: 600; }
+.tree-name { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-id { margin-left: auto; color: var(--text-subtlest); font-size: 12px; font-weight: 400; }
+.tree-text { flex: 1; min-width: 0; overflow: hidden; color: var(--text-subtlest); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.tree-toggle, .tree-space { flex: none; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-small); background: none; }
+.tree-toggle:hover { background: var(--neutral-hovered); }
+.tree-empty { padding: 8px 12px; color: var(--text-subtlest); }
+
+.inspect-middle { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 0 24px 24px; }
+.inspect-middle > * { flex: none; }
+.preview { position: relative; overflow: hidden; align-self: center; width: min(100%, calc(var(--width) * 2), calc((100dvh - 300px) * var(--ratio))); border: 1px solid var(--border); border-radius: var(--radius); background: #1e1f21; cursor: crosshair; }
+.preview img { position: absolute; max-width: none; user-select: none; }
+.preview-hint { color: var(--text-subtlest); font-size: 12px; text-align: center; }
+.outline { position: absolute; border: 1px solid #fff; outline: 1px solid var(--brand); pointer-events: none; }
+.outline[data-selected] { border: 0; outline: 2px solid var(--brand); background: #1868db2e; box-shadow: 0 0 0 3px #ffffffb3; }
+
+.properties { width: 320px; min-height: 0; overflow-y: auto; padding: 0 24px 24px 20px; border-left: 1px solid var(--border); }
+.properties h2 { display: flex; align-items: center; gap: 8px; min-height: 32px; font-size: 16px; line-height: 20px; overflow-wrap: anywhere; }
+.properties h3 { margin-top: 20px; font-size: 14px; }
+.properties dl { display: grid; grid-template-columns: 84px minmax(0, 1fr); row-gap: 8px; margin-top: 8px; }
+.properties dt { color: var(--text-subtle); }
+.properties dd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+.properties-copy, .properties-changes { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0 0 -12px; }
+.properties fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 0; padding: 0; border: 0; }
+.properties fieldset > .button { grid-column: 1 / -1; }
+.properties fieldset:disabled { opacity: .5; }
+.field[data-changed] .input { border-color: var(--brand); background: var(--selected); }
+
+@media (max-width: 1280px) {
+	.inspect { grid-template: auto minmax(0, 1fr) / 260px minmax(0, 1fr); }
+	.tree { grid-row: 1 / 3; }
+	.inspect-middle { padding-bottom: 16px; }
+	.preview { width: min(100%, calc(var(--width) * 2), calc(40dvh * var(--ratio))); }
+	.properties { width: auto; margin-left: 24px; padding: 12px 24px 24px 0; border: 0; border-top: 1px solid var(--border); }
+	.properties fieldset { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+}
+
+@media (max-width: 1023px) {
+	.inspect { flex: none; grid-template: none / minmax(0, 1fr); padding: 0 24px 24px; gap: 16px; }
+	.tree { grid-row: auto; max-height: 45dvh; margin: 0; overscroll-behavior: contain; }
+	.inspect-middle, .properties { margin: 0; padding: 0; border: 0; overflow: visible; }
+	.preview { width: min(100%, calc(var(--width) * 2)); }
+}
+
+@media (max-width: 640px) {
+	.inspect { padding-inline: 16px; }
+}

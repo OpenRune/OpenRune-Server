@@ -1,0 +1,52 @@
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url("../fonts/inter.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 100 800; font-display: swap; src: url("../fonts/jetbrains-mono.woff2") format("woff2"); }
+
+/* Values of the light theme in Atlassian's published design tokens (@atlaskit/tokens 20.17). */
+:root {
+	color-scheme: light;
+
+	--text: #292a2e;
+	--text-subtle: #505258;
+	--text-subtlest: #6b6e76;
+	--link: #1868db;
+
+	--surface: #fff;
+	--surface-sunken: #f8f8f8;
+	--surface-hovered: #f0f1f2;
+	--neutral: #0515240f;
+	--neutral-hovered: #0b120e24;
+
+	--border: #0b120e24;
+	--border-input: #8c8f97;
+	--focus: #4688ec;
+
+	--selected: #e9f2fe;
+	--selected-hovered: #cfe1fd;
+	--brand: #1868db;
+	--brand-hovered: #1558bc;
+
+	--success: #efffd6;
+	--success-text: #4c6b1f;
+	--success-chart: #82b536;
+	--danger: #ffeceb;
+	--danger-text: #ae2e24;
+	--danger-bold: #c9372c;
+	--danger-chart: #e2483d;
+	--warning: #fff5db;
+	--warning-text: #9e4c00;
+
+	/* One colour per type of call, checked for colour blindness in this order on white. */
+	--read: #357de8;
+	--action: #22a06b;
+	--wait: #af59e1;
+	--screenshot: #e06c00;
+
+	--sans: "Atlassian Sans", "Inter", ui-sans-serif, "Segoe UI", sans-serif;
+	--mono: "Atlassian Mono", "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+	--radius-small: 4px;
+	--radius: 6px;
+	--radius-large: 8px;
+	--shadow-overlay: 0 8px 12px #1e1f2126, 0 0 1px #1e1f214f;
+	--quick: 120ms;
+}
