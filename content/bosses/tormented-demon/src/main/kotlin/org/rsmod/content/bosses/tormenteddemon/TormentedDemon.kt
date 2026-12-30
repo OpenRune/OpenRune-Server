@@ -95,9 +95,7 @@ constructor(deps: BossDeps, private val routeFactory: RouteFactory) : BossPlugin
 
     override val spec =
         boss("npc.tormented_demon_1", "npc.tormented_demon_2") {
-            stats(
-                attackRate = TormentedDemonMechanics.SOLO_ATTACK_RATE,
-            )
+            stats(attackRate = TormentedDemonMechanics.ATTACK_RATE)
 
             val melee =
                 ability("melee") {
@@ -364,7 +362,7 @@ constructor(deps: BossDeps, private val routeFactory: RouteFactory) : BossPlugin
         private const val MELEE_RANGE_TILES = 1
         private const val RETREAT_DISTANCE = 3
 
-        private const val PRAYER_STALL_TICKS = 6
+        private const val PRAYER_STALL_TICKS = 5
         private const val DEFENCELESS_DELAY_TICKS = 30
         private const val DEFENCELESS_MODEL_1 = 55475
         private const val DEFENCELESS_MODEL_2 = 55474
@@ -402,7 +400,7 @@ constructor(deps: BossDeps, private val routeFactory: RouteFactory) : BossPlugin
 }
 
 internal object TormentedDemonMechanics {
-    const val SOLO_ATTACK_RATE: Int = 4
+    const val ATTACK_RATE: Int = 6
     const val PRAYER_SWAP_DAMAGE: Int = 150
 
     fun shouldSwapPrayer(damageSinceSwap: Int): Boolean = damageSinceSwap >= PRAYER_SWAP_DAMAGE
