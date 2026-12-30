@@ -84,6 +84,46 @@ class InstanceRegionProtectionTest {
         }
 
     @Test
+    fun GameTestState.`guest keeps the room when its owner joins another`() =
+        runInjectedGameTest(Deps::class) { deps ->
+            val manager = deps.manager
+            val tick = mapClock.cycle
+            val spec = SPEC.copy(maxPlayers = 2)
+
+            fun createAndEnter(owner: Player): InstanceSession {
+                val created = manager.create(owner, KEY, spec, InstanceAccess.Friends, tick)
+                check(created is InstanceManager.Result.Created) { "Create failed: $created" }
+                owner.coords = created.enter
+                manager.finalizeEntry(owner, created.session, tick)
+                return created.session
+            }
+
+            fun joinAndEnter(visitor: Player, session: InstanceSession) {
+                val joined = manager.join(visitor, session, tick)
+                check(joined is InstanceManager.Result.Joined) { "Join failed: $joined" }
+                visitor.coords = joined.enter
+                manager.finalizeEntry(visitor, session, tick)
+            }
+
+            val session = createAndEnter(player)
+            val guest = registerPlayer()
+            joinAndEnter(guest, session)
+            player.coords = manager.leave(player, session, tick)
+
+            val other = createAndEnter(registerPlayer())
+            joinAndEnter(player, other)
+            removeInactiveRegions()
+
+            assertEquals(other, manager.sessionForPlayer(player))
+            assertEquals(session, manager.sessionForPlayer(guest))
+            assertTrue(deps.isValid(session)) { "Occupied region was released." }
+
+            guest.coords = manager.leave(guest, session, tick)
+            assertNull(manager.sessionForId(session.id))
+            assertEquals(other, manager.sessionForPlayer(player))
+        }
+
+    @Test
     fun GameTestState.`logout outside an entered room keeps its reclaim window`() =
         runInjectedGameTest(Deps::class) { deps ->
             val manager = deps.manager
