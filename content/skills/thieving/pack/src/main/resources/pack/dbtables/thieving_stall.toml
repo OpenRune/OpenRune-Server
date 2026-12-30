@@ -1,0 +1,587 @@
+[[dbtable.thieving_stall]]
+isServerOnly = true
+
+[columns]
+loc = "LOC"
+empty_loc = "LOC"
+level = "INT"
+xp = "INT"
+restock_ticks = "INT"
+guards = "NPC"
+attempt_message = "STRING"
+owners = "NPC"
+rocky_chance = "INT"
+
+[[dbrow.thieving_stall_seed]]
+loc = "loc.seed_stall"
+level = 27
+xp = 100
+restock_ticks = 4
+guards = "npc.farming_market_guard"
+attempt_message = "You attempt to steal some seeds from the seed merchant's stall."
+owners = "npc.seed_merchant"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_wine]]
+loc = "loc.rag_market_stall"
+empty_loc = "loc.rag_market_stall_empty"
+level = 22
+xp = 270
+restock_ticks = 8
+guards = "npc.farming_market_guard"
+attempt_message = "You attempt to steal something from the wine merchant's stall."
+owners = "npc.rag_wine_merchant"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_ardougne_baker]]
+loc = "loc.cakethiefstall"
+empty_loc = "loc.bakerymarket"
+level = 5
+xp = 160
+restock_ticks = 4
+guards = [
+    "npc.ardougne_guard",
+    "npc.ardougne_guard_variant01",
+    "npc.ardougne_guard_f",
+    "npc.ardougne_guard_f_variant01",
+    "npc.knight_of_ardougne",
+    "npc.knight_of_ardougne_f",
+    "npc.paladin2",
+    "npc.paladin_f_variant01",
+]
+owners = [
+    "npc.baker_merchant_ardougne",
+    "npc.baker_merchant_ardougne2",
+    "npc.baker_merchant",
+]
+rocky_chance = 124066
+
+[[dbrow.thieving_stall_varrock_tea]]
+loc = "loc.tea_stall"
+empty_loc = "loc.market"
+level = 5
+xp = 160
+restock_ticks = 4
+owners = "npc.tea_seller"
+rocky_chance = 68926
+
+[[dbrow.thieving_stall_ardougne_silk]]
+loc = "loc.silkthiefstall"
+empty_loc = "loc.market"
+level = 20
+xp = 240
+restock_ticks = 8
+guards = [
+    "npc.ardougne_guard",
+    "npc.ardougne_guard_variant01",
+    "npc.ardougne_guard_f",
+    "npc.ardougne_guard_f_variant01",
+    "npc.knight_of_ardougne",
+    "npc.knight_of_ardougne_f",
+    "npc.paladin2",
+    "npc.paladin_f_variant01",
+]
+owners = ["npc.silk_merchant_ardougne", "npc.silk_merchant"]
+rocky_chance = 68926
+
+[[dbrow.thieving_stall_ardougne_fur]]
+loc = "loc.furthiefstall"
+empty_loc = "loc.furmarket"
+level = 35
+xp = 450
+restock_ticks = 12
+guards = [
+    "npc.ardougne_guard",
+    "npc.ardougne_guard_variant01",
+    "npc.ardougne_guard_f",
+    "npc.ardougne_guard_f_variant01",
+    "npc.knight_of_ardougne",
+    "npc.knight_of_ardougne_f",
+    "npc.paladin2",
+    "npc.paladin_f_variant01",
+]
+owners = ["npc.fur_merchant_ardougne", "npc.fur_merchant"]
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_ardougne_silver]]
+loc = "loc.silverthiefstall"
+empty_loc = "loc.market"
+level = 50
+xp = 2050
+restock_ticks = 32
+guards = [
+    "npc.ardougne_guard",
+    "npc.ardougne_guard_variant01",
+    "npc.ardougne_guard_f",
+    "npc.ardougne_guard_f_variant01",
+    "npc.knight_of_ardougne",
+    "npc.knight_of_ardougne_f",
+    "npc.paladin2",
+    "npc.paladin_f_variant01",
+]
+owners = "npc.silver_merchant_ardougne"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_ardougne_spice]]
+loc = "loc.spicethiefstall"
+empty_loc = "loc.spicemarket"
+level = 65
+xp = 920
+restock_ticks = 10
+guards = [
+    "npc.ardougne_guard",
+    "npc.ardougne_guard_variant01",
+    "npc.ardougne_guard_f",
+    "npc.ardougne_guard_f_variant01",
+    "npc.knight_of_ardougne",
+    "npc.knight_of_ardougne_f",
+    "npc.paladin2",
+    "npc.paladin_f_variant01",
+]
+owners = ["npc.spice_merchant_ardougne", "npc.spice_merchant"]
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_ardougne_gem]]
+loc = "loc.gemthiefstall"
+empty_loc = "loc.gemmarket"
+level = 75
+xp = 4080
+restock_ticks = 100
+guards = [
+    "npc.ardougne_guard",
+    "npc.ardougne_guard_variant01",
+    "npc.ardougne_guard_f",
+    "npc.ardougne_guard_f_variant01",
+    "npc.knight_of_ardougne",
+    "npc.knight_of_ardougne_f",
+    "npc.paladin2",
+    "npc.paladin_f_variant01",
+]
+owners = ["npc.gem_merchant_ardougne", "npc.gem_merchant"]
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_prif_silk]]
+loc = "loc.prif_marketstall_silk"
+empty_loc = "loc.prif_marketstall_empty"
+level = 20
+xp = 240
+restock_ticks = 8
+guards = [
+    "npc.prif_guard0",
+    "npc.prif_guard1",
+    "npc.prif_guard2",
+    "npc.prif_guard3",
+    "npc.prif_guard4",
+    "npc.prif_guard5",
+    "npc.prif_guard6",
+    "npc.prif_guard7",
+    "npc.prif_city_guard",
+]
+owners = "npc.prif_silk"
+rocky_chance = 68926
+
+[[dbrow.thieving_stall_prif_silver]]
+loc = "loc.prif_marketstall_silver"
+empty_loc = "loc.prif_marketstall_empty"
+level = 50
+xp = 2050
+restock_ticks = 32
+guards = [
+    "npc.prif_guard0",
+    "npc.prif_guard1",
+    "npc.prif_guard2",
+    "npc.prif_guard3",
+    "npc.prif_guard4",
+    "npc.prif_guard5",
+    "npc.prif_guard6",
+    "npc.prif_guard7",
+    "npc.prif_city_guard",
+]
+owners = "npc.prif_silver"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_prif_spice]]
+loc = "loc.prif_marketstall_spice"
+empty_loc = "loc.prif_marketstall_empty"
+level = 65
+xp = 920
+restock_ticks = 10
+guards = [
+    "npc.prif_guard0",
+    "npc.prif_guard1",
+    "npc.prif_guard2",
+    "npc.prif_guard3",
+    "npc.prif_guard4",
+    "npc.prif_guard5",
+    "npc.prif_guard6",
+    "npc.prif_guard7",
+    "npc.prif_city_guard",
+]
+owners = "npc.prif_spice"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_prif_gem]]
+loc = "loc.prif_marketstall_gem"
+empty_loc = "loc.prif_marketstall_empty"
+level = 75
+xp = 4080
+restock_ticks = 100
+guards = [
+    "npc.prif_guard0",
+    "npc.prif_guard1",
+    "npc.prif_guard2",
+    "npc.prif_guard3",
+    "npc.prif_guard4",
+    "npc.prif_guard5",
+    "npc.prif_guard6",
+    "npc.prif_guard7",
+    "npc.prif_city_guard",
+]
+owners = "npc.prif_gem"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_rellekka_fish]]
+loc = "loc.viking_fish_market"
+empty_loc = "loc.viking_market"
+level = 42
+xp = 420
+restock_ticks = 12
+guards = "npc.viking_guard"
+owners = "npc.viking_fish_monger"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_rellekka_fur]]
+loc = "loc.viking_fur_market"
+empty_loc = "loc.viking_market"
+level = 35
+xp = 450
+restock_ticks = 12
+guards = "npc.viking_guard"
+owners = "npc.viking_fur_monger"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_miscellania_fish]]
+loc = "loc.misc_fish_market"
+level = 42
+xp = 420
+restock_ticks = 12
+guards = "npc.royal_misc_guard"
+owners = "npc.misc_fish_monger"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_miscellania_veg]]
+loc = "loc.misc_veg_market"
+level = 2
+xp = 100
+restock_ticks = 2
+guards = "npc.royal_misc_guard"
+owners = "npc.misc_veg_monger"
+rocky_chance = 206777
+
+[[dbrow.thieving_stall_etceteria_fish]]
+loc = "loc.etc_fish_market"
+level = 42
+xp = 420
+restock_ticks = 12
+guards = ["npc.etc_guard1", "npc.etc_guard2"]
+owners = "npc.etc_fish_monger"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_etceteria_veg]]
+loc = "loc.etc_veg_market"
+level = 2
+xp = 100
+restock_ticks = 2
+guards = ["npc.etc_guard1", "npc.etc_guard2"]
+owners = "npc.etc_veg_monger"
+rocky_chance = 206777
+
+[[dbrow.thieving_stall_keldagrim_bakery]]
+loc = "loc.dwarf_market_bakery"
+empty_loc = "loc.dwarf_market_empty_stall"
+level = 5
+xp = 160
+restock_ticks = 16
+guards = [
+    "npc.dwarf_city_black_guard1",
+    "npc.dwarf_city_black_guard2",
+    "npc.dwarf_city_black_guard3",
+    "npc.dwarf_city_black_guard4",
+]
+owners = "npc.dwarf_city_shop_bakery"
+rocky_chance = 124066
+
+[[dbrow.thieving_stall_keldagrim_crafting]]
+loc = "loc.dwarf_market_crafting"
+empty_loc = "loc.dwarf_market_empty_stall"
+level = 5
+xp = 200
+restock_ticks = 8
+guards = [
+    "npc.dwarf_city_black_guard1",
+    "npc.dwarf_city_black_guard2",
+    "npc.dwarf_city_black_guard3",
+    "npc.dwarf_city_black_guard4",
+]
+owners = "npc.dwarf_city_shop_craft"
+rocky_chance = 47718
+
+[[dbrow.thieving_stall_ape_atoll_crafting]]
+loc = "loc.mm_stall_crafting"
+level = 5
+xp = 200
+restock_ticks = 8
+rocky_chance = 47718
+
+[[dbrow.thieving_stall_keldagrim_crossbow]]
+loc = "loc.xbows_dwarf_market"
+level = 49
+xp = 520
+restock_ticks = 8
+guards = [
+    "npc.dwarf_city_black_guard1",
+    "npc.dwarf_city_black_guard2",
+    "npc.dwarf_city_black_guard3",
+    "npc.dwarf_city_black_guard4",
+]
+owners = "npc.xbows_sales_dwarf_keldegrim"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_keldagrim_silver]]
+loc = "loc.dwarf_market_silver"
+empty_loc = "loc.dwarf_market_empty_stall"
+level = 50
+xp = 2050
+restock_ticks = 32
+guards = [
+    "npc.dwarf_city_black_guard1",
+    "npc.dwarf_city_black_guard2",
+    "npc.dwarf_city_black_guard3",
+    "npc.dwarf_city_black_guard4",
+]
+owners = "npc.dwarf_city_shop_silver"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_keldagrim_gem]]
+loc = "loc.dwarf_market_gems"
+empty_loc = "loc.dwarf_market_empty_stall"
+level = 75
+xp = 4080
+restock_ticks = 100
+guards = [
+    "npc.dwarf_city_black_guard1",
+    "npc.dwarf_city_black_guard2",
+    "npc.dwarf_city_black_guard3",
+    "npc.dwarf_city_black_guard4",
+]
+owners = "npc.dwarf_city_shop_gems"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_hosidius_bread]]
+loc = "loc.hos_stall_bread"
+empty_loc = "loc.hos_stall_empty"
+level = 5
+xp = 160
+restock_ticks = 4
+rocky_chance = 124066
+
+[[dbrow.thieving_stall_hosidius_fruit]]
+loc = "loc.hos_fruit_stall_02"
+empty_loc = "loc.hos_fruit_stall"
+level = 25
+xp = 285
+restock_ticks = 4
+guards = "npc.hosidius_guarddog"
+rocky_chance = 124066
+
+[[dbrow.thieving_stall_warrens_fish]]
+loc = "loc.fish_stall_warrens"
+level = 42
+xp = 420
+restock_ticks = 12
+guards = "npc.warrens_thief_stall"
+owners = "npc.warrens_fishmonger"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_fortis_baker]]
+loc = "loc.fortis_market_stall_bakers"
+empty_loc = "loc.fortis_market_stall"
+level = 5
+xp = 160
+restock_ticks = 4
+guards = [
+    "npc.varlamore_guard_m_1",
+    "npc.varlamore_guard_f_1",
+    "npc.varlamore_guard_m_2",
+    "npc.varlamore_guard_f_2",
+    "npc.varlamore_guard_m_3",
+    "npc.varlamore_guard_f_3",
+    "npc.varlamore_guard_m_4",
+    "npc.varlamore_guard_f_4",
+    "npc.varlamore_guard_m_5",
+    "npc.varlamore_guard_f_5",
+]
+owners = "npc.fortis_shop_baker"
+rocky_chance = 124066
+
+[[dbrow.thieving_stall_fortis_silk]]
+loc = "loc.fortis_market_stall_silk"
+empty_loc = "loc.fortis_market_stall"
+level = 20
+xp = 240
+restock_ticks = 8
+guards = [
+    "npc.varlamore_guard_m_1",
+    "npc.varlamore_guard_f_1",
+    "npc.varlamore_guard_m_2",
+    "npc.varlamore_guard_f_2",
+    "npc.varlamore_guard_m_3",
+    "npc.varlamore_guard_f_3",
+    "npc.varlamore_guard_m_4",
+    "npc.varlamore_guard_f_4",
+    "npc.varlamore_guard_m_5",
+    "npc.varlamore_guard_f_5",
+]
+owners = "npc.fortis_shop_silk"
+rocky_chance = 68926
+
+[[dbrow.thieving_stall_fortis_fur]]
+loc = "loc.fortis_market_stall_fur"
+empty_loc = "loc.fortis_market_stall"
+level = 35
+xp = 450
+restock_ticks = 12
+guards = [
+    "npc.varlamore_guard_m_1",
+    "npc.varlamore_guard_f_1",
+    "npc.varlamore_guard_m_2",
+    "npc.varlamore_guard_f_2",
+    "npc.varlamore_guard_m_3",
+    "npc.varlamore_guard_f_3",
+    "npc.varlamore_guard_m_4",
+    "npc.varlamore_guard_f_4",
+    "npc.varlamore_guard_m_5",
+    "npc.varlamore_guard_f_5",
+]
+owners = "npc.fortis_shop_fur"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_fortis_spice]]
+loc = "loc.fortis_market_stall_spice"
+empty_loc = "loc.fortis_market_stall"
+level = 65
+xp = 920
+restock_ticks = 10
+guards = [
+    "npc.varlamore_guard_m_1",
+    "npc.varlamore_guard_f_1",
+    "npc.varlamore_guard_m_2",
+    "npc.varlamore_guard_f_2",
+    "npc.varlamore_guard_m_3",
+    "npc.varlamore_guard_f_3",
+    "npc.varlamore_guard_m_4",
+    "npc.varlamore_guard_f_4",
+    "npc.varlamore_guard_m_5",
+    "npc.varlamore_guard_f_5",
+]
+owners = "npc.fortis_shop_spices"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_fortis_gem]]
+loc = "loc.fortis_market_stall_gems"
+empty_loc = "loc.fortis_market_stall"
+level = 75
+xp = 4080
+restock_ticks = 100
+guards = [
+    "npc.varlamore_guard_m_1",
+    "npc.varlamore_guard_f_1",
+    "npc.varlamore_guard_m_2",
+    "npc.varlamore_guard_f_2",
+    "npc.varlamore_guard_m_3",
+    "npc.varlamore_guard_f_3",
+    "npc.varlamore_guard_m_4",
+    "npc.varlamore_guard_f_4",
+    "npc.varlamore_guard_m_5",
+    "npc.varlamore_guard_f_5",
+]
+owners = "npc.fortis_shop_gems"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_sophanem_tea]]
+loc = "loc.icthalarins_tea_stall"
+empty_loc = "loc.icthalarins_market"
+level = 5
+xp = 160
+restock_ticks = 4
+rocky_chance = 68926
+
+[[dbrow.thieving_stall_contact_tea]]
+loc = "loc.contact_tea_stall"
+empty_loc = "loc.contact_market"
+level = 5
+xp = 160
+restock_ticks = 4
+rocky_chance = 68926
+
+[[dbrow.thieving_stall_shayzien_silk]]
+loc = "loc.shayzien_silk_stall"
+level = 20
+xp = 240
+restock_ticks = 8
+rocky_chance = 68926
+
+[[dbrow.thieving_stall_ape_atoll_food]]
+loc = "loc.mm_stall_food"
+level = 5
+xp = 160
+restock_ticks = 6
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_ape_atoll_general]]
+loc = "loc.mm_stall_general"
+level = 5
+xp = 250
+restock_ticks = 8
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_ape_atoll_magic]]
+loc = "loc.mm_stall_magic"
+level = 65
+xp = 900
+restock_ticks = 12
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_ape_atoll_scimitar]]
+loc = "loc.mm_stall_scimitar"
+level = 65
+xp = 2100
+restock_ticks = 32
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_gutanoth_counter]]
+loc = "loc.rockcounter_withcakes"
+empty_loc = "loc.empty_rock_cake_counter"
+level = 15
+xp = 64
+restock_ticks = 12
+owners = "npc.ogre_merchant"
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_mor_ul_rek_gem]]
+loc = "loc.tzhaar_shopcounter_gem"
+empty_loc = "loc.tzhaar_shopcounter_empty"
+level = 75
+xp = 4080
+restock_ticks = 175
+owners = ["npc.tzhaar_merchant_cityoreandgem", "npc.tzhaar_merchant_oreandgem"]
+rocky_chance = 36490
+
+[[dbrow.thieving_stall_mor_ul_rek_ore]]
+loc = "loc.tzhaar_shopcounter_ore"
+empty_loc = "loc.tzhaar_shopcounter_empty"
+level = 82
+xp = 3500
+restock_ticks = 50
+owners = ["npc.tzhaar_merchant_cityoreandgem", "npc.tzhaar_merchant_oreandgem"]
+rocky_chance = 36490

@@ -1,0 +1,1467 @@
+[[dbtable.potion]]
+isServerOnly = true
+
+[columns]
+key = "STRING"
+name = "STRING"
+items = "OBJ"
+empty = "OBJ"
+effect = "DBROW"
+category = { type = "STRING", default = "potion" }
+wilderness_only = { type = "BOOLEAN", default = false }
+mix = { type = "BOOLEAN", default = false }
+heal = { type = "INT", default = 0 }
+drink_delay = { type = "INT", default = 3 }
+combat_delay = { type = "INT", default = 0 }
+minigame_only = { type = "STRING", default = "" }
+raid_only = { type = "STRING", default = "" }
+
+[[dbrow.attack_potion]]
+key = "attack_potion"
+name = "Attack potion"
+items = [
+    "obj.4dose1attack",
+    "obj.3dose1attack",
+    "obj.2dose1attack",
+    "obj.1dose1attack",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_attack_boost"
+
+[[dbrow.antipoison]]
+key = "antipoison"
+name = "Antipoison"
+items = [
+    "obj.4doseantipoison",
+    "obj.3doseantipoison",
+    "obj.2doseantipoison",
+    "obj.1doseantipoison",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_antipoison"
+
+[[dbrow.strength_potion]]
+key = "strength_potion"
+name = "Strength potion"
+items = [
+    "obj.strength4",
+    "obj.3dose1strength",
+    "obj.2dose1strength",
+    "obj.1dose1strength",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_strength_boost"
+
+[[dbrow.restore_potion]]
+key = "restore_potion"
+name = "Restore potion"
+items = [
+    "obj.4dosestatrestore",
+    "obj.3dosestatrestore",
+    "obj.2dosestatrestore",
+    "obj.1dosestatrestore",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_restore_potion"
+
+[[dbrow.energy_potion]]
+key = "energy_potion"
+name = "Energy potion"
+items = [
+    "obj.4dose1energy",
+    "obj.3dose1energy",
+    "obj.2dose1energy",
+    "obj.1dose1energy",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_energy_restore"
+
+[[dbrow.defence_potion]]
+key = "defence_potion"
+name = "Defence potion"
+items = [
+    "obj.4dose1defense",
+    "obj.3dose1defense",
+    "obj.2dose1defense",
+    "obj.1dose1defense",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_defence_boost"
+
+[[dbrow.agility_potion]]
+key = "agility_potion"
+name = "Agility potion"
+items = [
+    "obj.4dose1agility",
+    "obj.3dose1agility",
+    "obj.2dose1agility",
+    "obj.1dose1agility",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_agility_boost"
+
+[[dbrow.combat_potion]]
+key = "combat_potion"
+name = "Combat potion"
+items = [
+    "obj.4dosecombat",
+    "obj.3dosecombat",
+    "obj.2dosecombat",
+    "obj.1dosecombat",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_combat_boost"
+
+[[dbrow.prayer_potion]]
+key = "prayer_potion"
+name = "Prayer potion"
+items = [
+    "obj.4doseprayerrestore",
+    "obj.3doseprayerrestore",
+    "obj.2doseprayerrestore",
+    "obj.1doseprayerrestore",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_prayer_restore"
+
+[[dbrow.prayer_regeneration]]
+key = "prayer_regeneration"
+name = "Prayer regeneration potion"
+items = [
+    "obj.4dose1prayer_regeneration",
+    "obj.3dose1prayer_regeneration",
+    "obj.2dose1prayer_regeneration",
+    "obj.1dose1prayer_regeneration",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_prayer_regeneration"
+
+[[dbrow.super_attack]]
+key = "super_attack"
+name = "Super attack"
+items = [
+    "obj.4dose2attack",
+    "obj.3dose2attack",
+    "obj.2dose2attack",
+    "obj.1dose2attack",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_attack_boost"
+
+[[dbrow.superantipoison]]
+key = "superantipoison"
+name = "Superantipoison"
+items = [
+    "obj.4dose2antipoison",
+    "obj.3dose2antipoison",
+    "obj.2dose2antipoison",
+    "obj.1dose2antipoison",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_superantipoison"
+
+[[dbrow.fishing_potion]]
+key = "fishing_potion"
+name = "Fishing potion"
+items = [
+    "obj.4dosefisherspotion",
+    "obj.3dosefisherspotion",
+    "obj.2dosefisherspotion",
+    "obj.1dosefisherspotion",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_fishing_boost"
+
+[[dbrow.super_energy]]
+key = "super_energy"
+name = "Super energy"
+items = [
+    "obj.4dose2energy",
+    "obj.3dose2energy",
+    "obj.2dose2energy",
+    "obj.1dose2energy",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_energy_restore"
+
+[[dbrow.hunter_potion]]
+key = "hunter_potion"
+name = "Hunter potion"
+items = [
+    "obj.4dosehunting",
+    "obj.3dosehunting",
+    "obj.2dosehunting",
+    "obj.1dosehunting",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_hunter_boost"
+
+[[dbrow.super_strength]]
+key = "super_strength"
+name = "Super strength"
+items = [
+    "obj.4dose2strength",
+    "obj.3dose2strength",
+    "obj.2dose2strength",
+    "obj.1dose2strength",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_strength_boost"
+
+[[dbrow.super_restore]]
+key = "super_restore"
+name = "Super restore"
+items = [
+    "obj.4dose2restore",
+    "obj.3dose2restore",
+    "obj.2dose2restore",
+    "obj.1dose2restore",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_restore"
+
+[[dbrow.super_defence]]
+key = "super_defence"
+name = "Super defence"
+items = [
+    "obj.4dose2defense",
+    "obj.3dose2defense",
+    "obj.2dose2defense",
+    "obj.1dose2defense",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_defence_boost"
+
+[[dbrow.antifire]]
+key = "antifire"
+name = "Antifire"
+items = [
+    "obj.4dose1antidragon",
+    "obj.3dose1antidragon",
+    "obj.2dose1antidragon",
+    "obj.1dose1antidragon",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_antifire"
+
+[[dbrow.super_antifire]]
+key = "super_antifire"
+name = "Super antifire"
+items = [
+    "obj.4dose3antidragon",
+    "obj.3dose3antidragon",
+    "obj.2dose3antidragon",
+    "obj.1dose3antidragon",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_antifire"
+
+[[dbrow.ranging_potion]]
+key = "ranging_potion"
+name = "Ranging potion"
+items = [
+    "obj.4doserangerspotion",
+    "obj.3doserangerspotion",
+    "obj.2doserangerspotion",
+    "obj.1doserangerspotion",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_ranging_boost"
+
+[[dbrow.magic_potion]]
+key = "magic_potion"
+name = "Magic potion"
+items = [
+    "obj.4dose1magic",
+    "obj.3dose1magic",
+    "obj.2dose1magic",
+    "obj.1dose1magic",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_magic_boost"
+
+[[dbrow.zamorak_brew]]
+key = "zamorak_brew"
+name = "Zamorak brew"
+items = [
+    "obj.4dosepotionofzamorak",
+    "obj.3dosepotionofzamorak",
+    "obj.2dosepotionofzamorak",
+    "obj.1dosepotionofzamorak",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_zamorak_brew"
+
+[[dbrow.saradomin_brew]]
+key = "saradomin_brew"
+name = "Saradomin brew"
+items = [
+    "obj.4dosepotionofsaradomin",
+    "obj.3dosepotionofsaradomin",
+    "obj.2dosepotionofsaradomin",
+    "obj.1dosepotionofsaradomin",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_saradomin_brew"
+
+[[dbrow.bastion_potion]]
+key = "bastion_potion"
+name = "Bastion potion"
+items = [
+    "obj.4dosebastion",
+    "obj.3dosebastion",
+    "obj.2dosebastion",
+    "obj.1dosebastion",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_bastion_boost"
+
+[[dbrow.battlemage_potion]]
+key = "battlemage_potion"
+name = "Battlemage potion"
+items = [
+    "obj.4dosebattlemage",
+    "obj.3dosebattlemage",
+    "obj.2dosebattlemage",
+    "obj.1dosebattlemage",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_battlemage_boost"
+
+[[dbrow.super_combat]]
+key = "super_combat"
+name = "Super combat potion"
+items = [
+    "obj.4dose2combat",
+    "obj.3dose2combat",
+    "obj.2dose2combat",
+    "obj.1dose2combat",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_combat_boost"
+
+[[dbrow.stamina_potion]]
+key = "stamina_potion"
+name = "Stamina potion"
+items = [
+    "obj.4dosestamina",
+    "obj.3dosestamina",
+    "obj.2dosestamina",
+    "obj.1dosestamina",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_stamina"
+
+[[dbrow.ancient_brew]]
+key = "ancient_brew"
+name = "Ancient brew"
+items = [
+    "obj.4doseancientbrew",
+    "obj.3doseancientbrew",
+    "obj.2doseancientbrew",
+    "obj.1doseancientbrew",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_ancient_brew"
+
+[[dbrow.anti_venom_plus]]
+key = "anti_venom_plus"
+name = "Anti-venom+"
+items = [
+    "obj.antivenom+4",
+    "obj.antivenom+3",
+    "obj.antivenom+2",
+    "obj.antivenom+1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_anti_venom_plus"
+
+[[dbrow.extended_anti_venom_plus]]
+key = "extended_anti_venom_plus"
+name = "Extended anti-venom+"
+items = [
+    "obj.extended_antivenom+4",
+    "obj.extended_antivenom+3",
+    "obj.extended_antivenom+2",
+    "obj.extended_antivenom+1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_extended_anti_venom_plus"
+
+[[dbrow.blighted_super_restore]]
+key = "blighted_super_restore"
+name = "Blighted super restore"
+items = [
+    "obj.blighted_4dose2restore",
+    "obj.blighted_3dose2restore",
+    "obj.blighted_2dose2restore",
+    "obj.blighted_1dose2restore",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_restore"
+category = "blighted_potion"
+wilderness_only = true
+
+[[dbrow.sanfew_serum]]
+key = "sanfew_serum"
+name = "Sanfew serum"
+items = [
+    "obj.sanfew_salve_4_dose",
+    "obj.sanfew_salve_3_dose",
+    "obj.sanfew_salve_2_dose",
+    "obj.sanfew_salve_1_dose",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_sanfew_serum"
+
+[[dbrow.super_fishing_potion]]
+key = "super_fishing_potion"
+name = "Super fishing potion"
+items = [
+    "obj.4dose2fisherspotion",
+    "obj.3dose2fisherspotion",
+    "obj.2dose2fisherspotion",
+    "obj.1dose2fisherspotion",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_fishing_boost"
+
+[[dbrow.extreme_energy_potion]]
+key = "extreme_energy_potion"
+name = "Extreme energy potion"
+items = [
+    "obj.4dose3energy",
+    "obj.3dose3energy",
+    "obj.2dose3energy",
+    "obj.1dose3energy",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_extreme_energy_restore"
+
+[[dbrow.super_hunter_potion]]
+key = "super_hunter_potion"
+name = "Super hunter potion"
+items = [
+    "obj.4dose2hunting",
+    "obj.3dose2hunting",
+    "obj.2dose2hunting",
+    "obj.1dose2hunting",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_hunter_boost"
+
+[[dbrow.extended_stamina_potion]]
+key = "extended_stamina_potion"
+name = "Extended stamina potion"
+items = [
+    "obj.4dose2stamina",
+    "obj.3dose2stamina",
+    "obj.2dose2stamina",
+    "obj.1dose2stamina",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_extended_stamina"
+
+[[dbrow.armadyl_brew]]
+key = "armadyl_brew"
+name = "Armadyl brew"
+items = [
+    "obj.4dosearmadylbrew",
+    "obj.3dosearmadylbrew",
+    "obj.2dosearmadylbrew",
+    "obj.1dosearmadylbrew",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_armadyl_brew"
+
+[[dbrow.divine_super_attack]]
+key = "divine_super_attack"
+name = "Divine super attack potion"
+items = [
+    "obj.4dosedivineattack",
+    "obj.3dosedivineattack",
+    "obj.2dosedivineattack",
+    "obj.1dosedivineattack",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_divine_super_attack_boost"
+category = "divine_potion"
+
+[[dbrow.divine_super_strength]]
+key = "divine_super_strength"
+name = "Divine super strength potion"
+items = [
+    "obj.4dosedivinestrength",
+    "obj.3dosedivinestrength",
+    "obj.2dosedivinestrength",
+    "obj.1dosedivinestrength",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_divine_super_strength_boost"
+category = "divine_potion"
+
+[[dbrow.divine_super_defence]]
+key = "divine_super_defence"
+name = "Divine super defence potion"
+items = [
+    "obj.4dosedivinedefence",
+    "obj.3dosedivinedefence",
+    "obj.2dosedivinedefence",
+    "obj.1dosedivinedefence",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_divine_super_defence_boost"
+category = "divine_potion"
+
+[[dbrow.divine_ranging]]
+key = "divine_ranging"
+name = "Divine ranging potion"
+items = [
+    "obj.4dosedivinerange",
+    "obj.3dosedivinerange",
+    "obj.2dosedivinerange",
+    "obj.1dosedivinerange",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_divine_ranging_boost"
+category = "divine_potion"
+
+[[dbrow.divine_magic]]
+key = "divine_magic"
+name = "Divine magic potion"
+items = [
+    "obj.4dosedivinemagic",
+    "obj.3dosedivinemagic",
+    "obj.2dosedivinemagic",
+    "obj.1dosedivinemagic",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_divine_magic_boost"
+category = "divine_potion"
+
+[[dbrow.divine_bastion]]
+key = "divine_bastion"
+name = "Divine bastion potion"
+items = [
+    "obj.4dosedivinebastion",
+    "obj.3dosedivinebastion",
+    "obj.2dosedivinebastion",
+    "obj.1dosedivinebastion",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_divine_bastion_boost"
+category = "divine_potion"
+
+[[dbrow.divine_battlemage]]
+key = "divine_battlemage"
+name = "Divine battlemage potion"
+items = [
+    "obj.4dosedivinebattlemage",
+    "obj.3dosedivinebattlemage",
+    "obj.2dosedivinebattlemage",
+    "obj.1dosedivinebattlemage",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_divine_battlemage_boost"
+category = "divine_potion"
+
+[[dbrow.divine_super_combat]]
+key = "divine_super_combat"
+name = "Divine super combat potion"
+items = [
+    "obj.4dosedivinecombat",
+    "obj.3dosedivinecombat",
+    "obj.2dosedivinecombat",
+    "obj.1dosedivinecombat",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_divine_super_combat_boost"
+category = "divine_potion"
+
+[[dbrow.attack_mix]]
+key = "attack_mix"
+name = "Attack mix"
+items = ["obj.brutal_2dose1attack", "obj.brutal_1dose1attack"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_attack_boost"
+category = "barbarian_mix"
+mix = true
+heal = 3
+combat_delay = 3
+
+[[dbrow.strength_mix]]
+key = "strength_mix"
+name = "Strength mix"
+items = ["obj.brutal_2dose1strength", "obj.brutal_1dose1strength"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_strength_boost"
+category = "barbarian_mix"
+mix = true
+heal = 3
+combat_delay = 3
+
+[[dbrow.restore_mix]]
+key = "restore_mix"
+name = "Restore mix"
+items = ["obj.brutal_2dosestatrestore", "obj.brutal_1dosestatrestore"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_restore_potion"
+category = "barbarian_mix"
+mix = true
+heal = 3
+combat_delay = 3
+
+[[dbrow.energy_mix]]
+key = "energy_mix"
+name = "Energy mix"
+items = ["obj.brutal_2dose1energy", "obj.brutal_1dose1energy"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_energy_restore"
+category = "barbarian_mix"
+mix = true
+heal = 3
+combat_delay = 3
+
+[[dbrow.defence_mix]]
+key = "defence_mix"
+name = "Defence mix"
+items = ["obj.brutal_2dose1defense", "obj.brutal_1dose1defense"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_defence_boost"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.agility_mix]]
+key = "agility_mix"
+name = "Agility mix"
+items = ["obj.brutal_2dose1agility", "obj.brutal_1dose1agility"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_agility_boost"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.prayer_mix]]
+key = "prayer_mix"
+name = "Prayer mix"
+items = ["obj.brutal_2doseprayerrestore", "obj.brutal_1doseprayerrestore"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_prayer_restore"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.super_attack_mix]]
+key = "super_attack_mix"
+name = "Super attack mix"
+items = ["obj.brutal_2dose2attack", "obj.brutal_1dose2attack"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_attack_boost"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.antipoison_mix]]
+key = "antipoison_mix"
+name = "Antipoison mix"
+items = ["obj.brutal_2doseantipoison", "obj.brutal_1doseantipoison"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_antipoison"
+category = "barbarian_mix"
+mix = true
+heal = 3
+combat_delay = 3
+
+[[dbrow.combat_mix]]
+key = "combat_mix"
+name = "Combat mix"
+items = ["obj.brutal_2dosecombat", "obj.brutal_1dosecombat"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_combat_boost"
+category = "barbarian_mix"
+mix = true
+heal = 3
+combat_delay = 3
+
+[[dbrow.hunting_mix]]
+key = "hunting_mix"
+name = "Hunting mix"
+items = ["obj.brutal_2dose1hunting", "obj.brutal_1dose1hunting"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_hunter_boost"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.ancient_mix]]
+key = "ancient_mix"
+name = "Ancient mix"
+items = ["obj.brutal_2doseancientbrew", "obj.brutal_1doseancientbrew"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_ancient_brew"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.superantipoison_mix]]
+key = "superantipoison_mix"
+name = "Superantipoison mix"
+items = ["obj.brutal_2dose2antipoison", "obj.brutal_1dose2antipoison"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_superantipoison"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.fishing_mix]]
+key = "fishing_mix"
+name = "Fishing mix"
+items = ["obj.brutal_2dosefisherspotion", "obj.brutal_1dosefisherspotion"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_fishing_boost"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.super_energy_mix]]
+key = "super_energy_mix"
+name = "Super energy mix"
+items = ["obj.brutal_2dose2energy", "obj.brutal_1dose2energy"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_energy_restore"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.super_strength_mix]]
+key = "super_strength_mix"
+name = "Super strength mix"
+items = ["obj.brutal_2dose2strength", "obj.brutal_1dose2strength"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_strength_boost"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.super_restore_mix]]
+key = "super_restore_mix"
+name = "Super restore mix"
+items = ["obj.brutal_2dose2restore", "obj.brutal_1dose2restore"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_restore"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.super_defence_mix]]
+key = "super_defence_mix"
+name = "Super defence mix"
+items = ["obj.brutal_2dose2defense", "obj.brutal_1dose2defense"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_defence_boost"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.antifire_mix]]
+key = "antifire_mix"
+name = "Antifire mix"
+items = ["obj.brutal_2dose1antidragon", "obj.brutal_1dose1antidragon"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_antifire"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.extended_antifire_mix]]
+key = "extended_antifire_mix"
+name = "Extended antifire mix"
+items = ["obj.brutal_2dose2antidragon", "obj.brutal_1dose2antidragon"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_extended_antifire"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.super_antifire_mix]]
+key = "super_antifire_mix"
+name = "Super antifire mix"
+items = ["obj.brutal_2dose3antidragon", "obj.brutal_1dose3antidragon"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_super_antifire"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.extended_super_antifire_mix]]
+key = "extended_super_antifire_mix"
+name = "Extended super antifire mix"
+items = ["obj.brutal_2dose4antidragon", "obj.brutal_1dose4antidragon"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_extended_super_antifire"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.ranging_mix]]
+key = "ranging_mix"
+name = "Ranging mix"
+items = ["obj.brutal_2doserangerspotion", "obj.brutal_1doserangerspotion"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_ranging_boost"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.magic_mix]]
+key = "magic_mix"
+name = "Magic mix"
+items = ["obj.brutal_2dose1magic", "obj.brutal_1dose1magic"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_magic_boost"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.zamorak_mix]]
+key = "zamorak_mix"
+name = "Zamorak mix"
+items = ["obj.brutal_2dosepotionofzamorak", "obj.brutal_1dosepotionofzamorak"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_zamorak_brew"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.anti_venom]]
+key = "anti_venom"
+name = "Anti-venom"
+items = [
+    "obj.antivenom4",
+    "obj.antivenom3",
+    "obj.antivenom2",
+    "obj.antivenom1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_anti_venom"
+
+[[dbrow.extended_antifire]]
+key = "extended_antifire"
+name = "Extended antifire"
+items = [
+    "obj.4dose2antidragon",
+    "obj.3dose2antidragon",
+    "obj.2dose2antidragon",
+    "obj.1dose2antidragon",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_extended_antifire"
+
+[[dbrow.extended_super_antifire]]
+key = "extended_super_antifire"
+name = "Extended super antifire"
+items = [
+    "obj.4dose4antidragon",
+    "obj.3dose4antidragon",
+    "obj.2dose4antidragon",
+    "obj.1dose4antidragon",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_extended_super_antifire"
+
+[[dbrow.forgotten_brew]]
+key = "forgotten_brew"
+name = "Forgotten brew"
+items = [
+    "obj.4doseforgottenbrew",
+    "obj.3doseforgottenbrew",
+    "obj.2doseforgottenbrew",
+    "obj.1doseforgottenbrew",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_forgotten_brew"
+
+[[dbrow.menaphite_remedy]]
+key = "menaphite_remedy"
+name = "Menaphite remedy"
+items = [
+    "obj.4dosestatrenewal",
+    "obj.3dosestatrenewal",
+    "obj.2dosestatrenewal",
+    "obj.1dosestatrenewal",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_menaphite_remedy"
+
+[[dbrow.guthix_rest]]
+key = "guthix_rest"
+name = "Guthix rest"
+items = [
+    "obj.cup_guthix_rest_4",
+    "obj.cup_guthix_rest_3",
+    "obj.cup_guthix_rest_2",
+    "obj.cup_guthix_rest_1",
+]
+empty = "obj.cup_empty"
+effect = "dbrow.effect_guthix_rest"
+category = "tea"
+
+[[dbrow.nzone_overload]]
+key = "nzone_overload"
+name = "Overload"
+items = [
+    "obj.nzone4doseoverloadpotion",
+    "obj.nzone3doseoverloadpotion",
+    "obj.nzone2doseoverloadpotion",
+    "obj.nzone1doseoverloadpotion",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_nzone_overload"
+category = "nightmare_zone_potion"
+minigame_only = "nightmare_zone"
+
+[[dbrow.nzone_absorption]]
+key = "nzone_absorption"
+name = "Absorption"
+items = [
+    "obj.nzone4doseabsorptionpotion",
+    "obj.nzone3doseabsorptionpotion",
+    "obj.nzone2doseabsorptionpotion",
+    "obj.nzone1doseabsorptionpotion",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_nzone_absorption"
+category = "nightmare_zone_potion"
+minigame_only = "nightmare_zone"
+
+[[dbrow.nzone_super_ranging]]
+key = "nzone_super_ranging"
+name = "Super ranging potion"
+items = [
+    "obj.nzone4dose2rangerspotion",
+    "obj.nzone3dose2rangerspotion",
+    "obj.nzone2dose2rangerspotion",
+    "obj.nzone1dose2rangerspotion",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_nzone_super_ranging"
+category = "nightmare_zone_potion"
+minigame_only = "nightmare_zone"
+
+[[dbrow.nzone_super_magic]]
+key = "nzone_super_magic"
+name = "Super magic potion"
+items = [
+    "obj.nzone4dose2magicpotion",
+    "obj.nzone3dose2magicpotion",
+    "obj.nzone2dose2magicpotion",
+    "obj.nzone1dose2magicpotion",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_nzone_super_magic"
+category = "nightmare_zone_potion"
+minigame_only = "nightmare_zone"
+
+[[dbrow.cox_xerics_aid_weak]]
+key = "cox_xerics_aid_weak"
+name = "Xeric's aid (-)"
+items = [
+    "obj.raids_vial_xericaid_weak_4",
+    "obj.raids_vial_xericaid_weak_3",
+    "obj.raids_vial_xericaid_weak_2",
+    "obj.raids_vial_xericaid_weak_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_xerics_aid_weak"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_xerics_aid]]
+key = "cox_xerics_aid"
+name = "Xeric's aid"
+items = [
+    "obj.raids_vial_xericaid_4",
+    "obj.raids_vial_xericaid_3",
+    "obj.raids_vial_xericaid_2",
+    "obj.raids_vial_xericaid_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_xerics_aid"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_xerics_aid_strong]]
+key = "cox_xerics_aid_strong"
+name = "Xeric's aid (+)"
+items = [
+    "obj.raids_vial_xericaid_strong_4",
+    "obj.raids_vial_xericaid_strong_3",
+    "obj.raids_vial_xericaid_strong_2",
+    "obj.raids_vial_xericaid_strong_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_xerics_aid_strong"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_revitalisation_weak]]
+key = "cox_revitalisation_weak"
+name = "Revitalisation (-)"
+items = [
+    "obj.raids_vial_revitalisation_weak_4",
+    "obj.raids_vial_revitalisation_weak_3",
+    "obj.raids_vial_revitalisation_weak_2",
+    "obj.raids_vial_revitalisation_weak_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_revitalisation_weak"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_revitalisation]]
+key = "cox_revitalisation"
+name = "Revitalisation"
+items = [
+    "obj.raids_vial_revitalisation_4",
+    "obj.raids_vial_revitalisation_3",
+    "obj.raids_vial_revitalisation_2",
+    "obj.raids_vial_revitalisation_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_revitalisation"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_revitalisation_strong]]
+key = "cox_revitalisation_strong"
+name = "Revitalisation (+)"
+items = [
+    "obj.raids_vial_revitalisation_strong_4",
+    "obj.raids_vial_revitalisation_strong_3",
+    "obj.raids_vial_revitalisation_strong_2",
+    "obj.raids_vial_revitalisation_strong_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_revitalisation_strong"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_prayer_enhance_weak]]
+key = "cox_prayer_enhance_weak"
+name = "Prayer enhance (-)"
+items = [
+    "obj.raids_vial_prayer_weak_4",
+    "obj.raids_vial_prayer_weak_3",
+    "obj.raids_vial_prayer_weak_2",
+    "obj.raids_vial_prayer_weak_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_prayer_enhance_weak"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_prayer_enhance]]
+key = "cox_prayer_enhance"
+name = "Prayer enhance"
+items = [
+    "obj.raids_vial_prayer_4",
+    "obj.raids_vial_prayer_3",
+    "obj.raids_vial_prayer_2",
+    "obj.raids_vial_prayer_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_prayer_enhance"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_prayer_enhance_strong]]
+key = "cox_prayer_enhance_strong"
+name = "Prayer enhance (+)"
+items = [
+    "obj.raids_vial_prayer_strong_4",
+    "obj.raids_vial_prayer_strong_3",
+    "obj.raids_vial_prayer_strong_2",
+    "obj.raids_vial_prayer_strong_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_prayer_enhance_strong"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_overload_weak]]
+key = "cox_overload_weak"
+name = "Overload (-)"
+items = [
+    "obj.raids_vial_overload_weak_4",
+    "obj.raids_vial_overload_weak_3",
+    "obj.raids_vial_overload_weak_2",
+    "obj.raids_vial_overload_weak_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_overload_weak"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_overload]]
+key = "cox_overload"
+name = "Overload"
+items = [
+    "obj.raids_vial_overload_4",
+    "obj.raids_vial_overload_3",
+    "obj.raids_vial_overload_2",
+    "obj.raids_vial_overload_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_overload"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_overload_strong]]
+key = "cox_overload_strong"
+name = "Overload (+)"
+items = [
+    "obj.raids_vial_overload_strong_4",
+    "obj.raids_vial_overload_strong_3",
+    "obj.raids_vial_overload_strong_2",
+    "obj.raids_vial_overload_strong_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_overload_strong"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_elder_potion_weak]]
+key = "cox_elder_potion_weak"
+name = "Elder potion (-)"
+items = [
+    "obj.raids_vial_elder_weak_4",
+    "obj.raids_vial_elder_weak_3",
+    "obj.raids_vial_elder_weak_2",
+    "obj.raids_vial_elder_weak_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_elder_potion_weak"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_elder_potion]]
+key = "cox_elder_potion"
+name = "Elder potion"
+items = [
+    "obj.raids_vial_elder_4",
+    "obj.raids_vial_elder_3",
+    "obj.raids_vial_elder_2",
+    "obj.raids_vial_elder_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_elder_potion"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_elder_potion_strong]]
+key = "cox_elder_potion_strong"
+name = "Elder potion (+)"
+items = [
+    "obj.raids_vial_elder_strong_4",
+    "obj.raids_vial_elder_strong_3",
+    "obj.raids_vial_elder_strong_2",
+    "obj.raids_vial_elder_strong_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_elder_potion_strong"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_kodai_potion_weak]]
+key = "cox_kodai_potion_weak"
+name = "Kodai potion (-)"
+items = [
+    "obj.raids_vial_kodai_weak_4",
+    "obj.raids_vial_kodai_weak_3",
+    "obj.raids_vial_kodai_weak_2",
+    "obj.raids_vial_kodai_weak_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_kodai_potion_weak"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_kodai_potion]]
+key = "cox_kodai_potion"
+name = "Kodai potion"
+items = [
+    "obj.raids_vial_kodai_4",
+    "obj.raids_vial_kodai_3",
+    "obj.raids_vial_kodai_2",
+    "obj.raids_vial_kodai_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_kodai_potion"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_kodai_potion_strong]]
+key = "cox_kodai_potion_strong"
+name = "Kodai potion (+)"
+items = [
+    "obj.raids_vial_kodai_strong_4",
+    "obj.raids_vial_kodai_strong_3",
+    "obj.raids_vial_kodai_strong_2",
+    "obj.raids_vial_kodai_strong_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_kodai_potion_strong"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_twisted_potion_weak]]
+key = "cox_twisted_potion_weak"
+name = "Twisted potion (-)"
+items = [
+    "obj.raids_vial_twisted_weak_4",
+    "obj.raids_vial_twisted_weak_3",
+    "obj.raids_vial_twisted_weak_2",
+    "obj.raids_vial_twisted_weak_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_twisted_potion_weak"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_twisted_potion]]
+key = "cox_twisted_potion"
+name = "Twisted potion"
+items = [
+    "obj.raids_vial_twisted_4",
+    "obj.raids_vial_twisted_3",
+    "obj.raids_vial_twisted_2",
+    "obj.raids_vial_twisted_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_twisted_potion"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_twisted_potion_strong]]
+key = "cox_twisted_potion_strong"
+name = "Twisted potion (+)"
+items = [
+    "obj.raids_vial_twisted_strong_4",
+    "obj.raids_vial_twisted_strong_3",
+    "obj.raids_vial_twisted_strong_2",
+    "obj.raids_vial_twisted_strong_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_cox_twisted_potion_strong"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.toa_nectar]]
+key = "toa_nectar"
+name = "Nectar"
+items = [
+    "obj.toa_supply_heal_4",
+    "obj.toa_supply_heal_3",
+    "obj.toa_supply_heal_2",
+    "obj.toa_supply_heal_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_toa_nectar"
+category = "toa_supply"
+raid_only = "tombs_of_amascut"
+
+[[dbrow.toa_ambrosia]]
+key = "toa_ambrosia"
+name = "Ambrosia"
+items = ["obj.toa_supply_panicheal_2", "obj.toa_supply_panicheal_1"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_toa_ambrosia"
+category = "toa_supply"
+raid_only = "tombs_of_amascut"
+
+[[dbrow.toa_tears_of_elidinis]]
+key = "toa_tears_of_elidinis"
+name = "Tears of Elidinis"
+items = [
+    "obj.toa_supply_prayer_4",
+    "obj.toa_supply_prayer_3",
+    "obj.toa_supply_prayer_2",
+    "obj.toa_supply_prayer_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_toa_tears_of_elidinis"
+category = "toa_supply"
+raid_only = "tombs_of_amascut"
+
+[[dbrow.toa_liquid_adrenaline]]
+key = "toa_liquid_adrenaline"
+name = "Liquid adrenaline"
+items = ["obj.toa_supply_energy_2", "obj.toa_supply_energy_1"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_toa_liquid_adrenaline"
+category = "toa_supply"
+raid_only = "tombs_of_amascut"
+
+[[dbrow.toa_smelling_salts]]
+key = "toa_smelling_salts"
+name = "Smelling salts"
+items = ["obj.toa_supply_stats_2", "obj.toa_supply_stats_1"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_toa_smelling_salts"
+category = "toa_supply"
+raid_only = "tombs_of_amascut"
+
+[[dbrow.toa_silk_dressing]]
+key = "toa_silk_dressing"
+name = "Silk dressing"
+items = ["obj.toa_supply_heal_overtime_2", "obj.toa_supply_heal_overtime_1"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_toa_silk_dressing"
+category = "toa_supply"
+raid_only = "tombs_of_amascut"
+
+[[dbrow.toa_blessed_crystal_scarab]]
+key = "toa_blessed_crystal_scarab"
+name = "Blessed crystal scarab"
+items = ["obj.toa_supply_prayer_overtime_2", "obj.toa_supply_prayer_overtime_1"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_toa_blessed_crystal_scarab"
+category = "toa_supply"
+raid_only = "tombs_of_amascut"
+
+[[dbrow.antidote_plus]]
+key = "antidote_plus"
+name = "Antidote+"
+items = [
+    "obj.antidote+4",
+    "obj.antidote+3",
+    "obj.antidote+2",
+    "obj.antidote+1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_antidote_plus"
+
+[[dbrow.antidote_plus_plus]]
+key = "antidote_plus_plus"
+name = "Antidote++"
+items = [
+    "obj.antidote++4",
+    "obj.antidote++3",
+    "obj.antidote++2",
+    "obj.antidote++1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_antidote_plus_plus"
+
+[[dbrow.antidote_plus_mix]]
+key = "antidote_plus_mix"
+name = "Antidote+ mix"
+items = ["obj.brutal_antidote+2", "obj.brutal_antidote+1"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_antidote_plus"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.stamina_mix]]
+key = "stamina_mix"
+name = "Stamina mix"
+items = ["obj.brutal_2dosestamina", "obj.brutal_1dosestamina"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_stamina"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.relicyms_balm]]
+key = "relicyms_balm"
+name = "Relicym's balm"
+items = [
+    "obj.relicyms_balm4",
+    "obj.relicyms_balm3",
+    "obj.relicyms_balm2",
+    "obj.relicyms_balm1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_relicyms_balm"
+
+[[dbrow.relicyms_mix]]
+key = "relicyms_mix"
+name = "Relicym's mix"
+items = ["obj.brutal_relicyms_balm2", "obj.brutal_relicyms_balm1"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_relicyms_balm"
+category = "barbarian_mix"
+mix = true
+heal = 3
+combat_delay = 3
+
+[[dbrow.moonlight_potion]]
+key = "moonlight_potion"
+name = "Moonlight potion"
+items = [
+    "obj.4dosemoonlightpotion",
+    "obj.3dosemoonlightpotion",
+    "obj.2dosemoonlightpotion",
+    "obj.1dosemoonlightpotion",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_moonlight_potion"
+minigame_only = "moons_of_peril"
+
+[[dbrow.magic_essence]]
+key = "magic_essence"
+name = "Magic essence"
+items = [
+    "obj.4dosemagicess",
+    "obj.3dosemagicess",
+    "obj.2dosemagicess",
+    "obj.1dosemagicess",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_magic_essence_boost"
+
+[[dbrow.magic_essence_mix]]
+key = "magic_essence_mix"
+name = "Magic essence mix"
+items = ["obj.brutal_2dosemagicess", "obj.brutal_1dosemagicess"]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_magic_essence_boost"
+category = "barbarian_mix"
+mix = true
+heal = 6
+combat_delay = 3
+
+[[dbrow.egniol_potion]]
+key = "egniol_potion"
+name = "Egniol potion"
+items = [
+    "obj.gauntlet_potion_4",
+    "obj.gauntlet_potion_3",
+    "obj.gauntlet_potion_2",
+    "obj.gauntlet_potion_1",
+]
+empty = "obj.gauntlet_vial_empty"
+effect = "dbrow.effect_egniol"

@@ -1,0 +1,26 @@
+[[varp]]
+id = "varp.fight_caves_state"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.fight_caves_best"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.fight_caves_elapsed"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.fight_caves_wave"
+varp = "varp.fight_caves_state"
+startBit = 0
+endBit = 5
+
+[[varbit]]
+id = "varbit.fight_caves_rotation"
+varp = "varp.fight_caves_state"
+startBit = 6
+endBit = 9

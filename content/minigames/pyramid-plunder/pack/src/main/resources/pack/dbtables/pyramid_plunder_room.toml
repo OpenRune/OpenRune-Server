@@ -1,0 +1,137 @@
+[[dbtable.pyramid_plunder_room]]
+isServerOnly = true
+
+[columns]
+number = "INT"
+level = "INT"
+entry = "COORDGRID"
+south_west = "COORDGRID"
+north_east = "COORDGRID"
+trap_south_west = "COORDGRID"
+trap_north_east = "COORDGRID"
+urn_xp = "INT"
+snake_check_xp = "INT"
+chest_xp = "INT"
+door_xp = "INT"
+sarcophagus_xp = "INT"
+rocky_chance = "INT"
+
+[[dbrow.pyramid_plunder_room_1]]
+number = 1
+level = 21
+entry = [1927, 4477, 0]
+south_west = [1920, 4463, 0]
+north_east = [1935, 4479, 0]
+trap_south_west = [1926, 4472, 0]
+trap_north_east = [1929, 4473, 0]
+urn_xp = 60
+snake_check_xp = 20
+chest_xp = 40
+door_xp = 40
+sarcophagus_xp = 20
+rocky_chance = 41355
+
+[[dbrow.pyramid_plunder_room_2]]
+number = 2
+level = 31
+entry = [1954, 4477, 0]
+south_west = [1948, 4462, 0]
+north_east = [1961, 4479, 0]
+trap_south_west = [1953, 4473, 0]
+trap_north_east = [1956, 4474, 0]
+urn_xp = 90
+snake_check_xp = 30
+chest_xp = 60
+door_xp = 60
+sarcophagus_xp = 30
+rocky_chance = 29540
+
+[[dbrow.pyramid_plunder_room_3]]
+number = 3
+level = 41
+entry = [1977, 4471, 0]
+south_west = [1968, 4453, 0]
+north_east = [1981, 4473, 0]
+trap_south_west = [1975, 4465, 0]
+trap_north_east = [1978, 4466, 0]
+urn_xp = 150
+snake_check_xp = 50
+chest_xp = 100
+door_xp = 100
+sarcophagus_xp = 50
+rocky_chance = 25847
+
+[[dbrow.pyramid_plunder_room_4]]
+number = 4
+level = 51
+entry = [1927, 4453, 0]
+south_west = [1927, 4447, 0]
+north_east = [1943, 4460, 0]
+trap_south_west = [1930, 4451, 0]
+trap_north_east = [1931, 4454, 0]
+urn_xp = 215
+snake_check_xp = 70
+chest_xp = 140
+door_xp = 140
+sarcophagus_xp = 70
+rocky_chance = 20678
+
+[[dbrow.pyramid_plunder_room_5]]
+number = 5
+level = 61
+entry = [1965, 4444, 0]
+south_west = [1951, 4443, 0]
+north_east = [1967, 4456, 0]
+trap_south_west = [1961, 4443, 0]
+trap_north_east = [1962, 4446, 0]
+urn_xp = 300
+snake_check_xp = 100
+chest_xp = 200
+door_xp = 200
+sarcophagus_xp = 100
+rocky_chance = 20678
+
+[[dbrow.pyramid_plunder_room_6]]
+number = 6
+level = 71
+entry = [1927, 4424, 0]
+south_west = [1922, 4422, 0]
+north_east = [1932, 4441, 0]
+trap_south_west = [1925, 4427, 0]
+trap_north_east = [1928, 4428, 0]
+urn_xp = 450
+snake_check_xp = 150
+chest_xp = 300
+door_xp = 300
+sarcophagus_xp = 150
+rocky_chance = 20678
+
+[[dbrow.pyramid_plunder_room_7]]
+number = 7
+level = 81
+entry = [1943, 4421, 0]
+south_west = [1942, 4419, 0]
+north_east = [1956, 4434, 0]
+trap_south_west = [1943, 4424, 0]
+trap_north_east = [1946, 4425, 0]
+urn_xp = 675
+snake_check_xp = 225
+chest_xp = 450
+door_xp = 450
+sarcophagus_xp = 225
+rocky_chance = 10339
+
+[[dbrow.pyramid_plunder_room_8]]
+number = 8
+level = 91
+entry = [1974, 4420, 0]
+south_west = [1966, 4418, 0]
+north_east = [1980, 4438, 0]
+trap_south_west = [1973, 4423, 0]
+trap_north_east = [1976, 4424, 0]
+urn_xp = 825
+snake_check_xp = 275
+chest_xp = 550
+door_xp = 0
+sarcophagus_xp = 275
+rocky_chance = 6893

@@ -1,0 +1,234 @@
+[[dbtable.crafting_silver]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Silver"
+
+[columns]
+section = "STRING"
+success_low = "INT"
+success_high = "INT"
+ticks = "INT"
+fail_xp = "INT"
+fail_item = "OBJ"
+anim = "STRING"
+spotanim = "STRING"
+triggers = "OBJ"
+xp_extra = ["STAT", "INT"]
+tool = "OBJ"
+sound = "STRING"
+message = "STRING"
+action_name = "STRING"
+confirm_title = "STRING"
+confirm_warning = "STRING"
+result_dialogue = "STRING"
+quest_req = { type = ["STRING", "INT"], slots = ["quest", "compare"], allowed = [[], [0, 1, 2]] }
+unlock_varbit = { type = ["STRING", "INT", "INT"], slots = ["varbit", "compare", "value"], allowed = [[], [0, 1, 2, 3, 4, 5], []] }
+locked_message = "STRING"
+interface_component = "STRING"
+interface_slot = "INT"
+
+[[dbrow.crafting_unstrung_symbol]]
+input = "obj.silver_bar"
+statReq = ["stat.crafting", 16]
+xp = 500
+output = "obj.nostringstar"
+section = "Jewellery"
+tool = "obj.holy_symbol_mould"
+interface_component = "component.silver_crafting:holy_symbol"
+interface_slot = 13
+
+[[dbrow.crafting_unstrung_emblem]]
+input = "obj.silver_bar"
+statReq = ["stat.crafting", 17]
+xp = 500
+output = "obj.nostringsnake"
+section = "Jewellery"
+tool = "obj.unholy_symbol_mould"
+interface_component = "component.silver_crafting:unholy_symbol"
+interface_slot = 14
+
+[[dbrow.crafting_silver_sickle]]
+input = "obj.silver_bar"
+statReq = ["stat.crafting", 18]
+xp = 500
+output = "obj.silver_sickle"
+section = "Jewellery"
+tool = "obj.sickle_mould"
+interface_component = "component.silver_crafting:sickle"
+interface_slot = 15
+
+[[dbrow.crafting_silver_bolts]]
+input = "obj.silver_bar"
+statReq = ["stat.crafting", 21]
+xp = 500
+output = [["obj.xbows_crossbow_bolts_silver_unfeathered", 10]]
+section = "Jewellery"
+tool = "obj.xbows_silver_bolt_mould"
+interface_component = "component.silver_crafting:crossbow_bolt"
+interface_slot = 17
+
+[[dbrow.crafting_conductor]]
+input = "obj.silver_bar"
+statReq = ["stat.crafting", 20]
+xp = 500
+output = "obj.fenk_conductor"
+section = "Jewellery"
+tool = "obj.fenk_lightning_mould"
+interface_component = "component.silver_crafting:lightning_rod"
+interface_slot = 16
+
+[[dbrow.crafting_silvthrill_rod]]
+input = [
+    "obj.silver_bar",
+    "obj.mithril_bar",
+    "obj.sapphire"
+]
+statReq = ["stat.crafting", 25]
+xp = 550
+output = "obj.burgh_rod_command1"
+section = "Jewellery"
+tool = "obj.burgh_rod_clay"
+interface_component = "component.silver_crafting:ivandis"
+interface_slot = 19
+
+[[dbrow.crafting_demonic_sigil]]
+input = "obj.silver_bar"
+statReq = ["stat.crafting", 30]
+xp = 500
+output = "obj.agrith_sigil"
+section = "Jewellery"
+tool = "obj.agrith_sigil_mould"
+interface_component = "component.silver_crafting:agrith_sigil"
+interface_slot = 20
+
+[[dbrow.crafting_tiara]]
+input = "obj.silver_bar"
+statReq = ["stat.crafting", 23]
+xp = 525
+output = "obj.tiara"
+section = "Jewellery"
+tool = "obj.tiara_mould"
+interface_component = "component.silver_crafting:tiara"
+interface_slot = 18
+
+[[dbrow.crafting_opal_ring]]
+input = ["obj.silver_bar", "obj.opal"]
+statReq = ["stat.crafting", 1]
+xp = 100
+output = "obj.opal_ring"
+section = "Jewellery"
+tool = "obj.ring_mould"
+interface_component = "component.silver_crafting:opal_ring"
+interface_slot = 1
+
+[[dbrow.crafting_opal_necklace]]
+input = ["obj.silver_bar", "obj.opal"]
+statReq = ["stat.crafting", 16]
+xp = 350
+output = "obj.opal_necklace"
+section = "Jewellery"
+tool = "obj.necklace_mould"
+interface_component = "component.silver_crafting:opal_necklace"
+interface_slot = 4
+
+[[dbrow.crafting_opal_bracelet]]
+input = ["obj.silver_bar", "obj.opal"]
+statReq = ["stat.crafting", 22]
+xp = 450
+output = "obj.opal_bracelet"
+section = "Jewellery"
+tool = "obj.jewl_bracelet_mould"
+interface_component = "component.silver_crafting:opal_bracelet"
+interface_slot = 10
+
+[[dbrow.crafting_opal_amulet]]
+input = ["obj.silver_bar", "obj.opal"]
+statReq = ["stat.crafting", 27]
+xp = 550
+output = "obj.unstrung_opal_amulet"
+section = "Jewellery"
+tool = "obj.amulet_mould"
+interface_component = "component.silver_crafting:opal_amulet"
+interface_slot = 7
+
+[[dbrow.crafting_jade_ring]]
+input = ["obj.silver_bar", "obj.jade"]
+statReq = ["stat.crafting", 13]
+xp = 320
+output = "obj.jade_ring"
+section = "Jewellery"
+tool = "obj.ring_mould"
+interface_component = "component.silver_crafting:jade_ring"
+interface_slot = 2
+
+[[dbrow.crafting_jade_necklace]]
+input = ["obj.silver_bar", "obj.jade"]
+statReq = ["stat.crafting", 25]
+xp = 540
+output = "obj.jade_necklace"
+section = "Jewellery"
+tool = "obj.necklace_mould"
+interface_component = "component.silver_crafting:jade_necklace"
+interface_slot = 5
+
+[[dbrow.crafting_jade_bracelet]]
+input = ["obj.silver_bar", "obj.jade"]
+statReq = ["stat.crafting", 29]
+xp = 600
+output = "obj.jade_bracelet"
+section = "Jewellery"
+tool = "obj.jewl_bracelet_mould"
+interface_component = "component.silver_crafting:jade_bracelet"
+interface_slot = 11
+
+[[dbrow.crafting_jade_amulet]]
+input = ["obj.silver_bar", "obj.jade"]
+statReq = ["stat.crafting", 34]
+xp = 700
+output = "obj.unstrung_jade_amulet"
+section = "Jewellery"
+tool = "obj.amulet_mould"
+interface_component = "component.silver_crafting:jade_amulet"
+interface_slot = 8
+
+[[dbrow.crafting_topaz_ring]]
+input = ["obj.silver_bar", "obj.red_topaz"]
+statReq = ["stat.crafting", 16]
+xp = 350
+output = "obj.topaz_ring"
+section = "Jewellery"
+tool = "obj.ring_mould"
+interface_component = "component.silver_crafting:topaz_ring"
+interface_slot = 3
+
+[[dbrow.crafting_topaz_necklace]]
+input = ["obj.silver_bar", "obj.red_topaz"]
+statReq = ["stat.crafting", 32]
+xp = 700
+output = "obj.topaz_necklace"
+section = "Jewellery"
+tool = "obj.necklace_mould"
+interface_component = "component.silver_crafting:topaz_necklace"
+interface_slot = 6
+
+[[dbrow.crafting_topaz_bracelet]]
+input = ["obj.silver_bar", "obj.red_topaz"]
+statReq = ["stat.crafting", 38]
+xp = 750
+output = "obj.topaz_bracelet"
+section = "Jewellery"
+tool = "obj.jewl_bracelet_mould"
+interface_component = "component.silver_crafting:topaz_bracelet"
+interface_slot = 12
+
+[[dbrow.crafting_topaz_amulet]]
+input = ["obj.silver_bar", "obj.red_topaz"]
+statReq = ["stat.crafting", 45]
+xp = 800
+output = "obj.unstrung_topaz_amulet"
+section = "Jewellery"
+tool = "obj.amulet_mould"
+interface_component = "component.silver_crafting:topaz_amulet"
+interface_slot = 9

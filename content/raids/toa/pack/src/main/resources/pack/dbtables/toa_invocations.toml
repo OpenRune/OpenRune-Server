@@ -1,0 +1,289 @@
+[[dbtable.toa_invocations]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+index = "INT"
+category = "INT"
+level_modifier = "INT"
+prerequisite = "DBROW"
+
+[[dbrow.toa_invocation_try_again]]
+name = "Try Again"
+index = 1
+category = 3
+level_modifier = 5
+
+[[dbrow.toa_invocation_persistence]]
+name = "Persistence"
+index = 2
+category = 3
+level_modifier = 10
+
+[[dbrow.toa_invocation_softcore_run]]
+name = "Softcore Run"
+index = 3
+category = 3
+level_modifier = 15
+
+[[dbrow.toa_invocation_hardcore_run]]
+name = "Hardcore Run"
+index = 4
+category = 3
+level_modifier = 25
+
+[[dbrow.toa_invocation_walk_for_it]]
+name = "Walk for It"
+index = 5
+category = 4
+level_modifier = 10
+
+[[dbrow.toa_invocation_jog_for_it]]
+name = "Jog for It"
+index = 6
+category = 4
+level_modifier = 15
+
+[[dbrow.toa_invocation_run_for_it]]
+name = "Run for It"
+index = 7
+category = 4
+level_modifier = 20
+
+[[dbrow.toa_invocation_sprint_for_it]]
+name = "Sprint for It"
+index = 8
+category = 4
+level_modifier = 25
+
+[[dbrow.toa_invocation_need_some_help]]
+name = "Need Some Help?"
+index = 9
+category = 5
+level_modifier = 15
+
+[[dbrow.toa_invocation_need_less_help]]
+name = "Need Less Help?"
+index = 10
+category = 5
+level_modifier = 25
+
+[[dbrow.toa_invocation_no_help_needed]]
+name = "No Help Needed"
+index = 11
+category = 5
+level_modifier = 40
+
+[[dbrow.toa_invocation_walk_the_path]]
+name = "Walk the Path"
+index = 12
+category = 9
+level_modifier = 50
+
+[[dbrow.toa_invocation_pathseeker]]
+name = "Pathseeker"
+index = 13
+category = 6
+level_modifier = 15
+
+[[dbrow.toa_invocation_pathfinder]]
+name = "Pathfinder"
+index = 14
+category = 6
+level_modifier = 40
+
+[[dbrow.toa_invocation_pathmaster]]
+name = "Pathmaster"
+index = 15
+category = 6
+level_modifier = 50
+
+[[dbrow.toa_invocation_quiet_prayers]]
+name = "Quiet Prayers"
+index = 16
+category = 7
+level_modifier = 20
+
+[[dbrow.toa_invocation_deadly_prayers]]
+name = "Deadly Prayers"
+index = 17
+category = 7
+level_modifier = 20
+
+[[dbrow.toa_invocation_on_a_diet]]
+name = "On a Diet"
+index = 18
+category = 8
+level_modifier = 15
+
+[[dbrow.toa_invocation_dehydration]]
+name = "Dehydration"
+index = 19
+category = 8
+level_modifier = 30
+
+[[dbrow.toa_invocation_overly_draining]]
+name = "Overly Draining"
+index = 20
+category = 8
+level_modifier = 15
+
+[[dbrow.toa_invocation_lively_larvae]]
+name = "Lively Larvae"
+index = 21
+category = 11
+level_modifier = 5
+
+[[dbrow.toa_invocation_more_overlords]]
+name = "More Overlords"
+index = 22
+category = 11
+level_modifier = 15
+
+[[dbrow.toa_invocation_blowing_mud]]
+name = "Blowing Mud"
+index = 23
+category = 11
+level_modifier = 10
+
+[[dbrow.toa_invocation_medic]]
+name = "Medic!"
+index = 24
+category = 11
+level_modifier = 15
+
+[[dbrow.toa_invocation_aerial_assault]]
+name = "Aerial Assault"
+index = 25
+category = 11
+level_modifier = 10
+
+[[dbrow.toa_invocation_not_just_a_head]]
+name = "Not Just a Head"
+index = 26
+category = 12
+level_modifier = 15
+
+[[dbrow.toa_invocation_arterial_spray]]
+name = "Arterial Spray"
+index = 27
+category = 12
+level_modifier = 10
+prerequisite = "dbrow.toa_invocation_not_just_a_head"
+
+[[dbrow.toa_invocation_blood_thinners]]
+name = "Blood Thinners"
+index = 28
+category = 12
+level_modifier = 5
+prerequisite = "dbrow.toa_invocation_not_just_a_head"
+
+[[dbrow.toa_invocation_upset_stomach]]
+name = "Upset Stomach"
+index = 29
+category = 12
+level_modifier = 15
+
+[[dbrow.toa_invocation_double_trouble]]
+name = "Double Trouble"
+index = 30
+category = 10
+level_modifier = 20
+
+[[dbrow.toa_invocation_keep_back]]
+name = "Keep Back"
+index = 31
+category = 10
+level_modifier = 10
+
+[[dbrow.toa_invocation_stay_vigilant]]
+name = "Stay Vigilant"
+index = 32
+category = 10
+level_modifier = 15
+
+[[dbrow.toa_invocation_feeling_special]]
+name = "Feeling Special?"
+index = 33
+category = 10
+level_modifier = 20
+
+[[dbrow.toa_invocation_mind_the_gap]]
+name = "Mind the Gap!"
+index = 34
+category = 13
+level_modifier = 10
+
+[[dbrow.toa_invocation_gotta_have_faith]]
+name = "Gotta Have Faith"
+index = 35
+category = 13
+level_modifier = 10
+
+[[dbrow.toa_invocation_jungle_japes]]
+name = "Jungle Japes"
+index = 36
+category = 13
+level_modifier = 5
+
+[[dbrow.toa_invocation_shaking_things_up]]
+name = "Shaking Things Up"
+index = 37
+category = 13
+level_modifier = 10
+
+[[dbrow.toa_invocation_boulderdash]]
+name = "Boulderdash"
+index = 38
+category = 13
+level_modifier = 10
+
+[[dbrow.toa_invocation_ancient_haste]]
+name = "Ancient Haste"
+index = 39
+category = 14
+level_modifier = 10
+
+[[dbrow.toa_invocation_acceleration]]
+name = "Acceleration"
+index = 40
+category = 14
+level_modifier = 10
+
+[[dbrow.toa_invocation_penetration]]
+name = "Penetration"
+index = 41
+category = 14
+level_modifier = 10
+
+[[dbrow.toa_invocation_overclocked]]
+name = "Overclocked"
+index = 42
+category = 14
+level_modifier = 10
+
+[[dbrow.toa_invocation_overclocked_2]]
+name = "Overclocked 2"
+index = 43
+category = 14
+level_modifier = 10
+prerequisite = "dbrow.toa_invocation_overclocked"
+
+[[dbrow.toa_invocation_insanity]]
+name = "Insanity"
+index = 44
+category = 14
+level_modifier = 50
+prerequisite = "dbrow.toa_invocation_overclocked_2"
+
+[[dbrow.toa_invocation_blazing_tombs_1]]
+name = "Blazing Tombs I"
+index = 45
+category = 15
+level_modifier = 200
+
+[[dbrow.toa_invocation_blazing_tombs_2]]
+name = "Blazing Tombs II"
+index = 46
+category = 15
+level_modifier = 200

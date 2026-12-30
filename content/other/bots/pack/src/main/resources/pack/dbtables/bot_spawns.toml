@@ -1,0 +1,540 @@
+[[dbtable.bot_spawns]]
+isServerOnly = true
+
+[columns]
+activity = "STRING"
+coords = "COORDGRID"
+radius = "INT"
+count = "INT"
+styles = "STRING"
+bank = "COORDGRID"
+
+[[dbrow.bot_spawn_lumbridge_courtyard]]
+activity = "IDLING"
+coords = [3222, 3219, 0]
+radius = 5
+count = 4
+styles = [
+    "adventurer",
+    "plain",
+    "plain",
+    "graceful",
+]
+
+[[dbrow.bot_spawn_lumbridge_trees]]
+activity = "WOODCUTTING"
+coords = [3192, 3240, 0]
+radius = 10
+count = 2
+styles = [
+    "lumberjack",
+    "plain",
+    "plain",
+]
+
+[[dbrow.bot_spawn_lumbridge_swamp_mine]]
+activity = "MINING"
+coords = [3228, 3147, 0]
+radius = 5
+count = 2
+styles = [
+    "prospector",
+    "plain",
+    "plain",
+]
+
+[[dbrow.bot_spawn_lumbridge_quester]]
+activity = "QUESTING"
+coords = [3222, 3218, 0]
+radius = 25
+count = 2
+styles = [
+    "adventurer",
+    "adventurer",
+    "plain",
+]
+
+[[dbrow.bot_spawn_draynor_willows]]
+activity = "WOODCUTTING"
+coords = [3087, 3235, 0]
+radius = 6
+count = 3
+styles = [
+    "lumberjack",
+    "plain",
+    "adventurer",
+]
+bank = [3092, 3245, 0]
+
+[[dbrow.bot_spawn_draynor_fishing]]
+activity = "FISHING"
+coords = [3087, 3228, 0]
+radius = 6
+count = 2
+styles = ["angler", "plain"]
+bank = [3092, 3245, 0]
+
+[[dbrow.bot_spawn_draynor_bank]]
+activity = "IDLING"
+coords = [3093, 3243, 0]
+radius = 3
+count = 2
+styles = [
+    "adventurer",
+    "plain",
+    "wealthy",
+]
+
+[[dbrow.bot_spawn_draynor_quester]]
+activity = "QUESTING"
+coords = [3093, 3256, 0]
+radius = 20
+count = 1
+styles = ["adventurer", "plain"]
+
+[[dbrow.bot_spawn_varrock_east_mine]]
+activity = "MINING"
+coords = [3286, 3366, 0]
+radius = 6
+count = 3
+styles = [
+    "prospector",
+    "plain",
+    "adventurer",
+]
+bank = [3253, 3420, 0]
+
+[[dbrow.bot_spawn_varrock_square]]
+activity = "WANDERING"
+coords = [3212, 3428, 0]
+radius = 10
+count = 6
+styles = [
+    "graceful",
+    "graceful",
+    "adventurer",
+    "plain",
+]
+
+[[dbrow.bot_spawn_varrock_west_bank]]
+activity = "IDLING"
+coords = [3185, 3438, 0]
+radius = 3
+count = 2
+styles = [
+    "adventurer",
+    "wealthy",
+    "graceful",
+]
+
+[[dbrow.bot_spawn_varrock_quester]]
+activity = "QUESTING"
+coords = [3212, 3428, 0]
+radius = 30
+count = 2
+styles = ["adventurer", "graceful"]
+
+[[dbrow.bot_spawn_grand_exchange]]
+activity = "IDLING"
+coords = [3165, 3487, 0]
+radius = 8
+count = 12
+styles = [
+    "wealthy",
+    "wealthy",
+    "wealthy",
+    "graceful",
+    "adventurer",
+]
+
+[[dbrow.bot_spawn_edgeville_bank]]
+activity = "IDLING"
+coords = [3094, 3492, 0]
+radius = 3
+count = 4
+styles = [
+    "wealthy",
+    "adventurer",
+    "graceful",
+]
+
+[[dbrow.bot_spawn_barbarian_village_fishing]]
+activity = "FISHING"
+coords = [3105, 3430, 0]
+radius = 6
+count = 2
+styles = ["angler", "plain"]
+bank = [3094, 3491, 0]
+
+[[dbrow.bot_spawn_falador_park]]
+activity = "WANDERING"
+coords = [2995, 3375, 0]
+radius = 10
+count = 2
+styles = ["graceful", "adventurer"]
+
+[[dbrow.bot_spawn_falador_quester]]
+activity = "QUESTING"
+coords = [2965, 3380, 0]
+radius = 25
+count = 2
+styles = ["adventurer", "plain"]
+
+[[dbrow.bot_spawn_al_kharid_mine]]
+activity = "MINING"
+coords = [3299, 3300, 0]
+radius = 10
+count = 2
+styles = ["prospector", "plain"]
+
+[[dbrow.bot_spawn_grand_exchange_traders]]
+activity = "WANDERING"
+coords = [3165, 3487, 0]
+radius = 14
+count = 4
+styles = [
+    "graceful",
+    "wealthy",
+    "wealthy",
+    "adventurer",
+]
+
+[[dbrow.bot_spawn_varrock_palace_trees]]
+activity = "WOODCUTTING"
+coords = [3205, 3460, 0]
+radius = 12
+count = 2
+styles = [
+    "lumberjack",
+    "plain",
+    "adventurer",
+]
+bank = [3185, 3438, 0]
+
+[[dbrow.bot_spawn_varrock_west_mine]]
+activity = "MINING"
+coords = [3180, 3370, 0]
+radius = 8
+count = 3
+styles = [
+    "prospector",
+    "plain",
+    "adventurer",
+]
+
+[[dbrow.bot_spawn_barbarian_village_mine]]
+activity = "MINING"
+coords = [3081, 3421, 0]
+radius = 6
+count = 2
+styles = ["prospector", "plain"]
+
+[[dbrow.bot_spawn_edgeville_yews]]
+activity = "WOODCUTTING"
+coords = [3087, 3470, 0]
+radius = 12
+count = 2
+styles = [
+    "lumberjack",
+    "adventurer",
+    "graceful",
+]
+bank = [3094, 3491, 0]
+
+[[dbrow.bot_spawn_lumbridge_west_mine]]
+activity = "MINING"
+coords = [3146, 3148, 0]
+radius = 6
+count = 2
+styles = ["prospector", "adventurer"]
+
+[[dbrow.bot_spawn_draynor_oaks]]
+activity = "WOODCUTTING"
+coords = [3105, 3245, 0]
+radius = 10
+count = 2
+styles = ["lumberjack", "plain"]
+bank = [3092, 3245, 0]
+
+[[dbrow.bot_spawn_port_sarim]]
+activity = "WANDERING"
+coords = [3029, 3217, 0]
+radius = 8
+count = 2
+styles = [
+    "plain",
+    "adventurer",
+    "graceful",
+]
+
+[[dbrow.bot_spawn_rimmington_mine]]
+activity = "MINING"
+coords = [2977, 3240, 0]
+radius = 8
+count = 3
+styles = [
+    "prospector",
+    "plain",
+    "adventurer",
+]
+
+[[dbrow.bot_spawn_crafting_guild_mine]]
+activity = "MINING"
+coords = [2938, 3282, 0]
+radius = 6
+count = 2
+styles = ["prospector", "adventurer"]
+
+[[dbrow.bot_spawn_falador_east_bank]]
+activity = "IDLING"
+coords = [3013, 3357, 0]
+radius = 3
+count = 3
+styles = [
+    "adventurer",
+    "wealthy",
+    "graceful",
+    "plain",
+]
+
+[[dbrow.bot_spawn_falador_west_bank]]
+activity = "IDLING"
+coords = [2946, 3370, 0]
+radius = 3
+count = 2
+styles = [
+    "adventurer",
+    "plain",
+    "graceful",
+]
+
+[[dbrow.bot_spawn_taverley_quester]]
+activity = "QUESTING"
+coords = [2895, 3445, 0]
+radius = 15
+count = 2
+styles = ["adventurer", "graceful"]
+
+[[dbrow.bot_spawn_burthorpe]]
+activity = "WANDERING"
+coords = [2899, 3544, 0]
+radius = 8
+count = 2
+styles = [
+    "adventurer",
+    "graceful",
+    "plain",
+]
+
+[[dbrow.bot_spawn_seers_bank]]
+activity = "IDLING"
+coords = [2725, 3491, 0]
+radius = 3
+count = 3
+styles = [
+    "wealthy",
+    "adventurer",
+    "graceful",
+]
+
+[[dbrow.bot_spawn_seers_maples]]
+activity = "WOODCUTTING"
+coords = [2729, 3500, 0]
+radius = 6
+count = 3
+styles = [
+    "lumberjack",
+    "plain",
+    "adventurer",
+]
+bank = [2725, 3491, 0]
+
+[[dbrow.bot_spawn_seers_yews]]
+activity = "WOODCUTTING"
+coords = [2709, 3462, 0]
+radius = 8
+count = 3
+styles = [
+    "lumberjack",
+    "adventurer",
+    "graceful",
+]
+bank = [2725, 3491, 0]
+
+[[dbrow.bot_spawn_seers_quester]]
+activity = "QUESTING"
+coords = [2725, 3485, 0]
+radius = 25
+count = 2
+styles = ["adventurer", "graceful"]
+
+[[dbrow.bot_spawn_sorcerers_tower_magics]]
+activity = "WOODCUTTING"
+coords = [2701, 3397, 0]
+radius = 6
+count = 2
+styles = ["lumberjack", "wealthy"]
+
+[[dbrow.bot_spawn_catherby_fishing]]
+activity = "FISHING"
+coords = [2846, 3431, 0]
+radius = 10
+count = 4
+styles = [
+    "angler",
+    "plain",
+    "adventurer",
+]
+bank = [2809, 3440, 0]
+
+[[dbrow.bot_spawn_catherby_bank]]
+activity = "IDLING"
+coords = [2809, 3440, 0]
+radius = 3
+count = 2
+styles = [
+    "adventurer",
+    "plain",
+    "graceful",
+]
+
+[[dbrow.bot_spawn_fishing_guild]]
+activity = "FISHING"
+coords = [2603, 3415, 0]
+radius = 10
+count = 3
+styles = [
+    "angler",
+    "angler",
+    "adventurer",
+]
+bank = [2586, 3420, 0]
+
+[[dbrow.bot_spawn_ardougne_market]]
+activity = "WANDERING"
+coords = [2662, 3306, 0]
+radius = 10
+count = 5
+styles = [
+    "graceful",
+    "adventurer",
+    "plain",
+    "wealthy",
+]
+
+[[dbrow.bot_spawn_ardougne_north_bank]]
+activity = "IDLING"
+coords = [2616, 3333, 0]
+radius = 3
+count = 2
+styles = [
+    "adventurer",
+    "wealthy",
+    "plain",
+]
+
+[[dbrow.bot_spawn_ardougne_south_bank]]
+activity = "IDLING"
+coords = [2655, 3284, 0]
+radius = 3
+count = 2
+styles = [
+    "adventurer",
+    "plain",
+    "graceful",
+]
+
+[[dbrow.bot_spawn_ardougne_quester]]
+activity = "QUESTING"
+coords = [2662, 3306, 0]
+radius = 30
+count = 2
+styles = ["adventurer", "graceful"]
+
+[[dbrow.bot_spawn_yanille_bank]]
+activity = "IDLING"
+coords = [2612, 3093, 0]
+radius = 3
+count = 2
+styles = [
+    "adventurer",
+    "plain",
+    "wealthy",
+]
+
+[[dbrow.bot_spawn_castle_wars]]
+activity = "IDLING"
+coords = [2440, 3090, 0]
+radius = 6
+count = 3
+styles = [
+    "wealthy",
+    "adventurer",
+    "adventurer",
+    "graceful",
+]
+
+[[dbrow.bot_spawn_al_kharid_bank]]
+activity = "IDLING"
+coords = [3269, 3168, 0]
+radius = 3
+count = 2
+styles = [
+    "adventurer",
+    "plain",
+    "graceful",
+]
+
+[[dbrow.bot_spawn_shantay_pass]]
+activity = "WANDERING"
+coords = [3304, 3122, 0]
+radius = 6
+count = 2
+styles = [
+    "graceful",
+    "adventurer",
+    "plain",
+]
+
+[[dbrow.bot_spawn_musa_point_fishing]]
+activity = "FISHING"
+coords = [2925, 3176, 0]
+radius = 8
+count = 2
+styles = ["angler", "plain"]
+
+[[dbrow.bot_spawn_canifis]]
+activity = "WANDERING"
+coords = [3494, 3480, 0]
+radius = 10
+count = 2
+styles = ["graceful", "adventurer"]
+
+[[dbrow.bot_spawn_rellekka]]
+activity = "WANDERING"
+coords = [2660, 3660, 0]
+radius = 10
+count = 2
+styles = [
+    "adventurer",
+    "graceful",
+    "plain",
+]
+
+[[dbrow.bot_spawn_woodcutting_guild_yews]]
+activity = "WOODCUTTING"
+coords = [1592, 3487, 0]
+radius = 8
+count = 3
+styles = [
+    "lumberjack",
+    "lumberjack",
+    "graceful",
+]
+
+[[dbrow.bot_spawn_woodcutting_guild_magics]]
+activity = "WOODCUTTING"
+coords = [1580, 3482, 0]
+radius = 6
+count = 2
+styles = ["lumberjack", "wealthy"]

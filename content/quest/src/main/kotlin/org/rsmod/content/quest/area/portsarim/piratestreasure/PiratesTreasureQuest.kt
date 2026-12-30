@@ -481,7 +481,6 @@ class PiratesTreasureQuest @Inject constructor() :
         if (stage(access.player) != STAGE_MESSAGE_READ || !access.inv.hasFreeSpace()) {
             return false
         }
-        access.mes("You dig a hole in the ground...")
         access.mes("and find a little chest of treasure.")
         return quest.completeQuest(access)
     }

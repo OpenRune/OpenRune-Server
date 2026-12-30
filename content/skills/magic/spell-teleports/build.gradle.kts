@@ -17,4 +17,5 @@ dependencies {
     integrationImplementation(projects.api.combat.combatCommons)
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.spellsRunes)
+    integrationImplementation(projects.api.registry)
 }

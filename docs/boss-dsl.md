@@ -7,8 +7,7 @@ DSL doesn't express cleanly is written in Kotlin and plugged in with `external(.
 the `BossDeps` helpers.
 
 Code paths below are relative to `api/bosses/src/main/kotlin/org/rsmod/api/bosses/` unless they
-start with `content/`. The code is the source of truth; recent and planned API changes are
-tracked in `docs/boss-dsl-api-changes.md`.
+start with `content/`. The code is the source of truth.
 
 ## Contents
 
@@ -800,6 +799,7 @@ fun hit(block: HitBuilder.() -> Unit): Effect.Hit
 | `spotanimSound(synth, radius = 1)` | `spotanimSound`, `spotanimSoundRadius` | Area sound at the struck player, played whenever `spotanim` shows and with the same delay. |
 | `missSpotanim(spot)` | `missSpotanim` | Graphic when the rolled damage is 0, or with `onAccuracy` when the accuracy roll fails (uses `spotanimHeight`). |
 | `hitSound(synth)` | `hitSound` | Sound sent to the target when the rolled damage is above 0, timed with the impact. |
+| `impactSound(synth)` | `impactSound` | Sound to the struck player as the projectile arrives, whatever the hit rolls. Ignored without a projectile. |
 | `penetration(percent, whenever: Condition? = null)` | `penetration`, `penetrationWhen` | Percent (0-100) of the protection prayer's block this hit ignores. |
 | `hazard()` | `hazard` | Environmental damage: no retaliation, no defend anim. |
 | `onHit(effect, evenOnMiss = false)` | `onHit`, `onHitEvenOnMiss` | Effect run when the hit lands. |
@@ -2342,7 +2342,7 @@ at that moment; the validator does not check handler names. Registering the same
 silently replaces the earlier handler, and the registry is a singleton shared by all bosses, so
 prefix names with the boss (`"kril."`, `"td."`, `"scurrius."`).
 
-When to use an external instead of changing the DSL (see `docs/boss-dsl-api-changes.md`): if a
+When to use an external instead of changing the DSL: if a
 mechanic doesn't fit the DSL cleanly, or fitting it would need a large or risky API change, write
 it as an external handler. Promote it to the DSL when a second boss needs the same thing. Typical
 externals today: pathing (`walkTo` in Scurrius), stat drains and bespoke damage (Kril, Amoxliatl),
