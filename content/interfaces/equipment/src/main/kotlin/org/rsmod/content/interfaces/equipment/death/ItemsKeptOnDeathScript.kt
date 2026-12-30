@@ -157,9 +157,13 @@ constructor(
             )
         val result = deathDrops.selectDrops(carried, rules, handling)
 
-        for ((slot, entry) in markItems(result, handling, context).withIndex()) {
-            lostInventory[slot] = entry.obj
-            dataInventory[slot] = entry.marker
+        val entries =
+            markItems(result, handling, context).sortedByDescending { marketPriceSingle(it.obj) }
+        for (slot in dataInventory.indices) {
+            val entry = entries.getOrNull(slot)
+            lostInventory[slot] = entry?.obj
+            // Live marks the empty slots as kept.
+            dataInventory[slot] = entry?.marker ?: InvObj(MARKER_KEPT)
         }
 
         val lost =
