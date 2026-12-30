@@ -23,6 +23,7 @@ import org.rsmod.api.script.onApNpcT
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpcU
+import org.rsmod.api.table.QuestRow
 import org.rsmod.api.table.hunter.HunterRumourHuntersRow
 import org.rsmod.api.table.hunter.HunterRumoursRow
 import org.rsmod.content.quest.manager.QuestRequirements
@@ -131,6 +132,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
             2 -> {
                 chatPlayer(quiz, "Can we talk about rumours?")
                 if (vars[UNLOCKED] == 0) {
+                    // UNVERIFIED: the expression (Leagues captures only)
                     chatNpc(quiz, gilman.lines.notVerity)
                     return
                 }
@@ -182,6 +184,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
     private suspend fun Dialogue.rumourTalk(hunter: HunterRumourHuntersRow, quick: Boolean, asked: Boolean = false) {
         val lines = hunter.lines
         if (vars[UNLOCKED] == 0) {
+            // UNVERIFIED: the expression (guess from Gilman's when asked)
             chatNpc(quiz, lines.notVerity)
             return
         }
@@ -191,7 +194,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
             return
         }
         if (player.statBase(HunterRumours.HUNTER) < hunter.level) {
-            // UNVERIFIED: the line of every hunter but Teco and Wolf, and the box after it (guess)
+            // UNVERIFIED: Teco's expression (Leagues captures only); the others', their line but for Wolf's, and the box (guess)
             chatNpc(neutral, lines.belowLevel)
             mesbox("You need ${hunter.level} Hunter to take on tier ${hunter.tier} Hunters' Rumours.")
             return
@@ -206,6 +209,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
                 if (asked) {
                     chatPlayer(quiz, "Can you remind me which rumour I'm chasing right now?")
                 }
+                // UNVERIFIED: the expression (Leagues captures only)
                 chatNpc(
                     happy,
                     "You're hunting for me at the moment. This rumour was about a ${own.name}. You'll need to bring " +
@@ -429,7 +433,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
         const val WOLF = "npc.hg_wolf"
         const val AT_FIRST_LIGHT = "quest_atfirstlight"
         const val AT_FIRST_LIGHT_VAR = "varbit.afl"
-        const val AT_FIRST_LIGHT_DONE = 12
+        val AT_FIRST_LIGHT_DONE: Int = QuestRow.getRow("dbrow.quest_atfirstlight").endstate
         const val BAR_RANGE = 2
         val BEHIND_BAR = setOf(GILMAN, VERITY)
         const val COINS = "obj.coins"
@@ -450,6 +454,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
 
         const val NEW_HERE = "You're new here, aren't you? You might want to talk to Verity before you get started."
 
+        // UNVERIFIED: the expression (Leagues captures only)
         private val SLIGHTLY_DIFFERENT =
             Offer(
                 "We've got reports of a slightly different %1\$s in the local population. Once you find it, bring " +
@@ -458,6 +463,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
                 neutral
             }
 
+        // UNVERIFIED: the expressions (Leagues captures only)
         val OFFERS =
             listOf(
                 Offer(
@@ -645,6 +651,7 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
                             "There's an extra seat at this table. I suppose you'd be interested in claiming it one day?",
                         ownOffers =
                             mapOf(
+                                // UNVERIFIED: the expression (guess)
                                 rumour("dbrow.hunter_rumour_moonlight_antelope") to
                                     Offer(
                                         "Fancy a challenge? Why not hunt some of the moonlight antelope deeper in " +

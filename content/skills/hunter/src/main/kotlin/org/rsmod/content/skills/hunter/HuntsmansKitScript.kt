@@ -57,6 +57,7 @@ class HuntsmansKitScript : PluginScript() {
         onIfModalButton("component.huntsmans_kit:x") { quantity = 3 }
     }
 
+    // UNVERIFIED: how the kit opens and its events (Leagues captures only)
     private fun ProtectedAccess.view() {
         player.startInvTransmit(player.kit)
         ifOpenMainSidePair(MAIN, SIDE)
@@ -69,6 +70,7 @@ class HuntsmansKitScript : PluginScript() {
             mes("The Huntsman's Kit cannot hold itself! How weird would that be?")
             return
         }
+        // UNVERIFIED: every item like the one used goes in (Leagues captures only)
         deposit(type.id, Int.MAX_VALUE)
     }
 
@@ -155,6 +157,7 @@ class HuntsmansKitScript : PluginScript() {
         return before - from.held(id)
     }
 
+    // UNVERIFIED: the amount of each option (Leagues captures only)
     private suspend fun ProtectedAccess.count(op: IfButtonOp): Int =
         when (op) {
             IfButtonOp.Op1 ->

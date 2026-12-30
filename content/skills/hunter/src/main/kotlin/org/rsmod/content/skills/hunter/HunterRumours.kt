@@ -2,6 +2,7 @@ package org.rsmod.content.skills.hunter
 
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.config.constants
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.output.mes
@@ -60,8 +61,7 @@ class HunterRumours @Inject constructor(private val objRepo: ObjRepository, priv
     internal fun reshuffled(player: Player): Boolean = player.vars[RESHUFFLED] != 0
 
     internal fun meetsRequirements(player: Player, rumour: HunterRumoursRow): Boolean =
-        (rumour.quest.isEmpty() ||
-            QuestRequirements.hasReached(player, rumour.quest, rumour.questVar, rumour.questStage)) &&
+        rumour.questRow.let { it == null || QuestRequirements.hasReached(player, rumour.quest, rumour.questVar, it.endstate) } &&
             player.statBase(HERBLORE) >= rumour.herbloreLevel &&
             player.statBase(SAILING) >= rumour.sailingLevel
 
@@ -107,7 +107,7 @@ class HunterRumours @Inject constructor(private val objRepo: ObjRepository, priv
             player.mes(DISCARDED_MESSAGE)
             return
         } else {
-            objRepo.add(part, player.coords, GROUND_DURATION, receiver = player)
+            objRepo.add(part, player.coords, constants.lootdrop_duration, receiver = player)
             player.mes(DROPPED_MESSAGE)
         }
         player.soundSynth(FOUND_SYNTH)
@@ -128,7 +128,7 @@ class HunterRumours @Inject constructor(private val objRepo: ObjRepository, priv
         player.mes("You have completed <col=ff3045>$completed</col> $noun for the Hunter Guild.")
         player.statAdvance(HUNTER, turnInXp(player.statBase(HUNTER), hunter.modifier).toDouble())
         if (player.invAdd(player.inv, hunter.lootSackGameval).failure) {
-            objRepo.add(hunter.lootSackGameval, player.coords, GROUND_DURATION, receiver = player)
+            objRepo.add(hunter.lootSackGameval, player.coords, constants.lootdrop_duration, receiver = player)
         }
         return true
     }
@@ -155,7 +155,6 @@ class HunterRumours @Inject constructor(private val objRepo: ObjRepository, priv
         private const val PART_SOURCE = "varp.hunter_rumour_part_source"
         private const val FOUND_SYNTH = "synth.found_gem"
         private const val PERMILLE = 1000
-        private const val GROUND_DURATION = 200
         private const val FOUND_MESSAGE =
             "<col=229628>You find a rare piece of the creature! You should take it back to the Hunter Guild."
         private const val DROPPED_MESSAGE =

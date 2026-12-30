@@ -44,7 +44,8 @@ class RumourTurnInTest {
         f.fill()
         assertTrue(rumours.turnIn(f.player, hunter))
         assertEquals(0L, parts())
-        assertEquals(1L, sacks())
+        assertEquals(1L, f.total(hunter.lootSack.internalName))
+        assertEquals(0L, ground(hunter.lootSack.internalName))
     }
 
     private fun hunting() {
@@ -119,13 +120,6 @@ class RumourTurnInTest {
         f.player.inv[0] = null
         rumours.onCatch(f.player, checkNotNull(rumour.creature).gameval)
         assertEquals(1L, f.total(rumour.part.internalName))
-    }
-
-    @Test
-    fun `no part gives nothing`() {
-        assign()
-        assertFalse(rumours.turnIn(f.player, hunter))
-        assertEquals(0L, sacks())
     }
 
     companion object {

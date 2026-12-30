@@ -15,9 +15,9 @@ import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.table.hunter.HunterLootSackCascadesRow
 import org.rsmod.content.interfaces.collectionlog.collectionTransmit
+import org.rsmod.content.skills.hunter.GuildHunterOutfit.PIECE_NAMES
 import org.rsmod.content.skills.hunter.HunterLootSackScript.Companion.ENHANCED
 import org.rsmod.content.skills.hunter.HunterLootSackScript.Companion.HUNTSMANS_KIT
-import org.rsmod.content.skills.hunter.HunterLootSackScript.Companion.OUTFIT
 import org.rsmod.content.skills.hunter.HunterLootSackScript.Companion.PERFECTED
 import org.rsmod.content.skills.hunter.HunterLootSackScript.Companion.UNIQUE_DEN
 import org.rsmod.game.entity.Player
@@ -82,10 +82,10 @@ internal object HunterLootSackDropTables {
         }
 
     private val outfit =
-        rsPlayerWeightedTable(total = OUTFIT.size) {
+        rsPlayerWeightedTable(total = PIECE_NAMES.size) {
             name("Hunters' loot sack: guild hunter outfit")
-            for (piece in OUTFIT) {
-                1 weight piece count 1 transformObj { player -> OUTFIT.firstOrNull { !player.hasObtained(it) } }
+            for (piece in PIECE_NAMES) {
+                1 weight piece count 1 transformObj { player -> PIECE_NAMES.firstOrNull { !player.hasObtained(it) } }
             }
         }
 

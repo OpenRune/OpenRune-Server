@@ -101,8 +101,7 @@ constructor(
         const val HUNTSMANS_KIT = "obj.huntsmans_kit"
         const val PET = "obj.quetzalpet"
         const val SUPPLIES = "obj.hg_lootsack_trade"
-        val OUTFIT = listOf("obj.hg_hunter_hood", "obj.hg_hunter_top", "obj.hg_hunter_legs", "obj.hg_hunter_boots")
-        val TRADEABLE = OUTFIT.toSet() + ENHANCED + PERFECTED + HUNTSMANS_KIT
+        val TRADEABLE = GuildHunterOutfit.PIECE_NAMES.toSet() + ENHANCED + PERFECTED + HUNTSMANS_KIT
 
         val UNIQUE_DEN: Int get() = RULES.uniqueRate
         val PET_DEN: Int get() = RULES.petRate

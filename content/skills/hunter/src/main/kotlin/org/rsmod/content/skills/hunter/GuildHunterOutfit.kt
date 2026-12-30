@@ -7,6 +7,7 @@ object GuildHunterOutfit {
     private const val BANK = "inv.bank"
     private val ROW = HunterOutfitRow.getRow("dbrow.hunter_outfit")
     private val PIECES: List<Pair<String, Int>> = ROW.pieces.map { it.internalName }.zip(ROW.bonusTenths)
+    internal val PIECE_NAMES: List<String> = PIECES.map { it.first }
     private val SET_BONUS: Int get() = ROW.setBonusTenths
 
     private fun owns(player: Player, obj: String): Boolean =

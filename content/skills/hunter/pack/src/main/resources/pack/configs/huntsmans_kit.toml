@@ -3,5 +3,7 @@ isServerOnly = true
 id = "inv.huntsmans_kit"
 inherit = "inv.huntsmans_kit"
 scope = "Perm"
+# UNVERIFIED: the kit stacks what it holds (Leagues captures only).
+stack = "Always"
 protect = false
 runWeight = false

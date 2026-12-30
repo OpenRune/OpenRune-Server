@@ -60,7 +60,7 @@ object HunterRumoursTable {
     const val PITY_OUTFIT = 11
     const val SAILING_LEVEL = 12
     const val QUEST_VAR = 13
-    const val QUEST_STAGE = 14
+    const val QUEST_ROW = 14
     const val TRACKING_AREA = 15
 
     private class Method(val rate: Int, val pity: Int, val pityOutfit: Int)
@@ -92,12 +92,12 @@ object HunterRumoursTable {
         val tracking: String? = null,
     )
 
-    private class Quest(val key: String, val progressVar: String, val completedStage: Int)
+    private class Quest(val row: String, val progressVar: String)
 
-    private val EAGLES_PEAK = Quest("quest_eaglespeak", "varbit.eaglepeak_quest", 40)
-    private val BONE_VOYAGE = Quest("quest_bonevoyage", "varbit.fossilquest_progress", 50)
-    private val PRIEST_IN_PERIL = Quest("quest_priestinperil", "varp.priestperil", 60)
-    private val SHEEP_HERDER = Quest("quest_sheepherder", "varp.sheepherderquest", 3)
+    private val EAGLES_PEAK = Quest("dbrow.quest_eaglespeak", "varbit.eaglepeak_quest")
+    private val BONE_VOYAGE = Quest("dbrow.quest_bonevoyage", "varbit.fossilquest_progress")
+    private val PRIEST_IN_PERIL = Quest("dbrow.quest_priestinperil", "varp.priestperil")
+    private val SHEEP_HERDER = Quest("dbrow.quest_sheepherder", "varp.sheepherderquest")
 
     private const val GILMAN = "dbrow.hunter_rumour_hunter_gilman"
     private const val CERVUS = "dbrow.hunter_rumour_hunter_cervus"
@@ -172,7 +172,7 @@ object HunterRumoursTable {
             column("pity_outfit", PITY_OUTFIT, VarType.INT)
             column("sailing_level", SAILING_LEVEL, VarType.INT)
             column("quest_var", QUEST_VAR, VarType.STRING)
-            column("quest_stage", QUEST_STAGE, VarType.INT)
+            column("quest_row", QUEST_ROW, VarType.DBROW)
             column("tracking", TRACKING_AREA, VarType.DBROW)
 
             check(RUMOURS.distinctBy { it.index }.size == RUMOURS.size) { "Two rumours have the same index." }
@@ -188,12 +188,12 @@ object HunterRumoursTable {
                     column(RATE, rumour.method.rate)
                     column(PITY, rumour.method.pity)
                     columnRSCM(HUNTERS, *rumour.hunters.toTypedArray())
-                    column(QUEST, rumour.quest?.key ?: "")
+                    column(QUEST, rumour.quest?.row?.removePrefix("dbrow.") ?: "")
                     column(HERBLORE_LEVEL, rumour.herbloreLevel)
                     column(PITY_OUTFIT, rumour.method.pityOutfit)
                     column(SAILING_LEVEL, rumour.sailingLevel)
                     column(QUEST_VAR, rumour.quest?.progressVar ?: "")
-                    column(QUEST_STAGE, rumour.quest?.completedStage ?: 0)
+                    rumour.quest?.let { columnRSCM(QUEST_ROW, it.row) }
                     rumour.tracking?.let { columnRSCM(TRACKING_AREA, it) }
                 }
             }
