@@ -21,6 +21,7 @@ import org.rsmod.api.account.character.inv.CharacterInventoryPipeline
 import org.rsmod.api.account.saver.AccountSavingService
 import org.rsmod.api.account.saver.request.AccountSaveRequest
 import org.rsmod.api.db.DatabaseConnection
+import org.rsmod.api.player.hook.PlayerLogoutRequestHook
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.isLogoutBlocked
 import org.rsmod.api.testing.GameTestState
@@ -337,6 +338,12 @@ class TrawlingTest {
             assertFalse(hold.indices.any { hold[it] != null })
         }
 
+    private class NoLogoutRequestHooks : AbstractModule() {
+        override fun configure() {
+            Multibinder.newSetBinder(binder(), PlayerLogoutRequestHook::class.java)
+        }
+    }
+
     /** Stands in for the account saver and keeps every save the server asks it for. */
     private class CapturedSaves : AbstractModule() {
         val requests = mutableListOf<AccountSaveRequest>()
@@ -445,7 +452,7 @@ class TrawlingTest {
     ) =
         runInjectedGameTest(
             TrawlingDeps::class,
-            null,
+            NoLogoutRequestHooks(),
             SailingScript::class,
             TrawlingScript::class,
             LogoutTabScript::class,
