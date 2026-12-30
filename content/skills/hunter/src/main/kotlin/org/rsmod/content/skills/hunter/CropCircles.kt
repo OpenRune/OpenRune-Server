@@ -1,0 +1,129 @@
+package org.rsmod.content.skills.hunter
+
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import dev.openrune.types.aconverted.SpotanimType
+import jakarta.inject.Inject
+import jakarta.inject.Singleton
+import org.rsmod.api.game.process.GameLifecycle
+import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.script.onEvent
+import org.rsmod.api.table.hunter.HunterCropCirclesRow
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.npc.NpcUid
+import org.rsmod.game.loc.LocEntity
+import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.loc.LocShape
+import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.routefinder.loc.LocLayerConstants
+
+@Singleton
+class CropCircles
+@Inject
+constructor(
+    private val locRepo: LocRepository,
+    private val npcRepo: NpcRepository,
+    private val npcList: NpcList,
+    private val worldRepo: WorldRepository,
+    private val collision: CollisionFlagMap,
+    private val random: GameRandom,
+) : PluginScript() {
+    private var tick = 0
+    private var first = 0
+    private var drawer = NpcUid.NULL
+
+    // UNVERIFIED: that the gate is asleep between a circle's end and the next one's first corner (the wiki has only the words)
+    val current: CoordGrid?
+        get() = if (tick % STAY_TICKS < END_TICK) centre else null
+
+    private val centre: CoordGrid
+        get() = ROW.fields[(first + tick / STAY_TICKS) % ROW.fields.size].t0
+
+    override fun ScriptContext.startup() {
+        first = random.of(ROW.fields.size)
+        onEvent<GameLifecycle.LateCycle> {
+            process(tick % STAY_TICKS)
+            tick++
+        }
+    }
+
+    // UNVERIFIED: the number of each field but the one south of Varrock (guess)
+    fun entered(circle: CoordGrid): Int = ROW.fields.first { it.t0 == circle }.t1
+
+    fun centre(entered: Int): CoordGrid? = ROW.fields.firstOrNull { it.t1 == entered }?.t0
+
+    private fun process(phase: Int) {
+        when {
+            phase == 0 -> arrive()
+            phase in FIRST_STEP_TICK..LAST_STEP_TICK -> step(phase / SIDE_TICKS - 1, phase % SIDE_TICKS)
+            phase == DRAWN_TICK -> appear()
+        }
+    }
+
+    private fun arrive() {
+        val npc = Npc(DRAWER, corner(0))
+        npcRepo.add(npc, DRAWN_TICK)
+        drawer = npc.uid
+        puff()
+    }
+
+    private fun step(side: Int, step: Int) {
+        val npc = drawer.resolve(npcList) ?: return
+        val from = corner(side)
+        val to = corner(side + 1)
+        when (step) {
+            0 -> {
+                npc.telejump(collision, CoordGrid((from.x + to.x) / 2, (from.z + to.z) / 2, from.level))
+                worldRepo.soundArea(from, PUSH_SYNTH, delay = PUSH_SOUND_DELAY, radius = SOUND_RADIUS)
+            }
+            1 -> npc.telejump(collision, to)
+        }
+    }
+
+    private fun appear() {
+        for ((type, dx, dz, angle) in ROW.locs) {
+            val entity = LocEntity(type.id, LocShape.CentrepieceStraight.id, angle)
+            val loc = LocInfo(LocLayerConstants.of(entity.shape), centre.translate(dx, dz), entity)
+            locRepo.findPendingRespawn(loc.coords, loc.layer)?.let { locRepo.add(it, Int.MAX_VALUE) }
+            locRepo.add(loc, END_TICK - DRAWN_TICK)
+        }
+        puff()
+    }
+
+    private fun puff() {
+        val spotanim = SpotanimType(ImplingSpawns.SMOKE_PUFF.asRSCM(RSCMType.SPOTANIM))
+        worldRepo.spotanimMap(spotanim, corner(0), ImplingSpawns.SMOKE_HEIGHT)
+        worldRepo.soundArea(corner(0), ImplingSpawns.SMOKE_SYNTH, radius = SOUND_RADIUS)
+    }
+
+    private fun corner(side: Int): CoordGrid =
+        when (side % 4) {
+            0 -> centre.translate(-1, -1)
+            1 -> centre.translate(1, -1)
+            2 -> centre.translate(1, 1)
+            else -> centre.translate(-1, 1)
+        }
+
+    private companion object {
+        val ROW = HunterCropCirclesRow.getRow("dbrow.hunter_crop_circles")
+
+        const val DRAWER = "npc.ii_impling_circle_drawer"
+        const val PUSH_SYNTH = "synth.ii_push_thru_wheat"
+        const val PUSH_SOUND_DELAY = 10
+        const val SOUND_RADIUS = 10
+
+        const val STAY_TICKS = 1500
+        const val SIDE_TICKS = 3
+        const val FIRST_STEP_TICK = 3
+        const val LAST_STEP_TICK = 37
+        const val DRAWN_TICK = 39
+        const val END_TICK = 1498
+    }
+}

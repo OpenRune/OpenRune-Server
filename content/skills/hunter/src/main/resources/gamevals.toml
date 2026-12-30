@@ -4,6 +4,7 @@ hunter_trap_rules = 38011
 hunter_outfit = 31742
 hunter_bird_house = 42099
 birdhouse_types = 56003
+hunter_crop_circles = -1
 birdhouse_spaces = 65431
 hunter_traps = 56004
 hunter_trap_creatures = 56005
@@ -37,6 +38,7 @@ birdhouse_space_3 = 40867
 birdhouse_space_4 = 49001
 hunter_trap_bird_snare = 60172
 hunter_trap_box_trap = 60173
+hunter_crop_circles = -1
 hunter_trap_rabbit_snare = 40823
 hunter_butterfly_rules = 30357
 hunter_impling_rules = 38701
@@ -88,6 +90,8 @@ hunter_trap_creature_white_rabbit = 40387
 
 [gamevals.timer]
 hunter_traps = 436
+
+hunter_farmers_affinity = -1
 
 [gamevals.enum]
 hunter_trap_limits = 65442

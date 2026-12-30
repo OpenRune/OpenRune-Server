@@ -1,0 +1,42 @@
+[[dbtable.hunter_crop_circles]]
+isServerOnly = true
+
+[columns]
+fields = { type = ["COORDGRID", "INT"], slots = ["centre", "entered"] }
+locs = { type = ["LOC", "INT", "INT", "INT"], slots = ["loc", "dx", "dz", "angle"] }
+
+[[dbrow.hunter_crop_circles]]
+fields = [
+    { centre = [2953, 3444, 0], entered = 1 },
+    { centre = [2582, 3104, 0], entered = 2 },
+    { centre = [3115, 3273, 0], entered = 19 },
+    { centre = [2978, 3216, 0], entered = 4 },
+    { centre = [3141, 3461, 0], entered = 5 },
+    { centre = [1302, 3711, 0], entered = 6 },
+    { centre = [1738, 3533, 0], entered = 7 },
+    { centre = [3810, 2852, 0], entered = 8 },
+    { centre = [2195, 3402, 0], entered = 9 },
+    { centre = [2819, 3470, 0], entered = 10 },
+    { centre = [2435, 3472, 0], entered = 11 },
+    { centre = [2808, 3200, 0], entered = 12 },
+    { centre = [3703, 2975, 0], entered = 13 },
+    { centre = [2896, 3406, 0], entered = 14 },
+    { centre = [1660, 3636, 0], entered = 15 },
+    { centre = [3160, 3299, 0], entered = 16 },
+    { centre = [1396, 2902, 0], entered = 17 },
+    { centre = [2647, 3348, 0], entered = 18 },
+    { centre = [3212, 3345, 0], entered = 3 },
+    { centre = [2538, 3845, 0], entered = 20 },
+    { centre = [1674, 3049, 0], entered = 21 },
+]
+locs = [
+    { loc = "loc.ii_magic_wheat_bl", dx = -1, dz = -1, angle = 2 },
+    { loc = "loc.ii_magic_wheat_mr", dx = -1, dz = 0, angle = 2 },
+    { loc = "loc.ii_magic_wheat_bm", dx = -1, dz = 1, angle = 0 },
+    { loc = "loc.ii_magic_wheat_bm", dx = 0, dz = -1, angle = 0 },
+    { loc = "loc.ii_magic_wheat_m", dx = 0, dz = 0, angle = 0 },
+    { loc = "loc.ii_magic_wheat_bm", dx = 0, dz = 1, angle = 2 },
+    { loc = "loc.ii_magic_wheat_br", dx = 1, dz = -1, angle = 0 },
+    { loc = "loc.ii_magic_wheat_mr", dx = 1, dz = 0, angle = 0 },
+    { loc = "loc.ii_magic_wheat_bl", dx = 1, dz = 1, angle = 2 },
+]
