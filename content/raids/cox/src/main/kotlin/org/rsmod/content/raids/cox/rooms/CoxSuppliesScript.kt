@@ -55,7 +55,6 @@ class CoxSuppliesScript @Inject constructor(private val raids: CoxRaids) : Plugi
         onOpLoc2(OLD_TOOLS) { if (inRaid()) takeTool(RAKE) }
         onOpLoc3(OLD_TOOLS) { if (inRaid()) takeTool(SPADE) }
         onOpLoc4(OLD_TOOLS) { if (inRaid()) takeTool(DIBBER) }
-        for ((loc, obj) in LYING_TOOLS) onOpLoc1(loc) { if (inRaid()) pickUp(obj, one = obj in ONE_ONLY) }
 
         onOpLoc1(FISHING_SPOT) { resources(it.loc)?.fish(this, it.loc.coords) }
         onOpLocU(FISHING_SPOT, ResourcesRoom.BAIT) { resources(it.loc)?.fish(this, it.loc.coords) }
@@ -231,22 +230,6 @@ class CoxSuppliesScript @Inject constructor(private val raids: CoxRaids) : Plugi
         invAdd(player.inv, obj, 1)
     }
 
-    private suspend fun ProtectedAccess.pickUp(obj: String, one: Boolean) {
-        val name = obj(obj).name.lowercase()
-        if (player.inv.isFull()) {
-            mes("You need some free inventory space to take a $name.")
-            return
-        }
-        if (one && player.inv.count(obj) > 0) {
-            mes("You already have one of those.")
-            return
-        }
-        anim("seq.human_pickupfloor")
-        delay(1)
-        soundSynth("synth.pick2")
-        invAdd(player.inv, obj, 1)
-    }
-
     private suspend fun ProtectedAccess.cook(food: Food) {
         if (player.cookingLvl < food.level) {
             mes("You need a Cooking level of ${food.level} to cook this.")
@@ -368,14 +351,6 @@ class CoxSuppliesScript @Inject constructor(private val raids: CoxRaids) : Plugi
 
         val KINDLING_XP = listOf(30.0, 45.0, 55.0, 62.5, 68.5, 73.5, 77.7, 81.5)
         val SEEDS = ResourcesRoom.HERBS.map { it.seed }
-        val LYING_TOOLS =
-            listOf(
-                "loc.raids_lasercrabs_hammer" to "obj.hammer",
-                "loc.raids_icedemon_tinderbox" to "obj.tinderbox",
-                "loc.raids_icedemon_axe" to "obj.bronze_axe",
-                "loc.raids_stoneguardians_pickaxe" to "obj.iron_pickaxe",
-            )
-        val ONE_ONLY = setOf("obj.bronze_axe", "obj.iron_pickaxe")
         val CLEAN_SOUNDS = listOf("synth.herblore_clean_herb_1", "synth.herblore_clean_herb_2", "synth.herblore_clean_herb_3", "synth.herblore_clean_herb_4")
 
         val FOODS =
