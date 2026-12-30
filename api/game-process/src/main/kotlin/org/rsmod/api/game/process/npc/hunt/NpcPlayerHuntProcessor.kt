@@ -2,10 +2,12 @@ package org.rsmod.api.game.process.npc.hunt
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.HuntModeType
+import dev.openrune.types.NpcMode
 import dev.openrune.types.hunt.HuntCheckNotTooStrong
 import dev.openrune.types.hunt.HuntType
 import jakarta.inject.Inject
 import org.rsmod.api.config.constants
+import org.rsmod.api.game.process.npc.isWithinMaxOpRange
 import org.rsmod.api.hunt.Hunt
 import org.rsmod.api.npc.aggression.AggressionTolerance
 import org.rsmod.api.npc.isValidTarget
@@ -35,7 +37,7 @@ constructor(
         }
 
         val huntMode = npc.huntMode
-        val huntDisabled = npc.huntRange == 0 || huntMode == null
+        val huntDisabled = npc.huntRange == 0 || npc.isHuntPaused || huntMode == null
         if (huntDisabled) {
             return
         }
@@ -51,7 +53,8 @@ constructor(
             return
         }
 
-        if (huntType.type == HuntType.Player && !npc.hasInteraction()) {
+        val isBusy = npc.hasInteraction() || npc.mode == NpcMode.PlayerEscape
+        if (huntType.type == HuntType.Player && !isBusy) {
             npc.huntPlayer(huntType)
         }
     }
@@ -63,6 +66,10 @@ constructor(
         val players = hunt.findPlayers(coords, huntRange, mode.checkVis)
         for (player in players) {
             if (player.isInvisible) {
+                continue
+            }
+
+            if (!isWithinMaxOpRange(player)) {
                 continue
             }
 
@@ -172,7 +179,7 @@ constructor(
             }
 
             count++
-            if (random.of(minInclusive = 0, maxInclusive = count) == 0) {
+            if (random.of(maxExclusive = count) == 0) {
                 target = player.uid
             }
         }
@@ -187,10 +194,7 @@ constructor(
         return false
     }
 
-    // TODO(combat): Wilderness indicator.
-    private fun Player.isInWilderness(): Boolean {
-        return false
-    }
+    private fun Player.isInWilderness(): Boolean = vars["varbit.inside_wilderness"] == 1
 
     // Hunt can be quite expensive if not careful. We are assuming that using a possibly delayed
     // multiway indicator will not have any inaccuracies in emulation. If it does, we can change

@@ -5,7 +5,7 @@ import dev.openrune.definition.dbtables.DBTable
 import java.io.File
 
 /**
- * Fails when content still defines db tables with the old Kotlin DSL, and writes the TOML those
+ * Fails when a change adds or edits db tables with the old Kotlin DSL, and writes the TOML those
  * tables should use instead.
  */
 object DbTableFormatCheck {
@@ -27,8 +27,7 @@ object DbTableFormatCheck {
 
         val converted = mutableListOf<DbTableDslConverter.Converted>()
         sources.forEach { file ->
-            val added = newTableNames(projectRoot, file, base)
-            converted += DbTableDslConverter.convert(file).filter { added.isEmpty() || it.tableName in added }
+            converted += DbTableDslConverter.convert(file)
         }
         converted.forEach { item ->
             File(convertedDir, "${item.tableName}.toml").writeText(item.toml)
@@ -47,28 +46,13 @@ object DbTableFormatCheck {
             if ("/src/test/" in "/$relative" || "/src/integration/" in "/$relative") return@forEach
             val file = File(root, relative)
             if (!file.isFile) return@forEach
-            if (newTableNames(root, file, base).isNotEmpty() || newPackedOverride(root, file, base)) {
+            val text = file.readText()
+            if (DSL.containsMatchIn(text) || packedOverride(text)) {
                 hits += file
             }
         }
         return hits.sortedBy { it.relativeTo(root).invariantSeparatorsPath }
     }
-
-    private fun newTableNames(root: File, file: File, base: String): Set<String> {
-        val relative = file.relativeTo(root).invariantSeparatorsPath
-        val current = tableNames(file.readText())
-        val previous = tableNames(baseText(root, base, relative))
-        return current - previous
-    }
-
-    private fun newPackedOverride(root: File, file: File, base: String): Boolean {
-        val relative = file.relativeTo(root).invariantSeparatorsPath
-        if (!packedOverride(file.readText())) return false
-        return !packedOverride(baseText(root, base, relative))
-    }
-
-    private fun tableNames(text: String): Set<String> =
-        TABLE_NAME.findAll(text).map { it.groupValues[1] }.toSet()
 
     private fun changedKotlin(root: File, base: String): List<String> {
         val names = linkedSetOf<String>()
@@ -84,19 +68,14 @@ object DbTableFormatCheck {
         return names.map { it.replace('\\', '/') }.sorted()
     }
 
-    private fun baseText(root: File, base: String, relative: String): String {
-        val merge = git(root, "merge-base", base, "HEAD").trim().ifEmpty { base }
-        return git(root, "show", "$merge:$relative", check = false)
-    }
-
-    private fun git(root: File, vararg args: String, check: Boolean = true): String {
+    private fun git(root: File, vararg args: String): String {
         val process = ProcessBuilder(listOf("git", *args))
             .directory(root)
             .redirectErrorStream(true)
             .start()
         val output = process.inputStream.bufferedReader().readText()
         val code = process.waitFor()
-        return if (code == 0) output else if (check) "" else ""
+        return if (code == 0) output else ""
     }
 
     private fun buildReport(
@@ -117,7 +96,7 @@ object DbTableFormatCheck {
         appendLine("Use RSCM symbols rather than raw ids, and put defaults on the column.")
         appendLine()
         if (sources.isNotEmpty()) {
-            appendLine("Changed files that add Kotlin DSL tables:")
+            appendLine("Changed files that add or edit Kotlin DSL tables:")
             sources.forEach { file ->
                 appendLine("- ${file.relativeTo(root).invariantSeparatorsPath}")
             }
@@ -166,7 +145,6 @@ object DbTableFormatCheck {
     }
 
     private val DSL = Regex("""\b(?:dbTable|productionTable)\s*\(""")
-    private val TABLE_NAME = Regex("""(?:dbTable|productionTable)\(\s*"dbtable\.([A-Za-z0-9_]+)"""")
     private val PACKED_TABLES = Regex("""override\s+fun\s+dbTables\s*\(""")
     private val SKIP_DIRS = setOf(".git", ".gradle", "build", "out", ".idea", "node_modules")
 }

@@ -1,0 +1,195 @@
+[[dbtable.gnome_restaurant_orders]]
+isServerOnly = true
+
+[columns]
+id = "INT"
+dish = "OBJ"
+premade = "OBJ"
+delivered = "OBJ"
+text = "STRING"
+easy = "BOOLEAN"
+xp = "INT"
+
+# Easy is everything a player with the Cooking level Gianne jnr. asks for can make.
+# UNVERIFIED: the numbers, the split into easy and hard and the xp. Recorded are the short green
+# guy (8), the fruit batta (9) and the toad batta (10), all of them easy, and 80 xp for handing
+# over the fruit batta, which is what finishing one gives.
+[[dbrow.gnome_order_fruit_blast]]
+id = 1
+dish = "obj.fruit_blast"
+premade = "obj.premade_fruit_blast"
+delivered = "obj.aluft_fruit_blast"
+text = "a fruit blast"
+easy = true
+xp = 20
+
+[[dbrow.gnome_order_pineapple_punch]]
+id = 2
+dish = "obj.pineapple_punch"
+premade = "obj.premade_pineapple_punch"
+delivered = "obj.aluft_pineapple_punch"
+text = "a pineapple punch"
+easy = true
+xp = 40
+
+[[dbrow.gnome_order_toad_crunchies]]
+id = 3
+dish = "obj.toad_crunchies"
+premade = "obj.premade_toad_crunchies"
+delivered = "obj.aluft_toad_crunchies"
+text = "some toad crunchies"
+easy = true
+xp = 40
+
+[[dbrow.gnome_order_spicy_crunchies]]
+id = 4
+dish = "obj.spicy_crunchies"
+premade = "obj.premade_spicy_crunchies"
+delivered = "obj.aluft_spicy_crunchies"
+text = "some spicy crunchies"
+easy = true
+xp = 42
+
+[[dbrow.gnome_order_worm_crunchies]]
+id = 5
+dish = "obj.worm_crunchies"
+premade = "obj.premade_worm_crunchies"
+delivered = "obj.aluft_worm_crunchies"
+text = "some worm crunchies"
+easy = true
+xp = 44
+
+[[dbrow.gnome_order_chocchip_crunchies]]
+id = 6
+dish = "obj.chocchip_crunchies"
+premade = "obj.premade_chocchip_crunchies"
+delivered = "obj.aluft_chocchip_crunchies"
+text = "some chocchip crunchies"
+easy = true
+xp = 46
+
+[[dbrow.gnome_order_wizard_blizzard]]
+id = 7
+dish = "obj.wizard_blizzard"
+premade = "obj.premade_wizard_blizzard"
+delivered = "obj.aluft_wizard_blizzard"
+text = "a wizard blizzard"
+easy = true
+xp = 80
+
+[[dbrow.gnome_order_sgg]]
+id = 8
+dish = "obj.sgg"
+premade = "obj.premade_sgg"
+delivered = "obj.aluft_sgg"
+text = "a short green guy"
+easy = true
+xp = 90
+
+[[dbrow.gnome_order_fruit_batta]]
+id = 9
+dish = "obj.fruit_batta"
+premade = "obj.premade_fruit_batta"
+delivered = "obj.aluft_fruit_batta"
+text = "a fruit batta"
+easy = true
+xp = 80
+
+[[dbrow.gnome_order_toad_batta]]
+id = 10
+dish = "obj.toad_batta"
+premade = "obj.premade_toad_batta"
+delivered = "obj.aluft_toad_batta"
+text = "a toad batta"
+easy = true
+xp = 82
+
+[[dbrow.gnome_order_worm_batta]]
+id = 11
+dish = "obj.worm_batta"
+premade = "obj.premade_worm_batta"
+delivered = "obj.aluft_worm_batta"
+text = "a worm batta"
+easy = true
+xp = 84
+
+[[dbrow.gnome_order_vegetable_batta]]
+id = 12
+dish = "obj.vegetable_batta"
+premade = "obj.premade_vegetable_batta"
+delivered = "obj.aluft_vegetable_batta"
+text = "a vegetable batta"
+easy = true
+xp = 86
+
+[[dbrow.gnome_order_cheese_tom_batta]]
+id = 13
+dish = "obj.cheese+tom_batta"
+premade = "obj.premade_cheese+tom_batta"
+delivered = "obj.aluft_cheese+tom_batta"
+text = "a cheese and tomato batta"
+easy = true
+xp = 88
+
+[[dbrow.gnome_order_worm_hole]]
+id = 14
+dish = "obj.worm_hole"
+premade = "obj.premade_worm_hole"
+delivered = "obj.aluft_worm_hole"
+text = "a worm hole"
+easy = false
+xp = 90
+
+[[dbrow.gnome_order_drunk_dragon]]
+id = 15
+dish = "obj.drunk_dragon"
+premade = "obj.premade_drunk_dragon"
+delivered = "obj.aluft_drunk_dragon"
+text = "a drunk dragon"
+easy = false
+xp = 130
+
+[[dbrow.gnome_order_choc_saturday]]
+id = 16
+dish = "obj.chocolate_saturday"
+premade = "obj.premade_choc_saturday"
+delivered = "obj.aluft_choc_saturday"
+text = "a choc saturday"
+easy = false
+xp = 140
+
+[[dbrow.gnome_order_veg_ball]]
+id = 17
+dish = "obj.veg_ball"
+premade = "obj.premade_veg_ball"
+delivered = "obj.aluft_veg_ball"
+text = "a veg ball"
+easy = false
+xp = 95
+
+[[dbrow.gnome_order_blurberry_special]]
+id = 18
+dish = "obj.blurberry_special"
+premade = "obj.premade_blurberry_special"
+delivered = "obj.aluft_blurberry_special"
+text = "a blurberry special"
+easy = false
+xp = 150
+
+[[dbrow.gnome_order_tangled_toads_legs]]
+id = 19
+dish = "obj.tangled_toads_legs"
+premade = "obj.premade_tangled_toads_legs"
+delivered = "obj.aluft_tangled_toads_legs"
+text = "some tangled toad's legs"
+easy = false
+xp = 105
+
+[[dbrow.gnome_order_chocolate_bomb]]
+id = 20
+dish = "obj.chocolate_bomb"
+premade = "obj.premade_chocolate_bomb"
+delivered = "obj.aluft_chocolate_bomb"
+text = "a chocolate bomb"
+easy = false
+xp = 110
