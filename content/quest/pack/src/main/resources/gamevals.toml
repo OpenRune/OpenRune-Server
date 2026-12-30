@@ -22,6 +22,8 @@ witchs_house_state = 64760
 bim_return_tile = 64770
 corsair_curse_return_tile = 65466
 corsair_curse_first_report = 65467
+wintertodt_intro_seen = 53411
+forsaken_tower_fluid_order = 53412
 
 [gamevals.varbit]
 romeo_juliet_progress = 64720
