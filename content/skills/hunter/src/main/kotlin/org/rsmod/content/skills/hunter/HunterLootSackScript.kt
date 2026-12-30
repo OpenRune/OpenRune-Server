@@ -38,12 +38,12 @@ constructor(
         if (invDel(inv, sack.sackGameval).failure) return
         val table = HunterLootSackDropTables.forSack(sack.sackGameval)
         repeat(sack.rolls) {
-            for (drop in table.roll(player, ArgMap()).toDropList()) give(drop.obj, drop.rollCount(random))
+            for (drop in table.roll(player, ArgMap()).toDropList()) give(sack, drop.obj, drop.rollCount(random))
         }
         milestones(sack)
-        if (sack.uniques) uniques(HunterLootSackDropTables.uniques)
+        if (sack.uniques) uniques(sack, HunterLootSackDropTables.uniques)
         if (sack.expertUniques) {
-            uniques(HunterLootSackDropTables.expertUniques)
+            uniques(sack, HunterLootSackDropTables.expertUniques)
             // UNVERIFIED: the loot tracker is not sent the pet (guess)
             val petDen = if (player.statMap.getXP(HUNTER_STAT) >= PlayerStatMap.MAX_XP) PET_DEN_MAX_XP else PET_DEN
             if (random.of(petDen) == 0) pets.give(player, PET)
@@ -51,40 +51,39 @@ constructor(
         soundSynth(OPEN_SYNTH)
     }
 
-    // UNVERIFIED: a sack is sent, a source for each thing, type 7 (guess from a seed box and a port task's sack)
-    private fun ProtectedAccess.give(obj: String, count: Int) {
+    // UNVERIFIED: the source is the sack's own obj, one for each roll, type 7 (guess from the wiki and a seed box)
+    private fun ProtectedAccess.give(sack: HunterLootSacksRow, obj: String, count: Int) {
         invAddOrDrop(objRepo, obj, count)
-        lootTracker.trackObj(player, TRACKED_AS, obj, count)
+        lootTracker.trackObj(player, sack.sackGameval, obj, count)
     }
 
     // UNVERIFIED: when each torn blueprint comes (the wiki alone)
     private fun ProtectedAccess.milestones(sack: HunterLootSacksRow) {
         val given = vars[TORN_BLUEPRINTS]
         if (vars[COMPLETED] >= ENHANCED_MILESTONE && given and TORN_ENHANCED == 0 && !player.hasObtained(ENHANCED)) {
-            give(TORN_ENHANCED_BLUEPRINT, 1)
+            give(sack, TORN_ENHANCED_BLUEPRINT, 1)
             VarPlayerIntMapSetter.set(player, TORN_BLUEPRINTS, vars[TORN_BLUEPRINTS] or TORN_ENHANCED)
         }
         if (
             sack.tornPerfected && vars[COMPLETED] >= PERFECTED_MILESTONE && given and TORN_PERFECTED == 0 &&
                 !player.hasObtained(PERFECTED)
         ) {
-            give(TORN_PERFECTED_BLUEPRINT, 1)
+            give(sack, TORN_PERFECTED_BLUEPRINT, 1)
             VarPlayerIntMapSetter.set(player, TORN_BLUEPRINTS, vars[TORN_BLUEPRINTS] or TORN_PERFECTED)
         }
     }
 
-    private fun ProtectedAccess.uniques(table: RSPreRollTable<Player, DropRollItem>) {
+    private fun ProtectedAccess.uniques(sack: HunterLootSacksRow, table: RSPreRollTable<Player, DropRollItem>) {
         for (drop in table.roll(player, ArgMap()).toDropList()) {
             if (!drop.condition(player)) continue
             val obj = drop.resolveObj(player) ?: continue
-            give(obj, drop.rollCount(random))
+            give(sack, obj, drop.rollCount(random))
             CollectionLog.grant(player, obj)
         }
     }
 
     internal companion object {
         const val HUNTER_STAT = "stat.hunter"
-        const val TRACKED_AS = "obj.hg_lootsack_droptracking"
         const val OPEN_SYNTH = "synth.curtain_open"
 
         const val TORN_BLUEPRINTS = "varp.hunter_rumour_torn_blueprints"
