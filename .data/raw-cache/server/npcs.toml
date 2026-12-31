@@ -5525,6 +5525,9 @@ inherit = "npc.mm2_demon_gorilla_1_melee"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5536,6 +5539,9 @@ inherit = "npc.mm2_demon_gorilla_1_ranged"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5547,6 +5553,9 @@ inherit = "npc.mm2_demon_gorilla_1_magic"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5558,6 +5567,9 @@ inherit = "npc.mm2_demon_gorilla_2_melee"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5569,6 +5581,9 @@ inherit = "npc.mm2_demon_gorilla_2_ranged"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5580,6 +5595,9 @@ inherit = "npc.mm2_demon_gorilla_2_magic"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
