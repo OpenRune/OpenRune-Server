@@ -149,7 +149,6 @@ fun main(args: Array<String>) {
 
 private fun checkDbTableFormat(args: List<String>) {
     registerCacheLiterals()
-    GameValProvider.load("../")
     val reportDir = File("build/reports/dbtable-format")
     val base = args.firstOrNull { !it.startsWith("--") } ?: "origin/main"
     val status = dev.openrune.tools.DbTableFormatCheck.run(projectRoot.canonicalFile, reportDir, base)

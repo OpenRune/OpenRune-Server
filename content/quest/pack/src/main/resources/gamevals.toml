@@ -24,6 +24,7 @@ corsair_curse_return_tile = 65466
 corsair_curse_first_report = 65467
 wintertodt_intro_seen = 53411
 forsaken_tower_fluid_order = 53412
+fishing_contest_catches = 65413
 
 [gamevals.varbit]
 romeo_juliet_progress = 64720
@@ -72,6 +73,7 @@ witchs_house_shed_unlocked = 64760
 witchs_house_progress = 64761
 dwarf_cannon_progress = 64810
 dwarf_cannon_repairs = 64811
+fishing_contest_progress = 65381
 
 [gamevals.bas]
 waterfall_wading = 1
@@ -204,3 +206,4 @@ bim_flex = 64770
 bim_aftermath = 64771
 bim_pillar_settle = 64772
 corsair_curse_ithoi_slain = 65512
+fishing_contest_catch = 65499

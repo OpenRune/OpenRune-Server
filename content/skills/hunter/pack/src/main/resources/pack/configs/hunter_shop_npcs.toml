@@ -33,3 +33,12 @@ inherit = "npc.hg_mixedhide_seller"
 "param.shop_sell_percentage" = 1300
 "param.shop_buy_percentage" = 400
 "param.shop_change_percentage" = 20
+
+[[npc]]
+id = "npc.fishing_npc_angler"
+inherit = "npc.fishing_npc_angler"
+
+[npc.params]
+"param.shop_sell_percentage" = 1000
+"param.shop_buy_percentage" = 0
+"param.shop_change_percentage" = 0

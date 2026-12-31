@@ -5,9 +5,6 @@ serializer = "production"
 [rules]
 defaultCategory = "Make"
 
-[defaults]
-tool = "obj.hammer"
-
 [columns]
 ticks = "INT"
 tool = "OBJ"
@@ -41,6 +38,7 @@ statReq = ["stat.fletching", 7]
 xp = 84
 output = [["obj.zogre_brutal_bronze", 6]]
 ticks = 2
+tool = "obj.hammer"
 message = "You hammer the nails into {count} flighted ogre arrows."
 menu = 2
 
@@ -50,6 +48,7 @@ statReq = ["stat.fletching", 9]
 xp = 120
 output = "obj.xbows_crossbow_unstrung_bronze"
 ticks = 2
+tool = "obj.hammer"
 message = "You attach the limbs to the stock."
 menu = 22
 
@@ -59,6 +58,7 @@ statReq = ["stat.fletching", 18]
 xp = 156
 output = [["obj.zogre_brutal_iron", 6]]
 ticks = 2
+tool = "obj.hammer"
 message = "You hammer the nails into {count} flighted ogre arrows."
 menu = 2
 
@@ -68,6 +68,7 @@ statReq = ["stat.fletching", 24]
 xp = 320
 output = "obj.xbows_crossbow_unstrung_blurite"
 ticks = 2
+tool = "obj.hammer"
 message = "You attach the limbs to the stock."
 menu = 22
 
@@ -77,6 +78,7 @@ statReq = ["stat.fletching", 33]
 xp = 306
 output = [["obj.zogre_brutal_steel", 6]]
 ticks = 2
+tool = "obj.hammer"
 message = "You hammer the nails into {count} flighted ogre arrows."
 menu = 2
 
@@ -86,6 +88,7 @@ statReq = ["stat.fletching", 38]
 xp = 390
 output = [["obj.zogre_brutal_black", 6]]
 ticks = 2
+tool = "obj.hammer"
 message = "You hammer the nails into {count} flighted ogre arrows."
 menu = 2
 
@@ -95,6 +98,7 @@ statReq = ["stat.fletching", 39]
 xp = 440
 output = "obj.xbows_crossbow_unstrung_iron"
 ticks = 2
+tool = "obj.hammer"
 message = "You attach the limbs to the stock."
 menu = 22
 
@@ -104,6 +108,7 @@ statReq = ["stat.fletching", 46]
 xp = 540
 output = "obj.xbows_crossbow_unstrung_steel"
 ticks = 2
+tool = "obj.hammer"
 message = "You attach the limbs to the stock."
 menu = 22
 
@@ -113,6 +118,7 @@ statReq = ["stat.fletching", 49]
 xp = 450
 output = [["obj.zogre_brutal_mithril", 6]]
 ticks = 2
+tool = "obj.hammer"
 message = "You hammer the nails into {count} flighted ogre arrows."
 menu = 2
 
@@ -122,6 +128,7 @@ statReq = ["stat.fletching", 54]
 xp = 640
 output = "obj.xbows_crossbow_unstrung_mithril"
 ticks = 2
+tool = "obj.hammer"
 message = "You attach the limbs to the stock."
 menu = 22
 
@@ -131,6 +138,7 @@ statReq = ["stat.fletching", 61]
 xp = 820
 output = "obj.xbows_crossbow_unstrung_adamantite"
 ticks = 2
+tool = "obj.hammer"
 message = "You attach the limbs to the stock."
 menu = 22
 
@@ -140,6 +148,7 @@ statReq = ["stat.fletching", 62]
 xp = 612
 output = [["obj.zogre_brutal_adamant", 6]]
 ticks = 2
+tool = "obj.hammer"
 message = "You hammer the nails into {count} flighted ogre arrows."
 menu = 2
 
@@ -149,6 +158,7 @@ statReq = ["stat.fletching", 69]
 xp = 1000
 output = "obj.xbows_crossbow_unstrung_runite"
 ticks = 2
+tool = "obj.hammer"
 message = "You attach the limbs to the stock."
 menu = 22
 
@@ -158,6 +168,7 @@ statReq = ["stat.fletching", 77]
 xp = 750
 output = [["obj.zogre_brutal_rune", 6]]
 ticks = 2
+tool = "obj.hammer"
 message = "You hammer the nails into {count} flighted ogre arrows."
 menu = 2
 
@@ -167,6 +178,7 @@ statReq = ["stat.fletching", 78]
 xp = 1350
 output = "obj.xbows_crossbow_unstrung_dragon"
 ticks = 2
+tool = "obj.hammer"
 message = "You attach the limbs to the stock."
 menu = 22
 
@@ -176,6 +188,7 @@ statReq = ["stat.fletching", 47]
 xp = 150
 output = "obj.ballista_incomplete_light"
 ticks = 0
+tool = "obj.hammer"
 message = "You attach the limbs to the frame."
 
 [[dbrow.fletching_ballista_unstrung_light_from_ballista_spring]]
@@ -200,6 +213,7 @@ statReq = ["stat.fletching", 72]
 xp = 300
 output = "obj.ballista_incomplete_heavy"
 ticks = 0
+tool = "obj.hammer"
 message = "You attach the limbs to the frame."
 
 [[dbrow.fletching_ballista_unstrung_heavy_from_ballista_spring]]
@@ -217,3 +231,13 @@ xp = 6000
 output = "obj.heavy_ballista"
 ticks = 0
 message = "You string the ballista with the monkey tail."
+
+[[dbrow.fletching_hunting_crossbow_sunlight_from_hunting_antelopesun_horn]]
+input = ["obj.hunting_antelopesun_horn", "obj.hunting_crossbow"]
+statReq = ["stat.fletching", 74]
+xp = 0
+output = "obj.hunting_crossbow_sunlight"
+ticks = 0
+# UNVERIFIED: no animation or sound as it is made (guess).
+message = "You create a Sunlight Hunters' Crossbow."
+tool = "obj.chisel"

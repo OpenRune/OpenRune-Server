@@ -1,0 +1,22 @@
+[[dbtable.hunter_crystal_impling]]
+isServerOnly = true
+
+[columns]
+level = "INT"
+xp = "INT"
+net_low = "INT"
+net_high = "INT"
+bonus_low = "INT"
+bonus_high = "INT"
+jar = "OBJ"
+npc = "NPC"
+
+[[dbrow.hunter_crystal_impling]]
+level = 80
+xp = 280
+net_low = 8
+net_high = 141
+bonus_low = 28
+bonus_high = 161
+jar = "obj.ii_captured_impling_12"
+npc = "npc.ii_impling_type_12_johnny"

@@ -76,11 +76,11 @@ class HunterShopsScript @Inject constructor(private val shops: Shops) : PluginSc
         openImia(player, npc)
     }
 
-    private companion object {
+    internal companion object {
         const val GUILD_LEVEL = 46
-        const val ALECK = "npc.hunting_shop_owner_yanille"
-        const val ARTIMEUS = "npc.hunting_shop_owner_nardah"
-        const val STROM = "npc.tortugan_strom_2ops"
-        const val IMIA = "npc.hg_mixedhide_seller"
+        private const val ALECK = "npc.hunting_shop_owner_yanille"
+        private const val ARTIMEUS = "npc.hunting_shop_owner_nardah"
+        private const val STROM = "npc.tortugan_strom_2ops"
+        private const val IMIA = "npc.hg_mixedhide_seller"
     }
 }

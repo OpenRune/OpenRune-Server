@@ -1,0 +1,48 @@
+[[area]]
+name = "Lavinia's house"
+area_id = "area.stealing_valuables_house_lavinia"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [1666, 3088],
+    [1676, 3088],
+    [1676, 3091],
+    [1673, 3091],
+    [1673, 3094],
+    [1666, 3094],
+]
+
+[[area]]
+name = "Victor's house"
+area_id = "area.stealing_valuables_house_victor"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [1631, 3100],
+    [1635, 3100],
+    [1635, 3099],
+    [1636, 3099],
+    [1636, 3097],
+    [1637, 3097],
+    [1637, 3094],
+    [1640, 3094],
+    [1640, 3103],
+    [1631, 3103],
+]
+
+[[area]]
+name = "Caius' house"
+area_id = "area.stealing_valuables_house_caius"
+levels = [0, 1]
+
+[[area.polygons]]
+vertices = [
+    [1631, 3118],
+    [1637, 3118],
+    [1637, 3120],
+    [1640, 3120],
+    [1640, 3124],
+    [1631, 3124],
+]

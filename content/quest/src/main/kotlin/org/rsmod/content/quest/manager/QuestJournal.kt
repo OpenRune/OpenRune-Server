@@ -19,6 +19,26 @@ internal fun buildCompletionJournal(
     return journalBuilder.build()
 }
 
+/**
+ * A completed journal laid out line by line as the live game sends it. Every line of [text] is
+ * struck through except blank ones and those already coloured with `<blue>`.
+ */
+internal fun buildFinishedJournal(
+    text: String,
+    spaced: Boolean,
+    miniquest: Boolean,
+    after: List<String>,
+): String =
+    buildList {
+            text.trimIndent().lines().mapTo(this) {
+                if (it.isBlank() || it.startsWith("<blue>")) it else "<str>$it</str>"
+            }
+            if (spaced) add("")
+            add(if (miniquest) "<col=ff0000>MINIQUEST COMPLETE!" else "<col=ff0000>QUEST COMPLETE!")
+            addAll(after)
+        }
+        .joinToString("\n")
+
 enum class PreserveObjectivePlacement {
     /**
      * Preserved condition text appears above the original objective text.
