@@ -1,5 +1,6 @@
 [gamevals.dbtable]
 hunter_rabbit_snare = 48334
+hunter_leon_bolts = 44490
 hunter_trap_rules = 38011
 hunter_aerial_fish = 65432
 hunter_aerial_shore = 40024
@@ -12,6 +13,8 @@ hunter_trap_creatures = 56005
 
 [gamevals.dbrow]
 hunter_rabbit_snare = 42817
+hunter_leon_bolts_kebbit = 33205
+hunter_leon_bolts_long = 33443
 hunter_trap_rules = 31150
 hunter_aerial_fish_greater_siren = 52918
 hunter_aerial_fish_mottled_eel = 46129
@@ -62,6 +65,7 @@ birdhouse_seed_weights = 24073
 birdhouse_clue_nest_rates = 38617
 
 [gamevals.area]
+entrana = 32694
 hunter_trap_blast_furnace = 32751
 hunter_trap_dwarves = 32749
 hunter_trap_wintertodt = 32698

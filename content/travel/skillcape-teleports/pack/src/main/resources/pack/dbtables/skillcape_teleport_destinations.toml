@@ -12,6 +12,7 @@ worn_op = "INT"
 worn_subop = "INT"
 unlock_varbit = "VARBIT"
 unlock_message = "STRING"
+daily_limit = "INT"
 
 [[dbrow.skillcape_teleport_strength_warriors_guild]]
 capes = ["obj.skillcape_strength", "obj.skillcape_strength_trimmed"]
@@ -55,6 +56,9 @@ coords = [1558, 3046, 0]
 held_op = 3
 held_subop = 0
 worn_op = 3
+unlock_varbit = "varbit.hunter_cape_guild_unlocked"
+# UNVERIFIED: the message before the cape is enhanced (guess).
+unlock_message = "Your cape cannot take you there yet."
 
 [[dbrow.skillcape_teleport_hunter_carnivorous_chinchompas]]
 capes = ["obj.skillcape_hunting", "obj.skillcape_hunting_trimmed"]
@@ -64,6 +68,7 @@ coords = [2556, 2917, 0]
 held_op = 3
 held_subop = 1
 worn_op = 4
+daily_limit = 5
 
 [[dbrow.skillcape_teleport_hunter_black_chinchompas]]
 capes = ["obj.skillcape_hunting", "obj.skillcape_hunting_trimmed"]
@@ -73,6 +78,7 @@ coords = [3144, 3772, 0]
 held_op = 3
 held_subop = 2
 worn_op = 5
+daily_limit = 5
 
 [[dbrow.skillcape_teleport_max_warriors_guild]]
 capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
@@ -127,6 +133,7 @@ held_op = 2
 held_subop = 5
 worn_op = 5
 worn_subop = 1
+daily_limit = 5
 
 [[dbrow.skillcape_teleport_max_black_chinchompas]]
 capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
@@ -136,6 +143,7 @@ held_op = 2
 held_subop = 6
 worn_op = 5
 worn_subop = 2
+daily_limit = 5
 
 [[dbrow.skillcape_teleport_max_hunter_guild]]
 capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
@@ -145,6 +153,9 @@ held_op = 2
 held_subop = 7
 worn_op = 4
 worn_subop = 3
+unlock_varbit = "varbit.hunter_cape_guild_unlocked"
+# UNVERIFIED: the message before the cape is enhanced (guess).
+unlock_message = "Your cape cannot take you there yet."
 
 [[dbrow.skillcape_teleport_max_pandemonium]]
 capes = ["obj.skillcape_max", "obj.skillcape_max_worn"]
