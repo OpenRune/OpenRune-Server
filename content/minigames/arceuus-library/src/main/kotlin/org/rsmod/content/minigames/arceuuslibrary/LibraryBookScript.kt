@@ -9,16 +9,27 @@ import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.table.ArceuusLibraryBooksRow
 import org.rsmod.api.table.BooksRow
+import org.rsmod.content.quest.area.kourend.depthsofdespair.DepthsOfDespairQuest
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class LibraryBookScript @Inject constructor(private val books: LibraryBooks) : PluginScript() {
+class LibraryBookScript
+@Inject
+constructor(private val books: LibraryBooks, private val quest: DepthsOfDespairQuest) :
+    PluginScript() {
     private var Player.leftPage by intVarp("varp.pagepos")
 
     override fun ScriptContext.startup() {
         for (book in books.all) {
             onOpHeld1(book.book) {
+                if (book.id == books.envoy.id) {
+                    quest.advance(
+                        player,
+                        DepthsOfDespairQuest.STAGE_FIND_ENVOY,
+                        DepthsOfDespairQuest.STAGE_FIND_ARTUR,
+                    )
+                }
                 when (book.bookGameval) {
                     in LETTERS -> readLetter(book.text)
                     in POEMS -> readPoem(book.text)
@@ -27,6 +38,8 @@ class LibraryBookScript @Inject constructor(private val books: LibraryBooks) : P
             }
             onOpHeld5(book.book) { discard(book, it.slot) }
         }
+        val accord = books.all.first { it.bookGameval == "obj.arceuus_library_twillaccord" }
+        onOpHeld1(DepthsOfDespairQuest.ACCORD) { readBook(accord.text) }
     }
 
     private fun ProtectedAccess.discard(book: ArceuusLibraryBooksRow, slot: Int) {
