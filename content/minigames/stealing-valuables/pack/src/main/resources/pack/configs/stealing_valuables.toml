@@ -78,3 +78,15 @@ wanderRange = 3
 id = "npc.varlamore_thieving_house_urchin_c"
 inherit = "npc.varlamore_thieving_house_urchin_c"
 wanderRange = 3
+
+[[enum]]
+isServerOnly = true
+id = "enum.colosseum_glory_titles"
+keyType = "INT"
+valueType = "STRING"
+
+[enum.values]
+8000 = "Gladiator"
+12000 = "Hero"
+16000 = "Champion"
+20000 = "Grand Champion"

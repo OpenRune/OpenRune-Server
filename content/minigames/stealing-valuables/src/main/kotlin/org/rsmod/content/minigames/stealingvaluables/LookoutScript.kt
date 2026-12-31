@@ -108,7 +108,7 @@ constructor(private val houses: Houses, private val cycle: HouseCycle) : PluginS
         }
         if (player.lastCheckedHouse != cycle.house.number) player.lastCheckedHouse = 0
         if (cycle.phase == HousePhase.OwnerReturning) {
-            sayOwnerReturns()
+            if (player.canAffordTip) sayOwnerReturns() else refuse()
             return
         }
         if (player.lastCheckedHouse != 0) {
@@ -151,7 +151,7 @@ constructor(private val houses: Houses, private val cycle: HouseCycle) : PluginS
 
     private suspend fun Dialogue.payForTip(): Boolean {
         val title = player.gloryTitle
-        val free = title != null || !player.usedFreeTip
+        val free = player.getsFreeTip
         if (title != null) {
             chatNpc(
                 happy,
@@ -164,7 +164,7 @@ constructor(private val houses: Houses, private val cycle: HouseCycle) : PluginS
                 "You're new around here. Normally I'd charge $TIP_PRICE valuables for " +
                     "information, but I'm feeling generous.",
             )
-        } else if (player.inv.count(VALUABLE) < TIP_PRICE) {
+        } else if (!player.canAffordTip) {
             refuse()
             return false
         } else if (!player.alwaysPaysForTips && !agreeToPay()) {
@@ -181,6 +181,12 @@ constructor(private val houses: Houses, private val cycle: HouseCycle) : PluginS
         player.lastCheckedHouse = cycle.house.number
         return true
     }
+
+    private val Player.getsFreeTip: Boolean
+        get() = gloryTitle != null || !usedFreeTip
+
+    private val Player.canAffordTip: Boolean
+        get() = getsFreeTip || inv.count(VALUABLE) >= TIP_PRICE
 
     private suspend fun Dialogue.refuse() {
         chatNpc(angry, "You don't have any valuables worth my time. Come back when you do!")
