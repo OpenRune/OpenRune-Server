@@ -12,8 +12,8 @@ import org.rsmod.api.player.ui.ifSetText
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onEvent
+import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOpen
-import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onProtectedEvent
@@ -177,41 +177,44 @@ constructor(
                 "Number of rooms: ${PohInstance.countRooms(player)}",
             )
         }
-        onIfOverlayButton("component.poh_options:expel_guests") { expelGuests() }
-        onIfOverlayButton("component.poh_options:build_mode_on") { setBuildMode(true) }
-        onIfOverlayButton("component.poh_options:build_mode_off") { setBuildMode(false) }
-        onIfOverlayButton("component.poh_options:tele_on") { player.pohTeleOutside = false }
-        onIfOverlayButton("component.poh_options:tele_off") { player.pohTeleOutside = true }
-        onIfOverlayButton("component.poh_options:default_build_mode_on") {
+        onIfModalButton("component.poh_options:expel_guests") { expelGuests() }
+        onIfModalButton("component.poh_options:build_mode_on") { setBuildMode(true) }
+        onIfModalButton("component.poh_options:build_mode_off") { setBuildMode(false) }
+        onIfModalButton("component.poh_options:tele_on") { player.pohTeleOutside = false }
+        onIfModalButton("component.poh_options:tele_off") { player.pohTeleOutside = true }
+        onIfModalButton("component.poh_options:default_build_mode_on") {
             player.pohDefaultBuildMode = true
         }
-        onIfOverlayButton("component.poh_options:default_build_mode_off") {
+        onIfModalButton("component.poh_options:default_build_mode_off") {
             player.pohDefaultBuildMode = false
         }
         for (component in DOORS_CLOSED_COMPONENTS) {
-            onIfOverlayButton(component) { setDoorsOption(DOORS_CLOSED) }
+            onIfModalButton(component) { setDoorsOption(DOORS_CLOSED) }
         }
         for (component in DOORS_OPEN_COMPONENTS) {
-            onIfOverlayButton(component) { setDoorsOption(DOORS_OPEN) }
+            onIfModalButton(component) { setDoorsOption(DOORS_OPEN) }
         }
         for (component in DOORS_NONE_COMPONENTS) {
-            onIfOverlayButton(component) { setDoorsOption(DOORS_NONE) }
+            onIfModalButton(component) { setDoorsOption(DOORS_NONE) }
         }
-        onIfOverlayButton("component.poh_options:leave_house") {
+        onIfModalButton("component.poh_options:leave_house") {
             if (!pohInstance.isInHouse(player)) {
                 mes("You aren't in a house.")
-                return@onIfOverlayButton
+                return@onIfModalButton
             }
             with(pohInstance) { leaveHouse() }
         }
-        onIfOverlayButton("component.poh_options:call_servant") {
-            if (!inOwnHouse()) return@onIfOverlayButton
+        onIfModalButton("component.poh_options:call_servant") {
+            if (!pohInstance.isOwner(player) || !pohInstance.isInHouse(player)) {
+                mes("You're not in a house. You can't call your servant from here.")
+                return@onIfModalButton
+            }
             if (servantNpc.getState(player) == null) {
                 mes("You don't have a servant.")
-                return@onIfOverlayButton
+                return@onIfModalButton
             }
             servantNpc.checkReturn(player)
-            val state = servantNpc.getState(player) ?: return@onIfOverlayButton
+            val state = servantNpc.getState(player) ?: return@onIfModalButton
             if (state.phase == ServantState.Phase.Fetching) {
                 mes("Your servant is on a trip.")
             } else {
@@ -258,16 +261,15 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.inOwnHouse(): Boolean {
-        if (!pohInstance.isOwner(player) || !pohInstance.isInHouse(player)) {
-            mes("You aren't in your house.")
-            return false
-        }
-        return true
-    }
-
     private suspend fun ProtectedAccess.setBuildMode(enabled: Boolean) {
+        ifClose()
+        val refusal = if (enabled) pohInstance.buildingModeRefusal(player) else null
+        if (refusal != null) {
+            mes(refusal)
+            return
+        }
         player.pohBuildingMode = enabled
+        mes("Building mode is now ${if (enabled) "on" else "off"}.")
         if (pohInstance.isOwner(player) && pohInstance.isInHouse(player)) {
             with(pohInstance) { enterHouse(buildingMode = enabled) }
         }
@@ -276,7 +278,8 @@ constructor(
     private suspend fun ProtectedAccess.setDoorsOption(option: Int) {
         if (player.pohDoorsOption == option) return
         player.pohDoorsOption = option
-        if (pohInstance.isOwner(player) && pohInstance.isInHouse(player)) {
+        val alone = pohInstance.isOwner(player) && !pohInstance.hasGuests(player)
+        if (alone && pohInstance.isInHouse(player)) {
             with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
         }
     }
@@ -287,12 +290,12 @@ constructor(
             mes("You aren't in your house.")
             return
         }
-        val guests = session.occupants.filter { it != player.uid }
-        if (guests.isEmpty()) {
+        if (!pohInstance.hasGuests(player)) {
             mes("There are no guests in your house.")
             return
         }
 
+        val guests = session.occupants - player.uid
         for (guest in guests.mapNotNull { it.resolve(playerList) }) {
             guest.strongQueue(EXPEL_QUEUE, 1, session)
         }

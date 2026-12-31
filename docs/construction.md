@@ -193,6 +193,7 @@ which removes the marker too.
 `HouseSessions` keeps houses and their occupants by `PlayerUid`. A slot is given to the next player
 who logs in, so nothing about a house may be keyed by it. Guests stay when the host leaves, as on
 the wiki, and are sent out when the host logs out, because the house is built from the host's saves.
+Building mode can't be turned on while guests are inside or while a pet follows the player.
 
 Games keep their rounds by `HouseSession` and drop them in `PohInstance.addCloseListener`. That also
 runs each time the owner loads the house again.
@@ -515,7 +516,8 @@ larder reads 3,840 instead of 480).
   only enchant sapphire and Varrock for it, but the cache has no list of its own for that.
 - The jewellery box takes everyone to the Fortis Colosseum. It should need the Hero title, which can't
   be earned yet.
-- Guests travel through the host's nexus, but that has not been tried with a second player.
+- The host can send all guests out, but not a single one, and can't lock the house.
+- A second menagerie or portal nexus is refused. Live offers to move the room instead.
 - Texts nothing could confirm are marked `UNVERIFIED` in the code.
 - The trophy hall, bookcase, scrying pool and house board all have recordings in the archive (see
   `poh-search.json`) but have not been checked against our implementation yet.

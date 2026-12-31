@@ -19,7 +19,6 @@ import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onIfModalButton
-import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpLocCategory5
 import org.rsmod.api.table.PohRoomRow
 import org.rsmod.content.skills.construction.PohInstance.Companion.GRID_SIZE
@@ -85,10 +84,10 @@ constructor(
             onIfModalButton(component) { selectRoom(index + 1) }
         }
 
-        onIfOverlayButton("component.poh_options:viewer") {
+        onIfModalButton("component.poh_options:viewer") {
             if (!player.pohBuildingMode) {
                 mes("You must be in building mode to use the viewer.")
-                return@onIfOverlayButton
+                return@onIfModalButton
             }
             openViewer(reset = true)
         }
@@ -160,7 +159,8 @@ constructor(
             mes("You can't build a room there."); return
         }
         if (hasRoom(player, targetCellX, targetCellZ, level)) {
-            mes("There is already a room there."); return
+            with(roomRemoval) { removeRoom(targetCellX, targetCellZ, level) }
+            return
         }
         val oppositeDirection = (direction + 2) and 3
         openAddRoomInterface(targetCellX, targetCellZ, level, oppositeDirection)

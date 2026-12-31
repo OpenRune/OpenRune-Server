@@ -19,6 +19,7 @@ import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohRoomRow
 import org.rsmod.api.table.construction.ConstructionHouseStyleRow
+import org.rsmod.content.other.pets.PetFollowers
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.content.skills.construction.servants.ServantNpc
 import org.rsmod.game.entity.Player
@@ -39,6 +40,7 @@ constructor(
     private val servantNpc: ServantNpc,
     private val templates: PohTemplates,
     private val playerList: PlayerList,
+    private val followers: PetFollowers,
 ) {
     private val logger = InlineLogger()
     private val enterListeners = mutableListOf<(Player) -> Unit>()
@@ -67,6 +69,19 @@ constructor(
     fun sessionOf(player: Player): HouseSession? = sessions.of(player)
 
     fun hostSession(owner: Player): HouseSession? = sessions.hostedBy(owner)
+
+    fun hasGuests(owner: Player): Boolean =
+        hostSession(owner)?.occupants.orEmpty().any { it != owner.uid }
+
+    /** Why [player] can't start to build now, or null when they can. */
+    fun buildingModeRefusal(player: Player): String? =
+        when {
+            followers.hasFollower(player) ->
+                "You should pick up your follower before entering building mode."
+            // UNVERIFIED: wording
+            hasGuests(player) -> "You can't enter building mode while guests are in your house."
+            else -> null
+        }
 
     /** The owner of the house [player] is in, or null when they have logged out. */
     fun hostOf(player: Player): Player? = sessionOf(player)?.owner?.resolve(playerList)
@@ -125,19 +140,23 @@ constructor(
     }
 
     suspend fun ProtectedAccess.enterHouse(buildingMode: Boolean = false) {
-        pohBuildingMode = buildingMode
-
         if (!hasAnyRoom(player)) {
             mes("You don't own a house. Speak to an estate agent to purchase one.")
             return
         }
+        val alreadyBuilding = pohBuildingMode && isInHouse(player)
+        val refusal = if (alreadyBuilding || !buildingMode) null else buildingModeRefusal(player)
+        if (refusal != null) {
+            mes(refusal)
+            return
+        }
+        pohBuildingMode = buildingMode
 
         rememberEntryCoord()
         healLegacyHouseVars(player)
 
         val existing = hostSession(player)
-        if (existing != null && existing.occupants.any { it != player.uid }) {
-            pohBuildingMode = false
+        if (existing != null && hasGuests(player)) {
             sessions.join(existing, player)
             val spawn = houseSpawnCoords(player, existing.region)
             playHouseEntry(houseStyle(player))
@@ -489,7 +508,6 @@ constructor(
         sessions.leave(player)
         telejump(exitCoords(player))
         rebuildAppearance()
-        mes("You leave your house.")
     }
 
     private fun ProtectedAccess.rememberEntryCoord() {
@@ -578,7 +596,6 @@ constructor(
         telejump(spawn)
         rebuildAppearance()
         finishHouseEntry()
-        mes("You enter ${host.displayName}'s house.")
     }
 
     data class PlacedRoom(
