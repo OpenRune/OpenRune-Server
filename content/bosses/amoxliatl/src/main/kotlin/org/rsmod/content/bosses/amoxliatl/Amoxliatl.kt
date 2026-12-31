@@ -15,6 +15,7 @@ import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.combat.commons.player.finishNpcHit
 import org.rsmod.api.npc.heal
+import org.rsmod.api.npc.hit.isStyleImmuneTo
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onEvent
@@ -47,7 +48,7 @@ class Amoxliatl @Inject constructor(deps: BossDeps, private val locRepo: LocRepo
         onEvent<NpcStateEvents.Respawn> { if (npc.type.id == amoxliatlId) initAmoxliatl(npc) }
 
         onModifyNpcHit(iceBlockType) {
-            if (!hit.isFromPlayer) return@onModifyNpcHit
+            if (!hit.isFromPlayer || npc.isStyleImmuneTo(hit.type)) return@onModifyNpcHit
             val uid = hit.sourceUid ?: return@onModifyNpcHit
             val attacker = PlayerUid(uid).resolve(deps.playerList) ?: return@onModifyNpcHit
             val maxHit = attacker.vars["varp.com_maxhit"]
@@ -71,6 +72,8 @@ class Amoxliatl @Inject constructor(deps: BossDeps, private val locRepo: LocRepo
             val owner = access?.npc ?: return@register
             block.movementLocked = true
             block.lockFacing(block.coords)
+            block.vars["varn.immune_ranged"] = 1
+            block.vars["varn.immune_magic"] = 1
             block.anim(UNSTABLE_ICE_SPAWN_SEQ)
             iceBlockOwner[block] = owner
             deps.worldQueues.add(UNSTABLE_ICE_TIMEOUT_TICKS) {
