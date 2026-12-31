@@ -23,6 +23,9 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
         val stacks = read(target)
         val slot = (0 until MAX_STACKS).firstOrNull { remainingHits(stacks, it) == 0 } ?: return false
         write(target, stacks or (STACK_HITS shl (slot * BITS_PER_STACK)))
+        if (target is Player) {
+            updateNextHit(target)
+        }
         if (stacks == 0) {
             startTimer(target)
         }
@@ -44,9 +47,9 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
 
     public fun clear(target: PathingEntity) {
         write(target, 0)
-        when (target) {
-            is Npc -> target.clearTimer(NPC_TIMER)
-            is Player -> target.clearTimer(PLAYER_TIMER)
+        stopTimer(target)
+        if (target is Player) {
+            updateNextHit(target)
         }
     }
 
@@ -69,11 +72,18 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
         }
 
         queueDamage(target, damage)
+        write(target, next)
         if (next == 0) {
-            clear(target)
-        } else {
-            write(target, next)
+            stopTimer(target)
         }
+        if (target is Player && activeStacks(next) < damage) {
+            target.queue(NEXT_HIT_QUEUE, 1)
+        }
+    }
+
+    /** Live lowers the next hit one tick after the pulse that ends a stack. */
+    internal fun updateNextHit(player: Player) {
+        VarPlayerIntMapSetter.set(player, BUFF_NEXT_HIT_VAR, activeStacks(read(player)))
     }
 
     private fun queueDamage(target: PathingEntity, damage: Int) {
@@ -110,6 +120,13 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
         }
     }
 
+    private fun stopTimer(target: PathingEntity) {
+        when (target) {
+            is Npc -> target.clearTimer(NPC_TIMER)
+            is Player -> target.clearTimer(PLAYER_TIMER)
+        }
+    }
+
     private fun read(target: PathingEntity): Int =
         when (target) {
             is Npc -> target.vars[NPC_VAR]
@@ -119,9 +136,15 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
     private fun write(target: PathingEntity, value: Int) {
         when (target) {
             is Npc -> target.vars[NPC_VAR] = value
-            is Player -> VarPlayerIntMapSetter.set(target, PLAYER_VAR, value)
+            is Player -> {
+                VarPlayerIntMapSetter.set(target, PLAYER_VAR, value)
+                VarPlayerIntMapSetter.set(target, BUFF_DAMAGE_VAR, remainingDamage(target))
+            }
         }
     }
+
+    private fun activeStacks(stacks: Int): Int =
+        (0 until MAX_STACKS).count { remainingHits(stacks, it) > 0 }
 
     private fun remainingHits(stacks: Int, slot: Int): Int =
         (stacks shr (slot * BITS_PER_STACK)) and STACK_MASK
@@ -129,8 +152,11 @@ public class Burn @Inject constructor(private val npcModifier: NpcHitModifier) {
     public companion object {
         public const val NPC_TIMER: String = "timer.burn_npc"
         public const val PLAYER_TIMER: String = "timer.burn_player"
+        internal const val NEXT_HIT_QUEUE = "queue.burn_next_hit"
         private const val NPC_VAR = "varn.burn_stacks"
         private const val PLAYER_VAR = "varp.burn_stacks"
+        private const val BUFF_DAMAGE_VAR = "varbit.player_own_burn_damage_total"
+        private const val BUFF_NEXT_HIT_VAR = "varbit.player_own_burn_damage_hitsplat_size"
         private const val MAX_STACKS = 5
         private const val STACK_HITS = 10
         private const val TICK_INTERVAL = 4

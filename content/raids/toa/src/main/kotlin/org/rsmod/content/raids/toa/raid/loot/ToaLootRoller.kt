@@ -19,7 +19,7 @@ internal class ToaLootRoller<K>(
     private val random: GameRandom,
     private val pickCommon: (K) -> CommonDrop,
     private val pickUnique: (K, Int) -> String,
-    private val uniqueBoost: (K) -> Double = { 1.0 },
+    private val rateBoost: (K) -> Double = { 1.0 },
 ) {
     fun rollRaid(
         points: Map<K, Int>,
@@ -34,7 +34,7 @@ internal class ToaLootRoller<K>(
             if (playerPoints < ToaLootMath.DUNG_BELOW_POINTS) {
                 dung += player
             } else {
-                val weight = playerPoints * uniqueBoost(player)
+                val weight = playerPoints * rateBoost(player)
                 if (weight > 0.0) weights[player] = weight
             }
         }
@@ -78,18 +78,27 @@ internal class ToaLootRoller<K>(
             LootItem(drop.obj, ToaLootMath.commonQuantity(points, drop.pointsPerUnit, raidLevel))
         }
 
-    fun rollThread(killCount: Int, owned: Boolean): Boolean =
-        random.randomDouble() < ToaLootMath.threadChance(killCount, owned)
+    fun rollThread(player: K, killCount: Int, obtained: Boolean): Boolean =
+        passes(player, ToaLootMath.threadChance(killCount, obtained))
 
-    fun rollJewel(killCount: Int, jewels: List<String>, owned: Set<String>): String? {
-        if (random.randomDouble() >= ToaLootMath.jewelChance(killCount)) return null
-        val missing = jewels.filter { it !in owned }
-        return random.pick(missing.ifEmpty { jewels })
+    fun rollJewel(
+        player: K,
+        killCount: Int,
+        pool: List<String>,
+        allObtained: Boolean,
+    ): String? {
+        if (!passes(player, ToaLootMath.jewelChance(killCount, allObtained))) return null
+        return random.pick(pool)
     }
 
-    fun rollPet(points: Int, raidLevel: Int): Boolean =
-        random.randomDouble() < ToaLootMath.petChance(points, raidLevel)
+    fun pickUntradeable(pool: List<String>): String = random.pick(pool)
 
-    fun rollEliteClue(personalPoints: Int, combatAchievementBonus: Boolean): Boolean =
-        random.randomDouble() < ToaLootMath.eliteClueChance(personalPoints, combatAchievementBonus)
+    fun rollPet(player: K, points: Int, raidLevel: Int): Boolean =
+        passes(player, ToaLootMath.petChance(points, raidLevel))
+
+    fun rollEliteClue(player: K, points: Int, combatAchievementBonus: Boolean): Boolean =
+        passes(player, ToaLootMath.eliteClueChance(points, combatAchievementBonus))
+
+    private fun passes(player: K, chance: Double): Boolean =
+        random.randomDouble() < chance * rateBoost(player)
 }

@@ -1,0 +1,126 @@
+[[dbtable.herblore_barbarian_mixes]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Barbarian Mixes"
+
+[[dbrow.herblore_attack_mix]]
+input = ["obj.2dose1attack", "obj.brut_roe"]
+statReq = ["stat.herblore", 3]
+xp = 0
+output = "obj.brutal_2dose1attack"
+
+[[dbrow.herblore_antipoison_mix]]
+input = ["obj.2doseantipoison", "obj.brut_roe"]
+statReq = ["stat.herblore", 5]
+xp = 0
+output = "obj.brutal_2doseantipoison"
+
+[[dbrow.herblore_attack_mix_caviar]]
+input = ["obj.2dose1attack", "obj.brut_caviar"]
+statReq = ["stat.herblore", 3]
+xp = 0
+output = "obj.brutal_2dose1attack"
+
+[[dbrow.herblore_strength_mix]]
+input = ["obj.2dose1strength", "obj.brut_roe"]
+statReq = ["stat.herblore", 12]
+xp = 0
+output = "obj.brutal_2dose1strength"
+
+[[dbrow.herblore_stat_restore_mix]]
+input = ["obj.2dosestatrestore", "obj.brut_roe"]
+statReq = ["stat.herblore", 22]
+xp = 0
+output = "obj.brutal_2dosestatrestore"
+
+[[dbrow.herblore_energy_mix]]
+input = ["obj.2dose1energy", "obj.brut_roe"]
+statReq = ["stat.herblore", 26]
+xp = 0
+output = "obj.brutal_2dose1energy"
+
+[[dbrow.herblore_defence_mix]]
+input = ["obj.2dose1defense", "obj.brut_roe"]
+statReq = ["stat.herblore", 30]
+xp = 0
+output = "obj.brutal_2dose1defense"
+
+[[dbrow.herblore_agility_mix]]
+input = ["obj.2dose1agility", "obj.brut_roe"]
+statReq = ["stat.herblore", 34]
+xp = 0
+output = "obj.brutal_2dose1agility"
+
+[[dbrow.herblore_prayer_mix]]
+input = ["obj.2doseprayerrestore", "obj.brut_roe"]
+statReq = ["stat.herblore", 38]
+xp = 0
+output = "obj.brutal_2doseprayerrestore"
+
+[[dbrow.herblore_super_attack_mix]]
+input = ["obj.2dose2attack", "obj.brut_caviar"]
+statReq = ["stat.herblore", 45]
+xp = 0
+output = "obj.brutal_2dose2attack"
+
+[[dbrow.herblore_super_antipoison_mix]]
+input = ["obj.2dose2antipoison", "obj.brut_caviar"]
+statReq = ["stat.herblore", 48]
+xp = 0
+output = "obj.brutal_2dose2antipoison"
+
+[[dbrow.herblore_fishing_mix]]
+input = ["obj.2dosefisherspotion", "obj.brut_caviar"]
+statReq = ["stat.herblore", 50]
+xp = 0
+output = "obj.brutal_2dosefisherspotion"
+
+[[dbrow.herblore_super_energy_mix]]
+input = ["obj.2dose2energy", "obj.brut_caviar"]
+statReq = ["stat.herblore", 52]
+xp = 0
+output = "obj.brutal_2dose2energy"
+
+[[dbrow.herblore_super_strength_mix]]
+input = ["obj.2dose2strength", "obj.brut_caviar"]
+statReq = ["stat.herblore", 55]
+xp = 0
+output = "obj.brutal_2dose2strength"
+
+[[dbrow.herblore_super_restore_mix]]
+input = ["obj.2dose2restore", "obj.brut_caviar"]
+statReq = ["stat.herblore", 63]
+xp = 0
+output = "obj.brutal_2dose2restore"
+
+[[dbrow.herblore_super_defence_mix]]
+input = ["obj.2dose2defense", "obj.brut_caviar"]
+statReq = ["stat.herblore", 66]
+xp = 0
+output = "obj.brutal_2dose2defense"
+
+[[dbrow.herblore_antifire_mix]]
+input = ["obj.2dose1antidragon", "obj.brut_caviar"]
+statReq = ["stat.herblore", 69]
+xp = 0
+output = "obj.brutal_2dose1antidragon"
+
+[[dbrow.herblore_ranging_mix]]
+input = ["obj.2doserangerspotion", "obj.brut_caviar"]
+statReq = ["stat.herblore", 72]
+xp = 0
+output = "obj.brutal_2doserangerspotion"
+
+[[dbrow.herblore_magic_mix]]
+input = ["obj.2dose1magic", "obj.brut_caviar"]
+statReq = ["stat.herblore", 76]
+xp = 0
+output = "obj.brutal_2dose1magic"
+
+[[dbrow.herblore_zamorak_mix]]
+input = ["obj.2dosepotionofzamorak", "obj.brut_caviar"]
+statReq = ["stat.herblore", 78]
+xp = 0
+output = "obj.brutal_2dosepotionofzamorak"

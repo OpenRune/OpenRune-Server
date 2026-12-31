@@ -1,0 +1,5 @@
+[[varp]]
+isServerOnly = true
+id = "varp.obor_lair_unlocked"
+scope = "Perm"
+transmit = "Never"

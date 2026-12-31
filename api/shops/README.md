@@ -5,7 +5,7 @@ Shared shop UI and buy/sell logic. Payment media come from `dbtable.shop_currenc
 ## Flow
 
 1. Add a key to `.data/gamevals/currency.rscm`
-2. Add a row in `or-cache/.../ShopCurrencyTable.kt` (`dbtable.shop_currency`)
+2. Add a row in `content/common/pack/src/main/resources/pack/dbtables/shop_currency.toml` (`dbtable.shop_currency`)
 3. Pack the server cache (regenerates table wrappers)
 4. Open the shop with `currency = "currency.<key>"`
 
@@ -87,7 +87,7 @@ Op1–Op6 and Op10. Slayer Equipment additionally enables Op9; other shops retai
 
 ## Key types
 
-- `ShopCurrencyTable` — dbtable definition (or-cache)
+- `shop_currency.toml` — dbtable definition (`content/common/pack`)
 - `ShopCurrencyRows` — loads rows into `ShopCurrency`
 - `ShopOperationMap.registerCurrenciesFromDb` — startup registration
 - `ShopOperationMap.costOf` / `sync` — optional Kotlin overrides

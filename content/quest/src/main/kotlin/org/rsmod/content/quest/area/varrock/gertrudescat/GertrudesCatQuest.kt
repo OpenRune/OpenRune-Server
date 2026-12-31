@@ -89,20 +89,13 @@ class GertrudesCatQuest :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line(
-                "Gertrude had lost her cat Fluffs. Her sons told me, for a price, that Fluffs " +
-                    "had followed them to the old lumber yard north-east of Varrock."
-            )
-            line(
-                "Fluffs wouldn't leave until I gave her milk and a doogle sardine, and even then " +
-                    "she stayed until I found her kitten in one of the crates and brought it to her."
-            )
-            line(
-                "Gertrude was so grateful that she gave me a kitten to raise, along with a " +
-                    "chocolate cake and a stew."
-            )
-        }
+        finishedJournal(
+            """
+            I helped Gertrude to find her lost cat,
+            I fed it and returned her missing kitten,
+            Gertrude gave me my very own pet for a reward.
+            """,
+        )
 
     fun stage(player: Player): Int = quest.getQuestStage(player)
 

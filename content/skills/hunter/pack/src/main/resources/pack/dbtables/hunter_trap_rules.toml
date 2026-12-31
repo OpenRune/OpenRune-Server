@@ -1,0 +1,20 @@
+[[dbtable.hunter_trap_rules]]
+isServerOnly = true
+
+[columns]
+smoke_level = "INT"
+bait_bonus = "INT"
+smoke_bonus = "INT"
+collapse_ticks = "INT"
+obj_duration = "INT"
+laid_obj_duration = "INT"
+laid_obj_reveal = "INT"
+
+[[dbrow.hunter_trap_rules]]
+smoke_level = 39
+bait_bonus = 8
+smoke_bonus = 5
+collapse_ticks = 100
+obj_duration = 100
+laid_obj_duration = 300
+laid_obj_reveal = 100

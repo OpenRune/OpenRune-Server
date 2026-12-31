@@ -1,0 +1,12 @@
+[[enum]]
+isServerOnly = true
+id = "enum.fishing_extra_fish_chances"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.spirit_flakes" = 50
+"obj.zeah_blessing_easy" = 2
+"obj.zeah_blessing_medium" = 4
+"obj.zeah_blessing_hard" = 6
+"obj.zeah_blessing_elite" = 8

@@ -1,0 +1,50 @@
+[[npc]]
+id = "npc.bonzo"
+inherit = "npc.bonzo"
+wanderRange = 0
+moveRestrict = "NoMove"
+respawnDir = "South"
+
+[[npc]]
+id = "npc.morris"
+inherit = "npc.morris"
+wanderRange = 0
+moveRestrict = "NoMove"
+respawnDir = "North"
+
+[[npc]]
+id = "npc.sinister_stranger"
+inherit = "npc.sinister_stranger"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 12
+respawnDir = "South"
+
+[[npc]]
+id = "npc.bigdave"
+inherit = "npc.bigdave"
+wanderRange = 1
+
+[[npc]]
+id = "npc.0_41_53_compofishspot"
+inherit = "npc.0_41_53_compofishspot"
+wanderRange = 0
+moveRestrict = "NoMove"
+
+[[npc]]
+id = "npc.0_41_53_sinisterfishspot"
+inherit = "npc.0_41_53_sinisterfishspot"
+wanderRange = 0
+moveRestrict = "NoMove"
+
+[[npc]]
+id = "npc.0_41_53_bigdavefishspot"
+inherit = "npc.0_41_53_bigdavefishspot"
+wanderRange = 0
+moveRestrict = "NoMove"
+
+[[npc]]
+id = "npc.0_41_53_joshuafishspot"
+inherit = "npc.0_41_53_joshuafishspot"
+wanderRange = 0
+moveRestrict = "NoMove"

@@ -5,9 +5,15 @@ fishing_spot_def =65475
 
 [gamevals.queue]
 fishing_catch=65527
+hunter_aerial_return = 44282
+hunter_aerial_cut = 30148
+
+[gamevals.currency]
+molch_pearl = 40437
 
 [gamevals.enum]
 tackle_box_storable=65472
+fishing_extra_fish_chances=65436
 
 [gamevals.dbrow]
 fishing_raw_shrimps =63220

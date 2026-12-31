@@ -1357,6 +1357,7 @@ respawnRate = 30
 [npc.params]
 "param.rat"=1
 "param.killcount_varp"="varp.total_rat_boss_kills"
+"param.headbar"="headbar.health_120"
 "param.boss_hp_bar_mode"=2
 "param.death_anim"="seq.npc_rat_boss_death_01"
 
@@ -1371,6 +1372,7 @@ respawnRate = 30
 [npc.params]
 "param.rat"=1
 "param.killcount_varp"="varp.total_rat_boss_kills"
+"param.headbar"="headbar.health_120"
 "param.boss_hp_bar_mode"=2
 "param.death_anim"="seq.npc_rat_boss_death_01"
 
@@ -1813,6 +1815,7 @@ inherit = "npc.araxyte_large"
 huntMode = 1
 huntRange = 8
 maxRange = 20
+respawnRate = 16
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
@@ -1828,6 +1831,7 @@ inherit = "npc.araxyte_large_bigwander"
 huntMode = 1
 huntRange = 8
 maxRange = 20
+respawnRate = 16
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
@@ -2153,6 +2157,7 @@ defaultMode = "Wander"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.death_anim"="seq.godwars_armadyl_avatar_death"
+"param.killcount_varp"="varp.total_armadyl_kills"
 
 [[npc]]
 id = "npc.godwars_armadyl_bodyguard_geerin"
@@ -6354,7 +6359,6 @@ defaultMode = "Wander"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=30
 "param.tormented_demon"=1
-"param.attackrate"=4
 "param.attack_anim"="seq.luc2_undead_demon_melee"
 "param.attack_anim_stance1"="seq.luc2_undead_demon_melee"
 "param.attack_anim_stance2"="seq.luc2_undead_demon_firey_balls"
@@ -6379,7 +6383,6 @@ defaultMode = "Wander"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=30
 "param.tormented_demon"=1
-"param.attackrate"=4
 "param.attack_anim"="seq.luc2_undead_demon_melee"
 "param.attack_anim_stance1"="seq.luc2_undead_demon_melee"
 "param.attack_anim_stance2"="seq.luc2_undead_demon_firey_balls"
@@ -7766,7 +7769,7 @@ inherit = "npc.pack_wolf2"
 id = "npc.poh_skeleton"
 inherit = "npc.poh_skeleton"
 [npc.params]
-"param.elemental_weakness_type"=2
+"param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=35
 
 [[npc]]
@@ -11229,7 +11232,7 @@ inherit = "npc.warguild_bronze_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_crush"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -11244,7 +11247,7 @@ inherit = "npc.warguild_iron_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_crush"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -11259,7 +11262,7 @@ inherit = "npc.warguild_steel_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -11274,7 +11277,7 @@ inherit = "npc.warguild_black_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -11289,7 +11292,7 @@ inherit = "npc.warguild_mithril_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -11304,7 +11307,7 @@ inherit = "npc.warguild_adamant_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_crush"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -11319,7 +11322,7 @@ inherit = "npc.warguild_rune_armour"
 "param.death_sound"="synth.human_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.poison_immunity"=1
-"param.venom_immunity"=1
+"param.venom_immunity"=2
 "param.deathanim_delay"=2
 
 [[npc]]
@@ -12048,7 +12051,18 @@ inherit = "npc.kingscorpion"
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_1a"
 inherit = "npc.tzhaar_fightcave_swarm_1a"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.slayer_experience"=100
+"param.attack_anim"="seq.firebat_attack"
+"param.defend_anim"="seq.firebat_defend"
+"param.death_anim"="seq.firebat_death"
+"param.attack_sound"=291
+"param.death_sound"=295
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 "param.npc_attack_type"="category.attacktype_stab"
@@ -12056,7 +12070,18 @@ inherit = "npc.tzhaar_fightcave_swarm_1a"
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_1b"
 inherit = "npc.tzhaar_fightcave_swarm_1b"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.slayer_experience"=100
+"param.attack_anim"="seq.firebat_attack"
+"param.defend_anim"="seq.firebat_defend"
+"param.death_anim"="seq.firebat_death"
+"param.attack_sound"=291
+"param.death_sound"=295
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 "param.npc_attack_type"="category.attacktype_stab"
@@ -12064,70 +12089,182 @@ inherit = "npc.tzhaar_fightcave_swarm_1b"
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_2a"
 inherit = "npc.tzhaar_fightcave_swarm_2a"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.slayer_experience"=200
+"param.attack_anim"="seq.lavabeast_attack"
+"param.defend_anim"="seq.lavabeast_defend"
+"param.death_anim"="seq.lavabeast_death"
+"param.attack_sound"=595
+"param.death_sound"=596
+"param.npc_attack_type"="category.attacktype_crush"
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_2b"
 inherit = "npc.tzhaar_fightcave_swarm_2b"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.slayer_experience"=200
+"param.attack_anim"="seq.lavabeast_attack"
+"param.defend_anim"="seq.lavabeast_defend"
+"param.death_anim"="seq.lavabeast_death"
+"param.attack_sound"=595
+"param.death_sound"=596
+"param.npc_attack_type"="category.attacktype_crush"
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_2spawn"
 inherit = "npc.tzhaar_fightcave_swarm_2spawn"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.slayer_experience"=100
+"param.attack_anim"="seq.lavabeast_attack"
+"param.defend_anim"="seq.lavabeast_defend"
+"param.death_anim"="seq.lavabeast_death"
+"param.attack_sound"=595
+"param.death_sound"=596
+"param.npc_attack_type"="category.attacktype_crush"
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_3a"
 inherit = "npc.tzhaar_fightcave_swarm_3a"
+attackRange = 15
+maxRange = 64
+huntRange = 64
+huntMode = 8
 [npc.params]
+"param.slayer_experience"=400
+"param.attack_anim"="seq.magmaquris_punch"
+"param.defend_anim"="seq.magmaquris_defend"
+"param.death_anim"="seq.magmaquris_death"
+"param.attack_sound"=598
+"param.death_sound"=599
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_3b"
 inherit = "npc.tzhaar_fightcave_swarm_3b"
+attackRange = 15
+maxRange = 64
+huntRange = 64
+huntMode = 8
 [npc.params]
+"param.slayer_experience"=400
+"param.attack_anim"="seq.magmaquris_punch"
+"param.defend_anim"="seq.magmaquris_defend"
+"param.death_anim"="seq.magmaquris_death"
+"param.attack_sound"=598
+"param.death_sound"=599
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_4a"
 inherit = "npc.tzhaar_fightcave_swarm_4a"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.slayer_experience"=800
+"param.attack_anim"="seq.lizard_cleric_attack"
+"param.defend_anim"="seq.lizard_cleric_defend"
+"param.death_anim"="seq.lizard_cleric_death"
+"param.attack_sound"=608
+"param.death_sound"=609
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_4b"
 inherit = "npc.tzhaar_fightcave_swarm_4b"
+attackRange = 1
+maxRange = 64
+huntRange = 64
+huntMode = 6
 [npc.params]
+"param.slayer_experience"=800
+"param.attack_anim"="seq.lizard_cleric_attack"
+"param.defend_anim"="seq.lizard_cleric_defend"
+"param.death_anim"="seq.lizard_cleric_death"
+"param.attack_sound"=608
+"param.death_sound"=609
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_5a"
 inherit = "npc.tzhaar_fightcave_swarm_5a"
+attackRange = 15
+maxRange = 64
+huntRange = 64
+huntMode = 8
 [npc.params]
+"param.slayer_experience"=1600
+"param.attack_anim"="seq.igniferum_attack"
+"param.defend_anim"="seq.igniferum_defend"
+"param.death_anim"="seq.igniferum_death"
+"param.attack_sound"=598
+"param.death_sound"=599
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_5b"
 inherit = "npc.tzhaar_fightcave_swarm_5b"
+attackRange = 15
+maxRange = 64
+huntRange = 64
+huntMode = 8
 [npc.params]
+"param.slayer_experience"=1600
+"param.attack_anim"="seq.igniferum_attack"
+"param.defend_anim"="seq.igniferum_defend"
+"param.death_anim"="seq.igniferum_death"
+"param.attack_sound"=598
+"param.death_sound"=599
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_boss"
 inherit = "npc.tzhaar_fightcave_swarm_boss"
+attackRange = 15
+maxRange = 64
+huntRange = 64
+huntMode = 8
 [npc.params]
+"param.attack_anim"="seq.lordmagmus_attack"
+"param.defend_anim"="seq.lordmagmus_defend"
+"param.death_anim"="seq.lordmagmus_death"
+"param.death_sound"=409
+"param.slayer_experience"=252500
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 "param.npc_attack_type"="category.attacktype_stab"
@@ -12135,7 +12272,22 @@ inherit = "npc.tzhaar_fightcave_swarm_boss"
 [[npc]]
 id = "npc.tzhaar_fightcave_swarm_boss_cleric"
 inherit = "npc.tzhaar_fightcave_swarm_boss_cleric"
+attackRange = 1
+maxRange = 64
 [npc.params]
+"param.slayer_experience"=600
+"param.attack_anim"="seq.lizard_cleric_attack"
+"param.defend_anim"="seq.lizard_cleric_defend"
+"param.death_anim"="seq.lizard_cleric_death"
+"param.attack_sound"=608
+"param.death_sound"=609
+"param.npc_attack_type"="category.attacktype_crush"
+"param.melee_strength"=16
+"param.defence_magic"=100
+"param.defence_light"=100
+"param.defence_standard"=100
+"param.defence_heavy"=100
+"param.dropped_remains"=-1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=40
 
@@ -14800,7 +14952,7 @@ inherit = "npc.clancup_dagcave_melee_boss"
 id = "npc.clancup_mole_giant"
 inherit = "npc.clancup_mole_giant"
 [npc.params]
-"param.elemental_weakness_type"=2
+"param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=50
 
 [[npc]]
@@ -14935,7 +15087,7 @@ id = "npc.vetion_hellhound_jnr"
 inherit = "npc.vetion_hellhound_jnr"
 [npc.params]
 "param.elemental_weakness_type"=2
-"param.elemental_weakness_percent"=35
+"param.elemental_weakness_percent"=30
 
 [[npc]]
 id = "npc.scorpia"
@@ -15427,9 +15579,29 @@ inherit = "npc.superior_gargoyle_dead"
 [[npc]]
 id = "npc.hillgiant_boss"
 inherit = "npc.hillgiant_boss"
+huntMode = 8
+huntRange = 12
+attackRange = 14
+wanderRange = 6
+maxRange = 14
+respawnDir = "South"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=20
+"param.npc_attack_type"="category.attacktype_crush"
+"param.attack_melee"=100
+"param.defence_light"=20
+"param.defence_standard"=20
+"param.defence_heavy"=20
+"param.npc_com_xp_multiplier"=1075
+"param.poison_immunity"=1
+"param.venom_immunity"=2
+"param.dropped_remains"=-1
+"param.attack_anim"="seq.giant_update_fire_attack"
+"param.defend_anim"="seq.giant_update_basic_defend"
+"param.death_anim"="seq.giant_update_basic_death"
+"param.defend_sound"="synth.giant_hit"
+"param.death_sound"="synth.giant_death"
 
 [[npc]]
 id = "npc.kourend_zombie1"
@@ -17962,7 +18134,7 @@ id = "npc.toa_kephri_shield_scarab"
 inherit = "npc.toa_kephri_shield_scarab"
 [npc.params]
 "param.elemental_weakness_type"=3
-"param.elemental_weakness_percent"=50
+"param.elemental_weakness_percent"=40
 
 [[npc]]
 id = "npc.toa_kephri_guardian_melee"
@@ -18190,7 +18362,7 @@ id = "npc.vetion_hellhound_jnr_singles"
 inherit = "npc.vetion_hellhound_jnr_singles"
 [npc.params]
 "param.elemental_weakness_type"=2
-"param.elemental_weakness_percent"=35
+"param.elemental_weakness_percent"=30
 
 [[npc]]
 id = "npc.osb10_toa_warden_tumeken_phase1_cutscene"
@@ -18779,7 +18951,7 @@ id = "npc.deadman_breach_inferno_melee"
 inherit = "npc.deadman_breach_inferno_melee"
 [npc.params]
 "param.elemental_weakness_type"=1
-"param.elemental_weakness_percent"=40
+"param.elemental_weakness_percent"=30
 "param.npc_attack_type"="category.attacktype_slash"
 
 [[npc]]
@@ -21256,6 +21428,82 @@ id = "npc.pmoon_boss_winter_storm"
 inherit = "npc.pmoon_boss_winter_storm"
 moveRestrict = "NoClip"
 defaultMode = "None"
+
+[[npc]]
+id = "npc.ii_common_impling_precursor"
+inherit = "npc.ii_common_impling_precursor"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+timer = 200
+
+[[npc]]
+id = "npc.ii_uncommon_impling_precursor"
+inherit = "npc.ii_uncommon_impling_precursor"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+timer = 200
+
+[[npc]]
+id = "npc.ii_rare_impling_precursor"
+inherit = "npc.ii_rare_impling_precursor"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+timer = 200
+
+[[npc]]
+id = "npc.ii_rare_impling_precursor_maze"
+inherit = "npc.ii_rare_impling_precursor_maze"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+timer = 200
+
+[[npc]]
+id = "npc.ii_impling_type_12_precursor"
+inherit = "npc.ii_impling_type_12_precursor"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+timer = 300
+
+[[npc]]
+id = "npc.imp_defender_no_patrol"
+inherit = "npc.imp_defender_no_patrol"
+wanderRange = 21
+timer = 1
+
+[[npc]]
+id = "npc.ii_impling_type_1_maze"
+inherit = "npc.ii_impling_type_1_maze"
+wanderRange = 10
+timer = 80
+
+[[npc]]
+id = "npc.ii_impling_type_2_maze"
+inherit = "npc.ii_impling_type_2_maze"
+wanderRange = 10
+timer = 80
+
+[[npc]]
+id = "npc.ii_impling_type_3_maze"
+inherit = "npc.ii_impling_type_3_maze"
+wanderRange = 10
+timer = 80
+
+[[npc]]
+id = "npc.ii_impling_type_4_maze"
+inherit = "npc.ii_impling_type_4_maze"
+wanderRange = 10
+
+[[npc]]
+id = "npc.ii_impling_type_5_maze"
+inherit = "npc.ii_impling_type_5_maze"
+wanderRange = 10
+timer = 80
+
+[[npc]]
+id = "npc.ii_impling_type_6_maze"
+inherit = "npc.ii_impling_type_6_maze"
+wanderRange = 10
+timer = 80
 
 [[npc]]
 id = "npc.guarddog"

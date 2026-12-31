@@ -11,7 +11,7 @@ plugins {
     application
 }
 
-private val osrsMcpMainClass = "org.rsmod.tools.mcp.wiki.MainKt"
+private val osrsMcpMainClass = "org.rsmod.tools.mcp.MainKt"
 
 application {
     mainClass.set(osrsMcpMainClass)
@@ -37,9 +37,14 @@ dependencies {
     implementation(libs.jackson.module.kotlin)
     implementation(libs.mcp.kotlin.sdk)
     implementation(libs.ktor.client.cio)
+    implementation(libs.kotlin.coroutines.core)
     runtimeOnly(libs.logback.classic)
     implementation(libs.jsoup)
     implementation(rootProject.libs.or2.all.cache)
+    implementation(rootProject.libs.or2.filesystem)
+    implementation(rootProject.libs.or2.definition)
+    // deps:keep MapLocListDecoder.spawns is a LongArrayList
+    implementation(libs.fastutil)
 
     testImplementation(kotlin("test"))
     testImplementation(libs.ktor.client.mock)

@@ -98,7 +98,7 @@ private fun Player.addProduct(product: SkillingProduct): TransactionResultList<I
 }
 
 private fun List<SkillingInput>.toCosts(): List<InvCost> =
-    map { InvCost(it.item.asRSCM(RSCMType.OBJ), it.count, it.item) }
+    map { InvCost(it.item.asRSCM(RSCMType.OBJ), it.count, it.item, it.slot) }
 
 private fun TransactionResultList<InvObj>.failureResult(product: SkillingProduct) =
     if (product.inputs.isNotEmpty() && err.isMissingInput()) {

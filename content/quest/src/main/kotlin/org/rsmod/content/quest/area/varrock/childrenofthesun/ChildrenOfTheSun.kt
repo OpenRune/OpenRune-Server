@@ -106,24 +106,32 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line(
-                "A delegation from Varlamore arrived in Varrock. Following a guard who looked " +
-                    "suspicious, I overheard four bandits plotting to attack them."
-            )
-            line(
-                "I warned Sergeant Tobyn and picked the disguised bandits out from among the " +
-                    "guards. They were arrested."
-            )
-            line(
-                "Prince Itzla Arkan questioned one of the prisoners with me. A Varlamorian had " +
-                    "paid them to kill Servius, the Teokan of Ralos."
-            )
-            line(
-                "The prince has invited me to join his investigation in Varlamore, and the road " +
-                    "there is now open to me."
-            )
-        }
+        finishedJournal(
+            """
+            I spoke to Alina and Noah in Varrock Square. They explained
+            that a Delegation from the Kingdom of Varlamore would soon
+            be arriving to finalise the opening up of the kingdom to
+            outsiders.
+            The Delegation from Varlamore arrived and entered the
+            Palace. However, as they did, I spotted a Guard acting
+            suspicious. I followed this Guard to a meeting with some
+            Bandits. The Guard gave the Bandits some disguises for them
+            to use to attack the Delegation.
+            I reported what I'd discovered to Sergeant Tobyn in Varrock
+            Square. At his request, I pointed out the Bandits disguised as
+            Guards. He quickly had them arrested.
+            I joined Sergeant Tobyn at the cell on the Palace Roof to
+            interrogate one of the Bandits. However, Prince Itzla Arkan of
+            Varlamore was waiting for us, having heard about the
+            commotion. He joined the interrogation and was able to
+            convince the Bandit to talk. The Bandit revealed that they
+            were paid by someone from Varlamore to assassinate the
+            Teokan of Ralos.
+            With the interrogation complete, Prince Itzla returned to the
+            Delegation. However, before doing so, he invited me to join
+            him in Varlamore to continue the investigation.
+            """,
+        )
 
     private fun stage(player: Player): Int = quest.getQuestStage(player)
 

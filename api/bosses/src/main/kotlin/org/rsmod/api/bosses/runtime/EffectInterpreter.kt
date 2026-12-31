@@ -47,6 +47,7 @@ import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.util.Bounds
+import org.rsmod.routefinder.StepValidator
 
 /** The [BossEncounter.epoch] one ability run belongs to, shared with the interpreters it spawns. */
 class AbilityRun internal constructor(internal var epoch: Int)
@@ -323,6 +324,10 @@ class EffectInterpreter internal constructor(
             is Effect.LocAnim ->
                 encounter.ownedLocAt(resolveTile(effect.at))?.let { deps.worldRepo.locAnim(it.info, effect.anim) }
             is Effect.Knockback -> knockback(effect)
+            is Effect.PushBack -> pushBack(effect)
+            is Effect.PlayerAnim ->
+                resolvePlayers(effect.target).forEach { it.anim(effect.seq, effect.delay) }
+            is Effect.Approach -> approach(effect)
             is Effect.HitNpcs -> hitNpcs(effect)
         }
         onComplete()
@@ -443,6 +448,7 @@ class EffectInterpreter internal constructor(
                 continue
             }
             if (!hit.react) {
+                if (hit.retaliate) t.queueCombatRetaliate(npc)
                 val type = hit.type.toEngine()
                 val queued =
                     t.queueHit(npc, delay, type, damage, deps.playerHitModifier, penetration = hit.prayerPenetration)
@@ -604,6 +610,7 @@ class EffectInterpreter internal constructor(
         if (roll.showsSpotanim && !hit.spotanimUnlessPraying) {
             showHitSpotanim(hit, player, hit.spotanimDelay ?: projAnim.clientCycles)
         }
+        hit.impactSound?.let { player.soundSynth(it, 1, projAnim.clientCycles) }
         if (proj.resolveOnImpact) {
             val conditionalPenetration = hit.penetrationWhen != null
             player.queueCombatRetaliate(npc, ticks)
@@ -1005,6 +1012,54 @@ class EffectInterpreter internal constructor(
             )
     }
 
+    private fun pushBack(effect: Effect.PushBack) {
+        val player = target
+        val start = player.coords
+        val dx = (start.x - npc.centreTile.x).sign
+        val dz = (start.z - npc.centreTile.z).sign
+        val steps = StepValidator(deps.collision)
+        val end =
+            pushBackTile(start, dx, dz, effect.tiles, effect.alongWalls) { from, x, z ->
+                steps.canTravel(from.level, from.x, from.z, x, z)
+            }
+        if (effect.stunTicks == 0) {
+            player.anim(effect.anim, effect.startCycle)
+            if (end != start) moveUninterrupted(player, end)
+            return
+        }
+        player.clearInteraction()
+        player.abortRoute()
+        player.resetFaceEntity()
+        player.anim(effect.anim, effect.startCycle)
+        if (end != start) {
+            PathingEntityCommon.exactMove(
+                player,
+                start,
+                end,
+                effect.startCycle,
+                effect.endCycle,
+                if (dx != 0) Angles.bearing(-dx, 0) else Angles.bearing(0, -dz),
+                deps.collision,
+            )
+        }
+        player.delay(effect.stunTicks)
+        VarPlayerIntMapSetter.set(player, BUSY, 1)
+        deps.worldQueues.add(effect.stunTicks) {
+            if (player.isSlotAssigned) VarPlayerIntMapSetter.set(player, BUSY, 0)
+        }
+    }
+
+    private fun moveUninterrupted(player: Player, dest: CoordGrid) {
+        val interaction = player.interaction
+        PathingEntityCommon.teleport(player, deps.collision, dest)
+        player.interaction = interaction
+    }
+
+    private fun approach(effect: Effect.Approach) {
+        npc.apRangeOverride = effect.range
+        deps.worldQueues.add(effect.ticks + 1) { npc.apRangeOverride = null }
+    }
+
     private fun resolveSingle(expr: TargetExpr.Single): Player? {
         return when (expr) {
             is TargetExpr.CurrentTarget -> target
@@ -1019,6 +1074,7 @@ class EffectInterpreter internal constructor(
             is TargetExpr.SpawnTile -> null
             is TargetExpr.Centre -> null
             is TargetExpr.Toward -> null
+            is TargetExpr.LineStep -> null
             is TargetExpr.Offset -> null
             is TargetExpr.Custom -> null
             is TargetExpr.Bound -> null
@@ -1181,6 +1237,8 @@ class EffectInterpreter internal constructor(
                 deps.accuracy.rollMagicalRangedAccuracy(npc, t, deps.random)
             AccuracyKind.Magic -> deps.accuracy.rollMagicAccuracy(npc, t, deps.random)
             AccuracyKind.Ranged -> deps.accuracy.rollRangedAccuracy(npc, t, deps.random)
+            AccuracyKind.RangedMagic ->
+                deps.accuracy.rollRangedMagicAccuracy(npc, t, deps.random)
             AccuracyKind.RangedMelee ->
                 deps.accuracy.rollRangedMeleeAccuracy(npc, t, deps.random)
             AccuracyKind.MagicalMelee ->
@@ -1212,6 +1270,7 @@ class EffectInterpreter internal constructor(
         private const val SOUND_TO_RANGE = 15
         private const val MAX_ANIM_DELAY = 254
         private const val FULL_PENETRATION = 100
+        private const val BUSY = "varbit.busy"
 
         private val KNOCKBACK_DIRECTIONS =
             listOf(0 to 1, 1 to 0, 0 to -1, -1 to 0, 1 to 1, 1 to -1, -1 to -1, -1 to 1)

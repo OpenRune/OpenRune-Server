@@ -1,0 +1,20 @@
+[[dbtable.hunter_bird_house]]
+isServerOnly = true
+
+[columns]
+seeds_needed = "INT"
+full_minutes = "INT"
+birds = "INT"
+nest_rolls = "INT"
+seed_nest_low = "INT"
+seed_nest_high = "INT"
+loot_source = "INT"
+
+[[dbrow.hunter_bird_house]]
+seeds_needed = 10
+full_minutes = 50
+birds = 10
+nest_rolls = 5
+seed_nest_low = 0
+seed_nest_high = 200
+loot_source = 45

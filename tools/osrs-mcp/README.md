@@ -1,11 +1,11 @@
-# OSRS Wiki MCP Server
+# OSRS MCP Server
 
-Stdio [MCP](https://modelcontextprotocol.io/) server: OSRS Wiki search/pages, **`wiki_npc_spawns`**, **gameval** lookup, and **decoded cache** search. For local IDE use only; the game server does not depend on this module.
+Stdio [MCP](https://modelcontextprotocol.io/) server for OSRS evidence: RSProx recordings, pinned Joshua-F/osrs-dumps, decoded cache, gamevals, and the wiki last. The game server MCP on port 7770 exposes the same evidence tools next to live-world tools. Full catalog, dashboards and typical flows: [docs/mcp.md](../../docs/mcp.md). Quest journals follow that order; if recordings and the OSRS wiki have none, the RS3 wiki sometimes does (e.g. [Transcript:Monk's Friend/Journal](https://runescape.wiki/w/Transcript:Monk%27s_Friend/Journal)). Before using it, check the quest's Update history on the RS3 wiki. OSRS launched in August 2007: for a quest already in at launch, use the RS3 journal only if RS3 has had no major rework since then. For a quest RS3 added later and OSRS ported afterwards, use the RS3 journal if that quest never had a major rework.
 
 | | |
 | --- | --- |
 | **Gradle** | `:tools:osrs-mcp` |
-| **Main** | `org.rsmod.tools.mcp.wiki.MainKt` |
+| **Main** | `org.rsmod.tools.mcp.MainKt` |
 | **Transport** | stdio (`StdioServerTransport`) |
 
 ## Quick start
@@ -45,7 +45,7 @@ Replace `<repo-root>` with your clone path. Run `installDist` first.
       "args": [
         "-cp",
         "<repo-root>/tools/osrs-mcp/build/install/osrs-mcp/lib/*",
-        "org.rsmod.tools.mcp.wiki.MainKt"
+        "org.rsmod.tools.mcp.MainKt"
       ],
       "env": {
         "RSPS_ROOT": "<repo-root>",
@@ -62,16 +62,38 @@ If **`gameval_search`** finds nothing: set `RSPS_ROOT` to the repo root and ensu
 
 | Tool | Role |
 | --- | --- |
-| `wiki_search` | Wiki search (`query`, `limit` 1–10) |
-| `wiki_page` | Page text by title (`title`, `maxChars`) |
+| `evidence_status` | Revision, dump pin, recording cache, and any dump gap |
+| `recording_search` | RSProx event search for this revision |
+| `recording_list` | Normal-world recordings for this revision |
+| `recording_get` | One recording by id; optional `from`/`to` ticks |
+| `recording_packets` | Sequence, spotanim, projectile, sound, message and interface packets for a tick range |
+| `recording_timing` | Tick interval between two events in a capture |
+| `recording_conditions` | Recordings that contain an npc/obj/loc/… |
+| `recording_sync` | Refresh the weekly RSProx index |
+| `recording_download_all` | Download every sanitized recording bin |
+| `dumps_sync` | Download the osrs-dumps snapshot for the game.yml revision |
+| `dump_lookup` | Pinned dump field. `type` covers npc, obj, loc, seq, param, enum, struct, dbrow, dbtable, inv, varbit, varp |
+| `dump_file` | Read a file from the pinned dump, including `interface/` and `script/` |
+| `dump_locs` | Map placements for loc symbols, ids, or an `x1:z1:x2:z2` box |
+| `dump_interface` | Structured interface components, ops and onload scripts |
+| `dump_cs2` | Matching clientscripts from the pinned dump |
+| `drop_lookup` | Drop tables in `content/drops` by npc, item or table name |
+| `shop_lookup` | Shop opens in content and matching `dump.inv` entries |
+| `handler_lookup` | Content handlers that mention an npc or loc symbol |
+| `travel_coverage` | Last `travelReport` of unimplemented travel ops |
+| `check_gamevals` | Scan source for quoted gameval literals that no table defines |
+| `recording_dialogue` | Dialogue and conversation lines from one recording |
+| `evidence_compare` | Compare one claim across recordings, dumps and the wiki |
+| `cache_search` | Decoded cache (`cache`: `LIVE` \| `SERVER`, `type`: `npc`, `obj`, `loc`, …, `query` and/or `id`, `limit`) |
+| `wiki_search` | Wiki last (`query`, `limit` 1–10) |
+| `wiki_page` | Wiki page with last-edited time (`title`, `maxChars`) |
+| `wiki_history` | Recent wiki revisions with timestamps and comments (`title`, `limit`) |
+| `wiki_transcript` | Wiki transcript with line breaks kept (`title`) |
 | `wiki_npc_spawns` | `{{LocLine}}` spawns + infobox NPC ids → `npc.*` via gamevals (`title`, optional `npcName`, `location`) |
 | `gameval_search` | Merged gamevals (`query` and/or `id`, optional `table`, `limit`) |
-| `gameval_reload` | Reload gamevals from disk |
-| `cache_reload` | Drop `cache_search` indexes |
-| `reload_all` | `gameval_reload` + `cache_reload` |
-| `cache_search` | Decoded cache (`cache`: `LIVE` \| `SERVER`, `type`: `npc`, `obj`, …, `query` and/or `id`, `limit`) |
+| `reload_all` | Reload gamevals and drop `cache_search` indexes |
 
-**`cache_search`:** require `cache` + `type`, and at least one of `query` or `id`. Long `data:` lines are truncated (~800 chars); **search by `id`** for a single compact hit.
+**`cache_search`:** require `cache` + `type`, and at least one of `query` or `id`. Query hits omit full field dumps; **search by `id`** for the decoded definition.
 
 ## Example output
 
@@ -122,14 +144,18 @@ Paths under repo root:
 - `.data/gamevals-binary/gamevals.dat`
 - `.data/gamevals-binary/gamevals_columns.dat`
 
-Root: parent of `LOG_DIR` if dats exist there → `RSPS_ROOT` → classpath-derived roots → cwd walk. **`gameval_reload`** picks up edits without restarting MCP.
+Root: parent of `LOG_DIR` if dats exist there → `RSPS_ROOT` → classpath-derived roots → cwd walk. **`reload_all`** picks up edits without restarting MCP.
 
 ## Local cache (`cache_search`)
 
 - `.data/cache/LIVE` and/or `.data/cache/SERVER`
 - `game.yml` with `revision:`
 
-Root: parent of `LOG_DIR` if that cache dir exists → `RSPS_ROOT` → cwd walk. **`cache_reload`** (or **`reload_all`**) after replacing cache exports or bumping revision.
+Root: parent of `LOG_DIR` if that cache dir exists → `RSPS_ROOT` → cwd walk. **`reload_all`** after replacing cache exports or bumping revision.
+
+## Dump cache
+
+On start, MCP reads `revision:` from `game.yml` (or `game.example.yml`) and downloads the matching [Joshua-F/osrs-dumps](https://github.com/Joshua-F/osrs-dumps) commit from GitHub into the app data dir (`%LOCALAPPDATA%\OpenRune\osrs-mcp` on Windows). The dump stays cached for that revision. If `game.yml` moves to another revision, the next start downloads the new dump.
 
 ## Logging
 
@@ -142,10 +168,14 @@ Root: parent of `LOG_DIR` if that cache dir exists → `RSPS_ROOT` → cwd walk.
 
 | File | Role |
 | --- | --- |
-| `Main.kt` | MCP bootstrap |
-| `McpServerTools.kt` | Tool registration |
-| `WikiTool.kt` | Wiki / gameval / cache formatting |
-| `WikiClient.kt` | MediaWiki HTTP |
-| `WikiInfoboxNpcIds.kt` | Infobox id lines |
-| `GameValTool.kt` | Gameval load + search |
-| `CacheTool.kt` | Cache index + lookup |
+| `Main.kt` | MCP bootstrap; starts dump and recording sync |
+| `EvidenceCatalog.kt` | Recording and dump tools |
+| `EvidenceRuntime.kt` | App-data sync for dumps and recordings |
+| `dumps/DumpStore.kt` | Pin and cache Joshua-F/osrs-dumps by game.yml revision |
+| `recordings/RecordingStore.kt` | RSProx API plus disk cache by recording id |
+| `wiki/McpServerTools.kt` | Wiki, gameval and cache tool registration |
+| `wiki/WikiTool.kt` | Wiki / gameval / cache formatting |
+| `wiki/WikiClient.kt` | MediaWiki HTTP |
+| `wiki/WikiInfoboxNpcIds.kt` | Infobox id lines |
+| `wiki/GameValTool.kt` | Gameval load + search |
+| `wiki/CacheTool.kt` | Cache index + lookup |

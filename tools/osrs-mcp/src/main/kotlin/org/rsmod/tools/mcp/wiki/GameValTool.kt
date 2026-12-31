@@ -11,6 +11,7 @@ class GameValTool private constructor(
     private val objFullKeyIndex: Map<String, String>,
     private val objKeyIndex: Map<String, String>,
     private val objIdIndex: Map<Int, List<String>>,
+    private val fullKeyIndex: Map<String, GameValEntry>,
 ) {
     data class GameValEntry(
         val table: String,
@@ -103,6 +104,10 @@ class GameValTool private constructor(
     /** O(1) exact match for an obj table key such as `rune_scimitar`. */
     fun lookupObjKey(key: String): String? = objKeyIndex[key.lowercase()]
 
+    fun defined(fullKey: String): Boolean = fullKey.lowercase() in fullKeyIndex
+
+    fun idOf(fullKey: String): Int? = fullKeyIndex[fullKey.lowercase()]?.id
+
     private data class ScoredEntry(val score: Int, val entry: GameValEntry)
 
     companion object {
@@ -147,6 +152,7 @@ class GameValTool private constructor(
                 objFullKeyIndex = objFullKeyIndex,
                 objKeyIndex = objKeyIndex,
                 objIdIndex = objIdIndex,
+                fullKeyIndex = entries.associateBy { it.fullKey.lowercase() },
             )
         }
 

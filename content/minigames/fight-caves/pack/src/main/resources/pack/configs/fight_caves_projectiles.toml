@@ -1,0 +1,54 @@
+[[projectile]]
+isServerOnly = true
+id = "projanim.tzhaar_fightcave_xil_spine"
+startHeight = 256
+endHeight = 124
+delay = 32
+angle = 16
+lengthAdjustment = 0
+progress = 32
+stepMultiplier = 8
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.tzhaar_fightcave_ketzek_fire"
+startHeight = 512
+endHeight = 124
+delay = 28
+angle = 16
+lengthAdjustment = 0
+progress = 32
+stepMultiplier = 8
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.tzhaar_fightcave_jad_spit"
+startHeight = 512
+endHeight = 124
+delay = 2
+angle = 16
+lengthAdjustment = 0
+progress = 32
+stepMultiplier = 8
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.tzhaar_fightcave_jad_spit_follow"
+startHeight = 512
+endHeight = 124
+delay = 6
+angle = 16
+lengthAdjustment = 0
+progress = 32
+stepMultiplier = 8
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.tzhaar_fightcave_jad_spit_end"
+startHeight = 512
+endHeight = 124
+delay = 10
+angle = 16
+lengthAdjustment = 2
+progress = 32
+stepMultiplier = 8

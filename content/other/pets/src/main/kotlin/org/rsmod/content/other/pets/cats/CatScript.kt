@@ -37,7 +37,7 @@ constructor(
             val type = ServerCacheManager.getNpc(cat.npc) ?: error("Missing npc: ${cat.npc}")
             onNpcQueue(type, "queue.death") { catDeath() }
             onOpHeld5(cat.obj) { drop(it.slot, cat) }
-            onPetOp(cat.npc, PICK_UP_OP) { pickUp(it, cat) }
+            onPetOp(cat.npc, PICK_UP_OP) { pickUp(it) }
             onPetOp(cat.npc, TALK_OP) { talk(it, cat) }
             onPetOpIfPresent(cat.npc, CHASE_OP) { chaseVermin(it, cat) }
             onPetOpIfPresent(cat.npc, INTERACT_OP) { interact(it, cat) }
@@ -73,16 +73,8 @@ constructor(
         followers.follower(player)?.say(if (cat.isKitten) "Miaow!" else "Miaooow!")
     }
 
-    private fun ProtectedAccess.pickUp(npc: Npc, cat: CatForm) {
-        if (!followers.requireOwned(this, npc)) {
-            return
-        }
-        if (inv.isFull()) {
-            mes("You don't have enough inventory space to pick up your follower.")
-            return
-        }
-        followers.dismiss(player)
-        invAdd(inv, cat.obj, 1)
+    private fun ProtectedAccess.pickUp(npc: Npc) {
+        if (followers.requireOwned(this, npc)) followers.pickUp(this)
     }
 
     private suspend fun ProtectedAccess.talk(npc: Npc, cat: CatForm) {

@@ -4,6 +4,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.content.other.savedAppearance)
     implementation(projects.content.quest)
 }
 

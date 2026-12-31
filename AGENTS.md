@@ -1,6 +1,6 @@
 # OpenRune-Server — Agent Guide
 
-OSRS-compatible game server (revision 240.2), Kotlin, modular fork of RSMod/Alter.
+OSRS-compatible game server (revision 243), Kotlin, modular fork of RSMod/Alter.
 Gameplay ships as auto-loaded plugins in `content/` — core engine code rarely needs
 touching.
 
@@ -9,7 +9,7 @@ touching.
 - Java 21 toolchain (tools modules target JVM 17). Kotlin, Gradle.
 - First-time setup: `gradlew install`
 - Run the server: `gradlew run` (delegates to `:server:app:run`, main class
-  `org.rsmod.server.app.GameServerKt`). Success prints "OpenRune Server Successfully initialized".
+  `org.rsmod.server.app.GameServerKt`). Success prints "Server ready in ...".
 - Stopping it: `gradlew run` forks the server as a grandchild of the Gradle daemon, so cancelling
   the build (an IDE's Stop button) reaches it as `Process.destroy()` — `TerminateProcess` on
   Windows. **No JVM shutdown hooks run**, so players are not saved and the embedded postmaster is
@@ -76,6 +76,13 @@ Conventions:
 - Content `-pack` sibling modules hold cache data (`src/main/resources`); script
   modules hold Kotlin. Pack modules are merged into the cache automatically.
 - Drop tables: TOML or Kotlin `@RegisterDropTable` DSL — see `docs/drops.md`.
+- Quest journals: recordings first, then the OSRS wiki. If those have no journal
+  text, the RS3 wiki sometimes does — e.g.
+  [Transcript:Monk's Friend/Journal](https://runescape.wiki/w/Transcript:Monk%27s_Friend/Journal).
+  Before using it, open the quest's **Update history** on the RS3 wiki. OSRS launched
+  in August 2007: for a quest that was already in at launch, use the RS3 journal only
+  if RS3 has had no major rework since then. For a quest RS3 added later and OSRS
+  ported afterwards, use the RS3 journal if that quest never had a major rework.
 
 ## State storage — attrs are a last resort
 
@@ -162,13 +169,12 @@ hardcode raw numeric ids in content code.
   Generated dbtable rows carry the same thing per column: a typed column `rockObject` gets a
   sibling `rockObjectGameval` (or `rockObjectGamevals: List<String>` for list columns).
   These keep the full literal in source, so `checkGamevals` still verifies it.
-- Don't call `RSCM.getReverseMapping(table, id)` directly. It is cached per `(table, id)`, but
-  the first call for an id is a linear scan of the whole table — ~35k entries for `obj`,
-  ~39µs — so a fresh pass over every type in the cache still costs seconds at boot. Never
-  build such a pass: to test membership in a known set, resolve the symbols once with
-  `"obj.x".asRSCM(RSCMType.OBJ)` into a `Set<Int>` and test `type.id in set`. For handler
-  registration pass the type itself (`onOpHeld1(type)`, `onOpLoc1(type)`); those overloads
-  subscribe by `type.id`, while the `String` overloads are for literal gamevals.
+- Don't call `RSCM.getReverseMapping(table, id)` directly, use `type.gameval`. The first call
+  for a table builds an id → symbol index of the whole table, later calls are a map lookup. To
+  test membership in a known set, resolve the symbols once with `"obj.x".asRSCM(RSCMType.OBJ)`
+  into a `Set<Int>` and test `type.id in set`. For handler registration pass the type itself
+  (`onOpHeld1(type)`, `onOpLoc1(type)`); those overloads subscribe by `type.id`, while the
+  `String` overloads are for literal gamevals.
 - Custom symbols for new content: add a `gamevals.toml` in the content module's
   `src/main/resources` with `[gamevals.<table>]` sections:
 
@@ -204,8 +210,12 @@ data is already there.
 - Search first: Jagex usually ships the table or enum you need
   (`gameval_search`, osrs-dumps). Use it as-is.
 - New data goes in the module's `-pack`:
-  - dbtables: Kotlin `dbTable("dbtable.x") { ... }` returned from the pack's
-    `dbTables()` — see `content/events/shooting-stars/pack/.../ShootingStarsTable.kt`.
+  - dbtables: TOML is the preferred way to add table data. Put one table per file
+    under `pack/src/main/resources/pack/dbtables/`; the packer loads that directory
+    automatically, so leave `PluginPack.dbTables()` empty. Use RSCM symbols rather
+    than raw ids, and put defaults on the column. See
+    `content/skills/hunter/pack/src/main/resources/pack/dbtables/hunter_bird_house.toml`.
+    Do not add new tables with the old Kotlin `dbTable("dbtable.x") { ... }` DSL.
   - enums: `[[enum]]` TOML under `pack/configs/` — see
     `content/skills/crafting/pack/.../crafting_enums.toml`.
   - Register the symbols in `gamevals.toml`, then `buildCache`.
@@ -228,13 +238,13 @@ How custom interfaces flow through the stack.
 
 Server side (Kotlin):
 
-- Interface layouts are declared with the `buildInterface()` DSL inside a content
-  module's `-pack` submodule: internal name, width/height, nested layers, text,
-  fonts, scrollbars, and IfEvent click masks. The reference example in this repo is
-  `content/other/spawn/pack/src/main/kotlin/org/rsmod/content/other/spawn/pack/SpawnInterface.kt`
-  — a full 512x334 window with title bar, search bar, button row, scrollable grid
-  and scrollbar, with the layout expressed as named constants; copy its structure.
-  `content/other/toolbelt/pack/.../ToolbeltInterface.kt` is a second, smaller example.
+- Interface layouts are `.if3` files in a content module's `-pack` submodule, under
+  `src/main/resources/pack/interfaces/`: the interface's name, width and height, then
+  its components with type, parent, position, size, text, font and options. The
+  reference example in this repo is
+  `content/other/spawn/pack/src/main/resources/pack/interfaces/spawn_menu.if3`
+  — a full 512x334 window with border, search bar, button row, scrollable grid and
+  scrollbar; copy its structure.
 - Open/close with the player UI API (`ifOpenMainSidePair` and friends); react with
   `onIfOpen("interface.bankside")` / `onIfClose(...)` in a `PluginScript`.
 - The server drives client behaviour with
@@ -322,7 +332,7 @@ are below so you rarely need to look things up.
 
 ### Standard sizes and metrics
 
-Baseline numbers, taken from this repo's `SpawnInterface.kt` and the OSRS client:
+Baseline numbers, taken from this repo's `spawn_menu.if3` and the OSRS client:
 
 - Full-screen modal window: **512x334** (the fixed-mode viewport; never exceed it —
   it must also be checked in resizable mode).
@@ -339,16 +349,15 @@ Baseline numbers, taken from this repo's `SpawnInterface.kt` and the OSRS client
 - Title bar top-center and close button top-right come free from the frame
   component's CS2 — never place them manually. Keep consistent inner padding from
   the frame; scrollable lists sit flush against their scrollbar on the right.
-- Express layout as named constants derived from each other (see
-  `SpawnInterface.kt`: `CONTENT_W = WIDTH - INSET * 2`,
-  `GRID_W = CONTENT_W - SCROLLBAR_W - SCROLLBAR_GAP`) so spacing stays consistent
-  when sizes change.
+- Derive positions and sizes from the metrics above so spacing stays consistent when
+  sizes change. In `spawn_menu.if3` the content is 492px wide (512 - 2 * 10) and the
+  grid 474px (492 - 16 - 2).
 - Verify with `screenshot {interfaceId}` + `dump_interface` against an existing
   Jagex interface of the same shape — bounds, spacing and colors should match.
 
 ## Config
 
-- `game.yml`: name, `game-port: 43594`, `revision: 240.2`, environment, world id,
+- `game.yml`: name, `game-port: 43594`, `revision: 243`, environment, world id,
   central-server link (PostgreSQL). `game.example.yml` documents extra keys, e.g.
   `gameplay.quest-requirements.mode` (`assume-completed` / `respect-progress` /
   `virtual-completions`) and remote central config.
@@ -360,6 +369,7 @@ Baseline numbers, taken from this repo's `SpawnInterface.kt` and the OSRS client
 `drops.md` (drop table DSL + wiki dumper), `doors.md`, `gates.md` (quest and member
 access gates), `instances.md`, `ironman.md`, `boss-hp-bar.md`, `quirks.md` (known OSRS
 deviations), `external-plugins.md` (loading/hot-loading plugins from outside this repo's build),
+`mcp.md` (game server MCP, osrs-mcp and client MCP: tools, dashboards, evidence order),
 `RELEASE_CI.md` (release zip CI). `PROGRESS.md` is generated by
 `tools/progress/content-progress.mjs` — never edit by hand.
 
@@ -472,6 +482,8 @@ on the same port.
 
 When verifying server content in-game, prefer these tools over asking the user to
 test manually. The plugin self-updates from GitHub releases on client startup.
+The game server MCP on port 7770 adds live world tools and the same evidence catalog;
+see [docs/mcp.md](docs/mcp.md).
 
 ### Install / connect (one-time)
 

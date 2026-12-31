@@ -1,0 +1,84 @@
+[[dbtable.lockpick_doors]]
+isServerOnly = true
+
+[columns]
+loc = "LOC"
+level = "INT"
+xp_tenths = "INT"
+needs_lockpick = { type = "BOOLEAN", default = false }
+exit = "COORDGRID"
+
+[[dbrow.lockpick_door_ardougne_coin_chest]]
+loc = "loc.picklock1"
+level = 1
+xp_tenths = 32
+exit = [0, 0, 0]
+
+[[dbrow.lockpick_door_ardougne_nature_chest]]
+loc = "loc.picklock2"
+level = 16
+xp_tenths = 150
+exit = [0, 0, 0]
+
+[[dbrow.lockpick_door_ardougne_sewer_gate_l]]
+loc = "loc.picklock3_l"
+level = 31
+xp_tenths = 250
+exit = [0, 0, 0]
+
+[[dbrow.lockpick_door_ardougne_sewer_gate_r]]
+loc = "loc.picklock3_r"
+level = 31
+xp_tenths = 250
+exit = [0, 0, 0]
+
+[[dbrow.lockpick_door_chaos_druid_tower]]
+loc = "loc.picklock4"
+level = 46
+xp_tenths = 375
+exit = [0, 0, 0]
+
+[[dbrow.lockpick_door_ardougne_castle]]
+loc = "loc.picklock5"
+level = 61
+xp_tenths = 500
+exit = [0, 0, 0]
+
+[[dbrow.lockpick_door_magic_axe_hut]]
+loc = "loc.toollock2"
+level = 23
+xp_tenths = 225
+needs_lockpick = true
+exit = [0, 0, 0]
+
+[[dbrow.lockpick_door_pirates_hideout]]
+loc = "loc.toollock3"
+level = 39
+xp_tenths = 350
+needs_lockpick = true
+exit = [0, 0, 0]
+
+[[dbrow.lockpick_door_yanille_dungeon]]
+loc = "loc.toollock5"
+level = 82
+xp_tenths = 500
+needs_lockpick = true
+exit = [0, 0, 0]
+
+[[dbrow.lockpick_door_ham_trapdoor]]
+loc = "loc.osf_trapdoor_closed"
+level = 1
+xp_tenths = 38
+exit = [3149, 9652, 0]
+
+[[dbrow.lockpick_door_port_roberts_cell_inside]]
+loc = "loc.port_roberts_cell_door_in"
+level = 1
+xp_tenths = 0
+exit = [1886, 3273, 0]
+
+[[dbrow.lockpick_door_port_roberts_cell_outside]]
+loc = "loc.port_roberts_cell_door_out"
+level = 1
+xp_tenths = 0
+exit = [0, 0, 0]
