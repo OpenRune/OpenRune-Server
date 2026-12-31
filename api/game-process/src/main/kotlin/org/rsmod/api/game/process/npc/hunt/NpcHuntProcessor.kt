@@ -165,7 +165,7 @@ constructor(
                 }
             }
             count++
-            if (random.of(minInclusive = 0, maxInclusive = count) == 0) {
+            if (random.of(maxExclusive = count) == 0) {
                 target = npc.uid
             }
         }
@@ -192,7 +192,7 @@ constructor(
                 }
             }
             count++
-            if (random.of(minInclusive = 0, maxInclusive = count) == 0) {
+            if (random.of(maxExclusive = count) == 0) {
                 target = obj
             }
         }
@@ -219,7 +219,7 @@ constructor(
                 }
             }
             count++
-            if (random.of(minInclusive = 0, maxInclusive = count) == 0) {
+            if (random.of(maxExclusive = count) == 0) {
                 target = loc
             }
         }

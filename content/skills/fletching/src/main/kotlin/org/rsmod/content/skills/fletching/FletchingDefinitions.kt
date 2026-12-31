@@ -101,8 +101,8 @@ private fun FletchingCuttingRow.toRecipe() =
 
 private fun FletchingGemTipsRow.toRecipe() =
     recipe(
-        input = input,
-        inputAmount = inputAmount,
+        input = listOf(input),
+        inputAmount = listOf(inputAmount),
         output = output,
         outputAmount = outputAmount,
         statReq = statReq,
@@ -300,11 +300,6 @@ private fun variantsOf(item: String): Set<String> =
  * first material. Any further materials are ordinary inventory requirements, which is what lets a
  * blowpipe (two logs plus a squid beak) or a hunter's spear (three materials) share the same
  * trigger shape as a plain log.
- *
- * Note this deliberately keys on the tool rather than on a material pair. A knife on teak logs
- * therefore offers the teak stock and the hunter's spear from one menu, and a chisel on a sunlight
- * antelope antler offers both its bolt tips and the crossbow upgrade, which is how those recipes
- * are reached in game.
  */
 fun byToolAndPrimary(
     recipes: List<FletchingRecipe>

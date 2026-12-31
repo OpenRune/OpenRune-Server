@@ -56,7 +56,7 @@ constructor(private val objRepo: ObjRepository, private val random: GameRandom) 
             "<col=000080> of the <col=800000>Coal Trucks<col=000080>, <col=800000>north-west" +
             "<col=000080> of the <col=800000>Fishing Guild<col=000080>."
 
-    // UNVERIFIED: all journal wording, here and in completedLog (guess).
+    // UNVERIFIED: the wording while the quest is in progress (guess).
     override fun questLog(player: ProtectedAccess) =
         questJournal(player) {
             strike("Captain Lawgof asked me to help the Black Guard defend")
@@ -138,16 +138,17 @@ constructor(private val objRepo: ObjRepository, private val random: GameRandom) 
     }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            strike("Captain Lawgof asked me to help the Black Guard defend")
-            strike("the dwarven mines against the goblins.")
-            strike(RAILINGS_DONE)
-            strike(GILOB_FOUND)
-            strike(LOLLK_FREED)
-            strike(CANNON_FIXED)
-            strike("Nulodion gave me an ammo mould and notes for Lawgof, who")
-            strike("wrote to ask him to sell me a cannon of my own.")
-        }
+        finishedJournal(
+            """
+            I have spoken to Captain Lawgof, he recruited me into the
+            Black Guard and asked me to help the dwarves.
+
+            I've helped the dwarves keep out the Goblins, and found the
+            remains of their friend.
+            I fixed the cannon and got a mould for Captain Lawgof.
+            <blue>I can now <red>buy a multicannon</red> from <red>Nulodion</red> as a reward.</blue>
+            """,
+        )
 
     fun stage(player: Player): Int = quest.getQuestStage(player)
 

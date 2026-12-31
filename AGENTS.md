@@ -76,6 +76,13 @@ Conventions:
 - Content `-pack` sibling modules hold cache data (`src/main/resources`); script
   modules hold Kotlin. Pack modules are merged into the cache automatically.
 - Drop tables: TOML or Kotlin `@RegisterDropTable` DSL — see `docs/drops.md`.
+- Quest journals: recordings first, then the OSRS wiki. If those have no journal
+  text, the RS3 wiki sometimes does — e.g.
+  [Transcript:Monk's Friend/Journal](https://runescape.wiki/w/Transcript:Monk%27s_Friend/Journal).
+  Before using it, open the quest's **Update history** on the RS3 wiki. OSRS launched
+  in August 2007: for a quest that was already in at launch, use the RS3 journal only
+  if RS3 has had no major rework since then. For a quest RS3 added later and OSRS
+  ported afterwards, use the RS3 journal if that quest never had a major rework.
 
 ## State storage — attrs are a last resort
 

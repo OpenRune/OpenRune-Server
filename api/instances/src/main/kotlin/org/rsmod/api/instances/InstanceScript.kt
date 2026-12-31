@@ -77,6 +77,12 @@ public abstract class InstanceScript(
             else -> false
         }
 
+    /**
+     * Takes the price of entering, such as a key, right before the player is sent in: menus that
+     * were cancelled and rooms that turned the player away cost nothing. False keeps them outside.
+     */
+    protected open fun ProtectedAccess.payForEntry(): Boolean = true
+
     /** Whether this entry plays the enter prelude or transition. Owner rejoins skip it by default. */
     protected open fun runsEnterPrelude(player: Player, result: InstanceManager.Result): Boolean =
         when (result) {
@@ -150,8 +156,12 @@ public abstract class InstanceScript(
                     else -> return
                 }
                 val enter: InstanceEnterAction = {
-                    telejump(enterCoord, TeleportType.Exempt)
-                    manager.finalizeEntry(player, session, worldClock.cycle)
+                    if (payForEntry()) {
+                        telejump(enterCoord, TeleportType.Exempt)
+                        manager.finalizeEntry(player, session, worldClock.cycle)
+                    } else {
+                        manager.cancelPendingEntry(player, worldClock.cycle)
+                    }
                 }
                 if (runPreludeWhen(result)) {
                     objectHooks.getEnterPrelude(key)?.let { prelude ->

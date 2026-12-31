@@ -1,0 +1,18 @@
+[[enum]]
+isServerOnly = true
+id = "enum.hunter_kit_contents"
+keyType = "INT"
+valueType = "OBJ"
+
+[enum.values]
+# UNVERIFIED: the order the kit is unpacked in (Leagues capture only).
+0 = "obj.noose_wand"
+1 = "obj.hunting_butterfly_net"
+2 = "obj.hunting_ojibway_bird_snare"
+3 = "obj.hunting_snare"
+4 = "obj.hunting_teasing_stick"
+5 = "obj.torch_unlit"
+6 = "obj.hunting_box_trap"
+7 = "obj.ii_impling_jar"
+# UNVERIFIED: the net trap comes last (wiki list; newer than the capture).
+8 = "obj.net_trap"

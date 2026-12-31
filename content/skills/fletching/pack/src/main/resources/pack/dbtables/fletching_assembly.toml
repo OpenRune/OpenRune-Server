@@ -231,3 +231,13 @@ xp = 6000
 output = "obj.heavy_ballista"
 ticks = 0
 message = "You string the ballista with the monkey tail."
+
+[[dbrow.fletching_hunting_crossbow_sunlight_from_hunting_antelopesun_horn]]
+input = ["obj.hunting_antelopesun_horn", "obj.hunting_crossbow"]
+statReq = ["stat.fletching", 74]
+xp = 0
+output = "obj.hunting_crossbow_sunlight"
+ticks = 0
+# UNVERIFIED: no animation or sound as it is made (guess).
+message = "You create a Sunlight Hunters' Crossbow."
+tool = "obj.chisel"

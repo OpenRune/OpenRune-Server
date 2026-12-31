@@ -91,7 +91,7 @@ recommended_combat = [80, 90]
 team_size = 20
 loot_multiplier = "x1.0"
 description = "Armadyl's aerial commander in the God Wars Dungeon."
-enter_coord = [2839, 5295, 2]
+enter_coord = [2839, 5296, 2]
 enter_object = "loc.godwars_dungeon_door_armadyl"
 exit_object = "loc.godwars_dungeon_armadyl_altar01"
 
@@ -106,7 +106,7 @@ recommended_combat = [80, 90]
 team_size = 20
 loot_multiplier = "x1.0"
 description = "Leader of Saradomin's forces in the God Wars Dungeon."
-enter_coord = [2908, 5265, 0]
+enter_coord = [2907, 5265, 0]
 enter_object = "loc.godwars_dungeon_door_saradomin"
 exit_object = "loc.godwars_dungeon_saradomin_altar01"
 
@@ -121,7 +121,7 @@ recommended_combat = [80, 90]
 team_size = 20
 loot_multiplier = "x1.0"
 description = "Leader of Zamorak's forces in the God Wars Dungeon."
-enter_coord = [2925, 5332, 2]
+enter_coord = [2925, 5331, 2]
 enter_object = "loc.godwars_dungeon_door_zamorak"
 exit_object = "loc.godwars_dungeon_zamorak_altar01"
 

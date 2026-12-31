@@ -1,6 +1,9 @@
 [gamevals.dbtable]
 hunter_rabbit_snare = 48334
+hunter_leon_bolts = 44490
 hunter_trap_rules = 38011
+hunter_aerial_fish = 65432
+hunter_aerial_shore = 40024
 hunter_outfit = 31742
 hunter_bird_house = 42099
 birdhouse_types = 56003
@@ -20,7 +23,17 @@ hunter_wheat_shifts = 25650
 
 [gamevals.dbrow]
 hunter_rabbit_snare = 42817
+hunter_leon_bolts_kebbit = 33205
+hunter_leon_bolts_long = 33443
 hunter_trap_rules = 31150
+hunter_aerial_fish_greater_siren = 52918
+hunter_aerial_fish_mottled_eel = 46129
+hunter_aerial_fish_common_tench = 43593
+hunter_aerial_fish_bluegill = 51139
+hunter_aerial_shore_west = 30802
+hunter_aerial_shore_east = 37034
+hunter_aerial_shore_south = 44432
+shop_currency_molch_pearl = 48368
 hunter_outfit = 41213
 hunter_bird_house = 53180
 birdhouse_type_normal = 60163
@@ -118,6 +131,7 @@ ii_exchange_count_3 = 909
 ii_exchange_any_jar = 913
 
 [gamevals.area]
+entrana = 32694
 hunter_trap_blast_furnace = 32751
 hunter_trap_dwarves = 32749
 hunter_trap_wintertodt = 32698

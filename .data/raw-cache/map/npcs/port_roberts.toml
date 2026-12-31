@@ -1,0 +1,15 @@
+[[spawn]]
+npc = "npc.port_roberts_market_guard"
+coords = "0_29_51_7_28"
+
+[[spawn]]
+npc = "npc.port_roberts_market_guard_2"
+coords = "0_29_51_11_31"
+
+[[spawn]]
+npc = "npc.port_roberts_market_guard_3"
+coords = "0_29_51_13_26"
+
+[[spawn]]
+npc = "npc.port_roberts_jail_guard"
+coords = "0_29_51_30_10"
