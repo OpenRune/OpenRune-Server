@@ -7,6 +7,10 @@ internal object VardorvisAxes {
 
     const val SPAWN_INSET: Int = 2
 
+    private const val OPENING_HP = 690.0 / 700
+    private const val EXTRA_AXE_HP = 0.7
+    private const val ALL_AXES_HP = 0.5
+
     val TRAVEL_STEPS: IntArray = intArrayOf(2, 2, 2, 1)
 
     val ANCHORS: List<Anchor> =
@@ -28,20 +32,16 @@ internal object VardorvisAxes {
         val bearing: Int = bearingOf(hx, hz)
     }
 
-    fun count(hitpoints: Int, awakened: Boolean, rollExtra: () -> Boolean): Int =
-        if (awakened) {
+    fun count(hp: Double, awakened: Boolean, rollExtra: () -> Boolean): Int {
+        val extra =
             when {
-                hitpoints > 1380 -> 2
-                hitpoints >= 462 -> if (rollExtra()) 4 else 3
-                else -> 4
+                hp > OPENING_HP -> 0
+                hp > EXTRA_AXE_HP -> 1
+                hp > ALL_AXES_HP -> if (rollExtra()) 2 else 1
+                else -> 2
             }
-        } else {
-            when {
-                hitpoints > 690 -> 1
-                hitpoints >= 231 -> if (rollExtra()) 3 else 2
-                else -> 3
-            }
-        }
+        return extra + if (awakened) 2 else 1
+    }
 
     private fun bearingOf(hx: Int, hz: Int): Int =
         when {

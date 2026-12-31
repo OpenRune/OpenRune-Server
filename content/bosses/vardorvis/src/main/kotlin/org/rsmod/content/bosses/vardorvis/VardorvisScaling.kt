@@ -1,16 +1,22 @@
 package org.rsmod.content.bosses.vardorvis
 
+import org.rsmod.game.entity.Npc
+
 internal object VardorvisScaling {
-    const val MIN_DEFENCE: Int = 0
+    private const val AWAKENED_ATTACK = 420
 
-    const val MAX_STRENGTH: Int = 400
+    // Strength rises and defence falls in a line with the health lost.
+    fun apply(npc: Npc) {
+        val hp = (npc.hitpoints.toDouble() / npc.baseHitpointsLvl).coerceIn(0.0, 1.0)
+        if (npc.vars["varn.awakened_state"] == 1) {
+            npc.attackLvl = AWAKENED_ATTACK
+            npc.strengthLvl = lerp(empty = 522, full = 391, hp)
+            npc.defenceLvl = lerp(empty = 181, full = 268, hp)
+        } else {
+            npc.strengthLvl = lerp(empty = 360, full = 270, hp)
+            npc.defenceLvl = lerp(empty = 145, full = 215, hp)
+        }
+    }
 
-    fun defence(hpFraction: Double, baseDefence: Int): Int =
-        lerp(from = MIN_DEFENCE, to = baseDefence, fraction = hpFraction.coerceIn(0.0, 1.0))
-
-    fun strength(hpFraction: Double, baseStrength: Int): Int =
-        lerp(from = MAX_STRENGTH, to = baseStrength, fraction = hpFraction.coerceIn(0.0, 1.0))
-
-    private fun lerp(from: Int, to: Int, fraction: Double): Int =
-        (from + (to - from) * fraction).toInt()
+    private fun lerp(empty: Int, full: Int, hp: Double): Int = (empty + (full - empty) * hp).toInt()
 }
