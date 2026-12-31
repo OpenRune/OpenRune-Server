@@ -12,6 +12,9 @@ package org.rsmod.routefinder.collision
 public class CollisionFlagMap {
     private val pages: Array<Array<IntArray?>?> = arrayOfNulls(MAPSQUARE_COUNT)
 
+    /** Per page, one bit for each zone whose tiles still belong to the source of [copyFrom]. */
+    private var borrowedZones: LongArray? = null
+
     public inline val defaultFlag: Int
         inline get() = DEFAULT_COLLISION_FLAG
 
@@ -64,14 +67,16 @@ public class CollisionFlagMap {
         if (tiles === SHARED_EMPTY_ZONE) {
             return
         }
+        val writable = writableTiles(absoluteX, absoluteZ, level)
         val tileIndex = tileIndex(absoluteX, absoluteZ)
-        tiles[tileIndex] = tiles[tileIndex] and mask.inv()
+        writable[tileIndex] = writable[tileIndex] and mask.inv()
     }
 
     /**
      * Allocates and initializes the collision flags for the zone that can be found in coordinates
      * ([absoluteX], [absoluteZ], [level]). If the zone has already been allocated then nothing will
-     * be performed.
+     * be performed, unless its tiles are still borrowed (see [copyFrom]), in which case they are
+     * cloned.
      *
      * The x and z-coordinate can range anywhere between 0-7 tiles in respect to the zone base
      * coordinates. For example, calling this method with the arguments (3202, 3204, [level]) will
@@ -82,8 +87,8 @@ public class CollisionFlagMap {
      * owns. Reads stay lock-free; the decoder's `awaitAll` publishes them to the game thread.
      */
     public fun allocateIfAbsent(absoluteX: Int, absoluteZ: Int, level: Int): IntArray {
-        val tiles = tilesOrNull(absoluteX, absoluteZ, level)
-        if (tiles != null && tiles !== SHARED_EMPTY_ZONE) {
+        val tiles = ownedTilesOrNull(absoluteX, absoluteZ, level)
+        if (tiles != null) {
             return tiles
         }
         return synchronized(pages) {
@@ -92,11 +97,14 @@ public class CollisionFlagMap {
                 pages[pageIndex]
                     ?: arrayOfNulls<IntArray>(ZONES_PER_MAPSQUARE).also { pages[pageIndex] = it }
             val slot = zoneSlot(absoluteX, absoluteZ)
-            val current = page[slot]
-            if (current != null && current !== SHARED_EMPTY_ZONE) {
+            val current = ownedTilesOrNull(absoluteX, absoluteZ, level)
+            if (current != null) {
                 current
             } else {
-                IntArray(ZONE_TILE_COUNT).also { page[slot] = it }
+                val owned = page[slot]?.copyOf() ?: IntArray(ZONE_TILE_COUNT)
+                page[slot] = owned
+                borrowedZones?.let { it[pageIndex] = it[pageIndex] and (1L shl slot).inv() }
+                owned
             }
         }
     }
@@ -129,11 +137,8 @@ public class CollisionFlagMap {
     }
 
     private fun writableTiles(absoluteX: Int, absoluteZ: Int, level: Int): IntArray {
-        val tiles = tilesOrNull(absoluteX, absoluteZ, level)
-        if (tiles != null && tiles !== SHARED_EMPTY_ZONE) {
-            return tiles
-        }
-        return allocateIfAbsent(absoluteX, absoluteZ, level)
+        return ownedTilesOrNull(absoluteX, absoluteZ, level)
+            ?: allocateIfAbsent(absoluteX, absoluteZ, level)
     }
 
     /**
@@ -156,23 +161,37 @@ public class CollisionFlagMap {
     /** Drops every allocated zone, returning the map to its freshly-constructed state. */
     public fun reset() {
         pages.fill(null)
+        borrowedZones = null
     }
 
     /**
      * Replaces this map's zones with [other]'s.
      *
-     * Zone tile arrays are shared, not copied, so a tile written through either map afterwards is
-     * visible in both; only the page spine is private to each map.
+     * Zone tile arrays are borrowed until this map first writes to them, at which point the zone is
+     * cloned (see [allocateIfAbsent]). Writes to this map therefore never reach [other], but writes
+     * to [other] remain visible here in every zone that is still borrowed.
      */
     public fun copyFrom(other: CollisionFlagMap) {
         for (i in pages.indices) {
             pages[i] = other.pages[i]?.copyOf()
         }
+        borrowedZones = LongArray(MAPSQUARE_COUNT) { i -> if (pages[i] != null) -1L else 0L }
     }
 
     private fun tilesOrNull(absoluteX: Int, absoluteZ: Int, level: Int): IntArray? {
         val page = pages[mapSquareIndex(absoluteX, absoluteZ, level)] ?: return null
         return page[zoneSlot(absoluteX, absoluteZ)]
+    }
+
+    private fun ownedTilesOrNull(absoluteX: Int, absoluteZ: Int, level: Int): IntArray? {
+        val tiles = tilesOrNull(absoluteX, absoluteZ, level)
+        if (tiles == null || tiles === SHARED_EMPTY_ZONE) {
+            return null
+        }
+        val borrowed = borrowedZones ?: return tiles
+        val zones = borrowed[mapSquareIndex(absoluteX, absoluteZ, level)]
+        val isBorrowed = zones and (1L shl zoneSlot(absoluteX, absoluteZ)) != 0L
+        return if (isBorrowed) null else tiles
     }
 
     public companion object {
