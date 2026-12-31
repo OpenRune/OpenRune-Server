@@ -35,6 +35,7 @@ open_message = "You pull back the cover from over the manhole."
 open_message_filtered = true
 close_message = "You place the cover back over the manhole."
 open_sound = "synth.coffin_open"
+close_sound = "synth.coffin_close"
 
 [[dbrow.trapdoor_myreque_hideout]]
 closed = "loc.myq4_hideout_trapdoor"

@@ -6,9 +6,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.forcedWalk
-import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
-import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.area.kourend.queenofthieves.QueenOfThievesQuest.Companion.STAGE_CONRAD_DEAD
 import org.rsmod.content.quest.area.kourend.queenofthieves.QueenOfThievesQuest.Companion.STAGE_FIND_PROOF
@@ -26,30 +24,14 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 class Warrens
 @Inject
-constructor(private val quest: QueenOfThievesQuest, private val locRepo: LocRepository) :
-    PluginScript() {
+constructor(private val quest: QueenOfThievesQuest) : PluginScript() {
 
     override fun ScriptContext.startup() {
-        onOpLoc1(MANHOLE_CLOSED) { openManhole(it.loc) }
         onOpLoc1(MANHOLE_OPEN) { climbDown() }
-        onOpLoc2(MANHOLE_OPEN) { closeManhole(it.loc) }
         onOpLoc1("loc.piscquest_manhole_ladder") { climbUp() }
         onOpLoc1("loc.piscquest_tentdoor") { passTentDoor(it.loc) }
         onOpNpc1(DEVAN) { startDialogue(it.npc) { devan() } }
         onOpNpc1("npc.piscquest_queen") { startDialogue(it.npc) { queen() } }
-    }
-
-    private fun ProtectedAccess.openManhole(manhole: BoundLocInfo) {
-        spam("You pull back the cover from over the manhole.")
-        soundSynth("synth.coffin_open")
-        locRepo.change(manhole, MANHOLE_OPEN, MANHOLE_TICKS)
-    }
-
-    private fun ProtectedAccess.closeManhole(manhole: BoundLocInfo) {
-        // UNVERIFIED: the message and the sound.
-        spam("You place the cover back over the manhole.")
-        soundSynth("synth.coffin_close")
-        locRepo.change(manhole, MANHOLE_CLOSED, MANHOLE_TICKS)
     }
 
     private suspend fun ProtectedAccess.climbDown() {
@@ -454,9 +436,7 @@ constructor(private val quest: QueenOfThievesQuest, private val locRepo: LocRepo
     }
 
     private companion object {
-        const val MANHOLE_CLOSED = "loc.piscquest_manhole_closed"
         const val MANHOLE_OPEN = "loc.piscquest_manhole_open"
-        const val MANHOLE_TICKS = 500
         const val DEVAN = "npc.piscquest_thug"
 
         const val ACCEPT = "Nope, sounds good to me."
