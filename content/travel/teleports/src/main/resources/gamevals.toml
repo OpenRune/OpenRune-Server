@@ -253,4 +253,4 @@ teleport_scroll_destinations = 56500
 minigame_teleport = 64403
 
 [gamevals.varp]
-chronicle_charges = -1
+chronicle_charges = 65421
