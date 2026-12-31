@@ -209,15 +209,9 @@ constructor(
                             DelayedFoodEffect.CURE_POISON,
                     )
 
-                NETTLE_TEA ->
-                    normalHeal(defaultHeal).copy(
-                        runEnergyPercent =
-                            if (player.hitpoints < baseHitpoints) {
-                                NETTLE_RUN_ENERGY
-                            } else {
-                                0
-                            },
-                    )
+                NETTLE_TEA -> teaHeal(defaultHeal, NETTLE_RUN_ENERGY)
+
+                DAMIANA_TEA -> teaHeal(defaultHeal, DAMIANA_RUN_ENERGY)
 
                 KEBAB -> {
                     val kebabOutcome =
@@ -291,7 +285,8 @@ constructor(
                                 ?: SpicyStewState.EMPTY,
                     )
 
-                NETTLE_TEA ->
+                NETTLE_TEA,
+                DAMIANA_TEA ->
                     if (outcome.runEnergyPercent > 0) {
                         restoreRunEnergy(outcome.runEnergyPercent)
                     }
@@ -381,6 +376,16 @@ constructor(
             healAmount = amount,
             maximumHitpoints =
                 player.baseHitpointsLvl,
+        )
+    }
+
+    private fun ProtectedAccess.teaHeal(
+        amount: Int,
+        runEnergyPercent: Int,
+    ): FoodSpecialOutcome {
+        val hurt = player.hitpoints < player.baseHitpointsLvl
+        return normalHeal(amount).copy(
+            runEnergyPercent = if (hurt) runEnergyPercent else 0,
         )
     }
 
@@ -512,6 +517,7 @@ constructor(
         private const val DELAYED_HEAL_DELAY: Int = 7
         private const val DASHING_RUN_ENERGY: Int = 10
         private const val NETTLE_RUN_ENERGY: Int = 5
+        private const val DAMIANA_RUN_ENERGY: Int = 6
         private const val VENOM_SAC_POISON_IMMUNITY: Int = 1170
         private const val VENOM_SAC_VENOM_IMMUNITY: Int = 30
         private const val VENOM_SAC_DAMAGE: Int = 4
@@ -521,6 +527,9 @@ constructor(
 
         private const val NETTLE_TEA: String =
             "nettle_tea"
+
+        private const val DAMIANA_TEA: String =
+            "damiana_tea"
 
         private const val HADDOCK: String =
             "haddock"
@@ -600,6 +609,7 @@ constructor(
         private val SPECIAL_EFFECTS: Set<String> =
             setOf(
                 NETTLE_TEA,
+                DAMIANA_TEA,
                 HADDOCK,
                 STRAWBERRY,
                 WATERMELON_SLICE,

@@ -17,6 +17,7 @@ late = { type = "BOOLEAN", default = false }
 [[dbrow.shrimp]]
 items = "obj.shrimp"
 heal = 3
+heal_message = "They heal some health."
 
 [[dbrow.anchovies]]
 items = "obj.anchovies"
@@ -84,6 +85,7 @@ items = "obj.ixcoztic_white"
 heal = 16
 effect = "ixcoztic_white"
 messages = "You drink the Ixcoztic white."
+heal_message = ""
 after_message = "The citrusy profile perfectly energises your palate."
 
 [[dbrow.monkfish]]
@@ -716,6 +718,7 @@ items = ["obj.beer", "obj.beer_glass"]
 heal = 1
 effect = "beer"
 messages = "You drink the beer. You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.asgarnian_ale]]
@@ -723,6 +726,7 @@ items = ["obj.asgarnian_ale", "obj.beer_glass"]
 heal = 1
 effect = "asgarnian_ale"
 messages = "You drink the ale. You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.wizards_mind_bomb]]
@@ -735,6 +739,7 @@ items = ["obj.greenmans_ale", "obj.beer_glass"]
 heal = 1
 effect = "greenmans_ale"
 messages = "You drink the Greenman's Ale."
+heal_message = ""
 after_message = "It has a strange taste."
 
 [[dbrow.dragon_bitter]]
@@ -742,6 +747,7 @@ items = ["obj.dragon_bitter", "obj.beer_glass"]
 heal = 1
 effect = "dragon_bitter"
 messages = "You drink the Dragon Bitter. You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.dwarven_stout]]
@@ -749,6 +755,7 @@ items = ["obj.dwarven_stout", "obj.beer_glass"]
 heal = 1
 effect = "dwarven_stout"
 messages = "You drink the Dwarven Stout. It tastes foul."
+heal_message = ""
 after_message = "It tastes pretty strong too."
 
 [[dbrow.cider]]
@@ -756,6 +763,7 @@ items = ["obj.cider", "obj.beer_glass"]
 heal = 1
 effect = "cider"
 messages = "You drink the cider.  You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.winter_sqirkjuice]]
@@ -819,6 +827,7 @@ items = "obj.keg_of_beer"
 heal = 15
 effect = "keg_of_beer"
 messages = "You chug the keg. You feel reinvigorated..."
+heal_message = ""
 after_message = "...but extremely drunk, too."
 
 [[dbrow.kovacs_grog]]
@@ -826,12 +835,14 @@ items = ["obj.kovacs_grog", "obj.beer_glass"]
 heal = 1
 effect = "kovacs_grog"
 messages = "You drink Kovac's grog."
+heal_message = ""
 after_message = "It tastes like giants' feet."
 
 [[dbrow.moonlight_mead]]
 items = ["obj.moonlight_mead", "obj.beer_glass"]
 heal = 4
 messages = "You drink the foul smelling brew."
+heal_message = ""
 after_message = "It tastes like something just died in your mouth."
 
 [[dbrow.moonlight_mead_keg]]
@@ -848,6 +859,7 @@ heal = 4
 items = ["obj.mature_moonlight_mead", "obj.beer_glass"]
 heal = 6
 messages = "You drink the foul smelling brew."
+heal_message = ""
 after_message = "It tastes like something just died in your mouth."
 
 [[dbrow.mature_moonlight_mead_keg]]
@@ -885,6 +897,7 @@ items = ["obj.sgg", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "short_green_guy"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.premade_short_green_guy]]
@@ -892,6 +905,7 @@ items = ["obj.premade_sgg", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "premade_short_green_guy"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.blurberry_special]]
@@ -899,6 +913,7 @@ items = ["obj.blurberry_special", "obj.cocktail_glass_empty"]
 heal = 7
 effect = "blurberry_special"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.premade_blurberry_special]]
@@ -906,6 +921,7 @@ items = ["obj.premade_blurberry_special", "obj.cocktail_glass_empty"]
 heal = 7
 effect = "premade_blurberry_special"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.drunk_dragon]]
@@ -913,6 +929,7 @@ items = ["obj.drunk_dragon", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "drunk_dragon"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.premade_drunk_dragon]]
@@ -920,6 +937,7 @@ items = ["obj.premade_drunk_dragon", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "premade_drunk_dragon"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.wizard_blizzard]]
@@ -927,6 +945,7 @@ items = ["obj.wizard_blizzard", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "wizard_blizzard"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.premade_wizard_blizzard]]
@@ -934,6 +953,7 @@ items = ["obj.premade_wizard_blizzard", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "premade_wizard_blizzard"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.chocolate_saturday]]
@@ -941,6 +961,7 @@ items = ["obj.chocolate_saturday", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "chocolate_saturday"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.premade_chocolate_saturday]]
@@ -948,6 +969,7 @@ items = ["obj.premade_choc_saturday", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "premade_chocolate_saturday"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.cake]]
@@ -1409,6 +1431,7 @@ items = "obj.rum"
 heal = 5
 effect = "rum"
 messages = "You drink the rum. You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.karamja_rum]]
@@ -1416,6 +1439,7 @@ items = "obj.karamja_rum"
 heal = 5
 effect = "rum"
 messages = "You drink the rum. You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.eclipse_red]]
@@ -1423,6 +1447,7 @@ items = "obj.eclipse_wine"
 heal = 16
 effect = "eclipse_red"
 messages = "You drink the Eclipse red."
+heal_message = ""
 after_message = "It tastes great, but maybe not 1,000 coins great."
 
 [[dbrow.blackbird_red]]
@@ -1430,6 +1455,7 @@ items = "obj.blackbird_red"
 heal = 16
 effect = "blackbird_red"
 messages = "You drink the Blackbird red."
+heal_message = ""
 after_message = "Rich flavours flutter across your tongue."
 
 [[dbrow.chilhuac_red]]
@@ -1437,6 +1463,7 @@ items = "obj.chilhuac_red"
 heal = 16
 effect = "chilhuac_red"
 messages = "You drink the Chilhuac red."
+heal_message = ""
 after_message = "You feel a warmth spreading through you."
 
 [[dbrow.metztonalli_white]]
@@ -1444,6 +1471,7 @@ items = "obj.metztonalli_white"
 heal = 16
 effect = "metztonalli_white"
 messages = "You drink the Metztonalli white."
+heal_message = ""
 after_message = "You find yourself feeling refreshed."
 
 [[dbrow.tonameyo_white]]
@@ -1451,6 +1479,7 @@ items = "obj.tonameyo_white"
 heal = 16
 effect = "tonameyo_white"
 messages = "You drink the Tonameyo white."
+heal_message = ""
 after_message = "You feel a divine warmth surround you."
 
 [[dbrow.chichilihui_rose]]
@@ -1458,6 +1487,7 @@ items = "obj.chichilihui_rose"
 heal = 16
 effect = "chichilihui_rose"
 messages = "You drink the Chichilihui rosé."
+heal_message = ""
 after_message = "A graceful calmness settles over you."
 
 [[dbrow.imperial_rose]]
@@ -1465,6 +1495,7 @@ items = "obj.imperial_rose"
 heal = 16
 effect = "imperial_rose"
 messages = "You drink the Imperial rosé."
+heal_message = ""
 after_message = "You find yourself captivated by the complex flavours."
 
 [[dbrow.barnacle_blaster]]
@@ -1520,6 +1551,7 @@ items = ["obj.poh_beer", "obj.poh_beer_glass"]
 heal = 1
 effect = "beer"
 messages = "You drink the beer. You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.poh_asgarnian_ale]]
@@ -1527,6 +1559,7 @@ items = ["obj.poh_asgarnian_ale", "obj.poh_beer_glass"]
 heal = 1
 effect = "asgarnian_ale"
 messages = "You drink the ale. You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.poh_greenmans_ale]]
@@ -1534,6 +1567,7 @@ items = ["obj.poh_greenmans_ale", "obj.poh_beer_glass"]
 heal = 1
 effect = "greenmans_ale"
 messages = "You drink the Greenman's Ale."
+heal_message = ""
 after_message = "It has a strange taste."
 
 [[dbrow.poh_dragon_bitter]]
@@ -1541,6 +1575,7 @@ items = ["obj.poh_dragon_bitter", "obj.poh_beer_glass"]
 heal = 1
 effect = "dragon_bitter"
 messages = "You drink the Dragon Bitter. You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.poh_cider]]
@@ -1548,6 +1583,7 @@ items = ["obj.poh_cider", "obj.poh_beer_glass"]
 heal = 1
 effect = "cider"
 messages = "You drink the cider.  You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.poh_chefs_delight]]
@@ -1559,6 +1595,7 @@ effect = "chefs_delight"
 items = ["obj.poh_moonlight_mead", "obj.poh_beer_glass"]
 heal = 4
 messages = "You drink the foul smelling brew."
+heal_message = ""
 after_message = "It tastes like something just died in your mouth."
 
 [[dbrow.mature_asgarnian_ale]]
@@ -1566,6 +1603,7 @@ items = ["obj.mature_asgarnian_ale", "obj.beer_glass"]
 heal = 2
 effect = "mature_asgarnian_ale"
 messages = "You drink the ale. You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.mature_wizards_mind_bomb]]
@@ -1578,6 +1616,7 @@ items = ["obj.mature_greenmans_ale", "obj.beer_glass"]
 heal = 2
 effect = "mature_greenmans_ale"
 messages = "You drink the Greenman's Ale."
+heal_message = ""
 after_message = "It has a strange taste."
 
 [[dbrow.mature_dragon_bitter]]
@@ -1585,6 +1624,7 @@ items = ["obj.mature_dragon_bitter", "obj.beer_glass"]
 heal = 2
 effect = "mature_dragon_bitter"
 messages = "You drink the Dragon Bitter. You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.mature_dwarven_stout]]
@@ -1592,6 +1632,7 @@ items = ["obj.mature_dwarven_stout", "obj.beer_glass"]
 heal = 1
 effect = "mature_dwarven_stout"
 messages = "You drink the Dwarven Stout. It tastes foul."
+heal_message = ""
 after_message = "It tastes pretty strong too."
 
 [[dbrow.mature_axemans_folly]]
@@ -1614,6 +1655,7 @@ items = ["obj.mature_cider", "obj.beer_glass"]
 heal = 2
 effect = "mature_cider"
 messages = "You drink the cider.  You feel slightly reinvigorated..."
+heal_message = ""
 after_message = "...and slightly dizzy too."
 
 [[dbrow.sunbeam_ale]]
@@ -1621,6 +1663,7 @@ items = ["obj.sunbeam_ale", "obj.beer_glass"]
 heal = 1
 effect = "sunbeam_ale"
 messages = "You drink the Sunbeam ale."
+heal_message = ""
 after_message = "It tastes wonderful and leaves you feeling energised."
 
 [[dbrow.steamforge_brew]]
@@ -1628,6 +1671,7 @@ items = ["obj.steamforge_brew", "obj.beer_glass"]
 heal = 1
 effect = "steamforge_brew"
 messages = "You drink the Steamforge brew."
+heal_message = ""
 after_message = "It has an odd metallic taste to it."
 
 [[dbrow.trappers_tipple]]
@@ -1663,6 +1707,7 @@ items = "obj.moonlite"
 heal = 5
 effect = "moonlite"
 messages = "You drink the Moonlite."
+heal_message = ""
 after_message = "It's very strong and leaves you feeling a bit dizzy."
 
 [[dbrow.sunshine]]
@@ -1670,6 +1715,7 @@ items = "obj.sunshine"
 heal = 5
 effect = "sunshine"
 messages = "You drink the Sunshine."
+heal_message = ""
 after_message = "It's got quite the kick to it!"
 
 [[dbrow.coated_frogs_legs]]
@@ -1685,6 +1731,7 @@ messages = "You eat the fingers."
 [[dbrow.grubs_a_la_mode]]
 items = "obj.dorgesh_grubs_a_la_mode"
 heal = 2
+heal_message = "They heal some health."
 effect = "gourmet_dorgesh"
 
 [[dbrow.roast_frog]]
@@ -1695,6 +1742,7 @@ effect = "gourmet_dorgesh"
 [[dbrow.cave_crawler_fillets]]
 items = "obj.dorgesh_cave_crawler_fillets"
 heal = 2
+heal_message = "They heal some health."
 effect = "gourmet_dorgesh"
 
 [[dbrow.pond_loach]]
@@ -1841,6 +1889,7 @@ items = ["obj.aluft_wizard_blizzard", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "wizard_blizzard"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.aluft_short_green_guy]]
@@ -1848,6 +1897,7 @@ items = ["obj.aluft_sgg", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "short_green_guy"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.aluft_drunk_dragon]]
@@ -1855,6 +1905,7 @@ items = ["obj.aluft_drunk_dragon", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "drunk_dragon"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.aluft_chocolate_saturday]]
@@ -1862,6 +1913,7 @@ items = ["obj.aluft_choc_saturday", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "chocolate_saturday"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.aluft_blurberry_special]]
@@ -1869,6 +1921,7 @@ items = ["obj.aluft_blurberry_special", "obj.cocktail_glass_empty"]
 heal = 7
 effect = "blurberry_special"
 messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
 after_message = "although you feel slightly dizzy."
 
 [[dbrow.aluft_fruit_batta]]

@@ -42,13 +42,13 @@ class Zahur @Inject constructor(private val decanting: DecantingService) : Plugi
                     "herb. I can clean all of your herbs at once, or I can do individual herbs " +
                     "if you show them to me.",
             )
+            player.metZahur = true
             chatNpc(
                 happy,
-                "I can also decant your potion vials to into different doses. That service is " +
-                    "free so long as you have the empty vials needed. If not, it's just a few " +
-                    "coins.",
+                "I can also decant your potion vials to into different doses, or coconut milk " +
+                    "into vials. That service is free so long as you have the empty vials " +
+                    "needed. If not, it's just a few coins.",
             )
-            player.metZahur = true
         }
         while (true) {
             when (chooseTopic()) {
@@ -142,21 +142,23 @@ class Zahur @Inject constructor(private val decanting: DecantingService) : Plugi
     }
 
     private suspend fun ProtectedAccess.makeUnfinished(npc: Npc) {
-        if (!player.desertHardDiary && HERBLORE_CAPES.none { it in player.worn }) {
-            // UNVERIFIED: what she says without the diary or cape has not been recorded.
-            mes(constants.dm_default)
-            return
-        }
         val refusal =
             when {
+                !player.desertHardDiary && HERBLORE_CAPES.none { it in player.worn } ->
+                    "Sorry, as you are not a veteran explorer of the desert lands, and you do " +
+                        "not look like a master herbalist, I will not offer this service to you."
                 !ZahurHerbs.hasBase(player) ->
                     "You need to bring along a base for me to make unfinished potions with."
                 !ZahurHerbs.canPay(player) ->
                     "I don't offer this service for free or at a discount. You'll need at " +
                         "least ${ZahurHerbs.FEE} coins."
-                ZahurHerbs.makeUnfinished(player) == ZahurHerbs.Result.Nothing ->
-                    "You don't have anything for me to combine."
-                else -> return
+                else ->
+                    when (ZahurHerbs.makeUnfinished(player)) {
+                        ZahurHerbs.Result.Nothing -> "You don't have anything for me to combine."
+                        ZahurHerbs.Result.ShortOfSpace ->
+                            return mes("You don't have enough inventory space.")
+                        ZahurHerbs.Result.Done -> return
+                    }
             }
         startDialogue(npc) { chatNpc(sad, refusal) }
     }

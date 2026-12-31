@@ -86,6 +86,31 @@ class ZahurTest {
     }
 
     @Test
+    fun GameTestState.`unfinished potions that do not fit are left alone and reported`() =
+        runZahurTest { zahur ->
+            val full =
+                listOf(
+                    InvObj("obj.coins", 500),
+                    InvObj("obj.cert_guam_leaf", 5),
+                    InvObj("obj.cert_vial_water", 5),
+                ) + List(25) { InvObj("obj.spade") }
+            carry(full)
+            player.opNpc5(zahur)
+            advance()
+            assertMessageSent(
+                "Zahur|Sorry, as you are not a veteran explorer of the desert lands, and you do " +
+                    "not look like a master herbalist, I will not offer this service to you."
+            )
+            resume("component.chat_left:continue")
+
+            player.setVarBit("varbit.desert_diary_hard_complete", 1)
+            player.opNpc5(zahur)
+            advance()
+            assertMessageSent("You don't have enough inventory space.")
+            assertEquals(full, carried())
+        }
+
+    @Test
     fun GameTestState.`the decant submenu picks the service`() = runZahurTest { zahur ->
         carry(listOf(InvObj("obj.coins", 1000), InvObj("obj.4dosestatrenewal")))
         player.opNpc3(zahur, subop = 2)

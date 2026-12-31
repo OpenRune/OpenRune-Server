@@ -10,6 +10,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.stat.PlayerSkillXPTable
 import org.rsmod.game.stat.PlayerStatMap
+import org.rsmod.game.stat.StatAdvance
 
 public object PlayerSkillXP {
 
@@ -91,7 +92,7 @@ public object PlayerSkillXP {
 
             engineQueueChangeStat(stat)
             if (source == XpSource.Natural) {
-                engineQueueAdvanceStat(stat, previousLevel = baseLevel)
+                engineQueueAdvanceStat(StatAdvance(stat, baseLevel, newLevel, totalLevel()))
             }
         }
 
@@ -106,6 +107,12 @@ public object PlayerSkillXP {
             }
         }
     }
+
+    private fun Player.totalLevel(): Int =
+        ServerCacheManager.getStats()
+            .values
+            .filter { it.internalName != "stat.unreleased" }
+            .sumOf { statBase(it.internalName) }
 
     public fun calculateCombatLevel(player: Player): Int =
         CombatLevel.calculate(

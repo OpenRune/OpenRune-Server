@@ -180,8 +180,6 @@ class FoodEffectService {
 
                 "gourmet_dorgesh" -> boostFlat("stat.cooking", 1)
 
-                "damiana_tea" -> restoreRunEnergy(6)
-
                 "beer" -> {
                     boostFormula(
                         stat = "stat.strength",

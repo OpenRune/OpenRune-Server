@@ -20,6 +20,7 @@ dependencies {
     implementation(projects.api.market)
     implementation(projects.api.player)
     implementation(projects.api.playerOutput)
+    implementation(projects.api.repo)
     implementation(projects.api.script)
 
     implementation(projects.api.utils.utilsFormat)

@@ -36,10 +36,11 @@ object CordeliaDialogue {
 
         when (
             choice2(
-                "Pay ${25} abyssal pearls to unlock the pouch repair?",
+                "Yes",
                 1,
                 "Cancel",
                 2,
+                title = "Pay 25 abyssal pearls to unlock the pouch repair?",
             )
         ) {
             1 -> confirmUnlock()
@@ -49,6 +50,9 @@ object CordeliaDialogue {
 
     private suspend fun Dialogue.confirmUnlock() {
         chatPlayer(neutral, "Yes, please.")
+        castContact("Now bear with me whilst I contact the mage.")
+        chatNpc(neutral, "Hello, can you hear me?")
+        chatDarkMage(angry, "Quiet! Why do you all try to break my concentration?")
         if (
             access.invDel(
                 access.inv,
@@ -59,13 +63,8 @@ object CordeliaDialogue {
             chatPlayer(neutral, "I don't have enough abyssal pearls for that, I'm afraid.")
             return
         }
-
-        chatNpc(neutral, "Now bear with me whilst I contact the mage.")
-        access.anim("seq.human_casting")
-        chatNpc(neutral, "Hello, can you hear me?")
-        chatDarkMage(angry, "Quiet! Why do you all try to break my concentration?")
-        chatNpc(happy, "OK. The contact has been set up.")
         access.player.cordeliaPouchRepairUnlocked = true
+        chatNpc(happy, "OK. The contact has been set up.")
         chatNpc(
             neutral,
             "It will cost you ${1} abyssal pearl to repair the pouches.",
@@ -112,10 +111,19 @@ object CordeliaDialogue {
             if (!canRepair()) {
                 return@startDialogue
             }
-            access.soundSynth("synth.lunar_npc_contact")
-            access.delay(CONTACT_CYCLES)
+            castContact()
             contactDarkMage()
         }
+    }
+
+    private suspend fun Dialogue.castContact(text: String? = null) {
+        if (text != null) {
+            chatNpcSpecificNp("Apprentice Cordelia", "npc.gotr_cordelia", neutral, text)
+        }
+        npc?.anim("seq.lunar_human_magic_summon2")
+        npc?.spotanim("spotanim.quest_lunar_magic_flax_strim", height = 92)
+        access.soundSynth("synth.lunar_npc_contact")
+        access.delay(CONTACT_CYCLES)
     }
 
     private suspend fun Dialogue.performPearlRepair() {
@@ -123,8 +131,7 @@ object CordeliaDialogue {
         if (!canRepair()) {
             return
         }
-        chatNpc(neutral, "Bear with me whilst I make the contact for repairing the pouches.")
-        access.anim("seq.human_casting")
+        castContact("Bear with me whilst I make the contact for repairing the pouches.")
         contactDarkMage()
     }
 

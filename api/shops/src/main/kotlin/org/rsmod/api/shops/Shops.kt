@@ -6,7 +6,6 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.InvScope
-import dev.openrune.types.NpcServerType
 import jakarta.inject.Inject
 import org.rsmod.api.player.output.ClientScripts.interfaceInvInit
 import org.rsmod.api.player.output.ClientScripts.shopMainInit
@@ -32,11 +31,10 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
         player: Player,
         activeNpc: Npc,
         currency: String = "currency.standard_gp",
-        type: NpcServerType = activeNpc.type,
     ) {
-        val inventoryID = type.paramOrNull(ShopParams.shop_invetnory) ?: return
+        val inventoryID = activeNpc.type.paramOrNull(ShopParams.shop_invetnory) ?: return
         val title =
-            type.paramOrNull(ShopParams.shop_name)
+            activeNpc.type.paramOrNull(ShopParams.shop_name)
                 ?: ServerCacheManager.getInventory(inventoryID)?.name?.ifEmpty { null }
                 ?: "${activeNpc.name} Shop"
 
@@ -46,7 +44,6 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
             title = title,
             shopInv = RSCM.getReverseMapping(RSCMType.INV, inventoryID),
             currency = currency,
-            type = type,
         )
     }
 
@@ -56,8 +53,8 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
         title: String,
         shopInv: String,
         currency: String = "currency.standard_gp",
-        type: NpcServerType = activeNpc.type,
     ) {
+        val type = activeNpc.type
         val stock = SkillcapeShops.stockFor(player, shopInv)
         val inv = ServerCacheManager.getInventory(stock)?.takeIf { it.sellMultiplier > 0 }
         val buy = type.paramOrNull(ShopParams.shop_buy_percentage) ?: inv?.buyMultiplier

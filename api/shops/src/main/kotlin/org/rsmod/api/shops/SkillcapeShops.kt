@@ -1,14 +1,18 @@
 package org.rsmod.api.shops
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import jakarta.inject.Inject
+import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.stat.statBase
+import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.script.onPlayerShopBought
 import org.rsmod.api.table.SkillcapeShopRow
 import org.rsmod.game.entity.Player
+import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.plugin.scripts.ScriptContext
 
-/** Skill masters who run a shop stock their cape for players who have mastered the skill. */
 internal object SkillcapeShops {
     private const val MAX_LEVEL = 99
 
@@ -23,6 +27,22 @@ internal object SkillcapeShops {
             player.statBase(it.gameval) >= MAX_LEVEL
         }
         val stock = if (mastered > 1) shop.trimmedCapeShop else shop.capeShop
-        return RSCM.getReverseMapping(RSCMType.INV, stock)
+        return checkNotNull(ServerCacheManager.getInventory(stock)).gameval
+    }
+}
+
+public class SkillcapeHoodScript @Inject constructor(private val objRepo: ObjRepository) :
+    PluginScript() {
+    override fun ScriptContext.startup() {
+        val hoods = buildMap {
+            for (row in SkillcapeShopRow.all()) {
+                put(row.capeShop to row.cape.id, row.hoodGameval)
+                put(row.trimmedCapeShop to row.trimmedCape.id, row.hoodGameval)
+            }
+        }
+        onPlayerShopBought {
+            val hood = hoods[shop.inv.type.id to item.id] ?: return@onPlayerShopBought
+            player.invAddOrDrop(objRepo, hood, count)
+        }
     }
 }

@@ -13,7 +13,6 @@ internal object LevelUpText {
             "Congratulations, you've just advanced your $label level. You are now level $level."
         }
 
-    /** The chat message for passing a multiple of [TOTAL_LEVEL_STEP], or `null` if none was. */
     fun totalLevel(previous: Int, total: Int, highest: Int): String? {
         val milestone = total - total % TOTAL_LEVEL_STEP
         return when {

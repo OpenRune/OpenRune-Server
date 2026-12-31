@@ -15,7 +15,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 private const val LENS = "obj.bullseye_lantern_lens"
 private const val SAPPHIRE = "obj.sapphire"
 
-private const val CANDLE_LANTERN_LEVEL = 4
+private const val LIT_CANDLE_LEVEL = 4
 private const val OIL_LANTERN_LEVEL = 26
 private const val OIL_LANTERN_XP = 50.0
 private const val SAPPHIRE_LEVEL = 20
@@ -24,10 +24,10 @@ private const val LENS_LEVEL = 49
 /** UNVERIFIED: every refusal, and that nothing but swapping a lens for a sapphire has a message. */
 class LanternAssembly : PluginScript() {
     override fun ScriptContext.startup() {
-        onCandle("obj.unlit_candle", "obj.candle_lantern_unlit")
-        onCandle("obj.unlit_black_candle", "obj.candle_lantern_black_unlit")
-        onCandle("obj.lit_candle", "obj.candle_lantern_lit")
-        onCandle("obj.lit_black_candle", "obj.candle_lantern_black_lit")
+        onCandle("obj.unlit_candle", "obj.candle_lantern_unlit", level = 1)
+        onCandle("obj.unlit_black_candle", "obj.candle_lantern_black_unlit", level = 1)
+        onCandle("obj.lit_candle", "obj.candle_lantern_lit", LIT_CANDLE_LEVEL)
+        onCandle("obj.lit_black_candle", "obj.candle_lantern_black_lit", LIT_CANDLE_LEVEL)
 
         onOilLantern("obj.oil_lamp_empty", "obj.oil_lantern_empty")
         onOilLantern("obj.oil_lamp_unlit", "obj.oil_lantern_unlit")
@@ -41,10 +41,10 @@ class LanternAssembly : PluginScript() {
         onLens("obj.bullseye_lantern_nolens", "obj.bullseye_lantern_empty", freed = null)
     }
 
-    private fun ScriptContext.onCandle(candle: String, lantern: String) {
+    private fun ScriptContext.onCandle(candle: String, lantern: String, level: Int) {
         val filled = item(lantern)
         onOpHeldU(candle, "obj.candle_lantern_empty") {
-            if (hasLevel(player.firemakingLvl, CANDLE_LANTERN_LEVEL)) {
+            if (hasLevel(player.firemakingLvl, level)) {
                 fit(it, filled, freed = null)
             }
         }
@@ -73,7 +73,8 @@ class LanternAssembly : PluginScript() {
     private fun ScriptContext.onLens(lantern: String, bullseyeLantern: String, freed: String?) {
         val refitted = item(bullseyeLantern)
         onOpHeldU(LENS, lantern) {
-            if (hasLevel(player.baseCraftingLvl, LENS_LEVEL)) {
+            val level = if (freed == null) player.craftingLvl else player.baseCraftingLvl
+            if (hasLevel(level, LENS_LEVEL)) {
                 fit(it, refitted, freed?.let(::item))
             }
         }

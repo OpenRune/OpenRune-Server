@@ -3381,7 +3381,6 @@ public class ProtectedAccess(
         player.ifCloseChat(context.eventBus)
     }
 
-    /** Opens [interf] in the chatbox. A choice made on it is received through [pauseButton]. */
     public fun ifOpenChat(interf: String) {
         player.ifOpenChat(interf, constants.modal_fixedwidthandheight, context.eventBus)
     }

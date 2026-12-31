@@ -22,16 +22,17 @@ class TeaEvents @Inject constructor(private val xpMods: XpModifiers) : PluginScr
         }
 
         onOpHeldU("obj.bowl_damiana_tea", "obj.cup_empty") {
-            pour(it, "obj.bowl_empty", "obj.cup_damiana_tea")
+            pour(it, "obj.bowl_empty", "obj.cup_damiana_tea", ticks = 0)
         }
+        // UNVERIFIED: the timing of every pour below.
         onOpHeldU("obj.bowl_damiana_tea_milky", "obj.cup_empty") {
-            pour(it, "obj.bowl_empty", "obj.cup_damiana_tea_milky")
+            pour(it, "obj.bowl_empty", "obj.cup_damiana_tea_milky", ticks = 0)
         }
         onOpHeldU("obj.bucket_milk", "obj.bowl_damiana_tea") {
-            pour(it, "obj.bucket_empty", "obj.bowl_damiana_tea_milky")
+            pour(it, "obj.bucket_empty", "obj.bowl_damiana_tea_milky", ticks = 0)
         }
         onOpHeldU("obj.bucket_milk", "obj.cup_damiana_tea") {
-            pour(it, "obj.bucket_empty", "obj.cup_damiana_tea_milky")
+            pour(it, "obj.bucket_empty", "obj.cup_damiana_tea_milky", ticks = 0)
         }
         onOpHeldU("obj.bowl_nettletea", "obj.cup_empty") {
             pour(it, "obj.bowl_empty", "obj.cup_of_nettletea")
@@ -70,12 +71,12 @@ class TeaEvents @Inject constructor(private val xpMods: XpModifiers) : PluginScr
 
     private suspend fun ProtectedAccess.addLeaves(tea: Tea, used: HeldUEvents.Type) {
         if (!hasLevel(tea)) return
-        delay(1)
+        if (tea.mixTicks > 0) delay(tea.mixTicks)
         if (!holds(used)) return
         if (!invDel(inv, tea.leaves, 1, slot = used.firstSlot).success) return
         invReplaceSlot(inv, used.secondSlot, 1, item(tea.water))
         spam(tea.mixMessage)
-        soundSynth("synth.hi_plop")
+        tea.mixSound?.let { soundSynth(it) }
     }
 
     private fun ProtectedAccess.boil(
@@ -103,8 +104,9 @@ class TeaEvents @Inject constructor(private val xpMods: XpModifiers) : PluginScr
         used: HeldUEvents.Type,
         emptied: String,
         filled: String,
+        ticks: Int = 1,
     ) {
-        delay(1)
+        if (ticks > 0) delay(ticks)
         if (!holds(used)) return
         if (!invReplaceSlot(inv, used.firstSlot, 1, item(emptied)).success) return
         invReplaceSlot(inv, used.secondSlot, 1, item(filled))
@@ -131,6 +133,8 @@ class TeaEvents @Inject constructor(private val xpMods: XpModifiers) : PluginScr
         val level: Int,
         val xp: Double,
         val mixMessage: String,
+        val mixTicks: Int,
+        val mixSound: String?,
     )
 
     private companion object {
@@ -144,6 +148,8 @@ class TeaEvents @Inject constructor(private val xpMods: XpModifiers) : PluginScr
                     level = 20,
                     xp = 52.0,
                     mixMessage = "You place the nettles into the bowl of water.",
+                    mixTicks = 1,
+                    mixSound = null,
                 ),
                 Tea(
                     label = "damiana tea",
@@ -153,6 +159,8 @@ class TeaEvents @Inject constructor(private val xpMods: XpModifiers) : PluginScr
                     level = 36,
                     xp = 68.0,
                     mixMessage = "You place the damiana leaves into the bowl of water.",
+                    mixTicks = 0,
+                    mixSound = "synth.hi_plop",
                 ),
             )
     }

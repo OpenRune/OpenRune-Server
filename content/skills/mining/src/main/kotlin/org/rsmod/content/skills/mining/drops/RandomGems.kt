@@ -9,7 +9,6 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.getInvObj
 
-/** The outcome of the gem roll made before every mining attempt. */
 sealed interface GemPreRoll {
     data object KeepOre : GemPreRoll
 
