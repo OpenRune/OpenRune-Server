@@ -82,12 +82,12 @@ constructor(private val quest: ForsakenTowerQuest, private val locRepo: LocRepos
         )
     }
 
-    // UNVERIFIED: that a lost hammer is back in the display case.
     private suspend fun ProtectedAccess.searchEmptyCase() {
         if (quest.stage(player) == STAGE_HAMMER_TAKEN && !player.owns(HAMMER)) {
             takeHammer()
         } else {
             arriveDelay()
+            // UNVERIFIED: the message.
             mes("The display case is empty.")
         }
     }

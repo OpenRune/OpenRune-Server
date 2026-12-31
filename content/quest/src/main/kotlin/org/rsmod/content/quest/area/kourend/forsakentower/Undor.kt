@@ -2,11 +2,15 @@ package org.rsmod.content.quest.area.kourend.forsakentower
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.script.onOpNpcU
 import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest.Companion.STAGE_FIND_TOWER
 import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest.Companion.STAGE_FIND_UNDOR
 import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest.Companion.STAGE_HAMMER_GIVEN
+import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest.Companion.STAGE_HAMMER_TAKEN
 import org.rsmod.content.quest.manager.menu
+import org.rsmod.game.entity.Npc
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -14,6 +18,16 @@ class Undor @Inject constructor(private val quest: ForsakenTowerQuest) : PluginS
     override fun ScriptContext.startup() {
         onOpNpc1("npc.wint_master_smith_normal") { startDialogue(it.npc) { undor() } }
         onOpNpc1("npc.wint_master_smith_dinh") { startDialogue(it.npc) { undor() } }
+        onOpNpcU("npc.wint_master_smith_normal") { useItem(it.npc, it.objType.internalName) }
+        onOpNpcU("npc.wint_master_smith_dinh") { useItem(it.npc, it.objType.internalName) }
+    }
+
+    private suspend fun ProtectedAccess.useItem(undor: Npc, item: String) {
+        if (item == HAMMER && quest.stage(player) == STAGE_HAMMER_TAKEN) {
+            startDialogue(undor) { giveHammer() }
+        } else {
+            mes("Nothing interesting happens.")
+        }
     }
 
     private suspend fun Dialogue.undor() {
