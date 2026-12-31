@@ -582,12 +582,6 @@ transmit = "Never"
 
 [[varp]]
 isServerOnly = true
-id = "varp.kc_amoxliatl"
-scope = "Perm"
-transmit = "Never"
-
-[[varp]]
-isServerOnly = true
 id = "varp.kc_earthen_nagua"
 scope = "Perm"
 transmit = "Never"

@@ -1,0 +1,15 @@
+[[varp]]
+id = "varp.crash_site_state"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.crash_site_skip_fence_prompt"
+varp = "varp.crash_site_state"
+startBit = 0
+endBit = 0
+
+# Monkey Madness II is not in yet. Saving this would leave everyone with a finished quest.
+[[varp]]
+id = "varp.mm2_quest"
+scope = "Temp"

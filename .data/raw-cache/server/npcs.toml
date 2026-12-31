@@ -1778,7 +1778,7 @@ maxRange = 20
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=30
-"param.killcount_varp"="varp.kc_amoxliatl"
+"param.killcount_varp"="varp.total_amoxliatl_kills"
 "param.death_anim"="seq.amoxliatl_death"
 "param.boss_hp_bar_mode"=2
 "param.boss_hp_bar_colour_back"=1581345
@@ -5525,6 +5525,9 @@ inherit = "npc.mm2_demon_gorilla_1_melee"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5536,6 +5539,9 @@ inherit = "npc.mm2_demon_gorilla_1_ranged"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5547,6 +5553,9 @@ inherit = "npc.mm2_demon_gorilla_1_magic"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5558,6 +5567,9 @@ inherit = "npc.mm2_demon_gorilla_2_melee"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5569,6 +5581,9 @@ inherit = "npc.mm2_demon_gorilla_2_ranged"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5580,6 +5595,9 @@ inherit = "npc.mm2_demon_gorilla_2_magic"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -6350,9 +6368,9 @@ wanderRange = 0
 [[npc]]
 id = "npc.tormented_demon_1"
 inherit = "npc.tormented_demon_1"
-huntMode = 6
-huntRange = 30
+huntRange = 0
 maxRange = 30
+wanderRange = 3
 defaultMode = "Wander"
 [npc.params]
 "param.demon"=1
@@ -6363,8 +6381,8 @@ defaultMode = "Wander"
 "param.attack_anim_stance1"="seq.luc2_undead_demon_melee"
 "param.attack_anim_stance2"="seq.luc2_undead_demon_firey_balls"
 "param.attack_anim_stance3"="seq.luc2_undead_demon_spare_ribs"
-"param.defend_anim"="seq.luc2_undead_demon_defend"
 "param.death_anim"="seq.luc2_undead_demon_death"
+"param.headbar"="headbar.health_60"
 "param.bas_readyanim"="seq.luc2_undead_demon_ready"
 "param.attack_sound_stance1"=9219
 "param.attack_sound_stance2"=9229
@@ -6374,9 +6392,9 @@ defaultMode = "Wander"
 [[npc]]
 id = "npc.tormented_demon_2"
 inherit = "npc.tormented_demon_2"
-huntMode = 6
-huntRange = 30
+huntRange = 0
 maxRange = 30
+wanderRange = 3
 defaultMode = "Wander"
 [npc.params]
 "param.demon"=1
@@ -6387,8 +6405,8 @@ defaultMode = "Wander"
 "param.attack_anim_stance1"="seq.luc2_undead_demon_melee"
 "param.attack_anim_stance2"="seq.luc2_undead_demon_firey_balls"
 "param.attack_anim_stance3"="seq.luc2_undead_demon_spare_ribs"
-"param.defend_anim"="seq.luc2_undead_demon_defend"
 "param.death_anim"="seq.luc2_undead_demon_death"
+"param.headbar"="headbar.health_60"
 "param.bas_readyanim"="seq.luc2_undead_demon_ready"
 "param.attack_sound_stance1"=9219
 "param.attack_sound_stance2"=9229
