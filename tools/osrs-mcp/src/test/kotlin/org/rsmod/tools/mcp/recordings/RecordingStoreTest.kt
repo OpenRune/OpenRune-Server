@@ -102,6 +102,35 @@ class RecordingStoreTest {
     }
 
     @Test
+    fun `special worlds and other revisions are found but prove nothing`() = runBlocking {
+        val dataDir = Files.createTempDirectory("rsprox-proof")
+        val root = Files.createTempDirectory("rsprox-proof-root")
+        Files.writeString(root.resolve("game.yml"), "revision: 243\n")
+        val recordings = dataDir.resolve("recordings")
+        writeRecording(recordings, "a", 243, "Hans|Hello.", worldFlags = DEADMAN_WORLD)
+        writeRecording(recordings, "b", 242, "Hans|Hello.")
+        val engine =
+            MockEngine {
+                respond(
+                    content = """{"results":[]}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        HttpClient(engine).use { client ->
+            val store = RecordingStore(client, dataDir, root)
+            val all = store.search("hello", kind = null, page = 1)
+            assertContains(all, "[2x] b rev 242; a rev 243 deadman, supplementary")
+            assertContains(store.searchProof("hello"), RecordingStore.NO_SEARCH_HITS)
+            writeRecording(recordings, "c", 243, "Hans|Hello.")
+            assertContains(store.searchProof("hello"), "Hans: Hello. [1x] c rev 243")
+            assertEquals(true, store.provesNormalWorld("c rev 243 normal (local file)"))
+            assertEquals(false, store.provesNormalWorld("b rev 242 normal (local file)"))
+            assertEquals(false, store.provesNormalWorld("a rev 243 deadman supplementary world"))
+        }
+    }
+
+    @Test
     fun `dialogue extract lists conversation highlights`() = runBlocking {
         val dataDir = Files.createTempDirectory("rsprox-dialogue")
         val root = Files.createTempDirectory("rsprox-dialogue-root")

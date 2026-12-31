@@ -42,7 +42,7 @@ private suspend fun compare(
     val recordingText =
         when {
             recordingId != null -> runtime.recordings.get(recordingId, from, to)
-            else -> runtime.recordings.search(query, kind = null, page = 1)
+            else -> runtime.recordings.searchProof(query)
         }
     val dumpText =
         if (dumpType != null) {
@@ -57,7 +57,12 @@ private suspend fun compare(
             wiki.wikiSearch(query, 3)
         }
 
-    val recordingHit = recordingHasHit(recordingText)
+    val recordingHit =
+        if (recordingId != null) {
+            runtime.recordings.provesNormalWorld(recordingText)
+        } else {
+            recordingHasHit(recordingText)
+        }
     val dumpHit = dumpHasHit(dumpText)
     val wikiHit = wikiHasHit(wikiText)
     val conflict = recordingHit && wikiHit && !wikiAgrees(wikiText, recordingText, claim)

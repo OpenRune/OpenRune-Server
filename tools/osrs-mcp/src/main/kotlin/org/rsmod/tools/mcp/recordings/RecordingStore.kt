@@ -66,22 +66,40 @@ class RecordingStore(
         return formatList(body, url)
     }
 
-    suspend fun search(query: String, kind: String?, page: Int): String {
+    suspend fun search(query: String, kind: String?, page: Int): String =
+        search(query, kind, page, provingOnly = false)
+
+    /** Like [search], but local files only count if they prove normal-world behaviour. */
+    suspend fun searchProof(query: String): String =
+        search(query, kind = null, page = 1, provingOnly = true)
+
+    private suspend fun search(
+        query: String,
+        kind: String?,
+        page: Int,
+        provingOnly: Boolean,
+    ): String {
         val revision = RepoPaths.revision(root)
         val isTextSearch = kind.isNullOrBlank() || kind in TEXT_KINDS
         var localResult = ""
         if (isTextSearch && query.length >= MIN_TEXT_QUERY) {
             val found = local.search(query, revision)
-            val hits =
+            val matches =
                 when (kind) {
                     "dialogue" -> found.hits.filter { it.kind == "dialogue" }
                     "message", "mesbox" -> found.hits.filter { it.kind == "text" }
                     else -> found.hits
                 }
+            val hits = if (provingOnly) matches.mapNotNull { it.proving(revision) } else matches
             if (hits.isNotEmpty()) {
                 return formatTextSearch(found, hits, page)
             }
-            localResult = " None of ${found.searched} local files has that text."
+            localResult =
+                if (matches.isEmpty()) {
+                    " None of ${found.files()} has that text."
+                } else {
+                    " Local files have it only from other revisions or special worlds."
+                }
         }
         val url = buildString {
             append("https://rsprox.com/search?format=json&revision=$revision")
@@ -110,6 +128,12 @@ class RecordingStore(
 
     suspend fun get(id: String, from: Int?, to: Int?): String =
         formatRecording(recording(id, from, to), from, to)
+
+    /** Whether [recording], as [get] prints it, is a normal world of the configured revision. */
+    fun provesNormalWorld(recording: String): Boolean {
+        val (revision, world) = HEADER.find(recording)?.destructured ?: return false
+        return revision.toInt() == RepoPaths.revision(root) && world == NORMAL_WORLD
+    }
 
     suspend fun dialogue(id: String, from: Int?, to: Int?): String {
         val ranged = from != null && to != null
@@ -418,18 +442,27 @@ class RecordingStore(
         append(RecordingPackets.formatActionGroups(lines.take(MAX_PACKETS)))
     }.trimEnd()
 
+    private fun TextHit.proving(revision: Int): TextHit? =
+        recordings.filter { it.proves(revision) }.takeIf { it.isNotEmpty() }?.let {
+            copy(recordings = it)
+        }
+
+    private fun TextSearch.files(): String =
+        "$searched local files" + if (unreadable > 0) " ($unreadable more unreadable)" else ""
+
     private fun formatTextSearch(found: TextSearch, hits: List<TextHit>, page: Int): String =
         buildString {
             appendLine(
-                "source: ${found.searched} local files, matched as plain text. " +
+                "source: ${found.files()}, matched as plain text. " +
                     "[nx] is the number of recordings with it. " +
                     "No ticks: get them with recording_dialogue or recording_timing.",
             )
             val shown = hits.drop((page - 1).coerceAtLeast(0) * TEXTS_PER_PAGE).take(TEXTS_PER_PAGE)
             shown.forEach { hit ->
                 val ids =
-                    hit.recordings.take(RECORDINGS_PER_TEXT).joinToString {
-                        "${it.id} rev ${it.revision}"
+                    hit.recordings.take(RECORDINGS_PER_TEXT).joinToString("; ") {
+                        "${it.id} rev ${it.revision}" +
+                            if (it.worldType == NORMAL_WORLD) "" else " ${it.worldType}, supplementary"
                     }
                 appendLine("${hit.kind} ${hit.text} [${hit.recordings.size}x] $ids")
             }
@@ -525,6 +558,7 @@ class RecordingStore(
     companion object {
         internal const val NO_SEARCH_HITS = "No hits on rsprox.com."
         private val ID = Regex("^[0-9a-fA-F]{16,64}$")
+        private val HEADER = Regex("""^\S+ rev (\d+) (\S+)""")
         private val TEXT_KINDS = setOf("dialogue", "message", "mesbox")
         private const val TRUNCATED = "truncated by rsprox.com, ask for fewer ticks"
         private const val MIN_TEXT_QUERY = 3

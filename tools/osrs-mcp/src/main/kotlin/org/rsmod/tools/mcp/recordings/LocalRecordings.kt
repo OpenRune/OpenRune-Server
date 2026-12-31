@@ -1,6 +1,7 @@
 package org.rsmod.tools.mcp.recordings
 
 import java.io.DataInputStream
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.concurrent.ConcurrentHashMap
@@ -12,12 +13,25 @@ import kotlinx.coroutines.coroutineScope
 
 internal data class RecordingHeader(val revision: Int, val world: Int, val worldType: String)
 
-internal data class RecordingRef(val id: String, val revision: Int)
+internal data class RecordingRef(val id: String, val revision: Int, val worldType: String) {
+    /** Special worlds and other revisions can behave differently. */
+    fun proves(revision: Int): Boolean = this.revision == revision && worldType == NORMAL_WORLD
+}
 
 internal data class TextHit(val kind: String, val text: String, val recordings: List<RecordingRef>)
 
-/** [hits] is incomplete once more texts matched than are worth listing. */
-internal data class TextSearch(val searched: Int, val hits: List<TextHit>, val capped: Boolean)
+/**
+ * [hits] is incomplete once more texts matched than are worth listing. [unreadable] files, like a
+ * saved error page, are not part of [searched].
+ */
+internal data class TextSearch(
+    val searched: Int,
+    val unreadable: Int,
+    val hits: List<TextHit>,
+    val capped: Boolean,
+)
+
+internal const val NORMAL_WORLD = "normal"
 
 /** The downloaded recordings. Reads the parts of `recording.bin` that need no packet decoder. */
 internal class LocalRecordings(private val dir: Path) {
@@ -33,14 +47,15 @@ internal class LocalRecordings(private val dir: Path) {
         }
 
     /**
-     * Finds [query] in the strings of every recording, ignoring case, and lists those of [revision]
-     * first. They are plain text in the file, but nothing around them tells the tick without
-     * decoding.
+     * Finds [query] in the strings of every recording, ignoring case, and lists those that prove
+     * something about [revision] first. They are plain text in the file, but nothing around them
+     * tells the tick without decoding.
      */
     suspend fun search(query: String, revision: Int): TextSearch {
         val needle = Needle(query)
         val found = ConcurrentHashMap<Pair<String, String>, MutableSet<RecordingRef>>()
         val searched = AtomicInteger()
+        val unreadable = AtomicInteger()
         val ids =
             if (Files.isDirectory(dir)) {
                 Files.list(dir).use { files -> files.map { it.fileName.toString() }.toList() }
@@ -54,9 +69,17 @@ internal class LocalRecordings(private val dir: Path) {
                     async(Dispatchers.IO) {
                         for (id in part) {
                             val bin = bin(id) ?: continue
-                            val recording = RecordingRef(id, header(bin).revision)
+                            val (recording, texts) =
+                                try {
+                                    val header = header(bin)
+                                    RecordingRef(id, header.revision, header.worldType) to
+                                        needle.textsIn(Files.readAllBytes(bin))
+                                } catch (_: IOException) {
+                                    unreadable.incrementAndGet()
+                                    continue
+                                }
                             searched.incrementAndGet()
-                            for (text in needle.textsIn(Files.readAllBytes(bin))) {
+                            for (text in texts) {
                                 if (found.size < MAX_TEXTS || found.containsKey(text)) {
                                     val recordings =
                                         found.getOrPut(text) { ConcurrentHashMap.newKeySet() }
@@ -77,27 +100,33 @@ internal class LocalRecordings(private val dir: Path) {
             found
                 .filterKeys { (kind, text) -> kind != "text" || text !in spoken }
                 .map { (text, recordings) ->
-                    val newestFirst =
+                    val provingFirst =
                         recordings.sortedWith(
-                            compareByDescending<RecordingRef> { it.revision == revision }
+                            compareByDescending<RecordingRef> { it.proves(revision) }
+                                .thenByDescending { it.worldType == NORMAL_WORLD }
                                 .thenByDescending { it.revision }
                                 .thenBy { it.id },
                         )
-                    TextHit(text.first, text.second, newestFirst)
+                    TextHit(text.first, text.second, provingFirst)
                 }
                 .sortedWith(
                     compareByDescending<TextHit> { hit ->
-                            hit.recordings.count { it.revision == revision }
+                            hit.recordings.count { it.proves(revision) }
                         }
                         .thenByDescending { it.recordings.size }
                         .thenBy { it.text },
                 )
-        return TextSearch(searched.get(), hits, capped = found.size >= MAX_TEXTS)
+        return TextSearch(
+            searched.get(),
+            unreadable.get(),
+            hits,
+            capped = found.size >= MAX_TEXTS,
+        )
     }
 
     /** Names the worlds rsprox.com does not count as normal. */
     private fun worldType(flags: Int): String =
-        SPECIAL_WORLDS.firstOrNull { (bit, _) -> flags and (1 shl bit) != 0 }?.second ?: "normal"
+        SPECIAL_WORLDS.firstOrNull { (bit, _) -> flags and (1 shl bit) != 0 }?.second ?: NORMAL_WORLD
 
     private class Needle(query: String) {
         private val bytes = ByteArray(query.length) { fold(query[it].code.toByte()) }

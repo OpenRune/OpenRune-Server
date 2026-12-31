@@ -9,6 +9,8 @@ import java.nio.channels.OverlappingFileLockException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
+import java.nio.file.attribute.FileTime
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPOutputStream
 import kotlin.time.Duration.Companion.milliseconds
@@ -40,6 +42,9 @@ internal class RsproxTranscriber(
     private val config = home.resolve(".rsprox")
     private val work = config.resolve("binary")
 
+    /** Recordings RSProx gave up on, by transcript, until their file changes. */
+    private val undecodable = ConcurrentHashMap<Path, FileTime>()
+
     @Volatile private var lastHang: TimeSource.Monotonic.ValueTimeMark? = null
 
     fun version(): String? = RsproxInstall.find(repository)?.version
@@ -51,6 +56,9 @@ internal class RsproxTranscriber(
         if (!Files.isRegularFile(transcript)) {
             if (lastHang?.let { it.elapsedNow() < HANG_PAUSE } == true) {
                 return Transcription.Failed("decoding hung less than $HANG_PAUSE ago")
+            }
+            if (undecodable[transcript] == Files.getLastModifiedTime(bin)) {
+                return Transcription.Failed("RSProx ${rsprox.version} could not decode it before")
             }
             val failure = decode(rsprox, id, bin, transcript)
             if (failure != null) {
@@ -136,6 +144,7 @@ internal class RsproxTranscriber(
                 return "decoding took longer than $DECODE_TIMEOUT"
             }
             if (process.exitValue() != 0 || !Files.isRegularFile(output)) {
+                undecodable[transcript] = Files.getLastModifiedTime(bin)
                 return "RSProx ${rsprox.version} could not decode it, see $log"
             }
             compress(output, transcript)
