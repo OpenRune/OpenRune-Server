@@ -83,11 +83,13 @@ class BoatRouteScript : PluginScript() {
         actionDelay = mapClock + VOYAGE_TICKS + DECK_TICKS
         midiJingle(VOYAGE_JINGLE)
         fadeOverlay(0, 255, 0, 0, FADE_CYCLES)
+        clearHealthHud()
         delay(VOYAGE_TICKS)
         mes("You board the ship and sail to ${route.name}.")
         telejump(route.destination)
         delay(DECK_TICKS)
         fadeOverlay(0, 0, 0, 255, FADE_CYCLES)
+        clearHealthHud()
         closeFadeOverlay(cycles = 2)
     }
 
