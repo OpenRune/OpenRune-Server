@@ -21,7 +21,8 @@ class LockpickDoorScript : PluginScript() {
             for (op in 1..5) {
                 when (door.loc.actions.getOpOrNull(op - 1)?.lowercase()) {
                     "open" -> bind(op, loc) { mes("This door is locked.") }
-                    "pick-lock" -> bind(op, loc) { pickLock(door, it) }
+                    "pick-lock",
+                    "picklock" -> bind(op, loc) { pickLock(door, it) }
                 }
             }
         }
