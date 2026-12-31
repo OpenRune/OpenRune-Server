@@ -589,10 +589,6 @@ npc = "npc.hunting_chinchompa"
 coords = "0_33_46_18_6"
 
 [[spawn]]
-npc = "npc.ii_uncommon_impling_precursor"
-coords = "0_34_46_22_19"
-
-[[spawn]]
 npc = "npc.imp"
 coords = "0_35_44_18_15"
 

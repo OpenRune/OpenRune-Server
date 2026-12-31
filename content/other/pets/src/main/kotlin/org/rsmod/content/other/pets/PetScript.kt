@@ -27,7 +27,7 @@ constructor(
         for (pet in Pets.all) {
             for (form in pet.forms) {
                 onOpHeld5(form.obj) { dropPet(it.slot, form) }
-                onPetOp(form.npc, PICK_UP_OP) { pickUp(it, form) }
+                onPetOp(form.npc, PICK_UP_OP) { pickUp(it) }
             }
         }
         onPlayerLogout { followers.onLogout(player) }
@@ -60,16 +60,8 @@ constructor(
         followers.spawn(player, form)
     }
 
-    private fun ProtectedAccess.pickUp(npc: Npc, form: PetForm) {
-        if (!followers.requireOwned(this, npc)) {
-            return
-        }
-        if (inv.isFull()) {
-            mes("You don't have enough inventory space to pick up your follower.")
-            return
-        }
-        followers.dismiss(player)
-        invAdd(inv, form.obj, 1)
+    private fun ProtectedAccess.pickUp(npc: Npc) {
+        if (followers.requireOwned(this, npc)) followers.pickUp(this)
     }
 
     private fun Cheat.givePet() {

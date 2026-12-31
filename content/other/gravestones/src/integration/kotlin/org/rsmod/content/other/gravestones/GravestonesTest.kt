@@ -587,6 +587,7 @@ class GravestonesTest {
 
             val held = player.inv.filterNotNull { true } + player.grave.filterNotNull { true }
             assertEquals(setOf(InvObj(pricey, 1), InvObj(cheap, 1)), held.toSet())
+            assertEquals(listOf(InvObj(food, 1)), result.deleted)
             assertEquals(0, deps.objs.findAll(DEATH).count { it.type == food.id })
         }
 

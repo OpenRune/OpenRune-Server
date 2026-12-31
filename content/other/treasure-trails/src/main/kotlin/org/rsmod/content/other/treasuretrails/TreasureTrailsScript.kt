@@ -60,7 +60,6 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * Elite skill challenges with no code (`dbrow.cluehelper_skillchallenge_<name>`):
  * - `elite_1` enchant dragonstone jewellery: no enchant jewellery spells.
- * - `elite_3` aerial fishing: no aerial fishing.
  * - `elite_4` skullball goal: no skullball.
  * - `elite_5` Ape Atoll agility lap: no agility module.
  * - `elite_7` steal from the Ardougne Castle chest: thieving only has stalls and pickpocketing.

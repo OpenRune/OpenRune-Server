@@ -1,0 +1,194 @@
+[[dbtable.impling_types]]
+isServerOnly = true
+
+[columns]
+npc = "NPC"
+npc_puro_puro = "NPC"
+jar = "OBJ"
+level = "INT"
+xp_puro_puro = "INT"
+xp_gielinor = "INT"
+respawn_ticks = "INT"
+net_low = "INT"
+net_high = "INT"
+bonus_low = "INT"
+bonus_high = "INT"
+kick_spotanim = "STRING"
+travel_spotanim = "STRING"
+escape_spotanim = "STRING"
+
+[[dbrow.impling_type_baby]]
+npc = "npc.ii_impling_type_1"
+npc_puro_puro = "npc.ii_impling_type_1_maze"
+jar = "obj.ii_captured_impling_1"
+level = 17
+xp_puro_puro = 18
+xp_gielinor = 20
+respawn_ticks = 7
+net_low = 79
+net_high = 402
+bonus_low = 99
+bonus_high = 422
+kick_spotanim = "spotanim.ii_impling1_kick"
+travel_spotanim = "spotanim.ii_impling1_travel"
+escape_spotanim = "spotanim.ii_impling1_escape"
+
+[[dbrow.impling_type_young]]
+npc = "npc.ii_impling_type_2"
+npc_puro_puro = "npc.ii_impling_type_2_maze"
+jar = "obj.ii_captured_impling_2"
+level = 22
+xp_puro_puro = 20
+xp_gielinor = 22
+respawn_ticks = 7
+net_low = 69
+net_high = 351
+bonus_low = 89
+bonus_high = 371
+kick_spotanim = "spotanim.ii_impling2_kick"
+travel_spotanim = "spotanim.ii_impling2_travel"
+escape_spotanim = "spotanim.ii_impling2_escape"
+
+[[dbrow.impling_type_gourmet]]
+npc = "npc.ii_impling_type_3"
+npc_puro_puro = "npc.ii_impling_type_3_maze"
+jar = "obj.ii_captured_impling_3"
+level = 28
+xp_puro_puro = 22
+xp_gielinor = 24
+respawn_ticks = 7
+net_low = 61
+net_high = 325
+bonus_low = 81
+bonus_high = 345
+kick_spotanim = "spotanim.ii_impling3_kick"
+travel_spotanim = "spotanim.ii_impling3_travel"
+escape_spotanim = "spotanim.ii_impling3_escape"
+
+[[dbrow.impling_type_earth]]
+npc = "npc.ii_impling_type_4"
+npc_puro_puro = "npc.ii_impling_type_4_maze"
+jar = "obj.ii_captured_impling_4"
+level = 36
+xp_puro_puro = 25
+xp_gielinor = 27
+respawn_ticks = 50
+net_low = 51
+net_high = 302
+bonus_low = 71
+bonus_high = 322
+kick_spotanim = "spotanim.ii_impling4_kick"
+travel_spotanim = "spotanim.ii_impling4_travel"
+escape_spotanim = "spotanim.ii_impling4_escape"
+
+[[dbrow.impling_type_essence]]
+npc = "npc.ii_impling_type_5"
+npc_puro_puro = "npc.ii_impling_type_5_maze"
+jar = "obj.ii_captured_impling_5"
+level = 42
+xp_puro_puro = 27
+xp_gielinor = 29
+respawn_ticks = 50
+net_low = 40
+net_high = 275
+bonus_low = 60
+bonus_high = 295
+kick_spotanim = "spotanim.ii_impling5_kick"
+travel_spotanim = "spotanim.ii_impling5_travel"
+escape_spotanim = "spotanim.ii_impling5_escape"
+
+[[dbrow.impling_type_eclectic]]
+npc = "npc.ii_impling_type_6"
+npc_puro_puro = "npc.ii_impling_type_6_maze"
+jar = "obj.ii_captured_impling_6"
+level = 50
+xp_puro_puro = 30
+xp_gielinor = 32
+respawn_ticks = 7
+net_low = 30
+net_high = 250
+bonus_low = 50
+bonus_high = 270
+kick_spotanim = "spotanim.ii_impling6_kick"
+travel_spotanim = "spotanim.ii_impling6_travel"
+escape_spotanim = "spotanim.ii_impling6_escape"
+
+[[dbrow.impling_type_nature]]
+npc = "npc.ii_impling_type_7"
+npc_puro_puro = "npc.ii_impling_type_7_maze"
+jar = "obj.ii_captured_impling_7"
+level = 58
+xp_puro_puro = 34
+xp_gielinor = 36
+respawn_ticks = 7
+net_low = 20
+net_high = 200
+bonus_low = 40
+bonus_high = 220
+kick_spotanim = "spotanim.ii_impling7_kick"
+travel_spotanim = "spotanim.ii_impling7_travel"
+escape_spotanim = "spotanim.ii_impling7_escape"
+
+[[dbrow.impling_type_magpie]]
+npc = "npc.ii_impling_type_8"
+npc_puro_puro = "npc.ii_impling_type_8_maze"
+jar = "obj.ii_captured_impling_8"
+level = 65
+xp_puro_puro = 44
+xp_gielinor = 216
+respawn_ticks = 7
+net_low = 15
+net_high = 177
+bonus_low = 35
+bonus_high = 197
+kick_spotanim = "spotanim.ii_impling8_kick"
+travel_spotanim = "spotanim.ii_impling8_travel"
+escape_spotanim = "spotanim.ii_impling8_escape"
+
+[[dbrow.impling_type_ninja]]
+npc = "npc.ii_impling_type_9"
+npc_puro_puro = "npc.ii_impling_type_9_maze"
+jar = "obj.ii_captured_impling_9"
+level = 74
+xp_puro_puro = 50
+xp_gielinor = 240
+respawn_ticks = 7
+net_low = 10
+net_high = 151
+bonus_low = 30
+bonus_high = 171
+kick_spotanim = "spotanim.ii_impling9_kick"
+travel_spotanim = "spotanim.ii_impling9_travel"
+escape_spotanim = "spotanim.ii_impling9_escape"
+
+[[dbrow.impling_type_dragon]]
+npc = "npc.ii_impling_type_10"
+npc_puro_puro = "npc.ii_impling_type_10_maze"
+jar = "obj.ii_captured_impling_10"
+level = 83
+xp_puro_puro = 65
+xp_gielinor = 300
+respawn_ticks = 7
+net_low = 5
+net_high = 125
+bonus_low = 25
+bonus_high = 145
+kick_spotanim = "spotanim.ii_impling10_kick"
+travel_spotanim = "spotanim.ii_impling10_travel"
+escape_spotanim = "spotanim.ii_impling10_escape"
+
+[[dbrow.impling_type_lucky]]
+npc = "npc.ii_impling_type_11"
+npc_puro_puro = "npc.ii_impling_type_11_maze"
+jar = "obj.ii_captured_impling_11"
+level = 89
+xp_puro_puro = 80
+xp_gielinor = 380
+respawn_ticks = 7
+net_low = 3
+net_high = 100
+bonus_low = 23
+bonus_high = 120
+kick_spotanim = "spotanim.ii_impling11_kick"
+travel_spotanim = "spotanim.ii_impling11_travel"
+escape_spotanim = "spotanim.ii_impling11_escape"

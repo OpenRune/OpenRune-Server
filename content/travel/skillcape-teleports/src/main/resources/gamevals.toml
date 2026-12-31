@@ -37,3 +37,10 @@ skillcape_teleport_max_rellekka = 59164
 skillcape_teleport_max_brimhaven = 59165
 skillcape_teleport_max_yanille = 59166
 skillcape_teleport_max_prifddinas = 59167
+
+[gamevals.varp]
+hunter_cape_teleport_day = 49414
+hunter_cape_guild_teleport = 50017
+
+[gamevals.varbit]
+hunter_cape_guild_unlocked = 48602

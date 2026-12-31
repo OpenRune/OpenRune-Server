@@ -112,7 +112,7 @@ internal object CurseJournal {
 
     private val GNOCCI_MEAL =
         Block(
-            "${red("Gnocci the Cook")} told me that ${red("Ithoi")} had prepared the " +
+            "${red("Gnocci the Cook")} told me that the ${red("Ithoi")} had prepared the " +
                 "${red("meal")} that the ${red("crew")} ate immediately before becoming sick, " +
                 "though ${red("Ithoi")} himself did not eat that meal."
         )

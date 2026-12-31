@@ -41,6 +41,9 @@ enum class AccuracyKind {
     /** The npc's ranged attack roll against the target's ranged defence, whatever the hit's type. */
     Ranged,
 
+    /** The npc's magic attack roll against the target's ranged defence roll. */
+    RangedMagic,
+
     /** The npc's melee attack roll against the target's ranged defence roll. */
     RangedMelee,
 

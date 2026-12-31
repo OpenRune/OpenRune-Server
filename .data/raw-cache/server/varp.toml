@@ -5,6 +5,10 @@ scope = "Temp"
 transmit = "Never"
 
 [[varp]]
+id = "varp.music_current_track"
+scope = "Temp"
+
+[[varp]]
 isServerOnly = true
 id = "varp.music_temp_state_3"
 scope = "Temp"
@@ -838,6 +842,30 @@ transmit = "Never"
 isServerOnly = true
 id = "varp.overhead_lock_expiration"
 scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.vardorvis_vestige_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.duke_sucellus_vestige_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.leviathan_vestige_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.whisperer_vestige_progress"
+scope = "Perm"
 transmit = "Never"
 
 [[varp]]

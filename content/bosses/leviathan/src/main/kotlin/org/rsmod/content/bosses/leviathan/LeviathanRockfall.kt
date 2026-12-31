@@ -7,6 +7,7 @@ import org.rsmod.map.CoordGrid
 
 internal object LeviathanRockfall {
     const val SEQ = "seq.npc_leviathan_01_stun_01"
+    private const val CHAIN_END_SEQ = "seq.npc_leviathan_01_projectile_end_01"
     const val SYNTH = "synth.dt2_levboss_stun_cry_01"
     const val RECOVERY = 5
     private const val RUBBLE_LOC = "loc.leviathan_rubble"
@@ -49,16 +50,39 @@ internal object LeviathanRockfall {
     private val breaking: Effect =
         oneOf(BREAK_DELAYS.flatMap { delay -> BREAK_SPOTANIMS.map { boulder(it, delay, land(stays = false)) } })
 
-    fun rockfall(animated: Boolean, withHints: Boolean): Effect =
+    private val underPlayer: Effect =
+        whenever(
+            varnIs(LeviathanVarns.AWAKENED, 1),
+            onTiles(
+                nearestFreeTiles(
+                    listOf(
+                        CurrentTargetTile,
+                        offset(CurrentTargetTile, 1, 0),
+                        offset(CurrentTargetTile, -1, 0),
+                        offset(CurrentTargetTile, 0, 1),
+                        offset(CurrentTargetTile, 0, -1),
+                    ),
+                    ARENA,
+                    searchRadius = 0,
+                ),
+                staying,
+            ),
+            onTiles(tilesUnderPlayers(ARENA), staying),
+        )
+
+    fun rockfall(withHints: Boolean): Effect =
         Effect.Sequence(
             listOfNotNull(
-                if (animated) anim(SEQ) else null,
                 if (withHints) hints() else null,
                 onTiles(randomFreeTiles(ARENA, SCATTER_COUNT), breaking),
-                onTiles(tilesUnderPlayers(ARENA), staying),
-                if (animated) aftershock() else null,
+                underPlayer,
             )
         )
+
+    fun roaring(rockfall: Effect): Effect = sequence(anim(SEQ), rockfall, tremor(), roar())
+
+    fun chained(rockfall: Effect): Effect =
+        sequence(anim(CHAIN_END_SEQ), rockfall, tremor(), wait(1), anim(SEQ), roar())
 
     private fun hints(): Effect =
         whenever(
@@ -74,22 +98,24 @@ internal object LeviathanRockfall {
             ),
         )
 
-    private fun aftershock(): Effect =
+    private fun roar(): Effect =
         sequence(
             soundTo(SYNTH, arenaPlayers, delay = 5),
             soundTo(RUMBLE_SYNTH, arenaPlayers, loops = 5),
             camShake(CamShakeAxis.LEFT_RIGHT, SHAKE, arenaPlayers),
             camShake(CamShakeAxis.UP_DOWN, SHAKE, arenaPlayers),
             camShake(CamShakeAxis.FORWARDS_BACKWARDS, SHAKE, arenaPlayers),
-            hit {
-                target = arenaPlayers
-                delay = 2
-                damage(CHIP_DAMAGE).roll()
-                type(Typeless)
-                hazard()
-            },
             onEach(arenaPlayers, after(RECOVERY, camReset(), requireAlive = false)),
         )
+
+    private fun tremor(): Effect =
+        hit {
+            target = arenaPlayers
+            delay = 2
+            damage(CHIP_DAMAGE).roll()
+            type(Typeless)
+            hazard()
+        }
 
     private fun boulder(spot: String, delay: Int, landing: Effect): Effect =
         sequence(

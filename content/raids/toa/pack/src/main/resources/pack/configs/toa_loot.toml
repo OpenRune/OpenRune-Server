@@ -1,0 +1,11 @@
+[[enum]]
+isServerOnly = true
+id = "enum.toa_keris_jewels"
+keyType = "OBJ"
+valueType = "OBJ"
+
+[enum.values]
+"obj.breach_of_the_scarab" = "obj.keris_partisan_breach"
+"obj.eye_of_the_corruptor" = "obj.keris_partisan_corruption"
+"obj.jewel_of_the_sun" = "obj.keris_partisan_sun"
+"obj.jewel_of_amascut" = "obj.keris_partisan_amascut"

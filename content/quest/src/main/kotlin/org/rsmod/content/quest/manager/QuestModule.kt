@@ -15,12 +15,12 @@ import org.rsmod.content.quest.area.draynor.vampyreslayer.CountDraynorAttackHook
 import org.rsmod.content.quest.area.draynor.vampyreslayer.VampyreSlayerQuest
 import org.rsmod.content.quest.area.falador.doricsquest.DoricsQuest
 import org.rsmod.content.quest.area.falador.knightssword.KnightsSwordQuest
+import org.rsmod.content.quest.area.kourend.queenofthieves.QueenOfThievesQuest
 import org.rsmod.content.quest.area.lumbridge.RuneMysteriesQuest
 import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest
 import org.rsmod.content.quest.area.lumbridge.xmarksthespot.XMarksTheSpotQuest
 import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureDig
 import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureGardenerAttackHook
-import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureGardenerKillHook
 import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureQuest
 import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureSmuggling
 import org.rsmod.content.quest.area.rimmington.WitchsPotionRatTail
@@ -56,6 +56,7 @@ public class QuestModule : PluginModule() {
         bindInstance<DruidicRitualQuest>()
         bindInstance<PrinceAliRescueQuest>()
         bindInstance<DisguiseMakers>()
+        bindInstance<QueenOfThievesQuest>()
         addSetBinding<SpellQuestRequirement>(PolicySpellQuestRequirement::class.java)
         addSetBinding<BookcaseSearchHook>(TouristCentreBookcases::class.java)
         addSetBinding<SpadeDigHook>(XMarksTheSpotQuest::class.java)
@@ -65,7 +66,6 @@ public class QuestModule : PluginModule() {
         addSetBinding<NpcAttackValidateHook>(CountDraynorAttackHook::class.java)
         addSetBinding<NpcAttackValidateHook>(DelrithAttackHook::class.java)
         addSetBinding<NpcHitpointsFloorHook>(DelrithHitpointsFloor::class.java)
-        addSetBinding<NpcDeathKillHook>(PiratesTreasureGardenerKillHook::class.java)
         addSetBinding<NpcAttackValidateHook>(PiratesTreasureGardenerAttackHook::class.java)
         addSetBinding<NpcAttackValidateHook>(SuitOfArmourAttackHook::class.java)
         addSetBinding<NpcDeathKillHook>(PerilousMoonsNaguaKill::class.java)

@@ -332,12 +332,13 @@ fun pushBack(
     stunTicks: Int,
     startCycle: Int = 0,
     endCycle: Int = 30,
-): Effect = Effect.PushBack(anim, tiles, stunTicks, startCycle, endCycle)
+    alongWalls: Boolean = false,
+): Effect = Effect.PushBack(anim, tiles, stunTicks, startCycle, endCycle, alongWalls)
 
 fun playerAnim(seq: String, delay: Int = 0, target: TargetExpr = TargetExpr.CurrentTarget): Effect =
     Effect.PlayerAnim(seq, delay, target)
 
-fun approach(ticks: Int): Effect = Effect.Approach(ticks)
+fun approach(ticks: Int, range: Int = 0): Effect = Effect.Approach(ticks, range)
 
 fun hitNpcs(
     on: List<TargetExpr.Single>,
@@ -541,5 +542,6 @@ val Typeless: HitType = HitType.Typeless
 val MagicalRanged: AccuracyKind = AccuracyKind.MagicalRanged
 val MagicAccuracy: AccuracyKind = AccuracyKind.Magic
 val RangedAccuracy: AccuracyKind = AccuracyKind.Ranged
+val RangedMagic: AccuracyKind = AccuracyKind.RangedMagic
 val RangedMelee: AccuracyKind = AccuracyKind.RangedMelee
 val MagicalMelee: AccuracyKind = AccuracyKind.MagicalMelee

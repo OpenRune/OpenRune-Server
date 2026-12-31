@@ -1,0 +1,248 @@
+[[dbtable.hunter_butterflies]]
+isServerOnly = true
+
+[defaults]
+mix_meats = [
+    "obj.huntingbeast_wild_meat",
+    "obj.hunting_larupia_meat",
+    "obj.huntingbeast_barbed_meat",
+    "obj.hunting_graahk_meat",
+    "obj.hunting_kyatt_meat",
+    "obj.hunting_fennecfox_meat",
+    "obj.hunting_antelopesun_meat",
+    "obj.huntingbeast_speedy2_meat",
+    "obj.hunting_antelopemoon_meat",
+]
+
+[columns]
+npc = "NPC"
+creature = "NPC"
+jar = "OBJ"
+kind = "STRING"
+level = "INT"
+xp = "INT"
+net_low = "INT"
+net_high = "INT"
+bare_low = "INT"
+bare_high = "INT"
+magic_low = "INT"
+magic_high = "INT"
+effect = "INT"
+effect_stat = "STAT"
+effect_constant = "INT"
+effect_percent = "INT"
+hitpoints_heal = "INT"
+name = "STRING"
+mix_two_dose = "OBJ"
+mix_meats = "OBJ"
+mix_effect_constant = "INT"
+mix_one_dose = "OBJ"
+caught_text = "STRING"
+caught_spotanim = "STRING"
+release_spotanim = "STRING"
+respawn_ticks = { type = "INT", default = 7 }
+run_percent = { type = "INT", default = 0 }
+potion_delay = { type = "INT", default = 0 }
+
+[[dbrow.hunter_butterfly_ruby_harvest]]
+npc = "npc.butterfly_ruby"
+creature = "npc.butterfly_ruby"
+jar = "obj.butterfly_jar_ruby"
+kind = "butterfly"
+level = 15
+xp = 24
+# UNVERIFIED: its chances (guess: the black warlock's; no chart)
+net_low = 20
+net_high = 296
+bare_low = 40
+bare_high = 316
+magic_low = 40
+magic_high = 316
+effect = 0
+effect_stat = "stat.attack"
+effect_constant = 4
+effect_percent = 15
+hitpoints_heal = 0
+name = "ruby harvest"
+mix_two_dose = "obj.hunter_mix_ruby_2dose"
+mix_effect_constant = 4
+mix_one_dose = "obj.hunter_mix_ruby_1dose"
+caught_text = "You catch and release the ruby harvest butterfly."
+caught_spotanim = "spotanim.hunting_butterfly_ruby_out_spot_anim"
+release_spotanim = "spotanim.hunting_butterfly_ruby_out_spot_anim_no_trail"
+
+[[dbrow.hunter_butterfly_sapphire_glacialis]]
+npc = "npc.butterfly_glacialis"
+creature = "npc.butterfly_glacialis"
+jar = "obj.butterfly_jar_glacialis"
+kind = "butterfly"
+level = 25
+xp = 34
+# UNVERIFIED: its chances (guess: the black warlock's; no chart)
+net_low = 20
+net_high = 296
+bare_low = 40
+bare_high = 316
+magic_low = 40
+magic_high = 316
+effect = 0
+effect_stat = "stat.defence"
+effect_constant = 4
+effect_percent = 15
+hitpoints_heal = 0
+name = "sapphire glacialis"
+mix_two_dose = "obj.hunter_mix_glacialis_2dose"
+mix_effect_constant = 4
+mix_one_dose = "obj.hunter_mix_glacialis_1dose"
+caught_text = "You release the sapphire glacialis butterfly."
+caught_spotanim = "spotanim.hunting_butterfly_glacialis_out_spot_anim"
+release_spotanim = "spotanim.hunting_butterfly_glacialis_out_spot_anim_no_trail"
+
+[[dbrow.hunter_butterfly_snowy_knight]]
+npc = "npc.butterfly_snowy"
+creature = "npc.butterfly_snowy"
+jar = "obj.butterfly_jar_snowy"
+kind = "butterfly"
+level = 35
+xp = 44
+# UNVERIFIED: its chances (guess: the black warlock's; no chart)
+net_low = 20
+net_high = 296
+bare_low = 40
+bare_high = 316
+magic_low = 40
+magic_high = 316
+effect = 1
+effect_stat = "stat.hitpoints"
+effect_constant = 15
+effect_percent = 0
+hitpoints_heal = 0
+name = "snowy knight"
+mix_two_dose = "obj.hunter_mix_snowy_2dose"
+mix_effect_constant = 8
+mix_one_dose = "obj.hunter_mix_snowy_1dose"
+caught_text = "You catch and release the snowy knight butterfly."
+caught_spotanim = "spotanim.hunting_butterfly_snowy_out_spot_anim"
+release_spotanim = "spotanim.hunting_butterfly_snowy_out_spot_anim_no_trail"
+potion_delay = 3
+
+[[dbrow.hunter_butterfly_black_warlock]]
+npc = "npc.butterfly_warlock"
+creature = "npc.butterfly_warlock"
+jar = "obj.butterfly_jar_warlock"
+kind = "butterfly"
+level = 45
+xp = 54
+net_low = 20
+net_high = 296
+bare_low = 40
+bare_high = 316
+magic_low = 40
+magic_high = 316
+effect = 0
+effect_stat = "stat.strength"
+effect_constant = 4
+effect_percent = 15
+hitpoints_heal = 0
+name = "black warlock"
+mix_two_dose = "obj.hunter_mix_warlock_2dose"
+mix_effect_constant = 4
+mix_one_dose = "obj.hunter_mix_warlock_1dose"
+# UNVERIFIED: its line (guess from those of the ruby harvest and the snowy knight)
+caught_text = "You catch and release the black warlock butterfly."
+caught_spotanim = "spotanim.hunting_butterfly_warlock_out_spot_anim"
+release_spotanim = "spotanim.hunting_butterfly_warlock_out_spot_anim_no_trail"
+
+[[dbrow.hunter_butterfly_sunlight_moth]]
+npc = "npc.moth_sunlight"
+creature = "npc.moth_sunlight"
+jar = "obj.butterfly_jar_sunmoth"
+kind = "moth"
+level = 65
+xp = 74
+net_low = 20
+net_high = 296
+bare_low = 20
+bare_high = 296
+magic_low = 40
+magic_high = 316
+effect = 2
+effect_stat = "stat.hitpoints"
+effect_constant = 6
+effect_percent = 20
+hitpoints_heal = 8
+name = "sunlight moth"
+mix_two_dose = "obj.hunter_mix_sunmoth_2dose"
+mix_effect_constant = 6
+mix_one_dose = "obj.hunter_mix_sunmoth_1dose"
+# UNVERIFIED: its line (Leagues capture only)
+caught_text = "You release the sunlight moth."
+caught_spotanim = "spotanim.hunting_moth_sunlight_out_spot_anim"
+# UNVERIFIED: its spotanim from a jar (guess by name)
+release_spotanim = "spotanim.hunting_moth_sunlight_out_spot_anim_no_trail"
+# UNVERIFIED: its respawn (one capture, of the moonlight moth that wanders little)
+respawn_ticks = 11
+run_percent = 5
+# UNVERIFIED: that a moth shares the potions' delay (guess from the snowy knight; the closest two moonlight moths recorded are 3 ticks apart)
+potion_delay = 3
+
+[[dbrow.hunter_butterfly_moonlight_moth]]
+npc = "npc.moth_moonlight"
+creature = "npc.moth_moonlight"
+jar = "obj.butterfly_jar_moonmoth"
+kind = "moth"
+level = 75
+xp = 84
+net_low = 0
+net_high = 276
+bare_low = 0
+bare_high = 276
+magic_low = 20
+magic_high = 286
+effect = 1
+effect_stat = "stat.prayer"
+effect_constant = 22
+effect_percent = 0
+hitpoints_heal = 0
+name = "moonlight moth"
+mix_two_dose = "obj.hunter_mix_moonmoth_2dose"
+mix_effect_constant = 22
+mix_one_dose = "obj.hunter_mix_moonmoth_1dose"
+# UNVERIFIED: its line (Leagues capture only)
+caught_text = "You catch and release the moonlight moth."
+caught_spotanim = "spotanim.hunting_moth_moonlight_out_spot_anim"
+release_spotanim = "spotanim.hunting_moth_moonlight_out_spot_anim_no_trail"
+# UNVERIFIED: its respawn (one capture, of the moonlight moth that wanders little)
+respawn_ticks = 11
+# UNVERIFIED: that a moth shares the potions' delay (guess from the snowy knight; the closest two moonlight moths recorded are 3 ticks apart)
+potion_delay = 3
+
+[[dbrow.hunter_butterfly_moonlight_moth_low_wander]]
+npc = "npc.moth_moonlight_low_wander"
+creature = "npc.moth_moonlight"
+jar = "obj.butterfly_jar_moonmoth"
+kind = "moth"
+level = 75
+xp = 84
+net_low = 0
+net_high = 276
+bare_low = 0
+bare_high = 276
+magic_low = 20
+magic_high = 286
+effect = 1
+effect_stat = "stat.prayer"
+effect_constant = 22
+effect_percent = 0
+hitpoints_heal = 0
+name = "moonlight moth"
+mix_two_dose = "obj.hunter_mix_moonmoth_2dose"
+mix_effect_constant = 22
+mix_one_dose = "obj.hunter_mix_moonmoth_1dose"
+# UNVERIFIED: its line (Leagues capture only)
+caught_text = "You catch and release the moonlight moth."
+caught_spotanim = "spotanim.hunting_moth_moonlight_out_spot_anim"
+release_spotanim = "spotanim.hunting_moth_moonlight_out_spot_anim_no_trail"
+respawn_ticks = 11
+# UNVERIFIED: that a moth shares the potions' delay (guess from the snowy knight; the closest two moonlight moths recorded are 3 ticks apart)
+potion_delay = 3

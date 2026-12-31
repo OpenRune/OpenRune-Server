@@ -1357,6 +1357,7 @@ respawnRate = 30
 [npc.params]
 "param.rat"=1
 "param.killcount_varp"="varp.total_rat_boss_kills"
+"param.headbar"="headbar.health_120"
 "param.boss_hp_bar_mode"=2
 "param.death_anim"="seq.npc_rat_boss_death_01"
 
@@ -1371,6 +1372,7 @@ respawnRate = 30
 [npc.params]
 "param.rat"=1
 "param.killcount_varp"="varp.total_rat_boss_kills"
+"param.headbar"="headbar.health_120"
 "param.boss_hp_bar_mode"=2
 "param.death_anim"="seq.npc_rat_boss_death_01"
 
@@ -2155,6 +2157,7 @@ defaultMode = "Wander"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.death_anim"="seq.godwars_armadyl_avatar_death"
+"param.killcount_varp"="varp.total_armadyl_kills"
 
 [[npc]]
 id = "npc.godwars_armadyl_bodyguard_geerin"
@@ -21425,6 +21428,82 @@ id = "npc.pmoon_boss_winter_storm"
 inherit = "npc.pmoon_boss_winter_storm"
 moveRestrict = "NoClip"
 defaultMode = "None"
+
+[[npc]]
+id = "npc.ii_common_impling_precursor"
+inherit = "npc.ii_common_impling_precursor"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+timer = 200
+
+[[npc]]
+id = "npc.ii_uncommon_impling_precursor"
+inherit = "npc.ii_uncommon_impling_precursor"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+timer = 200
+
+[[npc]]
+id = "npc.ii_rare_impling_precursor"
+inherit = "npc.ii_rare_impling_precursor"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+timer = 200
+
+[[npc]]
+id = "npc.ii_rare_impling_precursor_maze"
+inherit = "npc.ii_rare_impling_precursor_maze"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+timer = 200
+
+[[npc]]
+id = "npc.ii_impling_type_12_precursor"
+inherit = "npc.ii_impling_type_12_precursor"
+moveRestrict = "BlockedNormal"
+wanderRange = 100
+timer = 300
+
+[[npc]]
+id = "npc.imp_defender_no_patrol"
+inherit = "npc.imp_defender_no_patrol"
+wanderRange = 21
+timer = 1
+
+[[npc]]
+id = "npc.ii_impling_type_1_maze"
+inherit = "npc.ii_impling_type_1_maze"
+wanderRange = 10
+timer = 80
+
+[[npc]]
+id = "npc.ii_impling_type_2_maze"
+inherit = "npc.ii_impling_type_2_maze"
+wanderRange = 10
+timer = 80
+
+[[npc]]
+id = "npc.ii_impling_type_3_maze"
+inherit = "npc.ii_impling_type_3_maze"
+wanderRange = 10
+timer = 80
+
+[[npc]]
+id = "npc.ii_impling_type_4_maze"
+inherit = "npc.ii_impling_type_4_maze"
+wanderRange = 10
+
+[[npc]]
+id = "npc.ii_impling_type_5_maze"
+inherit = "npc.ii_impling_type_5_maze"
+wanderRange = 10
+timer = 80
+
+[[npc]]
+id = "npc.ii_impling_type_6_maze"
+inherit = "npc.ii_impling_type_6_maze"
+wanderRange = 10
+timer = 80
 
 [[npc]]
 id = "npc.guarddog"

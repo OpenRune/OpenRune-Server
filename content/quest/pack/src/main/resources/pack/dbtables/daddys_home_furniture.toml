@@ -1,0 +1,107 @@
+[[dbtable.daddys_home_furniture]]
+isServerOnly = true
+
+[columns]
+loc = "LOC"
+varbit = "VARBIT"
+remaining = "STRING"
+plank = "OBJ"
+plank_name = "STRING"
+planks = "INT"
+nails = { type = "INT", default = 0 }
+cloth = { type = "INT", default = 0 }
+xp = "INT"
+op = "INT"
+menu_obj = "OBJ"
+level = "INT"
+
+[[dbrow.daddys_home_furniture_kitchen_stool]]
+loc = "loc.daddyshome_stool_1"
+varbit = "varbit.daddyshome_stool_1"
+remaining = "A broken stool in the kitchen"
+plank = "obj.woodplank"
+plank_name = "plank"
+planks = 1
+nails = 2
+xp = 29
+op = 1
+menu_obj = "obj.beta_elder_wand"
+level = 1
+
+[[dbrow.daddys_home_furniture_bedroom_stool]]
+loc = "loc.daddyshome_stool_2"
+varbit = "varbit.daddyshome_stool_2"
+remaining = "A broken stool in the bedroom"
+plank = "obj.woodplank"
+plank_name = "plank"
+planks = 1
+nails = 2
+xp = 29
+op = 1
+menu_obj = "obj.beta_elder_wand"
+level = 1
+
+[[dbrow.daddys_home_furniture_chair]]
+loc = "loc.daddyshome_chair"
+varbit = "varbit.daddyshome_chair"
+remaining = "A broken chair in the bedroom"
+plank = "obj.woodplank"
+plank_name = "plank"
+planks = 2
+nails = 2
+xp = 58
+op = 1
+menu_obj = "obj.cert_beta_elder_wand"
+level = 1
+
+[[dbrow.daddys_home_furniture_kitchen_table]]
+loc = "loc.daddyshome_table_1"
+varbit = "varbit.daddyshome_table_1"
+remaining = "A broken table in the kitchen"
+plank = "obj.woodplank"
+plank_name = "plank"
+planks = 3
+nails = 4
+xp = 87
+op = 1
+menu_obj = "obj.beta_elder_maul"
+level = 1
+
+[[dbrow.daddys_home_furniture_bedroom_table]]
+loc = "loc.daddyshome_table_2"
+varbit = "varbit.daddyshome_table_2"
+remaining = "A broken table in the bedroom"
+plank = "obj.woodplank"
+plank_name = "plank"
+planks = 3
+nails = 4
+xp = 87
+op = 1
+menu_obj = "obj.beta_elder_maul"
+level = 1
+
+[[dbrow.daddys_home_furniture_bed]]
+loc = "loc.daddyshome_bed"
+varbit = "varbit.daddyshome_bed"
+remaining = "The old campbed"
+plank = "obj.daddyshome_waxwood_plank"
+plank_name = "waxwood plank"
+planks = 3
+cloth = 2
+xp = 207
+op = 1
+menu_obj = "obj.cert_beta_elder_maul"
+level = 1
+
+[[dbrow.daddys_home_furniture_carpet]]
+loc = "loc.daddyshome_carpet_middle"
+varbit = "varbit.daddyshome_carpet"
+remaining = "The rotten carpet"
+plank = "obj.woodplank"
+plank_name = "plank"
+planks = 0
+cloth = 3
+xp = 45
+op = 5
+menu_obj = "obj.placeholder_beta_elder_maul"
+level = 1

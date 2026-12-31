@@ -66,14 +66,15 @@ class DruidicRitualQuest @Inject constructor() :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            strike("Kaqemeex and the druids are preparing a ceremony to")
-            strike("purify the Varrock stone circle. I told Kaqemeex I would")
-            strike("help them.")
-            strike("The ceremony required various meats being placed in the")
-            strike("Cauldron of Thunder. I did this and gave them to Sanfew.")
-            strike("Kaqemeex then taught me the basics of the Herblore skill.")
-        }
+        finishedJournal(
+            """
+            I told Kaqemeex I would help them prepare their ceremony.
+            The ceremony required various meats being placed in the
+            Cauldron of Thunder. I did this and gave them to Sanfew.
+            Kaqemeex then taught me the basics of the skill Herblore.
+
+            """,
+        )
 
     fun stage(player: Player): Int = quest.getQuestStage(player)
 

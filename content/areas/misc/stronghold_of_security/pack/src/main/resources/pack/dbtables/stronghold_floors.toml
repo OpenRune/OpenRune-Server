@@ -1,0 +1,81 @@
+[[dbtable.stronghold_floors]]
+isServerOnly = true
+
+[columns]
+door_title = "STRING"
+door_npc = "NPC"
+door_face = "LOC"
+door_mirror = "LOC"
+portal = "LOC"
+portal_combat_level = "INT"
+start = "COORDGRID"
+reward_room = "COORDGRID"
+reward = "LOC"
+reward_coins = "INT"
+reward_text = "STRING"
+restores_all_stats = { type = "BOOLEAN", default = false }
+claimed_varbit = "VARBIT"
+emote = "STRING"
+emote_varbit = "VARBIT"
+
+[[dbrow.stronghold_floor_war]]
+door_title = "Gate of War"
+door_npc = "npc.sos_door_war"
+door_face = "loc.sos_war_door_face"
+door_mirror = "loc.sos_war_door_face_mirr"
+portal = "loc.sos_war_portal"
+portal_combat_level = 26
+start = [1861, 5241, 0]
+reward_room = [1906, 5222, 0]
+reward = "loc.sos_war_chest"
+reward_coins = 2000
+reward_text = "You open the Gift of Peace and find 2,000 coins. A great calm washes over you, restoring your hitpoints and prayer points."
+claimed_varbit = "varbit.sos_war_claimed"
+emote = "Flap"
+emote_varbit = "varbit.sos_emote_flap"
+
+[[dbrow.stronghold_floor_famine]]
+door_title = "Rickety door"
+door_npc = "npc.sos_door_fam"
+door_face = "loc.sos_fam_door_face"
+door_mirror = "loc.sos_fam_door_face_mirr"
+portal = "loc.sos_fam_portal"
+portal_combat_level = 51
+start = [2042, 5243, 0]
+reward_room = [2021, 5214, 0]
+reward = "loc.sos_fam_sack"
+reward_coins = 3000
+reward_text = "You search the Grain of Plenty and find 3,000 coins. You feel nourished, and your hitpoints and prayer points are restored."
+claimed_varbit = "varbit.sos_fam_claimed"
+emote = "Slap Head"
+emote_varbit = "varbit.sos_emote_doh"
+
+[[dbrow.stronghold_floor_pestilence]]
+door_title = "Oozing barrier"
+door_npc = "npc.sos_door_pest"
+door_face = "loc.sos_pest_door_face"
+door_mirror = "loc.sos_pest_door_face_mirr"
+portal = "loc.sos_pest_portal"
+portal_combat_level = 76
+start = [2123, 5254, 0]
+reward_room = [2144, 5279, 0]
+reward = "loc.sos_pest_chest"
+reward_coins = 5000
+reward_text = "You open the Box of Health and find 5,000 coins. The medicine inside restores all of your stats."
+restores_all_stats = true
+claimed_varbit = "varbit.sos_pest_claimed"
+emote = "Idea"
+emote_varbit = "varbit.sos_emote_idea"
+
+[[dbrow.stronghold_floor_death]]
+door_title = "Portal of Death"
+door_npc = "npc.sos_door_death"
+door_face = "loc.sos_death_door_face"
+door_mirror = "loc.sos_death_door_face_mirr"
+portal = "loc.sos_death_portal"
+start = [2362, 5214, 0]
+reward_room = [2344, 5213, 0]
+reward = "loc.sos_death_pram"
+claimed_varbit = "varbit.sos_death_claimed"
+emote = "Stamp"
+emote_varbit = "varbit.sos_emote_stamp"

@@ -1,0 +1,91 @@
+[[dbtable.farming_compost]]
+isServerOnly = true
+
+[columns]
+kind = "STRING"
+obj = "OBJ"
+xp = "INT"
+harvest_lives = "INT"
+disease_chance = "INT"
+disease_divisor = "INT"
+buckets = [
+    "OBJ",
+    "STRING",
+    "OBJ",
+]
+upgrades = [
+    "OBJ",
+    "OBJ",
+    "INT",
+    "OBJ",
+    "OBJ",
+    "INT",
+    "INT",
+    "INT",
+    "STRING",
+]
+capacity = "INT"
+charges_per_bucket = "INT"
+
+[[dbrow.farming_compost_none]]
+kind = "NONE"
+xp = 0
+harvest_lives = 3
+disease_chance = 350
+disease_divisor = 1
+capacity = 10000
+charges_per_bucket = 2
+
+[[dbrow.farming_compost_normal]]
+kind = "NORMAL"
+obj = "obj.bucket_compost"
+xp = 180
+harvest_lives = 4
+disease_chance = 175
+disease_divisor = 2
+buckets = [
+    ["obj.bucket_compost", "NORMAL", "obj.bucket_empty"],
+    ["obj.cert_bucket_compost", "NORMAL", "obj.cert_bucket_empty"],
+]
+upgrades = [
+    ["obj.bucket_compost", "obj.supercompost_potion_1", 1, "obj.bucket_supercompost", "obj.vial_empty", 0, 0, 0, "POTION"],
+    ["obj.bucket_compost", "obj.supercompost_potion_2", 1, "obj.bucket_supercompost", "obj.supercompost_potion_1", 0, 0, 0, "POTION"],
+    ["obj.bucket_compost", "obj.supercompost_potion_3", 1, "obj.bucket_supercompost", "obj.supercompost_potion_2", 0, 0, 0, "POTION"],
+    ["obj.bucket_compost", "obj.supercompost_potion_4", 1, "obj.bucket_supercompost", "obj.supercompost_potion_3", 0, 0, 0, "POTION"],
+    ["obj.bucket_compost", "obj.hosidius_saltpetre", 3, "obj.bucket_supercompost", "obj.hosidius_saltpetre", 20, 1, 4, "SALTPETRE"],
+]
+
+[[dbrow.farming_compost_super]]
+kind = "SUPER"
+obj = "obj.bucket_supercompost"
+xp = 260
+harvest_lives = 5
+disease_chance = 70
+disease_divisor = 5
+buckets = [
+    ["obj.bucket_supercompost", "SUPER", "obj.bucket_empty"],
+    ["obj.cert_bucket_supercompost", "SUPER", "obj.cert_bucket_empty"],
+]
+upgrades = [
+    "obj.bucket_supercompost",
+    "obj.fossil_volcanic_ash",
+    2,
+    "obj.bucket_ultracompost",
+    "obj.fossil_volcanic_ash",
+    11,
+    2,
+    2,
+    "ASH",
+]
+
+[[dbrow.farming_compost_ultra]]
+kind = "ULTRA"
+obj = "obj.bucket_ultracompost"
+xp = 360
+harvest_lives = 6
+disease_chance = 35
+disease_divisor = 10
+buckets = [
+    ["obj.bucket_ultracompost", "ULTRA", "obj.bucket_empty"],
+    ["obj.cert_bucket_ultracompost", "ULTRA", "obj.cert_bucket_empty"],
+]

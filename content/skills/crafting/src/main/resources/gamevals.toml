@@ -20,6 +20,7 @@ crafting_thread_uses=65452
 crafting_tanner_prices=65451
 
 [gamevals.dbtable]
+ancient_ring=60240
 crafting_facilities=65506
 crafting_hand=65505
 crafting_tanning=65504
@@ -27,6 +28,10 @@ crafting_silver=65503
 crafting_gold=65502
 
 [gamevals.dbrow]
+ancient_ring_ultor=60840
+ancient_ring_venator=60841
+ancient_ring_bellator=60842
+ancient_ring_magus=60843
 crafting_spin_ball_of_wool=64130
 crafting_spin_bow_string=64129
 crafting_spin_crossbow_string=64128

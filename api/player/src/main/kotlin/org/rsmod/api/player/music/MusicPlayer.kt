@@ -9,7 +9,7 @@ import org.rsmod.api.music.MusicRepository
 import org.rsmod.api.player.chatMesColorTag
 import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.mes
-import org.rsmod.api.player.ui.ifSetText
+import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.enumVarBit
@@ -38,6 +38,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     private var Player.musicClocks by intVarBit("varbit.music_curr_clocks")
     private var Player.musicDuration by intVarBit("varbit.music_curr_duration")
 
+    private var Player.currentTrack by intVarp("varp.music_current_track")
     private var Player.musicPlaylist by intVarp("varp.music_playlist")
     private var Player.unlockMessageDisabled by boolVarBit("varbit.music_unlock_text_toggle")
 
@@ -82,17 +83,18 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
             player.musicDuration = music.duration
         }
         player.currMusicId = music.id
+        player.currentTrack = music.rowId
 
         val fadeSpeed = if (currMusicId == 0) 0 else MUSIC_PLAY_FADE
         player.midiSong(music.midi, fadeOutSpeed = fadeSpeed, fadeInDelay = fadeSpeed)
-        player.ifSetText("component.music:now_playing_text", music.displayName)
+        refreshNowPlaying(player)
     }
 
     public fun resume(player: Player) {
         val music = repo.forId(player.currMusicId)
         if (music == null) {
             stop(player)
-            setEmptyMusicText(player)
+            refreshNowPlaying(player)
             return
         }
         player.currMusicId = 0 // Sends the midi song without fading.
@@ -102,11 +104,12 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     public fun stop(player: Player) {
         player.lastMusicId = player.currMusicId
         player.currMusicId = 0
+        player.currentTrack = NO_TRACK
         player.musicClocks = 0
         player.musicDuration = 0
         player.midiSong("midi.silence", fadeOutSpeed = MUSIC_END_FADE)
         if (player.playMode == MusicPlayMode.Manual) {
-            setEmptyMusicText(player)
+            refreshNowPlaying(player)
         }
     }
 
@@ -136,8 +139,9 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         return unlockedValue != 0
     }
 
-    private fun setEmptyMusicText(player: Player) {
-        player.ifSetText("component.music:now_playing_text", " ")
+    /** The client reads the track's name and menu options from `varp.music_current_track`. */
+    public fun refreshNowPlaying(player: Player) {
+        player.runClientScript(NOW_PLAYING_SCRIPT.asRSCM(RSCMType.CLIENTSCRIPT))
     }
 
     private fun Player.sendUnlockMessage(music: Music) {
@@ -214,7 +218,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
                 if (classicMusic != null && player.lastMusicId != classicMusic.id) {
                     unlockAndPlay(player, classicMusic)
                 } else {
-                    setEmptyMusicText(player)
+                    refreshNowPlaying(player)
                 }
             }
         }
@@ -281,11 +285,15 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         player.musicPlaylist = 0
         if (player.playMode == MusicPlayMode.Area) {
             stop(player)
+            refreshNowPlaying(player)
         }
     }
 
     public companion object {
         public const val MUSIC_PLAY_FADE: Int = 60
         public const val MUSIC_END_FADE: Int = 20
+        private const val NO_TRACK = -1
+        private const val NOW_PLAYING_SCRIPT =
+            "clientscript.[clientscript,music_now_playing_text]"
     }
 }
