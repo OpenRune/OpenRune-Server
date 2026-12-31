@@ -58,6 +58,11 @@ constructor(private val rumours: HunterRumours, private val random: GameRandom, 
             mes("Nothing interesting happens.")
             return
         }
+        if (obj.gameval == HunterLootSackScript.HUNTSMANS_KIT && !player.kit.isEmpty()) {
+            // UNVERIFIED: she takes no kit that holds items, and the line (guess: no source has a filled kit traded)
+            mes("You need to empty your huntsman's kit before you can trade it in.")
+            return
+        }
         val title = "Trade in your ${obj.name} for spare supplies?"
         if (!choice2("Yes please!", true, "No thanks.", false, title)) return
         if (invDel(inv, obj.gameval).failure) return

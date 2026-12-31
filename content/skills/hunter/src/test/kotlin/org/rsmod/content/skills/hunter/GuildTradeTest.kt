@@ -57,6 +57,22 @@ class GuildTradeTest {
     }
 
     @Test
+    fun `a filled huntsman's kit is not taken and an emptied one is`() {
+        val f = HunterFixture()
+        val type = checkNotNull(ServerCacheManager.getItem(KIT.asRSCM()))
+        f.player.inv[0] = InvObj(KIT, 1)
+        f.player.kit[0] = InvObj(ROPE, 5)
+        f.run(script, "trade", type)
+        assertEquals(1L, f.total(KIT))
+        assertEquals(5L, f.total(ROPE))
+        assertEquals(0L, f.total(HunterLootSackScript.SUPPLIES))
+        f.player.kit[0] = null
+        f.run(script, "trade", type)
+        assertEquals(0L, f.total(KIT))
+        assertEquals(1L, f.total(HunterLootSackScript.SUPPLIES))
+    }
+
+    @Test
     fun `an outfit piece gone during the prompt gives no sack`() {
         val f = HunterFixture()
         val piece = HunterLootSackScript.TRADEABLE.first()
@@ -94,6 +110,8 @@ class GuildTradeTest {
 
     companion object {
         private const val COINS = "obj.coins"
+        private const val KIT = "obj.huntsmans_kit"
+        private const val ROPE = "obj.rope"
         private const val TIPPLE = "obj.trappers_tipple"
 
         @JvmStatic

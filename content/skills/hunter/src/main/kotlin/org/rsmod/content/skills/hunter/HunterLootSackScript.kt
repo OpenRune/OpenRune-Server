@@ -59,18 +59,21 @@ constructor(
 
     // UNVERIFIED: when each torn blueprint comes (the wiki alone)
     private fun ProtectedAccess.milestones(sack: HunterLootSacksRow) {
-        val given = vars[TORN_BLUEPRINTS]
-        if (vars[COMPLETED] >= ENHANCED_MILESTONE && given and TORN_ENHANCED == 0 && !player.hasObtained(ENHANCED)) {
+        if (vars[COMPLETED] >= ENHANCED_MILESTONE && !player.hadBlueprint(TORN_ENHANCED or REGULAR_ENHANCED)) {
             give(sack, TORN_ENHANCED_BLUEPRINT, 1)
-            VarPlayerIntMapSetter.set(player, TORN_BLUEPRINTS, vars[TORN_BLUEPRINTS] or TORN_ENHANCED)
+            player.recordBlueprint(TORN_ENHANCED)
         }
         if (
-            sack.tornPerfected && vars[COMPLETED] >= PERFECTED_MILESTONE && given and TORN_PERFECTED == 0 &&
-                !player.hasObtained(PERFECTED)
+            sack.tornPerfected && vars[COMPLETED] >= PERFECTED_MILESTONE &&
+                !player.hadBlueprint(TORN_PERFECTED or REGULAR_PERFECTED)
         ) {
             give(sack, TORN_PERFECTED_BLUEPRINT, 1)
-            VarPlayerIntMapSetter.set(player, TORN_BLUEPRINTS, vars[TORN_BLUEPRINTS] or TORN_PERFECTED)
+            player.recordBlueprint(TORN_PERFECTED)
         }
+    }
+
+    private fun Player.recordBlueprint(blueprint: Int) {
+        VarPlayerIntMapSetter.set(this, BLUEPRINTS, vars[BLUEPRINTS] or blueprint)
     }
 
     private fun ProtectedAccess.uniques(sack: HunterLootSacksRow, table: RSPreRollTable<Player, DropRollItem>) {
@@ -78,6 +81,8 @@ constructor(
             if (!drop.condition(player)) continue
             val obj = drop.resolveObj(player) ?: continue
             give(sack, obj, drop.rollCount(random))
+            if (obj == ENHANCED) player.recordBlueprint(REGULAR_ENHANCED)
+            if (obj == PERFECTED) player.recordBlueprint(REGULAR_PERFECTED)
             CollectionLog.grant(player, obj)
         }
     }
@@ -86,9 +91,11 @@ constructor(
         const val HUNTER_STAT = "stat.hunter"
         const val OPEN_SYNTH = "synth.curtain_open"
 
-        const val TORN_BLUEPRINTS = "varp.hunter_rumour_torn_blueprints"
+        const val BLUEPRINTS = "varp.hunter_rumour_torn_blueprints"
         const val TORN_ENHANCED = 1
         const val TORN_PERFECTED = 2
+        const val REGULAR_ENHANCED = 4
+        const val REGULAR_PERFECTED = 8
         private val RULES = HunterLootSackRulesRow.getRow("dbrow.hunter_loot_sack_rules")
         val ENHANCED_MILESTONE: Int get() = RULES.enhancedMilestone
         val PERFECTED_MILESTONE: Int get() = RULES.perfectedMilestone

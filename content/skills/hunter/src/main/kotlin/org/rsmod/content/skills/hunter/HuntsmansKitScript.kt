@@ -28,12 +28,12 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+internal val Player.kit: Inventory
+    get() = invMap.getOrPut("inv.huntsmans_kit")
+
 class HuntsmansKitScript : PluginScript() {
     private val storable: Set<Int> =
         enum<Int, ItemServerType>("huntsmans_kit_storable").values.filterNotNull().mapTo(HashSet()) { it.id }
-
-    private val Player.kit: Inventory
-        get() = invMap.getOrPut(INV)
 
     private var ProtectedAccess.quantity: Int by intVarBit("varbit.ii_elnock_storage_selectedquantity")
 
@@ -175,7 +175,6 @@ class HuntsmansKitScript : PluginScript() {
 
     private companion object {
         const val KIT = "obj.huntsmans_kit"
-        const val INV = "inv.huntsmans_kit"
         const val MAIN = "interface.huntsmans_kit"
         const val SIDE = "interface.huntsmans_kit_side"
         const val MAIN_ITEMS = "component.huntsmans_kit:items"
