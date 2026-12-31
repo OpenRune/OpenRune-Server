@@ -1,9 +1,9 @@
 package org.rsmod.content.other.pets
 
+import dev.openrune.definition.type.VarBitType
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
-import dev.openrune.definition.type.VarBitType
 import dev.openrune.types.aconverted.EnumHelper
 import dev.openrune.types.enums.enum
 import org.rsmod.api.invtx.invAdd
