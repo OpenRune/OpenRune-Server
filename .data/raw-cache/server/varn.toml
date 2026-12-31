@@ -74,6 +74,15 @@ id = "varn.duke_after_gaze"
 id = "varn.callisto_roars"
 
 [[varn]]
+id = "varn.callisto_magic_at"
+
+[[varn]]
+id = "varn.callisto_traps_at"
+
+[[varn]]
+id = "varn.callisto_roar_at"
+
+[[varn]]
 id = "varn.poison_severity"
 
 [[varn]]

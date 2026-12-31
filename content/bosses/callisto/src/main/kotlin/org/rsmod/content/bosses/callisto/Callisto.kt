@@ -6,6 +6,9 @@ import dev.openrune.types.NpcMode
 import dev.openrune.types.ProjAnimType
 import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sign
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.BossCombat
@@ -13,6 +16,7 @@ import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.BossPluginScript
 import org.rsmod.api.bosses.runtime.encounter
 import org.rsmod.api.bosses.runtime.repeatTick
+import org.rsmod.api.bosses.runtime.suppressAttacks
 import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.combat.commons.CombatEffects
@@ -21,14 +25,12 @@ import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.npc.opPlayer2
-import org.rsmod.api.player.hit.modifier.PlayerHitModifier
-import org.rsmod.api.player.hit.modify
 import org.rsmod.api.player.hit.queueHit
-import org.rsmod.api.player.hit.queueImpactHit
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.CamShakeAxis
 import org.rsmod.api.player.output.Camera
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onAiTimer
@@ -54,7 +56,7 @@ data class BearDen(
     val multi: Boolean,
     val meleeHit: IntRange,
     val rangedMaxHit: Int,
-    val trapHit: IntRange,
+    val magicCooldown: IntRange,
     val roarSpotanim: String,
     val minX: Int,
     val maxX: Int,
@@ -80,7 +82,7 @@ val ARTIO_DEN =
         multi = false,
         meleeHit = 15..35,
         rangedMaxHit = 17,
-        trapHit = 5..8,
+        magicCooldown = 50..70,
         roarSpotanim = "spotanim.fx_callisto_enrage_small",
         minX = 1739,
         maxX = 1777,
@@ -99,7 +101,7 @@ val CALLISTO_DEN =
         multi = true,
         meleeHit = 35..55,
         rangedMaxHit = 31,
-        trapHit = 8..15,
+        magicCooldown = 30..70,
         roarSpotanim = "spotanim.fx_callisto_enrage",
         minX = 3341,
         maxX = 3377,
@@ -133,6 +135,8 @@ abstract class WildernessBear(
     private val bossId by lazy { den.bossNpc.asRSCM(RSCMType.NPC) }
     private val traps = mutableMapOf<CoordGrid, LocInfo>()
 
+    private val magicReady = varnExpired(MAGIC_AT_VARN)
+
     override val spec =
         boss(den.bossNpc) {
             stats(attackRate = RANGED_ATTACK_DELAY)
@@ -154,6 +158,7 @@ abstract class WildernessBear(
 
             val ranged =
                 ability(RANGED) {
+                    attackDelay = RANGED_ATTACK_DELAY
                     anim("seq.npc_callisto_attack_ranged01")
                     spotanim("spotanim.fx_callisto_ranged_spotanim")
                     include(
@@ -166,7 +171,11 @@ abstract class WildernessBear(
                                     Effect.Hit(
                                         damage = Accuracy(Roll(0..den.rangedMaxHit)),
                                         type = Ranged,
-                                        spotanim = "spotanim.fx_callisto_ranged_impact",
+                                    ),
+                                landing =
+                                    landingFx(
+                                        "spotanim.fx_callisto_ranged_impact",
+                                        synth = "synth.wbr_callisto_boomerrang_impact_02",
                                     ),
                             ),
                         )
@@ -184,47 +193,60 @@ abstract class WildernessBear(
 
             phase(PHASE_FIGHT) {
                 weightedSelectorRandom {
-                    +random(melee, weight = MELEE_WEIGHT, requires = WithinMeleeRange)
-                    +random(ranged, weight = RANGED_WEIGHT)
-                    +random(magic, weight = MAGIC_WEIGHT)
+                    +random(melee, weight = 1, requires = WithinMeleeRange)
+                    +random(magic, weight = 1, requires = !WithinMeleeRange and magicReady)
+                    +random(ranged, weight = 1, requires = !WithinMeleeRange and !magicReady)
                 }
             }
         }
 
     override fun ScriptContext.startup() {
-        BossCombat.register(
-            this,
-            spec,
-            deps,
-            onLethal = { deps.worldQueues.add(DEATH_ANIM_TICKS) { springAllTraps() } },
-        )
+        BossCombat.register(this, spec, deps)
         deps.extensionRegistry.register(postAttackHandler) { _, npc, _, _ -> onAttack(npc) }
         deps.extensionRegistry.register(magicHandler) { _, npc, target, _ ->
             launchMagicOrb(npc, target)
         }
         onEvent<NpcStateEvents.Spawn>(bossId) { resetFight(npc) }
-        onEvent<NpcStateEvents.Respawn> { if (npc.id == bossId) resetFight(npc) }
-        onEvent<NpcHitEvents.Impact>(bossId) { checkRoar(npc) }
-        onAiTimer(den.bossNpc) { syncFrozenRange(npc) }
+        onEvent<NpcStateEvents.Respawn> {
+            if (npc.id != bossId) return@onEvent
+            resetFight(npc)
+            npc.anim("seq.npc_callisto_spawn01")
+            deps.suppressAttacks(npc, RESPAWN_ATTACK_DELAY)
+        }
+        onEvent<NpcHitEvents.Impact>(bossId) {
+            if (npc.hitpoints > 0) checkRoar(npc)
+            else deps.worldQueues.add(DEATH_TRAP_SHUT_DELAY) { springAllTraps() }
+        }
+        onAiTimer(den.bossNpc) {
+            checkRoar(npc)
+            syncAttackRange(npc)
+        }
     }
 
     private fun resetFight(npc: Npc) {
         npc.vars[ROARS_VARN] = 0
+        npc.vars[ROAR_AT_VARN] = 0
+        npc.vars[TRAPS_AT_VARN] = 0
+        npc.vars[MAGIC_AT_VARN] = deps.mapClock.cycle + roll(FIRST_MAGIC_DELAY)
         npc.vars["varn.freeze_guaranteed"] = 1
         npc.aiTimer(1)
     }
 
-    private fun syncFrozenRange(npc: Npc) {
-        if (!CombatEffects.isFrozen(npc)) {
-            if (npc.apRangeOverride == null) return
-            npc.apRangeOverride = null
-            npc.combatTarget()?.let { npc.opPlayer2(it, aiPlayerInteractions) }
-            return
-        }
-        if (npc.mode == NpcMode.ApPlayer2 && npc.apRangeOverride != null) return
+    private fun roll(range: IntRange): Int = deps.random.of(range.first, range.last)
+
+    /** The bear chases its target, but shoots from where it stands whenever an attack is ready. */
+    private fun syncAttackRange(npc: Npc) {
         val target = npc.combatTarget() ?: return
-        npc.apRangeOverride = FROZEN_AP_RANGE
-        npc.apPlayer2(target, aiPlayerInteractions)
+        val attackReady = deps.mapClock.cycle >= (deps.encounter(npc).nextAttackTick ?: 0)
+        val shoot = CombatEffects.isFrozen(npc) || attackReady
+        if (shoot == (npc.mode == NpcMode.ApPlayer2)) return
+        if (shoot) {
+            npc.apRangeOverride = ARENA_RADIUS
+            npc.apPlayer2(target, aiPlayerInteractions)
+        } else {
+            npc.apRangeOverride = null
+            npc.opPlayer2(target, aiPlayerInteractions)
+        }
     }
 
     private fun Npc.combatTarget(): Player? =
@@ -235,24 +257,43 @@ abstract class WildernessBear(
         val roars = npc.vars[ROARS_VARN]
         val threshold = ROAR_THRESHOLDS.getOrNull(roars) ?: return
         if (npc.hitpoints * 100 >= npc.baseHitpointsLvl * threshold) return
+        val clock = deps.mapClock.cycle
+        if (clock < npc.vars[ROAR_AT_VARN]) return
 
         npc.vars[ROARS_VARN] = roars + 1
+        npc.vars[ROAR_AT_VARN] = clock + ROAR_TICKS
         npc.anim("seq.npc_callisto_enraged01")
         npc.spotanim(den.roarSpotanim)
-        deps.encounter(npc).nextAttackTick = deps.mapClock.cycle + ROAR_ATTACK_DELAY
-        deps.worldQueues.add(1) { if (npc.isValidTarget()) deployTraps(npc) }
+        CombatEffects.unfreeze(npc)
+        npc.movementLocked = true
+        deps.worldQueues.add(ROAR_TICKS) { npc.movementLocked = false }
+        deps.encounter(npc).nextAttackTick = clock + ROAR_ATTACK_DELAY
+        scheduleTraps(npc, maxOf(clock + 1, npc.vars[TRAPS_AT_VARN]))
     }
 
     private fun onAttack(npc: Npc) {
+        val clock = deps.mapClock.cycle
+        npc.vars[ROAR_AT_VARN] = clock + ROAR_AFTER_ATTACK_DELAY
         if (npc.vars[ROARS_VARN] == 0) return
-        deps.worldQueues.add(1) { if (npc.isValidTarget()) deployTraps(npc) }
+        val trapsAt = npc.vars[TRAPS_AT_VARN]
+        if (clock + 1 >= trapsAt) scheduleTraps(npc, maxOf(clock, trapsAt))
+    }
+
+    private fun scheduleTraps(npc: Npc, tick: Int) {
+        npc.vars[TRAPS_AT_VARN] = tick + TRAP_INTERVAL
+        val delay = tick - deps.mapClock.cycle
+        if (delay <= 0) deployTraps(npc)
+        else deps.worldQueues.add(delay) { if (npc.isValidTarget()) deployTraps(npc) }
     }
 
     private fun deployTraps(npc: Npc) {
         val tiles = pickTrapTiles(npc)
         if (tiles.isEmpty()) return
         val telegraph = SpotanimType("spotanim.fx_callisto_trap".asRSCM(RSCMType.SPOTANIM))
-        tiles.forEach { deps.worldRepo.spotanimMap(telegraph, it) }
+        for (tile in tiles) {
+            deps.worldRepo.spotanimMap(telegraph, tile)
+            deps.worldRepo.soundArea(tile, TRAP_SPAWN_SOUND, radius = TRAP_SPAWN_SOUND_RADIUS)
+        }
         deps.worldQueues.add(1) {
             if (!npc.isValidTarget()) return@add
             val placed = tiles.filter { it !in traps }
@@ -272,9 +313,11 @@ abstract class WildernessBear(
     }
 
     private fun pickTrapTiles(npc: Npc): Set<CoordGrid> {
+        val players = deps.playerList.count { den.contains(it.coords) }
+        val count = (players * TRAPS_PER_PLAYER).coerceIn(TRAPS_PER_PLAYER, MAX_TRAPS_PER_BATCH)
         val tiles = mutableSetOf<CoordGrid>()
         var attempts = 0
-        while (tiles.size < TRAPS_PER_BATCH && attempts++ < TRAP_TILE_ATTEMPTS) {
+        while (tiles.size < count && attempts++ < TRAP_TILE_ATTEMPTS) {
             val x = den.trapMinX + deps.random.of(den.trapMaxX - den.trapMinX + 1)
             val z = den.trapMinZ + deps.random.of(den.trapMaxZ - den.trapMinZ + 1)
             val tile = CoordGrid(x, z, BearDen.LEVEL)
@@ -303,66 +346,93 @@ abstract class WildernessBear(
         )
     }
 
-    private fun springTrap(npc: Npc, player: Player, tile: CoordGrid) {
+    private fun springTrap(
+        npc: Npc,
+        player: Player,
+        tile: CoordGrid,
+        hitDelay: Int = TRAP_HIT_DELAY,
+    ) {
         val loc = traps.remove(tile) ?: return
         deps.worldRepo.locAnim(loc, TRAP_ACTIVATE_SEQ)
+        deps.worldRepo.soundArea(tile, TRAP_HIT_SOUND, radius = TRAP_SHUT_SOUND_RADIUS)
         deps.worldQueues.add(1) { locRepo.del(loc, Int.MAX_VALUE) }
         player.mes(TRAP_MESSAGE)
+        bind(player, TRAP_BIND_TICKS)
+        player.queueHit(
+            npc,
+            hitDelay,
+            HitType.Melee,
+            roll(TRAP_DAMAGE),
+            deps.playerHitModifier,
+            penetration = MELEE_PRAYER_PENETRATION,
+        )
+    }
+
+    private fun bind(player: Player, ticks: Int) {
+        val lockTicks = max(ticks, CombatEffects.frozenTicks(player))
         player.frozen = true
         player.routeDestination.clear()
-        player.timer("timer.combat_freeze", TRAP_BIND_TICKS)
-        val damage = den.trapHit.first + deps.random.of(den.trapHit.last - den.trapHit.first + 1)
-        player.queueHit(npc, 1, HitType.Typeless, damage, deps.playerHitModifier)
+        player.timer("timer.combat_freeze", lockTicks)
     }
 
     private fun springAllTraps() {
         val sprung = traps.values.toList()
         traps.clear()
-        sprung.forEach { deps.worldRepo.locAnim(it, TRAP_ACTIVATE_SEQ) }
+        for (loc in sprung) {
+            deps.worldRepo.locAnim(loc, TRAP_ACTIVATE_SEQ)
+            deps.worldRepo.soundArea(loc.coords, TRAP_SHUT_SOUND, radius = TRAP_SHUT_SOUND_RADIUS)
+        }
         deps.worldQueues.add(1) { sprung.forEach { locRepo.del(it, Int.MAX_VALUE) } }
     }
 
     private fun launchMagicOrb(npc: Npc, target: Player) {
+        npc.vars[MAGIC_AT_VARN] = deps.mapClock.cycle + roll(den.magicCooldown)
         val spotanim = "spotanim.windblast_travel".asRSCM(RSCMType.SPOTANIM)
         val proj = ProjAnim.fromNpcToPlayer(npc, target, spotanim, MAGIC_PROJECTILE)
         deps.worldRepo.projAnim(proj)
-        target.queueImpactHit(npc, proj.serverCycles, HitType.Magic, 0, orbImpact(npc))
+        val offset = npc.size / 2 + KNOCKBACK_ORIGIN_OFFSET
+        val origin = npc.coords.translate(offset, offset)
+        deps.worldQueues.add(proj.serverCycles - 1) { orbImpact(npc, target, origin) }
     }
 
-    private fun orbImpact(npc: Npc) = PlayerHitModifier { target ->
-        if (npc.isValidTarget() && target.vars[PROTECT_FROM_MAGIC] != 1) {
-            damage = knockBack(npc, target)
-            if (den.multi) knockBackSplashed(npc, target)
-        }
-        deps.playerHitModifier.modify(this, target)
-    }
-
-    private fun knockBackSplashed(npc: Npc, target: Player) {
+    private fun orbImpact(npc: Npc, target: Player, origin: CoordGrid) {
+        if (!npc.isValidTarget() || !target.isValidTarget() || !den.contains(target.coords)) return
+        val centre = target.coords
+        orbHit(npc, target, origin)
+        if (!den.multi) return
         for (other in deps.playerList) {
             if (other === target || !other.isValidTarget()) continue
-            if (other.coords.level != target.coords.level) continue
-            if (other.coords.chebyshevDistance(target.coords) > 1) continue
-            if (other.vars[PROTECT_FROM_MAGIC] == 1) continue
-            val damage = knockBack(npc, other)
-            other.queueHit(npc, 1, HitType.Magic, damage, deps.playerHitModifier)
+            if (other.coords.level != centre.level) continue
+            if (other.coords.chebyshevDistance(centre) <= 1) orbHit(npc, other, origin)
         }
     }
 
-    /** Pushes [player] up to 3 tiles away from [npc] and returns the damage for how far they flew. */
-    private fun knockBack(npc: Npc, player: Player): Int {
-        val centre = npc.coords.translate(npc.size / 2, npc.size / 2)
-        val dx = (player.coords.x - centre.x).sign
-        val dz = (player.coords.z - centre.z).sign.let { if (it == 0 && dx == 0) 1 else it }
+    private fun orbHit(npc: Npc, player: Player, origin: CoordGrid) {
+        if (player.vars[PROTECT_FROM_MAGIC] == 1) {
+            player.queueHit(npc, BLOCKED_ORB_HIT_DELAY, HitType.Magic, 0, deps.playerHitModifier)
+            return
+        }
+        val damage = knockBack(npc, player, origin)
+        player.queueHit(npc, KNOCKBACK_HIT_DELAY, HitType.Magic, damage, deps.playerHitModifier)
+    }
+
+    /**
+     * Throws [player] up to 3 tiles away from [origin] and returns the damage, which grows with every
+     * tile a wall cuts off. A bear trap in the way also ends the flight, but only springs.
+     */
+    private fun knockBack(npc: Npc, player: Player, origin: CoordGrid): Int {
+        val start = player.coords
+        val (dx, dz) = knockBackDirection(start.x - origin.x, start.z - origin.z)
 
         val steps = StepValidator(deps.collision)
-        val start = player.coords
         var dest = start
         var moved = 0
-        while (moved < KNOCKBACK_TILES) {
+        while (moved < KNOCKBACK_TILES && (moved == 0 || dest !in traps)) {
             if (!steps.canTravel(dest.level, dest.x, dest.z, dx, dz)) break
             dest = dest.translate(dx, dz)
             moved++
         }
+        val trapped = moved > 0 && dest in traps
 
         PathingEntityCommon.exactMove(
             player,
@@ -370,31 +440,20 @@ abstract class WildernessBear(
             dest,
             EXACTMOVE_DELAY1,
             EXACTMOVE_DELAY2,
-            bearing(-dx, -dz),
+            knockBackAngle(dx, dz),
             deps.collision,
         )
         player.anim(FLYBACK_SEQ, delay = FLYBACK_SEQ_DELAY)
+        player.soundSynth("synth.wbr_callisto_white_proj_impact_02")
+        player.soundSynth("synth.wbr_callisto_player_throw_back_01")
         Camera.camShake(player, CamShakeAxis.FORWARDS_BACKWARDS, random = 2, amplitude = 10, rate = 10)
-        player.frozen = true
-        player.routeDestination.clear()
-        player.timer("timer.combat_freeze", KNOCKBACK_STUN_TICKS)
-        deps.worldQueues.add(KNOCKBACK_STUN_TICKS) {
+        bind(player, KNOCKBACK_BIND_TICKS)
+        deps.worldQueues.add(CAM_SHAKE_TICKS) {
             if (player.isSlotAssigned) Camera.camReset(player)
         }
-        return KNOCKBACK_DAMAGE[moved]
+        if (trapped) springTrap(npc, player, dest, hitDelay = KNOCKBACK_HIT_DELAY)
+        return if (trapped) KNOCKBACK_DAMAGE.last() else KNOCKBACK_DAMAGE[moved]
     }
-
-    private fun bearing(dx: Int, dz: Int): Int =
-        when {
-            dx == 0 && dz < 0 -> SOUTH
-            dx < 0 && dz < 0 -> SOUTH_WEST
-            dx < 0 && dz == 0 -> WEST
-            dx < 0 && dz > 0 -> NORTH_WEST
-            dx == 0 && dz > 0 -> NORTH
-            dx > 0 && dz > 0 -> NORTH_EAST
-            dx > 0 && dz == 0 -> EAST
-            else -> SOUTH_EAST
-        }
 
     private companion object {
         private const val PHASE_FIGHT = "fight"
@@ -403,45 +462,53 @@ abstract class WildernessBear(
         private const val MAGIC = "magic"
 
         private const val ROARS_VARN = "varn.callisto_roars"
+        private const val MAGIC_AT_VARN = "varn.callisto_magic_at"
+        private const val TRAPS_AT_VARN = "varn.callisto_traps_at"
+        private const val ROAR_AT_VARN = "varn.callisto_roar_at"
 
         private const val ARENA_RADIUS = 20
-        private const val FROZEN_AP_RANGE = 10
         private const val MELEE_PRAYER_PENETRATION = 50
-        private const val MELEE_WEIGHT = 250
-        private const val RANGED_WEIGHT = 6
-        private const val MAGIC_WEIGHT = 1
         private const val RANGED_ATTACK_DELAY = 5
         private const val MELEE_ATTACK_DELAY = 6
-        private const val ROAR_ATTACK_DELAY = 6
         private const val MAGIC_ATTACK_DELAY = 8
+        private const val RESPAWN_ATTACK_DELAY = 7
+        private val FIRST_MAGIC_DELAY = 5..15
+
+        private const val ROAR_TICKS = 4
+        private const val ROAR_ATTACK_DELAY = 6
+        private const val ROAR_AFTER_ATTACK_DELAY = 2
         private val ROAR_THRESHOLDS = listOf(66, 33)
 
         private const val TRAP_LOC = "loc.callisto_trap_loc"
         private const val TRAP_ACTIVATE_SEQ = "seq.trap_bear01_activate"
         private const val TRAP_MESSAGE = "<col=ef1020>The bear trap immobilizes you.</col>"
-        private const val TRAPS_PER_BATCH = 5
+        private const val TRAP_SPAWN_SOUND = "synth.wbr_callisto_bear_trap_spawn_01"
+        private const val TRAP_HIT_SOUND = "synth.wbr_callisto_bear_trap_impact_01"
+        private const val TRAP_SHUT_SOUND = "synth.wbr_callisto_bear_trap_shut_no_player_01"
+        private const val TRAP_SPAWN_SOUND_RADIUS = 15
+        private const val TRAP_SHUT_SOUND_RADIUS = 3
+        private const val TRAPS_PER_PLAYER = 5
+        private const val MAX_TRAPS_PER_BATCH = 10
+        private const val TRAP_INTERVAL = 6
+        private val TRAP_DAMAGE = 10..15
         private const val TRAP_TILE_ATTEMPTS = 50
-        private const val TRAP_DURATION = 49
+        private const val TRAP_DURATION = 50
         private const val TRAP_BIND_TICKS = 4
-        private const val DEATH_ANIM_TICKS = 4
+        private const val TRAP_HIT_DELAY = 2
+        private const val DEATH_TRAP_SHUT_DELAY = 5
 
         private const val PROTECT_FROM_MAGIC = "varbit.prayer_protectfrommagic"
         private const val KNOCKBACK_TILES = 3
+        private const val KNOCKBACK_ORIGIN_OFFSET = 2
+        private const val KNOCKBACK_HIT_DELAY = 4
+        private const val BLOCKED_ORB_HIT_DELAY = 2
         private val KNOCKBACK_DAMAGE = intArrayOf(50, 35, 20, 5)
         private const val FLYBACK_SEQ = "seq.human_troll_flyback_withsound"
         private const val FLYBACK_SEQ_DELAY = 20
         private const val EXACTMOVE_DELAY1 = 10
         private const val EXACTMOVE_DELAY2 = 30
-        private const val KNOCKBACK_STUN_TICKS = 3
-
-        private const val SOUTH = 0
-        private const val SOUTH_WEST = 256
-        private const val WEST = 512
-        private const val NORTH_WEST = 768
-        private const val NORTH = 1024
-        private const val NORTH_EAST = 1280
-        private const val EAST = 1536
-        private const val SOUTH_EAST = 1792
+        private const val KNOCKBACK_BIND_TICKS = 5
+        private const val CAM_SHAKE_TICKS = 3
 
         private val RANGED_PROJECTILE_CONFIG =
             ProjectileConfig(
@@ -466,3 +533,28 @@ abstract class WildernessBear(
             )
     }
 }
+
+/** Diagonal once the shorter axis is more than half the longer one, otherwise along the longer. */
+internal fun knockBackDirection(dx: Int, dz: Int): Pair<Int, Int> {
+    val shorter = min(abs(dx), abs(dz))
+    val longer = max(abs(dx), abs(dz))
+    return when {
+        longer == 0 -> 0 to 1
+        shorter * 2 > longer -> dx.sign to dz.sign
+        abs(dx) > abs(dz) -> dx.sign to 0
+        else -> 0 to dz.sign
+    }
+}
+
+private fun knockBackAngle(dx: Int, dz: Int): Int =
+    when {
+        dz > 0 && dx >= 0 -> ANGLE_SOUTH
+        dx > 0 -> ANGLE_WEST
+        dz < 0 -> ANGLE_NORTH
+        else -> ANGLE_EAST
+    }
+
+private const val ANGLE_SOUTH = 0
+private const val ANGLE_WEST = 512
+private const val ANGLE_NORTH = 1024
+private const val ANGLE_EAST = 1536
