@@ -6822,8 +6822,10 @@ respawnRate = 30
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=60
 "param.killcount_varp"="varp.total_whisperer_kills"
+"param.killcount_varp_awakened"="varp.total_whisperer_awakened_kills"
 "param.boss_hp_bar_mode"=1
 "param.death_anim"="seq.npc_whisperer_01_death_01"
+"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.whisperer_tentacle"
@@ -6850,11 +6852,13 @@ inherit = "npc.whisperer_spawn"
 maxRange = 15
 attackRange = 10
 defaultMode = "None"
-respawnRate = 30
+respawnRate = 16
 [npc.params]
 "param.killcount_varp"="varp.total_whisperer_kills"
+"param.killcount_varp_awakened"="varp.total_whisperer_awakened_kills"
 "param.boss_hp_bar_mode"=1
 "param.death_anim"="seq.npc_whisperer_01_death_01"
+"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.gemstone_crab"
@@ -18382,6 +18386,9 @@ inherit = "npc.osb10_toa_warden_elidinis_cutscene"
 [[npc]]
 id = "npc.whisperer_melee"
 inherit = "npc.whisperer_melee"
+maxRange = 15
+attackRange = 10
+defaultMode = "None"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=60
