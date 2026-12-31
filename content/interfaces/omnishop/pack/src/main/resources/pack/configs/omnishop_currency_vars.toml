@@ -1,0 +1,27 @@
+[[enum]]
+isServerOnly = true
+id = "enum.omnishop_currency_varps"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+"dbrow.omnishop_currency_omni_points" = "varp.giants_foundry_reward_shop_points"
+"dbrow.omnishop_currency_bh_points" = "varp.bh_2023_points"
+"dbrow.omnishop_currency_brew_pieces" = "varp.brew_pieces"
+"dbrow.omnishop_currency_deadman_points" = "varp.deadman_points_currency"
+"dbrow.omnishop_currency_mixology_aga" = "varp.mixology_aga_points"
+"dbrow.omnishop_currency_mixology_mox" = "varp.mixology_mox_points"
+"dbrow.omnishop_currency_mixology_lye" = "varp.mixology_lye_points"
+"dbrow.omnishop_currency_cw_plaudits" = "varp.castlewars_plaudits"
+"dbrow.omnishop_currency_ent_totems_research_points" = "varp.ent_totems_research_points"
+"dbrow.omnishop_currency_deadman_skull_points" = "varp.deadman_skull_points"
+
+[[enum]]
+isServerOnly = true
+id = "enum.omnishop_currency_varbits"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+"dbrow.omnishop_currency_tithe_points" = "varbit.hosidius_tithe_rewardpoints"
+"dbrow.omnishop_currency_tfa_supply_points" = "varbit.tfa_supply_points"

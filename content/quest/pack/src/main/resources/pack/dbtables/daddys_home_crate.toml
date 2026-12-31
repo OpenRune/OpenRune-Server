@@ -1,0 +1,34 @@
+[[dbtable.daddys_home_crate]]
+isServerOnly = true
+
+[columns]
+obj = "OBJ"
+count = "INT"
+
+[[dbrow.daddys_home_crate_planks]]
+obj = "obj.cert_woodplank"
+count = 25
+
+[[dbrow.daddys_home_crate_nails]]
+obj = "obj.nails_mithril"
+count = 50
+
+[[dbrow.daddys_home_crate_steel_bars]]
+obj = "obj.cert_steel_bar"
+count = 5
+
+[[dbrow.daddys_home_crate_oak_planks]]
+obj = "obj.cert_plank_oak"
+count = 10
+
+[[dbrow.daddys_home_crate_cloth]]
+obj = "obj.cert_cloth"
+count = 8
+
+[[dbrow.daddys_home_crate_house_tablets]]
+obj = "obj.poh_tablet_teleporttohouse"
+count = 5
+
+[[dbrow.daddys_home_crate_falador_tablet]]
+obj = "obj.poh_tablet_faladorteleport"
+count = 1

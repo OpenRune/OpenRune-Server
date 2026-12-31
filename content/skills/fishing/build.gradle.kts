@@ -6,6 +6,7 @@ plugins {
 dependencies {
     implementation(projects.api.attr)
     implementation(projects.api.death)
+    implementation(projects.api.invStorage)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.quest)
     implementation(projects.content.skills.utils)

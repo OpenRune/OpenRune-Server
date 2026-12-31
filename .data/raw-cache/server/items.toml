@@ -14104,6 +14104,7 @@ inherit = "obj.ii_magic_butterfly_net"
 weaponCategory="Spear"
 tradeable = false
 [item.params]
+"param.death_never_kept"=true
 "param.bas_walk_l"="seq.ii_human_net_walkleft"
 "param.bas_walk_r"="seq.ii_human_net_walkright"
 "param.bas_running"="seq.ii_human_net_run"
@@ -38805,6 +38806,7 @@ id = "obj.ii_jar_generator"
 inherit = "obj.ii_jar_generator"
 tradeable = false
 [item.params]
+"param.death_never_kept"=true
 "param.destroy_note_desc"="You will have to trade with Elnock to get a new jar generator."
 
 
@@ -39665,6 +39667,7 @@ inherit = "obj.piscarilius_stolen_pendant"
 tradeable = false
 [item.params]
 "param.destroy_note_desc"="You will fail Captain Khaled's task."
+"param.no_bank"=1
 
 
 [[item]]
@@ -39673,6 +39676,7 @@ inherit = "obj.piscarilius_stolen_ring"
 tradeable = false
 [item.params]
 "param.destroy_note_desc"="You will fail Captain Khaled's task."
+"param.no_bank"=1
 
 
 [[item]]
@@ -39681,6 +39685,7 @@ inherit = "obj.piscarilius_stolen_circlet"
 tradeable = false
 [item.params]
 "param.destroy_note_desc"="You will fail Captain Khaled's task."
+"param.no_bank"=1
 
 
 [[item]]
@@ -39689,6 +39694,7 @@ inherit = "obj.piscarilius_stolen_heirloom"
 tradeable = false
 [item.params]
 "param.destroy_note_desc"="You will fail Captain Khaled's task."
+"param.no_bank"=1
 
 
 [[item]]
@@ -39697,6 +39703,7 @@ inherit = "obj.piscarilius_stolen_box"
 tradeable = false
 [item.params]
 "param.destroy_note_desc"="You will fail Captain Khaled's task."
+"param.no_bank"=1
 
 
 [[item]]
@@ -49814,6 +49821,12 @@ tradeable = false
 
 
 [[item]]
+id = "obj.shark_lure_pack"
+inherit = "obj.shark_lure_pack"
+tradeable = false
+
+
+[[item]]
 id = "obj.macro_quiz_tool1"
 inherit = "obj.macro_quiz_tool1"
 dummyitem = 1
@@ -53251,6 +53264,18 @@ weaponCategory="PoweredStaff"
 "param.bas_walk_f"="seq.human_halberdwalk_f"
 "param.bas_walk_b"="seq.human_halberdwalk_b"
 
+
+[[item]]
+id = "obj.amulet_of_chemistry_imbued_charged"
+inherit = "obj.amulet_of_chemistry_imbued_charged"
+[item.params]
+"param.uncharged_variant"="obj.amulet_of_chemistry_imbued_uncharged"
+
+[[item]]
+id = "obj.amulet_of_chemistry_imbued_uncharged"
+inherit = "obj.amulet_of_chemistry_imbued_uncharged"
+[item.params]
+"param.charged_variant"="obj.amulet_of_chemistry_imbued_charged"
 
 [[item]]
 id = "obj.arceuus_corpse_goblin_initial"

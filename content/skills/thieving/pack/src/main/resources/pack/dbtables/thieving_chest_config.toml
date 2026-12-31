@@ -1,0 +1,262 @@
+[[dbtable.thieving_chest_config]]
+isServerOnly = true
+
+[columns]
+loc = "LOC"
+open_loc = "LOC"
+empty_loc = "LOC"
+level = "INT"
+xp = "INT"
+respawn_ticks = "INT"
+method = { type = "INT", default = 0 }
+needs_lockpick = { type = "BOOLEAN", default = false }
+trap_damage_scale = { type = "INT", default = 0 }
+trap_damage_base = { type = "INT", default = 0 }
+success_low = { type = "INT", default = 0 }
+success_high = { type = "INT", default = 0 }
+lockpick_bonus = { type = "INT", default = 0 }
+teleport_low = { type = "INT", default = 0 }
+teleport_high = { type = "INT", default = 0 }
+teleport = "COORDGRID"
+teleport_radius = { type = "INT", default = 0 }
+loot_delay = { type = "INT", default = 0 }
+guard = "NPC"
+xeric_teleport = { type = "BOOLEAN", default = false }
+attempt_sound = { type = "BOOLEAN", default = false }
+describe_loot = { type = "BOOLEAN", default = false }
+
+[[dbrow.thieving_chest_10_coins]]
+loc = "loc.trapchest1"
+open_loc = "loc.inacopenchest"
+empty_loc = "loc.emptytrapchest"
+level = 13
+xp = 78
+respawn_ticks = 6
+trap_damage_scale = 12
+trap_damage_base = 300
+
+[[dbrow.thieving_chest_nature_rune]]
+loc = "loc.trapchest2"
+open_loc = "loc.inacopenchest"
+empty_loc = "loc.emptytrapchest"
+level = 28
+xp = 250
+respawn_ticks = 13
+trap_damage_scale = 12
+trap_damage_base = 300
+
+[[dbrow.thieving_chest_50_coins]]
+loc = "loc.trapchest3"
+open_loc = "loc.inacopenchest"
+empty_loc = "loc.emptytrapchest"
+level = 43
+xp = 1250
+respawn_ticks = 75
+trap_damage_scale = 15
+trap_damage_base = 300
+
+[[dbrow.thieving_chest_steel_arrowtips]]
+loc = "loc.pickchest3"
+open_loc = "loc.inacopenchest"
+empty_loc = "loc.emptypickchest"
+level = 47
+xp = 1500
+respawn_ticks = 125
+needs_lockpick = true
+trap_damage_scale = 15
+trap_damage_base = 300
+
+[[dbrow.thieving_chest_blood_rune]]
+loc = "loc.trapchest4"
+open_loc = "loc.inacopenchest"
+empty_loc = "loc.emptytrapchest"
+level = 59
+xp = 2500
+respawn_ticks = 200
+trap_damage_scale = 18
+trap_damage_base = 450
+teleport = [2584, 3337, 0]
+
+[[dbrow.thieving_chest_ardougne_castle]]
+loc = "loc.trapchest5"
+open_loc = "loc.inacopenchest"
+empty_loc = "loc.emptytrapchest"
+level = 72
+xp = 5000
+respawn_ticks = 400
+trap_damage_scale = 18
+trap_damage_base = 450
+teleport = [2727, 3283, 0]
+
+[[dbrow.thieving_chest_rogues_castle]]
+loc = "loc.wilderness_rogue_chest"
+open_loc = "loc.wilderness_rogue_chest_open"
+level = 84
+xp = 7017
+respawn_ticks = 34
+trap_damage_scale = 15
+trap_damage_base = 300
+guard = "npc.wilderness_rogue"
+describe_loot = true
+
+[[dbrow.thieving_chest_dorgesh_average]]
+loc = "loc.dorgesh_average_chest_closed"
+open_loc = "loc.dorgesh_average_chest_open"
+empty_loc = "loc.dorgesh_average_chest_closed_empty"
+level = 52
+xp = 2000
+respawn_ticks = 150
+method = 1
+needs_lockpick = true
+
+[[dbrow.thieving_chest_dorgesh_rich]]
+loc = "loc.dorgesh_rich_chest_closed"
+open_loc = "loc.dorgesh_rich_chest_open"
+empty_loc = "loc.dorgesh_rich_chest_closed_empty"
+level = 78
+xp = 6500
+respawn_ticks = 500
+method = 1
+needs_lockpick = true
+
+[[dbrow.thieving_chest_isle_of_souls]]
+loc = "loc.sw_dungeon_thieving_chest_closed"
+open_loc = "loc.sw_dungeon_thieving_chest_open"
+level = 28
+xp = 1500
+respawn_ticks = 2
+method = 2
+success_low = -23
+success_high = 153
+lockpick_bonus = 26
+teleport_low = 42
+teleport_high = 42
+teleport = [2325, 2933, 0]
+teleport_radius = 3
+loot_delay = 1
+attempt_sound = true
+
+[[dbrow.thieving_chest_aldarin_villas]]
+loc = "loc.aldarin_thieving_chest"
+open_loc = "loc.aldarin_thieving_chest_open"
+level = 36
+xp = 2000
+respawn_ticks = 3
+method = 2
+success_high = 150
+lockpick_bonus = 25
+teleport_low = 73
+teleport_high = 17
+teleport = [1379, 2971, 0]
+teleport_radius = 3
+loot_delay = 2
+
+[[dbrow.thieving_chest_stone]]
+loc = "loc.molch_temple_chest_theiving"
+open_loc = "loc.molch_temple_chest_theiving_open"
+level = 64
+xp = 2800
+respawn_ticks = 2
+method = 2
+success_low = -56
+success_high = 154
+lockpick_bonus = 25
+teleport_low = 31
+teleport_high = 31
+teleport = [1314, 3679, 0]
+loot_delay = 2
+xeric_teleport = true
+
+[[dbrow.thieving_chest_rusty_dognose]]
+loc = "loc.rusty_pirate_thieving_chest_dognose"
+open_loc = "loc.rusty_pirate_thieving_chest_open"
+level = 33
+xp = 900
+respawn_ticks = 2
+method = 2
+success_low = -5
+success_high = 155
+lockpick_bonus = 25
+teleport_low = 50
+teleport_high = 20
+teleport_radius = 3
+loot_delay = 2
+
+[[dbrow.thieving_chest_rusty_vatrachos]]
+loc = "loc.rusty_pirate_thieving_chest_vatrachos"
+open_loc = "loc.rusty_pirate_thieving_chest_open"
+level = 33
+xp = 900
+respawn_ticks = 2
+method = 2
+success_low = -5
+success_high = 155
+lockpick_bonus = 25
+teleport_low = 50
+teleport_high = 20
+teleport_radius = 3
+loot_delay = 2
+
+[[dbrow.thieving_chest_tarnished_crown_jewel]]
+loc = "loc.tarnished_pirate_thieving_chest_crown_jewel"
+open_loc = "loc.tarnished_pirate_thieving_chest_open"
+level = 54
+xp = 1225
+respawn_ticks = 2
+method = 2
+success_low = -5
+success_high = 155
+lockpick_bonus = 25
+teleport_low = 50
+teleport_high = 20
+teleport = [1765, 2655, 0]
+teleport_radius = 3
+loot_delay = 2
+
+[[dbrow.thieving_chest_tarnished_shimmering_atoll]]
+loc = "loc.tarnished_pirate_thieving_chest_shimmering_atoll"
+open_loc = "loc.tarnished_pirate_thieving_chest_open"
+level = 54
+xp = 1225
+respawn_ticks = 2
+method = 2
+success_low = -5
+success_high = 155
+lockpick_bonus = 25
+teleport_low = 50
+teleport_high = 20
+teleport = [1550, 2774, 0]
+teleport_radius = 3
+loot_delay = 2
+
+[[dbrow.thieving_chest_reinforced_ynysdail]]
+loc = "loc.reinforced_pirate_thieving_chest_ynysdail"
+open_loc = "loc.reinforced_pirate_thieving_chest_open"
+level = 76
+xp = 1825
+respawn_ticks = 2
+method = 2
+success_low = -5
+success_high = 155
+lockpick_bonus = 25
+teleport_low = 50
+teleport_high = 20
+teleport = [2224, 3468, 0]
+teleport_radius = 3
+loot_delay = 2
+
+[[dbrow.thieving_chest_reinforced_brittle]]
+loc = "loc.reinforced_pirate_thieving_chest_brittle"
+open_loc = "loc.reinforced_pirate_thieving_chest_open"
+level = 76
+xp = 1825
+respawn_ticks = 2
+method = 2
+success_low = -5
+success_high = 155
+lockpick_bonus = 25
+teleport_low = 50
+teleport_high = 20
+teleport = [1956, 4060, 0]
+teleport_radius = 3
+loot_delay = 2

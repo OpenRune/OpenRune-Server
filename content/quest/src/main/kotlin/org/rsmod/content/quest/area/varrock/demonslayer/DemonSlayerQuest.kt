@@ -96,14 +96,17 @@ constructor(private val objRepo: ObjRepository, private val scenes: DemonSlayerS
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            strike("I spoke to Aris in Varrock Square who saw my future.")
-            strike("Unfortunately it involved killing a demon who nearly")
-            strike("destroyed Varrock over 150 years ago.")
-            strike("I reclaimed the magical sword Silverlight from Sir Prysin.")
-            strike("Using its power I managed to destroy the demon Delrith")
-            strike("like the great hero Wally did many years before.")
-        }
+        finishedJournal(
+            """
+            I spoke to Aris in Varrock Square who saw my future.
+            Unfortunately it involved killing a demon who nearly
+            destroyed Varrock over 150 years ago.
+
+            I reclaimed the magical sword Silverlight from Sir Prysin.
+            Using its power I managed to destroy the demon Delrith like
+            the great hero Wally did many years before.
+            """,
+        )
 
     fun stage(player: Player): Int = quest.getQuestStage(player)
 

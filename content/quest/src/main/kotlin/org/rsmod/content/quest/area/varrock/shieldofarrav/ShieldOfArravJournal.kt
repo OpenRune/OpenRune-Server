@@ -41,6 +41,17 @@ internal object ShieldOfArravJournal {
     fun writeComplete(journal: QuestJournalBuilder, player: Player) {
         with(journal) {
             val phoenix = player.phoenixGang >= PHOENIX_COMPLETE
+            strike(plain(READ_BOOK))
+            strike(plain(RELDO_GANGS_DONE))
+            if (phoenix) {
+                strike(plain(BARAEK_PAID))
+                strike(plain(STRAVEN_TASK_DONE))
+                strike(plain(PHOENIX_JOINED))
+            } else {
+                strike(plain(CHARLIE_MET))
+                strike(plain(KATRINE_TASK_DONE))
+                strike(plain(BLACKARM_JOINED))
+            }
             strike(plain(museum(phoenix, MuseumStep.CERTIFICATE_MADE, finished = true)))
             strike(plain(ROALD_REWARDED))
         }

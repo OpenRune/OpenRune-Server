@@ -1,0 +1,243 @@
+[[dbtable.fletching_assembly]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Make"
+
+[columns]
+ticks = "INT"
+tool = "OBJ"
+message = "STRING"
+menu = "INT"
+sound = "STRING"
+first_ticks = "INT"
+menu_slot = "INT"
+menu_label = "STRING"
+menu_title = "STRING"
+knife_after = "INT"
+output_max = "INT"
+slayer_unlock = "INT"
+quest = "STRING"
+quest_var = "STRING"
+quest_stage = "INT"
+exact_tool = "BOOLEAN"
+
+[[dbrow.fletching_ogre_arrow_from_ogre_headless_arrow]]
+input = [["obj.ogre_headless_arrow", 6], ["obj.wolfbone_arrowheads", 6]]
+statReq = ["stat.fletching", 5]
+xp = 60
+output = [["obj.ogre_arrow", 6]]
+ticks = 2
+message = "You attach arrowtips to {count} flighted ogre arrows."
+menu = 2
+
+[[dbrow.fletching_zogre_brutal_bronze_from_nails_bronze]]
+input = [["obj.nails_bronze", 6], ["obj.ogre_headless_arrow", 6]]
+statReq = ["stat.fletching", 7]
+xp = 84
+output = [["obj.zogre_brutal_bronze", 6]]
+ticks = 2
+tool = "obj.hammer"
+message = "You hammer the nails into {count} flighted ogre arrows."
+menu = 2
+
+[[dbrow.fletching_xbows_crossbow_unstrung_bronze_from_xbows_crossbow_limbs_bronze]]
+input = ["obj.xbows_crossbow_limbs_bronze", "obj.xbows_crossbow_stock_wood"]
+statReq = ["stat.fletching", 9]
+xp = 120
+output = "obj.xbows_crossbow_unstrung_bronze"
+ticks = 2
+tool = "obj.hammer"
+message = "You attach the limbs to the stock."
+menu = 22
+
+[[dbrow.fletching_zogre_brutal_iron_from_ogre_headless_arrow]]
+input = [["obj.ogre_headless_arrow", 6], ["obj.nails_iron", 6]]
+statReq = ["stat.fletching", 18]
+xp = 156
+output = [["obj.zogre_brutal_iron", 6]]
+ticks = 2
+tool = "obj.hammer"
+message = "You hammer the nails into {count} flighted ogre arrows."
+menu = 2
+
+[[dbrow.fletching_xbows_crossbow_unstrung_blurite_from_xbows_crossbow_limbs_blurite]]
+input = ["obj.xbows_crossbow_limbs_blurite", "obj.xbows_crossbow_stock_oak"]
+statReq = ["stat.fletching", 24]
+xp = 320
+output = "obj.xbows_crossbow_unstrung_blurite"
+ticks = 2
+tool = "obj.hammer"
+message = "You attach the limbs to the stock."
+menu = 22
+
+[[dbrow.fletching_zogre_brutal_steel_from_ogre_headless_arrow]]
+input = [["obj.ogre_headless_arrow", 6], ["obj.nails", 6]]
+statReq = ["stat.fletching", 33]
+xp = 306
+output = [["obj.zogre_brutal_steel", 6]]
+ticks = 2
+tool = "obj.hammer"
+message = "You hammer the nails into {count} flighted ogre arrows."
+menu = 2
+
+[[dbrow.fletching_zogre_brutal_black_from_nails_black]]
+input = [["obj.nails_black", 6], ["obj.ogre_headless_arrow", 6]]
+statReq = ["stat.fletching", 38]
+xp = 390
+output = [["obj.zogre_brutal_black", 6]]
+ticks = 2
+tool = "obj.hammer"
+message = "You hammer the nails into {count} flighted ogre arrows."
+menu = 2
+
+[[dbrow.fletching_xbows_crossbow_unstrung_iron_from_xbows_crossbow_limbs_iron]]
+input = ["obj.xbows_crossbow_limbs_iron", "obj.xbows_crossbow_stock_willow"]
+statReq = ["stat.fletching", 39]
+xp = 440
+output = "obj.xbows_crossbow_unstrung_iron"
+ticks = 2
+tool = "obj.hammer"
+message = "You attach the limbs to the stock."
+menu = 22
+
+[[dbrow.fletching_xbows_crossbow_unstrung_steel_from_xbows_crossbow_limbs_steel]]
+input = ["obj.xbows_crossbow_limbs_steel", "obj.xbows_crossbow_stock_teak"]
+statReq = ["stat.fletching", 46]
+xp = 540
+output = "obj.xbows_crossbow_unstrung_steel"
+ticks = 2
+tool = "obj.hammer"
+message = "You attach the limbs to the stock."
+menu = 22
+
+[[dbrow.fletching_zogre_brutal_mithril_from_ogre_headless_arrow]]
+input = [["obj.ogre_headless_arrow", 6], ["obj.nails_mithril", 6]]
+statReq = ["stat.fletching", 49]
+xp = 450
+output = [["obj.zogre_brutal_mithril", 6]]
+ticks = 2
+tool = "obj.hammer"
+message = "You hammer the nails into {count} flighted ogre arrows."
+menu = 2
+
+[[dbrow.fletching_xbows_crossbow_unstrung_mithril_from_xbows_crossbow_stock_maple]]
+input = ["obj.xbows_crossbow_stock_maple", "obj.xbows_crossbow_limbs_mithril"]
+statReq = ["stat.fletching", 54]
+xp = 640
+output = "obj.xbows_crossbow_unstrung_mithril"
+ticks = 2
+tool = "obj.hammer"
+message = "You attach the limbs to the stock."
+menu = 22
+
+[[dbrow.fletching_xbows_crossbow_unstrung_adamantite_from_xbows_crossbow_limbs_adamantite]]
+input = ["obj.xbows_crossbow_limbs_adamantite", "obj.xbows_crossbow_stock_mahogany"]
+statReq = ["stat.fletching", 61]
+xp = 820
+output = "obj.xbows_crossbow_unstrung_adamantite"
+ticks = 2
+tool = "obj.hammer"
+message = "You attach the limbs to the stock."
+menu = 22
+
+[[dbrow.fletching_zogre_brutal_adamant_from_nails_adamant]]
+input = [["obj.nails_adamant", 6], ["obj.ogre_headless_arrow", 6]]
+statReq = ["stat.fletching", 62]
+xp = 612
+output = [["obj.zogre_brutal_adamant", 6]]
+ticks = 2
+tool = "obj.hammer"
+message = "You hammer the nails into {count} flighted ogre arrows."
+menu = 2
+
+[[dbrow.fletching_xbows_crossbow_unstrung_runite_from_xbows_crossbow_limbs_runite]]
+input = ["obj.xbows_crossbow_limbs_runite", "obj.xbows_crossbow_stock_yew"]
+statReq = ["stat.fletching", 69]
+xp = 1000
+output = "obj.xbows_crossbow_unstrung_runite"
+ticks = 2
+tool = "obj.hammer"
+message = "You attach the limbs to the stock."
+menu = 22
+
+[[dbrow.fletching_zogre_brutal_rune_from_ogre_headless_arrow]]
+input = [["obj.ogre_headless_arrow", 6], ["obj.nails_rune", 6]]
+statReq = ["stat.fletching", 77]
+xp = 750
+output = [["obj.zogre_brutal_rune", 6]]
+ticks = 2
+tool = "obj.hammer"
+message = "You hammer the nails into {count} flighted ogre arrows."
+menu = 2
+
+[[dbrow.fletching_xbows_crossbow_unstrung_dragon_from_xbows_crossbow_limbs_dragon]]
+input = ["obj.xbows_crossbow_limbs_dragon", "obj.xbows_crossbow_stock_magic"]
+statReq = ["stat.fletching", 78]
+xp = 1350
+output = "obj.xbows_crossbow_unstrung_dragon"
+ticks = 2
+tool = "obj.hammer"
+message = "You attach the limbs to the stock."
+menu = 22
+
+[[dbrow.fletching_ballista_incomplete_light_from_ballista_limbs]]
+input = ["obj.ballista_frame_light", "obj.ballista_limbs"]
+statReq = ["stat.fletching", 47]
+xp = 150
+output = "obj.ballista_incomplete_light"
+ticks = 0
+tool = "obj.hammer"
+message = "You attach the limbs to the frame."
+
+[[dbrow.fletching_ballista_unstrung_light_from_ballista_spring]]
+input = ["obj.ballista_incomplete_light", "obj.ballista_spring"]
+statReq = ["stat.fletching", 47]
+xp = 150
+output = "obj.ballista_unstrung_light"
+ticks = 0
+message = "You fit the spring to the ballista."
+
+[[dbrow.fletching_light_ballista_from_ballista_rope]]
+input = ["obj.ballista_rope", "obj.ballista_unstrung_light"]
+statReq = ["stat.fletching", 47]
+xp = 3000
+output = "obj.light_ballista"
+ticks = 0
+message = "You string the ballista with the monkey tail."
+
+[[dbrow.fletching_ballista_incomplete_heavy_from_ballista_limbs]]
+input = ["obj.ballista_frame_heavy", "obj.ballista_limbs"]
+statReq = ["stat.fletching", 72]
+xp = 300
+output = "obj.ballista_incomplete_heavy"
+ticks = 0
+tool = "obj.hammer"
+message = "You attach the limbs to the frame."
+
+[[dbrow.fletching_ballista_unstrung_heavy_from_ballista_spring]]
+input = ["obj.ballista_incomplete_heavy", "obj.ballista_spring"]
+statReq = ["stat.fletching", 72]
+xp = 300
+output = "obj.ballista_unstrung_heavy"
+ticks = 0
+message = "You fit the spring to the ballista."
+
+[[dbrow.fletching_heavy_ballista_from_ballista_rope]]
+input = ["obj.ballista_rope", "obj.ballista_unstrung_heavy"]
+statReq = ["stat.fletching", 72]
+xp = 6000
+output = "obj.heavy_ballista"
+ticks = 0
+message = "You string the ballista with the monkey tail."
+
+[[dbrow.fletching_hunting_crossbow_sunlight_from_hunting_antelopesun_horn]]
+input = ["obj.hunting_antelopesun_horn", "obj.hunting_crossbow"]
+statReq = ["stat.fletching", 74]
+xp = 0
+output = "obj.hunting_crossbow_sunlight"
+ticks = 0
+# UNVERIFIED: no animation or sound as it is made (guess).
+message = "You create a Sunlight Hunters' Crossbow."
+tool = "obj.chisel"

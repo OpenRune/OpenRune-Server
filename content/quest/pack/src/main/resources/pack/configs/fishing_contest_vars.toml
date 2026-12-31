@@ -1,0 +1,12 @@
+[[varbit]]
+isServerOnly = true
+id = "varbit.fishing_contest_progress"
+varp = "varp.fishingcompo"
+startBit = 0
+endBit = 2
+
+[[varp]]
+isServerOnly = true
+id = "varp.fishing_contest_catches"
+scope = "Perm"
+transmit = "Never"

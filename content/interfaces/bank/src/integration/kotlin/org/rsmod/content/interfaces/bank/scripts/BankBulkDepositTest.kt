@@ -22,7 +22,7 @@ class BankBulkDepositTest {
         worn: Boolean,
         fullStackSlot: Int,
         state: GameTestState,
-    ) = state.runGameTest(BankInvScript::class) {
+    ) = state.runBankTest {
         val stackable = itemType("obj.coins")
         val other = itemType("obj.bronze_sword")
         val deposit = itemType("obj.bronze_dagger")
@@ -68,7 +68,7 @@ class BankBulkDepositTest {
     fun `bulk deposit into an existing stack reuses an interior hole`(
         worn: Boolean,
         state: GameTestState,
-    ) = state.runGameTest(BankInvScript::class) {
+    ) = state.runBankTest {
             val bank = openBank(player)
             bank[0] = InvObj("obj.coins", 10)
             bank[2] = InvObj("obj.bronze_dagger", 20)
@@ -102,7 +102,7 @@ class BankBulkDepositTest {
         worn: Boolean,
         freeSlots: Int,
         state: GameTestState,
-    ) = state.runGameTest(BankInvScript::class) {
+    ) = state.runBankTest {
         val bank = openBank(player)
         bank[0] = InvObj("obj.coins", Int.MAX_VALUE - 2)
         bank[1] = InvObj("obj.bronze_sword", 10)
@@ -145,7 +145,7 @@ class BankBulkDepositTest {
     fun `bulk deposit closes unused reservation before the following tab`(
         worn: Boolean,
         state: GameTestState,
-    ) = state.runGameTest(BankInvScript::class) {
+    ) = state.runBankTest {
         val restricted = firstObjType {
             it.resolvedDummyitem == Dummyitem.GraphicOnly && it.param(params.no_bank) == 0
         }
@@ -188,7 +188,7 @@ class BankBulkDepositTest {
         worn: Boolean,
         includeBankable: Boolean,
         state: GameTestState,
-    ) = state.runGameTest(BankInvScript::class) {
+    ) = state.runBankTest {
         val unbankable = firstObjType { it.param(params.no_bank) != 0 }
         val bank = openBank(player)
         bank[0] = InvObj("obj.coins", 10)

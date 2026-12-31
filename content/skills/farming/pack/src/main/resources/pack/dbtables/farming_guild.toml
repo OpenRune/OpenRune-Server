@@ -1,0 +1,59 @@
+[[dbtable.farming_guild]]
+isServerOnly = true
+
+[columns]
+gates = [
+    "INT",
+    "COORDGRID",
+    "COORDGRID",
+    "STRING",
+    "INT",
+]
+entrance = [
+    "LOC",
+    "LOC",
+    "COORDGRID",
+    "COORDGRID",
+    "INT",
+]
+
+[[dbrow.farming_guild]]
+gates = [
+    [
+        1,
+        [1248, 3723, 0],
+        [1249, 3723, 0],
+        "NORTH",
+        45,
+    ],
+    [
+        2,
+        [1244, 3729, 0],
+        [1244, 3730, 0],
+        "WEST",
+        65,
+    ],
+    [
+        3,
+        [1248, 3745, 0],
+        [1249, 3745, 0],
+        "NORTH",
+        85,
+    ],
+]
+entrance = [
+    [
+        "loc.kebos_farming_guild_door_left_closed",
+        "loc.kebos_farming_guild_door_left_open",
+        [1248, 3723, 0],
+        [1248, 3722, 0],
+        0,
+    ],
+    [
+        "loc.kebos_farming_guild_door_right_closed",
+        "loc.kebos_farming_guild_door_right_open",
+        [1249, 3723, 0],
+        [1249, 3722, 0],
+        2,
+    ],
+]

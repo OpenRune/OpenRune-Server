@@ -441,13 +441,6 @@ constructor(
         return spawnCoords.chebyshevDistance(target) <= type.maxRange
     }
 
-    private fun Npc.isWithinMaxOpRange(target: PathingEntity): Boolean {
-        if (level != target.level) {
-            return false
-        }
-        return spawnCoords.chebyshevDistance(target.coords) <= type.maxRange + type.attackRange
-    }
-
     private fun Npc.shouldCancelChase(): Boolean {
         return hasMovedThisCycle && !visType.giveChase
     }
@@ -574,4 +567,11 @@ constructor(
             accessLauncher.launch(npc) { eventBus.publish(this, ap) }
         }
     }
+}
+
+internal fun Npc.isWithinMaxOpRange(target: PathingEntity): Boolean {
+    if (level != target.level) {
+        return false
+    }
+    return spawnCoords.chebyshevDistance(target.coords) <= type.maxRange + type.attackRange
 }

@@ -53,15 +53,18 @@ constructor(
         }
 
         val slotlessKept = allCarried.filter { isSlotlessKept(it, rules) }
-        val neverKept = allCarried.filter { isNeverKeptInternal(it, rules) }
+        val neverKept = allCarried.filter { isNeverKept(it, rules) }
         val normal = allCarried - slotlessKept.toSet() - neverKept.toSet()
 
         if (handling.untradeableHandling == UntradeableHandling.KEEP) {
-            return selectInstanceDrops(slotlessKept, normal, handling)
+            return selectInstanceDrops(slotlessKept, neverKept, normal, handling)
         }
 
         val keptNormal = normal.take(handling.keepCount)
-        val lost = normal.drop(handling.keepCount).filterNot { handling.deleteSupplies && isDeletedSupply(it) }
+        val (deletedSupplies, lost) =
+            normal.drop(handling.keepCount).partition {
+                handling.deleteSupplies && isDeletedSupply(it)
+            }
 
         val (supply, lostRemainder) = if (handling.supplyPile) {
             lost.partition { isSupplyPileItem(it) }
@@ -76,10 +79,12 @@ constructor(
         } else 0L
 
         return DeathDropResult(
-            kept = slotlessKept + keptNormal,
+            alwaysKept = slotlessKept,
+            protectedItems = keptNormal,
             supplyPile = supply,
             lostTradeable = lostTradeable,
             lostUntradeable = lostUntradeable,
+            deleted = neverKept + deletedSupplies,
             coinsForKiller = coinsForKiller,
         )
     }
@@ -91,6 +96,7 @@ constructor(
 
     private fun selectInstanceDrops(
         slotlessKept: List<InvObj>,
+        neverKept: List<InvObj>,
         normal: List<InvObj>,
         handling: PlayerDeathHandling,
     ): DeathDropResult {
@@ -98,10 +104,12 @@ constructor(
         val keptTradeables = tradeables.take(handling.keepCount)
         val lostTradeables = tradeables.drop(handling.keepCount)
         return DeathDropResult(
-            kept = slotlessKept + untradeablesKept + keptTradeables,
+            alwaysKept = slotlessKept + untradeablesKept,
+            protectedItems = keptTradeables,
             supplyPile = emptyList(),
             lostTradeable = lostTradeables,
             lostUntradeable = emptyList(),
+            deleted = neverKept,
             coinsForKiller = 0L,
         )
     }
@@ -112,7 +120,7 @@ constructor(
         rules: DeathDropRules,
     ): DeathDropResult {
         val slotlessKept = allCarried.filter { isSlotlessKept(it, rules) }
-        val neverKept = allCarried.filter { isNeverKeptInternal(it, rules) }
+        val neverKept = allCarried.filter { isNeverKept(it, rules) }
         val rest = allCarried - slotlessKept.toSet() - neverKept.toSet()
 
         val (supply, remaining) = if (handling.supplyPile) {
@@ -122,10 +130,12 @@ constructor(
         }
 
         return DeathDropResult(
-            kept = slotlessKept,
+            alwaysKept = slotlessKept,
+            protectedItems = emptyList(),
             supplyPile = supply,
             lostTradeable = remaining,
             lostUntradeable = emptyList(),
+            deleted = neverKept,
             coinsForKiller = 0L,
         )
     }
@@ -191,16 +201,16 @@ constructor(
         }
     }
 
+    public fun usesGrave(handling: PlayerDeathHandling): Boolean =
+        handling.grave != null && config.gameplay.gravestones.enabled
+
     private fun storeInGrave(
         player: Player,
         coords: CoordGrid,
         handling: PlayerDeathHandling,
         lost: List<InvObj>,
     ): List<InvObj> {
-        if (!config.gameplay.gravestones.enabled) {
-            return lost
-        }
-        val grave = handling.grave ?: return lost
+        val grave = handling.grave?.takeIf { usesGrave(handling) } ?: return lost
         val hook = graveHooks.firstOrNull() ?: return lost
         // Called with nothing lost too: a death still prunes an existing grave.
         return hook.store(player, coords, grave, lost)
@@ -284,9 +294,7 @@ constructor(
         return false
     }
 
-    public fun isNeverKept(obj: InvObj, rules: DeathDropRules): Boolean = isNeverKeptInternal(obj, rules)
-
-    private fun isNeverKeptInternal(obj: InvObj, rules: DeathDropRules): Boolean {
+    private fun isNeverKept(obj: InvObj, rules: DeathDropRules): Boolean {
         val type = getInvObj(obj)
         if (type.param(params.death_never_kept)) return true
         if (rules.isPvpDeath && isRunePouch(type.internalName)) return true
@@ -315,7 +323,7 @@ constructor(
     private fun effectiveDeathValue(type: dev.openrune.types.ItemServerType): Long =
         (marketPrices[type] ?: type.cost).toLong().coerceAtLeast(1)
 
-    private fun untradeableConversionValue(obj: InvObj): Long {
+    public fun untradeableConversionValue(obj: InvObj): Long {
         val type = getInvObj(obj)
         val override = type.paramOrNull(params.death_pvp_coin_value)
         if (override != null && override > 0) return override.toLong()
@@ -323,12 +331,17 @@ constructor(
     }
 
     public data class DeathDropResult(
-        val kept: List<InvObj>,
+        /** Kept without counting towards the protected items. */
+        val alwaysKept: List<InvObj>,
+        val protectedItems: List<InvObj>,
         val supplyPile: List<InvObj>,
         val lostTradeable: List<InvObj>,
         val lostUntradeable: List<InvObj>,
+        val deleted: List<InvObj>,
         val coinsForKiller: Long,
-    )
+    ) {
+        val kept: List<InvObj> = alwaysKept + protectedItems
+    }
 
     public companion object {
         public const val DROP_DURATION_STANDARD: Int = 6000

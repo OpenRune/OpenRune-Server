@@ -1,0 +1,298 @@
+[[dbtable.dogs]]
+isServerOnly = true
+
+[columns]
+breed = "DBROW"
+colour = "STRING"
+puppy_obj = "OBJ"
+puppy_npc = "NPC"
+dog_obj = "OBJ"
+dog_npc = "NPC"
+
+[[dbrow.dog_labrador_yellow]]
+breed = "dbrow.labrador"
+colour = "Golden"
+puppy_obj = "obj.labrador_yellow_puppy_object"
+puppy_npc = "npc.labrador_yellow_puppy"
+dog_obj = "obj.labrador_yellow_object"
+dog_npc = "npc.labrador_yellow"
+
+[[dbrow.dog_labrador_brown]]
+breed = "dbrow.labrador"
+colour = "Chocolate"
+puppy_obj = "obj.labrador_choco_puppy_object"
+puppy_npc = "npc.labrador_choco_puppy"
+dog_obj = "obj.labrador_brown_object"
+dog_npc = "npc.labrador_brown"
+
+[[dbrow.dog_labrador_black]]
+breed = "dbrow.labrador"
+colour = "Black"
+puppy_obj = "obj.labrador_black_puppy_object"
+puppy_npc = "npc.labrador_black_puppy"
+dog_obj = "obj.labrador_black_object"
+dog_npc = "npc.labrador_black"
+
+[[dbrow.dog_pug_fawn]]
+breed = "dbrow.pug"
+colour = "Fawn"
+puppy_obj = "obj.pug_fawn_puppy_object"
+puppy_npc = "npc.pug_fawn_puppy"
+dog_obj = "obj.pug_fawn_object"
+dog_npc = "npc.pug_fawn"
+
+[[dbrow.dog_pug_black]]
+breed = "dbrow.pug"
+colour = "Black"
+puppy_obj = "obj.pug_black_puppy_object"
+puppy_npc = "npc.pug_black_puppy"
+dog_obj = "obj.pug_black_object"
+dog_npc = "npc.pug_black"
+
+[[dbrow.dog_pug_brown]]
+breed = "dbrow.pug"
+colour = "Brown"
+puppy_obj = "obj.pug_brown_puppy_object"
+puppy_npc = "npc.pug_brown_puppy"
+dog_obj = "obj.pug_brown_object"
+dog_npc = "npc.pug_brown"
+
+[[dbrow.dog_spaniel_red]]
+breed = "dbrow.spaniel"
+colour = "Red"
+puppy_obj = "obj.spaniel_red_puppy_object"
+puppy_npc = "npc.spaniel_red_puppy"
+dog_obj = "obj.spaniel_red_object"
+dog_npc = "npc.spaniel_red"
+
+[[dbrow.dog_spaniel_white]]
+breed = "dbrow.spaniel"
+colour = "White"
+puppy_obj = "obj.spaniel_white_puppy_object"
+puppy_npc = "npc.spaniel_white_puppy"
+dog_obj = "obj.spaniel_white_object"
+dog_npc = "npc.spaniel_white"
+
+[[dbrow.dog_spaniel_black]]
+breed = "dbrow.spaniel"
+colour = "Black"
+puppy_obj = "obj.spaniel_black_puppy_object"
+puppy_npc = "npc.spaniel_black_puppy"
+dog_obj = "obj.spaniel_black_object"
+dog_npc = "npc.spaniel_black"
+
+[[dbrow.dog_shepard_toasted]]
+breed = "dbrow.shepard"
+colour = "Toasted"
+puppy_obj = "obj.shepard_toasted_puppy_object"
+puppy_npc = "npc.shepard_toasted_puppy"
+dog_obj = "obj.shepard_toasted_object"
+dog_npc = "npc.shepard_toasted"
+
+[[dbrow.dog_shepard_merle]]
+breed = "dbrow.shepard"
+colour = "Merle"
+puppy_obj = "obj.shepard_merle_puppy_object"
+puppy_npc = "npc.shepard_merle_puppy"
+dog_obj = "obj.shepard_merle_object"
+dog_npc = "npc.shepard_merle"
+
+[[dbrow.dog_shepard_choco]]
+breed = "dbrow.shepard"
+colour = "Chocolate"
+puppy_obj = "obj.shepard_choco_puppy_object"
+puppy_npc = "npc.shepard_choco_puppy"
+dog_obj = "obj.shepard_choco_object"
+dog_npc = "npc.shepard_choco"
+
+[[dbrow.dog_collie_bw]]
+breed = "dbrow.collie"
+colour = "Black & White"
+puppy_obj = "obj.collie_bw_puppy_object"
+puppy_npc = "npc.collie_bw_puppy"
+dog_obj = "obj.collie_bw_object"
+dog_npc = "npc.collie_bw"
+
+[[dbrow.dog_collie_choco]]
+breed = "dbrow.collie"
+colour = "Chocolate"
+puppy_obj = "obj.collie_choco_puppy_object"
+puppy_npc = "npc.collie_choco_puppy"
+dog_obj = "obj.collie_choco_object"
+dog_npc = "npc.collie_choco"
+
+[[dbrow.dog_collie_merle]]
+breed = "dbrow.collie"
+colour = "Merle"
+puppy_obj = "obj.collie_merle_puppy_object"
+puppy_npc = "npc.collie_merle_puppy"
+dog_obj = "obj.collie_merle_object"
+dog_npc = "npc.collie_merle"
+
+[[dbrow.dog_chihuahua_tan]]
+breed = "dbrow.chihuahua"
+colour = "Tan"
+puppy_obj = "obj.chihuahua_tan_puppy_object"
+puppy_npc = "npc.chihuahua_tan_puppy"
+dog_obj = "obj.chihuahua_tan_object"
+dog_npc = "npc.chihuahua_tan"
+
+[[dbrow.dog_chihuahua_toasted]]
+breed = "dbrow.chihuahua"
+colour = "Toasted"
+puppy_obj = "obj.chihuahua_toasted_puppy_object"
+puppy_npc = "npc.chihuahua_toasted_puppy"
+dog_obj = "obj.chihuahua_toasted_object"
+dog_npc = "npc.chihuahua_toasted"
+
+[[dbrow.dog_chihuahua_white]]
+breed = "dbrow.chihuahua"
+colour = "White"
+puppy_obj = "obj.chihuahua_white_puppy_object"
+puppy_npc = "npc.chihuahua_white_puppy"
+dog_obj = "obj.chihuahua_white_object"
+dog_npc = "npc.chihuahua_white"
+
+[[dbrow.dog_corgi_tan]]
+breed = "dbrow.corgi"
+colour = "Tan"
+puppy_obj = "obj.corgi_tan_puppy_object"
+puppy_npc = "npc.corgi_tan_puppy"
+dog_obj = "obj.corgi_tan_object"
+dog_npc = "npc.corgi_tan"
+
+[[dbrow.dog_corgi_toasted]]
+breed = "dbrow.corgi"
+colour = "Toasted"
+puppy_obj = "obj.corgi_toasted_puppy_object"
+puppy_npc = "npc.corgi_toasted_puppy"
+dog_obj = "obj.corgi_toasted_object"
+dog_npc = "npc.corgi_toasted"
+
+[[dbrow.dog_corgi_yellow]]
+breed = "dbrow.corgi"
+colour = "Fawn"
+puppy_obj = "obj.corgi_yellow_puppy_object"
+puppy_npc = "npc.corgi_yellow_puppy"
+dog_obj = "obj.corgi_yellow_object"
+dog_npc = "npc.corgi_yellow"
+
+[[dbrow.dog_greyhound_grey]]
+breed = "dbrow.greyhound"
+colour = "Grey"
+puppy_obj = "obj.greyhound_grey_puppy_object"
+puppy_npc = "npc.greyhound_grey_puppy"
+dog_obj = "obj.greyhound_grey_object"
+dog_npc = "npc.greyhound_grey"
+
+[[dbrow.dog_greyhound_cream]]
+breed = "dbrow.greyhound"
+colour = "Cream"
+puppy_obj = "obj.greyhound_cream_puppy_object"
+puppy_npc = "npc.greyhound_cream_puppy"
+dog_obj = "obj.greyhound_cream_object"
+dog_npc = "npc.greyhound_cream"
+
+[[dbrow.dog_greyhound_tan]]
+breed = "dbrow.greyhound"
+colour = "Tan"
+puppy_obj = "obj.greyhound_tan_puppy_object"
+puppy_npc = "npc.greyhound_tan_puppy"
+dog_obj = "obj.greyhound_tan_object"
+dog_npc = "npc.greyhound_tan"
+
+[[dbrow.dog_husky_bw]]
+breed = "dbrow.husky"
+colour = "Black & White"
+puppy_obj = "obj.husky_bw_puppy_object"
+puppy_npc = "npc.husky_bw_puppy"
+dog_obj = "obj.husky_bw_object"
+dog_npc = "npc.husky_bw"
+
+[[dbrow.dog_husky_choco]]
+breed = "dbrow.husky"
+colour = "Chocolate"
+puppy_obj = "obj.husky_choco_puppy_object"
+puppy_npc = "npc.husky_choco_puppy"
+dog_obj = "obj.husky_choco_object"
+dog_npc = "npc.husky_choco"
+
+[[dbrow.dog_husky_grey]]
+breed = "dbrow.husky"
+colour = "Grey"
+puppy_obj = "obj.husky_grey_puppy_object"
+puppy_npc = "npc.husky_grey_puppy"
+dog_obj = "obj.husky_grey_object"
+dog_npc = "npc.husky_grey"
+
+[[dbrow.dog_samoyed_white]]
+breed = "dbrow.samoyed"
+colour = "White"
+puppy_obj = "obj.samoyed_white_puppy_object"
+puppy_npc = "npc.samoyed_white_puppy"
+dog_obj = "obj.samoyed_white_object"
+dog_npc = "npc.samoyed_white"
+
+[[dbrow.dog_samoyed_yellow]]
+breed = "dbrow.samoyed"
+colour = "Golden"
+puppy_obj = "obj.samoyed_yellow_puppy_object"
+puppy_npc = "npc.samoyed_yellow_puppy"
+dog_obj = "obj.samoyed_yellow_object"
+dog_npc = "npc.samoyed_yellow"
+
+[[dbrow.dog_samoyed_black]]
+breed = "dbrow.samoyed"
+colour = "Black"
+puppy_obj = "obj.samoyed_black_puppy_object"
+puppy_npc = "npc.samoyed_black_puppy"
+dog_obj = "obj.samoyed_black_object"
+dog_npc = "npc.samoyed_black"
+
+[[dbrow.dog_shiba_tan]]
+breed = "dbrow.shiba"
+colour = "Tan"
+puppy_obj = "obj.shiba_tan_puppy_object"
+puppy_npc = "npc.shiba_tan_puppy"
+dog_obj = "obj.shiba_tan_object"
+dog_npc = "npc.shiba_tan"
+
+[[dbrow.dog_shiba_toasted]]
+breed = "dbrow.shiba"
+colour = "Toasted"
+puppy_obj = "obj.shiba_toasted_puppy_object"
+puppy_npc = "npc.shiba_toasted_puppy"
+dog_obj = "obj.shiba_toasted_object"
+dog_npc = "npc.shiba_toasted"
+
+[[dbrow.dog_shiba_white]]
+breed = "dbrow.shiba"
+colour = "White"
+puppy_obj = "obj.shiba_white_puppy_object"
+puppy_npc = "npc.shiba_white_puppy"
+dog_obj = "obj.shiba_white_object"
+dog_npc = "npc.shiba_white"
+
+[[dbrow.dog_yorkie_brown]]
+breed = "dbrow.yorkie"
+colour = "Brown"
+puppy_obj = "obj.yorkie_brown_puppy_object"
+puppy_npc = "npc.yorkie_brown_puppy"
+dog_obj = "obj.yorkie_brown_object"
+dog_npc = "npc.yorkie_brown"
+
+[[dbrow.dog_yorkie_white]]
+breed = "dbrow.yorkie"
+colour = "White"
+puppy_obj = "obj.yorkie_white_puppy_object"
+puppy_npc = "npc.yorkie_white_puppy"
+dog_obj = "obj.yorkie_white_object"
+dog_npc = "npc.yorkie_white"
+
+[[dbrow.dog_yorkie_yellow]]
+breed = "dbrow.yorkie"
+colour = "Golden"
+puppy_obj = "obj.yorkie_yellow_puppy_object"
+puppy_npc = "npc.yorkie_yellow_puppy"
+dog_obj = "obj.yorkie_yellow_object"
+dog_npc = "npc.yorkie_yellow"

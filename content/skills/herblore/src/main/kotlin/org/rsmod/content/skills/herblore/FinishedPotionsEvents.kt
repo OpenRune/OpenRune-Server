@@ -161,7 +161,7 @@ constructor(
 
         bonus?.let { mes(it.message) }
 
-        if (brewResult.extraDoseApplied) {
+        if (brewResult.extraDoseApplied && !brewResult.alchemists) {
             showChemistryProc(brewResult)
         }
 

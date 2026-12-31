@@ -398,15 +398,24 @@ class BlackKnightsFortress @Inject constructor(private val scenes: BlackKnightsS
             }
         }
 
-    override fun completedLog(player: ProtectedAccess) =
-        completionJournal(player) {
-            line("Sir Amik Varze asked me to destroy the Black Knights' secret weapon.")
-            line(
-                "I infiltrated their fortress disguised as a guard and overheard the witch's plan."
-            )
-            line("I dropped an ordinary cabbage into her invincibility potion and ruined it.")
-            line("I reported back to Sir Amik Varze and received my reward.")
-        }
+    override fun completedLog(player: ProtectedAccess): String =
+        finishedJournal(
+            """
+            Sir Amik Varze asked me to investigate the Black Knights'
+            Fortress. I sneaked inside disguised as a Guard.
+            I eavesdropped on a Witch and the Black Knight Captain and
+            discovered that their invincibility potion could be destroyed
+            with a normal cabbage.
+            I found a cabbage, and used it to destroy the potion, then
+            claimed my reward for a job well done.
+            """,
+            after =
+                listOf(
+                    "<blue><red>Reward:</red></blue>",
+                    "<blue>3 Quest Points</blue>",
+                    "<blue>2500gp</blue>",
+                ),
+        )
 
     private companion object {
         const val COINS = "obj.coins"
