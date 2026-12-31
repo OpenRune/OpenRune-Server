@@ -13,6 +13,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.ifSetEvents
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onProtectedEvent
@@ -42,6 +43,7 @@ class AchievementGalleryActions @Inject constructor(private val caster: ItemTele
         for ((box, tier) in PohJewelleryBoxEnums.poh_jewellery_box_tiers.filterValuesNotNull()) {
             val id = PohLocResolver.requireLocId(box, op = 2, action = "Teleport menu")
             onProtectedEvent<LocEvents.Op2>(id) { openJewelleryBox(tier) }
+            onProtectedEvent<LocEvents.Op3>(id) { travel(tier, player.vars[LAST_DESTINATION] - 1) }
         }
 
         onIfClose("interface.poh_jewellery_box") {
@@ -119,13 +121,22 @@ class AchievementGalleryActions @Inject constructor(private val caster: ItemTele
 
         val slot = pauseButton().subcomponent
         ifClose()
-        val destination = destinations.getOrNull(slot) ?: return
+        travel(tier, slot)
+    }
+
+    private suspend fun ProtectedAccess.travel(tier: Int, slot: Int) {
+        val destination = JewelleryBox.destinationsOf(tier).getOrNull(slot) ?: return
         val lock = JewelleryBox.lockOf(slot)
-        if (lock != null && unlocked and (1 shl lock) == 0) {
+        if (lock != null && JewelleryBox.unlockedBits { isUnlocked(it) } and (1 shl lock) == 0) {
             mesbox("You have not yet unlocked that destination.")
             return
         }
-        with(caster) { cast(TeleportType.Standard, landing(destination)) }
+        with(caster) {
+            cast(TeleportType.Standard, landing(destination)) {
+                VarPlayerIntMapSetter.set(player, LAST_DESTINATION, slot + 1)
+                true
+            }
+        }
     }
 
     private companion object {
@@ -134,6 +145,8 @@ class AchievementGalleryActions @Inject constructor(private val caster: ItemTele
 
         val CS2_JEWELLERY_BOX_INIT: Int =
             "clientscript.[clientscript,poh_jewellery_box_init]".asRSCM(RSCMType.CLIENTSCRIPT)
+
+        const val LAST_DESTINATION = "varbit.poh_jewellerybox_multi"
 
         const val BOOK_MODERN = 0
         const val BOOK_ANCIENT = 1

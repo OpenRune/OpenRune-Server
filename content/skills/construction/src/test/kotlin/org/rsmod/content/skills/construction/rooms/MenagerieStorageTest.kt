@@ -1,19 +1,18 @@
 package org.rsmod.content.skills.construction.rooms
 
 import dev.openrune.ServerCacheManager
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
-import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.protect.ProtectedAccessContextFactory
-import org.rsmod.api.player.protect.ProtectedAccessLauncher
-import org.rsmod.content.other.pets.PetFollowers
+import org.rsmod.content.other.pets.PetForm
+import org.rsmod.content.other.pets.PetHouse
+import org.rsmod.content.other.pets.Pets
+import org.rsmod.content.other.pets.ownsPet
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.entity.Player
@@ -24,73 +23,82 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 @Isolated
 class MenagerieStorageTest {
-    private val followers = mockk<PetFollowers>(relaxed = true)
-    private val actions = MenagerieActions(mockk(), followers, mockk(), mockk())
-    private val petType = ServerCacheManager.getItem(InvObj(PET).id)!!
-    private val player = Player()
-    private val menagerie = player.invMap.getOrPut("inv.poh_menagerie_pets")
+    private val player = Player().also { it.inv = Inventory("inv.inv", 28).apply { owner = it } }
 
-    init {
-        player.inv = Inventory("inv.inv", 28).also { it.owner = player }
+    @Test
+    fun `an insurable pet moves in and out as exactly one, in the form it had`() {
+        val form = formOf("obj.phoenixpet_white")
+        player.inv[3] = InvObj(form.obj)
+
+        assertTrue(PetHouse.store(player, form))
+        assertFalse(PetHouse.store(player, form))
+        assertEquals(listOf(0, 1), counts(form))
+
+        assertTrue(PetHouse.take(player, form))
+        assertFalse(PetHouse.take(player, form))
+        assertEquals(listOf(1, 0), counts(form))
     }
 
     @Test
-    fun `storing a pet moves exactly one, and a second click does nothing`() {
-        player.inv[3] = InvObj(PET)
+    fun `a second form of a pet that already lives there stays in the backpack`() {
+        val first = formOf("obj.phoenixpet")
+        val second = formOf("obj.phoenixpet_white")
+        player.inv[0] = InvObj(first.obj)
+        player.inv[1] = InvObj(second.obj)
 
-        repeat(2) { access { with(actions) { storeViaItem(petType) } } }
+        assertTrue(PetHouse.store(player, first))
+        assertFalse(PetHouse.store(player, second))
 
-        assertEquals(listOf(0, 1), petCounts())
+        assertEquals(listOf(0, 1), counts(first))
+        assertEquals(listOf(1, 0), counts(second))
     }
 
     @Test
-    fun `a full menagerie leaves the pet in the backpack`() {
-        for (slot in menagerie.indices) menagerie[slot] = InvObj(FILLER)
-        player.inv[0] = InvObj(PET)
+    fun `a full backpack leaves every kind of pet in the pet house`() {
+        val pets = listOf(formOf("obj.abyssalsire_pet"), formOf(CAT))
+        for ((slot, pet) in pets.withIndex()) {
+            player.inv[slot] = InvObj(pet.obj)
+            assertTrue(PetHouse.store(player, pet))
+        }
+        for (slot in player.inv.indices) player.inv[slot] = InvObj(FILLER)
 
-        access { with(actions) { storeViaItem(petType) } }
-
-        assertEquals(listOf(1, 0), petCounts())
-        assertEquals(menagerie.size, menagerie.count(FILLER))
+        for (pet in pets) {
+            assertFalse(PetHouse.take(player, pet))
+            assertEquals(listOf(0, 1), counts(pet))
+        }
     }
 
     @Test
-    fun `a pet taken out follows the player once`() {
-        menagerie[0] = InvObj(PET)
-        every { followers.hasFollower(player) } returnsMany listOf(false, true)
+    fun `a cat stays in the backpack when there is no slot left for it`() {
+        val others = PetHouse.inventory(player)
+        for (slot in others.indices) others[slot] = InvObj(CAT)
+        player.inv[0] = InvObj(CAT)
 
-        repeat(2) { access { with(actions) { takePet(petType) } } }
+        assertFalse(PetHouse.store(player, formOf(CAT)))
 
-        assertEquals(listOf(0, 0), petCounts())
-        verify(exactly = 1) { followers.spawn(player, any()) }
+        assertEquals(1, player.inv.count(CAT))
+        assertEquals(others.size, others.count(CAT))
     }
 
     @Test
-    fun `a pet stays in the menagerie while another one follows`() {
-        menagerie[0] = InvObj(PET)
-        every { followers.hasFollower(player) } returns true
+    fun `a pet in the pet house still counts as owned, so it can't be reclaimed on top`() {
+        val form = formOf("obj.abyssalsire_pet")
+        val pet = checkNotNull(Pets.forObj(form.objId)).first
+        player.inv[0] = InvObj(form.obj)
 
-        access { with(actions) { takePet(petType) } }
+        PetHouse.store(player, form)
 
-        assertEquals(listOf(0, 1), petCounts())
-        verify(exactly = 0) { followers.spawn(player, any()) }
+        assertTrue(player.ownsPet(pet))
     }
 
-    private fun petCounts() = listOf(player.inv.count(PET), menagerie.count(PET))
+    private fun counts(form: PetForm) =
+        listOf(player.inv.count(form.obj), PetHouse.stored(player).count { it === form })
 
-    private fun access(action: suspend ProtectedAccess.() -> Unit) {
-        val launched =
-            ProtectedAccessLauncher.withProtectedAccess(
-                player,
-                ProtectedAccessContextFactory.empty(),
-                block = action,
-            )
-        check(launched) { "player busy" }
-    }
+    private fun formOf(obj: String): PetForm = checkNotNull(PetHouse.formOf(InvObj(obj).id))
 
     private companion object {
-        const val PET = "obj.abyssalsire_pet"
-        const val FILLER = "obj.penancepet"
+        const val FILLER = "obj.beer"
+        const val CAT = "obj.growncatobject"
 
         @JvmStatic
         @BeforeAll

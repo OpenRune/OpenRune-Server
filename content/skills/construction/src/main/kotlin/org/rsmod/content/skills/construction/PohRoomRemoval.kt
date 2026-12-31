@@ -8,6 +8,7 @@ import org.rsmod.content.skills.construction.PohInstance.Companion.getRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.removeRoomFromGrid
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
+import org.rsmod.content.skills.construction.rooms.hasStoredCostumes
 import org.rsmod.game.entity.Player
 
 class PohRoomRemoval @Inject constructor(private val pohInstance: PohInstance) {
@@ -46,6 +47,9 @@ class PohRoomRemoval @Inject constructor(private val pohInstance: PohInstance) {
             lastGarden -> "You can't remove your last garden."
             level == GROUND && hasRoom(player, cellX, cellZ, level + 1) ->
                 "That room is supporting something else, so it can't be removed."
+            // UNVERIFIED: wording
+            roomType == PohDefinitions.COSTUME_ROOM_TYPE && player.hasStoredCostumes() ->
+                "You must remove everything stored in the costume room before removing it."
             else -> null
         }
     }

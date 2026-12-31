@@ -10,6 +10,8 @@ construction_servant = 60200
 construction_multi_tile = 60213
 construction_house_style = 60209
 construction_costume_unit = 60216
+construction_ranging_game = 54814
+construction_dummy_kind = 54815
 construction_house_location = 60212
 construction_portal_destination = 60211
 construction_boss_display = 60210
@@ -29,6 +31,16 @@ poh_boss_jars = 60203
 poh_topiary_shape = 60202
 poh_prize_coins = 60201
 poh_servant_money_bag = 60200
+poh_costumes_treasure_tier = 54802
+poh_costumes_shown = 54803
+poh_dummy_unlocks = 54804
+
+[gamevals.varbit]
+poh_dummy_wilderness_unlocked = 54807
+poh_dummy_kalphite_unlocked = 54808
+poh_dummy_kurask_unlocked = 54809
+poh_dummy_vampyre_unlocked = 54810
+poh_dummy_dragon_unlocked = 54811
 
 [gamevals.inv]
 poh_servant_inv = 65535
@@ -42,7 +54,6 @@ poh_tablet_next = 60200
 poh_servant_return = 48
 
 [gamevals.param]
-poh_pet_multiform_enum = 446
 poh_nexus_cost_obj_1 = 664
 poh_nexus_cost_obj_2 = 665
 poh_nexus_cost_obj_3 = 666
@@ -67,6 +78,8 @@ poh_lectern_tablets_5 =5268
 poh_lectern_tablets_6 =5269
 poh_lectern_tablets_7 =5270
 poh_lectern_tablets_8 =5271
+poh_hangman_words = 54801
+poh_menagerie_pethouse_limits = 54803
 poh_bookcase_books =5210
 poh_bookcase_book_titles =5211
 poh_house_locations =252
@@ -345,6 +358,16 @@ construction_multi_tile_poh_menagerie_habitat_5_feature = 60594
 construction_multi_tile_poh_menagerie_habitat_5_ground_middle = 60593
 construction_multi_tile_poh_menagerie_habitat_5_ground_side = 60592
 construction_multi_tile_poh_menagerie_habitat_5_ground_corner = 60591
+construction_ranging_game_hoop = 54814
+construction_ranging_game_darts = 54815
+construction_ranging_game_archery = 54816
+construction_dummy_kind_undead = 54817
+construction_dummy_kind_plain = 54818
+construction_dummy_kind_wilderness = 54819
+construction_dummy_kind_kalphite = 54820
+construction_dummy_kind_kurask = 54821
+construction_dummy_kind_vampyre = 54822
+construction_dummy_kind_dragon = 54823
 construction_costume_unit_armour_case = 60590
 construction_costume_unit_magic_wardrobe = 60589
 construction_costume_unit_cape_rack = 60588

@@ -41,6 +41,7 @@ constructor(
     private val playerList: PlayerList,
 ) {
     private val logger = InlineLogger()
+    private val enterListeners = mutableListOf<(Player) -> Unit>()
     private val sessions = HouseSessions { region ->
         regionRepo.unprotect(region)
         regionRegistry.unregister(region)
@@ -50,8 +51,9 @@ constructor(
         sessions.leaveListeners += listener
     }
 
+    /** Runs when a player has entered a house and all of its furniture stands. */
     fun addEnterListener(listener: (Player) -> Unit) {
-        sessions.enterListeners += listener
+        enterListeners += listener
     }
 
     /** Runs when a house is torn down, which also happens each time its owner loads it again. */
@@ -281,6 +283,7 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.finishHouseEntry() {
+        enterListeners.forEach { it(player) }
         delay(LOADING_OVERLAY_TICKS)
         ifCloseSub("interface.poh_loading")
         Cinematic.setMinimapState(player, MinimapState.Normal)

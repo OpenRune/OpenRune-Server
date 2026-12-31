@@ -17,6 +17,7 @@ internal object PohBuiltLocs {
         if (base.internalName == PohTopiary.PLAIN_BUSH) {
             return PohTopiary.shape(player)?.topiary ?: base
         }
+        if (base.internalName == PohDummyKinds.BUILT_LOC) return PohDummyKinds.shown(player).loc
         val amulet = PohMountedAmulet.entries.firstOrNull { it.plainLoc == base.internalName }
         if (amulet != null) return PohLocResolver.resolveLocType(amulet.shownLoc(player))
         PohStyledFurniture.styled(player, key, base)?.let { return it }

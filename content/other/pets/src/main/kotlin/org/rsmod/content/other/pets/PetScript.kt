@@ -61,7 +61,7 @@ constructor(
     }
 
     private fun ProtectedAccess.pickUp(npc: Npc) {
-        if (followers.requireOwned(this, npc)) followers.pickUp(this)
+        followers.pickUp(this, npc)
     }
 
     private fun Cheat.givePet() {

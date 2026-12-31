@@ -69,7 +69,7 @@ constructor(
         pohInstance.addCloseListener { rounds[it]?.let(::endRound) }
     }
 
-    private fun ProtectedAccess.startRound(coords: CoordGrid) {
+    private suspend fun ProtectedAccess.startRound(coords: CoordGrid) {
         val session = pohInstance.sessionOf(player)
         if (session == null) {
             mes("You can only play this in a house.")
@@ -102,6 +102,7 @@ constructor(
         )
         rounds[session] = round
         messageAll(round, "Jacky Jester springs from his box! Watch closely...")
+        with(prizeChest) { offerPrize(PrizeGame.Jester) }
     }
 
     private fun spawnJester(coords: CoordGrid): Npc? {
@@ -171,12 +172,13 @@ constructor(
         player.mes("You copy the jester! ($n/$WIN_COUNT)")
         if (n >= WIN_COUNT) {
             messageAll(round, "${player.displayName} wins the jester game!")
-            prizeChest.award(player)
+            prizeChest.award(player, PrizeGame.Jester)
             endRound(round)
         }
     }
 
     private fun endRound(round: Round) {
+        prizeChest.endOffer(round.session, PrizeGame.Jester)
         npcRepo.del(round.jester, duration = Int.MAX_VALUE)
         rounds.remove(round.session)
     }

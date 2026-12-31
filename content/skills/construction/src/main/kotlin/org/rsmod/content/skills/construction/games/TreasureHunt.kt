@@ -75,7 +75,7 @@ constructor(
         if (held > 0) player.invDel(player.inv, STONE, held)
     }
 
-    private fun ProtectedAccess.startHunt(houseCoords: CoordGrid) {
+    private suspend fun ProtectedAccess.startHunt(houseCoords: CoordGrid) {
         val session = pohInstance.sessionOf(player)
         if (session == null) {
             mes("You can only play treasure hunt inside a house.")
@@ -104,6 +104,7 @@ constructor(
         rounds[session] = round
         swapHouseLoc(houseCoords, FAIRY_HOUSE_OPEN)
         mes("A treasure fairy has hidden somewhere in the house! Use your stone to find her.")
+        with(prizeChest) { offerPrize(PrizeGame.TreasureHunt) }
     }
 
     private fun ProtectedAccess.searchStone() {
@@ -125,7 +126,7 @@ constructor(
     private fun ProtectedAccess.findFairy(npc: Npc) {
         val round = rounds.values.firstOrNull { it.fairy === npc } ?: return
         mes("You catch the treasure fairy! She rewards you for finding her.")
-        prizeChest.award(player)
+        prizeChest.award(player, PrizeGame.TreasureHunt)
         endRound(round)
     }
 
@@ -140,6 +141,7 @@ constructor(
     }
 
     private fun endRound(round: Round) {
+        prizeChest.endOffer(round.session, PrizeGame.TreasureHunt)
         round.fairy?.let { npcRepo.del(it, duration = Int.MAX_VALUE) }
         round.fairy = null
         for (uid in round.participants.keys) {

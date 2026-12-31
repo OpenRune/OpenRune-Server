@@ -20,8 +20,11 @@ import org.rsmod.api.script.onOpLocCategory4
 import org.rsmod.api.script.onOpLocCategory5
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohHotspotRow
+import org.rsmod.content.other.pets.PetHouse
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.content.skills.construction.rooms.JewelleryBox
+import org.rsmod.content.skills.construction.rooms.PetHouseLimits
+import org.rsmod.content.skills.construction.rooms.storedCostumesRefusal
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.BoundLocInfo
@@ -104,6 +107,11 @@ class PohBuildingMode @Inject constructor(
             mesbox(NEXUS_REMOVAL_WARNING)
         }
 
+        if (event.loc.id in PetHouseLimits.byLoc && PetHouse.stored(player).isNotEmpty()) {
+            mesbox("You can't remove the pet house while there are pets in it.")
+            return
+        }
+
         val remove = choice2(
             choice1 = "Yes.",
             result1 = true,
@@ -114,6 +122,11 @@ class PohBuildingMode @Inject constructor(
         if (!remove) return
 
         val clicked = ServerCacheManager.getObject(event.loc.id)?.internalName
+        val refusal = clicked?.let(player::storedCostumesRefusal)
+        if (refusal != null) {
+            mes(refusal)
+            return
+        }
         val amulet = PohMountedAmulet.entries.firstOrNull { clicked in it.locs }
         if (amulet != null && invAdd(inv, amulet.returnedObj).failure) {
             // UNVERIFIED: wording

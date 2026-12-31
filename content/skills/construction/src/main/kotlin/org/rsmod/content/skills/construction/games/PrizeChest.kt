@@ -3,9 +3,13 @@ package org.rsmod.content.skills.construction.games
 import jakarta.inject.Inject
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.utils.format.formatAmount
+import org.rsmod.content.skills.construction.HouseSession
 import org.rsmod.content.skills.construction.PohInstance
+import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.content.skills.construction.PohVars.pohPrizeCoins
 import org.rsmod.content.skills.construction.rooms.exchange
 import org.rsmod.content.skills.construction.rooms.some
@@ -14,59 +18,106 @@ import org.rsmod.content.skills.construction.servants.ObjCount
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 
-/** The coins a host puts up for the games in their house. Whoever wins one draws all of them. */
+/** The coins a host puts up, which go to the winner of a game that they offer the prize for. */
 class PrizeChest
 @Inject
 constructor(private val pohInstance: PohInstance, private val objRepo: ObjRepository) {
-    /** Hands [winner] a key, if there is a prize and they are not already waiting to draw it. */
-    fun award(winner: Player) {
-        val session = pohInstance.sessionOf(winner) ?: return
-        val host = pohInstance.hostOf(winner) ?: return
-        if (host.pohPrizeCoins == 0 || !session.prizeWinners.add(winner.uid)) return
-        winner.invAddOrDrop(objRepo, "obj.poh_prize_key")
-        winner.mes("You have won a prize key!")
+    // UNVERIFIED: that only the host is asked, and not when a guest plays without them
+    suspend fun ProtectedAccess.offerPrize(game: PrizeGame) {
+        val session = pohInstance.sessionOf(player) ?: return
+        if (!pohInstance.isOwner(player) || player.pohPrizeCoins == 0) return
+        val offered =
+            choice2("Yes", true, "No", false, title = "Offer the prize for this game?")
+        if (offered) session.prizeGame = game
     }
 
-    // UNVERIFIED: the wording throughout, and that a key only works where it was won
+    /** Hands [winner] a key, if the prize was offered for [game]. */
+    fun award(winner: Player, game: PrizeGame) {
+        val session = pohInstance.sessionOf(winner) ?: return
+        if (!endOffer(session, game)) return
+        val host = pohInstance.hostOf(winner) ?: return
+        if (host.pohPrizeCoins == 0 || !session.prizeWinners.add(winner.uid)) return
+        winner.invAddOrDrop(objRepo, PRIZE_KEY)
+        winner.mes("A little key appears in your pack!")
+        winner.soundSynth("synth.ping")
+    }
+
+    /** Takes back the offer for [game]. Returns whether there was one. */
+    fun endOffer(session: HouseSession, game: PrizeGame): Boolean {
+        if (session.prizeGame != game) return false
+        session.prizeGame = null
+        return true
+    }
+
     suspend fun ProtectedAccess.openChest(limit: Int) {
         val session = pohInstance.sessionOf(player) ?: return
         val host = pohInstance.hostOf(player) ?: return
-        val coins = host.pohPrizeCoins
-        val won = player.uid in session.prizeWinners && "obj.poh_prize_key" in inv
-        when {
-            won && drawPrize(player, inv, host) -> {
-                session.prizeWinners -= player.uid
-                mes("You unlock the chest and take the prize of $coins coins.")
+        // UNVERIFIED: that a key only works in the house where it was won
+        if (player.uid in session.prizeWinners && PRIZE_KEY in inv && host.pohPrizeCoins > 0) {
+            if (!drawPrize(player, inv, host)) {
+                // UNVERIFIED: wording
+                mes("You don't have enough inventory space to take the prize.")
+                return
             }
-            won && coins > 0 -> mes("You can't carry that many coins.")
-            host === player -> manage(limit)
-            won -> mes("The chest is empty.")
-            else -> mes("You need to win a game in this house to open the chest.")
+            session.prizeWinners -= player.uid
+            showPrizeTaken()
+            return
+        }
+        val played =
+            session.prizeGame?.let { "The prize will be awarded to the winner of the ${it.label}." }
+                ?: "No game is currently being played for the prize."
+        objbox(
+            PRIZE_KEY,
+            "You must have a prize key or be in building mode to take the prize. Prize amount: " +
+                "<col=7f0000>${host.pohPrizeCoins.formatAmount}</col>. $played",
+        )
+        if (host === player && player.pohBuildingMode) manage(session, limit)
+    }
+
+    private suspend fun ProtectedAccess.manage(session: HouseSession, limit: Int) {
+        if (player.pohPrizeCoins == 0) {
+            val adds = choice2("Yes", true, "No", false, title = "Add coins to the prize chest?")
+            if (adds) addCoins(session, limit)
+        } else if (choice2("Take prize", true, "Add coins", false)) {
+            if (withdrawPrize(player, inv)) showPrizeTaken()
+        } else {
+            addCoins(session, limit)
         }
     }
 
-    private suspend fun ProtectedAccess.manage(limit: Int) {
-        val choice =
-            choice3(
-                "Put coins in the chest.",
-                1,
-                "Take the coins out.",
-                2,
-                "Cancel.",
-                3,
-                title = "The chest holds ${player.pohPrizeCoins} of $limit coins.",
+    private suspend fun ProtectedAccess.addCoins(session: HouseSession, limit: Int) {
+        if (mapClock < session.nextPrizeDeposit) {
+            objbox(
+                PRIZE_KEY,
+                "After you add coins to a chest, you must wait a few minutes before doing so " +
+                    "again.",
             )
-        when (choice) {
-            1 -> {
-                val amount = countDialog("How many coins do you want to put up as a prize?")
-                if (!depositPrize(player, inv, amount, limit)) {
-                    mes("You can't put that many coins in the chest.")
-                }
-            }
-            2 -> {
-                if (!withdrawPrize(player, inv)) mes("You can't take any coins out.")
-            }
+            return
         }
+        val amount = countDialog("Enter amount:").coerceAtMost(inv.count(COINS))
+        if (amount <= 0) return
+        if (!depositPrize(player, inv, amount, limit)) {
+            objbox(COINS, "That chest can only store ${limit.formatAmount} coins.")
+            return
+        }
+        session.nextPrizeDeposit = mapClock + DEPOSIT_COOLDOWN
+        anim(OPEN_ANIM)
+        val added = if (amount == 1) "a coin" else "${amount.formatAmount} coins"
+        objbox(COINS, "You add $added.")
+    }
+
+    private suspend fun ProtectedAccess.showPrizeTaken() {
+        anim(OPEN_ANIM)
+        objbox("obj.coins_100", "You take the prize.")
+    }
+
+    private companion object {
+        const val PRIZE_KEY = "obj.poh_prize_key"
+        const val COINS = "obj.coins"
+        const val OPEN_ANIM = "seq.human_openheavychest"
+
+        // UNVERIFIED: recordings show a refusal after 216 ticks and none after 521
+        const val DEPOSIT_COOLDOWN = 500
     }
 }
 

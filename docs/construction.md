@@ -200,15 +200,57 @@ runs each time the owner loads the house again.
 ### Prize chest
 
 The host puts coins into the chest, up to 20,000, 50,000 or 100,000 by its tier. They are saved in
-`varp.poh_prize_coins`, not with the chest, so removing it loses nothing. While there is a prize,
-winning a game gives a prize key, and that key draws all of the coins. A key only works in the house
-it was won in until the house is loaded again; that rule and the dialogue are ours.
+`varp.poh_prize_coins`, not with the chest, so removing it loses nothing. Coins go in and out in
+building mode only, and after a deposit the chest takes no more for a few minutes.
+
+When the host starts a game while there are coins in the chest, they are asked
+`Offer the prize for this game?`. The winner of that game gets a prize key, which draws all of the
+coins. A key only works in the house it was won in until the house is loaded again; that rule is
+ours.
+
+### Hangman
+
+The npc in the figure's place says the word, with `_` for every letter that is missing. Guess-letter
+opens `interface.poh_hangman` in the chatbox. A letter that is picked there is said out loud, and the
+word is announced again on the next tick. A wrong letter moves on to the next of the ten npcs, also
+when it was picked before, and the tenth mistake ends the game. With several players in the house
+nobody can pick twice in a row.
+The guess button collects up to five letters instead. If one of them is not in the word, nothing is
+revealed, and no part is added either. The 100 words in `enum.poh_hangman_words` are the list on the
+RS3 wiki; every word and every pattern of letters in the recordings fits it.
+
+### Ranging games
+
+Everyone has ten shots at a target, and `interface.poh_ranging` lists up to four players. Once all of
+them are done the best score wins, and the board closes 21 ticks after its last change. A target
+that was hit looks different for four ticks. `construction_ranging_game` has the points: each score
+is only rolled for after the one below it, with the odds of the scoring charts on the wiki.
 
 ### Costume room
 
-Each piece of furniture stores one of every costume in its lists. A treasure chest has a list for
-each tier of clue: beginner and easy in oak, medium from teak, all of them in mahogany. The storages
-in `inv.toml` are sized for everything those lists allow.
+A line of `interface.poh_costumes` is a whole set. Clicking one moves every piece of it that the
+player carries, and the button at the bottom stores all sets at once. A piece can have several
+versions, which `enum.costume_variants` lists. `construction_costume_unit` says how many sets each
+piece of furniture holds. A cape rack counts only capes that come with a hood, and a treasure chest
+has a list for each tier of clue instead: beginner and easy in oak, medium from teak, all of them in
+mahogany. Furniture that still holds something can't be removed, and neither can the room. The
+storages in `inv.toml` are sized for everything the lists allow.
+
+### Menagerie
+
+The pet house window (`interface.poh_menagerie`) draws the 72 pets that can be insured from one bit
+each, in `varp.prayer20`, `varp.menagerie_contents2` and `varp.menagerie_contents3`. Pets with several
+forms also have a `poh_menagerie_multiform_*` varbit. All other pets, such as cats and dogs, are objs
+in `inv.poh_menagerie_pets`. `PetHouse` in the pets module keeps all of that, so that a pet in the
+house still counts as owned and can't be reclaimed from Probita on top.
+
+The house holds 3, 5, 7, 9, 12 or 84 pets by its tier. They walk around it unless the owner switches
+that off (`varbit.poh_menagerie_closed`) or is in building mode.
+
+### Ornate combat dummy
+
+Swap offers seven kinds, from `construction_dummy_kind`. Five of them cost items the first time. The
+kind that is showing is `varbit.poh_dummy_current`; the unlocks are ours, in `varp.poh_dummy_unlocks`.
 
 ### Arriving at the house
 
@@ -322,6 +364,9 @@ argument of `poh_jewellery_box_init` is a set of bits for the destinations that 
 a missing bit strikes out all of its slots: 0 Tears of Guthix, 1 Great Kourend, 2 Miscellania,
 3 Dondakan's Rock and 4 Fortis Colosseum. `enum.poh_jewellery_box_locks` maps slots to bits.
 
+`varbit.poh_jewellerybox_multi` is the slot of the last destination, counted from 1. The client uses it
+to offer that destination on right click.
+
 ### Other verified option lists
 
 - Spirit tree (superior garden): Tree Gnome Village, Gnome Stronghold, Battlefield of Khazard,
@@ -398,7 +443,10 @@ rather than copied. Audited against the rev-243 dump:
 | `construction_dungeon_door` | none | the open and closed locs, success chances and XP of dungeon doors |
 | `construction_portal_destination` | `enum.poh_nexus_teleport_structs` supplies nexus names and costs | coords, requirements and the portal chamber's own prices |
 | `construction_boss_display` | none | which jar, display and kill count belong to a boss |
-| `construction_costume_unit` | `enum_3289` to `enum_3299` list the costumes, `enum_3301` names the lists | which loc opens which lists, and where its contents are stored |
+| `construction_ranging_game` | none | what a target pays, the odds of each score, and its look after a hit |
+| `construction_dummy_kind` | none | the kinds of the ornate combat dummy, and what unlocks them |
+| `enum.poh_hangman_words` | none | only the server knows the word |
+| `construction_costume_unit` | `enum_3289` to `enum_3299` list the costumes, `enum_3301` names the lists | which loc opens which lists, how many sets it holds, and where its contents are stored |
 
 `enum.poh_house_locations` (252) also settles the ids, which are 1-based **with gaps** and cannot be
 inferred from list position: Rimmington 1, Taverley 2, Pollnivneach 3, Rellekka 4, Brimhaven 5,
@@ -459,15 +507,15 @@ larder reads 3,840 instead of 480).
 - Not built yet: the throne room's lever, challenge mode, floor cage and trapdoor; the cage doors in
   the oubliette; fights in the combat ring; scrying through the pool or the nexus; the nexus's
   "Boat" teleport, which needs Sailing.
-- The costume room does not limit how many sets a tier holds, and only stores one of each piece.
-- The ranging games count every throw as a game of its own instead of ten throws with a score board.
-- The ornate combat dummy can't be swapped to its other kinds.
+- The costume room does not ask for a bank PIN.
+- Pets in the arena of the menagerie do not fight, pets that roam the house can only be picked up, and
+  the pet feeder does nothing for a kitten.
+- The undead combat dummies do not count as a slayer task.
 - The oak lectern (`loc.poh_lectern_1`) offers the four tablets of the eagle lectern. The wiki lists
   only enchant sapphire and Varrock for it, but the cache has no list of its own for that.
-- The jewellery box does not offer its last destination on right click, and the Fortis Colosseum is
-  open to everyone.
+- The jewellery box takes everyone to the Fortis Colosseum. It should need the Hero title, which can't
+  be earned yet.
 - Guests travel through the host's nexus, but that has not been tried with a second player.
 - Texts nothing could confirm are marked `UNVERIFIED` in the code.
-- The costume room, menagerie, trophy hall, bookcase, jewellery box, scrying pool, hangman, ranging
-  games and house board all have recordings in the archive (see `poh-search.json`) but have not been
-  checked against our implementation yet.
+- The trophy hall, bookcase, scrying pool and house board all have recordings in the archive (see
+  `poh-search.json`) but have not been checked against our implementation yet.

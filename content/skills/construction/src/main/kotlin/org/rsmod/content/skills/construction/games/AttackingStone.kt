@@ -75,7 +75,7 @@ constructor(
         pohInstance.addCloseListener { session -> rounds.removeAll { it.session === session } }
     }
 
-    private fun ProtectedAccess.activate(coords: CoordGrid, stone: ConstructionAttackStoneRow) {
+    private suspend fun ProtectedAccess.activate(coords: CoordGrid, stone: ConstructionAttackStoneRow) {
         val session = pohInstance.sessionOf(player) ?: return
         if (rounds.any { it.coords == coords }) {
             mes("The attack stone is already active.")
@@ -91,6 +91,7 @@ constructor(
         npc.combatXpMultiplier = 0
         rounds.add(Round(session, coords, npc, stone))
         mes("You activate the attack stone. Attack it to begin!")
+        with(prizeChest) { offerPrize(PrizeGame.AttackStone) }
     }
 
     private fun onStoneHit(npc: Npc, hit: Hit) {
@@ -120,8 +121,9 @@ constructor(
         val winner = round.damage.maxByOrNull { it.value }?.key?.resolve(playerList)
         if (winner != null) {
             winner.mes("The attack stone crumbles. You dealt the most damage!")
-            prizeChest.award(winner)
+            prizeChest.award(winner, PrizeGame.AttackStone)
         }
+        prizeChest.endOffer(round.session, PrizeGame.AttackStone)
         npcRepo.del(npc, duration = Int.MAX_VALUE)
     }
 

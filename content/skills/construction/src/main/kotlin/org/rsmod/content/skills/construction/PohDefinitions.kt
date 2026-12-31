@@ -34,6 +34,7 @@ object PohDefinitions {
     const val FORMAL_GARDEN_ROOM_TYPE = 21
     const val DUNGEON_STAIRS_ROOM_TYPE = 19
     const val SKILL_HALL_ROOM_TYPE = 7
+    const val COSTUME_ROOM_TYPE = 23
     const val QUEST_HALL_ROOM_TYPE = 9
 
     val rooms: List<PohRoomRow> = PohRoomRow.all()

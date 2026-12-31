@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.construction
 
+import org.rsmod.content.skills.construction.games.PrizeGame
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.region.Region
@@ -9,6 +10,12 @@ class HouseSession(val owner: PlayerUid, val region: Region) {
 
     /** Who won a game in this house and has not drawn the prize yet. */
     val prizeWinners: MutableSet<PlayerUid> = mutableSetOf()
+
+    /** The game the host offers the prize for. */
+    var prizeGame: PrizeGame? = null
+
+    /** When the host can put coins into the prize chest again. */
+    var nextPrizeDeposit: Int = 0
 }
 
 /**
@@ -19,7 +26,6 @@ internal class HouseSessions(private val release: (Region) -> Unit) {
     private val byOwner = HashMap<PlayerUid, HouseSession>()
     private val byOccupant = HashMap<PlayerUid, HouseSession>()
 
-    val enterListeners = mutableListOf<(Player) -> Unit>()
     val leaveListeners = mutableListOf<(Player) -> Unit>()
     val closeListeners = mutableListOf<(HouseSession) -> Unit>()
 
@@ -43,7 +49,6 @@ internal class HouseSessions(private val release: (Region) -> Unit) {
         if (of(player) !== session) leave(player)
         session.occupants += player.uid
         byOccupant[player.uid] = session
-        enterListeners.forEach { it(player) }
     }
 
     fun leave(player: Player) {

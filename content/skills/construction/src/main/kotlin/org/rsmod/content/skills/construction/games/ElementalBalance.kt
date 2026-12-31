@@ -95,7 +95,7 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.startOrJoin(look: ConstructionElementalOrbRow, locCoords: CoordGrid) {
+    private suspend fun ProtectedAccess.startOrJoin(look: ConstructionElementalOrbRow, locCoords: CoordGrid) {
         val session = pohInstance.sessionOf(player)
         if (session == null) {
             mes("You can only play elemental balance inside a house.")
@@ -126,6 +126,7 @@ constructor(
         refreshOrb(round)
         mes("The orb swirls with elemental energy. Balance it to pure white!")
         mes(orbDescription(round))
+        with(prizeChest) { offerPrize(PrizeGame.ElementalBalance) }
     }
 
     private fun ProtectedAccess.castOnOrb(npc: Npc, info: SpellInfo) {
@@ -151,7 +152,7 @@ constructor(
         refreshOrb(round)
         if (isWhite(round)) {
             mes("The orb glows pure white - perfectly balanced!")
-            prizeChest.award(player)
+            prizeChest.award(player, PrizeGame.ElementalBalance)
             endRound(round)
             return
         }
@@ -198,6 +199,7 @@ constructor(
     }
 
     private fun endRound(round: Round) {
+        prizeChest.endOffer(round.session, PrizeGame.ElementalBalance)
         npcRepo.del(round.orb, duration = Int.MAX_VALUE)
         rounds.remove(round.session)
     }

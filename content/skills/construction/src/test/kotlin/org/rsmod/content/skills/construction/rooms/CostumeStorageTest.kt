@@ -24,7 +24,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 @Isolated
 class CostumeStorageTest {
-    private val actions = CostumeRoomActions(mockk())
+    private val actions = CostumeRoomActions(mockk(), mockk())
 
     @Test
     fun `withdrawing into a full backpack leaves the piece in storage`() {
@@ -97,7 +97,13 @@ class CostumeStorageTest {
     fun `every storage in the cache is private and holds all the costumes it accepts`() {
         for ((storage, units) in ConstructionCostumeUnitRow.all().groupBy { it.storage }) {
             val type = ServerCacheManager.getInventory(storage)!!
-            val accepted = units.flatMap { it.costumes }.toSet().flatMap(actions::storableObjs).toSet()
+            val accepted = units
+                    .flatMap { it.costumes }
+                    .toSet()
+                    .flatMap(CostumeSets::of)
+                    .flatMap { it.pieces }
+                    .map { it.id }
+                    .toSet()
 
             assertTrue(accepted.isNotEmpty(), "${type.gameval} accepts nothing")
             assertTrue(type.size >= accepted.size, "${type.gameval} is too small")
