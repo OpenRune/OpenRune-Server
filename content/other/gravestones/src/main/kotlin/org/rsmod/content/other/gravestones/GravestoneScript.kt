@@ -190,8 +190,7 @@ class GravestoneScript @Inject constructor(private val graves: Gravestones) : Pl
     private fun ProtectedAccess.moveToInv(slot: Int): Boolean {
         while (true) {
             val obj = player.grave[slot] ?: return true
-            // A transfer copies one obj's vars, so grouped charged objs move one at a time.
-            val count = if (obj.vars != 0) 1 else obj.count
+            val count = transferCount(obj)
             val single = count == 1 || (getInvObj(obj).isStackable && obj.id !in player.inv.map { it?.id })
             val intoSlot = if (single) GraveLayout.invSlot(player, obj.id) else null
             val result =
