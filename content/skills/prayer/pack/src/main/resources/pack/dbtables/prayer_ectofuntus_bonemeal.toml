@@ -1,0 +1,216 @@
+[[dbtable.prayer_ectofuntus_bonemeal]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Bonemeal"
+
+[[dbrow.prayer_ecto_alan_bones]]
+input = "obj.alan_bones"
+statReq = ["stat.prayer", 1]
+xp = 12
+output = "obj.pot_bonemeal_alan"
+
+[[dbrow.prayer_ecto_bones]]
+input = "obj.bones"
+statReq = ["stat.prayer", 1]
+xp = 18
+output = "obj.pot_bonemeal"
+
+[[dbrow.prayer_ecto_bat_bones]]
+input = "obj.bat_bones"
+statReq = ["stat.prayer", 1]
+xp = 21
+output = "obj.pot_bonemeal_bat"
+
+[[dbrow.prayer_ecto_big_bones]]
+input = "obj.big_bones"
+statReq = ["stat.prayer", 1]
+xp = 60
+output = "obj.pot_bonemeal_big"
+
+[[dbrow.prayer_ecto_long_bone]]
+input = "obj.dorgesh_construction_bone"
+statReq = ["stat.prayer", 1]
+xp = 60
+output = "obj.pot_bonemeal_big"
+
+[[dbrow.prayer_ecto_curved_bone]]
+input = "obj.dorgesh_construction_bone_curved"
+statReq = ["stat.prayer", 1]
+xp = 60
+output = "obj.pot_bonemeal_big"
+
+[[dbrow.prayer_ecto_burnt_bones]]
+input = "obj.bones_burnt"
+statReq = ["stat.prayer", 1]
+xp = 18
+output = "obj.pot_bonemeal_burnt"
+
+[[dbrow.prayer_ecto_burnt_jogre_bones]]
+input = "obj.tbwt_burnt_jogre_bones"
+statReq = ["stat.prayer", 1]
+xp = 64
+output = "obj.pot_bonemeal_burnt_jogre"
+
+[[dbrow.prayer_ecto_jogre_bones]]
+input = "obj.tbwt_jogre_bones"
+statReq = ["stat.prayer", 1]
+xp = 60
+output = "obj.pot_bonemeal_jogre"
+
+[[dbrow.prayer_ecto_zogre_bones]]
+input = "obj.zogre_bones"
+statReq = ["stat.prayer", 1]
+xp = 90
+output = "obj.pot_bonemeal_zogre"
+
+[[dbrow.prayer_ecto_babydragon_bones]]
+input = "obj.babydragon_bones"
+statReq = ["stat.prayer", 1]
+xp = 120
+output = "obj.pot_bonemeal_babydragon"
+
+[[dbrow.prayer_ecto_wyrmling_bones]]
+input = "obj.babywyrm_bones"
+statReq = ["stat.prayer", 1]
+xp = 120
+output = "obj.pot_bonemeal_babydragon"
+
+[[dbrow.prayer_ecto_dragon_bones]]
+input = "obj.dragon_bones"
+statReq = ["stat.prayer", 1]
+xp = 288
+output = "obj.pot_bonemeal_dragon"
+
+[[dbrow.prayer_ecto_wolf_bones]]
+input = "obj.wolf_bones"
+statReq = ["stat.prayer", 1]
+xp = 18
+output = "obj.pot_bonemeal_wolf"
+
+[[dbrow.prayer_ecto_monkey_bones]]
+input = "obj.mm_normal_monkey_bones"
+statReq = ["stat.prayer", 1]
+xp = 20
+output = "obj.pot_bonemeal_normal_monkey"
+
+[[dbrow.prayer_ecto_small_ninja_monkey_bones]]
+input = "obj.mm_small_ninja_monkey_bones"
+statReq = ["stat.prayer", 1]
+xp = 20
+output = "obj.pot_bonemeal_small_ninja_monkey"
+
+[[dbrow.prayer_ecto_medium_ninja_monkey_bones]]
+input = "obj.mm_medium_ninja_monkey_bones"
+statReq = ["stat.prayer", 1]
+xp = 18
+output = "obj.pot_bonemeal_medium_ninja_monkey"
+
+[[dbrow.prayer_ecto_gorilla_bones]]
+input = "obj.mm_normal_gorilla_monkey_bones"
+statReq = ["stat.prayer", 1]
+xp = 72
+output = "obj.pot_bonemeal_normal_gorilla_monkey"
+
+[[dbrow.prayer_ecto_bearded_gorilla_bones]]
+input = "obj.mm_bearded_gorilla_monkey_bones"
+statReq = ["stat.prayer", 1]
+xp = 80
+output = "obj.pot_bonemeal_bearded_gorilla_monkey"
+
+[[dbrow.prayer_ecto_small_zombie_monkey_bones]]
+input = "obj.mm_small_zombie_monkey_bones"
+statReq = ["stat.prayer", 1]
+xp = 20
+output = "obj.pot_bonemeal_small_ninja_monkey"
+
+[[dbrow.prayer_ecto_large_zombie_monkey_bones]]
+input = "obj.mm_large_zombie_monkey_bones"
+statReq = ["stat.prayer", 1]
+xp = 18
+output = "obj.pot_bonemeal_large_zombie_monkey"
+
+[[dbrow.prayer_ecto_ape_atoll_skeleton_bones]]
+input = "obj.mm_skeleton_bones"
+statReq = ["stat.prayer", 1]
+xp = 12
+output = "obj.pot_bonemeal_skeleton"
+
+[[dbrow.prayer_ecto_dagannoth_bones]]
+input = "obj.dagannoth_king_bones"
+statReq = ["stat.prayer", 1]
+xp = 500
+output = "obj.pot_bonemeal_dagannoth"
+
+[[dbrow.prayer_ecto_wyvern_bones]]
+input = "obj.wyvern_bones"
+statReq = ["stat.prayer", 1]
+xp = 288
+output = "obj.pot_bonemeal_wyvern"
+
+[[dbrow.prayer_ecto_lava_dragon_bones]]
+input = "obj.lava_dragon_bones"
+statReq = ["stat.prayer", 1]
+xp = 340
+output = "obj.pot_bonemeal_lavadragon"
+
+[[dbrow.prayer_ecto_fayrg_bones]]
+input = "obj.zogre_ancestral_bones_fayg"
+statReq = ["stat.prayer", 1]
+xp = 336
+output = "obj.pot_bonemeal_ancestral_fayg"
+
+[[dbrow.prayer_ecto_raurg_bones]]
+input = "obj.zogre_ancestral_bones_raurg"
+statReq = ["stat.prayer", 1]
+xp = 384
+output = "obj.pot_bonemeal_ancestral_raurg"
+
+[[dbrow.prayer_ecto_ourg_bones]]
+input = "obj.zogre_ancestral_bones_ourg"
+statReq = ["stat.prayer", 1]
+xp = 560
+output = "obj.pot_bonemeal_ancestral_ourg"
+
+[[dbrow.prayer_ecto_shaikahan_bones]]
+input = "obj.tbwt_beast_bones"
+statReq = ["stat.prayer", 1]
+xp = 100
+output = "obj.pot_bonemeal_beast"
+
+[[dbrow.prayer_ecto_superior_dragon_bones]]
+input = "obj.dragon_bones_superior"
+statReq = ["stat.prayer", 70]
+xp = 600
+output = "obj.pot_bonemeal_dragon_superior"
+
+[[dbrow.prayer_ecto_frost_dragon_bones]]
+input = "obj.frost_dragon_bones"
+statReq = ["stat.prayer", 1]
+xp = 400
+output = "obj.pot_bonemeal_frost_dragon"
+
+[[dbrow.prayer_ecto_wyrm_bones]]
+input = "obj.wyrm_bones"
+statReq = ["stat.prayer", 1]
+xp = 200
+output = "obj.pot_bonemeal_wyrm"
+
+[[dbrow.prayer_ecto_strykewyrm_bones]]
+input = "obj.strykewyrm_bones"
+statReq = ["stat.prayer", 1]
+xp = 200
+output = "obj.pot_bonemeal_wyrm"
+
+[[dbrow.prayer_ecto_drake_bones]]
+input = "obj.drake_bones"
+statReq = ["stat.prayer", 1]
+xp = 320
+output = "obj.pot_bonemeal_drake"
+
+[[dbrow.prayer_ecto_hydra_bones]]
+input = "obj.hydra_bones"
+statReq = ["stat.prayer", 1]
+xp = 440
+output = "obj.pot_bonemeal_hydra"

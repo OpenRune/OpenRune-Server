@@ -1,0 +1,213 @@
+[[dbtable.fletching_gem_tips]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Cut"
+
+[defaults]
+tool = "obj.chisel"
+
+[columns]
+ticks = "INT"
+tool = "OBJ"
+message = "STRING"
+menu = "INT"
+sound = "STRING"
+first_ticks = "INT"
+menu_slot = "INT"
+menu_label = "STRING"
+menu_title = "STRING"
+knife_after = "INT"
+output_max = "INT"
+slayer_unlock = "INT"
+quest = "STRING"
+quest_var = "STRING"
+quest_stage = "INT"
+exact_tool = "BOOLEAN"
+
+[[dbrow.fletching_wolfbone_arrowheads_from_wolf_bones]]
+input = "obj.wolf_bones"
+statReq = [["stat.fletching", 5], ["stat.crafting", 1]]
+xp = 50
+output = [["obj.wolfbone_arrowheads", 2]]
+ticks = 2
+message = "You chisel {count} arrowtips from the bones."
+menu = 22
+sound = "synth.chisel"
+output_max = 6
+
+[[dbrow.fletching_opal_bolttips_from_opal]]
+input = "obj.opal"
+statReq = ["stat.fletching", 11]
+xp = 15
+output = [["obj.opal_bolttips", 12]]
+ticks = 5
+message = "You use your chisel to fletch small bolt tips."
+menu = 22
+sound = "synth.chisel"
+
+[[dbrow.fletching_xbows_bolt_tips_jade_from_jade]]
+input = "obj.jade"
+statReq = ["stat.fletching", 26]
+xp = 20
+output = [["obj.xbows_bolt_tips_jade", 12]]
+ticks = 5
+message = "You use your chisel to fletch small bolt tips."
+menu = 22
+sound = "synth.chisel"
+
+[[dbrow.fletching_huntingbow_bolts_from_huntingbeast_spike]]
+input = "obj.huntingbeast_spike"
+statReq = ["stat.fletching", 32]
+xp = 58
+output = [["obj.huntingbow_bolts", 12]]
+ticks = 3
+message = "You fletch {count} bolts."
+menu = 22
+
+[[dbrow.fletching_pearl_bolttips_from_smalloysterpearls]]
+input = "obj.smalloysterpearls"
+statReq = ["stat.fletching", 41]
+xp = 32
+output = [["obj.pearl_bolttips", 6]]
+ticks = 5
+message = "You use your chisel to fletch small bolt tips."
+menu = 22
+sound = "synth.chisel"
+
+[[dbrow.fletching_pearl_bolttips_from_bigoysterpearls]]
+input = "obj.bigoysterpearls"
+statReq = ["stat.fletching", 41]
+xp = 32
+output = [["obj.pearl_bolttips", 24]]
+ticks = 5
+message = "You use your chisel to fletch small bolt tips."
+menu = 22
+sound = "synth.chisel"
+
+[[dbrow.fletching_huntingbow_bigbolts_from_huntingbeast_bigspike]]
+input = "obj.huntingbeast_bigspike"
+statReq = ["stat.fletching", 42]
+xp = 79
+output = [["obj.huntingbow_bigbolts", 12]]
+ticks = 3
+message = "You fletch {count} bolts."
+menu = 22
+
+[[dbrow.fletching_xbows_bolt_tips_redtopaz_from_red_topaz]]
+input = "obj.red_topaz"
+statReq = ["stat.fletching", 48]
+xp = 39
+output = [["obj.xbows_bolt_tips_redtopaz", 12]]
+ticks = 5
+message = "You use your chisel to fletch small bolt tips."
+menu = 22
+sound = "synth.chisel"
+
+[[dbrow.fletching_xbows_bolt_tips_sapphire_from_sapphire]]
+input = "obj.sapphire"
+statReq = ["stat.fletching", 56]
+xp = 40
+output = [["obj.xbows_bolt_tips_sapphire", 12]]
+ticks = 5
+message = "You use your chisel to fletch small bolt tips."
+menu = 22
+sound = "synth.chisel"
+
+[[dbrow.fletching_xbows_bolt_tips_emerald_from_emerald]]
+input = "obj.emerald"
+statReq = ["stat.fletching", 58]
+xp = 55
+output = [["obj.xbows_bolt_tips_emerald", 12]]
+ticks = 5
+message = "You use your chisel to fletch small bolt tips."
+menu = 22
+sound = "synth.chisel"
+
+[[dbrow.fletching_sunlight_antelope_bolt_from_hunting_antelopesun_horn]]
+input = "obj.hunting_antelopesun_horn"
+statReq = ["stat.fletching", 62]
+xp = 100
+output = [["obj.sunlight_antelope_bolt", 12]]
+ticks = 3
+message = "You fletch {count} bolts."
+menu = 22
+
+[[dbrow.fletching_xbows_bolt_tips_ruby_from_ruby]]
+input = "obj.ruby"
+statReq = ["stat.fletching", 63]
+xp = 63
+output = [["obj.xbows_bolt_tips_ruby", 12]]
+ticks = 5
+message = "You use your chisel to fletch small bolt tips."
+menu = 22
+sound = "synth.chisel"
+
+[[dbrow.fletching_xbows_bolt_tips_diamond_from_diamond]]
+input = "obj.diamond"
+statReq = ["stat.fletching", 65]
+xp = 70
+output = [["obj.xbows_bolt_tips_diamond", 12]]
+ticks = 5
+message = "You use your chisel to fletch small bolt tips."
+menu = 22
+sound = "synth.chisel"
+
+[[dbrow.fletching_xbows_bolt_tips_dragonstone_from_dragonstone]]
+input = "obj.dragonstone"
+statReq = ["stat.fletching", 71]
+xp = 82
+output = [["obj.xbows_bolt_tips_dragonstone", 12]]
+ticks = 5
+message = "You use your chisel to fletch small bolt tips."
+menu = 22
+sound = "synth.chisel"
+
+[[dbrow.fletching_moonlight_antelope_bolt_from_hunting_antelopemoon_horn]]
+input = "obj.hunting_antelopemoon_horn"
+statReq = ["stat.fletching", 72]
+xp = 121
+output = [["obj.moonlight_antelope_bolt", 12]]
+ticks = 3
+message = "You fletch {count} bolts."
+menu = 22
+
+[[dbrow.fletching_xbows_bolt_tips_onyx_from_onyx]]
+input = "obj.onyx"
+statReq = ["stat.fletching", 73]
+xp = 94
+output = [["obj.xbows_bolt_tips_onyx", 24]]
+ticks = 5
+message = "You use your chisel to fletch small bolt tips."
+menu = 22
+sound = "synth.chisel"
+
+[[dbrow.fletching_atlatl_dart_tips_from_custodian_broken_antler]]
+input = "obj.custodian_broken_antler"
+statReq = ["stat.fletching", 74]
+xp = 100
+output = [["obj.atlatl_dart_tips", 100]]
+ticks = 4
+message = "You chisel the antler into {count} dart tips."
+menu = 22
+sound = "synth.chisel"
+
+[[dbrow.fletching_toxic_blowpipe_from_blowpipe_fang]]
+input = "obj.blowpipe_fang"
+statReq = ["stat.fletching", 78]
+xp = 1200
+output = "obj.toxic_blowpipe"
+ticks = 0
+message = "You carve the fang into a blowpipe."
+sound = "synth.chisel"
+
+[[dbrow.fletching_ascension_bolts_from_ascension_shards]]
+input = "obj.ascension_shards"
+statReq = ["stat.fletching", 86]
+xp = 1400
+output = [["obj.ascension_bolts", 10]]
+ticks = 2
+message = "You chisel the shard into {count} bolts."
+menu = 22
+sound = "synth.chisel"

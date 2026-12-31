@@ -52,7 +52,7 @@ constructor(
     override fun subTitle(): String =
         "talking to <col=800000>Ranulph</col> in the north-west of <col=800000>Auburnvale</col>."
 
-    // UNVERIFIED: the wording of the journal is not recorded.
+    // UNVERIFIED: the wording while the miniquest is in progress is not recorded.
     override fun questLog(player: ProtectedAccess) =
         questJournal(player) {
             description(
@@ -80,11 +80,28 @@ constructor(
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line("Ranulph broke one of the totems the ents of the Auburn Valley look after.")
-            line("With the help of a child named Isadora I built, carved and decorated a new one.")
-            line("The ents left offerings for it, and Ranulph gave me a notebook for my own research.")
-        }
+        finishedJournal(
+            """
+            I spoke to Ranulph near the Totem in north western
+            Auburnvale. He told me he was researching the Ents of the
+            Auburn Valley and their interactions with the Totems.
+            Ranulph and I decided to take a closer look at the Totem the
+            Ents were interacting with. However, while doing so, Ranulph
+            accidentally broke it. A local child, Isadora, saw what
+            happened. She told us we'd need to rebuild the Totem to
+            appease the Ents.
+            I started work on the Totem by rebuilding the main structure
+            of it.
+            I continued my work on the Totem by carving depictions of the
+            nearby Spirit Animals into it.
+            I finished off the Totem by decorating it with various Wooden
+            Items. The Ents seemed happy with the result and left an
+            Offering for me. Ranulph and Isadora suggested I keep
+            helping the Ents maintain their Totems around the Auburn
+            Valley in return for more Offerings.
+            """,
+            miniquest = true,
+        )
 
     private suspend fun Dialogue.talk() {
         val site = sites.miniquestSite

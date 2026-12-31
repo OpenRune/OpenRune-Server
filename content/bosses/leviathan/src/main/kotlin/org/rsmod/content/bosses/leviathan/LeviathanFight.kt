@@ -12,6 +12,8 @@ internal object LeviathanVarns {
     const val STUNNED = "varn.leviathan_stunned"
     const val STUN_BEARING = "varn.leviathan_stun_bearing"
     const val IN_SPECIAL = "varn.leviathan_in_special"
+    const val AWAKENED = "varn.awakened_state"
+    const val SKIP_KILLCOUNT = "varn.skip_killcount"
 }
 
 internal enum class Special(val varnValue: Int, val hints: List<CoordGrid>) {
@@ -36,6 +38,7 @@ internal enum class OrbStyle(
     val synth: String,
     val type: HitType,
     val maxHit: Int,
+    val awakenedMaxHit: Int,
 ) {
     Melee(
         projectile = "spotanim.vfx_leviathan_01_projectile_melee_01",
@@ -45,6 +48,7 @@ internal enum class OrbStyle(
         synth = "synth.dt2_levboss_melee_launch_sound_01",
         type = HitType.Melee,
         maxHit = 50,
+        awakenedMaxHit = 86,
     ),
     Ranged(
         projectile = "spotanim.vfx_leviathan_01_projectile_ranged_01",
@@ -54,6 +58,7 @@ internal enum class OrbStyle(
         synth = "synth.dt2_levboss_range_launch_sound_01",
         type = HitType.Ranged,
         maxHit = 24,
+        awakenedMaxHit = 41,
     ),
     Magic(
         projectile = "spotanim.vfx_leviathan_01_projectile_magic_01",
@@ -63,6 +68,7 @@ internal enum class OrbStyle(
         synth = "synth.dt2_levboss_magic_launch_sound_01",
         type = HitType.Magic,
         maxHit = 32,
+        awakenedMaxHit = 55,
     );
 
     companion object {
@@ -79,7 +85,7 @@ internal data class VolleyStage(
     val orbTravel: Int,
 )
 
-internal class LeviathanFight(val npc: Npc, val arena: Arena) {
+internal class LeviathanFight(val npc: Npc, val arena: Arena, val awakened: Boolean) {
     var specialAngle: Int = 0
 
     var absentTicks: Int = 0
@@ -87,4 +93,7 @@ internal class LeviathanFight(val npc: Npc, val arena: Arena) {
 
     var pathfinder: Npc? = null
     var pathfinderCorner: Int = 0
+
+    var tornado: Npc? = null
+    var tornadoRest: Int = 0
 }

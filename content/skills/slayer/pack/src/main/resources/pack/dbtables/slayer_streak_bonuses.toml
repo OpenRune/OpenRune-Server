@@ -1,0 +1,26 @@
+[[dbtable.slayer_streak_bonuses]]
+isServerOnly = true
+
+[columns]
+interval = "INT"
+multiplier = "INT"
+
+[[dbrow.slayer_streak_bonus_10]]
+interval = 10
+multiplier = 5
+
+[[dbrow.slayer_streak_bonus_50]]
+interval = 50
+multiplier = 15
+
+[[dbrow.slayer_streak_bonus_100]]
+interval = 100
+multiplier = 25
+
+[[dbrow.slayer_streak_bonus_250]]
+interval = 250
+multiplier = 35
+
+[[dbrow.slayer_streak_bonus_1000]]
+interval = 1000
+multiplier = 50

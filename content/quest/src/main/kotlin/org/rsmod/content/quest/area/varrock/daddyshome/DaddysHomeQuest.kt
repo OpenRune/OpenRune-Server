@@ -102,14 +102,34 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line("Marlo asked me to help his father, Old Man Yarlo, renovate his home in Varrock.")
-            line(
-                "I removed the broken furniture and built a carpet, two stools, two tables, a " +
-                    "chair and a waxwood bed."
-            )
-            line("Marlo rewarded me with a crate of supplies, some money and Construction experience.")
-        }
+        finishedJournal(
+            """
+            Marlo asked me to go to his father's house and fix up the
+            furniture for him.
+            He said Old Man Yarlo lived in the south-east of Varrock, west
+            of Aubury's Rune Shop.
+            Old Man Yarlo asked me to remove some tatty old furniture
+            from his house.
+            I told Old Man Yarlo I'd finished removing the tatty old
+            furniture, and waited to learn what he wanted me to do next.
+            Old Man Yarlo asked me to build him some new furniture:
+            Two stools, using basic wooden planks and some nails.
+            A chair, using basic wooden planks and some nails.
+            Two tables, using basic wooden planks and some nails.
+            A carpet, using cloth from the sawmill.
+            A bed, using waxwood. He said he'd got some waxwood logs in
+            a crate in his kitchen, which the sawmill staff could turn into
+            waxwood planks.
+            The sawmill operator agreed to convert waxwood logs to
+            planks for me.
+            Old Man Yarlo thanked me for building his new furniture, and
+            sent me back to Marlo for my reward.
+            I told Marlo that I'd finished helping his father, and he
+            confirmed he'd reward me.
+            He gave me 1,000 coins and a crate of supplies to help my
+            own Construction work.
+            """,
+        )
 
     internal fun stage(player: Player): Int = quest.getQuestStage(player)
 

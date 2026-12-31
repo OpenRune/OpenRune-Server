@@ -7,10 +7,12 @@ import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQues
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.BRONZE_BAR
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.KEY_PRINT
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.NPC_OSMAN
+import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.QUEST_KEY
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_ALI_ESCAPED
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_BRIEFED
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_COMPLETE
 import org.rsmod.content.quest.area.alkharid.princealirescue.PrinceAliRescueQuest.Companion.STAGE_STARTED
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -24,13 +26,19 @@ class Osman @Inject constructor(private val princeAli: PrinceAliRescueQuest) : P
     private suspend fun Dialogue.osman() {
         val stage = princeAli.stage(player)
         when {
-            stage < STAGE_STARTED -> stranger()
+            stage < STAGE_STARTED ->
+                if (QuestRequirements.hasCompleted(player, QUEST_KEY)) welcomeBack() else stranger()
             stage == STAGE_STARTED -> briefing()
             stage < STAGE_ALI_ESCAPED -> progress()
             stage < STAGE_COMPLETE ->
                 chatNpc(shifty, "Prince Ali is safe once more. Chancellor Hassan has your payment.")
-            else -> chatNpc(shifty, "Hello again. Well done on freeing Prince Ali.")
+            else -> welcomeBack()
         }
+    }
+
+    private suspend fun Dialogue.welcomeBack() {
+        chatNpc(shifty, "Hello again. Well done on freeing Prince Ali.")
+        offerSqirkTalk()
     }
 
     private suspend fun Dialogue.stranger() {

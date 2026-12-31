@@ -134,4 +134,11 @@ abstract class QuestScript(
         player: ProtectedAccess,
         builder: QuestJournalBuilder.() -> Unit
     ): String = buildCompletionJournal(player, quest, builder)
+
+    protected fun finishedJournal(
+        text: String,
+        spaced: Boolean = true,
+        miniquest: Boolean = false,
+        after: List<String> = emptyList(),
+    ): String = buildFinishedJournal(text, spaced, miniquest, after)
 }

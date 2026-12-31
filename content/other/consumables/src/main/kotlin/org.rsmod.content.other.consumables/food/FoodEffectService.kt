@@ -84,6 +84,23 @@ class FoodEffectService {
                     drainFormula("stat.strength", 2, -2)
                 }
 
+                "winter_sqirkjuice" -> restoreRunEnergy(5)
+
+                "spring_sqirkjuice" -> {
+                    restoreRunEnergy(10)
+                    boostFlat("stat.thieving", 1)
+                }
+
+                "autumn_sqirkjuice" -> {
+                    restoreRunEnergy(15)
+                    boostFlat("stat.thieving", 2)
+                }
+
+                "summer_sqirkjuice" -> {
+                    restoreRunEnergy(20)
+                    boostFlat("stat.thieving", 3)
+                }
+
                 "axemans_folly" -> {
                     boostFlat("stat.woodcutting", 1)
                     drainFormula("stat.attack", 2, -2)

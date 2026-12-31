@@ -1,0 +1,7 @@
+[[area]]
+name = "Entrana"
+area_id = "area.entrana"
+levels = [0, 1, 2, 3]
+
+[[area.polygons]]
+vertices = [[2752, 3328], [2879, 3328], [2879, 3391], [2752, 3391]]

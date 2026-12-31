@@ -1,21 +1,13 @@
 package org.rsmod.content.skills.cooking
 
-import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeldU
-import org.rsmod.content.skills.Material
-import org.rsmod.content.skills.SkillMultiConfig
-import org.rsmod.content.skills.SkillMultiEntry
-import org.rsmod.content.skills.openSkillMulti
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class PizzaAssemblyEvents @Inject constructor(private val objRepo: ObjRepository) : PluginScript() {
+class PizzaAssemblyEvents : PluginScript() {
 
     override fun ScriptContext.startup() {
-        onOpHeldU("obj.knife", "obj.pineapple") { slicePineapple() }
-
         onOpHeldU("obj.pizza_base", "obj.tomato") { addTomato() }
         onOpHeldU("obj.incomplete_pizza", "obj.cheese") { addCheese() }
 
@@ -24,23 +16,6 @@ class PizzaAssemblyEvents @Inject constructor(private val objRepo: ObjRepository
         onOpHeldU("obj.plain_pizza", "obj.cooked_chicken") { addTopping("obj.cooked_chicken", "obj.meat_pizza") }
         onOpHeldU("obj.plain_pizza", "obj.pineapple_chunks") { addTopping("obj.pineapple_chunks", "obj.pineapple_pizza") }
         onOpHeldU("obj.plain_pizza", "obj.pineapple_ring") { addTopping("obj.pineapple_ring", "obj.pineapple_pizza") }
-    }
-
-    private suspend fun ProtectedAccess.slicePineapple() {
-        openSkillMulti(SkillMultiConfig(
-            verb = "cut",
-            entries = listOf(
-                SkillMultiEntry("obj.pineapple_chunks", listOf(Material("obj.pineapple"))),
-                SkillMultiEntry(PINEAPPLE_RING, listOf(Material("obj.pineapple"))),
-            ),
-        )) { selection ->
-            val output = selection.entry.internal
-            val count = if (output == PINEAPPLE_RING) 4 else 1
-            repeat(selection.amount) {
-                if (!invDel(inv, "obj.pineapple").success) return@openSkillMulti
-                repeat(count) { invAddOrDrop(objRepo, output) }
-            }
-        }
     }
 
     private fun ProtectedAccess.addTomato() {
@@ -62,9 +37,5 @@ class PizzaAssemblyEvents @Inject constructor(private val objRepo: ObjRepository
         invDel(inv, topping, 1)
         invAdd(inv, result, 1)
         mes("You add the topping to the pizza.")
-    }
-
-    private companion object {
-        const val PINEAPPLE_RING = "obj.pineapple_ring"
     }
 }

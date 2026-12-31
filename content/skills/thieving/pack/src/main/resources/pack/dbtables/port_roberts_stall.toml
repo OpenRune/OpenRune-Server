@@ -1,0 +1,96 @@
+# The nine stalls in the order in which the market guards visit them. `post` is where a guard stands
+# to watch the stall, `looks_at` the tile the guard faces there. Xp is in tenths.
+[[dbtable.port_roberts_stall]]
+isServerOnly = true
+
+[columns]
+stop = "INT"
+loc = "LOC"
+level = "INT"
+xp = "INT"
+rocky_chance = "INT"
+post = "COORDGRID"
+looks_at = "COORDGRID"
+fragment = "OBJ"
+
+[[dbrow.port_roberts_stall_fish]]
+stop = 0
+loc = "loc.port_roberts_market_stall_fish"
+level = 42
+xp = 495
+rocky_chance = 36490
+post = [1863, 3292, 0]
+looks_at = [1862, 3292, 0]
+
+[[dbrow.port_roberts_stall_ore]]
+stop = 1
+loc = "loc.port_roberts_market_stall_ore"
+level = 82
+xp = 1910
+rocky_chance = 36490
+post = [1863, 3294, 0]
+looks_at = [1862, 3294, 0]
+
+[[dbrow.port_roberts_stall_veg]]
+stop = 2
+loc = "loc.port_roberts_market_stall_veg"
+level = 2
+xp = 50
+rocky_chance = 206777
+post = [1865, 3295, 0]
+looks_at = [1865, 3296, 0]
+
+[[dbrow.port_roberts_stall_cannonball]]
+stop = 3
+loc = "loc.port_roberts_market_stall_cball"
+level = 87
+xp = 2230
+rocky_chance = 36490
+post = [1867, 3295, 0]
+looks_at = [1867, 3296, 0]
+
+[[dbrow.port_roberts_stall_silk]]
+stop = 4
+loc = "loc.port_roberts_market_stall_silk"
+level = 20
+xp = 240
+rocky_chance = 68926
+post = [1869, 3295, 0]
+looks_at = [1870, 3295, 0]
+
+[[dbrow.port_roberts_stall_fur]]
+stop = 5
+loc = "loc.port_roberts_market_stall_fur"
+level = 35
+xp = 385
+rocky_chance = 36490
+post = [1869, 3292, 0]
+looks_at = [1870, 3292, 0]
+
+[[dbrow.port_roberts_stall_gem]]
+stop = 6
+loc = "loc.port_roberts_market_stall_gems"
+level = 75
+xp = 1295
+rocky_chance = 36490
+post = [1869, 3290, 0]
+looks_at = [1869, 3289, 0]
+
+[[dbrow.port_roberts_stall_silver]]
+stop = 7
+loc = "loc.port_roberts_market_stall_silver"
+level = 50
+xp = 800
+rocky_chance = 36490
+post = [1866, 3290, 0]
+looks_at = [1866, 3289, 0]
+fragment = "obj.motd_frag_5"
+
+[[dbrow.port_roberts_stall_spice]]
+stop = 8
+loc = "loc.port_roberts_market_stall_spice"
+level = 65
+xp = 1100
+rocky_chance = 36490
+post = [1864, 3290, 0]
+looks_at = [1864, 3289, 0]

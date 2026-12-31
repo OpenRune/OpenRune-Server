@@ -100,6 +100,10 @@ public class Npc(
     public var spawnCoords: CoordGrid = coords
     public var defaultMoveSpeed: MoveSpeed = MoveSpeed.Walk
     public var respawnDir: Direction = type.respawnDir
+
+    /** Where the npc looked at the end of the last cycle. */
+    public var facingDirection: Direction = respawnDir
+
     public var respawns: Boolean = false
 
     public var mode: NpcMode? = type.defaultMode
@@ -190,6 +194,10 @@ public class Npc(
         private set
 
     public var huntMode: Int? = type.huntMode
+        private set
+
+    /** Set from the moment a hunt finds a target until the npc loses it. */
+    public var isHuntPaused: Boolean = false
         private set
 
     /**
@@ -363,6 +371,11 @@ public class Npc(
     public fun setHunt(range: Int) {
         require(range >= 0) { "`range` must be positive. (range=$range)" }
         huntRange = range
+        isHuntPaused = false
+    }
+
+    public fun pauseHunt() {
+        isHuntPaused = true
     }
 
     public fun setHuntMode(mode: HuntModeType) {
@@ -378,6 +391,7 @@ public class Npc(
         huntPlayer = PlayerUid.NULL
         huntRange = type.huntRange
         huntMode = type.huntMode
+        isHuntPaused = false
     }
 
     @InternalApi
@@ -664,12 +678,14 @@ public class Npc(
     public fun resetMode() {
         clearInteraction()
         resetFaceEntity()
+        isHuntPaused = false
         mode = null
     }
 
     public fun defaultMode() {
         clearInteraction()
         resetFaceEntity()
+        isHuntPaused = false
 
         mode = defaultMode
     }
