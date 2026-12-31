@@ -73,7 +73,9 @@ fun evidenceTools(runtime: EvidenceRuntime): List<EvidenceTool> =
         },
         EvidenceTool(
             name = "recording_search",
-            description = "Search RSProx events for this revision.",
+            description =
+                "Search RSProx. Dialogue and messages come from the downloaded recordings of any " +
+                    "revision if there are any, other kinds from rsprox.com for this revision.",
             fields =
                 listOf(
                     EvidenceField("query", "string", "Words to search.", true),
@@ -105,7 +107,9 @@ fun evidenceTools(runtime: EvidenceRuntime): List<EvidenceTool> =
         },
         EvidenceTool(
             name = "recording_get",
-            description = "One recording. from/to ticks (max 200) add packet lines.",
+            description =
+                "One recording. from/to ticks (max 200) add varp, varbit, inv, stat, npc, " +
+                    "script, interface, dialogue and message lines.",
             fields =
                 listOf(
                     EvidenceField("id", "string", "Recording id.", true),

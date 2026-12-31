@@ -1,5 +1,6 @@
 package org.rsmod.tools.mcp
 
+import org.rsmod.tools.mcp.recordings.RecordingStore
 import org.rsmod.tools.mcp.wiki.WikiTool
 
 fun compareTools(runtime: EvidenceRuntime, wiki: WikiTool): List<EvidenceTool> =
@@ -84,6 +85,9 @@ private fun clip(text: String): String {
 }
 
 private fun recordingHasHit(text: String): Boolean {
+    if (text.startsWith(RecordingStore.NO_SEARCH_HITS)) {
+        return false
+    }
     if (text.startsWith("Recording ") || text.contains(" rev ")) {
         return text.isNotBlank() && !text.startsWith("No ")
     }

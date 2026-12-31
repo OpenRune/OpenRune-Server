@@ -1,6 +1,7 @@
 package org.rsmod.tools.mcp.recordings
 
 import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.node.ObjectNode
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -23,6 +24,8 @@ class RecordingStore(
 ) {
     private val mapper = jacksonObjectMapper()
     private val recordingsDir = dataDir.resolve("recordings")
+    private val local = LocalRecordings(recordingsDir)
+    private val transcriber = RsproxTranscriber(dataDir)
     private val indexFile = dataDir.resolve("recordings-index.json")
     private val stateFile = dataDir.resolve("recordings-state.json")
 
@@ -65,12 +68,36 @@ class RecordingStore(
 
     suspend fun search(query: String, kind: String?, page: Int): String {
         val revision = RepoPaths.revision(root)
+        val isTextSearch = kind.isNullOrBlank() || kind in TEXT_KINDS
+        var localResult = ""
+        if (isTextSearch && query.length >= MIN_TEXT_QUERY) {
+            val found = local.search(query, revision)
+            val hits =
+                when (kind) {
+                    "dialogue" -> found.hits.filter { it.kind == "dialogue" }
+                    "message", "mesbox" -> found.hits.filter { it.kind == "text" }
+                    else -> found.hits
+                }
+            if (hits.isNotEmpty()) {
+                return formatTextSearch(found, hits, page)
+            }
+            localResult = " None of ${found.searched} local files has that text."
+        }
         val url = buildString {
             append("https://rsprox.com/search?format=json&revision=$revision")
             append("&q=${encode(query)}&page=$page")
             if (!kind.isNullOrBlank()) append("&kind=${encode(kind)}")
         }
-        return formatSearch(getJson(url))
+        val body =
+            try {
+                getJson(url)
+            } catch (e: IllegalStateException) {
+                error(e.message + localResult)
+            }
+        if (body.path("results").isEmpty) {
+            return NO_SEARCH_HITS + localResult
+        }
+        return formatSearch(body)
     }
 
     suspend fun conditions(type: String, query: String, page: Int): String {
@@ -109,6 +136,9 @@ class RecordingStore(
             appendLine()
             if (startTick == null || endTick == null) {
                 append("Not compared: missing start='$start' or end='$end' in $from-$to.")
+                if (body.path("context").path("truncated").asBoolean(false)) {
+                    append(" $TRUNCATED")
+                }
                 return@buildString
             }
             val ticks = endTick - startTick
@@ -167,7 +197,9 @@ class RecordingStore(
             } else {
                 0
             }
-        return "recordings cached=$cachedDirs bins=$bins index=$total checked=${lastCheck() ?: "never"}"
+        val decoder = transcriber.version()?.let { "RSProx-$it" } ?: "none"
+        return "recordings cached=$cachedDirs bins=$bins decoder=$decoder index=$total " +
+            "checked=${lastCheck() ?: "never"}"
     }
 
     private suspend fun refreshIndex() {
@@ -244,6 +276,44 @@ class RecordingStore(
 
     private suspend fun recording(id: String, from: Int?, to: Int?): JsonNode {
         require(ID.matches(id)) { "recording id must be the RSProx hex id." }
+        if (from != null && to != null) {
+            require(to - from in 0..MAX_RANGE) { "The range must be 0 to $MAX_RANGE ticks." }
+        }
+        val bin = local.bin(id) ?: return online(id, from, to, "rsprox.com")
+        return when (val result = transcriber.transcribe(id, bin)) {
+            is Transcription.Ready -> transcribed(id, bin, result, from, to)
+            is Transcription.Failed ->
+                online(id, from, to, "rsprox.com, local file not used: ${result.reason}")
+        }
+    }
+
+    private fun transcribed(
+        id: String,
+        bin: Path,
+        transcript: Transcription.Ready,
+        from: Int?,
+        to: Int?,
+    ): JsonNode {
+        val header = local.header(bin)
+        val recording =
+            mapper.createObjectNode()
+                .put("name", id)
+                .put("revision", header.revision)
+                .put("world", header.world)
+                .put("world_type", header.worldType)
+        val body =
+            if (from != null && to != null) {
+                RecordingTranscript.range(recording, transcript.file, from, to)
+            } else {
+                RecordingTranscript.summary(recording, transcript.file)
+            }
+        return body.put("source", "local file, RSProx ${transcript.version}")
+    }
+
+    private suspend fun online(id: String, from: Int?, to: Int?, source: String): JsonNode =
+        onlineRecording(id, from, to).deepCopy<ObjectNode>().put("source", source)
+
+    private suspend fun onlineRecording(id: String, from: Int?, to: Int?): JsonNode {
         val range = if (from != null && to != null) "&from=$from&to=$to" else ""
         val dir = recordingDir(id)
         val cached = dir.resolve(if (range.isEmpty()) "summary.json" else "range-$from-$to.json")
@@ -284,6 +354,13 @@ class RecordingStore(
                         event.path("text").asText(),
                 )
             }
+            if (body.path("truncated").asBoolean(false)) {
+                appendLine(TRUNCATED)
+            }
+            val leftOut = body.path("left_out").asInt()
+            if (leftOut > 0) {
+                appendLine("left out: $leftOut lines, like movement, clicks, sequences and sounds")
+            }
         }
     }.trimEnd()
 
@@ -309,8 +386,12 @@ class RecordingStore(
                 kind.contains("dialogue") ||
                     kind.contains("conversation") ||
                     kind == "message" ||
+                    kind == "mesbox" ||
                     kind.contains("chat")
             }
+        if (body.path("truncated").asBoolean(false)) {
+            appendLine(TRUNCATED)
+        }
         if (lines.isEmpty()) {
             append("no dialogue")
             return@buildString
@@ -325,12 +406,41 @@ class RecordingStore(
         val range = body.path("range")
         appendLine("t${range.path("from").asInt()}-${range.path("to").asInt()}")
         if (body.path("context").path("truncated").asBoolean(false)) {
-            appendLine("truncated")
+            appendLine(TRUNCATED)
         }
-        append(RecordingPackets.formatActionGroups(RecordingPackets.parseLines(body.path("context"))))
+        val lines =
+            RecordingPackets.parseLines(body.path("context")).filter {
+                RecordingPackets.groupOf(it.name) != null
+            }
+        if (lines.size > MAX_PACKETS) {
+            appendLine("only up to t${lines[MAX_PACKETS].tick}, ask for fewer ticks")
+        }
+        append(RecordingPackets.formatActionGroups(lines.take(MAX_PACKETS)))
     }.trimEnd()
 
+    private fun formatTextSearch(found: TextSearch, hits: List<TextHit>, page: Int): String =
+        buildString {
+            appendLine(
+                "source: ${found.searched} local files, matched as plain text. " +
+                    "[nx] is the number of recordings with it. " +
+                    "No ticks: get them with recording_dialogue or recording_timing.",
+            )
+            val shown = hits.drop((page - 1).coerceAtLeast(0) * TEXTS_PER_PAGE).take(TEXTS_PER_PAGE)
+            shown.forEach { hit ->
+                val ids =
+                    hit.recordings.take(RECORDINGS_PER_TEXT).joinToString {
+                        "${it.id} rev ${it.revision}"
+                    }
+                appendLine("${hit.kind} ${hit.text} [${hit.recordings.size}x] $ids")
+            }
+            append("page $page of ${(hits.size + TEXTS_PER_PAGE - 1) / TEXTS_PER_PAGE}")
+            if (found.capped) {
+                append(", capped: use more words")
+            }
+        }
+
     private fun formatSearch(body: JsonNode): String = buildString {
+        appendLine("source: rsprox.com")
         body.path("results").forEach { hit ->
             appendLine(
                 "${hit.path("recording").asText()} t${hit.path("tick").asInt()} " +
@@ -378,7 +488,8 @@ class RecordingStore(
             } else {
                 ""
             }
-        return "${rec.path("name").asText()} rev ${rec.path("revision").asInt()} $world$extra"
+        return "${rec.path("name").asText()} rev ${rec.path("revision").asInt()} $world$extra " +
+            "(${body.path("source").asText()})"
     }
 
     private fun recordingDir(id: String): Path = recordingsDir.resolve(id)
@@ -411,8 +522,18 @@ class RecordingStore(
     private fun encode(value: String): String =
         java.net.URLEncoder.encode(value, Charsets.UTF_8)
 
-    private companion object {
+    companion object {
+        internal const val NO_SEARCH_HITS = "No hits on rsprox.com."
         private val ID = Regex("^[0-9a-fA-F]{16,64}$")
+        private val TEXT_KINDS = setOf("dialogue", "message", "mesbox")
+        private const val TRUNCATED = "truncated by rsprox.com, ask for fewer ticks"
+        private const val MIN_TEXT_QUERY = 3
+        private const val TEXTS_PER_PAGE = 25
+        private const val RECORDINGS_PER_TEXT = 3
+        private const val MAX_PACKETS = 1500
+
+        /** What rsprox.com allows, and about as much as is readable. */
+        private const val MAX_RANGE = 200
         private const val USER_AGENT = "OpenRune-osrs-mcp/0.2.0"
         private const val TOO_MANY_REQUESTS =
             "rsprox.com is limiting requests (429), try again later."
