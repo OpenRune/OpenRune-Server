@@ -2544,10 +2544,6 @@ coords = "0_36_56_6_58"
 
 [[spawn]]
 npc = "npc.ii_common_impling_precursor"
-coords = "0_36_56_27_55"
-
-[[spawn]]
-npc = "npc.ii_common_impling_precursor"
 coords = "0_36_56_50_24"
 
 [[spawn]]
@@ -2560,31 +2556,7 @@ coords = "0_40_52_7_56"
 
 [[spawn]]
 npc = "npc.ii_common_impling_precursor"
-coords = "0_41_53_22_29"
-
-[[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_42_55_52_15"
-
-[[spawn]]
-npc = "npc.ii_common_impling_precursor"
 coords = "0_43_54_32_7"
-
-[[spawn]]
-npc = "npc.ii_rare_impling_precursor"
-coords = "0_40_50_32_52"
-
-[[spawn]]
-npc = "npc.ii_rare_impling_precursor"
-coords = "0_41_53_22_29"
-
-[[spawn]]
-npc = "npc.ii_uncommon_impling_precursor"
-coords = "0_36_56_27_55"
-
-[[spawn]]
-npc = "npc.ii_uncommon_impling_precursor"
-coords = "0_42_55_52_15"
 
 [[spawn]]
 npc = "npc.imp"

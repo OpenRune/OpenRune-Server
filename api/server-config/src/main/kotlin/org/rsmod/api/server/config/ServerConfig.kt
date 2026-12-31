@@ -120,6 +120,21 @@ public data class ServerConfig(
     @JsonProperty("login-timing-logs") val loginTimingLogs: Boolean = false,
     @JsonProperty("social-pm-trace-logs") val socialPmTraceLogs: Boolean = false,
     @JsonProperty("websocket") val webSocket: WebSocketBridgeConfig = WebSocketBridgeConfig(),
+    val mcp: McpConfig = McpConfig(),
+)
+
+/**
+ * MCP server and dashboard for developers. It controls the live world without asking for a login,
+ * so it is off by default and only ever answers on this machine.
+ */
+@JsonIgnoreProperties(ignoreUnknown = true)
+public data class McpConfig(
+    val enabled: Boolean = false,
+    val port: Int = 7770,
+    /** Where a client on this machine runs OpenRune-DeveloperTools, for the dashboard. */
+    @JsonProperty("client-port") val clientPort: Int = 7780,
+    /** Download every RSProx recording bin on MCP start. Off by default; the API is used instead. */
+    @JsonProperty("download-recordings") val downloadRecordings: Boolean = false,
 )
 
 /**

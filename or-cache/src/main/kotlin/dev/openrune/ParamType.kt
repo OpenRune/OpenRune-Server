@@ -12,17 +12,11 @@ public data class TypedParamType<T : Any>(
 }
 
 public object ParamTypes {
-    private val cache: MutableMap<Pair<Int, KClass<*>>, TypedParamType<*>> = mutableMapOf()
-
     public inline fun <reified T : Any> byId(id: Int): TypedParamType<T> = byId(id, T::class)
 
-    @Suppress("UNCHECKED_CAST")
     public fun <T : Any> byId(id: Int, expectedType: KClass<T>): TypedParamType<T> {
-        val key = id to expectedType
-        return cache.getOrPut(key) {
-            val raw = checkNotNull(ServerCacheManager.getParam(id)) { "Unknown param id: $id" }
-            of(raw, expectedType)
-        } as TypedParamType<T>
+        val raw = checkNotNull(ServerCacheManager.getParam(id)) { "Unknown param id: $id" }
+        return of(raw, expectedType)
     }
 
     public inline fun <reified T : Any> of(

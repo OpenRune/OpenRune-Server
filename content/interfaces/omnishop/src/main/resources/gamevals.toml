@@ -6,3 +6,5 @@ omnishop_item_info = 1784
 
 [gamevals.enum]
 omnishop_buy_quantities = 5844
+omnishop_currency_varps = 65211
+omnishop_currency_varbits = 65212

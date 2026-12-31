@@ -1,0 +1,1402 @@
+[[dbtable.pets]]
+isServerOnly = true
+
+[columns]
+pet = "STRING"
+name = "STRING"
+category = { type = "INT", default = 0 }
+obj = "OBJ"
+npc = "NPC"
+base = { type = "BOOLEAN", default = false }
+runs = { type = "BOOLEAN", default = false }
+main_drop = { type = "BOOLEAN", default = false }
+unlock = "INT"
+item_use = { type = "BOOLEAN", default = false }
+emotes = "SEQ"
+
+[[dbrow.pet_abyssalsire_pet]]
+pet = "abyssal_orphan"
+name = "Abyssal orphan"
+obj = "obj.abyssalsire_pet"
+npc = "npc.abyssalsire_pet"
+base = true
+main_drop = true
+
+[[dbrow.pet_madangelpet]]
+pet = "aggy"
+name = "Aggy"
+obj = "obj.madangelpet"
+npc = "npc.mad_angel_pet"
+base = true
+
+[[dbrow.pet_molepet]]
+pet = "baby_mole"
+name = "Baby Mole"
+obj = "obj.molepet"
+npc = "npc.mole_pet"
+base = true
+item_use = true
+
+[[dbrow.pet_molepet_naked]]
+pet = "baby_mole"
+name = "Baby Mole"
+obj = "obj.molepet_naked"
+npc = "npc.mole_pet_naked"
+item_use = true
+
+[[dbrow.pet_dukesucelluspet]]
+pet = "baron"
+name = "Baron"
+obj = "obj.dukesucelluspet"
+npc = "npc.duke_sucellus_pet"
+base = true
+
+[[dbrow.pet_rtbrandapet]]
+pet = "bran"
+name = "Bran"
+obj = "obj.rtbrandapet"
+npc = "npc.rtbranda_pet"
+base = true
+
+[[dbrow.pet_rteldricpet]]
+pet = "bran"
+name = "Bran"
+obj = "obj.rteldricpet"
+npc = "npc.rteldric_pet"
+
+[[dbrow.pet_cowbosspet]]
+pet = "beef"
+name = "Beef"
+obj = "obj.cowbosspet"
+npc = "npc.cowboss_pet"
+base = true
+
+[[dbrow.pet_vardorvispet]]
+pet = "butch"
+name = "Butch"
+obj = "obj.vardorvispet"
+npc = "npc.vardorvis_pet"
+base = true
+emotes = [
+    "seq.npc_vardorvis_01_melee_01",
+    "seq.npc_vardorvis_01_spawn_01",
+    "seq.npc_vardorvis_01_entangle_start",
+    "seq.npc_vardorvis_01_dash_01",
+    "seq.npc_vardorvis_01_death_01_pet",
+]
+
+[[dbrow.pet_callisto_pet]]
+pet = "callisto_cub"
+name = "Callisto cub"
+obj = "obj.callisto_pet"
+npc = "npc.callistopet"
+base = true
+
+[[dbrow.pet_callisto_pet_legacy]]
+pet = "callisto_cub"
+name = "Callisto cub"
+obj = "obj.callisto_pet_legacy"
+npc = "npc.callistopet_legacy"
+
+[[dbrow.pet_dompet]]
+pet = "dom"
+name = "Dom"
+obj = "obj.dompet"
+npc = "npc.dom_pet"
+base = true
+
+[[dbrow.pet_gryphonbosspet]]
+pet = "gull"
+name = "Gull"
+obj = "obj.gryphonbosspet"
+npc = "npc.gryphonboss_pet"
+base = true
+emotes = "seq.npc_gryphon_pet_attack01"
+
+[[dbrow.pet_gryphonbosspet_adult]]
+pet = "gull"
+name = "Gull"
+obj = "obj.gryphonbosspet_adult"
+npc = "npc.gryphonboss_pet_adult"
+unlock = 65430
+emotes = "seq.npc_gryphon_pet_attack01"
+
+[[dbrow.pet_hell_pet]]
+pet = "hellpuppy"
+name = "Hellpuppy"
+obj = "obj.hell_pet"
+npc = "npc.hellpet"
+base = true
+
+[[dbrow.pet_hueypet]]
+pet = "huberte"
+name = "Huberte"
+obj = "obj.hueypet"
+npc = "npc.huey_pet"
+base = true
+
+[[dbrow.pet_hydrapet]]
+pet = "ikkle_hydra"
+name = "Ikkle Hydra"
+obj = "obj.hydrapet"
+npc = "npc.hydra_pet"
+base = true
+
+[[dbrow.pet_hydrapet_electric]]
+pet = "ikkle_hydra"
+name = "Ikkle Hydra"
+obj = "obj.hydrapet_electric"
+npc = "npc.hydra_pet_electric"
+
+[[dbrow.pet_hydrapet_fire]]
+pet = "ikkle_hydra"
+name = "Ikkle Hydra"
+obj = "obj.hydrapet_fire"
+npc = "npc.hydra_pet_fire"
+
+[[dbrow.pet_hydrapet_extinguished]]
+pet = "ikkle_hydra"
+name = "Ikkle Hydra"
+obj = "obj.hydrapet_extinguished"
+npc = "npc.hydra_pet_extinguished"
+
+[[dbrow.pet_infernopet]]
+pet = "jal_nib_rek"
+name = "Jal-Nib-Rek"
+obj = "obj.infernopet"
+npc = "npc.inferno_pet"
+base = true
+
+[[dbrow.pet_infernopet_zuk]]
+pet = "jal_nib_rek"
+name = "Jal-Nib-Rek"
+obj = "obj.infernopet_zuk"
+npc = "npc.zuk_pet"
+
+[[dbrow.pet_kqpet_walking]]
+pet = "kalphite_princess"
+name = "Kalphite Princess"
+obj = "obj.kqpet_walking"
+npc = "npc.kq_pet_walking"
+base = true
+
+[[dbrow.pet_kqpet_flying]]
+pet = "kalphite_princess"
+name = "Kalphite Princess"
+obj = "obj.kqpet_flying"
+npc = "npc.kq_pet_flying"
+
+[[dbrow.pet_verzikpet]]
+pet = "lil_zik"
+name = "Lil' Zik"
+obj = "obj.verzikpet"
+npc = "npc.verzik_pet"
+base = true
+item_use = true
+
+[[dbrow.pet_maidenpet]]
+pet = "lil_zik"
+name = "Lil' Zik"
+obj = "obj.maidenpet"
+npc = "npc.verzik_pet_maiden"
+unlock = 65425
+item_use = true
+
+[[dbrow.pet_bloatpet]]
+pet = "lil_zik"
+name = "Lil' Zik"
+obj = "obj.bloatpet"
+npc = "npc.verzik_pet_bloat"
+unlock = 65425
+item_use = true
+
+[[dbrow.pet_nylocaspet]]
+pet = "lil_zik"
+name = "Lil' Zik"
+obj = "obj.nylocaspet"
+npc = "npc.verzik_pet_nylocas"
+unlock = 65425
+item_use = true
+
+[[dbrow.pet_sotetsegpet]]
+pet = "lil_zik"
+name = "Lil' Zik"
+obj = "obj.sotetsegpet"
+npc = "npc.verzik_pet_sotetseg"
+unlock = 65425
+item_use = true
+
+[[dbrow.pet_xarpuspet]]
+pet = "lil_zik"
+name = "Lil' Zik"
+obj = "obj.xarpuspet"
+npc = "npc.verzik_pet_xarpus"
+unlock = 65425
+item_use = true
+
+[[dbrow.pet_leviathanpet]]
+pet = "lil_viathan"
+name = "Lil'viathan"
+obj = "obj.leviathanpet"
+npc = "npc.leviathan_pet"
+base = true
+
+[[dbrow.pet_nightmarepet]]
+pet = "little_nightmare"
+name = "Little Nightmare"
+obj = "obj.nightmarepet"
+npc = "npc.nightmare_pet"
+base = true
+item_use = true
+
+[[dbrow.pet_nightmarepet_parasite]]
+pet = "little_nightmare"
+name = "Little Nightmare"
+obj = "obj.nightmarepet_parasite"
+npc = "npc.nightmare_pet_parasite"
+unlock = 12417
+item_use = true
+
+[[dbrow.pet_maggotkingpet]]
+pet = "maggot_marquess"
+name = "Maggot marquess"
+obj = "obj.maggotkingpet"
+npc = "npc.maggot_king_pet"
+base = true
+
+[[dbrow.pet_amoxliatlpet]]
+pet = "moxi"
+name = "Moxi"
+obj = "obj.amoxliatlpet"
+npc = "npc.amoxliatl_pet"
+base = true
+
+[[dbrow.pet_muspahpet]]
+pet = "muphin"
+name = "Muphin"
+obj = "obj.muspahpet"
+npc = "npc.muspah_pet"
+base = true
+item_use = true
+
+[[dbrow.pet_muspahpet_melee]]
+pet = "muphin"
+name = "Muphin"
+obj = "obj.muspahpet_melee"
+npc = "npc.muspah_pet_melee"
+unlock = 65423
+item_use = true
+
+[[dbrow.pet_muspahpet_shielded]]
+pet = "muphin"
+name = "Muphin"
+obj = "obj.muspahpet_shielded"
+npc = "npc.muspah_pet_shielded"
+unlock = 65423
+item_use = true
+
+[[dbrow.pet_nexpet]]
+pet = "nexling"
+name = "Nexling"
+obj = "obj.nexpet"
+npc = "npc.nex_pet"
+base = true
+runs = true
+
+[[dbrow.pet_araxxorpet]]
+pet = "nid"
+name = "Nid"
+obj = "obj.araxxorpet"
+npc = "npc.araxxor_pet"
+base = true
+item_use = true
+
+[[dbrow.pet_araxxorpet_cute]]
+pet = "nid"
+name = "Nid"
+obj = "obj.araxxorpet_cute"
+npc = "npc.araxxor_pet_cute"
+unlock = 65424
+item_use = true
+
+[[dbrow.pet_dawnpet]]
+pet = "noon"
+name = "Noon"
+obj = "obj.dawnpet"
+npc = "npc.dawn_pet"
+base = true
+
+[[dbrow.pet_duskpet]]
+pet = "noon"
+name = "Noon"
+obj = "obj.duskpet"
+npc = "npc.dusk_pet"
+
+[[dbrow.pet_olmpet]]
+pet = "olmlet"
+name = "Olmlet"
+obj = "obj.olmpet"
+npc = "npc.raids_olm_pet"
+base = true
+item_use = true
+
+[[dbrow.pet_dogadilepet]]
+pet = "olmlet"
+name = "Olmlet"
+obj = "obj.dogadilepet"
+npc = "npc.dogadile_pet"
+unlock = 65432
+item_use = true
+
+[[dbrow.pet_tektonpet]]
+pet = "olmlet"
+name = "Olmlet"
+obj = "obj.tektonpet"
+npc = "npc.tekton_pet"
+unlock = 65432
+item_use = true
+
+[[dbrow.pet_tektonenragedpet]]
+pet = "olmlet"
+name = "Olmlet"
+obj = "obj.tektonenragedpet"
+npc = "npc.tekton_enraged_pet"
+unlock = 65432
+item_use = true
+
+[[dbrow.pet_vanguardpet]]
+pet = "olmlet"
+name = "Olmlet"
+obj = "obj.vanguardpet"
+npc = "npc.vanguard_pet"
+unlock = 65432
+item_use = true
+
+[[dbrow.pet_vasapet]]
+pet = "olmlet"
+name = "Olmlet"
+obj = "obj.vasapet"
+npc = "npc.vasa_pet"
+unlock = 65432
+item_use = true
+
+[[dbrow.pet_vespulapet]]
+pet = "olmlet"
+name = "Olmlet"
+obj = "obj.vespulapet"
+npc = "npc.vespula_pet"
+unlock = 65432
+item_use = true
+
+[[dbrow.pet_vespulaflyingpet]]
+pet = "olmlet"
+name = "Olmlet"
+obj = "obj.vespulaflyingpet"
+npc = "npc.vespula_flying_pet"
+unlock = 65432
+item_use = true
+
+[[dbrow.pet_chaoselepet]]
+pet = "pet_chaos_elemental"
+name = "Pet chaos elemental"
+obj = "obj.chaoselepet"
+npc = "npc.chaos_elemental_pet"
+base = true
+
+[[dbrow.pet_primepet]]
+pet = "pet_dagannoth_prime"
+name = "Pet Dagannoth Prime"
+obj = "obj.primepet"
+npc = "npc.prime_pet"
+base = true
+
+[[dbrow.pet_rexpet]]
+pet = "pet_dagannoth_rex"
+name = "Pet Dagannoth Rex"
+obj = "obj.rexpet"
+npc = "npc.rex_pet"
+base = true
+
+[[dbrow.pet_supremepet]]
+pet = "pet_dagannoth_supreme"
+name = "Pet Dagannoth Supreme"
+obj = "obj.supremepet"
+npc = "npc.supreme_pet"
+base = true
+
+[[dbrow.pet_corepet]]
+pet = "pet_dark_core"
+name = "Pet dark core"
+obj = "obj.corepet"
+npc = "npc.core_pet"
+base = true
+
+[[dbrow.pet_corppet]]
+pet = "pet_dark_core"
+name = "Pet dark core"
+obj = "obj.corppet"
+npc = "npc.corp_pet"
+
+[[dbrow.pet_bandospet]]
+pet = "pet_general_graardor"
+name = "Pet General Graardor"
+obj = "obj.bandospet"
+npc = "npc.bandos_pet"
+base = true
+
+[[dbrow.pet_zamorakpet]]
+pet = "pet_k_ril_tsutsaroth"
+name = "Pet K'ril Tsutsaroth"
+obj = "obj.zamorakpet"
+npc = "npc.zamorak_pet"
+base = true
+
+[[dbrow.pet_krakenpet]]
+pet = "pet_kraken"
+name = "Pet Kraken"
+obj = "obj.krakenpet"
+npc = "npc.kraken_pet"
+base = true
+
+[[dbrow.pet_armadylpet]]
+pet = "pet_kree_arra"
+name = "Pet Kree'arra"
+obj = "obj.armadylpet"
+npc = "npc.armadyl_pet"
+base = true
+
+[[dbrow.pet_smokepet]]
+pet = "pet_smoke_devil"
+name = "Pet Smoke Devil"
+obj = "obj.smokepet"
+npc = "npc.smoke_pet"
+base = true
+
+[[dbrow.pet_smokepet_old]]
+pet = "pet_smoke_devil"
+name = "Pet Smoke Devil"
+obj = "obj.smokepet_old"
+npc = "npc.smoke_pet_old"
+
+[[dbrow.pet_snakepet]]
+pet = "pet_snakeling"
+name = "Pet Snakeling"
+obj = "obj.snakepet"
+npc = "npc.snake_pet_green"
+base = true
+
+[[dbrow.pet_snakepet_blue]]
+pet = "pet_snakeling"
+name = "Pet Snakeling"
+obj = "obj.snakepet_blue"
+npc = "npc.snake_pet_blue"
+
+[[dbrow.pet_snakepet_orange]]
+pet = "pet_snakeling"
+name = "Pet Snakeling"
+obj = "obj.snakepet_orange"
+npc = "npc.snake_pet_orange"
+
+[[dbrow.pet_saradominpet]]
+pet = "pet_zilyana"
+name = "Pet Zilyana"
+obj = "obj.saradominpet"
+npc = "npc.saradomin_pet"
+base = true
+
+[[dbrow.pet_phoenixpet]]
+pet = "phoenix"
+name = "Phoenix"
+obj = "obj.phoenixpet"
+npc = "npc.phoenix_pet"
+base = true
+
+[[dbrow.pet_phoenixpet_blue]]
+pet = "phoenix"
+name = "Phoenix"
+obj = "obj.phoenixpet_blue"
+npc = "npc.phoenix_pet_blue"
+unlock = 65426
+
+[[dbrow.pet_phoenixpet_green]]
+pet = "phoenix"
+name = "Phoenix"
+obj = "obj.phoenixpet_green"
+npc = "npc.phoenix_pet_green"
+unlock = 65427
+
+[[dbrow.pet_phoenixpet_purple]]
+pet = "phoenix"
+name = "Phoenix"
+obj = "obj.phoenixpet_purple"
+npc = "npc.phoenix_pet_purple"
+unlock = 65428
+
+[[dbrow.pet_phoenixpet_white]]
+pet = "phoenix"
+name = "Phoenix"
+obj = "obj.phoenixpet_white"
+npc = "npc.phoenix_pet_white"
+unlock = 65429
+
+[[dbrow.pet_kbdpet]]
+pet = "prince_black_dragon"
+name = "Prince Black Dragon"
+obj = "obj.kbdpet"
+npc = "npc.kbd_pet"
+base = true
+
+[[dbrow.pet_scorpia_pet]]
+pet = "scorpia_s_offspring"
+name = "Scorpia's offspring"
+obj = "obj.scorpia_pet"
+npc = "npc.scorpiapet"
+base = true
+
+[[dbrow.pet_scurriuspet]]
+pet = "scurry"
+name = "Scurry"
+obj = "obj.scurriuspet"
+npc = "npc.scurrius_pet"
+base = true
+
+[[dbrow.pet_skotizopet]]
+pet = "skotos"
+name = "Skotos"
+obj = "obj.skotizopet"
+npc = "npc.skotizo_pet"
+base = true
+
+[[dbrow.pet_zalcanopet]]
+pet = "smolcano"
+name = "Smolcano"
+obj = "obj.zalcanopet"
+npc = "npc.zalcano_pet"
+base = true
+
+[[dbrow.pet_solhereditpet]]
+pet = "smol_heredit"
+name = "Smol Heredit"
+obj = "obj.solhereditpet"
+npc = "npc.solheredit_pet"
+base = true
+main_drop = true
+
+[[dbrow.pet_sarachnispet]]
+pet = "sraracha"
+name = "Sraracha"
+obj = "obj.sarachnispet"
+npc = "npc.sarachnispet"
+base = true
+
+[[dbrow.pet_sarachnispet_blue]]
+pet = "sraracha"
+name = "Sraracha"
+obj = "obj.sarachnispet_blue"
+npc = "npc.sarachnispet_blue"
+unlock = 12433
+
+[[dbrow.pet_sarachnispet_orange]]
+pet = "sraracha"
+name = "Sraracha"
+obj = "obj.sarachnispet_orange"
+npc = "npc.sarachnispet_orange"
+unlock = 12432
+
+[[dbrow.pet_temporosspet]]
+pet = "tiny_tempor"
+name = "Tiny tempor"
+obj = "obj.temporosspet"
+npc = "npc.tempoross_pet"
+base = true
+
+[[dbrow.pet_wardenpet_tumeken]]
+pet = "tumeken_s_guardian"
+name = "Tumeken's guardian"
+obj = "obj.wardenpet_tumeken"
+npc = "npc.warden_pet_tumeken"
+base = true
+item_use = true
+
+[[dbrow.pet_wardenpet_elidinis]]
+pet = "tumeken_s_guardian"
+name = "Tumeken's guardian"
+obj = "obj.wardenpet_elidinis"
+npc = "npc.warden_pet_elidinis"
+item_use = true
+
+[[dbrow.pet_wardenpet_tumeken_destroyed]]
+pet = "tumeken_s_guardian"
+name = "Tumeken's guardian"
+obj = "obj.wardenpet_tumeken_destroyed"
+npc = "npc.warden_pet_tumeken_destroyed"
+unlock = 14502
+item_use = true
+
+[[dbrow.pet_wardenpet_elidinis_destroyed]]
+pet = "tumeken_s_guardian"
+name = "Tumeken's guardian"
+obj = "obj.wardenpet_elidinis_destroyed"
+npc = "npc.warden_pet_elidinis_destroyed"
+unlock = 14503
+item_use = true
+
+[[dbrow.pet_wardenpet_akkha]]
+pet = "tumeken_s_guardian"
+name = "Tumeken's guardian"
+obj = "obj.wardenpet_akkha"
+npc = "npc.warden_pet_akkha"
+unlock = 14498
+item_use = true
+
+[[dbrow.pet_wardenpet_baba]]
+pet = "tumeken_s_guardian"
+name = "Tumeken's guardian"
+obj = "obj.wardenpet_baba"
+npc = "npc.warden_pet_baba"
+runs = true
+unlock = 14499
+item_use = true
+
+[[dbrow.pet_wardenpet_kephri]]
+pet = "tumeken_s_guardian"
+name = "Tumeken's guardian"
+obj = "obj.wardenpet_kephri"
+npc = "npc.warden_pet_kephri"
+unlock = 14500
+item_use = true
+
+[[dbrow.pet_wardenpet_zebak]]
+pet = "tumeken_s_guardian"
+name = "Tumeken's guardian"
+obj = "obj.wardenpet_zebak"
+npc = "npc.warden_pet_zebak"
+unlock = 14501
+
+[[dbrow.pet_jad_pet]]
+pet = "tzrek_jad"
+name = "TzRek-Jad"
+obj = "obj.jad_pet"
+npc = "npc.jadpet"
+base = true
+
+[[dbrow.pet_jad_pet_inferno]]
+pet = "tzrek_jad"
+name = "TzRek-Jad"
+obj = "obj.jad_pet_inferno"
+npc = "npc.jadpet_inferno"
+
+[[dbrow.pet_venenatis_pet]]
+pet = "venenatis_spiderling"
+name = "Venenatis spiderling"
+obj = "obj.venenatis_pet"
+npc = "npc.venenatispet"
+base = true
+
+[[dbrow.pet_venenatis_pet_legacy]]
+pet = "venenatis_spiderling"
+name = "Venenatis spiderling"
+obj = "obj.venenatis_pet_legacy"
+npc = "npc.venenatispet_legacy"
+
+[[dbrow.pet_vetion_pet]]
+pet = "vet_ion_jr"
+name = "Vet'ion Jr."
+obj = "obj.vetion_pet"
+npc = "npc.vetionpet"
+base = true
+
+[[dbrow.pet_vetion_pet2]]
+pet = "vet_ion_jr"
+name = "Vet'ion Jr."
+obj = "obj.vetion_pet2"
+npc = "npc.vetionpet_2"
+
+[[dbrow.pet_vetion_pet_legacy]]
+pet = "vet_ion_jr"
+name = "Vet'ion Jr."
+obj = "obj.vetion_pet_legacy"
+npc = "npc.vetionpet_legacy"
+
+[[dbrow.pet_vetion_pet2_legacy]]
+pet = "vet_ion_jr"
+name = "Vet'ion Jr."
+obj = "obj.vetion_pet2_legacy"
+npc = "npc.vetionpet_2_legacy"
+
+[[dbrow.pet_vorkathpet]]
+pet = "vorki"
+name = "Vorki"
+obj = "obj.vorkathpet"
+npc = "npc.vorkath_pet"
+base = true
+
+[[dbrow.pet_whispererpet]]
+pet = "wisp"
+name = "Wisp"
+obj = "obj.whispererpet"
+npc = "npc.whisperer_pet"
+base = true
+emotes = [
+    "seq.npc_whisperer_01_teleport_02_pet",
+    "seq.npc_whisperer_01_attack_screech_01_end_pet",
+    "seq.npc_whisperer_01_death_02_pet",
+]
+
+[[dbrow.pet_yamapet]]
+pet = "yami"
+name = "Yami"
+obj = "obj.yamapet"
+npc = "npc.yama_pet"
+base = true
+emotes = [
+    "seq.npc_yama01_stomp01",
+    "seq.npc_yama01_melee01",
+    "seq.npc_yama01_magic01",
+    "seq.npc_yama01_portal01",
+]
+
+[[dbrow.pet_gauntletpet]]
+pet = "youngllef"
+name = "Youngllef"
+obj = "obj.gauntletpet"
+npc = "npc.gauntlet_pet"
+base = true
+
+[[dbrow.pet_gauntletpet_corrupt]]
+pet = "youngllef"
+name = "Youngllef"
+obj = "obj.gauntletpet_corrupt"
+npc = "npc.gauntlet_pet_corrupt"
+
+[[dbrow.pet_skillpethunter_grey]]
+pet = "baby_chinchompa"
+name = "Baby chinchompa"
+category = 1
+obj = "obj.skillpethunter_grey"
+npc = "npc.skillpet_hunter_grey"
+base = true
+
+[[dbrow.pet_skillpethunter_red]]
+pet = "baby_chinchompa"
+name = "Baby chinchompa"
+category = 1
+obj = "obj.skillpethunter_red"
+npc = "npc.skillpet_hunter_red"
+
+[[dbrow.pet_skillpethunter_black]]
+pet = "baby_chinchompa"
+name = "Baby chinchompa"
+category = 1
+obj = "obj.skillpethunter_black"
+npc = "npc.skillpet_hunter_black"
+
+[[dbrow.pet_skillpethunter_gold]]
+pet = "baby_chinchompa"
+name = "Baby chinchompa"
+category = 1
+obj = "obj.skillpethunter_gold"
+npc = "npc.skillpet_hunter_gold"
+
+[[dbrow.pet_skillpetwc]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpetwc"
+npc = "npc.skillpetwc"
+base = true
+
+[[dbrow.pet_skillpet_wc_oak]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_oak"
+npc = "npc.skillpet_wc_oak"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_willow]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_willow"
+npc = "npc.skillpet_wc_willow"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_maple]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_maple"
+npc = "npc.skillpet_wc_maple"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_yew]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_yew"
+npc = "npc.skillpet_wc_yew"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_magic]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_magic"
+npc = "npc.skillpet_wc_magic"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_redwood]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_redwood"
+npc = "npc.skillpet_wc_redwood"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_teak]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_teak"
+npc = "npc.skillpet_wc_teak"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_mahogany]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_mahogany"
+npc = "npc.skillpet_wc_mahogany"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_arctic]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_arctic"
+npc = "npc.skillpet_wc_arctic"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_camphor]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_camphor"
+npc = "npc.skillpet_wc_camphor"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_ironwood]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_ironwood"
+npc = "npc.skillpet_wc_ironwood"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_jatoba]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_jatoba"
+npc = "npc.skillpet_wc_jatoba"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_rosewood]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_rosewood"
+npc = "npc.skillpet_wc_rosewood"
+unlock = 65420
+
+[[dbrow.pet_skillpet_wc_fox]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_fox"
+npc = "npc.skillpet_wc_fox"
+unlock = 65421
+
+[[dbrow.pet_skillpet_wc_pheasant]]
+pet = "beaver"
+name = "Beaver"
+category = 1
+obj = "obj.skillpet_wc_pheasant"
+npc = "npc.skillpet_wc_pheasant"
+unlock = 65422
+
+[[dbrow.pet_skillpetagility]]
+pet = "giant_squirrel"
+name = "Giant Squirrel"
+category = 1
+obj = "obj.skillpetagility"
+npc = "npc.skillpet_agility"
+base = true
+
+[[dbrow.pet_skillpetagility_dark]]
+pet = "giant_squirrel"
+name = "Giant Squirrel"
+category = 1
+obj = "obj.skillpetagility_dark"
+npc = "npc.skillpet_agility_dark"
+unlock = 10416
+
+[[dbrow.pet_skillpetagility_bone]]
+pet = "giant_squirrel"
+name = "Giant Squirrel"
+category = 1
+obj = "obj.skillpetagility_bone"
+npc = "npc.skillpet_agility_bone"
+unlock = 11353
+
+[[dbrow.pet_skillpetfish]]
+pet = "heron"
+name = "Heron"
+category = 1
+obj = "obj.skillpetfish"
+npc = "npc.skillpet_fish"
+base = true
+
+[[dbrow.pet_skillpetfish_tempoross]]
+pet = "heron"
+name = "Heron"
+category = 1
+obj = "obj.skillpetfish_tempoross"
+npc = "npc.skillpet_fish_tempoross"
+
+[[dbrow.pet_skillpetrunecrafting_fire]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_fire"
+npc = "npc.skillpet_runecrafting_fire"
+base = true
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_air]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_air"
+npc = "npc.skillpet_runecrafting_air"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_mind]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_mind"
+npc = "npc.skillpet_runecrafting_mind"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_water]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_water"
+npc = "npc.skillpet_runecrafting_water"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_earth]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_earth"
+npc = "npc.skillpet_runecrafting_earth"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_body]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_body"
+npc = "npc.skillpet_runecrafting_body"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_cosmic]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_cosmic"
+npc = "npc.skillpet_runecrafting_cosmic"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_chaos]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_chaos"
+npc = "npc.skillpet_runecrafting_chaos"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_nature]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_nature"
+npc = "npc.skillpet_runecrafting_nature"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_law]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_law"
+npc = "npc.skillpet_runecrafting_law"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_death]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_death"
+npc = "npc.skillpet_runecrafting_death"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_soul]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_soul"
+npc = "npc.skillpet_runecrafting_soul"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_astral]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_astral"
+npc = "npc.skillpet_runecrafting_astral"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_blood]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_blood"
+npc = "npc.skillpet_runecrafting_blood"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_wrath]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_wrath"
+npc = "npc.skillpet_runecrafting_wrath"
+item_use = true
+
+[[dbrow.pet_skillpetrunecrafting_gotr]]
+pet = "rift_guardian"
+name = "Rift guardian"
+category = 1
+obj = "obj.skillpetrunecrafting_gotr"
+npc = "npc.skillpet_runecrafting_gotr"
+unlock = 15823
+item_use = true
+
+[[dbrow.pet_skillpetmining]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining"
+npc = "npc.skillpet_mining_default"
+base = true
+item_use = true
+
+[[dbrow.pet_skillpetmining_tin]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_tin"
+npc = "npc.skillpet_mining_tin"
+item_use = true
+
+[[dbrow.pet_skillpetmining_copper]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_copper"
+npc = "npc.skillpet_mining_copper"
+item_use = true
+
+[[dbrow.pet_skillpetmining_iron]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_iron"
+npc = "npc.skillpet_mining_iron"
+item_use = true
+
+[[dbrow.pet_skillpetmining_blurite]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_blurite"
+npc = "npc.skillpet_mining_blurite"
+item_use = true
+
+[[dbrow.pet_skillpetmining_silver]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_silver"
+npc = "npc.skillpet_mining_silver"
+item_use = true
+
+[[dbrow.pet_skillpetmining_coal]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_coal"
+npc = "npc.skillpet_mining_coal"
+item_use = true
+
+[[dbrow.pet_skillpetmining_gold]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_gold"
+npc = "npc.skillpet_mining_gold"
+item_use = true
+
+[[dbrow.pet_skillpetmining_mithril]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_mithril"
+npc = "npc.skillpet_mining_mithril"
+item_use = true
+
+[[dbrow.pet_skillpetmining_granite]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_granite"
+npc = "npc.skillpet_mining_granite"
+item_use = true
+
+[[dbrow.pet_skillpetmining_adamantite]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_adamantite"
+npc = "npc.skillpet_mining_adamantite"
+item_use = true
+
+[[dbrow.pet_skillpetmining_runite]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_runite"
+npc = "npc.skillpet_mining_runite"
+item_use = true
+
+[[dbrow.pet_skillpetmining_amethyst]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_amethyst"
+npc = "npc.skillpet_mining_amethyst"
+item_use = true
+
+[[dbrow.pet_skillpetmining_lovakite]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_lovakite"
+npc = "npc.skillpet_mining_lovakite"
+item_use = true
+
+[[dbrow.pet_skillpetmining_elemental]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_elemental"
+npc = "npc.skillpet_mining_elemental"
+item_use = true
+
+[[dbrow.pet_skillpetmining_daeyalt]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_daeyalt"
+npc = "npc.skillpet_mining_daeyalt"
+item_use = true
+
+[[dbrow.pet_skillpetmining_lead]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_lead"
+npc = "npc.skillpet_mining_lead"
+item_use = true
+
+[[dbrow.pet_skillpetmining_rubium]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_rubium"
+npc = "npc.skillpet_mining_rubium"
+item_use = true
+
+[[dbrow.pet_skillpetmining_nickel]]
+pet = "rock_golem"
+name = "Rock golem"
+category = 1
+obj = "obj.skillpetmining_nickel"
+npc = "npc.skillpet_mining_nickel"
+item_use = true
+
+[[dbrow.pet_skillpetthieving]]
+pet = "rocky"
+name = "Rocky"
+category = 1
+obj = "obj.skillpetthieving"
+npc = "npc.skillpet_thieving"
+base = true
+item_use = true
+
+[[dbrow.pet_skillpetthieving_panda]]
+pet = "rocky"
+name = "Rocky"
+category = 1
+obj = "obj.skillpetthieving_panda"
+npc = "npc.skillpet_thieving_panda"
+item_use = true
+
+[[dbrow.pet_skillpetthieving_tanuki]]
+pet = "rocky"
+name = "Rocky"
+category = 1
+obj = "obj.skillpetthieving_tanuki"
+npc = "npc.skillpet_thieving_tanuki"
+item_use = true
+
+[[dbrow.pet_skillpetsailing]]
+pet = "soup"
+name = "Soup"
+category = 1
+obj = "obj.skillpetsailing"
+npc = "npc.skillpet_sailing"
+base = true
+
+[[dbrow.pet_skillpetfarming]]
+pet = "tangleroot"
+name = "Tangleroot"
+category = 1
+obj = "obj.skillpetfarming"
+npc = "npc.skillpet_farming"
+base = true
+item_use = true
+
+[[dbrow.pet_skillpetfarming_crystal]]
+pet = "tangleroot"
+name = "Tangleroot"
+category = 1
+obj = "obj.skillpetfarming_crystal"
+npc = "npc.skillpet_farming_crystal"
+item_use = true
+
+[[dbrow.pet_skillpetfarming_dragon]]
+pet = "tangleroot"
+name = "Tangleroot"
+category = 1
+obj = "obj.skillpetfarming_dragon"
+npc = "npc.skillpet_farming_dragon"
+item_use = true
+
+[[dbrow.pet_skillpetfarming_herb]]
+pet = "tangleroot"
+name = "Tangleroot"
+category = 1
+obj = "obj.skillpetfarming_herb"
+npc = "npc.skillpet_farming_herb"
+item_use = true
+
+[[dbrow.pet_skillpetfarming_lily]]
+pet = "tangleroot"
+name = "Tangleroot"
+category = 1
+obj = "obj.skillpetfarming_lily"
+npc = "npc.skillpet_farming_lily"
+item_use = true
+
+[[dbrow.pet_skillpetfarming_redwood]]
+pet = "tangleroot"
+name = "Tangleroot"
+category = 1
+obj = "obj.skillpetfarming_redwood"
+npc = "npc.skillpet_farming_redwood"
+item_use = true
+
+[[dbrow.pet_abyssalpet]]
+pet = "abyssal_protector"
+name = "Abyssal protector"
+category = 2
+obj = "obj.abyssalpet"
+npc = "npc.abyssal_pet"
+base = true
+
+[[dbrow.pet_bloodhound_pet]]
+pet = "bloodhound"
+name = "Bloodhound"
+category = 2
+obj = "obj.bloodhound_pet"
+npc = "npc.bloodhoundpet"
+base = true
+
+[[dbrow.pet_chompybird_pet]]
+pet = "chompy_chick"
+name = "Chompy chick"
+category = 2
+obj = "obj.chompybird_pet"
+npc = "npc.chompy_bird_pet"
+base = true
+
+[[dbrow.pet_herbiboarpet]]
+pet = "herbi"
+name = "Herbi"
+category = 2
+obj = "obj.herbiboarpet"
+npc = "npc.herbiboar_pet"
+base = true
+
+[[dbrow.pet_soulwarspet_blue]]
+pet = "lil_creator"
+name = "Lil' Creator"
+category = 2
+obj = "obj.soulwarspet_blue"
+npc = "npc.soulwars_pet_blue"
+base = true
+
+[[dbrow.pet_soulwarspet_red]]
+pet = "lil_creator"
+name = "Lil' Creator"
+category = 2
+obj = "obj.soulwarspet_red"
+npc = "npc.soulwars_pet_red"
+
+[[dbrow.pet_penancepet]]
+pet = "pet_penance_queen"
+name = "Pet Penance Queen"
+category = 2
+obj = "obj.penancepet"
+npc = "npc.penance_pet"
+base = true
+
+[[dbrow.pet_quetzalpet]]
+pet = "quetzin"
+name = "Quetzin"
+category = 2
+obj = "obj.quetzalpet"
+npc = "npc.quetzal_pet"
+base = true
+
+[[dbrow.pet_goatpitpet]]
+pet = "mr_mcgroot"
+name = "Mr McGroot"
+category = 2
+obj = "obj.goatpitpet"
+npc = "npc.goat_pit_pet"
+base = true

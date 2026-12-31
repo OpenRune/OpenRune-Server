@@ -1,0 +1,85 @@
+[[dbtable.mcannon_kits]]
+isServerOnly = true
+
+[columns]
+parts = "OBJ"
+locs = "LOC"
+broken = "LOC"
+fire_seqs = "SEQ"
+turn_seqs = "SEQ"
+projectile = "SPOTANIM"
+granite_projectile = "SPOTANIM"
+
+[[dbrow.mcannon_kit]]
+parts = [
+    "obj.twpart1",
+    "obj.twpart2",
+    "obj.twpart3",
+    "obj.twpart4",
+]
+locs = [
+    "loc.multicannon_base",
+    "loc.multicannon_stand",
+    "loc.multicannon_barrels",
+    "loc.dwarf_multicannon1",
+]
+broken = "loc.dwarf_multicannon1_broken"
+fire_seqs = [
+    "seq.mcannon_n_fire",
+    "seq.mcannon_ne_fire",
+    "seq.mcannon_e_fire",
+    "seq.mcannon_se_fire",
+    "seq.mcannon_s_fire",
+    "seq.mcannon_sw_fire",
+    "seq.mcannon_w_fire",
+    "seq.mcannon_nw_fire",
+]
+turn_seqs = [
+    "seq.mcannon_n_turn",
+    "seq.mcannon_ne_turn",
+    "seq.mcannon_e_turn",
+    "seq.mcannon_se_turn",
+    "seq.mcannon_s_turn",
+    "seq.mcannon_sw_turn",
+    "seq.mcannon_w_turn",
+    "seq.mcannon_nw_turn",
+]
+projectile = "spotanim.cannonball_travel"
+granite_projectile = "spotanim.cannonball_travel_granite"
+
+[[dbrow.mcannon_kit_league03]]
+parts = [
+    "obj.league_3_multicannon_base",
+    "obj.league_3_multicannon_stand",
+    "obj.league_3_multicannon_barrels",
+    "obj.league_3_multicannon_furnace",
+]
+locs = [
+    "loc.league03_multicannon_base",
+    "loc.league03_multicannon_stand",
+    "loc.league03_multicannon_barrels",
+    "loc.league03_multicannon_active",
+]
+broken = "loc.league03_multicannon_broken"
+fire_seqs = [
+    "seq.cannon_league03_fire_n",
+    "seq.cannon_league03_fire_ne",
+    "seq.cannon_league03_fire_e",
+    "seq.cannon_league03_fire_se",
+    "seq.cannon_league03_fire_s",
+    "seq.cannon_league03_fire_sw",
+    "seq.cannon_league03_fire_w",
+    "seq.cannon_league03_fire_nw",
+]
+turn_seqs = [
+    "seq.cannon_league03_aim_n",
+    "seq.cannon_league03_aim_ne",
+    "seq.cannon_league03_aim_e",
+    "seq.cannon_league03_aim_se",
+    "seq.cannon_league03_aim_s",
+    "seq.cannon_league03_aim_sw",
+    "seq.cannon_league03_aim_w",
+    "seq.cannon_league03_aim_nw",
+]
+projectile = "spotanim.cannonball_travel_league"
+granite_projectile = "spotanim.cannonball_travel_granite_league"

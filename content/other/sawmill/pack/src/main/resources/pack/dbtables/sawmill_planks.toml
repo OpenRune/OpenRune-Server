@@ -1,0 +1,42 @@
+[[dbtable.sawmill_planks]]
+isServerOnly = true
+
+[columns]
+logs = "OBJ"
+plank = "OBJ"
+price = "INT"
+
+[[dbrow.sawmill_plank_wood]]
+logs = "obj.logs"
+plank = "obj.woodplank"
+price = 100
+
+[[dbrow.sawmill_plank_oak]]
+logs = "obj.oak_logs"
+plank = "obj.plank_oak"
+price = 250
+
+[[dbrow.sawmill_plank_teak]]
+logs = "obj.teak_logs"
+plank = "obj.plank_teak"
+price = 500
+
+[[dbrow.sawmill_plank_mahogany]]
+logs = "obj.mahogany_logs"
+plank = "obj.plank_mahogany"
+price = 1500
+
+[[dbrow.sawmill_plank_camphor]]
+logs = "obj.camphor_logs"
+plank = "obj.plank_camphor"
+price = 2500
+
+[[dbrow.sawmill_plank_ironwood]]
+logs = "obj.ironwood_logs"
+plank = "obj.plank_ironwood"
+price = 5000
+
+[[dbrow.sawmill_plank_rosewood]]
+logs = "obj.rosewood_logs"
+plank = "obj.plank_rosewood"
+price = 7500

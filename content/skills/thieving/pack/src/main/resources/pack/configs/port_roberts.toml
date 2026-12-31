@@ -1,0 +1,31 @@
+[[npc]]
+isServerOnly = true
+id = "npc.port_roberts_market_guard"
+inherit = "npc.port_roberts_market_guard"
+defaultMode = "None"
+wanderRange = 0
+timer = 1
+
+[[npc]]
+isServerOnly = true
+id = "npc.port_roberts_market_guard_2"
+inherit = "npc.port_roberts_market_guard_2"
+defaultMode = "None"
+wanderRange = 0
+timer = 1
+
+[[npc]]
+isServerOnly = true
+id = "npc.port_roberts_market_guard_3"
+inherit = "npc.port_roberts_market_guard_3"
+defaultMode = "None"
+wanderRange = 0
+timer = 1
+
+[[npc]]
+isServerOnly = true
+id = "npc.port_roberts_jail_guard"
+inherit = "npc.port_roberts_jail_guard"
+moveRestrict = "NoMove"
+wanderRange = 0
+respawnDir = "North"

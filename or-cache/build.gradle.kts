@@ -36,6 +36,24 @@ dependencies {
 }
 
 tasks {
+    register<JavaExec>("checkDbTables") {
+        group = "cache"
+        description = "Validate packed db table TOML without building the cache"
+        classpath = sourceSets["main"].runtimeClasspath
+        mainClass.set("dev.openrune.CacheToolsKt")
+        args = listOf("CHECK_DBTABLES")
+        dependsOn("classes")
+    }
+
+    register<JavaExec>("checkDbTableFormat") {
+        group = "cache"
+        description = "Fail when a change adds db tables with the old Kotlin DSL, and write converted TOML"
+        classpath = sourceSets["main"].runtimeClasspath
+        mainClass.set("dev.openrune.CacheToolsKt")
+        args = listOf("CHECK_DBTABLE_FORMAT", providers.gradleProperty("dbTableFormatBase").orElse("origin/main").get())
+        dependsOn("classes")
+    }
+
     register("buildCache",JavaExec::class) {
         group = "cache"
         description = "Build Cache"

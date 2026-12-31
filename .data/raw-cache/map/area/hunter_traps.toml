@@ -978,6 +978,14 @@ levels = [0]
 vertices = [[1280, 10048], [1343, 10048], [1343, 10111], [1280, 10111]]
 
 [[area]]
+name = "Puro-Puro"
+area_id = "area.hunter_trap_puro_puro"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[2560, 4288], [2623, 4288], [2623, 4351], [2560, 4351]]
+
+[[area]]
 name = "Zanaris fairy rings"
 area_id = "area.hunter_trap_no_trap"
 levels = [0]

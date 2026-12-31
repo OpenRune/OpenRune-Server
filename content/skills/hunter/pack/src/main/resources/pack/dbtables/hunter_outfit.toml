@@ -1,0 +1,19 @@
+[[dbtable.hunter_outfit]]
+isServerOnly = true
+
+[columns]
+pieces = "OBJ"
+bonus_tenths = "INT"
+set_bonus_tenths = "INT"
+
+[[dbrow.hunter_outfit]]
+pieces = [
+    "obj.hg_hunter_hood",
+    "obj.hg_hunter_top",
+    "obj.hg_hunter_legs",
+    "obj.hg_hunter_boots",
+]
+bonus_tenths = [
+    2, 8, 6, 4,
+]
+set_bonus_tenths = 5

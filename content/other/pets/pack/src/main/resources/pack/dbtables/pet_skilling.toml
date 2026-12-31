@@ -1,0 +1,23 @@
+[[dbtable.pet_skilling]]
+isServerOnly = true
+
+[columns]
+skill = "STAT"
+pet = "OBJ"
+base = { type = "INT", default = 0 }
+chances = "ENUM"
+
+[[dbrow.pet_skilling_fishing]]
+skill = "stat.fishing"
+pet = "obj.skillpetfish"
+chances = "enum.heron_pet_chance"
+
+[[dbrow.pet_skilling_mining]]
+skill = "stat.mining"
+pet = "obj.skillpetmining"
+chances = "enum.rock_golem_chance"
+
+[[dbrow.pet_skilling_woodcutting]]
+skill = "stat.woodcutting"
+pet = "obj.skillpetwc"
+chances = "enum.beaver_chance"

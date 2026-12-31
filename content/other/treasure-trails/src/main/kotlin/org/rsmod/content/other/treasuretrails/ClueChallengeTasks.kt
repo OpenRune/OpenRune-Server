@@ -30,6 +30,7 @@ object ClueChallengeTasks {
     internal const val COSMIC_RUNES = "dbrow.cluehelper_skillchallenge_elite_20"
     internal const val SHAYZIEN_PLATEBODY = "dbrow.cluehelper_skillchallenge_elite_23"
     internal const val NICKEL = "dbrow.cluehelper_skillchallenge_elite_nickel"
+    internal const val CATCH_EEL = "dbrow.cluehelper_skillchallenge_elite_3"
 
     internal const val SLAY_NECHRYAEL = "dbrow.cluehelper_skillchallenge_master_4"
     internal const val SLAY_LIZARDMAN_SHAMAN = "dbrow.cluehelper_skillchallenge_master_19"
@@ -116,6 +117,7 @@ object ClueChallengeTasks {
                 COSMIC_RUNES,
                 SHAYZIEN_PLATEBODY,
                 NICKEL,
+                CATCH_EEL,
                 SLAY_NECHRYAEL,
                 SLAY_LIZARDMAN_SHAMAN,
                 SLAY_FIYR_SHADE,
@@ -155,6 +157,8 @@ object ClueChallengeTasks {
         GEAR_TASKS[context.item]?.let { if (it.worn(player)) complete(player, it.row) }
         when {
             context.item == NICKEL_ORE -> complete(player, NICKEL)
+            // UNVERIFIED: an eel lost to a full inventory or eaten as caught counts (guess).
+            context.item == MOTTLED_EEL -> complete(player, CATCH_EEL)
             context.item == COSMIC_RUNE && context.count > context.inputCount ->
                 complete(player, COSMIC_RUNES)
             name != null && isShayzienPlatebody(name) -> complete(player, SHAYZIEN_PLATEBODY)
@@ -187,6 +191,7 @@ object ClueChallengeTasks {
         }
 
     private const val NICKEL_ORE = "obj.nickel_ore"
+    private const val MOTTLED_EEL = "obj.aerial_fishing_mottled_eel"
     private const val COSMIC_RUNE = "obj.cosmicrune"
     private const val SHAYZIEN_MIN_TIER = 2
     private val SHAYZIEN_PLATEBODY_NAME = Regex("""Shayzien platebody \((\d)\)""")

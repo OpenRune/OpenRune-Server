@@ -1,0 +1,36 @@
+[[area]]
+name = "Arceuus Library"
+area_id = "area.arceuus_library"
+levels = [0, 1, 2]
+
+[[area.polygons]]
+vertices = [
+    [1606, 3813],
+    [1628, 3813],
+    [1628, 3833],
+    [1606, 3833],
+]
+
+[[area.polygons]]
+vertices = [
+    [1638, 3813],
+    [1660, 3813],
+    [1660, 3833],
+    [1638, 3833],
+]
+
+[[area.polygons]]
+vertices = [
+    [1606, 3783],
+    [1628, 3783],
+    [1628, 3803],
+    [1606, 3803],
+]
+
+[[area.polygons]]
+vertices = [
+    [1622, 3797],
+    [1644, 3797],
+    [1644, 3819],
+    [1622, 3819],
+]

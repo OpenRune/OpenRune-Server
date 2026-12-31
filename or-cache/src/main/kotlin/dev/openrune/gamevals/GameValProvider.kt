@@ -2,6 +2,7 @@ package dev.openrune.gamevals
 
 import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.definition.constants.GameValWrite
+import dev.openrune.definition.constants.GamevalConflicts
 import dev.openrune.definition.constants.MutableMappingProvider
 import dev.openrune.definition.constants.UnassignedGameVal
 import dev.openrune.definition.constants.use
@@ -32,6 +33,8 @@ class GameValProvider(
     private var generatedFile: File? = null
 
     private val usedValues: MutableMap<String, IntOpenHashSet> = mutableMapOf()
+
+    private var conflicts = GamevalConflicts.Collector()
 
     private val logger = InlineLogger()
 
@@ -71,6 +74,7 @@ class GameValProvider(
         formats.clear()
         unassigned.clear()
         usedValues.clear()
+        conflicts = GamevalConflicts.Collector()
 
         val timings = if (logger.isDebugEnabled) LinkedHashMap<String, Long>() else null
 
@@ -102,6 +106,8 @@ class GameValProvider(
         timings.step("classpath-toml") { loadClasspathGameValTomls() }
 
         timings.step("collect-unassigned") { collectUnassigned() }
+
+        reportConflicts()
 
         if (timings != null) {
             logger.debug {
@@ -419,22 +425,36 @@ class GameValProvider(
                 remember()
                 return
             }
-            throw IllegalArgumentException(
-                "Mapping conflict in table '$table': key '$fullKey' already exists with value " +
-                    "'$existingValueForKey' (attempted '$value'). Keys must be unique."
-            )
+            // Keep reading. Stopping here would hide every later collision until the next build.
+            conflicts.add(table, key, existingValueForKey, sourceLabel(table, key, null))
+            conflicts.add(table, key, value, sourceLabel(table, key, file))
+            return
         }
 
         if (!usedValuesFor(table, tableMappings).add(value)) {
             val existing = tableMappings.entries.first { it.value == value }
-            throw IllegalArgumentException(
-                "Mapping conflict in table '$table': value '$value' is already mapped to key " +
-                    "'${existing.key}'. Values must be unique."
-            )
+            val existingName = existing.key.substringAfter('.', existing.key)
+            conflicts.add(table, existingName, value, sourceLabel(table, existingName, null))
+            conflicts.add(table, key, value, sourceLabel(table, key, file))
+            return
         }
 
         tableMappings[fullKey] = value
         remember()
+    }
+
+    private fun sourceLabel(table: String, key: String, file: File?): String =
+        file?.path ?: sources[table to key]?.path ?: "classpath:gamevals.toml"
+
+    private fun reportConflicts() {
+        val found = conflicts.conflicts()
+        if (found.isEmpty()) return
+        throw IllegalArgumentException(
+            buildString {
+                append("Conflicting gamevals:")
+                found.forEach { append('\n').append("  ").append(it.message) }
+            },
+        )
     }
 
     /**
@@ -484,7 +504,8 @@ class GameValProvider(
             entries.forEach { itemString ->
                 try {
                     val (key, value) = parseRSCMV2Line(itemString, 0)
-                    mappings[tableName]?.putIfAbsent("$tableName.$key", value)
+                    val inserted = mappings[tableName]?.putIfAbsent("$tableName.$key", value)
+                    if (inserted == null) sources[tableName to key] = datFile
                 } catch (e: Exception) {
                     throw IllegalArgumentException(
                         "Failed to parse item in table '$tableName' from ${datFile.name}: '$itemString'", e

@@ -1,0 +1,39 @@
+[gamevals.category]
+arceuus_library_bookcase = 907
+
+[gamevals.area]
+arceuus_library = 32601
+
+[gamevals.enum]
+arceuus_library_bookcases = 55508
+
+[gamevals.dbtable]
+arceuus_library_books = 55511
+arceuus_library_orders = 55512
+arceuus_library_customers = 55513
+
+[gamevals.dbrow]
+arceuus_library_rada_census = 55676
+arceuus_library_ricktor_diary = 55677
+arceuus_library_eathram_extract = 55678
+arceuus_library_killing_of_a_king = 55679
+arceuus_library_hosidius_letter = 55680
+arceuus_library_wintertodt_parable = 55681
+arceuus_library_twill_accord = 55682
+arceuus_library_byrne_speech = 55683
+arceuus_library_ideology_of_darkness = 55684
+arceuus_library_rada_journey = 55685
+arceuus_library_transvergence_theory = 55686
+arceuus_library_tristessa_tragedy = 55687
+arceuus_library_treachery_of_royalty = 55688
+arceuus_library_transportation_incantations = 55689
+arceuus_library_soul_journey = 55690
+arceuus_library_varlamore_envoy = 55691
+arceuus_library_order_first = 55692
+arceuus_library_order_second = 55693
+arceuus_library_order_third = 55694
+arceuus_library_order_fourth = 55695
+arceuus_library_order_fifth = 55696
+arceuus_library_villia = 55697
+arceuus_library_gracklebone = 55698
+arceuus_library_sam = 55699

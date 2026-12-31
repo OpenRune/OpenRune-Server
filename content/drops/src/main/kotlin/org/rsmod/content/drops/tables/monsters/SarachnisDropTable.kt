@@ -21,7 +21,9 @@ public val sarachnisDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     npcs = npcs("npc.sarachnis"),
     preRoll = rsPlayerPrerollTable {
         2 outOf 384 weight "obj.dragon_med_helm" count 1
-        1 outOf 384 weight "obj.sarachnis_cudgel" count 1
+        boosted {
+            1 outOf 384 weight "obj.sarachnis_cudgel" count 1
+        }
     },
     mainTable = rsPlayerWeightedTable(total = 100) {
         name("Sarachnis Drops")

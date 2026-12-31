@@ -98,7 +98,7 @@ constructor(
     }
 
     private fun Npc.nonPlayerHunt(mode: HuntModeType) {
-        val huntDisabled = huntRange == 0
+        val huntDisabled = huntRange == 0 || isHuntPaused
         if (huntDisabled) {
             return
         }
@@ -165,7 +165,7 @@ constructor(
                 }
             }
             count++
-            if (random.of(minInclusive = 0, maxInclusive = count) == 0) {
+            if (random.of(maxExclusive = count) == 0) {
                 target = npc.uid
             }
         }
@@ -192,7 +192,7 @@ constructor(
                 }
             }
             count++
-            if (random.of(minInclusive = 0, maxInclusive = count) == 0) {
+            if (random.of(maxExclusive = count) == 0) {
                 target = obj
             }
         }
@@ -219,7 +219,7 @@ constructor(
                 }
             }
             count++
-            if (random.of(minInclusive = 0, maxInclusive = count) == 0) {
+            if (random.of(maxExclusive = count) == 0) {
                 target = loc
             }
         }
@@ -276,7 +276,7 @@ constructor(
 
         resetHunt()
         if (!mode.findKeepHunting) {
-            setHunt(0)
+            pauseHunt()
         }
     }
 

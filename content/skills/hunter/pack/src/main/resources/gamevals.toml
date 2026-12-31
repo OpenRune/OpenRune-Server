@@ -1,0 +1,20 @@
+[gamevals.enum]
+hunter_kit_contents = 17691
+hunter_custom_furs = 1559
+
+[gamevals.param]
+hunter_custom_fur = 733
+hunter_custom_fur_perfect = 734
+hunter_custom_fur_count = 735
+hunter_custom_fur_fee = 736
+hunter_custom_fur_garment = 737
+
+[gamevals.varp]
+birdhouse_seeded_a = 63762
+birdhouse_seeded_b = 63763
+birdhouse_seeded_c = 63764
+birdhouse_seeded_d = 63765
+birdhouse_seeds_a = 63766
+birdhouse_seeds_b = 63767
+birdhouse_seeds_c = 63768
+birdhouse_seeds_d = 63769

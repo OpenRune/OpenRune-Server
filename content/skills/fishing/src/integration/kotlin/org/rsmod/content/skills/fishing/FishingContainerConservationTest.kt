@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.attr.AttributeKey
+import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.HeldBanksideEvents
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.testing.GameTestState
@@ -48,6 +49,34 @@ class FishingContainerConservationTest {
 
             assertEquals(1, player.inv.count(SHARK))
             assertEquals(0, stored())
+        }
+
+    @Test
+    fun GameTestState.`with a full inventory an aerial fish fills an open barrel once, then is refused`() =
+        runGameTest(FishBarrelScript::class) {
+            seedBarrel(27)
+            for (slot in player.inv.indices) player.inv[slot] = InvObj(HARPOON, 1)
+            player.inv[0] = InvObj(BARREL, 1)
+
+            assertTrue(player.invAdd(player.inv, EEL).success)
+            assertTrue(player.invAdd(player.inv, EEL).failure)
+
+            assertEquals(27, stored())
+            assertEquals(1, storedOf(EEL))
+            assertEquals(0, player.inv.count(EEL))
+        }
+
+    @Test
+    fun GameTestState.`an aerial fish enters an open barrel and stays outside a full one`() =
+        runGameTest(FishBarrelScript::class) {
+            seedBarrel(27)
+            player.clearInv()
+            player.inv[0] = InvObj(BARREL, 1)
+
+            repeat(2) { assertTrue(player.invAdd(player.inv, EEL).success) }
+
+            assertEquals(1, storedOf(EEL))
+            assertEquals(1, player.inv.count(EEL))
         }
 
     @Test
@@ -312,6 +341,7 @@ class FishingContainerConservationTest {
         const val BARREL = "obj.fish_barrel_open"
         const val SHARK = "obj.raw_shark"
         const val TUNA = "obj.raw_tuna"
+        const val EEL = "obj.aerial_fishing_mottled_eel"
         const val BAIT = "obj.fishing_bait"
         const val FEATHER = "obj.feather"
         const val HARPOON = "obj.harpoon"

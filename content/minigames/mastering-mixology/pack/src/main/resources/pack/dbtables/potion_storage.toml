@@ -1,0 +1,547 @@
+[[dbtable.potion_storage]]
+isServerOnly = true
+
+[columns]
+potion = "OBJ"
+doses = "VARP"
+vial_size = "VARBIT"
+
+[[dbrow.potionstore_agility_potion]]
+potion = "obj.1dose1agility"
+doses = "varp.potionstore_agility_potion"
+vial_size = "varbit.potionstore_vile_size_agility_potion"
+
+[[dbrow.potionstore_ancient_brew]]
+potion = "obj.1doseancientbrew"
+doses = "varp.potionstore_ancient_brew"
+vial_size = "varbit.potionstore_vile_size_ancient_brew"
+
+[[dbrow.potionstore_anti_venom]]
+potion = "obj.antivenom1"
+doses = "varp.potionstore_anti_venom"
+vial_size = "varbit.potionstore_vile_size_anti_venom"
+
+[[dbrow.potionstore_anti_venom_p]]
+potion = "obj.antivenom+1"
+doses = "varp.potionstore_anti_venom_p"
+vial_size = "varbit.potionstore_vile_size_anti_venom_p"
+
+[[dbrow.potionstore_antidote_p]]
+potion = "obj.antidote+1"
+doses = "varp.potionstore_antidote_p"
+vial_size = "varbit.potionstore_vile_size_antidote_p"
+
+[[dbrow.potionstore_antidote_pp]]
+potion = "obj.antidote++1"
+doses = "varp.potionstore_antidote_pp"
+vial_size = "varbit.potionstore_vile_size_antidote_pp"
+
+[[dbrow.potionstore_antifire_potion]]
+potion = "obj.1dose1antidragon"
+doses = "varp.potionstore_antifire_potion"
+vial_size = "varbit.potionstore_vile_size_antifire_potion"
+
+[[dbrow.potionstore_antipoison]]
+potion = "obj.1doseantipoison"
+doses = "varp.potionstore_antipoison"
+vial_size = "varbit.potionstore_vile_size_antipoison"
+
+[[dbrow.potionstore_armadylbrew_potion]]
+potion = "obj.1dosearmadylbrew"
+doses = "varp.potionstore_armadylbrew_potion"
+vial_size = "varbit.potionstore_vile_size_armadylbrew_potion"
+
+[[dbrow.potionstore_attack_potion]]
+potion = "obj.1dose1attack"
+doses = "varp.potionstore_attack_potion"
+vial_size = "varbit.potionstore_vile_size_attack_potion"
+
+[[dbrow.potionstore_bastion_potion]]
+potion = "obj.1dosebastion"
+doses = "varp.potionstore_bastion_potion"
+vial_size = "varbit.potionstore_vile_size_bastion_potion"
+
+[[dbrow.potionstore_battlemage_potion]]
+potion = "obj.1dosebattlemage"
+doses = "varp.potionstore_battlemage_potion"
+vial_size = "varbit.potionstore_vile_size_battlemage_potion"
+
+[[dbrow.potionstore_blighted_2restore_potion]]
+potion = "obj.blighted_1dose2restore"
+doses = "varp.potionstore_blighted_2restore_potion"
+vial_size = "varbit.potionstore_vile_size_blighted_2restore_potion"
+
+[[dbrow.potionstore_combat_potion]]
+potion = "obj.1dosecombat"
+doses = "varp.potionstore_combat_potion"
+vial_size = "varbit.potionstore_vile_size_combat_potion"
+
+[[dbrow.potionstore_compost_potion]]
+potion = "obj.supercompost_potion_1"
+doses = "varp.potionstore_compost_potion"
+vial_size = "varbit.potionstore_vile_size_compost_potion"
+
+[[dbrow.potionstore_defence_potion]]
+potion = "obj.1dose1defense"
+doses = "varp.potionstore_defence_potion"
+vial_size = "varbit.potionstore_vile_size_defence_potion"
+
+[[dbrow.potionstore_divine_bastion_potion]]
+potion = "obj.1dosedivinebastion"
+doses = "varp.potionstore_divine_bastion_potion"
+vial_size = "varbit.potionstore_vile_size_divine_bastion_potion"
+
+[[dbrow.potionstore_divine_battlemage_potion]]
+potion = "obj.1dosedivinebattlemage"
+doses = "varp.potionstore_divine_battlemage_potion"
+vial_size = "varbit.potionstore_vile_size_divine_battlemage_potion"
+
+[[dbrow.potionstore_divine_magic_potion]]
+potion = "obj.1dosedivinemagic"
+doses = "varp.potionstore_divine_magic_potion"
+vial_size = "varbit.potionstore_vile_size_divine_magic_potion"
+
+[[dbrow.potionstore_divine_ranging_potion]]
+potion = "obj.1dosedivinerange"
+doses = "varp.potionstore_divine_ranging_potion"
+vial_size = "varbit.potionstore_vile_size_divine_ranging_potion"
+
+[[dbrow.potionstore_divine_super_attack_potion]]
+potion = "obj.1dosedivineattack"
+doses = "varp.potionstore_divine_super_attack_potion"
+vial_size = "varbit.potionstore_vile_size_divine_super_attack_potion"
+
+[[dbrow.potionstore_divine_super_combat_potion]]
+potion = "obj.1dosedivinecombat"
+doses = "varp.potionstore_divine_super_combat_potion"
+vial_size = "varbit.potionstore_vile_size_divine_super_combat_potion"
+
+[[dbrow.potionstore_divine_super_defence_potion]]
+potion = "obj.1dosedivinedefence"
+doses = "varp.potionstore_divine_super_defence_potion"
+vial_size = "varbit.potionstore_vile_size_divine_super_defence_potion"
+
+[[dbrow.potionstore_divine_super_strength_potion]]
+potion = "obj.1dosedivinestrength"
+doses = "varp.potionstore_divine_super_strength_potion"
+vial_size = "varbit.potionstore_vile_size_divine_super_strength_potion"
+
+[[dbrow.potionstore_energy_potion]]
+potion = "obj.1dose1energy"
+doses = "varp.potionstore_energy_potion"
+vial_size = "varbit.potionstore_vile_size_energy_potion"
+
+[[dbrow.potionstore_extended_antifire_potion]]
+potion = "obj.1dose2antidragon"
+doses = "varp.potionstore_extended_antifire_potion"
+vial_size = "varbit.potionstore_vile_size_extended_antifire_potion"
+
+[[dbrow.potionstore_extended_antivenomplus_potion]]
+potion = "obj.extended_antivenom+1"
+doses = "varp.potionstore_extended_antivenomplus_potion"
+vial_size = "varbit.potionstore_vile_size_extended_antivenomplus_potion"
+
+[[dbrow.potionstore_extended_super_antifire_potion]]
+potion = "obj.1dose4antidragon"
+doses = "varp.potionstore_extended_super_antifire_potion"
+vial_size = "varbit.potionstore_vile_size_extended_super_antifire_potion"
+
+[[dbrow.potionstore_extended_stamina_potion]]
+potion = "obj.1dose2stamina"
+doses = "varp.potionstore_extended_stamina_potion"
+vial_size = "varbit.potionstore_vile_size_extendedstamina_potion"
+
+[[dbrow.potionstore_extreme_energy_potion]]
+potion = "obj.1dose3energy"
+doses = "varp.potionstore_extreme_energy_potion"
+vial_size = "varbit.potionstore_vile_size_extremeenergy_potion"
+
+[[dbrow.potionstore_fishing_potion]]
+potion = "obj.1dosefisherspotion"
+doses = "varp.potionstore_fishing_potion"
+vial_size = "varbit.potionstore_vile_size_fishing_potion"
+
+[[dbrow.potionstore_forgottenbrew_potion]]
+potion = "obj.1doseforgottenbrew"
+doses = "varp.potionstore_forgottenbrew_potion"
+vial_size = "varbit.potionstore_vile_size_forgottenbrew_potion"
+
+[[dbrow.potionstore_goading_potion]]
+potion = "obj.1dosegoading"
+doses = "varp.potionstore_goading_potion"
+vial_size = "varbit.potionstore_vile_size_goading_potion"
+
+[[dbrow.potionstore_guthix_balance_potion]]
+potion = "obj.burgh_guthix_balance_1"
+doses = "varp.potionstore_guthix_balance_potion"
+vial_size = "varbit.potionstore_vile_size_guthix_balance_potion"
+
+[[dbrow.potionstore_hunter_potion]]
+potion = "obj.1dosehunting"
+doses = "varp.potionstore_hunter_potion"
+vial_size = "varbit.potionstore_vile_size_hunter_potion"
+
+[[dbrow.potionstore_magicessence_potion]]
+potion = "obj.1dosemagicess"
+doses = "varp.potionstore_magicessence_potion"
+vial_size = "varbit.potionstore_vile_size_magicessence_potion"
+
+[[dbrow.potionstore_magic_potion]]
+potion = "obj.1dose1magic"
+doses = "varp.potionstore_magic_potion"
+vial_size = "varbit.potionstore_vile_size_magic_potion"
+
+[[dbrow.potionstore_menaphiteremedy_potion]]
+potion = "obj.1dosestatrenewal"
+doses = "varp.potionstore_menaphiteremedy_potion"
+vial_size = "varbit.potionstore_vile_size_menaphiteremedy_potion"
+
+[[dbrow.potionstore_prayer_regeneration_potion]]
+potion = "obj.1dose1prayer_regeneration"
+doses = "varp.potionstore_prayer_regeneration_potion"
+vial_size = "varbit.potionstore_vile_size_prayer_regeneration_potion"
+
+[[dbrow.potionstore_prayer_potion]]
+potion = "obj.1doseprayerrestore"
+doses = "varp.potionstore_prayer_potion"
+vial_size = "varbit.potionstore_vile_size_prayer_potion"
+
+[[dbrow.potionstore_ranging_potion]]
+potion = "obj.1doserangerspotion"
+doses = "varp.potionstore_ranging_potion"
+vial_size = "varbit.potionstore_vile_size_ranging_potion"
+
+[[dbrow.potionstore_relicymsbalm_potion]]
+potion = "obj.relicyms_balm1"
+doses = "varp.potionstore_relicymsbalm_potion"
+vial_size = "varbit.potionstore_vile_size_relicymsbalm_potion"
+
+[[dbrow.potionstore_restore_potion]]
+potion = "obj.1dosestatrestore"
+doses = "varp.potionstore_restore_potion"
+vial_size = "varbit.potionstore_vile_size_restore_potion"
+
+[[dbrow.potionstore_sanfewserum_potion]]
+potion = "obj.sanfew_salve_1_dose"
+doses = "varp.potionstore_sanfewserum_potion"
+vial_size = "varbit.potionstore_vile_size_sanfewserum_potion"
+
+[[dbrow.potionstore_saradominbrew_potion]]
+potion = "obj.1dosepotionofsaradomin"
+doses = "varp.potionstore_saradominbrew_potion"
+vial_size = "varbit.potionstore_vile_size_saradominbrew_potion"
+
+[[dbrow.potionstore_serum207_potion]]
+potion = "obj.mort_serum1"
+doses = "varp.potionstore_serum207_potion"
+vial_size = "varbit.potionstore_vile_size_serum207_potion"
+
+[[dbrow.potionstore_stamina_potion]]
+potion = "obj.1dosestamina"
+doses = "varp.potionstore_stamina_potion"
+vial_size = "varbit.potionstore_vile_size_stamina_potion"
+
+[[dbrow.potionstore_strength_potion]]
+potion = "obj.1dose1strength"
+doses = "varp.potionstore_strength_potion"
+vial_size = "varbit.potionstore_vile_size_strength_potion"
+
+[[dbrow.potionstore_super_antifire_potion]]
+potion = "obj.1dose3antidragon"
+doses = "varp.potionstore_super_antifire_potion"
+vial_size = "varbit.potionstore_vile_size_super_antifire_potion"
+
+[[dbrow.potionstore_super_attack_potion]]
+potion = "obj.1dose2attack"
+doses = "varp.potionstore_super_attack_potion"
+vial_size = "varbit.potionstore_vile_size_super_attack_potion"
+
+[[dbrow.potionstore_super_combat_potion]]
+potion = "obj.1dose2combat"
+doses = "varp.potionstore_super_combat_potion"
+vial_size = "varbit.potionstore_vile_size_super_combat_potion"
+
+[[dbrow.potionstore_super_defence_potion]]
+potion = "obj.1dose2defense"
+doses = "varp.potionstore_super_defence_potion"
+vial_size = "varbit.potionstore_vile_size_super_defence_potion"
+
+[[dbrow.potionstore_super_energy_potion]]
+potion = "obj.1dose2energy"
+doses = "varp.potionstore_super_energy_potion"
+vial_size = "varbit.potionstore_vile_size_super_energy_potion"
+
+[[dbrow.potionstore_super_fishing_potion]]
+potion = "obj.1dose2fisherspotion"
+doses = "varp.potionstore_super_fishing_potion"
+vial_size = "varbit.potionstore_vile_size_superfishing_potion"
+
+[[dbrow.potionstore_super_hunter_potion]]
+potion = "obj.1dose2hunting"
+doses = "varp.potionstore_super_hunter_potion"
+vial_size = "varbit.potionstore_vile_size_superhunter_potion"
+
+[[dbrow.potionstore_super_restore_potion]]
+potion = "obj.1dose2restore"
+doses = "varp.potionstore_super_restore_potion"
+vial_size = "varbit.potionstore_vile_size_super_restore_potion"
+
+[[dbrow.potionstore_super_strength_potion]]
+potion = "obj.1dose2strength"
+doses = "varp.potionstore_super_strength_potion"
+vial_size = "varbit.potionstore_vile_size_super_strength_potion"
+
+[[dbrow.potionstore_super_antipoison_potion]]
+potion = "obj.1dose2antipoison"
+doses = "varp.potionstore_super_antipoison_potion"
+vial_size = "varbit.potionstore_vile_size_super_antipoison_potion"
+
+[[dbrow.potionstore_surge_potion]]
+potion = "obj.1dosesurge"
+doses = "varp.potionstore_surge_potion"
+vial_size = "varbit.potionstore_vile_size_surge_potion"
+
+[[dbrow.potionstore_weapon_poison_potion]]
+potion = "obj.weapon_poison"
+doses = "varp.potionstore_weapon_poison_potion"
+vial_size = "varbit.potionstore_vile_size_weapon_poison_potion"
+
+[[dbrow.potionstore_weapon_poison_p_potion]]
+potion = "obj.weapon_poison+"
+doses = "varp.potionstore_weapon_poison_p_potion"
+vial_size = "varbit.potionstore_vile_size_weapon_poison_p_potion"
+
+[[dbrow.potionstore_weapon_poison_pp_potion]]
+potion = "obj.weapon_poison++"
+doses = "varp.potionstore_weapon_poison_pp_potion"
+vial_size = "varbit.potionstore_vile_size_weapon_poison_pp_potion"
+
+[[dbrow.potionstore_zamorak_brew_potion]]
+potion = "obj.1dosepotionofzamorak"
+doses = "varp.potionstore_zamorak_brew_potion"
+vial_size = "varbit.potionstore_vile_size_zamorak_brew_potion"
+
+[[dbrow.potionstore_agility_mix]]
+potion = "obj.brutal_1dose1agility"
+doses = "varp.potionstore_agility_mix"
+vial_size = "varbit.potionstore_vile_size_agility_mix"
+
+[[dbrow.potionstore_ancient_mix]]
+potion = "obj.brutal_1doseancientbrew"
+doses = "varp.potionstore_ancient_mix"
+vial_size = "varbit.potionstore_vile_size_ancient_mix"
+
+[[dbrow.potionstore_antifire_mix]]
+potion = "obj.brutal_1dose1antidragon"
+doses = "varp.potionstore_antifire_mix"
+vial_size = "varbit.potionstore_vile_size_antifire_mix"
+
+[[dbrow.potionstore_antipoison_mix]]
+potion = "obj.brutal_1doseantipoison"
+doses = "varp.potionstore_antipoison_mix"
+vial_size = "varbit.potionstore_vile_size_antipoison_mix"
+
+[[dbrow.potionstore_antidote_p_mix]]
+potion = "obj.brutal_antidote+1"
+doses = "varp.potionstore_antidote_p_mix"
+vial_size = "varbit.potionstore_vile_size_antidote_p_mix"
+
+[[dbrow.potionstore_attack_mix]]
+potion = "obj.brutal_1dose1attack"
+doses = "varp.potionstore_attack_mix"
+vial_size = "varbit.potionstore_vile_size_attack_mix"
+
+[[dbrow.potionstore_combat_mix]]
+potion = "obj.brutal_1dosecombat"
+doses = "varp.potionstore_combat_mix"
+vial_size = "varbit.potionstore_vile_size_combat_mix"
+
+[[dbrow.potionstore_defence_mix]]
+potion = "obj.brutal_1dose1defense"
+doses = "varp.potionstore_defence_mix"
+vial_size = "varbit.potionstore_vile_size_defence_mix"
+
+[[dbrow.potionstore_energy_mix]]
+potion = "obj.brutal_1dose1energy"
+doses = "varp.potionstore_energy_mix"
+vial_size = "varbit.potionstore_vile_size_energy_mix"
+
+[[dbrow.potionstore_extended_antifire_mix]]
+potion = "obj.brutal_1dose2antidragon"
+doses = "varp.potionstore_extended_antifire_mix"
+vial_size = "varbit.potionstore_vile_size_extended_antifire_mix"
+
+[[dbrow.potionstore_extended_super_antifire_mix]]
+potion = "obj.brutal_1dose4antidragon"
+doses = "varp.potionstore_extended_super_antifire_mix"
+vial_size = "varbit.potionstore_vile_size_extended_super_antifire_mix"
+
+[[dbrow.potionstore_fishing_mix]]
+potion = "obj.brutal_1dosefisherspotion"
+doses = "varp.potionstore_fishing_mix"
+vial_size = "varbit.potionstore_vile_size_fishing_mix"
+
+[[dbrow.potionstore_hunting_mix]]
+potion = "obj.brutal_1dose1hunting"
+doses = "varp.potionstore_hunting_mix"
+vial_size = "varbit.potionstore_vile_size_hunting_mix"
+
+[[dbrow.potionstore_magic_essence_mix]]
+potion = "obj.brutal_1dosemagicess"
+doses = "varp.potionstore_magic_essence_mix"
+vial_size = "varbit.potionstore_vile_size_magic_essence_mix"
+
+[[dbrow.potionstore_magic_mix]]
+potion = "obj.brutal_1dose1magic"
+doses = "varp.potionstore_magic_mix"
+vial_size = "varbit.potionstore_vile_size_magic_mix"
+
+[[dbrow.potionstore_prayer_mix]]
+potion = "obj.brutal_1doseprayerrestore"
+doses = "varp.potionstore_prayer_mix"
+vial_size = "varbit.potionstore_vile_size_prayer_mix"
+
+[[dbrow.potionstore_ranging_mix]]
+potion = "obj.brutal_1doserangerspotion"
+doses = "varp.potionstore_ranging_mix"
+vial_size = "varbit.potionstore_vile_size_ranging_mix"
+
+[[dbrow.potionstore_restore_mix]]
+potion = "obj.brutal_1dosestatrestore"
+doses = "varp.potionstore_restore_mix"
+vial_size = "varbit.potionstore_vile_size_restore_mix"
+
+[[dbrow.potionstore_stamina_mix]]
+potion = "obj.brutal_1dosestamina"
+doses = "varp.potionstore_stamina_mix"
+vial_size = "varbit.potionstore_vile_size_stamina_mix"
+
+[[dbrow.potionstore_strength_mix]]
+potion = "obj.brutal_1dose1strength"
+doses = "varp.potionstore_strength_mix"
+vial_size = "varbit.potionstore_vile_size_strength_mix"
+
+[[dbrow.potionstore_super_antifire_mix]]
+potion = "obj.brutal_1dose3antidragon"
+doses = "varp.potionstore_super_antifire_mix"
+vial_size = "varbit.potionstore_vile_size_super_antifire_mix"
+
+[[dbrow.potionstore_superattack_mix]]
+potion = "obj.brutal_1dose2attack"
+doses = "varp.potionstore_superattack_mix"
+vial_size = "varbit.potionstore_vile_size_superattack_mix"
+
+[[dbrow.potionstore_super_defence_mix]]
+potion = "obj.brutal_1dose2defense"
+doses = "varp.potionstore_super_defence_mix"
+vial_size = "varbit.potionstore_vile_size_super_defence_mix"
+
+[[dbrow.potionstore_super_energy_mix]]
+potion = "obj.brutal_1dose2energy"
+doses = "varp.potionstore_super_energy_mix"
+vial_size = "varbit.potionstore_vile_size_super_energy_mix"
+
+[[dbrow.potionstore_super_restore_mix]]
+potion = "obj.brutal_1dose2restore"
+doses = "varp.potionstore_super_restore_mix"
+vial_size = "varbit.potionstore_vile_size_super_restore_mix"
+
+[[dbrow.potionstore_super_strength_mix]]
+potion = "obj.brutal_1dose2strength"
+doses = "varp.potionstore_super_strength_mix"
+vial_size = "varbit.potionstore_vile_size_super_strength_mix"
+
+[[dbrow.potionstore_antipoison_super_mix]]
+potion = "obj.brutal_1dose2antipoison"
+doses = "varp.potionstore_antipoison_super_mix"
+vial_size = "varbit.potionstore_vile_size_antipoison_super_mix"
+
+[[dbrow.potionstore_zamorak_mix]]
+potion = "obj.brutal_1dosepotionofzamorak"
+doses = "varp.potionstore_zamorak_mix"
+vial_size = "varbit.potionstore_vile_size_zamorak_mix"
+
+[[dbrow.potionstore_relicyms_mix]]
+potion = "obj.brutal_relicyms_balm1"
+doses = "varp.potionstore_relicyms_mix"
+vial_size = "varbit.potionstore_vile_size_relicyms_mix"
+
+[[dbrow.potionstore_avantoevial]]
+potion = "obj.avantoevial"
+doses = "varp.potionstore_avantoevial"
+
+[[dbrow.potionstore_cadantinevial]]
+potion = "obj.cadantinevial"
+doses = "varp.potionstore_cadantinevial"
+
+[[dbrow.potionstore_cadantine_bloodvial]]
+potion = "obj.cadantine_bloodvial"
+doses = "varp.potionstore_cadantine_bloodvial"
+
+[[dbrow.potionstore_dwarfweedvial]]
+potion = "obj.dwarfweedvial"
+doses = "varp.potionstore_dwarfweedvial"
+
+[[dbrow.potionstore_guamvial]]
+potion = "obj.guamvial"
+doses = "varp.potionstore_guamvial"
+
+[[dbrow.potionstore_harralandervial]]
+potion = "obj.harralandervial"
+doses = "varp.potionstore_harralandervial"
+
+[[dbrow.potionstore_huascavial]]
+potion = "obj.huascavial"
+doses = "varp.potionstore_huascavial"
+
+[[dbrow.potionstore_iritvial]]
+potion = "obj.iritvial"
+doses = "varp.potionstore_iritvial"
+
+[[dbrow.potionstore_kwuarmvial]]
+potion = "obj.kwuarmvial"
+doses = "varp.potionstore_kwuarmvial"
+
+[[dbrow.potionstore_lantadymevial]]
+potion = "obj.lantadymevial"
+doses = "varp.potionstore_lantadymevial"
+
+[[dbrow.potionstore_marrentillvial]]
+potion = "obj.marrentillvial"
+doses = "varp.potionstore_marrentillvial"
+
+[[dbrow.potionstore_ranarrvial]]
+potion = "obj.ranarrvial"
+doses = "varp.potionstore_ranarrvial"
+
+[[dbrow.potionstore_snapdragonvial]]
+potion = "obj.snapdragonvial"
+doses = "varp.potionstore_snapdragonvial"
+
+[[dbrow.potionstore_tarrominvial]]
+potion = "obj.tarrominvial"
+doses = "varp.potionstore_tarrominvial"
+
+[[dbrow.potionstore_toadflaxvial]]
+potion = "obj.toadflaxvial"
+doses = "varp.potionstore_toadflaxvial"
+
+[[dbrow.potionstore_torstolvial]]
+potion = "obj.torstolvial"
+doses = "varp.potionstore_torstolvial"
+
+[[dbrow.potionstore_elkhornvial]]
+potion = "obj.elkhornvial"
+doses = "varp.potionstore_elkhornvial"
+
+[[dbrow.potionstore_pillarvial]]
+potion = "obj.pillarvial"
+doses = "varp.potionstore_pillarvial"
+
+[[dbrow.potionstore_umbralvial]]
+potion = "obj.umbralvial"
+doses = "varp.potionstore_umbralvial"
+
+[[dbrow.potionstore_haemostatic_poultice]]
+potion = "obj.haemostatic_poultice"
+doses = "varp.potionstore_haemostatic_poultice"

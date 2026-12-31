@@ -1,0 +1,105 @@
+[[dbtable.stealing_valuables_house]]
+isServerOnly = true
+
+[columns]
+number = "INT"
+area = "AREA"
+owner = "NPC"
+possessive = "STRING"
+farewell = "STRING"
+lookout = "NPC"
+door = "COORDGRID"
+door_locked_angle = "INT"
+door_open_angle = "INT"
+outside = "COORDGRID"
+hallway = "COORDGRID"
+home = "COORDGRID"
+stroll = "COORDGRID"
+window = "COORDGRID"
+escape = "COORDGRID"
+spots = "COORDGRID"
+from_rufus = "STRING"
+from_ava = "STRING"
+from_lucia = "STRING"
+from_oli = "STRING"
+
+[[dbrow.stealing_valuables_house_lavinia]]
+number = 1
+area = "area.stealing_valuables_house_lavinia"
+owner = "npc.varlamore_thieving_house_owner_1"
+possessive = "her"
+farewell = "I need to get a few things from the bazaar."
+lookout = "npc.varlamore_thieving_house_urchin_c"
+door = [1668, 3094, 0]
+door_locked_angle = 1
+door_open_angle = 0
+outside = [1668, 3095, 0]
+hallway = [1668, 3093, 0]
+home = [1671, 3091, 0]
+stroll = [1674, 3105, 0]
+window = [1670, 3088, 0]
+escape = [1670, 3087, 0]
+spots = [
+    [1666, 3093, 0],
+    [1669, 3089, 0],
+    [1675, 3088, 0],
+    [1676, 3091, 0],
+]
+from_rufus = "east"
+from_ava = "south east"
+from_lucia = "east"
+from_oli = "south east"
+
+[[dbrow.stealing_valuables_house_victor]]
+number = 2
+area = "area.stealing_valuables_house_victor"
+owner = "npc.varlamore_thieving_house_owner_2"
+possessive = "his"
+farewell = "Time to go check how rich I am!"
+lookout = "npc.varlamore_thieving_house_urchin_a"
+door = [1636, 3103, 0]
+door_locked_angle = 1
+door_open_angle = 0
+outside = [1636, 3104, 0]
+hallway = [1636, 3102, 0]
+home = [1637, 3101, 0]
+stroll = [1647, 3116, 0]
+window = [1637, 3094, 0]
+escape = [1636, 3094, 0]
+spots = [
+    [1633, 3103, 0],
+    [1640, 3094, 0],
+    [1635, 3099, 0],
+    [1631, 3101, 0],
+]
+from_rufus = "north"
+from_ava = "south"
+from_lucia = "west"
+from_oli = "west"
+
+[[dbrow.stealing_valuables_house_caius]]
+number = 3
+area = "area.stealing_valuables_house_caius"
+owner = "npc.varlamore_thieving_house_owner_3"
+possessive = "his"
+farewell = "Lovely day for a stroll."
+lookout = "npc.varlamore_thieving_house_urchin_b"
+door = [1631, 3121, 0]
+door_locked_angle = 0
+door_open_angle = 1
+outside = [1630, 3121, 0]
+hallway = [1632, 3121, 0]
+home = [1634, 3121, 0]
+stroll = [1627, 3106, 0]
+window = [1638, 3124, 0]
+escape = [1638, 3125, 0]
+spots = [
+    [1635, 3124, 0],
+    [1640, 3122, 0],
+    [1632, 3117, 0],
+    [1636, 3123, 0],
+]
+from_rufus = "north"
+from_ava = "south"
+from_lucia = "north west"
+from_oli = "north west"

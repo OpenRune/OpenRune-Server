@@ -1,0 +1,617 @@
+[[dbtable.thieving_pickpocket]]
+isServerOnly = true
+
+[columns]
+loot_table = "STRING"
+npcs = "NPC"
+categories = "CATEGORY"
+level = "INT"
+xp = "INT"
+success_low = "INT"
+success_high = "INT"
+stun_damage_min = "INT"
+stun_damage_max = "INT"
+stun_ticks = "INT"
+caught_shout = "STRING"
+coin_pouch = "OBJ"
+pouch_coins_min = "INT"
+pouch_coins_max = "INT"
+rocky_chance = "INT"
+hot_pocket_damage = { type = "INT", default = 0 }
+lowercase_name = { type = "BOOLEAN", default = false }
+proper_name = { type = "BOOLEAN", default = false }
+op = "INT"
+pocket_name = "STRING"
+rogue_bonus_coins = "INT"
+
+[[dbrow.thieving_pickpocket_citizen]]
+loot_table = "citizen"
+npcs = [
+    "npc.ardougnian_male1",
+    "npc.ardougnian_female1",
+    "npc.death_man_indoors1",
+]
+categories = [
+    "category.man",
+    "category.woman",
+    "category.varlamore_citizen",
+    "category.varlamore_citizen_poor",
+    "category.varlamore_citizen_rich",
+    "category.aldarin_citizen_poor",
+    "category.aldarin_citizen",
+    "category.aldarin_citizen_rich",
+    "category.auburnvale_citizen",
+    "category.auburnvale_citizen_rich",
+    "category.kastori_citizen",
+    "category.kastori_citizen_rich",
+    "category.tal_teklan_citizen",
+    "category.tal_teklan_citizen_rich",
+]
+level = 1
+xp = 80
+success_low = 180
+success_high = 240
+stun_damage_min = 1
+stun_damage_max = 1
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_citizen"
+pouch_coins_min = 3
+pouch_coins_max = 3
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_farmer]]
+loot_table = "farmer"
+npcs = "npc.tal_teklan_farmer"
+categories = [
+    "category.farmer",
+    "category.varlamore_farmer",
+    "category.kastori_farmer",
+]
+level = 10
+xp = 145
+success_low = 150
+success_high = 240
+stun_damage_min = 1
+stun_damage_max = 1
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_farmer"
+pouch_coins_min = 9
+pouch_coins_max = 9
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_ham_member]]
+loot_table = "ham_member"
+npcs = "npc.favour_male_ham_civilian"
+level = 15
+xp = 222
+success_low = 135
+success_high = 239
+stun_damage_min = 1
+stun_damage_max = 3
+stun_ticks = 7
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_ham"
+pouch_coins_min = 1
+pouch_coins_max = 21
+rocky_chance = 257211
+op = 1
+
+[[dbrow.thieving_pickpocket_ham_member_2]]
+loot_table = "ham_member"
+npcs = "npc.favour_female_ham_civilian"
+level = 15
+xp = 222
+success_low = 135
+success_high = 239
+stun_damage_min = 1
+stun_damage_max = 3
+stun_ticks = 7
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_ham"
+pouch_coins_min = 1
+pouch_coins_max = 21
+rocky_chance = 257211
+op = 1
+
+[[dbrow.thieving_pickpocket_ham_guard]]
+loot_table = "ham_guard"
+categories = "category.ham_storeroom_guard"
+level = 20
+xp = 222
+success_low = 135
+success_high = 239
+stun_damage_min = 1
+stun_damage_max = 3
+stun_ticks = 7
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_ham"
+pouch_coins_min = 1
+pouch_coins_max = 21
+rocky_chance = 257211
+lowercase_name = true
+op = 1
+
+[[dbrow.thieving_pickpocket_tourist]]
+loot_table = "tourist"
+categories = "category.varlamore_tourist"
+level = 1
+xp = 80
+success_low = 180
+success_high = 240
+stun_damage_min = 1
+stun_damage_max = 1
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_salvager]]
+loot_table = "salvager"
+categories = "category.salvager"
+level = 1
+xp = 80
+success_low = 180
+success_high = 240
+stun_damage_min = 1
+stun_damage_max = 1
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_warrior]]
+loot_table = "warrior"
+npcs = "npc.al_kharid_warrior"
+categories = "category.warrior"
+level = 25
+xp = 260
+success_low = 100
+success_high = 240
+stun_damage_min = 2
+stun_damage_max = 2
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_warrior"
+pouch_coins_min = 18
+pouch_coins_max = 18
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+pocket_name = "the warrior"
+
+[[dbrow.thieving_pickpocket_tol_builder]]
+loot_table = "tol_builder"
+npcs = [
+    "npc.tol_npc_builder01",
+    "npc.tol_npc_builder02",
+    "npc.tol_npc_builder03",
+    "npc.tol_npc_builder04",
+]
+level = 1
+xp = 80
+success_low = 180
+success_high = 240
+stun_damage_min = 1
+stun_damage_max = 1
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+rocky_chance = 257211
+proper_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_rogue]]
+loot_table = "rogue"
+npcs = "npc.rogue"
+level = 32
+xp = 365
+success_low = 75
+success_high = 240
+stun_damage_min = 2
+stun_damage_max = 2
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_rogue"
+pouch_coins_min = 25
+pouch_coins_max = 40
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_cave_goblin]]
+loot_table = "cave_goblin"
+categories = "category.cave_goblin"
+level = 36
+xp = 400
+success_low = 100
+success_high = 240
+stun_damage_min = 1
+stun_damage_max = 1
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_cavegoblin"
+pouch_coins_min = 10
+pouch_coins_max = 50
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_master_farmer]]
+loot_table = "master_farmer"
+categories = [
+    "category.master_farmer",
+    "category.varlamore_master_farmer",
+    "category.kastori_master_farmer",
+]
+level = 38
+xp = 430
+success_low = 90
+success_high = 240
+stun_damage_min = 3
+stun_damage_max = 3
+stun_ticks = 8
+caught_shout = "Cor blimey mate, what are ye doing in me pockets?"
+rocky_chance = 257211
+op = 3
+
+[[dbrow.thieving_pickpocket_guard]]
+loot_table = "guard"
+npcs = [
+    "npc.jail_guard_1",
+    "npc.jail_guard_2",
+    "npc.jail_guard_3",
+    "npc.jail_guard_4",
+    "npc.jail_guard_5",
+]
+categories = ["category.guard", "category.ardougne_guard"]
+level = 40
+xp = 468
+success_low = 50
+success_high = 240
+stun_damage_min = 2
+stun_damage_max = 2
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_guard"
+pouch_coins_min = 30
+pouch_coins_max = 30
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_fremennik_citizen]]
+loot_table = "fremennik_citizen"
+npcs = [
+    "npc.viking_man",
+    "npc.viking_man2",
+    "npc.viking_man3",
+    "npc.viking_man4",
+    "npc.viking_man5",
+    "npc.viking_woman2",
+    "npc.viking_woman3",
+    "npc.viking_woman4",
+    "npc.viking_woman_indoors",
+]
+level = 45
+xp = 650
+success_low = 180
+success_high = 240
+stun_damage_min = 2
+stun_damage_max = 2
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_fremennik"
+pouch_coins_min = 40
+pouch_coins_max = 40
+rocky_chance = 257211
+proper_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_desert_bandit]]
+loot_table = "desert_bandit"
+npcs = ["npc.fourdiamonds_sword_bandit_1", "npc.fourdiamonds_sword_bandit_free"]
+level = 53
+xp = 794
+success_low = 50
+success_high = 240
+stun_damage_min = 3
+stun_damage_max = 3
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_desertbandit"
+pouch_coins_min = 30
+pouch_coins_max = 30
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_knight]]
+loot_table = "knight"
+npcs = "npc.knight_of_ardougne2"
+categories = [
+    "category.knight_of_ardougne",
+    "category.knight_of_ardougne_west",
+    "category.knight_of_varlamore",
+]
+level = 55
+xp = 843
+success_low = 50
+success_high = 240
+stun_damage_min = 3
+stun_damage_max = 3
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_knight"
+pouch_coins_min = 50
+pouch_coins_max = 50
+rocky_chance = 257211
+op = 3
+
+[[dbrow.thieving_pickpocket_pirate]]
+loot_table = "pirate"
+categories = "category.pirate_thieving"
+level = 60
+xp = 720
+success_low = 50
+success_high = 240
+stun_damage_min = 3
+stun_damage_max = 3
+stun_ticks = 9
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_pirate"
+pouch_coins_min = 20
+pouch_coins_max = 20
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_watchman]]
+loot_table = "watchman"
+npcs = "npc.yanille_watchman"
+level = 65
+xp = 1375
+success_low = 15
+success_high = 160
+stun_damage_min = 3
+stun_damage_max = 3
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_watchman"
+pouch_coins_min = 60
+pouch_coins_max = 60
+rocky_chance = 134625
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_paladin]]
+loot_table = "paladin"
+categories = ["category.paladin", "category.paladin_west"]
+level = 70
+xp = 1318
+success_low = 35
+success_high = 160
+stun_damage_min = 3
+stun_damage_max = 3
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_paladin"
+pouch_coins_min = 80
+pouch_coins_max = 80
+rocky_chance = 127056
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_gnome]]
+loot_table = "gnome"
+categories = "category.gnome"
+level = 75
+xp = 1333
+success_low = 33
+success_high = 140
+stun_damage_min = 1
+stun_damage_max = 1
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_gnome"
+pouch_coins_min = 300
+pouch_coins_max = 300
+rocky_chance = 108718
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_hero]]
+loot_table = "hero"
+categories = "category.hero"
+level = 80
+xp = 1633
+success_low = 39
+success_high = 160
+stun_damage_min = 3
+stun_damage_max = 3
+stun_ticks = 10
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_hero"
+pouch_coins_min = 200
+pouch_coins_max = 300
+rocky_chance = 99175
+lowercase_name = true
+op = 3
+rogue_bonus_coins = 200
+
+[[dbrow.thieving_pickpocket_vyre]]
+loot_table = "vyre"
+categories = "category.vyre"
+level = 82
+xp = 3069
+success_low = 8
+success_high = 128
+stun_damage_min = 5
+stun_damage_max = 5
+stun_ticks = 10
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_vyre"
+pouch_coins_min = 230
+pouch_coins_max = 315
+rocky_chance = 99175
+proper_name = true
+op = 3
+rogue_bonus_coins = 230
+
+[[dbrow.thieving_pickpocket_elf]]
+loot_table = "elf"
+categories = "category.elf"
+level = 85
+xp = 3533
+success_low = 6
+success_high = 100
+stun_damage_min = 5
+stun_damage_max = 5
+stun_ticks = 10
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_elf"
+pouch_coins_min = 280
+pouch_coins_max = 350
+rocky_chance = 99175
+proper_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_elf_lletya]]
+loot_table = "elf_lletya"
+npcs = [
+    "npc.mourning_town_elf_1",
+    "npc.mourning_town_elf_3",
+    "npc.mourning_town_elf_4",
+    "npc.mourning_town_elf_5_vis",
+]
+level = 85
+xp = 3533
+success_low = 6
+success_high = 100
+stun_damage_min = 5
+stun_damage_max = 5
+stun_ticks = 10
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_elf"
+pouch_coins_min = 280
+pouch_coins_max = 350
+rocky_chance = 99175
+proper_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_tzhaar_hur]]
+loot_table = "tzhaar_hur"
+categories = "category.tzhaar_hur"
+level = 90
+xp = 1034
+success_low = -200
+success_high = 200
+stun_damage_min = 4
+stun_damage_max = 4
+stun_ticks = 10
+caught_shout = "What do you think you're doing?"
+rocky_chance = 176743
+hot_pocket_damage = 4
+op = 3
+
+[[dbrow.thieving_pickpocket_workman]]
+loot_table = "workman"
+npcs = [
+    "npc.digworkman1",
+    "npc.digworkman2",
+    "npc.qip_digsite_digworkman_03",
+    "npc.qip_digsite_digworkman_04",
+]
+level = 25
+xp = 104
+success_low = 150
+success_high = 240
+stun_damage_min = 1
+stun_damage_max = 1
+stun_ticks = 7
+caught_shout = "What do you think you're doing?"
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_bearded_bandit]]
+loot_table = "bearded_bandit"
+npcs = ["npc.feud_arabian_guard2_1", "npc.feud_arabian_guard2_2"]
+level = 45
+xp = 650
+success_low = 50
+success_high = 240
+stun_damage_min = 5
+stun_damage_max = 5
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_bandit2"
+pouch_coins_min = 40
+pouch_coins_max = 40
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_wealthy_citizen]]
+loot_table = "wealthy_citizen"
+npcs = [
+    "npc.varlamore_wealthy_citizen_a",
+    "npc.varlamore_wealthy_citizen_b",
+    "npc.varlamore_wealthy_citizen_c",
+    "npc.varlamore_wealthy_citizen_d",
+]
+level = 50
+xp = 960
+success_low = 35
+success_high = 200
+stun_damage_min = 3
+stun_damage_max = 3
+stun_ticks = 7
+caught_shout = "Get out of my pockets!"
+coin_pouch = "obj.pickpocket_coin_pouch_varlamore_wealthy"
+pouch_coins_min = 85
+pouch_coins_max = 85
+rocky_chance = 257211
+lowercase_name = true
+op = 1
+
+[[dbrow.thieving_pickpocket_pollnivneach_bandit]]
+loot_table = "pollnivneach_bandit"
+npcs = ["npc.feud_arabian_guard1_1", "npc.feud_arabian_guard1_2"]
+level = 55
+xp = 843
+success_low = 50
+success_high = 240
+stun_damage_min = 5
+stun_damage_max = 5
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_bandit"
+pouch_coins_min = 50
+pouch_coins_max = 50
+rocky_chance = 257211
+lowercase_name = true
+op = 3
+
+[[dbrow.thieving_pickpocket_menaphite_thug]]
+loot_table = "menaphite_thug"
+npcs = "npc.feud_egyptian_doorman_2"
+level = 65
+xp = 1375
+success_low = 50
+success_high = 160
+stun_damage_min = 5
+stun_damage_max = 5
+stun_ticks = 8
+caught_shout = "What do you think you're doing?"
+coin_pouch = "obj.pickpocket_coin_pouch_menaphite"
+pouch_coins_min = 60
+pouch_coins_max = 60
+rocky_chance = 257211
+op = 3

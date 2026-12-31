@@ -1424,6 +1424,11 @@ inherit = "loc.range"
 contentGroup = "content.cooking_range_standard"
 
 [[object]]
+id = "loc.aluft_gnome_cooker"
+inherit = "loc.aluft_gnome_cooker"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
 id = "loc.lunar_pirate_cooking_range"
 inherit = "loc.lunar_pirate_cooking_range"
 contentGroup = "content.cooking_range_standard"
