@@ -223,6 +223,7 @@ internal constructor(
     private fun biteHit(maxHit: Int): Effect = hit {
         damage(0..maxHit).roll()
         type(Melee)
+        onHit(whenever(!TargetPraying(Melee), SPOIL_PERFECT_KILL))
     }
 
     private companion object {
@@ -395,7 +396,7 @@ constructor(
         // UNVERIFIED: the exact range. The wiki says "around 40-50". The one recorded hit of 39 came
         // from a world that lowers damage taken by 15%, so it was 45 before.
         val damage = deps.random.of(TORNADO_DAMAGE)
-        player.queueHit(fight.npc, 1, HitType.Typeless, damage, deps.playerHitModifier)
+        hitAvoidably(fight.npc, player, damage)
         fight.tornadoRest = TORNADO_REST_TICKS
     }
 
@@ -479,7 +480,7 @@ constructor(
         for (player in arenaLocs.arenaPlayers(fight)) {
             player.soundSynth(LIGHTNING_SHOT_SYNTH)
             if (player.coords in struck) {
-                player.queueHit(fight.npc, 1, HitType.Typeless, deps.random.of(LIGHTNING_DAMAGE), deps.playerHitModifier)
+                hitAvoidably(fight.npc, player, deps.random.of(LIGHTNING_DAMAGE))
             }
         }
     }
@@ -497,9 +498,14 @@ constructor(
             deps.worldQueues.add(max(0, arrival)) {
                 if (fight.ended || !player.isValidTarget() || !hasLineOfSight(fight, player.coords)) return@add
                 val maxHit = if (fight.awakened) SMOKE_MAX_HIT_AWAKENED else SMOKE_MAX_HIT
-                player.queueHit(npc, 1, HitType.Typeless, deps.random.of(0, maxHit), deps.playerHitModifier)
+                hitAvoidably(npc, player, deps.random.of(0, maxHit))
             }
         }
+    }
+
+    private fun hitAvoidably(npc: Npc, player: Player, damage: Int) {
+        val hit = player.queueHit(npc, 1, HitType.Typeless, damage, deps.playerHitModifier)
+        if (hit.damage > 0) npc.vars[LeviathanVarns.IMPERFECT_KILL] = 1
     }
 
     private fun hasLineOfSight(fight: LeviathanFight, tile: CoordGrid): Boolean =
