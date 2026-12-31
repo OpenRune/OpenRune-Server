@@ -16,7 +16,7 @@ internal fun writeAtomically(target: Path, bytes: ByteArray) {
     }
 }
 
-internal fun moveInto(target: Path, temp: Path) {
+private fun moveInto(target: Path, temp: Path) {
     try {
         Files.move(
             temp,

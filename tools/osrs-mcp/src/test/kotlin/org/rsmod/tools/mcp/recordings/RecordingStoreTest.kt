@@ -124,8 +124,8 @@ class RecordingStoreTest {
             assertContains(store.searchProof("hello"), RecordingStore.NO_SEARCH_HITS)
             writeRecording(recordings, "c", 243, "Hans|Hello.")
             assertContains(store.searchProof("hello"), "Hans: Hello. [1x] c rev 243")
-            assertEquals(true, store.provesNormalWorld("c rev 243 normal (local file)"))
-            assertEquals(false, store.provesNormalWorld("b rev 242 normal (local file)"))
+            assertEquals(true, store.provesNormalWorld("c rev 243 normal"))
+            assertEquals(false, store.provesNormalWorld("b rev 242 normal"))
             assertEquals(false, store.provesNormalWorld("a rev 243 deadman supplementary world"))
         }
     }

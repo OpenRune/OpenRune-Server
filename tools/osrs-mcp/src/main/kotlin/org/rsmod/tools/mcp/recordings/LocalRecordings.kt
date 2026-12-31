@@ -11,7 +11,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 
-internal data class RecordingHeader(val revision: Int, val world: Int, val worldType: String)
+internal data class RecordingHeader(val revision: Int, val worldType: String)
 
 internal data class RecordingRef(val id: String, val revision: Int, val worldType: String) {
     /** Special worlds and other revisions can behave differently. */
@@ -41,9 +41,8 @@ internal class LocalRecordings(private val dir: Path) {
         DataInputStream(Files.newInputStream(bin).buffered()).use { input ->
             input.readInt() // header version
             val revision = input.readInt()
-            input.skipNBytes(SUB_REVISION_TO_TIMESTAMP)
-            val world = input.readUnsignedShort()
-            RecordingHeader(revision, world, worldType(input.readInt()))
+            input.skipNBytes(SUB_REVISION_TO_WORLD)
+            RecordingHeader(revision, worldType(input.readInt()))
         }
 
     /**
@@ -183,7 +182,7 @@ internal class LocalRecordings(private val dir: Path) {
 
     private companion object {
         private const val BIN = "recording.bin"
-        private const val SUB_REVISION_TO_TIMESTAMP = 4L + 1 + 1 + 8
+        private const val SUB_REVISION_TO_WORLD = 4L + 1 + 1 + 8 + 2
         private const val SEARCH_THREADS = 4
         private const val MAX_TEXTS = 2000
         private const val MAX_TEXT = 500

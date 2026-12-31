@@ -1,7 +1,6 @@
 package org.rsmod.tools.mcp.recordings
 
 import com.fasterxml.jackson.databind.JsonNode
-import com.fasterxml.jackson.databind.node.ObjectNode
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -25,7 +24,6 @@ class RecordingStore(
     private val mapper = jacksonObjectMapper()
     private val recordingsDir = dataDir.resolve("recordings")
     private val local = LocalRecordings(recordingsDir)
-    private val transcriber = RsproxTranscriber(dataDir)
     private val indexFile = dataDir.resolve("recordings-index.json")
     private val stateFile = dataDir.resolve("recordings-state.json")
 
@@ -160,9 +158,6 @@ class RecordingStore(
             appendLine()
             if (startTick == null || endTick == null) {
                 append("Not compared: missing start='$start' or end='$end' in $from-$to.")
-                if (body.path("context").path("truncated").asBoolean(false)) {
-                    append(" $TRUNCATED")
-                }
                 return@buildString
             }
             val ticks = endTick - startTick
@@ -221,9 +216,7 @@ class RecordingStore(
             } else {
                 0
             }
-        val decoder = transcriber.version()?.let { "RSProx-$it" } ?: "none"
-        return "recordings cached=$cachedDirs bins=$bins decoder=$decoder index=$total " +
-            "checked=${lastCheck() ?: "never"}"
+        return "recordings cached=$cachedDirs bins=$bins index=$total checked=${lastCheck() ?: "never"}"
     }
 
     private suspend fun refreshIndex() {
@@ -300,44 +293,6 @@ class RecordingStore(
 
     private suspend fun recording(id: String, from: Int?, to: Int?): JsonNode {
         require(ID.matches(id)) { "recording id must be the RSProx hex id." }
-        if (from != null && to != null) {
-            require(to - from in 0..MAX_RANGE) { "The range must be 0 to $MAX_RANGE ticks." }
-        }
-        val bin = local.bin(id) ?: return online(id, from, to, "rsprox.com")
-        return when (val result = transcriber.transcribe(id, bin)) {
-            is Transcription.Ready -> transcribed(id, bin, result, from, to)
-            is Transcription.Failed ->
-                online(id, from, to, "rsprox.com, local file not used: ${result.reason}")
-        }
-    }
-
-    private fun transcribed(
-        id: String,
-        bin: Path,
-        transcript: Transcription.Ready,
-        from: Int?,
-        to: Int?,
-    ): JsonNode {
-        val header = local.header(bin)
-        val recording =
-            mapper.createObjectNode()
-                .put("name", id)
-                .put("revision", header.revision)
-                .put("world", header.world)
-                .put("world_type", header.worldType)
-        val body =
-            if (from != null && to != null) {
-                RecordingTranscript.range(recording, transcript.file, from, to)
-            } else {
-                RecordingTranscript.summary(recording, transcript.file)
-            }
-        return body.put("source", "local file, RSProx ${transcript.version}")
-    }
-
-    private suspend fun online(id: String, from: Int?, to: Int?, source: String): JsonNode =
-        onlineRecording(id, from, to).deepCopy<ObjectNode>().put("source", source)
-
-    private suspend fun onlineRecording(id: String, from: Int?, to: Int?): JsonNode {
         val range = if (from != null && to != null) "&from=$from&to=$to" else ""
         val dir = recordingDir(id)
         val cached = dir.resolve(if (range.isEmpty()) "summary.json" else "range-$from-$to.json")
@@ -378,13 +333,6 @@ class RecordingStore(
                         event.path("text").asText(),
                 )
             }
-            if (body.path("truncated").asBoolean(false)) {
-                appendLine(TRUNCATED)
-            }
-            val leftOut = body.path("left_out").asInt()
-            if (leftOut > 0) {
-                appendLine("left out: $leftOut lines, like movement, clicks, sequences and sounds")
-            }
         }
     }.trimEnd()
 
@@ -410,12 +358,8 @@ class RecordingStore(
                 kind.contains("dialogue") ||
                     kind.contains("conversation") ||
                     kind == "message" ||
-                    kind == "mesbox" ||
                     kind.contains("chat")
             }
-        if (body.path("truncated").asBoolean(false)) {
-            appendLine(TRUNCATED)
-        }
         if (lines.isEmpty()) {
             append("no dialogue")
             return@buildString
@@ -430,16 +374,9 @@ class RecordingStore(
         val range = body.path("range")
         appendLine("t${range.path("from").asInt()}-${range.path("to").asInt()}")
         if (body.path("context").path("truncated").asBoolean(false)) {
-            appendLine(TRUNCATED)
+            appendLine("truncated")
         }
-        val lines =
-            RecordingPackets.parseLines(body.path("context")).filter {
-                RecordingPackets.groupOf(it.name) != null
-            }
-        if (lines.size > MAX_PACKETS) {
-            appendLine("only up to t${lines[MAX_PACKETS].tick}, ask for fewer ticks")
-        }
-        append(RecordingPackets.formatActionGroups(lines.take(MAX_PACKETS)))
+        append(RecordingPackets.formatActionGroups(RecordingPackets.parseLines(body.path("context"))))
     }.trimEnd()
 
     private fun TextHit.proving(revision: Int): TextHit? =
@@ -521,8 +458,7 @@ class RecordingStore(
             } else {
                 ""
             }
-        return "${rec.path("name").asText()} rev ${rec.path("revision").asInt()} $world$extra " +
-            "(${body.path("source").asText()})"
+        return "${rec.path("name").asText()} rev ${rec.path("revision").asInt()} $world$extra"
     }
 
     private fun recordingDir(id: String): Path = recordingsDir.resolve(id)
@@ -560,14 +496,9 @@ class RecordingStore(
         private val ID = Regex("^[0-9a-fA-F]{16,64}$")
         private val HEADER = Regex("""^\S+ rev (\d+) (\S+)""")
         private val TEXT_KINDS = setOf("dialogue", "message", "mesbox")
-        private const val TRUNCATED = "truncated by rsprox.com, ask for fewer ticks"
         private const val MIN_TEXT_QUERY = 3
         private const val TEXTS_PER_PAGE = 25
         private const val RECORDINGS_PER_TEXT = 3
-        private const val MAX_PACKETS = 1500
-
-        /** What rsprox.com allows, and about as much as is readable. */
-        private const val MAX_RANGE = 200
         private const val USER_AGENT = "OpenRune-osrs-mcp/0.2.0"
         private const val TOO_MANY_REQUESTS =
             "rsprox.com is limiting requests (429), try again later."

@@ -1,11 +1,9 @@
 package org.rsmod.tools.mcp.recordings
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.nio.file.Files
 import java.nio.file.Path
-import java.util.zip.GZIPOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
@@ -46,49 +44,7 @@ class LocalRecordingsTest {
             listOf(RecordingRef("b", 243, "normal"), RecordingRef("a", 243, "deadman"))
         assertEquals(listOf(TextHit("dialogue", "Hans: Hello there.", normalFirst)), found.hits)
         val header = LocalRecordings(dir).header(dir.resolve("a").resolve("recording.bin"))
-        assertEquals(RecordingHeader(revision = 243, world = 345, worldType = "deadman"), header)
-    }
-
-    @Test
-    fun `a transcript becomes events and conversations`() {
-        val transcript = Files.createTempFile("transcript", ".txt.gz")
-        val text =
-            """
-            |[4]
-            |    [message_game] type=dialogue, message="Hans|Hello."
-            |[9]
-            |    [message_game] type=dialogue, message="Me|Goodbye."
-            |    [varp_large] id=map_clock (3079), old=1, new=2
-            |    [varbit] id=busy (12393), old=0, new=1
-            |    [update_inv_partial] com=-1:64209, id=inv (93)
-            |        [objs]
-            |            - slot=2, id=-1, count=0
-            |[15]
-            |    [message_game] type=dialogue, message="Hans|Still here?"
-            """
-                .trimMargin()
-        GZIPOutputStream(Files.newOutputStream(transcript)).use { it.write(text.toByteArray()) }
-        val recording = jacksonObjectMapper().createObjectNode()
-
-        val conversations =
-            RecordingTranscript.summary(recording, transcript).at("/highlights/conversations")
-        assertEquals(
-            listOf("4-9 Hans: Hello.", "15-15 Hans: Still here?"),
-            conversations.map {
-                "${it["from"].asInt()}-${it["to"].asInt()} ${it["text"].asText()}"
-            },
-        )
-
-        val range = RecordingTranscript.range(recording, transcript, from = 5, to = 14)
-        assertEquals(
-            listOf(
-                "dialogue Me: Goodbye.",
-                "varbit [varbit] id=busy (12393), old=0, new=1",
-                "inv [update_inv_partial] com=-1:64209, id=inv (93); slot=2, id=-1, count=0",
-            ),
-            range["events"].map { "${it["kind"].asText()} ${it["text"].asText()}" },
-        )
-        assertEquals(1, range["left_out"].asInt())
+        assertEquals(RecordingHeader(revision = 243, worldType = "deadman"), header)
     }
 }
 

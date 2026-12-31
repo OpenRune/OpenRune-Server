@@ -108,9 +108,7 @@ fun evidenceTools(runtime: EvidenceRuntime): List<EvidenceTool> =
         },
         EvidenceTool(
             name = "recording_get",
-            description =
-                "One recording. from/to ticks (max 200) add varp, varbit, inv, stat, npc, " +
-                    "script, interface, dialogue and message lines.",
+            description = "One recording. from/to ticks (max 200) add packet lines.",
             fields =
                 listOf(
                     EvidenceField("id", "string", "Recording id.", true),
