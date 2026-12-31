@@ -144,12 +144,8 @@ class DepthsOfDespairQuest :
 
     fun isOwedReward(player: Player): Boolean = !player.rewardClaimed || !hasPage(player)
 
-    /**
-     * Hands over what the player is still owed and has room for. False while something is left.
-     *
-     * UNVERIFIED: that the page comes first and the coins wait. The game only hints at a player who
-     * talks to Lord Hosidius again "before getting the full reward".
-     */
+    // UNVERIFIED: that the page comes first and the coins wait. The game only hints at a player who
+    // talks to Lord Hosidius again "before getting the full reward".
     fun claimReward(access: ProtectedAccess): Boolean {
         val player = access.player
         if (!hasPage(player)) {

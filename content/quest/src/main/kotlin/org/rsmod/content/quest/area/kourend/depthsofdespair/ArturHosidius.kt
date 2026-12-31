@@ -2,7 +2,6 @@ package org.rsmod.content.quest.area.kourend.depthsofdespair
 
 import org.rsmod.api.player.dialogue.Dialogue
 
-/** Why Artur is after the Accord, which he explains in the caves as well as back home. */
 internal suspend fun Dialogue.discussAccord(farewell: String) {
     chatPlayer(quiz, "But that was a long time ago. Why does it matter now?")
     chatNpc(

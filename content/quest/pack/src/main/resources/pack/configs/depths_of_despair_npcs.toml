@@ -13,3 +13,4 @@ huntRange = 10
 "param.death_sound"="synth.big_seasnake_death"
 "param.deathanim_delay"=2
 "param.attackrate"=4
+"param.dropped_remains"=-1

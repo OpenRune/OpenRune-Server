@@ -33,15 +33,16 @@ class CrabclawCaves @Inject constructor(private val quest: DepthsOfDespairQuest)
 
     private suspend fun ProtectedAccess.enter() {
         arriveDelay()
+        // UNVERIFIED: that a player who has not started the quest is told the same.
         if (!quest.hasReached(player, STAGE_FIND_ARTUR)) {
             mes("You have no reason to go in there.")
             return
         }
+        quest.advance(player, STAGE_FIND_ARTUR, STAGE_IN_CAVES)
         mes("You climb down into the cave.")
         anim("seq.human_pickupfloor")
         delay(1)
         telejump(CAVE_FLOOR, TeleportType.Exempt)
-        quest.advance(player, STAGE_FIND_ARTUR, STAGE_IN_CAVES)
     }
 
     private suspend fun ProtectedAccess.leave() {
@@ -82,6 +83,7 @@ class CrabclawCaves @Inject constructor(private val quest: DepthsOfDespairQuest)
     }
 
     private suspend fun ProtectedAccess.crossStones() {
+        // UNVERIFIED: that the stones ask for the level as well.
         if (!isAgileEnough()) return
         val east = coords.x > STONES_CENTRE_X
         val bank = if (east) EAST_BANK else WEST_BANK
@@ -133,12 +135,13 @@ class CrabclawCaves @Inject constructor(private val quest: DepthsOfDespairQuest)
             setBas(null)
         }
         mes("You manage to swim back to the shore.")
-        // UNVERIFIED: the formula. The falls at 69 and at 65 hitpoints both dealt 5.
-        queueHit(delay = 1, type = HitType.Typeless, damage = player.hitpoints / 12)
+        // UNVERIFIED: the formula. The falls at 74, 69 and 65 hitpoints all dealt 5.
+        queueHit(delay = 1, type = HitType.Typeless, damage = player.hitpoints / 15 + 1)
     }
 
     private fun ProtectedAccess.isAgileEnough(): Boolean {
         if (player.agilityLvl >= AGILITY_LEVEL) return true
+        // UNVERIFIED: the wording.
         mes("You need an Agility level of $AGILITY_LEVEL to negotiate this obstacle.")
         return false
     }
@@ -163,7 +166,6 @@ class CrabclawCaves @Inject constructor(private val quest: DepthsOfDespairQuest)
     }
 }
 
-/** Climbs from one side of [rocks] to the other, which are one tile wide and run north to south. */
 internal suspend fun ProtectedAccess.climbOver(rocks: BoundLocInfo) {
     val west = coords.x > rocks.coords.x
     exactMove(

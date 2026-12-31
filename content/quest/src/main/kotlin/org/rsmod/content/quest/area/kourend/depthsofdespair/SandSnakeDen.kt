@@ -27,7 +27,6 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** The bottom of the Crabclaw Caves. Every visit is a private copy of it. */
 class SandSnakeDen
 @Inject
 constructor(
