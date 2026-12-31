@@ -1,8 +1,9 @@
 package org.rsmod.api.player.protect
 
+import dev.openrune.definition.EntityOpsBuilder
 import org.junit.jupiter.api.Test
-import org.rsmod.api.config.refs.interfaces
-import org.rsmod.api.script.onApNpc1
+import org.rsmod.api.player.events.interact.NpcEvents
+import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.factory.npcTypeFactory
 import org.rsmod.game.entity.Npc
@@ -17,11 +18,12 @@ class ProtectedAccessPlayerMoveTest {
             val npc = spawnNpc(CoordGrid(0, 50, 50, 32, 41), bartender)
             val start = CoordGrid(0, 50, 50, 26, 40)
             player.teleport(start)
+            advance()
             player.enableRun()
             player.opNpc1(npc)
 
             advance(ticks = 1)
-            assertModalNotOpen(interfaces.chat_left)
+            assertModalNotOpen("interface.chat_right")
 
             advance(ticks = 1)
             val expectedPath = start.translate(3, -1)
@@ -29,7 +31,7 @@ class ProtectedAccessPlayerMoveTest {
                 "Unexpected player coords after test script 1-cycle delay: " +
                     "expected=$expectedPath, actual=${player.coords}"
             }
-            assertModalOpen(interfaces.chat_left)
+            assertModalOpen("interface.chat_right")
 
             advance(ticks = 1)
             val expectedDest = start.translate(4, -1)
@@ -42,6 +44,7 @@ class ProtectedAccessPlayerMoveTest {
             val npc = spawnNpc(CoordGrid(0, 50, 50, 32, 41), bartender)
             val start = CoordGrid(0, 50, 50, 26, 40)
             player.teleport(start)
+            advance()
             player.enableWalk()
             player.opNpc1(npc)
 
@@ -49,7 +52,7 @@ class ProtectedAccessPlayerMoveTest {
                 check(player.coords == expected) {
                     "Unexpected player coords: expected=$expected, actual=${player.coords}"
                 }
-                assertModalNotOpen(interfaces.chat_left)
+                assertModalNotOpen("interface.chat_right")
             }
 
             // This portion happens while player does not have LOS to npc, which means the ap
@@ -68,7 +71,7 @@ class ProtectedAccessPlayerMoveTest {
 
             advance(ticks = 1)
             assertEquals(start.translate(4, -1), player.coords)
-            assertModalOpen(interfaces.chat_left)
+            assertModalOpen("interface.chat_right")
         }
 
     @Test
@@ -77,11 +80,12 @@ class ProtectedAccessPlayerMoveTest {
             val npc = spawnNpc(CoordGrid(0, 50, 50, 32, 41), bartender)
             val start = CoordGrid(0, 50, 50, 29, 39)
             player.teleport(start)
+            advance()
             player.enableWalk()
             player.opNpc1(npc)
 
             advance(ticks = 1)
-            assertModalNotOpen(interfaces.chat_left)
+            assertModalNotOpen("interface.chat_right")
 
             advance(ticks = 1)
             val expectedPath = start.translate(1, 0)
@@ -89,11 +93,11 @@ class ProtectedAccessPlayerMoveTest {
                 "Unexpected player coords after test script 1-cycle delay: " +
                     "expected=$expectedPath, actual=${player.coords}"
             }
-            assertModalNotOpen(interfaces.chat_left)
+            assertModalNotOpen("interface.chat_right")
 
             advance(ticks = 1)
             assertEquals(expectedPath, player.coords)
-            assertModalOpen(interfaces.chat_left)
+            assertModalOpen("interface.chat_right")
         }
 
     @Test
@@ -102,15 +106,16 @@ class ProtectedAccessPlayerMoveTest {
             val npc = spawnNpc(CoordGrid(0, 50, 50, 32, 41), bartender)
             val start = CoordGrid(0, 50, 50, 30, 39)
             player.teleport(start)
+            advance()
             player.enableRun()
             player.opNpc1(npc)
 
             advance(ticks = 1)
-            assertModalNotOpen(interfaces.chat_left)
+            assertModalNotOpen("interface.chat_right")
 
             advance(ticks = 1)
             assertEquals(start, player.coords)
-            assertModalOpen(interfaces.chat_left)
+            assertModalOpen("interface.chat_right")
         }
 
     @Test
@@ -119,26 +124,27 @@ class ProtectedAccessPlayerMoveTest {
             val npc = spawnNpc(CoordGrid(0, 50, 50, 32, 41), bartender)
             val start = CoordGrid(0, 50, 50, 30, 39)
             player.teleport(start)
+            advance()
             player.enableWalk()
             player.opNpc1(npc)
 
             advance(ticks = 1)
-            assertModalNotOpen(interfaces.chat_left)
+            assertModalNotOpen("interface.chat_right")
 
             advance(ticks = 1)
             check(player.coords == start) {
                 "Unexpected player coords: expected=$start, actual=${player.coords}"
             }
-            assertModalNotOpen(interfaces.chat_left)
+            assertModalNotOpen("interface.chat_right")
 
             advance(ticks = 1)
             assertEquals(start, player.coords)
-            assertModalOpen(interfaces.chat_left)
+            assertModalOpen("interface.chat_right")
         }
 
     private class BartenderTestScript : PluginScript() {
         override fun ScriptContext.startup() {
-            onApNpc1(bartender) { apDialogue(it.npc) }
+            onProtectedEvent<NpcEvents.Ap1>(bartender.id) { apDialogue(it.npc) }
         }
 
         private suspend fun ProtectedAccess.apDialogue(npc: Npc) {
@@ -155,7 +161,7 @@ class ProtectedAccessPlayerMoveTest {
 
         private suspend fun ProtectedAccess.startDialogue(npc: Npc) {
             startDialogue(npc) {
-                chatNpcNoTurn(happy, "Welcome to the Sheared Ram. What can I do for you?")
+                chatPlayer(happy, "What can you do for me?")
             }
         }
     }
@@ -164,7 +170,7 @@ class ProtectedAccessPlayerMoveTest {
         private val bartender =
             npcTypeFactory.create {
                 name = "Bartender"
-                op[0] = "Talk-to"
+                actions = EntityOpsBuilder().op(0, "Talk-to").build()
                 size = 1
             }
     }

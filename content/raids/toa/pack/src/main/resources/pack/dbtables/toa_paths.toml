@@ -1,0 +1,125 @@
+[[dbtable.toa_paths]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+hud_path = "INT"
+level_varbit = "VARBIT"
+door = "COORDGRID"
+door_angle = "STRING"
+door_open = "LOC"
+door_unselected = "LOC"
+door_closed = "LOC"
+puzzle_room = "DBROW"
+boss_room = "DBROW"
+return_tile = "COORDGRID"
+return_spread_z = { type = "INT", default = 0 }
+return_facing = "STRING"
+preload_seqs = "SEQ"
+
+[[dbrow.toa_path_scabaras]]
+name = "Scabaras"
+hud_path = 1
+level_varbit = "varbit.toa_client_scabaras_level"
+door = [3559, 5155, 0]
+door_angle = "West"
+door_open = "loc.toa_nexus_scabaras_door"
+door_unselected = "loc.toa_nexus_scabaras_door_unselected"
+door_closed = "loc.toa_nexus_scabaras_door_closed"
+puzzle_room = "dbrow.toa_room_scabaras_puzzle"
+boss_room = "dbrow.toa_room_scabaras_boss"
+return_tile = [3558, 5154, 0]
+return_facing = "SouthWest"
+
+[[dbrow.toa_path_het]]
+name = "Het"
+hud_path = 2
+level_varbit = "varbit.toa_client_het_level"
+door = [3539, 5146, 0]
+door_angle = "South"
+door_open = "loc.toa_nexus_het_door"
+door_unselected = "loc.toa_nexus_het_door_unselected"
+door_closed = "loc.toa_nexus_het_door_closed"
+puzzle_room = "dbrow.toa_room_het_puzzle"
+boss_room = "dbrow.toa_room_het_boss"
+return_tile = [3541, 5146, 0]
+return_spread_z = 2
+return_facing = "East"
+
+[[dbrow.toa_path_apmeken]]
+name = "Apmeken"
+hud_path = 3
+level_varbit = "varbit.toa_client_apmeken_level"
+door = [3562, 5146, 0]
+door_angle = "North"
+door_open = "loc.toa_nexus_apmeken_door"
+door_unselected = "loc.toa_nexus_apmeken_door_unselected"
+door_closed = "loc.toa_nexus_apmeken_door_closed"
+puzzle_room = "dbrow.toa_room_apmeken_puzzle"
+boss_room = "dbrow.toa_room_apmeken_boss"
+return_tile = [3561, 5146, 0]
+return_spread_z = 2
+return_facing = "West"
+preload_seqs = [
+    "seq.npc_apmeken_idle01",
+    "seq.npc_apmeken_walk01",
+    "seq.npc_apmeken_trapped01",
+    "seq.vfx_pantheon_trapped01",
+    "seq.spotanim_mandrill_explode",
+    "seq.npc_mandrill_attack_melee",
+    "seq.npc_mandrill_attack_ranged_02",
+    "seq.npc_mandrill_attack_magic",
+    "seq.npc_mandrill_attack_magic_02",
+    "seq.npc_mandrill_despawn02",
+    "seq.npc_mandrill_explode",
+    "seq.npc_baba_attack_melee",
+]
+
+[[dbrow.toa_path_crondis]]
+name = "Crondis"
+hud_path = 4
+level_varbit = "varbit.toa_client_crondis_level"
+door = [3541, 5155, 0]
+door_angle = "South"
+door_open = "loc.toa_nexus_crondis_door"
+door_unselected = "loc.toa_nexus_crondis_door_unselected"
+door_closed = "loc.toa_nexus_crondis_door_closed"
+puzzle_room = "dbrow.toa_room_crondis_puzzle"
+boss_room = "dbrow.toa_room_crondis_boss"
+return_tile = [3544, 5154, 0]
+return_facing = "SouthEast"
+preload_seqs = [
+    "seq.npc_zebak01_idle",
+    "seq.npc_zebak02_idle",
+    "seq.npc_zebak01_attack_melee",
+    "seq.npc_zebak02_attack_melee",
+    "seq.npc_zebak01_attack_melee_enraged",
+    "seq.npc_zebak02_attack_melee_enraged",
+    "seq.npc_zebak01_attack_ranged",
+    "seq.npc_zebak02_attack_ranged",
+    "seq.npc_zebak01_attack_ranged_enraged",
+    "seq.npc_zebak02_attack_ranged_enraged",
+    "seq.npc_zebak01_attack_roar",
+    "seq.npc_zebak02_attack_roar",
+    "seq.npc_zebak01_attack_tail",
+    "seq.npc_zebak02_attack_tail",
+    "seq.npc_zebak01_attack_special",
+    "seq.npc_zebak02_attack_special",
+    "seq.npc_zebak01_death",
+    "seq.npc_zebak02_death",
+    "seq.npc_zebak01_dead",
+    "seq.npc_zebak02_dead",
+    "seq.spotanim_zebak_magic01",
+    "seq.projectile_zebak_ranged01",
+    "seq.projectile_zebak_ranged01_enraged",
+    "seq.spotanim_zebak_ranged01",
+    "seq.projectile_zebak_pitcher01",
+    "seq.projectile_zebak_pitcher01_enraged",
+    "seq.spotanim_zebak_pitcher01",
+    "seq.projectile_zebak_shield01",
+    "seq.spotanim_zebak_shield01",
+    "seq.npc_crondis_idle01",
+    "seq.npc_crondis_walk01",
+    "seq.npc_crondis_trapped01",
+    "seq.vfx_pantheon_trapped01",
+]

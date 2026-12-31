@@ -1,11 +1,13 @@
 package org.rsmod.content.raids.toa.raid.loot
 
+import dev.openrune.ServerCacheManager
 import dtx.core.ArgMap
 import dtx.core.RollResult
 import dtx.core.flatten
 import dtx.rs.RSWeightedTable
 import dtx.rs.rsWeightedTable
 import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.enums.ToaEnums.toa_reward_raid_levels
 import org.rsmod.game.entity.Player
 
 private const val FIXED_QUANTITY = 0
@@ -42,40 +44,35 @@ internal object ToaChestTables {
         1 weight fixed("obj.toa_rune_cache")
     }
 
-    private val uniqueBands: List<Pair<Int, RSWeightedTable<Player, DropRollItem>>> =
-        listOf(
-            300 to uniques(7, 7, 3, 2, 2, 2, 1),
-            350 to uniques(6, 6, 3, 2, 2, 2, 1),
-            400 to uniques(4, 5, 3, 2, 2, 2, 1),
-            450 to uniques(4, 4, 3, 2, 2, 2, 1),
-            500 to uniques(6, 7, 6, 4, 4, 4, 2),
-        )
+    private val uniqueTables = HashMap<Pair<Int, Int>, RSWeightedTable<Player, DropRollItem>>()
 
     fun rollCommon(player: Player): CommonDrop {
         val drop = player.roll(commons)
         return CommonDrop(drop.obj, drop.count.first)
     }
 
-    fun rollUnique(player: Player, raidLevel: Int): String =
-        player.roll(uniqueBands.minBy { (anchor, _) -> kotlin.math.abs(anchor - raidLevel) }.second).obj
+    fun rollUnique(player: Player, raidLevel: Int): String {
+        val fang = ToaLootMath.fangWeight(raidLevel)
+        val lightbearer = ToaLootMath.lightbearerWeight(raidLevel)
+        val table = uniqueTables.getOrPut(fang to lightbearer) { uniques(fang, lightbearer) }
+        return player.roll(table).obj
+    }
+
+    fun minRaidLevel(obj: String): Int =
+        toa_reward_raid_levels[checkNotNull(ServerCacheManager.getItem(obj))] ?: 0
 
     private fun uniques(
         fang: Int,
         lightbearer: Int,
-        ward: Int,
-        mask: Int,
-        body: Int,
-        chaps: Int,
-        shadow: Int,
     ): RSWeightedTable<Player, DropRollItem> = rsWeightedTable {
         name("Tombs of Amascut chest uniques")
         fang weight DropRollItem("obj.osmumtens_fang", 1)
         lightbearer weight DropRollItem("obj.lightbearer", 1)
-        ward weight DropRollItem("obj.elidinis_ward", 1)
-        mask weight DropRollItem("obj.masori_mask", 1)
-        body weight DropRollItem("obj.masori_body", 1)
-        chaps weight DropRollItem("obj.masori_chaps", 1)
-        shadow weight DropRollItem("obj.tumekens_shadow_uncharged", 1)
+        30 weight DropRollItem("obj.elidinis_ward", 1)
+        20 weight DropRollItem("obj.masori_mask", 1)
+        20 weight DropRollItem("obj.masori_body", 1)
+        20 weight DropRollItem("obj.masori_chaps", 1)
+        10 weight DropRollItem("obj.tumekens_shadow_uncharged", 1)
     }
 
     private fun perPoints(obj: String, divisor: Int) = DropRollItem(obj, divisor)

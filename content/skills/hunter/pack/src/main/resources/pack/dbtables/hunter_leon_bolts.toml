@@ -1,0 +1,17 @@
+[[dbtable.hunter_leon_bolts]]
+isServerOnly = true
+
+[columns]
+recipe = "DBROW"
+fee = "INT"
+label = "STRING"
+
+[[dbrow.hunter_leon_bolts_kebbit]]
+recipe = "dbrow.fletching_huntingbow_bolts_from_huntingbeast_spike"
+fee = 20
+label = "6 kebbit bolts"
+
+[[dbrow.hunter_leon_bolts_long]]
+recipe = "dbrow.fletching_huntingbow_bigbolts_from_huntingbeast_bigspike"
+fee = 40
+label = "6 long kebbit bolts"

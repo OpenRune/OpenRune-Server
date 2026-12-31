@@ -14,7 +14,7 @@ class CacheToolTest {
             CacheTool.Snapshot(
                 revision = 1,
                 byType =
-                    mapOf(
+                    mutableMapOf(
                         CacheSearchType.Npc to listOf(tool.indexed(CacheSearchType.Npc, 240, "Black demon", "combat=172", "models=[1,2,3]")),
                         CacheSearchType.Item to listOf(tool.indexed(CacheSearchType.Item, 100, "Rune sword", "cost=20000", "stackable=false")),
                     ),
@@ -73,7 +73,7 @@ class CacheToolTest {
         val snapshot =
             CacheTool.Snapshot(
                 revision = 1,
-                byType = mapOf(CacheSearchType.Npc to listOf(npc), CacheSearchType.Item to listOf(item)),
+                byType = mutableMapOf(CacheSearchType.Npc to listOf(npc), CacheSearchType.Item to listOf(item)),
             )
 
         val npcOnly = tool.searchSnapshot(snapshot, CacheKind.LIVE, CacheSearchType.Npc, null, null, 25)
@@ -101,6 +101,13 @@ class CacheToolTest {
     }
 
     @Test
+    fun `loc type parses scenery aliases`() {
+        assertEquals(CacheSearchType.Loc, CacheSearchType.parse("loc"))
+        assertEquals(CacheSearchType.Loc, CacheSearchType.parse("scenery"))
+        assertEquals(CacheSearchType.Obj, CacheSearchType.parse("object"))
+    }
+
+    @Test
     fun `search snapshot not truncated when limit exceeds matches`() {
         val snapshot = snapshotOf(tool.indexed(CacheSearchType.Npc, 10, "n", "s", "d"))
 
@@ -112,5 +119,5 @@ class CacheToolTest {
     }
 
     private fun snapshotOf(vararg hits: CacheTool.IndexedHit): CacheTool.Snapshot =
-        CacheTool.Snapshot(revision = 1, byType = mapOf(CacheSearchType.Npc to hits.toList()))
+        CacheTool.Snapshot(revision = 1, byType = mutableMapOf(CacheSearchType.Npc to hits.toList()))
 }

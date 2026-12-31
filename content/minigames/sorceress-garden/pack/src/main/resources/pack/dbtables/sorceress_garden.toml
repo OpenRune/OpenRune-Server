@@ -1,0 +1,107 @@
+[[dbtable.sorceress_garden]]
+isServerOnly = true
+
+[columns]
+gate = "LOC"
+level = "INT"
+landing = "COORDGRID"
+elementals = "NPC"
+tree = "LOC"
+tree_xp = "INT"
+herbs = "LOC"
+fruit = "OBJ"
+juice = "OBJ"
+juice_fruits = "INT"
+juice_xp = "INT"
+south_west = "COORDGRID"
+north_east = "COORDGRID"
+
+[[dbrow.sorceress_garden_winter]]
+gate = "loc.100_osman_door_winter"
+level = 1
+landing = [2905, 5470, 0]
+elementals = [
+    "npc.100_osman_winter_elemental_1",
+    "npc.100_osman_winter_elemental_2",
+    "npc.100_osman_winter_elemental_3",
+    "npc.100_osman_winter_elemental_4",
+    "npc.100_osman_winter_elemental_5",
+    "npc.100_osman_winter_elemental_6",
+]
+tree = "loc.100_osman_pomy_tree_winter"
+tree_xp = 30
+herbs = "loc.osman_herb_patch_winter"
+fruit = "obj.osman_squirk_winter"
+juice = "obj.osman_squirk_j_winter"
+juice_fruits = 5
+juice_xp = 350
+south_west = [2888, 5466, 0]
+north_east = [2902, 5485, 0]
+
+[[dbrow.sorceress_garden_spring]]
+gate = "loc.100_osman_door_spring"
+level = 25
+landing = [2918, 5473, 0]
+elementals = [
+    "npc.100_osman_spring_elemental_1",
+    "npc.100_osman_spring_elemental_2",
+    "npc.100_osman_spring_elemental_3",
+    "npc.100_osman_spring_elemental_4",
+    "npc.100_osman_spring_elemental_5",
+    "npc.100_osman_spring_elemental_6",
+    "npc.100_osman_spring_elemental_7",
+    "npc.100_osman_spring_elemental_8",
+]
+tree = "loc.100_osman_pomy_tree_spring"
+tree_xp = 40
+herbs = "loc.osman_herb_patch_spring"
+fruit = "obj.osman_squirk_spring"
+juice = "obj.osman_squirk_j_spring"
+juice_fruits = 4
+juice_xp = 1350
+south_west = [2921, 5458, 0]
+north_east = [2935, 5477, 0]
+
+[[dbrow.sorceress_garden_autumn]]
+gate = "loc.100_osman_door_autumn"
+level = 45
+landing = [2913, 5465, 0]
+elementals = [
+    "npc.100_osman_autumn_elemental_1",
+    "npc.100_osman_autumn_elemental_2",
+    "npc.100_osman_autumn_elemental_3",
+    "npc.100_osman_autumn_elemental_4",
+    "npc.100_osman_autumn_elemental_5",
+    "npc.100_osman_autumn_elemental_6",
+]
+tree = "loc.100_osman_pomy_tree_autumn"
+tree_xp = 50
+herbs = "loc.osman_herb_patch_autumn"
+fruit = "obj.osman_squirk_autumn"
+juice = "obj.osman_squirk_j_autumn"
+juice_fruits = 3
+juice_xp = 2350
+south_west = [2898, 5448, 0]
+north_east = [2917, 5462, 0]
+
+[[dbrow.sorceress_garden_summer]]
+gate = "loc.100_osman_door_summer"
+level = 65
+landing = [2910, 5478, 0]
+elementals = [
+    "npc.100_osman_summer_elemental_1",
+    "npc.100_osman_summer_elemental_2",
+    "npc.100_osman_summer_elemental_3",
+    "npc.100_osman_summer_elemental_4",
+    "npc.100_osman_summer_elemental_5",
+    "npc.100_osman_summer_elemental_6",
+]
+tree = "loc.100_osman_pomy_tree_summer"
+tree_xp = 60
+herbs = "loc.osman_herb_patch_summer"
+fruit = "obj.osman_squirk_summer"
+juice = "obj.osman_squirk_j_summer"
+juice_fruits = 2
+juice_xp = 3000
+south_west = [2906, 5481, 0]
+north_east = [2925, 5495, 0]

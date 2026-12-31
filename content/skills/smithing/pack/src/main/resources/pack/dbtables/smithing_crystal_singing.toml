@@ -1,0 +1,148 @@
+[[dbtable.smithing_crystal_singing]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Sing"
+
+[columns]
+shortName = "STRING"
+
+[[dbrow.crystal_celestial_signet]]
+input = [
+    ["obj.prif_crystal_shard", 100],
+    ["obj.star_dust", 1000],
+    "obj.celestial_ring",
+    "obj.elven_signet"
+]
+statReq = ["stat.smithing", 70]
+xp = 5000
+output = "obj.celestial_signet"
+shortName = "ring"
+
+[[dbrow.crystal_helm]]
+input = [["obj.prif_crystal_shard", 50], "obj.prif_armour_seed"]
+statReq = ["stat.smithing", 70]
+xp = 2500
+output = "obj.crystal_helmet"
+shortName = "helmet"
+
+[[dbrow.crystal_legs]]
+input = [["obj.prif_crystal_shard", 100], ["obj.prif_armour_seed", 2]]
+statReq = ["stat.smithing", 72]
+xp = 5000
+output = "obj.crystal_platelegs"
+shortName = "platelegs"
+
+[[dbrow.crystal_body]]
+input = [["obj.prif_crystal_shard", 150], ["obj.prif_armour_seed", 3]]
+statReq = ["stat.smithing", 74]
+xp = 7500
+output = "obj.crystal_chestplate"
+shortName = "platelegs"
+
+[[dbrow.crystal_axe]]
+input = [
+    ["obj.prif_crystal_shard", 120],
+    "obj.prif_tool_seed",
+    "obj.dragon_axe"
+]
+statReq = ["stat.smithing", 76]
+xp = 6000
+output = "obj.crystal_axe"
+shortName = "axe"
+
+[[dbrow.crystal_felling_axe]]
+input = [
+    ["obj.prif_crystal_shard", 120],
+    "obj.prif_tool_seed",
+    "obj.dragon_axe_2h"
+]
+statReq = ["stat.smithing", 76]
+xp = 6000
+output = "obj.crystal_axe_2h"
+shortName = "axe"
+
+[[dbrow.crystal_harpoon]]
+input = [
+    ["obj.prif_crystal_shard", 120],
+    "obj.prif_tool_seed",
+    "obj.dragon_harpoon"
+]
+statReq = ["stat.smithing", 76]
+xp = 6000
+output = "obj.crystal_harpoon"
+shortName = "harpoon"
+
+[[dbrow.crystal_pickaxe]]
+input = [
+    ["obj.prif_crystal_shard", 120],
+    "obj.prif_tool_seed",
+    "obj.dragon_pickaxe"
+]
+statReq = ["stat.smithing", 76]
+xp = 6000
+output = "obj.crystal_pickaxe"
+shortName = "pickaxe"
+
+[[dbrow.crystal_bow]]
+input = [["obj.prif_crystal_shard", 40], "obj.crystal_seed_old"]
+statReq = ["stat.smithing", 78]
+xp = 2000
+output = "obj.crystal_bow"
+shortName = "bow"
+
+[[dbrow.crystal_halberd]]
+input = [["obj.prif_crystal_shard", 40], "obj.crystal_seed_old"]
+statReq = ["stat.smithing", 78]
+xp = 2000
+output = "obj.crystal_halberd"
+shortName = "halberd"
+
+[[dbrow.crystal_shield]]
+input = [["obj.prif_crystal_shard", 40], "obj.crystal_seed_old"]
+statReq = ["stat.smithing", 78]
+xp = 2000
+output = "obj.crystal_shield"
+shortName = "halberd"
+
+[[dbrow.enhanced_crystal_key]]
+input = [["obj.prif_crystal_shard", 10], "obj.crystal_key"]
+statReq = ["stat.smithing", 80]
+xp = 500
+output = "obj.prif_crystal_key"
+shortName = "key"
+
+[[dbrow.eternal_teleport_crystal]]
+input = [["obj.prif_crystal_shard", 100], "obj.prif_teleport_seed"]
+statReq = ["stat.smithing", 80]
+xp = 5000
+output = "obj.prif_teleport_crystal"
+
+[[dbrow.blade_of_saeldor]]
+input = [["obj.prif_crystal_shard", 100], "obj.prif_weapon_seed_enhanced"]
+statReq = ["stat.smithing", 82]
+xp = 5000
+output = "obj.blade_of_saeldor"
+shortName = "saeldor"
+
+[[dbrow.bow_of_faerdhinen]]
+input = [["obj.prif_crystal_shard", 100], "obj.prif_weapon_seed_enhanced"]
+statReq = ["stat.smithing", 82]
+xp = 5000
+output = "obj.bow_of_faerdhinen"
+shortName = "bow"
+
+[[dbrow.blade_of_saeldor_charged]]
+input = [["obj.prif_crystal_shard", 1000], "obj.blade_of_saeldor_inactive"]
+statReq = ["stat.smithing", 82]
+xp = 0
+output = "obj.blade_of_saeldor_infinite"
+shortName = "blade"
+
+[[dbrow.bow_of_faerdhinen_charged]]
+input = [["obj.prif_crystal_shard", 2000], "obj.bow_of_faerdhinen_inactive"]
+statReq = ["stat.smithing", 82]
+xp = 0
+output = "obj.bow_of_faerdhinen_infinite"
+shortName = "saeldor"

@@ -1,0 +1,43 @@
+[[dbtable.cooking_cut_fruit]]
+isServerOnly = true
+
+[columns]
+whole = "OBJ"
+slices = "OBJ"
+chunks = "OBJ"
+slice_count = "INT"
+slice_label = "STRING"
+slice_name = "STRING"
+
+[[dbrow.cooking_cut_fruit_lemon]]
+whole = "obj.lemon"
+slices = "obj.lemon_slices"
+chunks = "obj.lemon_chunks"
+slice_count = 1
+slice_label = "Slice it"
+slice_name = "slices"
+
+[[dbrow.cooking_cut_fruit_lime]]
+whole = "obj.lime"
+slices = "obj.lime_slices"
+chunks = "obj.lime_chunks"
+slice_count = 1
+slice_label = "Slice it"
+slice_name = "slices"
+
+[[dbrow.cooking_cut_fruit_orange]]
+whole = "obj.orange"
+slices = "obj.orange_slices"
+chunks = "obj.orange_chunks"
+slice_count = 1
+slice_label = "Slice it"
+slice_name = "slices"
+
+# UNVERIFIED: the text for slicing a pineapple into rings follows the other cuts.
+[[dbrow.cooking_cut_fruit_pineapple]]
+whole = "obj.pineapple"
+slices = "obj.pineapple_ring"
+chunks = "obj.pineapple_chunks"
+slice_count = 4
+slice_label = "Slice it into 4 rings"
+slice_name = "rings"

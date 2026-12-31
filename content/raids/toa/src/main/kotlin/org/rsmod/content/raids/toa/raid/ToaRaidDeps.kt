@@ -25,6 +25,7 @@ import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.route.StepFactory
 import org.rsmod.content.other.consumables.potion.toa.ToaPotionEffect
 import org.rsmod.content.other.gravestones.RetrievalService
+import org.rsmod.content.other.pets.PetRewards
 import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
@@ -62,6 +63,7 @@ constructor(
     val eventBus: EventBus,
     val supplyEffects: ToaPotionEffect,
     val bossDeps: BossDeps,
+    val petRewards: PetRewards,
     val playerList: PlayerList,
     val retrievalServices: Set<@JvmSuppressWildcards RetrievalService>,
 )

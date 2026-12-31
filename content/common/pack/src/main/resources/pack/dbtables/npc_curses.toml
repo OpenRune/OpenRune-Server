@@ -1,0 +1,32 @@
+[[dbtable.npc_curses]]
+isServerOnly = true
+
+[columns]
+stat = "STAT"
+cast_seq = "SEQ"
+launch = "STRING"
+travel = "STRING"
+projectile = "SPOTANIM"
+impact = "STRING"
+cast_synth = "STRING"
+hit_synth = "STRING"
+
+[[dbrow.npc_curse_confuse]]
+stat = "stat.attack"
+cast_seq = "seq.human_castconfuse_walkmerge"
+launch = "spotanim.confuse_casting"
+travel = "spotanim.confuse_travel"
+projectile = "projanim.npc_confuse"
+impact = "spotanim.confuse_impact"
+cast_synth = "synth.confuse_cast_and_fire"
+hit_synth = "synth.confuse_hit"
+
+[[dbrow.npc_curse_weaken]]
+stat = "stat.strength"
+cast_seq = "seq.human_castweaken_walkmerge"
+launch = "spotanim.weaken_casting"
+travel = "spotanim.weaken_travel"
+projectile = "projanim.npc_weaken"
+impact = "spotanim.weaken_impact"
+cast_synth = "synth.weaken_cast_and_fire"
+hit_synth = "synth.weaken_hit"

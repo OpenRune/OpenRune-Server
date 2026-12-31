@@ -985,10 +985,6 @@ npc = "npc.honest_jimmy"
 coords = "0_59_47_36_13"
 
 [[spawn]]
-npc = "npc.ii_rare_impling_precursor"
-coords = "0_58_47_18_8"
-
-[[spawn]]
 npc = "npc.mac"
 coords = "0_57_46_29_34"
 

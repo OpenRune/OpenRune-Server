@@ -22,13 +22,16 @@ internal object InstanceKillTimer {
     fun formatDuration(ticks: Int, precise: Boolean): String {
         val centis = ticks * TICK_CENTIS
         val wholeSeconds = (centis + if (precise) 0 else 50) / 100
-        val minutes = wholeSeconds / 60
+        val hours = wholeSeconds / 3600
+        val minutes = wholeSeconds / 60 % 60
         val seconds = wholeSeconds % 60
-        return if (precise) {
-            "%d:%02d.%02d".format(minutes, seconds, centis % 100)
-        } else {
-            "%d:%02d".format(minutes, seconds)
-        }
+        val clock =
+            if (hours > 0) {
+                "%d:%02d:%02d".format(hours, minutes, seconds)
+            } else {
+                "%d:%02d".format(minutes, seconds)
+            }
+        return if (precise) "%s.%02d".format(clock, centis % 100) else clock
     }
 
     fun reportKillTime(player: Player, session: InstanceSession, elapsedTicks: Int): Boolean {
@@ -46,14 +49,14 @@ internal object InstanceKillTimer {
         val varp = session.spec.bestTimeVarp
         val improved =
             if (varp == null) {
-                player.recordInstanceKillBest(session.key, elapsedTicks)
+                player.recordInstanceKillBest(session.bestTimeKey, elapsedTicks)
             } else {
                 val previous = player.vars[varp]
                 (previous == 0 || elapsedTicks < previous).also {
                     if (it) VarPlayerIntMapSetter.set(player, varp, elapsedTicks)
                 }
             }
-        val bestTicks = if (varp == null) player.instanceKillBest(session.key) else player.vars[varp]
+        val bestTicks = if (varp == null) player.instanceKillBest(session.bestTimeKey) else player.vars[varp]
         val best = bestTicks?.let { formatDuration(it, precise) }
 
         val message =

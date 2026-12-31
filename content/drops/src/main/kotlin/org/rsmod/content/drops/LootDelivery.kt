@@ -203,7 +203,13 @@ constructor(
         val objId = obj.asRSCM(RSCMType.OBJ)
         when (source) {
             is LootSource.Npc ->
-                ClientScripts.lootTrackerAddLoot(player, source.npc.id, eventId, objId, count)
+                ClientScripts.lootTrackerAddLoot(
+                    player,
+                    source.npc.visType.id,
+                    eventId,
+                    objId,
+                    count,
+                )
             is LootSource.Loc ->
                 ClientScripts.lootTrackerAddLocLoot(
                     player,

@@ -180,24 +180,32 @@ constructor(
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        listOf(
-                "<str>I have spoken to Abigale, she and her friends were attacked on an island " +
-                    "just off the coast of Lumbridge swamp.</str>",
-                "<str>Using the boat in Lumbridge swamp, I found the island where Abigale and " +
-                    "her friends were attacked.</str>",
-                "<str>I witnessed the killer claim their first victim - Sid - around the West " +
-                    "side of the manor.</str>",
-                "<str>The killer left me a series of clues to solve, leading me to a final " +
-                    "showdown.</str>",
-                "<str>With help from Mandy, one of the apparent victims, I defeated the " +
-                    "killers.</str>",
-                "<col=ff0000>QUEST COMPLETE!",
-                "",
-                "I've defeated the killers and been rewarded with some " +
-                    "<col=800000>uncut gems<col=000080>, <col=800000>1 Quest Point<col=000080> " +
-                    "and <col=800000>600 Crafting XP<col=000080>.",
-            )
-            .joinToString("\n")
+        finishedJournal(
+            """
+            I have spoken to Abigale, she and her friends were attacked
+            on an island just off the coast of Lumbridge swamp.
+
+            I found the island where Abigale and her friends were
+            attacked.
+
+            The killer left me a series of clues to solve, leading me to a
+            final showdown.
+
+            I confronted the killer, and discovered that it was in fact
+            Abigale and Hewey working together.
+
+            With help from Mandy, one of the apparent victims, I
+            defeated the killers.
+            """,
+            spaced = false,
+            after =
+                listOf(
+                    "",
+                    "<blue>I've defeated the killers and been rewarded with some " +
+                        "<red>uncut gems</red>, <red>1 Quest Point</red> and " +
+                        "<red>600 Crafting XP</red>.</blue>",
+                ),
+        )
 
     private suspend fun Dialogue.shore() {
         if (quest.isQuestCompleted(player)) {
