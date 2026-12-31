@@ -1,6 +1,7 @@
 package org.rsmod.api.stats.plugin.levelup
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class LevelUpTextTest {
@@ -49,6 +50,24 @@ class LevelUpTextTest {
         assertEquals(
             "Congratulations, you've reached the highest possible Strength level of 99.",
             LevelUpText.message("Strength", 99, maxed = true),
+        )
+    }
+
+    @Test
+    fun `every 25 total levels and the highest total are announced`() {
+        assertNull(LevelUpText.totalLevel(previous = 1498, total = 1499, highest = 2376))
+        assertEquals(
+            "Congratulations, you've reached a total level of 1500.",
+            LevelUpText.totalLevel(previous = 1499, total = 1500, highest = 2376),
+        )
+        assertEquals(
+            "Congratulations, you've reached a total level of 50.",
+            LevelUpText.totalLevel(previous = 41, total = 55, highest = 2376),
+        )
+        assertNull(LevelUpText.totalLevel(previous = 1500, total = 1501, highest = 2376))
+        assertEquals(
+            "Congratulations, you've reached the highest possible total level of 2376.",
+            LevelUpText.totalLevel(previous = 2375, total = 2376, highest = 2376),
         )
     }
 }

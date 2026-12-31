@@ -479,9 +479,8 @@ public class Player(
     }
 
     @InternalApi
-    public fun engineQueueAdvanceStat(stat: StatType, previousLevel: Int) {
-        val args = StatAdvance(stat, previousLevel)
-        engineQueueList.add(EngineQueueType.AdvanceStat, args = args, label = stat.id)
+    public fun engineQueueAdvanceStat(advance: StatAdvance) {
+        engineQueueList.add(EngineQueueType.AdvanceStat, args = advance, label = advance.stat.id)
     }
 
     @InternalApi

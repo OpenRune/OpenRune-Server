@@ -1,7 +1,6 @@
 package org.rsmod.content.skills.herblore
 
 import org.rsmod.api.config.Constants
-import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.events.skilling.SkillingInput
 import org.rsmod.api.player.events.skilling.SkillingProduct
 import org.rsmod.api.player.events.skilling.SkillingProductSource
@@ -9,6 +8,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
 import org.rsmod.api.player.stat.skillCycles
+import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.table.herblore.HerbloreBarbarianMixesRow
@@ -17,15 +17,18 @@ import org.rsmod.content.skills.SkillMultiConfig
 import org.rsmod.content.skills.SkillMultiEntry
 import org.rsmod.content.skills.SkillingActionType
 import org.rsmod.content.skills.openSkillMulti
+import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 class BarbarianMixesEvents : PluginScript() {
 
+    private val Player.choosesMixAmount by boolVarBit("varbit.settings_barbarian_potion_makex")
+
     override fun ScriptContext.startup() {
         HerbloreDefinitions.barbarianMixes.forEach { mix ->
             onOpHeldU(mix.twoDosePotion.internalName, mix.mixIngredient.internalName) {
-                handleBarbarianMix(it)
+                handleBarbarianMix(mix)
             }
         }
         onPlayerQueueWithArgs<BarbarianMixTask>("queue.herblore_barbarian_mix") {
@@ -33,34 +36,13 @@ class BarbarianMixesEvents : PluginScript() {
         }
     }
 
-    private suspend fun ProtectedAccess.handleBarbarianMix(ev: HeldUEvents.Type) {
-        val candidates = HerbloreDefinitions.barbarianMixes.filter { mix ->
-            mix.twoDosePotion.internalName == ev.first.internalName && mix.mixIngredient.internalName == ev.second.internalName
-        }
-
-        if (candidates.isEmpty()) {
+    private suspend fun ProtectedAccess.handleBarbarianMix(mix: HerbloreBarbarianMixesRow) {
+        if (!meetsStatReqs(mix.statReq)) {
             return
         }
 
-        val validCandidates = candidates.filter { mix ->
-            mix.statReq.all { statBase(it.t0.internalName) >= it.t1 } &&
-                inv.contains(mix.twoDosePotion.internalName) &&
-                inv.contains(mix.mixIngredient.internalName)
-        }
-
-        if (validCandidates.isEmpty()) {
-            return
-        }
-
-        val candidatesWithMax = validCandidates.map { mix ->
-            val maxProducible = minOf(
-                inv.count(mix.twoDosePotion.internalName),
-                inv.count(mix.mixIngredient.internalName)
-            )
-            mix to maxProducible
-        }.filter { (_, max) -> max > 0 }
-
-        if (candidatesWithMax.isEmpty()) {
+        if (!player.choosesMixAmount) {
+            startBarbarianMix(mix, amount = 1)
             return
         }
 
@@ -69,7 +51,7 @@ class BarbarianMixesEvents : PluginScript() {
                 verb = "make",
                 actionType = SkillingActionType.MAKE,
                 entries =
-                    candidatesWithMax.map { (mix, _) ->
+                    listOf(
                         SkillMultiEntry(
                             mix.barbarianMix.internalName,
                             listOf(
@@ -77,26 +59,15 @@ class BarbarianMixesEvents : PluginScript() {
                                 Material(mix.mixIngredient.internalName),
                             ),
                         )
-                    },
-                maxCountProvider = { inventory, entry ->
-                    validCandidates
-                        .firstOrNull { it.barbarianMix.internalName == entry.internal }
-                        ?.let { mix ->
-                            minOf(
-                                inventory.count(mix.twoDosePotion.internalName),
-                                inventory.count(mix.mixIngredient.internalName),
-                            )
-                        } ?: 0
+                    ),
+                maxCountProvider = { inventory, _ ->
+                    minOf(
+                        inventory.count(mix.twoDosePotion.internalName),
+                        inventory.count(mix.mixIngredient.internalName),
+                    )
                 },
             ),
         ) { selection ->
-            val mix =
-                candidatesWithMax
-                    .firstOrNull { (row, _) ->
-                        row.barbarianMix.internalName == selection.entry.internal
-                    }
-                    ?.first ?: return@openSkillMulti
-
             startBarbarianMix(mix, selection.amount)
         }
     }
@@ -127,6 +98,8 @@ class BarbarianMixesEvents : PluginScript() {
             return
         }
 
+        val fishEggs = SkillingInput(mix.mixIngredient.internalName)
+        val saved = HerbloreGoggles.rollSave(player, random)
         val product =
             SkillingProduct(
                 player = player,
@@ -135,9 +108,9 @@ class BarbarianMixesEvents : PluginScript() {
                 experience = mix.xp.toDouble(),
                 source = SkillingProductSource.BarbarianMix(mix),
                 inputs =
-                    listOf(
+                    listOfNotNull(
                         SkillingInput(mix.twoDosePotion.internalName),
-                        SkillingInput(mix.mixIngredient.internalName),
+                        fishEggs.takeUnless { saved },
                     ),
             )
         when (awardSkillingProduct(product)) {
@@ -154,15 +127,13 @@ class BarbarianMixesEvents : PluginScript() {
             }
         }
 
-        val mixName = mix.barbarianMix.name
-        mes("You add the ingredient to the potion.")
-        mes("You make a $mixName.")
+        spam("You combine your potion with the fish eggs.")
+        anim("seq.human_herbing_vial")
+        soundSynth("synth.grind")
 
         val created = task.created + 1
         if (created < task.amount) {
             weakQueue("queue.herblore_barbarian_mix", player.skillCycles("stat.herblore", 4), BarbarianMixTask(mix, task.amount, created))
-        } else {
-            resetAnim()
         }
     }
 

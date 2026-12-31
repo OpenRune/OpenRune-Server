@@ -11,8 +11,8 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 class FishOffcutsScript @Inject constructor() : PluginScript() {
     override fun ScriptContext.startup() {
-        val cookable = CookingFoodsRow.all().mapTo(HashSet()) { it.input.internalName }
-        val rawFish = FishingSpotRow.all().map { it.fish.internalName }.filterTo(HashSet()) { it in cookable }
+        val cuttable = CookingFoodsRow.all().mapTo(HashSet()) { it.input.internalName } - UNCUTTABLE_FISH
+        val rawFish = FishingSpotRow.all().map { it.fish.internalName }.filterTo(HashSet()) { it in cuttable }
 
         for (fish in rawFish) {
             val offcut = if (fish in FINE_OFFCUT_FISH) FINE_FISH_OFFCUTS else FISH_OFFCUTS
@@ -39,6 +39,15 @@ class FishOffcutsScript @Inject constructor() : PluginScript() {
         private const val FISH_OFFCUTS = "obj.brut_fish_cuts"
         private const val FINE_FISH_OFFCUTS = "obj.sailing_fine_fish_offcuts"
         private const val CUT_XP = 2.0
+
+        private val UNCUTTABLE_FISH =
+            setOf(
+                "obj.mort_slimey_eel",
+                "obj.raw_cave_eel",
+                "obj.raw_lava_eel",
+                "obj.hunting_raw_fish_special",
+                "obj.tbwt_raw_karambwanji",
+            )
 
         private val FINE_OFFCUT_FISH =
             setOf(

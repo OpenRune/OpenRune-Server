@@ -9,10 +9,15 @@ effect = { type = "STRING", default = "" }
 overheal = { type = "BOOLEAN", default = false }
 eat_delay = "INT"
 combat_delay = "INT"
+messages = "STRING"
+heal_message = { type = "STRING", default = "It heals some health." }
+after_message = { type = "STRING", default = "" }
+late = { type = "BOOLEAN", default = false }
 
 [[dbrow.shrimp]]
 items = "obj.shrimp"
 heal = 3
+heal_message = "They heal some health."
 
 [[dbrow.anchovies]]
 items = "obj.anchovies"
@@ -79,6 +84,9 @@ heal = 15
 items = "obj.ixcoztic_white"
 heal = 16
 effect = "ixcoztic_white"
+messages = "You drink the Ixcoztic white."
+heal_message = ""
+after_message = "The citrusy profile perfectly energises your palate."
 
 [[dbrow.monkfish]]
 items = "obj.monkfish"
@@ -102,6 +110,7 @@ overheal = true
 items = "obj.yellowfin"
 heal = 19
 effect = "yellowfin"
+heal_message = ""
 
 [[dbrow.shark]]
 items = "obj.shark"
@@ -151,14 +160,18 @@ heal = 8
 [[dbrow.onion]]
 items = "obj.onion"
 heal = 1
+heal_message = "It makes your eyes water, but it does heal some health."
 
 [[dbrow.potato]]
 items = "obj.potato"
 heal = 1
+messages = "You eat the potato. Yuck!"
 
 [[dbrow.cabbage]]
 items = "obj.cabbage"
 heal = 1
+messages = "You eat the cabbage. Yuck!"
+heal_message = "It heals some health anyway."
 
 [[dbrow.banana]]
 items = "obj.banana"
@@ -218,6 +231,7 @@ heal = 2
 combo = true
 eat_delay = 3
 combat_delay = 2
+messages = "You eat the king worm. It's a bit chewy."
 
 [[dbrow.equa_leaves]]
 items = "obj.equa_leaves"
@@ -247,6 +261,8 @@ heal = 2
 items = "obj.jangerberries"
 heal = 2
 effect = "jangerberries"
+heal_message = ""
+after_message = "They taste very bitter."
 
 [[dbrow.caerula_berries]]
 items = "obj.caerula_berries"
@@ -261,6 +277,7 @@ effect = "strawberry"
 items = "obj.watermelon_slice"
 heal = 2
 effect = "watermelon_slice"
+messages = "You eat the slice of watermelon."
 
 [[dbrow.papaya_fruit]]
 items = "obj.papaya"
@@ -288,6 +305,7 @@ effect = "magic_cabbage"
 items = ["obj.cup_of_tea", "obj.cup_empty"]
 heal = 3
 effect = "cup_of_tea"
+messages = "You drink the tea."
 
 [[dbrow.white_tree_fruit]]
 items = "obj.garden_white_tree_fruit"
@@ -297,15 +315,19 @@ effect = "white_tree_fruit"
 [[dbrow.strange_fruit]]
 items = "obj.macro_triffidfruit"
 effect = "strange_fruit"
+messages = "You eat the fruit. It tastes great, some of your energy is restored!"
 
 [[dbrow.mint_cake]]
 items = "obj.aluft_gnome_mint_cake"
 effect = "mint_cake"
+messages = "Mmm ... minty. You feel energized!"
 
 [[dbrow.rare_tuber]]
 items = "obj.village_rare_tuber"
 heal = 12
 effect = "rare_tuber"
+messages = "You eat the tuber. Hmmm, peculiar taste! It heals some run energy."
+heal_message = "It heals some health anyway."
 
 [[dbrow.tbone_steak]]
 items = "obj.tbone_steak"
@@ -336,6 +358,7 @@ effect = "kebab"
 [[dbrow.locust_meat]]
 items = "obj.locust_meat"
 heal = 3
+messages = "Juices spurt into your mouth as you chew. It's tastier than you were expecting."
 
 [[dbrow.roe]]
 items = "obj.brut_roe"
@@ -357,6 +380,9 @@ heal = 5
 [[dbrow.cooked_mystery_meat]]
 items = "obj.cooked_mystery_meat"
 heal = 5
+messages = "You eat the meat."
+heal_message = "It heals some health, and tastes concerningly nice."
+after_message = "It tastes concerningly nice."
 
 [[dbrow.caviar]]
 items = "obj.brut_caviar"
@@ -369,6 +395,7 @@ heal = 6
 [[dbrow.giant_frog_legs]]
 items = "obj.giant_frog_legs"
 heal = 6
+messages = "You eat the giant frog legs. They're a bit chewy."
 
 [[dbrow.giant_carp]]
 items = "obj.giant_carp"
@@ -378,6 +405,7 @@ heal = 6
 items = "obj.giant_frogspawn"
 heal = 3
 effect = "giant_frogspawn"
+messages = "You eat the frogspawn. Yuck."
 
 [[dbrow.cooked_slimy_eel]]
 items = "obj.mort_slimey_eel_cooked"
@@ -395,6 +423,7 @@ heal = 10
 [[dbrow.choc_ice]]
 items = "obj.elid_choc_ice"
 heal = 7
+messages = "You eat a choc ice."
 
 [[dbrow.pumpkin]]
 items = "obj.pumpkin"
@@ -407,6 +436,7 @@ heal = 14
 [[dbrow.cooked_oomlie]]
 items = "obj.cooked_oomlie"
 heal = 14
+messages = "You eat the oomlie meat; it tastes very gamy."
 
 [[dbrow.cooked_sweetcorn]]
 items = "obj.sweetcorn_cooked"
@@ -448,16 +478,20 @@ effect = "fat_snail_meat"
 [[dbrow.araxyte_venom_sac]]
 items = "obj.araxyte_venom_sack"
 effect = "araxyte_venom_sac"
+messages = "You eat the Araxyte venom sack, It grants you immunity from venom."
+heal_message = ""
 
 [[dbrow.spider_on_stick]]
 items = "obj.tbw_spider_on_stick_cooked"
 heal = 7
 effect = "spider_on_stick"
+messages = "You eat the spider. Mmmm, crunchy!"
 
 [[dbrow.spider_on_shaft]]
 items = "obj.tbw_spider_on_shaft_cooked"
 heal = 7
 effect = "spider_on_shaft"
+messages = "You eat the spider. Mmmm, crunchy!"
 
 [[dbrow.cooked_jubbly]]
 items = "obj.100_jubbly_meat_cooked"
@@ -473,10 +507,18 @@ items = [
 ]
 heal = 2
 eat_delay = [
-    2, 2, 2, 2, 2,
+    2,
+    2,
+    2,
+    2,
+    2,
 ]
 combat_delay = [
-    2, 2, 2, 2, 2,
+    2,
+    2,
+    2,
+    2,
+    2,
 ]
 
 [[dbrow.cooked_wild_kebbit]]
@@ -528,6 +570,7 @@ effect = "cooked_moonlight_antelope"
 items = "obj.bream_fish_cooked"
 heal = 1
 effect = "neypotzli_bream"
+messages = "You eat the bream."
 
 [[dbrow.neypotzli_moss_lizard]]
 items = "obj.cooked_lizard"
@@ -537,10 +580,12 @@ effect = "neypotzli_moss_lizard"
 [[dbrow.potato_with_cheese]]
 items = "obj.potato_cheese"
 heal = 16
+messages = "You eat a baked potato with butter and cheese."
 
 [[dbrow.tuna_potato]]
 items = "obj.potato_tuna+sweetcorn"
 heal = 22
+messages = "You eat a baked potato with tuna and sweetcorn."
 
 [[dbrow.curry]]
 items = ["obj.curry", "obj.bowl_empty"]
@@ -561,6 +606,7 @@ heal = 14
 [[dbrow.egg_potato]]
 items = "obj.potato_egg+tomato"
 heal = 16
+messages = "You eat a baked potato with egg and tomato."
 
 [[dbrow.mushroom_potato]]
 items = "obj.potato_mushroom+onion"
@@ -621,14 +667,17 @@ heal = 13
 [[dbrow.bat_shish]]
 items = "obj.dorgesh_bat_shish"
 heal = 2
+messages = "You eat the kebab."
 
 [[dbrow.green_gloop_soup]]
 items = "obj.dorgesh_green_gloop_soup"
 heal = 2
+messages = "You eat the soup."
 
 [[dbrow.frog_spawn_gumbo]]
 items = "obj.dorgesh_frog_spawn_gumbo"
 heal = 3
+messages = "You eat the gumbo."
 
 [[dbrow.fried_mushrooms]]
 items = ["obj.bowl_mushroom_fried", "obj.bowl_empty"]
@@ -645,6 +694,7 @@ heal = 7
 [[dbrow.frog_burger]]
 items = "obj.dorgesh_frog_burger"
 heal = 6
+messages = "You eat the burger."
 
 [[dbrow.red_crab_meat]]
 items = "obj.red_crab_meat"
@@ -659,7 +709,7 @@ items = "obj.rainbow_crab_meat"
 heal = 19
 
 [[dbrow.jug_of_wine]]
-items = "obj.jug_wine"
+items = ["obj.jug_wine", "obj.jug_empty"]
 heal = 11
 effect = "jug_of_wine"
 
@@ -667,11 +717,17 @@ effect = "jug_of_wine"
 items = ["obj.beer", "obj.beer_glass"]
 heal = 1
 effect = "beer"
+messages = "You drink the beer. You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
 
 [[dbrow.asgarnian_ale]]
 items = ["obj.asgarnian_ale", "obj.beer_glass"]
 heal = 1
 effect = "asgarnian_ale"
+messages = "You drink the ale. You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
 
 [[dbrow.wizards_mind_bomb]]
 items = ["obj.wizards_mind_bomb", "obj.beer_glass"]
@@ -682,21 +738,33 @@ effect = "wizards_mind_bomb"
 items = ["obj.greenmans_ale", "obj.beer_glass"]
 heal = 1
 effect = "greenmans_ale"
+messages = "You drink the Greenman's Ale."
+heal_message = ""
+after_message = "It has a strange taste."
 
 [[dbrow.dragon_bitter]]
 items = ["obj.dragon_bitter", "obj.beer_glass"]
 heal = 1
 effect = "dragon_bitter"
+messages = "You drink the Dragon Bitter. You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
 
 [[dbrow.dwarven_stout]]
 items = ["obj.dwarven_stout", "obj.beer_glass"]
 heal = 1
 effect = "dwarven_stout"
+messages = "You drink the Dwarven Stout. It tastes foul."
+heal_message = ""
+after_message = "It tastes pretty strong too."
 
 [[dbrow.cider]]
 items = ["obj.cider", "obj.beer_glass"]
 heal = 1
 effect = "cider"
+messages = "You drink the cider.  You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
 
 [[dbrow.winter_sqirkjuice]]
 items = ["obj.osman_squirk_j_winter", "obj.beer_glass"]
@@ -730,7 +798,7 @@ heal = 1
 effect = "slayers_respite"
 
 [[dbrow.grog]]
-items = "obj.grog"
+items = ["obj.grog", "obj.beer_glass"]
 heal = 3
 effect = "grog"
 
@@ -758,15 +826,24 @@ effect = "brandy"
 items = "obj.keg_of_beer"
 heal = 15
 effect = "keg_of_beer"
+messages = "You chug the keg. You feel reinvigorated..."
+heal_message = ""
+after_message = "...but extremely drunk, too."
 
 [[dbrow.kovacs_grog]]
-items = "obj.kovacs_grog"
-heal = 3
+items = ["obj.kovacs_grog", "obj.beer_glass"]
+heal = 1
 effect = "kovacs_grog"
+messages = "You drink Kovac's grog."
+heal_message = ""
+after_message = "It tastes like giants' feet."
 
 [[dbrow.moonlight_mead]]
 items = ["obj.moonlight_mead", "obj.beer_glass"]
 heal = 4
+messages = "You drink the foul smelling brew."
+heal_message = ""
+after_message = "It tastes like something just died in your mouth."
 
 [[dbrow.moonlight_mead_keg]]
 items = [
@@ -781,6 +858,9 @@ heal = 4
 [[dbrow.mature_moonlight_mead]]
 items = ["obj.mature_moonlight_mead", "obj.beer_glass"]
 heal = 6
+messages = "You drink the foul smelling brew."
+heal_message = ""
+after_message = "It tastes like something just died in your mouth."
 
 [[dbrow.mature_moonlight_mead_keg]]
 items = [
@@ -793,70 +873,104 @@ items = [
 heal = 6
 
 [[dbrow.fruit_blast]]
-items = "obj.fruit_blast"
+items = ["obj.fruit_blast", "obj.cocktail_glass_empty"]
 heal = 9
+messages = "You drink the cocktail. It tastes great."
 
 [[dbrow.premade_fruit_blast]]
-items = "obj.premade_fruit_blast"
+items = ["obj.premade_fruit_blast", "obj.cocktail_glass_empty"]
 heal = 9
+messages = "You drink the cocktail. It tastes great."
 
 [[dbrow.pineapple_punch]]
-items = "obj.pineapple_punch"
+items = ["obj.pineapple_punch", "obj.cocktail_glass_empty"]
 heal = 9
+messages = "You drink the cocktail. It tastes great."
 
 [[dbrow.premade_pineapple_punch]]
-items = "obj.premade_pineapple_punch"
+items = ["obj.premade_pineapple_punch", "obj.cocktail_glass_empty"]
 heal = 9
+messages = "You drink the cocktail. It tastes great."
 
 [[dbrow.short_green_guy]]
-items = "obj.sgg"
+items = ["obj.sgg", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "short_green_guy"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.premade_short_green_guy]]
-items = "obj.premade_sgg"
+items = ["obj.premade_sgg", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "premade_short_green_guy"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.blurberry_special]]
-items = "obj.blurberry_special"
+items = ["obj.blurberry_special", "obj.cocktail_glass_empty"]
 heal = 7
 effect = "blurberry_special"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.premade_blurberry_special]]
-items = "obj.premade_blurberry_special"
+items = ["obj.premade_blurberry_special", "obj.cocktail_glass_empty"]
 heal = 7
 effect = "premade_blurberry_special"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.drunk_dragon]]
-items = "obj.drunk_dragon"
+items = ["obj.drunk_dragon", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "drunk_dragon"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.premade_drunk_dragon]]
-items = "obj.premade_drunk_dragon"
+items = ["obj.premade_drunk_dragon", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "premade_drunk_dragon"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.wizard_blizzard]]
-items = "obj.wizard_blizzard"
+items = ["obj.wizard_blizzard", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "wizard_blizzard"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.premade_wizard_blizzard]]
-items = "obj.premade_wizard_blizzard"
+items = ["obj.premade_wizard_blizzard", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "premade_wizard_blizzard"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.chocolate_saturday]]
-items = "obj.chocolate_saturday"
+items = ["obj.chocolate_saturday", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "chocolate_saturday"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.premade_chocolate_saturday]]
-items = "obj.premade_choc_saturday"
+items = ["obj.premade_choc_saturday", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "premade_chocolate_saturday"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.cake]]
 items = [
@@ -865,8 +979,21 @@ items = [
     "obj.cake_slice",
 ]
 heal = 4
-eat_delay = [2, 2, 3]
-combat_delay = [3, 3, 3]
+eat_delay = [
+    2,
+    2,
+    3,
+]
+combat_delay = [
+    3,
+    3,
+    3,
+]
+messages = [
+    "You eat part of the cake.",
+    "You eat some more of the cake.",
+    "You eat the slice of cake.",
+]
 
 [[dbrow.chocolate_cake]]
 items = [
@@ -875,8 +1002,21 @@ items = [
     "obj.chocolate_slice",
 ]
 heal = 5
-eat_delay = [2, 2, 3]
-combat_delay = [3, 3, 3]
+eat_delay = [
+    2,
+    2,
+    3,
+]
+combat_delay = [
+    3,
+    3,
+    3,
+]
+messages = [
+    "You eat part of the chocolate cake.",
+    "You eat some more of the chocolate cake.",
+    "You eat the slice of cake.",
+]
 
 [[dbrow.redberry_pie]]
 items = [
@@ -887,6 +1027,8 @@ items = [
 heal = 5
 eat_delay = [1, 2]
 combat_delay = [3, 3]
+messages = ["You eat half the redberry pie.", "You eat the remaining redberry pie."]
+heal_message = ""
 
 [[dbrow.meat_pie]]
 items = [
@@ -897,6 +1039,8 @@ items = [
 heal = 6
 eat_delay = [1, 2]
 combat_delay = [3, 3]
+messages = ["You eat half the meat pie.", "You eat the remaining meat pie."]
+heal_message = ""
 
 [[dbrow.garden_pie]]
 items = [
@@ -908,6 +1052,8 @@ heal = 6
 effect = "garden_pie"
 eat_delay = [1, 1]
 combat_delay = [3, 3]
+messages = ["You eat half the Garden pie.", "You eat the remaining Garden pie."]
+heal_message = ""
 
 [[dbrow.fish_pie]]
 items = [
@@ -919,6 +1065,8 @@ heal = 6
 effect = "fish_pie"
 eat_delay = [1, 1]
 combat_delay = [3, 3]
+messages = ["You eat half the Fish pie.", "You eat the remaining Fish pie."]
+heal_message = ""
 
 [[dbrow.apple_pie]]
 items = [
@@ -929,6 +1077,8 @@ items = [
 heal = 7
 eat_delay = [1, 2]
 combat_delay = [3, 3]
+messages = ["You eat half the apple pie.", "You eat the remaining apple pie."]
+heal_message = ""
 
 [[dbrow.botanical_pie]]
 items = [
@@ -940,6 +1090,8 @@ heal = 7
 effect = "botanical_pie"
 eat_delay = [1, 1]
 combat_delay = [3, 3]
+messages = ["You eat half the Botanical pie.", "You eat the remaining Botanical pie."]
+heal_message = ""
 
 [[dbrow.mushroom_pie]]
 items = [
@@ -951,6 +1103,8 @@ heal = 8
 effect = "mushroom_pie"
 eat_delay = [1, 1]
 combat_delay = [3, 3]
+messages = ["You eat half the Mushroom pie.", "You eat the remaining Mushroom pie."]
+heal_message = ""
 
 [[dbrow.admiral_pie]]
 items = [
@@ -962,51 +1116,79 @@ heal = 8
 effect = "admiral_pie"
 eat_delay = [1, 1]
 combat_delay = [3, 3]
+messages = ["You eat half the Admiral pie.", "You eat the remaining Admiral pie."]
+heal_message = ""
 
 [[dbrow.plain_pizza]]
 items = ["obj.plain_pizza", "obj.half_plain_pizza"]
 heal = 3
 eat_delay = [1, 2]
 combat_delay = 3
+messages = ["You eat half of the plain pizza.", "You eat the remaining plain pizza."]
+heal_message = ""
 
 [[dbrow.meat_pizza]]
 items = ["obj.meat_pizza", "obj.half_meat_pizza"]
 heal = 3
 eat_delay = [1, 2]
 combat_delay = 3
+messages = ["You eat half of the meat pizza.", "You eat the remaining meat pizza."]
+heal_message = ""
 
 [[dbrow.anchovy_pizza]]
 items = ["obj.anchovie_pizza", "obj.half_anchovie_pizza"]
 heal = 2
 eat_delay = [1, 2]
 combat_delay = 3
+messages = ["You eat half of the anchovy pizza.", "You eat the remaining anchovy pizza."]
+heal_message = ""
 
 [[dbrow.dragonfruit_pie]]
-items = ["obj.dragonfruit_pie", "obj.half_dragonfruit_pie"]
+items = [
+    "obj.dragonfruit_pie",
+    "obj.half_dragonfruit_pie",
+    "obj.piedish",
+]
 heal = 10
 effect = "dragonfruit_pie"
 eat_delay = [1, 1]
 combat_delay = [3, 3]
+messages = ["You eat half the Dragonfruit pie.", "You eat the remaining Dragonfruit pie."]
+heal_message = ""
 
 [[dbrow.pineapple_pizza]]
 items = ["obj.pineapple_pizza", "obj.half_pineapple_pizza"]
 heal = 11
 eat_delay = [1, 2]
 combat_delay = 3
+messages = ["You eat half of the pineapple pizza.", "You eat the remaining pineapple pizza."]
+heal_message = ""
 
 [[dbrow.wild_pie]]
-items = ["obj.wild_pie", "obj.half_wild_pie"]
+items = [
+    "obj.wild_pie",
+    "obj.half_wild_pie",
+    "obj.piedish",
+]
 heal = 11
 effect = "wild_pie"
 eat_delay = [1, 1]
 combat_delay = [3, 3]
+messages = ["You eat half the Wild pie.", "You eat the remaining Wild pie."]
+heal_message = ""
 
 [[dbrow.summer_pie]]
-items = ["obj.summer_pie", "obj.half_summer_pie"]
+items = [
+    "obj.summer_pie",
+    "obj.half_summer_pie",
+    "obj.piedish",
+]
 heal = 11
 effect = "summer_pie"
 eat_delay = [1, 1]
 combat_delay = [3, 3]
+messages = ["You eat half the Summer pie.", "You eat the remaining Summer pie."]
+heal_message = ""
 
 [[dbrow.toad_crunchies]]
 items = "obj.toad_crunchies"
@@ -1221,6 +1403,7 @@ heal = 18
 combo = true
 eat_delay = 3
 combat_delay = 2
+messages = "You eat the Karambwan."
 
 [[dbrow.blighted_karambwan]]
 items = "obj.blighted_karambwan"
@@ -1241,39 +1424,505 @@ overheal = true
 [[dbrow.purple_sweets]]
 items = "obj.trail_sweets"
 heal = -1
+messages = "You eat the sweets. The sugary goodness heals some energy."
+
+[[dbrow.rum]]
+items = "obj.rum"
+heal = 5
+effect = "rum"
+messages = "You drink the rum. You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
+
+[[dbrow.karamja_rum]]
+items = "obj.karamja_rum"
+heal = 5
+effect = "rum"
+messages = "You drink the rum. You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
+
+[[dbrow.eclipse_red]]
+items = "obj.eclipse_wine"
+heal = 16
+effect = "eclipse_red"
+messages = "You drink the Eclipse red."
+heal_message = ""
+after_message = "It tastes great, but maybe not 1,000 coins great."
+
+[[dbrow.blackbird_red]]
+items = "obj.blackbird_red"
+heal = 16
+effect = "blackbird_red"
+messages = "You drink the Blackbird red."
+heal_message = ""
+after_message = "Rich flavours flutter across your tongue."
+
+[[dbrow.chilhuac_red]]
+items = "obj.chilhuac_red"
+heal = 16
+effect = "chilhuac_red"
+messages = "You drink the Chilhuac red."
+heal_message = ""
+after_message = "You feel a warmth spreading through you."
+
+[[dbrow.metztonalli_white]]
+items = "obj.metztonalli_white"
+heal = 16
+effect = "metztonalli_white"
+messages = "You drink the Metztonalli white."
+heal_message = ""
+after_message = "You find yourself feeling refreshed."
+
+[[dbrow.tonameyo_white]]
+items = "obj.tonameyo_white"
+heal = 16
+effect = "tonameyo_white"
+messages = "You drink the Tonameyo white."
+heal_message = ""
+after_message = "You feel a divine warmth surround you."
+
+[[dbrow.chichilihui_rose]]
+items = "obj.chichilihui_rose"
+heal = 16
+effect = "chichilihui_rose"
+messages = "You drink the Chichilihui rosé."
+heal_message = ""
+after_message = "A graceful calmness settles over you."
+
+[[dbrow.imperial_rose]]
+items = "obj.imperial_rose"
+heal = 16
+effect = "imperial_rose"
+messages = "You drink the Imperial rosé."
+heal_message = ""
+after_message = "You find yourself captivated by the complex flavours."
+
+[[dbrow.barnacle_blaster]]
+items = ["obj.barnacle_blaster", "obj.cocktail_glass_empty"]
+effect = "barnacle_blaster"
+messages = "You drink the Barnacle blaster."
+after_message = "It has a bit of a crunch to it."
+
+[[dbrow.kraken_colada]]
+items = ["obj.kraken_colada", "obj.cocktail_glass_empty"]
+effect = "kraken_colada"
+messages = "You drink the Kraken colada."
+after_message = "You find yourself feeling rather woozy."
+
+[[dbrow.sailors_mirage]]
+items = ["obj.sailors_mirage", "obj.cocktail_glass_empty"]
+effect = "sailors_mirage"
+messages = "You drink the Sailor's mirage."
+after_message = "You feel something sharp in your mouth."
+
+[[dbrow.whirlpool_surprise]]
+items = ["obj.whirlpool_surprise", "obj.beer_glass"]
+effect = "whirlpool_surprise"
+messages = "You drink the rum cocktail. It tastes great!"
+after_message = "You feel inspired to both cook and sail!"
+
+[[dbrow.kraken_ink_stout]]
+items = ["obj.kraken_ink_stout", "obj.beer_glass"]
+effect = "kraken_ink_stout"
+messages = "You drink the rich stout. It thickly coats the back of your throat."
+after_message = "Somehow you feel more adept at magic."
+
+[[dbrow.perildance_bitter]]
+items = ["obj.perildance_bitter", "obj.beer_glass"]
+effect = "perildance_bitter"
+messages = "You drink the deep red bitter. It tastes paradoxically sweet!"
+after_message = "You feel your muscles bulge and your sight become sharp!"
+
+[[dbrow.trawlers_trust]]
+items = ["obj.trawlers_trust", "obj.beer_glass"]
+effect = "trawlers_trust"
+messages = "You drink the refreshing beer. It tastes foamy and salty."
+after_message = "You feel at one with the sea!"
+
+[[dbrow.horizons_lure]]
+items = ["obj.horizons_lure", "obj.beer_glass"]
+effect = "horizons_lure"
+messages = "You drink the rich golden ale. It tastes like a fond memory."
+after_message = "You feel optimistic about the future."
+
+[[dbrow.poh_beer]]
+items = ["obj.poh_beer", "obj.poh_beer_glass"]
+heal = 1
+effect = "beer"
+messages = "You drink the beer. You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
+
+[[dbrow.poh_asgarnian_ale]]
+items = ["obj.poh_asgarnian_ale", "obj.poh_beer_glass"]
+heal = 1
+effect = "asgarnian_ale"
+messages = "You drink the ale. You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
+
+[[dbrow.poh_greenmans_ale]]
+items = ["obj.poh_greenmans_ale", "obj.poh_beer_glass"]
+heal = 1
+effect = "greenmans_ale"
+messages = "You drink the Greenman's Ale."
+heal_message = ""
+after_message = "It has a strange taste."
+
+[[dbrow.poh_dragon_bitter]]
+items = ["obj.poh_dragon_bitter", "obj.poh_beer_glass"]
+heal = 1
+effect = "dragon_bitter"
+messages = "You drink the Dragon Bitter. You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
+
+[[dbrow.poh_cider]]
+items = ["obj.poh_cider", "obj.poh_beer_glass"]
+heal = 1
+effect = "cider"
+messages = "You drink the cider.  You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
+
+[[dbrow.poh_chefs_delight]]
+items = ["obj.poh_chefs_delight", "obj.poh_beer_glass"]
+heal = 1
+effect = "chefs_delight"
+
+[[dbrow.poh_moonlight_mead]]
+items = ["obj.poh_moonlight_mead", "obj.poh_beer_glass"]
+heal = 4
+messages = "You drink the foul smelling brew."
+heal_message = ""
+after_message = "It tastes like something just died in your mouth."
+
+[[dbrow.mature_asgarnian_ale]]
+items = ["obj.mature_asgarnian_ale", "obj.beer_glass"]
+heal = 2
+effect = "mature_asgarnian_ale"
+messages = "You drink the ale. You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
+
+[[dbrow.mature_wizards_mind_bomb]]
+items = ["obj.mature_wizards_mind_bomb", "obj.beer_glass"]
+heal = 2
+effect = "mature_wizards_mind_bomb"
+
+[[dbrow.mature_greenmans_ale]]
+items = ["obj.mature_greenmans_ale", "obj.beer_glass"]
+heal = 2
+effect = "mature_greenmans_ale"
+messages = "You drink the Greenman's Ale."
+heal_message = ""
+after_message = "It has a strange taste."
+
+[[dbrow.mature_dragon_bitter]]
+items = ["obj.mature_dragon_bitter", "obj.beer_glass"]
+heal = 2
+effect = "mature_dragon_bitter"
+messages = "You drink the Dragon Bitter. You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
+
+[[dbrow.mature_dwarven_stout]]
+items = ["obj.mature_dwarven_stout", "obj.beer_glass"]
+heal = 1
+effect = "mature_dwarven_stout"
+messages = "You drink the Dwarven Stout. It tastes foul."
+heal_message = ""
+after_message = "It tastes pretty strong too."
+
+[[dbrow.mature_axemans_folly]]
+items = ["obj.mature_axemans_folly", "obj.beer_glass"]
+heal = 2
+effect = "mature_axemans_folly"
+
+[[dbrow.mature_chefs_delight]]
+items = ["obj.mature_chefs_delight", "obj.beer_glass"]
+heal = 2
+effect = "mature_chefs_delight"
+
+[[dbrow.mature_slayers_respite]]
+items = ["obj.mature_slayers_respite", "obj.beer_glass"]
+heal = 1
+effect = "mature_slayers_respite"
+
+[[dbrow.mature_cider]]
+items = ["obj.mature_cider", "obj.beer_glass"]
+heal = 2
+effect = "mature_cider"
+messages = "You drink the cider.  You feel slightly reinvigorated..."
+heal_message = ""
+after_message = "...and slightly dizzy too."
+
+[[dbrow.sunbeam_ale]]
+items = ["obj.sunbeam_ale", "obj.beer_glass"]
+heal = 1
+effect = "sunbeam_ale"
+messages = "You drink the Sunbeam ale."
+heal_message = ""
+after_message = "It tastes wonderful and leaves you feeling energised."
+
+[[dbrow.steamforge_brew]]
+items = ["obj.steamforge_brew", "obj.beer_glass"]
+heal = 1
+effect = "steamforge_brew"
+messages = "You drink the Steamforge brew."
+heal_message = ""
+after_message = "It has an odd metallic taste to it."
+
+[[dbrow.trappers_tipple]]
+items = ["obj.trappers_tipple", "obj.beer_glass"]
+heal = 1
+effect = "trappers_tipple"
+messages = "You drink the Trapper's Tipple and feel ready to catch some creatures."
+
+[[dbrow.lizardkicker]]
+items = ["obj.shayzien_lizardkicker", "obj.beer_glass"]
+heal = 1
+effect = "lizardkicker"
+messages = "You drink the Lizardkicker. It tastes like swampwater, but you feel like your eyesight has improved slightly."
+
+[[dbrow.elven_dawn]]
+items = ["obj.prif_elven_dawn", "obj.beer_glass"]
+heal = 1
+effect = "elven_dawn"
+
+[[dbrow.bandits_brew]]
+items = ["obj.bandit_brew", "obj.beer_glass"]
+heal = 1
+effect = "bandits_brew"
+
+[[dbrow.blood_pint]]
+items = ["obj.blood_pint", "obj.beer_glass"]
+effect = "blood_pint"
+messages = "You drink the Blood Pint."
+after_message = "It tastes unsurprisingly awful and makes you feel a bit sick."
+
+[[dbrow.moonlite]]
+items = "obj.moonlite"
+heal = 5
+effect = "moonlite"
+messages = "You drink the Moonlite."
+heal_message = ""
+after_message = "It's very strong and leaves you feeling a bit dizzy."
+
+[[dbrow.sunshine]]
+items = "obj.sunshine"
+heal = 5
+effect = "sunshine"
+messages = "You drink the Sunshine."
+heal_message = ""
+after_message = "It's got quite the kick to it!"
+
+[[dbrow.coated_frogs_legs]]
+items = "obj.dorgesh_crispy_froglegs"
+heal = 2
+messages = "You eat the frogs' legs."
+
+[[dbrow.wall_beast_fingers]]
+items = "obj.dorgesh_wall_beast_fingers"
+heal = 2
+messages = "You eat the fingers."
+
+[[dbrow.grubs_a_la_mode]]
+items = "obj.dorgesh_grubs_a_la_mode"
+heal = 2
+heal_message = "They heal some health."
+effect = "gourmet_dorgesh"
+
+[[dbrow.roast_frog]]
+items = "obj.dorgesh_whole_roasted_frog"
+heal = 2
+effect = "gourmet_dorgesh"
+
+[[dbrow.cave_crawler_fillets]]
+items = "obj.dorgesh_cave_crawler_fillets"
+heal = 2
+heal_message = "They heal some health."
+effect = "gourmet_dorgesh"
+
+[[dbrow.pond_loach]]
+items = "obj.dorgesh_steamed_pond_loach"
+heal = 3
+effect = "gourmet_dorgesh"
+
+[[dbrow.square_sandwich]]
+items = "obj.square_sandwich"
+heal = 6
+
+[[dbrow.triangle_sandwich]]
+items = "obj.triangle_sandwich"
+heal = 6
+
+[[dbrow.bread_roll]]
+items = "obj.roll"
+heal = 6
+messages = "You eat the bread roll."
+
+[[dbrow.field_ration]]
+items = "obj.pest_field_ration"
+heal = 10
+
+[[dbrow.chopped_tuna]]
+items = ["obj.bowl_tuna", "obj.bowl_empty"]
+heal = 10
+
+[[dbrow.rainbow_fish]]
+items = "obj.hunting_fish_special"
+heal = 11
+
+[[dbrow.monkey_nuts]]
+items = "obj.mm_monkey_nuts"
+heal = 4
+
+[[dbrow.monkey_bar]]
+items = "obj.mm_monkey_bar"
+heal = 5
+
+[[dbrow.banana_stew]]
+items = "obj.mm_banana_stew"
+heal = 11
+
+[[dbrow.chocolate_strawberry]]
+items = "obj.chocolate_strawberry"
+heal = 2
+
+[[dbrow.blueberry_muffin]]
+items = "obj.blueberry_muffin"
+heal = 4
+
+[[dbrow.spinach_roll]]
+items = "obj.spinach_roll"
+heal = 2
+
+[[dbrow.half_full_wine_jug]]
+items = ["obj.half_full_wine_jug", "obj.jug_empty"]
+heal = 7
+effect = "jug_of_wine"
+
+[[dbrow.chocolatey_milk]]
+items = ["obj.chocolaty_milk", "obj.bucket_empty"]
+heal = 4
+
+[[dbrow.nettle_water]]
+items = ["obj.bowl_nettlewater", "obj.bowl_empty"]
+heal = 1
+
+[[dbrow.damiana_water]]
+items = ["obj.bowl_damiana_water", "obj.bowl_empty"]
+heal = 1
+
+[[dbrow.nettle_tea]]
+items = ["obj.bowl_nettletea", "obj.bowl_empty"]
+heal = 3
+effect = "nettle_tea"
+
+[[dbrow.milky_nettle_tea]]
+items = ["obj.bowl_nettletea_milky", "obj.bowl_empty"]
+heal = 3
+effect = "nettle_tea"
+
+[[dbrow.cup_of_nettle_tea]]
+items = ["obj.cup_of_nettletea", "obj.cup_empty"]
+heal = 3
+effect = "nettle_tea"
+
+[[dbrow.cup_of_milky_nettle_tea]]
+items = ["obj.cup_of_nettletea_milky", "obj.cup_empty"]
+heal = 3
+effect = "nettle_tea"
+
+[[dbrow.china_cup_of_nettle_tea]]
+items = ["obj.chinacup_of_nettletea", "obj.chinacup_empty"]
+heal = 3
+effect = "nettle_tea"
+
+[[dbrow.china_cup_of_milky_nettle_tea]]
+items = ["obj.chinacup_of_nettletea_milky", "obj.chinacup_empty"]
+heal = 3
+effect = "nettle_tea"
+
+[[dbrow.damiana_tea]]
+items = ["obj.bowl_damiana_tea", "obj.bowl_empty"]
+heal = 4
+effect = "damiana_tea"
+messages = "You drink the bowl of damiana tea."
+late = true
+
+[[dbrow.milky_damiana_tea]]
+items = ["obj.bowl_damiana_tea_milky", "obj.bowl_empty"]
+heal = 4
+effect = "damiana_tea"
+messages = "You drink the bowl of milky damiana tea."
+late = true
+
+[[dbrow.cup_of_damiana_tea]]
+items = ["obj.cup_damiana_tea", "obj.cup_empty"]
+heal = 4
+effect = "damiana_tea"
+messages = "You drink the cup of damiana tea."
+late = true
+
+[[dbrow.cup_of_milky_damiana_tea]]
+items = ["obj.cup_damiana_tea_milky", "obj.cup_empty"]
+heal = 4
+effect = "damiana_tea"
+messages = "You drink the cup of milky damiana tea."
+late = true
 
 [[dbrow.aluft_fruit_blast]]
-items = "obj.aluft_fruit_blast"
+items = ["obj.aluft_fruit_blast", "obj.cocktail_glass_empty"]
 heal = 9
+messages = "You drink the cocktail. It tastes great."
 
 [[dbrow.aluft_pineapple_punch]]
-items = "obj.aluft_pineapple_punch"
+items = ["obj.aluft_pineapple_punch", "obj.cocktail_glass_empty"]
 heal = 9
+messages = "You drink the cocktail. It tastes great."
 
 [[dbrow.aluft_wizard_blizzard]]
-items = "obj.aluft_wizard_blizzard"
+items = ["obj.aluft_wizard_blizzard", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "wizard_blizzard"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.aluft_short_green_guy]]
-items = "obj.aluft_sgg"
+items = ["obj.aluft_sgg", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "short_green_guy"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.aluft_drunk_dragon]]
-items = "obj.aluft_drunk_dragon"
+items = ["obj.aluft_drunk_dragon", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "drunk_dragon"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.aluft_chocolate_saturday]]
-items = "obj.aluft_choc_saturday"
+items = ["obj.aluft_choc_saturday", "obj.cocktail_glass_empty"]
 heal = 5
 effect = "chocolate_saturday"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.aluft_blurberry_special]]
-items = "obj.aluft_blurberry_special"
+items = ["obj.aluft_blurberry_special", "obj.cocktail_glass_empty"]
 heal = 7
 effect = "blurberry_special"
+messages = "You drink the cocktail. It tastes great, "
+heal_message = ""
+after_message = "although you feel slightly dizzy."
 
 [[dbrow.aluft_fruit_batta]]
 items = "obj.aluft_fruit_batta"

@@ -1,0 +1,47 @@
+[[dbtable.skillcape_shop]]
+isServerOnly = true
+
+[columns]
+shop = "INV"
+stat = "STAT"
+cape_shop = "INV"
+trimmed_cape_shop = "INV"
+cape = "OBJ"
+trimmed_cape = "OBJ"
+hood = "OBJ"
+
+[[dbrow.skillcape_shop_fletching]]
+shop = "inv.archeryshop2"
+stat = "stat.fletching"
+cape_shop = "inv.archeryshop2_skillcape"
+trimmed_cape_shop = "inv.archeryshop2_skillcape_trimmed"
+cape = "obj.skillcape_fletching"
+trimmed_cape = "obj.skillcape_fletching_trimmed"
+hood = "obj.skillcape_fletching_hood"
+
+[[dbrow.skillcape_shop_magic]]
+shop = "inv.magicguildshop2"
+stat = "stat.magic"
+cape_shop = "inv.magicguildshop2_skillcape"
+trimmed_cape_shop = "inv.magicguildshop2_skillcape_trimmed"
+cape = "obj.skillcape_magic"
+trimmed_cape = "obj.skillcape_magic_trimmed"
+hood = "obj.skillcape_magic_hood"
+
+[[dbrow.skillcape_shop_ranged]]
+shop = "inv.ranging_guild_armourshop"
+stat = "stat.ranged"
+cape_shop = "inv.ranging_guild_armourshop_skillcape"
+trimmed_cape_shop = "inv.ranging_guild_armourshop_skillcape_trimmed"
+cape = "obj.skillcape_ranging"
+trimmed_cape = "obj.skillcape_ranging_trimmed"
+hood = "obj.skillcape_ranging_hood"
+
+[[dbrow.skillcape_shop_runecraft]]
+shop = "inv.runeshop"
+stat = "stat.runecrafting"
+cape_shop = "inv.runeshop_skillcape"
+trimmed_cape_shop = "inv.runeshop_skillcape_trimmed"
+cape = "obj.skillcape_runecrafting"
+trimmed_cape = "obj.skillcape_runecrafting_trimmed"
+hood = "obj.skillcape_runecrafting_hood"

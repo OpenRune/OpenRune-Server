@@ -6,3 +6,10 @@ coords = "0_47_46_49_36"
 obj = "obj.poh_saw"
 coords = "0_47_46_54_35"
 
+[[spawn]]
+obj = "obj.beer"
+coords = "0_47_46_35_22"
+
+[[spawn]]
+obj = "obj.beer"
+coords = "0_47_46_41_31"

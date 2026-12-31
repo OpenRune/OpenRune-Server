@@ -26,6 +26,7 @@ transmit = "Never"
 id = "inv.toa_retrieval"
 size = 120
 scope = "Perm"
+stack = "Normal"
 protect = false
 
 [[inventory]]

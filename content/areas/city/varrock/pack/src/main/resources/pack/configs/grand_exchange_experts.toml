@@ -1,0 +1,1379 @@
+[[npc]]
+id = "npc.ge_expert_herbs"
+inherit = "npc.ge_expert_herbs"
+timer = 250
+
+[[npc]]
+id = "npc.ge_expert_runes"
+inherit = "npc.ge_expert_runes"
+timer = 250
+
+[[npc]]
+id = "npc.ge_expert_logs"
+inherit = "npc.ge_expert_logs"
+timer = 250
+
+[[npc]]
+id = "npc.ge_expert_combat"
+inherit = "npc.ge_expert_combat"
+timer = 250
+
+[[npc]]
+id = "npc.ge_expert_ores"
+inherit = "npc.ge_expert_ores"
+timer = 250
+
+[[inventory]]
+isServerOnly = true
+id = "inv.smithing_mithril5"
+scope = "Temp"
+stack = "Always"
+size = 90
+
+[[inventory.stock]]
+obj = "obj.vial_empty"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.vial_water"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_guam"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.guam_leaf"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_marentill"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.marentill"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_tarromin"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.tarromin"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_harralander"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.harralander"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_ranarr"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.ranarr_weed"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_toadflax"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.toadflax"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_irit"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.irit_leaf"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_avantoe"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.avantoe"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_kwuarm"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.kwuarm"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_snapdragon"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.snapdragon"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_cadantine"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.cadantine"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_lantadyme"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.lantadyme"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_dwarf_weed"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dwarf_weed"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_torstol"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.torstol"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.unidentified_huasca"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.huasca"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.coral_elkhorn"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.coral_pillar"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.coral_umbral"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.haemostatic_poultice"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose1attack"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose2attack"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.strength4"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose2strength"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose1defense"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose2defense"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosestatrestore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose2restore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4doseprayerrestore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose1agility"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosecombat"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose2combat"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosepotionofzamorak"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosepotionofsaradomin"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4doseancientbrew"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosearmadylbrew"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosestatrenewal"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose1antidragon"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose2antidragon"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose3antidragon"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose4antidragon"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose1energy"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose2energy"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose3energy"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosestamina"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose2stamina"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.weapon_poison"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.weapon_poison+"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.weapon_poison++"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4doseantipoison"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose2antipoison"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.antidote+4"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.antidote++4"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.antivenom4"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.antivenom+4"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.extended_antivenom+4"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4doserangerspotion"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose1magic"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosehunting"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose2hunting"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosefisherspotion"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dose2fisherspotion"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_combat_potion"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_supercombat_potion"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosebastion"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosedivinebastion"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosebattlemage"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosedivinebattlemage"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosedivinecombat"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosedivineattack"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosedivinestrength"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosedivinedefence"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosedivinerange"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.4dosedivinemagic"
+count = 1
+restockCycles = 0
+
+[[inventory]]
+isServerOnly = true
+id = "inv.smithing_mithril4"
+scope = "Temp"
+stack = "Always"
+size = 24
+
+[[inventory.stock]]
+obj = "obj.blankrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.blankrune_high"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.firerune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.waterrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.airrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.earthrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.mindrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.bodyrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.deathrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.naturerune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.chaosrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.lawrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.cosmicrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.bloodrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.soulrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.astralrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.wrathrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.mistrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dustrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.smokerune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.mudrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.steamrune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.lavarune"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.aetherrune"
+count = 1
+restockCycles = 0
+
+[[inventory]]
+isServerOnly = true
+id = "inv.smithing_mithril6"
+scope = "Temp"
+stack = "Always"
+size = 14
+
+[[inventory.stock]]
+obj = "obj.logs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.achey_tree_logs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.oak_logs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.willow_logs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.teak_logs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.maple_logs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.mahogany_logs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.arctic_pine_log"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.yew_logs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.camphor_logs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.magic_logs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.ironwood_logs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.redwood_logs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.rosewood_logs"
+count = 1
+restockCycles = 0
+
+[[inventory]]
+isServerOnly = true
+id = "inv.xbows_grapple_inv"
+scope = "Temp"
+stack = "Always"
+size = 100
+
+[[inventory.stock]]
+obj = "obj.set_adamant_legs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_adamant_skirt"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_rune_legs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_rune_skirt"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_dragon_legs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_dragon_skirt"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_med_helm"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.brut_dragon_full_helm"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_chainbody"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_platebody"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_platelegs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_plateskirt"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_boots"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_2h_sword"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_sq_shield"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_kiteshield"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_dhide_green"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_dhide_black"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_barrows_ahrim"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_barrows_dharok"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_barrows_guthan"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_barrows_karil"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_barrows_torag"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_barrows_verac"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.abyssal_whip"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.kraken_tentacle"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.darkbow"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_scimitar"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_axe"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_pickaxe"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_warhammer"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_shortsword"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragon_claws"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.granite_maul"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.tots_uncharged"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.tots_i_uncharged"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.toxic_tots_uncharged"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.toxic_tots_i_uncharged"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.odium_ward"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.malediction_ward"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.acb"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.saradomin_sword"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.ags"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.bgs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.sgs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.zgs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.ancient_godsword"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.armadyl_helmet"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.bandos_chestplate"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.armadyl_chestplate"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.bandos_skirt"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.armadyl_skirt"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.bandos_boots"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.eternal_boots"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.pegasian_boots"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.primordial_boots"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.avernic_treads"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragonfire_shield_uncharged"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragonfire_ward_uncharged"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.elysian"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.spectral"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.arcane"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.toxic_blowpipe"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.serpentine_helm"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.sotd"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.toxic_sotd"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_cannon"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.abyssal_dagger"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.abyssal_bludgeon"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.tome_of_fire_uncharged"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.imbued_heart"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.twisted_bow"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.twisted_buckler"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.elder_maul"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.kodai_wand"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragonhunter_xbow"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dinhs_bulwark"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.ancestral_hat"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.ancestral_robe_top"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.ancestral_robe_bottom"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_justiciar_armour"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.sanguinesti_staff_uncharged"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.ghrazi_rapier"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.scythe_of_vitur_uncharged"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_inquisitors_armour"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.inquisitors_mace"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.nightmare_staff"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.zaryte_vambraces"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.zaryte_xbow"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.torva_helm"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.torva_chest"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.torva_legs"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_masori_fortified"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.osmumtens_fang"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.tumekens_shadow_uncharged"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.elidinis_ward"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.tonalztics_of_ralos_uncharged"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_sunfire_fanatic"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.set_oathplate_armour"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.ascension_crossbows"
+count = 1
+restockCycles = 0
+
+[[inventory]]
+isServerOnly = true
+id = "inv.smithing_mithril3"
+scope = "Temp"
+stack = "Always"
+size = 36
+
+[[inventory.stock]]
+obj = "obj.copper_ore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.tin_ore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.iron_ore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.silver_ore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.lead_ore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.gold_ore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.mithril_ore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.adamantite_ore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.nickel_ore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.runite_ore"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.coal"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.clay"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.bronze_bar"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.iron_bar"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.steel_bar"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.silver_bar"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.lead_bar"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.gold_bar"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.mithril_bar"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.adamantite_bar"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.cupronickel_bar"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.runite_bar"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.uncut_sapphire"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.sapphire"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.uncut_emerald"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.emerald"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.uncut_ruby"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.ruby"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.uncut_diamond"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.diamond"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.uncut_dragonstone"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.dragonstone"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.uncut_onyx"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.onyx"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.uncut_zenyte"
+count = 1
+restockCycles = 0
+
+[[inventory.stock]]
+obj = "obj.zenyte"
+count = 1
+restockCycles = 0

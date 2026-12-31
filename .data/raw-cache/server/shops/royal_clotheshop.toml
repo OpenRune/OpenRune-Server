@@ -59,7 +59,7 @@ count = 3
 restockCycles = 50
 
 [[inventory.stock]]
-obj = "obj.dwarf_skirt2"
+obj = "obj.dwarf_skirt3"
 count = 3
 restockCycles = 50
 
@@ -69,7 +69,7 @@ count = 3
 restockCycles = 40
 
 [[inventory.stock]]
-obj = "obj.dwarf_trousers2"
+obj = "obj.dwarf_trousers3"
 count = 3
 restockCycles = 40
 
@@ -79,7 +79,7 @@ count = 3
 restockCycles = 35
 
 [[inventory.stock]]
-obj = "obj.dwarf_shorts2"
+obj = "obj.dwarf_shorts3"
 count = 3
 restockCycles = 35
 
@@ -89,7 +89,7 @@ count = 3
 restockCycles = 55
 
 [[inventory.stock]]
-obj = "obj.dwarf_jumper2"
+obj = "obj.dwarf_jumper3"
 count = 3
 restockCycles = 55
 
@@ -99,6 +99,6 @@ count = 3
 restockCycles = 50
 
 [[inventory.stock]]
-obj = "obj.dwarf_shirt2"
+obj = "obj.dwarf_shirt3"
 count = 3
 restockCycles = 50

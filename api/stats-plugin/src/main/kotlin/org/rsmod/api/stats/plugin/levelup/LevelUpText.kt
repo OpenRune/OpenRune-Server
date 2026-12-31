@@ -13,6 +13,17 @@ internal object LevelUpText {
             "Congratulations, you've just advanced your $label level. You are now level $level."
         }
 
+    fun totalLevel(previous: Int, total: Int, highest: Int): String? {
+        val milestone = total - total % TOTAL_LEVEL_STEP
+        return when {
+            total >= highest ->
+                "Congratulations, you've reached the highest possible total level of $total."
+            previous < milestone ->
+                "Congratulations, you've reached a total level of $milestone."
+            else -> null
+        }
+    }
+
     fun guideUnlocks(guide: Int, label: String): String =
         "$guide|$GUIDE to see what your new $label level unlocks!"
 
@@ -25,6 +36,7 @@ internal object LevelUpText {
     private fun article(word: String): String =
         if (word.first().lowercaseChar() in VOWELS) "an" else "a"
 
+    private const val TOTAL_LEVEL_STEP = 25
     private const val VOWELS = "aeiou"
     private const val GUIDE = "Check the <col=ef1020>skill guide</col>"
 }

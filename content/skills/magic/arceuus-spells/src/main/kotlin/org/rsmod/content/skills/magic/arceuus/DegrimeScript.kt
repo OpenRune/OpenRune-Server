@@ -53,7 +53,7 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
     private fun ProtectedAccess.cleanable(): List<HerbloreCleaningRow> =
         herbs.filter { row ->
             inv.contains(row.input.internalName) &&
-                row.statReq.all { statBase(it.t0.internalName) >= it.t1 }
+                row.statReq.all { stat(it.t0.internalName) >= it.t1 }
         }
 
     private fun ProtectedAccess.clean(row: HerbloreCleaningRow) {

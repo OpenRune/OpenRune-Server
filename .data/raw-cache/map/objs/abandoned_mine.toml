@@ -68,3 +68,6 @@ count = 2
 
 ## Abandoned Mine 4 End
 
+[[spawn]]
+obj = "obj.iron_pickaxe"
+coords = "0_43_70_18_35"

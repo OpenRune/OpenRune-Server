@@ -630,3 +630,122 @@ coords = "0_58_152_39_52"
 obj = "obj.woodplank"
 coords = "1_39_160_13_50"
 
+[[spawn]]
+obj = "obj.arcenia_root"
+coords = "0_52_153_19_26"
+
+[[spawn]]
+obj = "obj.arcenia_root"
+coords = "0_52_153_22_31"
+
+[[spawn]]
+obj = "obj.arcenia_root"
+coords = "0_52_153_36_36"
+
+[[spawn]]
+obj = "obj.arcenia_root"
+coords = "0_52_153_40_42"
+
+[[spawn]]
+obj = "obj.beer_glass"
+coords = "0_29_51_34_53"
+
+[[spawn]]
+obj = "obj.beer_glass"
+coords = "0_29_51_40_49"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_52_153_36_21"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_52_153_38_20"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_52_153_39_22"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_52_153_40_24"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_52_153_43_24"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_52_153_47_29"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_52_153_55_24"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_52_153_55_27"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_52_153_56_20"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_52_153_56_25"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_52_153_57_19"
+
+[[spawn]]
+obj = "obj.bones_burnt"
+coords = "0_28_147_3_52"
+
+[[spawn]]
+obj = "obj.bones_burnt"
+coords = "0_28_147_40_53"
+
+[[spawn]]
+obj = "obj.bread"
+coords = "0_39_151_42_33"
+
+[[spawn]]
+obj = "obj.bucket_empty"
+coords = "0_52_153_26_31"
+
+[[spawn]]
+obj = "obj.bucket_empty"
+coords = "0_52_153_27_26"
+
+[[spawn]]
+obj = "obj.bucket_empty"
+coords = "0_52_153_29_28"
+
+[[spawn]]
+obj = "obj.cactus_potato"
+coords = "2_54_148_4_12"
+
+[[spawn]]
+obj = "obj.cactus_potato"
+coords = "2_54_148_5_8"
+
+[[spawn]]
+obj = "obj.iron_pickaxe"
+coords = "0_52_153_19_25"
+
+[[spawn]]
+obj = "obj.iron_pickaxe"
+coords = "0_52_153_20_24"
+
+[[spawn]]
+obj = "obj.iron_pickaxe"
+coords = "0_52_153_22_23"
+
+[[spawn]]
+obj = "obj.knife"
+coords = "0_39_151_42_32"
+
+[[spawn]]
+obj = "obj.sapphire"
+coords = "0_28_147_11_52"

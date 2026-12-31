@@ -18,6 +18,7 @@ respawn = "BOOLEAN"
 held_op = "INT"
 worn_menu_op = "INT"
 worn_subop_op = "INT"
+combine_limit = "INT"
 
 [[dbrow.teleport_jewellery_piece_glory]]
 charged = [
@@ -29,6 +30,7 @@ charged = [
     "obj.amulet_of_glory_1",
 ]
 spent = "obj.amulet_of_glory"
+combine_limit = 4
 noun = "amulet"
 unit = "charge"
 rub_message = "You rub the amulet..."
@@ -53,6 +55,7 @@ charged = [
     "obj.trail_amulet_of_glory_1",
 ]
 spent = "obj.trail_amulet_of_glory"
+combine_limit = 4
 noun = "amulet"
 unit = "charge"
 rub_message = "You rub the amulet..."
@@ -145,6 +148,7 @@ charged = [
     "obj.jewl_necklace_of_skills_1",
 ]
 spent = "obj.jewl_necklace_of_skills"
+combine_limit = 4
 noun = "skills necklace"
 unit = "charge"
 empty_message = "You will need to recharge your skills necklace before you can use it again."
@@ -170,6 +174,7 @@ charged = [
     "obj.jewl_bracelet_of_combat_1",
 ]
 spent = "obj.jewl_bracelet_of_combat"
+combine_limit = 4
 noun = "combat bracelet"
 unit = "charge"
 rub_message = "You rub the bracelet..."

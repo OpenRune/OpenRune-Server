@@ -396,3 +396,22 @@ coords = "0_54_47_55_41"
 
 ## Uzer Oasis End
 
+[[spawn]]
+obj = "obj.chisel"
+coords = "0_51_42_56_42"
+
+[[spawn]]
+obj = "obj.chisel"
+coords = "0_52_42_7_62"
+
+[[spawn]]
+obj = "obj.water_skin4"
+coords = "0_51_42_32_40"
+
+[[spawn]]
+obj = "obj.water_skin4"
+coords = "0_51_42_33_50"
+
+[[spawn]]
+obj = "obj.water_skin4"
+coords = "0_51_42_39_51"

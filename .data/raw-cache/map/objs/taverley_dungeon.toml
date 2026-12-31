@@ -232,3 +232,6 @@ coords = "0_44_154_54_22"
 
 ## White Wolf Mountain passage End
 
+[[spawn]]
+obj = "obj.blue_dragon_scale"
+coords = "1_45_153_11_24"
