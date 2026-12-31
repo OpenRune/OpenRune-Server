@@ -101,7 +101,10 @@ public abstract class InstanceScript(
         }
         return resolved
             .withArea(area.withDbCoords(rowData), rowData.rowId)
-            .copy(recordsKillTime = ::recordsKillTime, bestTimeVarp = bestTimeVarp())
+            .copy(
+                recordsKillTime = ::recordsKillTime,
+                bestTimeVarp = bestTimeVarp() ?: resolved.bestTimeVarp,
+            )
     }
 
     protected fun onEnterObject(action: InstanceObjectAction) {

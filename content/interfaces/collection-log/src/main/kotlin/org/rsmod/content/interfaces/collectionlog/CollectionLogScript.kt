@@ -202,14 +202,16 @@ class CollectionLogScript @Inject constructor(private val eventBus: EventBus) : 
     }
 
     private fun Player.applyCategoryCounts(tab: Int, comsub: Int) {
-        val countVarps = CollectionLogCategories.forCategory(tab, comsub)?.countVarps.orEmpty()
+        val selected = CollectionLogCategories.forCategory(tab, comsub)
+        val countVarps = selected?.countVarps.orEmpty()
         for (i in COUNT_TARGET_VARPS.indices) {
             val value = countVarps.getOrNull(i)?.let { vars[it] } ?: 0
             VarPlayerIntMapSetter.set(this, COUNT_TARGET_VARPS[i], value)
         }
-        // Placeholder until we have system that saves PBs
-        for (varp in PB_TARGET_VARPS) {
-            VarPlayerIntMapSetter.set(this, varp, 0)
+        val bestTimeVarps = selected?.bestTimeVarps.orEmpty()
+        for (i in PB_TARGET_VARPS.indices) {
+            val value = bestTimeVarps.getOrNull(i)?.let { vars[it] } ?: 0
+            VarPlayerIntMapSetter.set(this, PB_TARGET_VARPS[i], value)
         }
     }
 
