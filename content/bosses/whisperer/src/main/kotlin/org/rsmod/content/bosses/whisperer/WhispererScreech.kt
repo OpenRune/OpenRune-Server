@@ -10,6 +10,7 @@ import kotlin.math.abs
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
+import org.rsmod.api.table.WhispererArenaRow
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.headbar.Headbar
@@ -94,7 +95,6 @@ internal class WhispererScreech @Inject constructor(private val fights: Whispere
         damage(standing, shelter)
     }
 
-    /** Every pillar takes [PILLAR_DAMAGE]; the ones the player hid behind are destroyed. */
     private fun damage(standing: List<Pillar>, shelter: Set<Pillar>) {
         val damage =
             standing.associateWith { if (it in shelter) it.hp else minOf(it.hp, PILLAR_DAMAGE) }
@@ -118,13 +118,14 @@ internal class WhispererScreech @Inject constructor(private val fights: Whispere
 
     private fun raisePillars(fight: WhispererFight, target: Player): List<Pillar> {
         val resolve = fights.resolver(target)
+        val spots = WhispererArenaRow.getRow("dbrow.whisperer_arena").pillars
         val big = fight.difficulty.bigPillars
         val medium = List(deps.random.of(MEDIUM_PILLARS)) { 2 * PILLAR_DAMAGE }
-        val small = List(PILLARS.size - big.size - medium.size) { PILLAR_DAMAGE }
+        val small = List(spots.size - big.size - medium.size) { PILLAR_DAMAGE }
         val hitpoints = (big + medium + small).shuffled()
         val duration =
             FIRST_SCREECH_AT + fight.difficulty.screeches * SCREECH_INTERVAL - PILLARS_AT
-        return PILLARS.mapIndexed { index, coords ->
+        return spots.mapIndexed { index, coords ->
             val real = resolve(coords)
             val shadow = real.translate(-REALM_OFFSET_X, 0)
             Pillar(
@@ -189,9 +190,10 @@ internal class WhispererScreech @Inject constructor(private val fights: Whispere
         val resolve = fights.resolver(target)
         val toRealRealm = if (fights.isInShadow(boss)) REALM_OFFSET_X else 0
         val centre = boss.coords.translate(toRealRealm + 1, 1)
-        for ((z, xs) in SCREECH_WAVE_ROWS) {
-            for (x in xs) {
-                val real = resolve(CoordGrid(x, z, 0))
+        val arena = WhispererArenaRow.getRow("dbrow.whisperer_arena")
+        for ((west, east) in arena.screechWave.chunked(2)) {
+            for (x in west.x..east.x) {
+                val real = resolve(CoordGrid(x, west.z, 0))
                 val distance = abs(real.x - centre.x) + abs(real.z - centre.z)
                 val delay = WAVE_BASE_DELAY + WAVE_STEP_DELAY * maxOf(0, distance - WAVE_CORE)
                 for (tile in listOf(real, real.translate(-REALM_OFFSET_X, 0))) {
@@ -250,17 +252,5 @@ internal class WhispererScreech @Inject constructor(private val fights: Whispere
         private const val FULL_MODEL = 49311
         private const val CRACKED_MODEL = 49308
         private const val BROKEN_MODEL = 49309
-
-        private val PILLARS =
-            listOf(
-                CoordGrid(2646, 6365, 0),
-                CoordGrid(2648, 6361, 0),
-                CoordGrid(2651, 6363, 0),
-                CoordGrid(2654, 6364, 0),
-                CoordGrid(2657, 6364, 0),
-                CoordGrid(2660, 6363, 0),
-                CoordGrid(2663, 6361, 0),
-                CoordGrid(2665, 6365, 0),
-            )
     }
 }

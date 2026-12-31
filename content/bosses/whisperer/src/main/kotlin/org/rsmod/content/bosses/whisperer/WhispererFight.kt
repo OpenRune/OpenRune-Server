@@ -22,8 +22,7 @@ internal enum class Special(val ability: String) {
     }
 }
 
-/** [sameStyle] tells for each shot whether it keeps the volley's first style or swaps it. */
-internal class VolleyStage(val fromSpecials: Int, val sameStyle: List<Boolean>, val rate: Int)
+internal class VolleyStage(val fromSpecials: Int, val keepsFirstStyle: List<Boolean>, val rate: Int)
 
 internal enum class Difficulty(
     val specialHitpoints: List<Int>,

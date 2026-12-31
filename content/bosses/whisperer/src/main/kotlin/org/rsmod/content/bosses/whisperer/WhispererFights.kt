@@ -28,7 +28,6 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.hit.Hitmark
 import org.rsmod.map.CoordGrid
 
-/** The running fights and what all of the Whisperer's attacks share: timing, realms and sanity. */
 @Singleton
 internal class WhispererFights
 @Inject
@@ -63,7 +62,6 @@ constructor(
 
     fun enraging(fight: WhispererFight): Boolean = encounter(fight).lethalHandled
 
-    /** Runs [step] unless she has started another action by then. */
     fun later(fight: WhispererFight, ticks: Int, step: () -> Unit) {
         val action = fight.action
         deps.worldQueues.add(ticks) {
@@ -77,12 +75,10 @@ constructor(
         encounter(fight).busyUntil = Int.MAX_VALUE
     }
 
-    /** Jumping to another tile drops her target, so she needs it back before she can go on. */
     fun engage(boss: Npc, target: Player) {
         if (boss.isSlotAssigned && target.isValidTarget()) boss.apPlayer2(target, interactions)
     }
 
-    /** Lets the attack loop pick a volley [ticks] from now. */
     fun resumeAttacks(fight: WhispererFight, target: Player, ticks: Int) {
         engage(fight.boss, target)
         fight.boss.movementLocked = false
@@ -173,13 +169,11 @@ constructor(
         deps.worldRepo.spotanimMap(type, coords, delay = delay)
     }
 
-    /** The damage left after prayers and other protection. */
     fun hit(boss: Npc, target: Player, type: HitType, damage: Int, penetration: Int = 0): Int {
         val modifier = deps.playerHitModifier
         return target.queueHit(boss, 1, type, damage, modifier, penetration = penetration).damage
     }
 
-    /** A hit that costs as much sanity as health, and the perfect kill with it. */
     fun hitWithSanity(boss: Npc, target: Player, damage: Int) {
         spoilPerfectKill(boss)
         hit(boss, target, HitType.Typeless, damage)

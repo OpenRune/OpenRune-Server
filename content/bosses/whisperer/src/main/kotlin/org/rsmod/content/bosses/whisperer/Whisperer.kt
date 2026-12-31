@@ -109,7 +109,6 @@ internal constructor(
         }
     }
 
-    /** She vanishes for a special one tick before the next volley would have started. */
     private fun hastenSpecial(fight: WhispererFight) {
         val encounter = fights.encounter(fight)
         val now = deps.mapClock.cycle
@@ -199,7 +198,6 @@ internal constructor(
         hit.damage = hit.damage * percent / 100
     }
 
-    /** At 0 hitpoints she heals once and goes on in the Shadow Realm. */
     private fun refuseToDie(boss: Npc) {
         val fight = fights.of(boss) ?: return
         val encounter = fights.encounter(fight)

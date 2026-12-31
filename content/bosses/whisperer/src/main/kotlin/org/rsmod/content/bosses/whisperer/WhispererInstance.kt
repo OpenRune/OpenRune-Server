@@ -113,7 +113,6 @@ internal constructor(
         defaultInstanceEntry()
     }
 
-    /** The fade between the cathedral and the arena, the same in both directions. */
     private suspend fun ProtectedAccess.wade(move: suspend ProtectedAccess.() -> Unit) {
         fadeOverlay(0, 255, 0, 0, WADE_FADE_DURATION)
         delay(1)
@@ -340,14 +339,12 @@ internal constructor(
     }
 }
 
-/** The row of locs between the arena and the way out, and whether the instance is still unused. */
 @Singleton
 internal class WhispererBarrier
 @Inject
 constructor(private val deps: BossDeps, private val instances: InstanceManager) {
     private val usedSessions: MutableSet<Long> = HashSet()
 
-    /** An orb dropped by an earlier kill can't be used before leaving. */
     fun isFresh(session: InstanceSession): Boolean = session.id.value !in usedSessions
 
     fun open(session: InstanceSession) = place(session, EXIT_LOC, EXIT_LOC, ANGLES)

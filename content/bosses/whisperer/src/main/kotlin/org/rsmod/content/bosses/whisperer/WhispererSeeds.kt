@@ -9,6 +9,7 @@ import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
+import org.rsmod.api.table.WhispererSeedPatternsRow
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
@@ -20,8 +21,6 @@ private data class SeedTile(val real: CoordGrid, val shadow: CoordGrid) {
 
     fun inRealm(isShadow: Boolean) = if (isShadow) shadow else real
 }
-
-private class SeedPattern(val safe: List<CoordGrid>, val danger: List<CoordGrid>)
 
 private class SeedField(val safe: MutableSet<SeedTile>, val danger: MutableSet<SeedTile>) {
     var perfect = true
@@ -50,7 +49,7 @@ internal class WhispererSeeds @Inject constructor(private val fights: WhispererF
         val toTile = { real: CoordGrid ->
             SeedTile(resolve(real), resolve(real.translate(-REALM_OFFSET_X, 0)))
         }
-        val pattern = deps.random.pick(PATTERNS)
+        val pattern = deps.random.pick(WhispererSeedPatternsRow.all())
         val field =
             SeedField(
                 pattern.safe.mapTo(LinkedHashSet(), toTile),
@@ -225,72 +224,5 @@ internal class WhispererSeeds @Inject constructor(private val fights: WhispererF
 
         private const val PERFECT_SANITY = 15
         private const val HATCH_DAMAGE_STEP = 5
-
-        private fun tiles(vararg coords: Pair<Int, Int>): List<CoordGrid> =
-            coords.map { (x, z) -> CoordGrid(x, z, 0) }
-
-        private val PATTERNS =
-            listOf(
-                SeedPattern(
-                    safe =
-                        tiles(
-                            2652 to 6367, 2652 to 6369, 2652 to 6371, 2654 to 6365,
-                            2654 to 6369, 2654 to 6373, 2656 to 6365, 2656 to 6367,
-                            2656 to 6371, 2656 to 6373, 2658 to 6365, 2658 to 6369,
-                            2658 to 6373, 2660 to 6367, 2660 to 6369, 2660 to 6371,
-                        ),
-                    danger =
-                        tiles(
-                            2653 to 6366, 2653 to 6368, 2654 to 6367, 2655 to 6366,
-                            2657 to 6372, 2658 to 6371, 2659 to 6370, 2659 to 6372,
-                        ),
-                ),
-                SeedPattern(
-                    safe =
-                        tiles(
-                            2652 to 6367, 2652 to 6371, 2654 to 6365, 2654 to 6369,
-                            2654 to 6373, 2656 to 6367, 2656 to 6371, 2658 to 6365,
-                            2658 to 6369, 2658 to 6373, 2660 to 6367, 2660 to 6371,
-                        ),
-                    danger =
-                        tiles(
-                            2652 to 6369, 2653 to 6366, 2653 to 6368, 2654 to 6367,
-                            2655 to 6366, 2656 to 6365, 2656 to 6373, 2657 to 6372,
-                            2658 to 6371, 2659 to 6370, 2659 to 6372, 2660 to 6369,
-                        ),
-                ),
-                SeedPattern(
-                    safe =
-                        tiles(
-                            2651 to 6367, 2651 to 6369, 2651 to 6371, 2653 to 6367,
-                            2653 to 6371, 2655 to 6365, 2655 to 6373, 2657 to 6365,
-                            2657 to 6373, 2659 to 6367, 2659 to 6371, 2661 to 6367,
-                            2661 to 6369, 2661 to 6371,
-                        ),
-                    danger =
-                        tiles(
-                            2650 to 6369, 2652 to 6369, 2653 to 6369, 2655 to 6363,
-                            2655 to 6375, 2656 to 6363, 2656 to 6365, 2656 to 6373,
-                            2656 to 6375, 2657 to 6363, 2657 to 6375, 2659 to 6369,
-                            2660 to 6369, 2662 to 6369,
-                        ),
-                ),
-                SeedPattern(
-                    safe =
-                        tiles(
-                            2651 to 6369, 2653 to 6367, 2653 to 6371, 2655 to 6363,
-                            2655 to 6365, 2655 to 6373, 2655 to 6375, 2657 to 6363,
-                            2657 to 6365, 2657 to 6373, 2657 to 6375, 2659 to 6367,
-                            2659 to 6371, 2661 to 6369,
-                        ),
-                    danger =
-                        tiles(
-                            2650 to 6369, 2651 to 6367, 2651 to 6371, 2652 to 6369,
-                            2653 to 6369, 2656 to 6363, 2656 to 6365, 2656 to 6373,
-                            2656 to 6375, 2659 to 6369, 2660 to 6369, 2661 to 6367,
-                            2661 to 6371, 2662 to 6369,
-                        ),
-                ),
-            )
     }
 }

@@ -57,7 +57,6 @@ internal enum class Style(
     }
 }
 
-/** Her volleys, tentacles, bind and melee. */
 @Singleton
 internal class WhispererAttacks @Inject constructor(private val fights: WhispererFights) {
     private val deps = fights.deps
@@ -66,7 +65,7 @@ internal class WhispererAttacks @Inject constructor(private val fights: Whispere
         val stage = fight.volleyStage
         fight.action++
         fights.encounter(fight).nextAttackTick = deps.mapClock.cycle + stage.rate
-        stage.sameStyle.forEachIndexed { index, same ->
+        stage.keepsFirstStyle.forEachIndexed { index, same ->
             val shot = if (same) style else style.other
             if (index == 0) {
                 fireShot(fight, target, shot, variant = 0)
@@ -74,7 +73,7 @@ internal class WhispererAttacks @Inject constructor(private val fights: Whispere
                 fights.later(fight, index) { fireShot(fight, target, shot, index % 2) }
             }
         }
-        fights.later(fight, stage.sameStyle.size + 1) {
+        fights.later(fight, stage.keepsFirstStyle.size + 1) {
             spawnTentacles(fight, target, formation(fight))
         }
     }
@@ -133,7 +132,6 @@ internal class WhispererAttacks @Inject constructor(private val fights: Whispere
             if (plus) PLUS else X
         }
 
-    /** One direction stays open; its tentacle rises north of the player on top of another one. */
     private fun ringWithGap(): List<Pair<Int, Int>> {
         val gap = deps.random.of(RING.size)
         return RING.mapIndexed { index, direction -> if (index == gap) NORTH else direction }
@@ -190,7 +188,6 @@ internal class WhispererAttacks @Inject constructor(private val fights: Whispere
         return true
     }
 
-    /** Four tiles towards where the player stood; the tentacles of a wall run side by side. */
     private fun splashLine(centre: CoordGrid, dx: Int, dz: Int): List<CoordGrid> {
         val stepX = if (dx in -1..1) 0 else -dx.sign
         val stepZ = -dz.sign
@@ -216,7 +213,6 @@ internal class WhispererAttacks @Inject constructor(private val fights: Whispere
         }
     }
 
-    /** She launches the bind and comes after her target, until she reaches it or gives up. */
     fun bind(fight: WhispererFight, target: Player, afterChase: () -> Unit) {
         fights.startAction(fight)
         val boss = fight.boss
@@ -293,7 +289,6 @@ internal class WhispererAttacks @Inject constructor(private val fights: Whispere
         }
     }
 
-    /** Strikes as soon as the target is next to her, even in the middle of a volley. */
     fun meleeIfClose(fight: WhispererFight, target: Player, afterMelee: () -> Unit) {
         val now = deps.mapClock.cycle
         if (fight.running != null || fights.enraging(fight) || now < fight.meleeReadyAt) return

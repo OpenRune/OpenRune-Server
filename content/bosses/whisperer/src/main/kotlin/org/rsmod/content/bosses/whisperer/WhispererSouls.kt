@@ -14,6 +14,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.player.stat.statSub
+import org.rsmod.api.table.WhispererArenaRow
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
@@ -78,7 +79,8 @@ constructor(
         val resolve = fights.resolver(target)
         val realType = ServerCacheManager.getNpc(SOUL_NPC)!!
         val shadowType = ServerCacheManager.getNpc(SHADOW_SOUL_NPC)!!
-        val spawns = if (fight.awakened) SPAWNS + AWAKENED_SPAWNS else SPAWNS
+        val arena = WhispererArenaRow.getRow("dbrow.whisperer_arena")
+        val spawns = if (fight.awakened) arena.souls + arena.awakenedSouls else arena.souls
         val phrases =
             Phrase.entries
                 .flatMap { phrase ->
@@ -105,7 +107,6 @@ constructor(
 
     private fun isDown(soul: Npc): Boolean = !soul.isSlotAssigned || soul.hitpoints <= 0
 
-    /** Killing either copy of a soul takes down both. */
     private fun kill(pair: SoulPair) {
         pair.dead = true
         for (soul in listOf(pair.real, pair.shadow).filterNot(::isDown)) {
@@ -177,7 +178,6 @@ constructor(
         }
     }
 
-    /** The awakened Whisperer turns the souls that were left alive against the player. */
     private fun harm(fight: WhispererFight, target: Player, phrase: Phrase) {
         when (phrase) {
             Phrase.Mors -> {
@@ -247,28 +247,5 @@ constructor(
         private const val AWAKENED_MORS_DAMAGE = 75
         private const val AWAKENED_SANITAS_DAMAGE = 35
         private const val AWAKENED_ORATIO_DRAIN = 40
-
-        private val SPAWNS =
-            listOf(
-                CoordGrid(2650, 6375, 0),
-                CoordGrid(2650, 6373, 0),
-                CoordGrid(2648, 6373, 0),
-                CoordGrid(2648, 6366, 0),
-                CoordGrid(2650, 6364, 0),
-                CoordGrid(2652, 6362, 0),
-                CoordGrid(2662, 6362, 0),
-                CoordGrid(2662, 6364, 0),
-                CoordGrid(2664, 6364, 0),
-                CoordGrid(2660, 6375, 0),
-                CoordGrid(2662, 6373, 0),
-                CoordGrid(2664, 6371, 0),
-            )
-        private val AWAKENED_SPAWNS =
-            listOf(
-                CoordGrid(2655, 6376, 0),
-                CoordGrid(2647, 6369, 0),
-                CoordGrid(2657, 6360, 0),
-                CoordGrid(2666, 6367, 0),
-            )
     }
 }
