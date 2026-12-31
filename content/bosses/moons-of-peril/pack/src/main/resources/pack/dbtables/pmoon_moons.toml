@@ -1,0 +1,75 @@
+[[dbtable.pmoon_moons]]
+isServerOnly = true
+
+[columns]
+label = "STRING"
+npc = "STRING"
+statue = "STRING"
+area = "STRING"
+dead_varbit = "VARBIT"
+kills_varp = "VARP"
+death_spotanim = "STRING"
+south_west = "COORDGRID"
+flat_armour = "INT"
+attack_anim = "STRING"
+attack_sounds = ["STRING", "INT"]
+attack_message = "STRING"
+hit_synth = "STRING"
+portal_model = "INT"
+portal_colour = "INT"
+
+[[dbrow.pmoon_moon_blood]]
+label = "Blood Moon"
+npc = "npc.pmoon_boss_blood_moon"
+statue = "loc.pmoon_entry_statue_blood"
+area = "area.pmoon_blood_arena"
+dead_varbit = "varbit.pmoon_boss_blood_dead"
+kills_varp = "varp.pmoon_blood_kills"
+death_spotanim = "spotanim.pmoon_boss_fake_blood_death"
+south_west = [1390, 9630, 0]
+flat_armour = -2
+attack_anim = "seq.npc_djinn_01_combo"
+portal_model = 52840
+portal_colour = 12584775
+
+[[dbrow.pmoon_moon_blue]]
+label = "Blue Moon"
+npc = "npc.pmoon_boss_blue_moon"
+statue = "loc.pmoon_entry_statue_blue"
+area = "area.pmoon_blue_arena"
+dead_varbit = "varbit.pmoon_boss_blue_dead"
+kills_varp = "varp.pmoon_blue_kills"
+death_spotanim = "spotanim.pmoon_boss_fake_blue_death"
+south_west = [1438, 9678, 0]
+flat_armour = -5
+attack_anim = "seq.npc_djinn_03_combo"
+attack_sounds = [
+    ["synth.varl_pm_boss_blue_melee_swipe_01", 50],
+    ["synth.varl_pm_boss_blue_melee_swipe_02", 85],
+    ["synth.varl_pm_boss_blue_melee_swipe_03", 115],
+]
+attack_message = "The Blue Moon pierces your defence and chills your joints!"
+hit_synth = "synth.varl_pm_boss_blue_hit_01"
+portal_model = 38742
+portal_colour = 10861264
+
+[[dbrow.pmoon_moon_eclipse]]
+label = "Eclipse Moon"
+npc = "npc.pmoon_boss_eclipse_moon"
+statue = "loc.pmoon_entry_statue_eclipse"
+area = "area.pmoon_eclipse_arena"
+dead_varbit = "varbit.pmoon_boss_eclipse_dead"
+kills_varp = "varp.pmoon_eclipse_kills"
+death_spotanim = "spotanim.pmoon_boss_fake_eclipse_death"
+south_west = [1486, 9630, 0]
+flat_armour = 6
+attack_anim = "seq.npc_djinn_02_combo"
+attack_sounds = [
+    ["synth.varl_pm_eclipse_melee_combo_swipe_04", 48],
+    ["synth.varl_pm_eclipse_melee_combo_swipe_02", 80],
+    ["synth.varl_pm_eclipse_melee_combo_swipe_03", 103],
+]
+attack_message = "The Eclipse Moon's light pierces your defence and blinds you!"
+hit_synth = "synth.varl_pm_eclipse_damage_impact_01"
+portal_model = 44092
+portal_colour = 16293385

@@ -1,0 +1,50 @@
+[[dbtable.trail_map_interface]]
+isServerOnly = true
+
+[columns]
+step = "DBROW"
+interface = "INT"
+
+[[dbrow.trail_map_interface_champions_guild]]
+step = "dbrow.cluehelper_map_beginner_0"
+interface = 346
+
+[[dbrow.trail_map_interface_varrock_east_mine]]
+step = "dbrow.cluehelper_map_beginner_1"
+interface = 347
+
+[[dbrow.trail_map_interface_draynor_bank]]
+step = "dbrow.cluehelper_map_beginner_2"
+interface = 348
+
+[[dbrow.trail_map_interface_standing_stones]]
+step = "dbrow.cluehelper_map_beginner_3"
+interface = 351
+
+[[dbrow.trail_map_interface_wizards_tower]]
+step = "dbrow.cluehelper_map_beginner_4"
+interface = 356
+
+[[dbrow.trail_map_interface_easy_map006]]
+step = "dbrow.cluehelper_map_easy_6"
+interface = 337
+
+[[dbrow.trail_map_interface_medium_map008]]
+step = "dbrow.cluehelper_map_medium_6"
+interface = 340
+
+[[dbrow.trail_map_interface_medium_map009]]
+step = "dbrow.cluehelper_map_medium_7"
+interface = 341
+
+[[dbrow.trail_map_interface_medium_map010]]
+step = "dbrow.cluehelper_map_medium_8"
+interface = 342
+
+[[dbrow.trail_map_interface_medium_map011]]
+step = "dbrow.cluehelper_map_medium_9"
+interface = 343
+
+[[dbrow.trail_map_interface_medium_map012]]
+step = "dbrow.cluehelper_map_medium_10"
+interface = 344

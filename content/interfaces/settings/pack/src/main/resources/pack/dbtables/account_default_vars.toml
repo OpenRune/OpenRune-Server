@@ -1,0 +1,163 @@
+[[dbtable.account_default_vars]]
+isServerOnly = true
+
+[columns]
+varp = "VARP"
+varbit = "VARBIT"
+value = "INT"
+
+[[dbrow.account_default_option_run]]
+varp = "varp.option_run"
+value = 1
+
+[[dbrow.account_default_com_stance]]
+varp = "varp.com_stance"
+value = 1
+
+[[dbrow.account_default_option_master_volume]]
+varp = "varp.option_master_volume"
+value = 100
+
+[[dbrow.account_default_option_music]]
+varp = "varp.option_music"
+value = 20
+
+[[dbrow.account_default_option_sounds]]
+varp = "varp.option_sounds"
+value = 45
+
+[[dbrow.account_default_option_areasounds]]
+varp = "varp.option_areasounds"
+value = 25
+
+[[dbrow.account_default_xpdrops_enabled]]
+varbit = "varbit.xpdrops_enabled"
+value = 1
+
+[[dbrow.account_default_xpdrops_size]]
+varbit = "varbit.xpdrops_size"
+value = 1
+
+[[dbrow.account_default_xpdrops_duration]]
+varbit = "varbit.xpdrops_duration"
+value = 3
+
+[[dbrow.account_default_xpdrops_counter_type]]
+varbit = "varbit.xpdrops_counter_type"
+value = 31
+
+[[dbrow.account_default_xpdrops_progress_type]]
+varbit = "varbit.xpdrops_progress_type"
+value = 31
+
+[[dbrow.account_default_resizable_stone_arrangement]]
+varbit = "varbit.resizable_stone_arrangement"
+value = 1
+
+[[dbrow.account_default_osm_fn_mode_button]]
+varbit = "varbit.osm_fn_mode_button"
+value = 1
+
+[[dbrow.account_default_chat_filter_private]]
+varbit = "varbit.chat_filter_private"
+value = 1
+
+[[dbrow.account_default_esc_to_close_desktop]]
+varbit = "varbit.esc_to_close_desktop"
+value = 1
+
+[[dbrow.account_default_settings_disable_tooltip_in_interface]]
+varbit = "varbit.settings_disable_tooltip_in_interface"
+value = 1
+
+[[dbrow.account_default_option_settings_declutter]]
+varbit = "varbit.option_settings_declutter"
+value = 1
+
+[[dbrow.account_default_cr_quests_include_members]]
+varbit = "varbit.cr_quests_include_members"
+value = 1
+
+[[dbrow.account_default_bank_showincinerator]]
+varbit = "varbit.bank_showincinerator"
+value = 1
+
+[[dbrow.account_default_osm_hotkey_0]]
+varbit = "varbit.osm_hotkey_0"
+value = 22
+
+[[dbrow.account_default_osm_hotkey_1]]
+varbit = "varbit.osm_hotkey_1"
+value = 1
+
+[[dbrow.account_default_osm_hotkey_2]]
+varbit = "varbit.osm_hotkey_2"
+value = 25
+
+[[dbrow.account_default_osm_hotkey_3]]
+varbit = "varbit.osm_hotkey_3"
+value = 24
+
+[[dbrow.account_default_osm_hotkey_4]]
+varbit = "varbit.osm_hotkey_4"
+value = 3
+
+[[dbrow.account_default_osm_hotkey_loadout1_0]]
+varbit = "varbit.osm_hotkey_loadout1_0"
+value = 22
+
+[[dbrow.account_default_osm_hotkey_loadout1_1]]
+varbit = "varbit.osm_hotkey_loadout1_1"
+value = 23
+
+[[dbrow.account_default_osm_hotkey_loadout1_2]]
+varbit = "varbit.osm_hotkey_loadout1_2"
+value = 8
+
+[[dbrow.account_default_osm_hotkey_loadout1_3]]
+varbit = "varbit.osm_hotkey_loadout1_3"
+value = 9
+
+[[dbrow.account_default_osm_hotkey_loadout1_4]]
+varbit = "varbit.osm_hotkey_loadout1_4"
+value = 21
+
+[[dbrow.account_default_osm_hotkey_loadout2_0]]
+varbit = "varbit.osm_hotkey_loadout2_0"
+value = 24
+
+[[dbrow.account_default_osm_hotkey_loadout2_1]]
+varbit = "varbit.osm_hotkey_loadout2_1"
+value = 23
+
+[[dbrow.account_default_osm_hotkey_loadout2_2]]
+varbit = "varbit.osm_hotkey_loadout2_2"
+value = 8
+
+[[dbrow.account_default_osm_hotkey_loadout2_3]]
+varbit = "varbit.osm_hotkey_loadout2_3"
+value = 9
+
+[[dbrow.account_default_osm_hotkey_loadout2_4]]
+varbit = "varbit.osm_hotkey_loadout2_4"
+value = 1
+
+[[dbrow.account_default_osm_hotkey_loadout3_0]]
+varbit = "varbit.osm_hotkey_loadout3_0"
+value = 6
+
+[[dbrow.account_default_osm_hotkey_loadout3_1]]
+varbit = "varbit.osm_hotkey_loadout3_1"
+value = 1
+
+[[dbrow.account_default_osm_hotkey_loadout3_2]]
+varbit = "varbit.osm_hotkey_loadout3_2"
+value = 15
+
+[[dbrow.account_default_osm_hotkey_loadout3_3]]
+varbit = "varbit.osm_hotkey_loadout3_3"
+value = 9
+
+[[dbrow.account_default_osm_hotkey_loadout3_4]]
+varbit = "varbit.osm_hotkey_loadout3_4"
+value = 24

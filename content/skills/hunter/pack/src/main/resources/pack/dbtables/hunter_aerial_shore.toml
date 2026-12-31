@@ -1,0 +1,19 @@
+# UNVERIFIED: every tile of the shores takes a spot (216 of the 372 recorded).
+[[dbtable.hunter_aerial_shore]]
+isServerOnly = true
+
+[columns]
+south_west = "COORDGRID"
+north_east = "COORDGRID"
+
+[[dbrow.hunter_aerial_shore_west]]
+south_west = [1353, 3625, 0]
+north_east = [1358, 3640, 0]
+
+[[dbrow.hunter_aerial_shore_east]]
+south_west = [1377, 3625, 0]
+north_east = [1382, 3640, 0]
+
+[[dbrow.hunter_aerial_shore_south]]
+south_west = [1353, 3619, 0]
+north_east = [1382, 3624, 0]

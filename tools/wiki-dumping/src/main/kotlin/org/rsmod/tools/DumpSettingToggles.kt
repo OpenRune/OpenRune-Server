@@ -178,7 +178,7 @@ fun main() {
     )
 
     val tableFile = root.resolve(
-        "or-cache/src/main/kotlin/dev/openrune/tables/SettingConfigs.kt"
+        "content/interfaces/settings/pack/src/main/resources/pack/dbtables/settings_configs.toml"
     )
 
     val overrides = loadOverrides(overridesFile)
@@ -226,93 +226,65 @@ fun main() {
     updateGameVals(gameValsFile, mappings)
 
     val out = buildString {
-        appendLine("package dev.openrune.tables")
+        appendLine("[[dbtable.settings_configs]]")
+        appendLine("isServerOnly = true")
         appendLine()
-        appendLine("import dev.openrune.definition.dbtables.dbTable")
-        appendLine("import dev.openrune.definition.util.VarType")
-        appendLine()
-        appendLine("object SettingConfigs {")
-        appendLine()
-
-        appendLine("    const val SETTING_ID = 0")
-        appendLine("    const val VARP = 1")
-        appendLine("    const val VARBIT_ID = 2")
-        appendLine("    const val DEFAULT = 3")
-        appendLine("    const val DROPDOWN_ENUM = 4")
-        appendLine("    const val MIN = 5")
-        appendLine("    const val MAX = 6")
-        appendLine("    const val PROMPT = 7")
-        appendLine("    const val ENABLE_TOGGLE = 8")
-
-        appendLine()
-
-        appendLine("""    fun settings() = dbTable("dbtable.settings_configs", serverOnly = true) {""")
-
-        appendLine(
-            """        column("setting_id", SETTING_ID, VarType.INT)"""
-        )
-        appendLine(
-            """        column("varp", VARP, VarType.VARP)"""
-        )
-        appendLine(
-            """        column("varbit", VARBIT_ID, VarType.INT)"""
-        )
-        appendLine(
-            """        column("default", DEFAULT, VarType.INT)"""
-        )
-        appendLine("""        column("dropdown_enum", DROPDOWN_ENUM, VarType.INT)""")
-        appendLine("""        column("min", MIN, VarType.INT)""")
-        appendLine("""        column("max", MAX, VarType.INT)""")
-        appendLine("""        column("prompt", PROMPT, VarType.STRING)""")
-        appendLine("""        column("enable_toggle", ENABLE_TOGGLE, VarType.DBROW)""")
-
-        appendLine()
+        appendLine("[columns]")
+        appendLine("setting_id = \"INT\"")
+        appendLine("varp = \"VARP\"")
+        appendLine("varbit = \"VARBIT\"")
+        appendLine("default = \"INT\"")
+        appendLine("dropdown_enum = \"ENUM\"")
+        appendLine("min = \"INT\"")
+        appendLine("max = \"INT\"")
+        appendLine("prompt = \"STRING\"")
+        appendLine("enable_toggle = \"DBROW\"")
 
         mappings.forEach { m ->
-            val hasVarbit = runCatching { RSCM.getRSCM("varbit.${m.name}") }.isSuccess
+            val varbit = runCatching { RSCM.getRSCM("varbit.${m.name}") }.getOrNull()
             val hasVarp = runCatching { RSCM.getRSCM("varp.${m.name}") }.isSuccess
 
-            appendLine("""        row("dbrow.setting_${m.id}") {""")
-            appendLine("""            column(SETTING_ID, ${m.id})""")
+            appendLine()
+            appendLine("[[dbrow.setting_${m.id}]]")
+            appendLine("setting_id = ${m.id}")
 
-            if (hasVarbit) {
-                appendLine("""            columnRSCM(VARBIT_ID, "varbit.${m.name}")""")
+            if (varbit != null) {
+                appendLine("varbit = \"varbit.${m.name}\"")
             }
 
             if (hasVarp) {
-                appendLine("""            columnRSCM(VARP, "varp.${m.name}")""")
+                appendLine("varp = \"varp.${m.name}\"")
             }
 
             m.default?.let {
-                appendLine("""            column(DEFAULT, $it)""")
+                appendLine("default = $it")
             }
 
-            m.dropdownEnum?.let {
-                appendLine("""            column(DROPDOWN_ENUM, $it)""")
+            m.dropdownEnum?.let { enumId ->
+                val enumName = runCatching { RSCM.getReverseMapping(dev.openrune.rscm.RSCMType.ENUM, enumId) }.getOrNull()
+                if (enumName != null) {
+                    appendLine("dropdown_enum = \"$enumName\"")
+                } else {
+                    appendLine("dropdown_enum = $enumId")
+                }
             }
 
             m.min?.let {
-                appendLine("""            column(MIN, $it)""")
+                appendLine("min = $it")
             }
 
             m.max?.let {
-                appendLine("""            column(MAX, $it)""")
+                appendLine("max = $it")
             }
 
             m.prompt?.let {
-                appendLine("""            column(PROMPT, "$it")""")
+                appendLine("prompt = \"$it\"")
             }
 
             m.enable_toggle_setting_id?.let {
-                appendLine("""            columnRSCM(ENABLE_TOGGLE, "$it")""")
+                appendLine("enable_toggle = \"$it\"")
             }
-
-            appendLine("        }")
-            appendLine()
         }
-
-        appendLine("    }")
-        appendLine("}")
     }
 
     tableFile.parentFile.mkdirs()

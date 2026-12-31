@@ -1,0 +1,1430 @@
+[[dbtable.food]]
+isServerOnly = true
+
+[columns]
+items = "OBJ"
+heal = { type = "INT", default = 0 }
+combo = { type = "BOOLEAN", default = false }
+effect = { type = "STRING", default = "" }
+overheal = { type = "BOOLEAN", default = false }
+eat_delay = "INT"
+combat_delay = "INT"
+
+[[dbrow.shrimp]]
+items = "obj.shrimp"
+heal = 3
+
+[[dbrow.anchovies]]
+items = "obj.anchovies"
+heal = 1
+
+[[dbrow.sardine]]
+items = "obj.sardine"
+heal = 4
+
+[[dbrow.herring]]
+items = "obj.herring"
+heal = 5
+
+[[dbrow.mackerel]]
+items = "obj.mackerel"
+heal = 6
+
+[[dbrow.cod]]
+items = "obj.cod"
+heal = 7
+
+[[dbrow.trout]]
+items = "obj.trout"
+heal = 7
+
+[[dbrow.pike]]
+items = "obj.pike"
+heal = 8
+
+[[dbrow.salmon]]
+items = "obj.salmon"
+heal = 9
+
+[[dbrow.tuna]]
+items = "obj.tuna"
+heal = 10
+
+[[dbrow.cave_eel]]
+items = "obj.cave_eel"
+heal = 10
+effect = "cave_eel"
+
+[[dbrow.lava_eel]]
+items = "obj.lava_eel"
+heal = 11
+
+[[dbrow.lobster]]
+items = "obj.lobster"
+heal = 12
+
+[[dbrow.bass]]
+items = "obj.bass"
+heal = 13
+
+[[dbrow.swordfish]]
+items = "obj.swordfish"
+heal = 14
+
+[[dbrow.swordtip_squid]]
+items = "obj.swordtip_squid"
+heal = 15
+
+[[dbrow.ixcoztic_white]]
+items = "obj.ixcoztic_white"
+heal = 16
+effect = "ixcoztic_white"
+
+[[dbrow.monkfish]]
+items = "obj.monkfish"
+heal = 16
+
+[[dbrow.jumbo_squid]]
+items = "obj.jumbo_squid"
+heal = 17
+
+[[dbrow.giant_krill]]
+items = "obj.giant_krill"
+heal = 17
+
+[[dbrow.haddock]]
+items = "obj.haddock"
+heal = 18
+effect = "haddock"
+overheal = true
+
+[[dbrow.yellowfin]]
+items = "obj.yellowfin"
+heal = 19
+effect = "yellowfin"
+
+[[dbrow.shark]]
+items = "obj.shark"
+heal = 20
+
+[[dbrow.halibut]]
+items = "obj.halibut"
+heal = 20
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.sea_turtle]]
+items = "obj.seaturtle"
+heal = 21
+
+[[dbrow.manta_ray]]
+items = "obj.mantaray"
+heal = 22
+
+[[dbrow.dark_crab]]
+items = "obj.dark_crab"
+heal = 22
+
+[[dbrow.bluefin]]
+items = "obj.bluefin"
+heal = 22
+effect = "bluefin"
+
+[[dbrow.marlin]]
+items = "obj.marlin"
+heal = 24
+
+[[dbrow.anglerfish]]
+items = "obj.anglerfish"
+heal = -1
+overheal = true
+
+[[dbrow.bread]]
+items = "obj.bread"
+heal = 5
+
+[[dbrow.peach]]
+items = "obj.peach"
+heal = 8
+
+[[dbrow.onion]]
+items = "obj.onion"
+heal = 1
+
+[[dbrow.potato]]
+items = "obj.potato"
+heal = 1
+
+[[dbrow.cabbage]]
+items = "obj.cabbage"
+heal = 1
+
+[[dbrow.banana]]
+items = "obj.banana"
+heal = 2
+
+[[dbrow.tomato]]
+items = "obj.tomato"
+heal = 2
+
+[[dbrow.cheese]]
+items = "obj.cheese"
+heal = 2
+
+[[dbrow.pot_of_cream]]
+items = "obj.pot_of_cream"
+heal = 1
+
+[[dbrow.sliced_banana]]
+items = "obj.tbwt_sliced_banana"
+heal = 2
+
+[[dbrow.orange_chunks]]
+items = "obj.orange_chunks"
+heal = 2
+
+[[dbrow.orange_slices]]
+items = "obj.orange_slices"
+heal = 2
+
+[[dbrow.pineapple_chunks]]
+items = "obj.pineapple_chunks"
+heal = 2
+
+[[dbrow.pineapple_ring]]
+items = "obj.pineapple_ring"
+heal = 2
+
+[[dbrow.lemon_chunks]]
+items = "obj.lemon_chunks"
+heal = 2
+
+[[dbrow.lemon_slices]]
+items = "obj.lemon_slices"
+heal = 2
+
+[[dbrow.lime_chunks]]
+items = "obj.lime_chunks"
+heal = 2
+
+[[dbrow.lime_slices]]
+items = "obj.lime_slices"
+heal = 2
+
+[[dbrow.king_worm]]
+items = "obj.king_worm"
+heal = 2
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.equa_leaves]]
+items = "obj.equa_leaves"
+heal = 1
+
+[[dbrow.lemon]]
+items = "obj.lemon"
+heal = 2
+
+[[dbrow.orange]]
+items = "obj.orange"
+heal = 2
+
+[[dbrow.lime]]
+items = "obj.lime"
+heal = 2
+
+[[dbrow.pineapple]]
+items = "obj.pineapple"
+heal = 2
+
+[[dbrow.dwellberries]]
+items = "obj.dwellberries"
+heal = 2
+
+[[dbrow.jangerberries]]
+items = "obj.jangerberries"
+heal = 2
+effect = "jangerberries"
+
+[[dbrow.caerula_berries]]
+items = "obj.caerula_berries"
+heal = 2
+
+[[dbrow.strawberry]]
+items = "obj.strawberry"
+heal = 5
+effect = "strawberry"
+
+[[dbrow.watermelon_slice]]
+items = "obj.watermelon_slice"
+heal = 2
+effect = "watermelon_slice"
+
+[[dbrow.papaya_fruit]]
+items = "obj.papaya"
+heal = 8
+effect = "papaya_fruit"
+
+[[dbrow.dragonfruit]]
+items = "obj.dragonfruit"
+heal = 10
+
+[[dbrow.chocolate_bar]]
+items = "obj.chocolate_bar"
+heal = 3
+
+[[dbrow.edible_seaweed]]
+items = "obj.edible_seaweed"
+heal = 4
+
+[[dbrow.magic_cabbage]]
+items = "obj.magic_cabbage"
+heal = 1
+effect = "magic_cabbage"
+
+[[dbrow.cup_of_tea]]
+items = ["obj.cup_of_tea", "obj.cup_empty"]
+heal = 3
+effect = "cup_of_tea"
+
+[[dbrow.white_tree_fruit]]
+items = "obj.garden_white_tree_fruit"
+heal = 3
+effect = "white_tree_fruit"
+
+[[dbrow.strange_fruit]]
+items = "obj.macro_triffidfruit"
+effect = "strange_fruit"
+
+[[dbrow.mint_cake]]
+items = "obj.aluft_gnome_mint_cake"
+effect = "mint_cake"
+
+[[dbrow.rare_tuber]]
+items = "obj.village_rare_tuber"
+heal = 12
+effect = "rare_tuber"
+
+[[dbrow.tbone_steak]]
+items = "obj.tbone_steak"
+heal = 9
+effect = "tbone_steak"
+
+[[dbrow.cooked_chicken]]
+items = "obj.cooked_chicken"
+heal = 3
+
+[[dbrow.cooked_meat]]
+items = "obj.cooked_meat"
+heal = 3
+
+[[dbrow.cooked_ugthanki_meat]]
+items = "obj.cooked_ugthanki_meat"
+heal = 3
+
+[[dbrow.ugthanki_kebab]]
+items = "obj.ugthanki_kebab"
+heal = 19
+
+[[dbrow.kebab]]
+items = "obj.kebab"
+heal = 3
+effect = "kebab"
+
+[[dbrow.locust_meat]]
+items = "obj.locust_meat"
+heal = 3
+
+[[dbrow.roe]]
+items = "obj.brut_roe"
+heal = 3
+
+[[dbrow.stew]]
+items = ["obj.stew", "obj.bowl_empty"]
+heal = 11
+
+[[dbrow.spicy_stew]]
+items = "obj.hundred_dave_stew"
+heal = 11
+effect = "spicy_stew"
+
+[[dbrow.cooked_rabbit]]
+items = "obj.cooked_rabbit"
+heal = 5
+
+[[dbrow.cooked_mystery_meat]]
+items = "obj.cooked_mystery_meat"
+heal = 5
+
+[[dbrow.caviar]]
+items = "obj.brut_caviar"
+heal = 5
+
+[[dbrow.baguette]]
+items = "obj.baguette"
+heal = 6
+
+[[dbrow.giant_frog_legs]]
+items = "obj.giant_frog_legs"
+heal = 6
+
+[[dbrow.giant_carp]]
+items = "obj.giant_carp"
+heal = 6
+
+[[dbrow.giant_frogspawn]]
+items = "obj.giant_frogspawn"
+heal = 3
+effect = "giant_frogspawn"
+
+[[dbrow.cooked_slimy_eel]]
+items = "obj.mort_slimey_eel_cooked"
+heal = 6
+effect = "cooked_slimy_eel"
+
+[[dbrow.cooked_fishcake]]
+items = "obj.hundred_pirate_fishcake"
+heal = 11
+
+[[dbrow.cooked_chompy]]
+items = "obj.cooked_chompy"
+heal = 10
+
+[[dbrow.choc_ice]]
+items = "obj.elid_choc_ice"
+heal = 7
+
+[[dbrow.pumpkin]]
+items = "obj.pumpkin"
+heal = 14
+
+[[dbrow.easter_egg]]
+items = "obj.easter_egg"
+heal = 14
+
+[[dbrow.cooked_oomlie]]
+items = "obj.cooked_oomlie"
+heal = 14
+
+[[dbrow.cooked_sweetcorn]]
+items = "obj.sweetcorn_cooked"
+heal = 10
+effect = "cooked_sweetcorn"
+
+[[dbrow.bowl_of_sweetcorn]]
+items = ["obj.bowl_sweetcorn", "obj.bowl_empty"]
+heal = 10
+effect = "cooked_sweetcorn"
+
+[[dbrow.roast_bird_meat]]
+items = "obj.spit_roasted_bird_meat"
+heal = 6
+
+[[dbrow.roast_rabbit]]
+items = "obj.spit_roasted_rabbit_meat"
+heal = 7
+
+[[dbrow.roast_beast_meat]]
+items = "obj.spit_roasted_beast_meat"
+heal = 8
+
+[[dbrow.thin_snail_meat]]
+items = "obj.snail_corpse_cooked1"
+heal = 5
+effect = "thin_snail_meat"
+
+[[dbrow.lean_snail_meat]]
+items = "obj.snail_corpse_cooked2"
+heal = 6
+effect = "lean_snail_meat"
+
+[[dbrow.fat_snail_meat]]
+items = "obj.snail_corpse_cooked3"
+heal = 8
+effect = "fat_snail_meat"
+
+[[dbrow.araxyte_venom_sac]]
+items = "obj.araxyte_venom_sack"
+effect = "araxyte_venom_sac"
+
+[[dbrow.spider_on_stick]]
+items = "obj.tbw_spider_on_stick_cooked"
+heal = 7
+effect = "spider_on_stick"
+
+[[dbrow.spider_on_shaft]]
+items = "obj.tbw_spider_on_shaft_cooked"
+heal = 7
+effect = "spider_on_shaft"
+
+[[dbrow.cooked_jubbly]]
+items = "obj.100_jubbly_meat_cooked"
+heal = 15
+
+[[dbrow.cooked_giant_crab_meat]]
+items = [
+    "obj.hundred_pirate_giant_crab_meat_5",
+    "obj.hundred_pirate_giant_crab_meat_4",
+    "obj.hundred_pirate_giant_crab_meat_3",
+    "obj.hundred_pirate_giant_crab_meat_2",
+    "obj.hundred_pirate_giant_crab_meat_1",
+]
+heal = 2
+eat_delay = [
+    2, 2, 2, 2, 2,
+]
+combat_delay = [
+    2, 2, 2, 2, 2,
+]
+
+[[dbrow.cooked_wild_kebbit]]
+items = "obj.wildkebbit_cooked"
+heal = 4
+effect = "cooked_wild_kebbit"
+
+[[dbrow.cooked_larupia]]
+items = "obj.larupia_cooked"
+heal = 6
+effect = "cooked_larupia"
+
+[[dbrow.cooked_barb_tailed_kebbit]]
+items = "obj.barbkebbit_cooked"
+heal = 7
+effect = "cooked_barb_tailed_kebbit"
+
+[[dbrow.cooked_graahk]]
+items = "obj.graahk_cooked"
+heal = 8
+effect = "cooked_graahk"
+
+[[dbrow.cooked_kyatt]]
+items = "obj.kyatt_cooked"
+heal = 9
+effect = "cooked_kyatt"
+
+[[dbrow.cooked_dashing_kebbit]]
+items = "obj.dashingkebbit_cooked"
+heal = 13
+effect = "cooked_dashing_kebbit"
+
+[[dbrow.cooked_fennec_fox]]
+items = "obj.fennecfox_cooked"
+heal = 11
+effect = "cooked_fennec_fox"
+
+[[dbrow.cooked_sunlight_antelope]]
+items = "obj.antelopesun_cooked"
+heal = 12
+effect = "cooked_sunlight_antelope"
+
+[[dbrow.cooked_moonlight_antelope]]
+items = "obj.antelopemoon_cooked"
+heal = 14
+effect = "cooked_moonlight_antelope"
+
+[[dbrow.neypotzli_bream]]
+items = "obj.bream_fish_cooked"
+heal = 1
+effect = "neypotzli_bream"
+
+[[dbrow.neypotzli_moss_lizard]]
+items = "obj.cooked_lizard"
+heal = 1
+effect = "neypotzli_moss_lizard"
+
+[[dbrow.potato_with_cheese]]
+items = "obj.potato_cheese"
+heal = 16
+
+[[dbrow.tuna_potato]]
+items = "obj.potato_tuna+sweetcorn"
+heal = 22
+
+[[dbrow.curry]]
+items = ["obj.curry", "obj.bowl_empty"]
+heal = 19
+
+[[dbrow.baked_potato]]
+items = "obj.potato_baked"
+heal = 4
+
+[[dbrow.potato_with_butter]]
+items = "obj.potato_butter"
+heal = 14
+
+[[dbrow.chilli_potato]]
+items = "obj.potato_chilli+carne"
+heal = 14
+
+[[dbrow.egg_potato]]
+items = "obj.potato_egg+tomato"
+heal = 16
+
+[[dbrow.mushroom_potato]]
+items = "obj.potato_mushroom+onion"
+heal = 20
+
+[[dbrow.bowl_of_onion]]
+items = ["obj.bowl_onion", "obj.bowl_empty"]
+heal = 1
+
+[[dbrow.bowl_of_tomato]]
+items = ["obj.bowl_tomato", "obj.bowl_empty"]
+heal = 2
+
+[[dbrow.bowl_of_chilli]]
+items = ["obj.bowl_chilli", "obj.bowl_empty"]
+heal = 2
+
+[[dbrow.bowl_of_meat]]
+items = ["obj.bowl_carne", "obj.bowl_empty"]
+heal = 2
+
+[[dbrow.bowl_of_spicy_tomato]]
+items = ["obj.bowl_spicytomato", "obj.bowl_empty"]
+heal = 2
+
+[[dbrow.onion_and_tomato]]
+items = ["obj.bowl_oniontomato", "obj.bowl_empty"]
+heal = 3
+
+[[dbrow.spicy_meat]]
+items = ["obj.bowl_spicymeat", "obj.bowl_empty"]
+heal = 3
+
+[[dbrow.scrambled_egg_bowl]]
+items = ["obj.bowl_egg_scrambled", "obj.bowl_empty"]
+heal = 5
+
+[[dbrow.fried_onion]]
+items = ["obj.bowl_onion_fried", "obj.bowl_empty"]
+heal = 5
+
+[[dbrow.bowl_of_chilli_con_carne]]
+items = ["obj.bowl_chilli+carne", "obj.bowl_empty"]
+heal = 5
+
+[[dbrow.egg_and_tomato]]
+items = ["obj.bowl_egg+tomato", "obj.bowl_empty"]
+heal = 8
+
+[[dbrow.mushroom_and_onion]]
+items = ["obj.bowl_mushroom+onion", "obj.bowl_empty"]
+heal = 11
+
+[[dbrow.tuna_and_corn]]
+items = ["obj.bowl_tuna+sweetcorn", "obj.bowl_empty"]
+heal = 13
+
+[[dbrow.bat_shish]]
+items = "obj.dorgesh_bat_shish"
+heal = 2
+
+[[dbrow.green_gloop_soup]]
+items = "obj.dorgesh_green_gloop_soup"
+heal = 2
+
+[[dbrow.frog_spawn_gumbo]]
+items = "obj.dorgesh_frog_spawn_gumbo"
+heal = 3
+
+[[dbrow.fried_mushrooms]]
+items = ["obj.bowl_mushroom_fried", "obj.bowl_empty"]
+heal = 5
+
+[[dbrow.sauteed_mushrooms]]
+items = "obj.dorgesh_sauteed_mushrooms"
+heal = 6
+
+[[dbrow.cave_eel_sushi]]
+items = "obj.dorgesh_cave_eel_sushi"
+heal = 7
+
+[[dbrow.frog_burger]]
+items = "obj.dorgesh_frog_burger"
+heal = 6
+
+[[dbrow.red_crab_meat]]
+items = "obj.red_crab_meat"
+heal = 8
+
+[[dbrow.blue_crab_meat]]
+items = "obj.blue_crab_meat"
+heal = 14
+
+[[dbrow.rainbow_crab_meat]]
+items = "obj.rainbow_crab_meat"
+heal = 19
+
+[[dbrow.jug_of_wine]]
+items = "obj.jug_wine"
+heal = 11
+effect = "jug_of_wine"
+
+[[dbrow.beer]]
+items = ["obj.beer", "obj.beer_glass"]
+heal = 1
+effect = "beer"
+
+[[dbrow.asgarnian_ale]]
+items = ["obj.asgarnian_ale", "obj.beer_glass"]
+heal = 1
+effect = "asgarnian_ale"
+
+[[dbrow.wizards_mind_bomb]]
+items = ["obj.wizards_mind_bomb", "obj.beer_glass"]
+heal = 1
+effect = "wizards_mind_bomb"
+
+[[dbrow.greenmans_ale]]
+items = ["obj.greenmans_ale", "obj.beer_glass"]
+heal = 1
+effect = "greenmans_ale"
+
+[[dbrow.dragon_bitter]]
+items = ["obj.dragon_bitter", "obj.beer_glass"]
+heal = 1
+effect = "dragon_bitter"
+
+[[dbrow.dwarven_stout]]
+items = ["obj.dwarven_stout", "obj.beer_glass"]
+heal = 1
+effect = "dwarven_stout"
+
+[[dbrow.cider]]
+items = ["obj.cider", "obj.beer_glass"]
+heal = 1
+effect = "cider"
+
+[[dbrow.winter_sqirkjuice]]
+items = ["obj.osman_squirk_j_winter", "obj.beer_glass"]
+effect = "winter_sqirkjuice"
+
+[[dbrow.spring_sqirkjuice]]
+items = ["obj.osman_squirk_j_spring", "obj.beer_glass"]
+effect = "spring_sqirkjuice"
+
+[[dbrow.autumn_sqirkjuice]]
+items = ["obj.osman_squirk_j_autumn", "obj.beer_glass"]
+effect = "autumn_sqirkjuice"
+
+[[dbrow.summer_sqirkjuice]]
+items = ["obj.osman_squirk_j_summer", "obj.beer_glass"]
+effect = "summer_sqirkjuice"
+
+[[dbrow.axemans_folly]]
+items = ["obj.axemans_folly", "obj.beer_glass"]
+heal = 1
+effect = "axemans_folly"
+
+[[dbrow.chefs_delight]]
+items = ["obj.chefs_delight", "obj.beer_glass"]
+heal = 1
+effect = "chefs_delight"
+
+[[dbrow.slayers_respite]]
+items = ["obj.slayers_respite", "obj.beer_glass"]
+heal = 1
+effect = "slayers_respite"
+
+[[dbrow.grog]]
+items = "obj.grog"
+heal = 3
+effect = "grog"
+
+[[dbrow.vodka]]
+items = "obj.vodka"
+heal = 5
+effect = "vodka"
+
+[[dbrow.whisky]]
+items = "obj.whisky"
+heal = 5
+effect = "whisky"
+
+[[dbrow.gin]]
+items = "obj.gin"
+heal = 5
+effect = "gin"
+
+[[dbrow.brandy]]
+items = "obj.brandy"
+heal = 5
+effect = "brandy"
+
+[[dbrow.keg_of_beer]]
+items = "obj.keg_of_beer"
+heal = 15
+effect = "keg_of_beer"
+
+[[dbrow.kovacs_grog]]
+items = "obj.kovacs_grog"
+heal = 3
+effect = "kovacs_grog"
+
+[[dbrow.moonlight_mead]]
+items = ["obj.moonlight_mead", "obj.beer_glass"]
+heal = 4
+
+[[dbrow.moonlight_mead_keg]]
+items = [
+    "obj.keg_moonlight_mead_4",
+    "obj.keg_moonlight_mead_3",
+    "obj.keg_moonlight_mead_2",
+    "obj.keg_moonlight_mead_1",
+    "obj.calquat_fruit_keg_empty",
+]
+heal = 4
+
+[[dbrow.mature_moonlight_mead]]
+items = ["obj.mature_moonlight_mead", "obj.beer_glass"]
+heal = 6
+
+[[dbrow.mature_moonlight_mead_keg]]
+items = [
+    "obj.keg_mature_moonlight_mead_4",
+    "obj.keg_mature_moonlight_mead_3",
+    "obj.keg_mature_moonlight_mead_2",
+    "obj.keg_mature_moonlight_mead_1",
+    "obj.calquat_fruit_keg_empty",
+]
+heal = 6
+
+[[dbrow.fruit_blast]]
+items = "obj.fruit_blast"
+heal = 9
+
+[[dbrow.premade_fruit_blast]]
+items = "obj.premade_fruit_blast"
+heal = 9
+
+[[dbrow.pineapple_punch]]
+items = "obj.pineapple_punch"
+heal = 9
+
+[[dbrow.premade_pineapple_punch]]
+items = "obj.premade_pineapple_punch"
+heal = 9
+
+[[dbrow.short_green_guy]]
+items = "obj.sgg"
+heal = 5
+effect = "short_green_guy"
+
+[[dbrow.premade_short_green_guy]]
+items = "obj.premade_sgg"
+heal = 5
+effect = "premade_short_green_guy"
+
+[[dbrow.blurberry_special]]
+items = "obj.blurberry_special"
+heal = 7
+effect = "blurberry_special"
+
+[[dbrow.premade_blurberry_special]]
+items = "obj.premade_blurberry_special"
+heal = 7
+effect = "premade_blurberry_special"
+
+[[dbrow.drunk_dragon]]
+items = "obj.drunk_dragon"
+heal = 5
+effect = "drunk_dragon"
+
+[[dbrow.premade_drunk_dragon]]
+items = "obj.premade_drunk_dragon"
+heal = 5
+effect = "premade_drunk_dragon"
+
+[[dbrow.wizard_blizzard]]
+items = "obj.wizard_blizzard"
+heal = 5
+effect = "wizard_blizzard"
+
+[[dbrow.premade_wizard_blizzard]]
+items = "obj.premade_wizard_blizzard"
+heal = 5
+effect = "premade_wizard_blizzard"
+
+[[dbrow.chocolate_saturday]]
+items = "obj.chocolate_saturday"
+heal = 5
+effect = "chocolate_saturday"
+
+[[dbrow.premade_chocolate_saturday]]
+items = "obj.premade_choc_saturday"
+heal = 5
+effect = "premade_chocolate_saturday"
+
+[[dbrow.cake]]
+items = [
+    "obj.cake",
+    "obj.partial_cake",
+    "obj.cake_slice",
+]
+heal = 4
+eat_delay = [2, 2, 3]
+combat_delay = [3, 3, 3]
+
+[[dbrow.chocolate_cake]]
+items = [
+    "obj.chocolate_cake",
+    "obj.partial_chocolate_cake",
+    "obj.chocolate_slice",
+]
+heal = 5
+eat_delay = [2, 2, 3]
+combat_delay = [3, 3, 3]
+
+[[dbrow.redberry_pie]]
+items = [
+    "obj.redberry_pie",
+    "obj.half_a_redberry_pie",
+    "obj.piedish",
+]
+heal = 5
+eat_delay = [1, 2]
+combat_delay = [3, 3]
+
+[[dbrow.meat_pie]]
+items = [
+    "obj.meat_pie",
+    "obj.half_a_meat_pie",
+    "obj.piedish",
+]
+heal = 6
+eat_delay = [1, 2]
+combat_delay = [3, 3]
+
+[[dbrow.garden_pie]]
+items = [
+    "obj.garden_pie",
+    "obj.half_garden_pie",
+    "obj.piedish",
+]
+heal = 6
+effect = "garden_pie"
+eat_delay = [1, 1]
+combat_delay = [3, 3]
+
+[[dbrow.fish_pie]]
+items = [
+    "obj.fish_pie",
+    "obj.half_fish_pie",
+    "obj.piedish",
+]
+heal = 6
+effect = "fish_pie"
+eat_delay = [1, 1]
+combat_delay = [3, 3]
+
+[[dbrow.apple_pie]]
+items = [
+    "obj.apple_pie",
+    "obj.half_an_apple_pie",
+    "obj.piedish",
+]
+heal = 7
+eat_delay = [1, 2]
+combat_delay = [3, 3]
+
+[[dbrow.botanical_pie]]
+items = [
+    "obj.botanical_pie",
+    "obj.half_botanical_pie",
+    "obj.piedish",
+]
+heal = 7
+effect = "botanical_pie"
+eat_delay = [1, 1]
+combat_delay = [3, 3]
+
+[[dbrow.mushroom_pie]]
+items = [
+    "obj.mushroom_pie",
+    "obj.half_mushroom_pie",
+    "obj.piedish",
+]
+heal = 8
+effect = "mushroom_pie"
+eat_delay = [1, 1]
+combat_delay = [3, 3]
+
+[[dbrow.admiral_pie]]
+items = [
+    "obj.admiral_pie",
+    "obj.half_admiral_pie",
+    "obj.piedish",
+]
+heal = 8
+effect = "admiral_pie"
+eat_delay = [1, 1]
+combat_delay = [3, 3]
+
+[[dbrow.plain_pizza]]
+items = ["obj.plain_pizza", "obj.half_plain_pizza"]
+heal = 3
+eat_delay = [1, 2]
+combat_delay = 3
+
+[[dbrow.meat_pizza]]
+items = ["obj.meat_pizza", "obj.half_meat_pizza"]
+heal = 3
+eat_delay = [1, 2]
+combat_delay = 3
+
+[[dbrow.anchovy_pizza]]
+items = ["obj.anchovie_pizza", "obj.half_anchovie_pizza"]
+heal = 2
+eat_delay = [1, 2]
+combat_delay = 3
+
+[[dbrow.dragonfruit_pie]]
+items = ["obj.dragonfruit_pie", "obj.half_dragonfruit_pie"]
+heal = 10
+effect = "dragonfruit_pie"
+eat_delay = [1, 1]
+combat_delay = [3, 3]
+
+[[dbrow.pineapple_pizza]]
+items = ["obj.pineapple_pizza", "obj.half_pineapple_pizza"]
+heal = 11
+eat_delay = [1, 2]
+combat_delay = 3
+
+[[dbrow.wild_pie]]
+items = ["obj.wild_pie", "obj.half_wild_pie"]
+heal = 11
+effect = "wild_pie"
+eat_delay = [1, 1]
+combat_delay = [3, 3]
+
+[[dbrow.summer_pie]]
+items = ["obj.summer_pie", "obj.half_summer_pie"]
+heal = 11
+effect = "summer_pie"
+eat_delay = [1, 1]
+combat_delay = [3, 3]
+
+[[dbrow.toad_crunchies]]
+items = "obj.toad_crunchies"
+heal = 8
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_toad_crunchies]]
+items = "obj.premade_toad_crunchies"
+heal = 8
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.spicy_crunchies]]
+items = "obj.spicy_crunchies"
+heal = 8
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_spicy_crunchies]]
+items = "obj.premade_spicy_crunchies"
+heal = 8
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.worm_crunchies]]
+items = "obj.worm_crunchies"
+heal = 8
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_worm_crunchies]]
+items = "obj.premade_worm_crunchies"
+heal = 8
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.chocolate_chip_crunchies]]
+items = "obj.chocchip_crunchies"
+heal = 7
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_chocolate_chip_crunchies]]
+items = "obj.premade_chocchip_crunchies"
+heal = 7
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.fruit_batta]]
+items = "obj.fruit_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_fruit_batta]]
+items = "obj.premade_fruit_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.toad_batta]]
+items = "obj.toad_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_toad_batta]]
+items = "obj.premade_toad_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.worm_batta]]
+items = "obj.worm_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_worm_batta]]
+items = "obj.premade_worm_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.vegetable_batta]]
+items = "obj.vegetable_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_vegetable_batta]]
+items = "obj.premade_vegetable_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.cheese_tomato_batta]]
+items = "obj.cheese+tom_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_cheese_tomato_batta]]
+items = "obj.premade_cheese+tom_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.worm_hole]]
+items = "obj.worm_hole"
+heal = 12
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_worm_hole]]
+items = "obj.premade_worm_hole"
+heal = 12
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.vegetable_ball]]
+items = "obj.veg_ball"
+heal = 12
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_vegetable_ball]]
+items = "obj.premade_veg_ball"
+heal = 12
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.chocolate_bomb]]
+items = "obj.chocolate_bomb"
+heal = 15
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_chocolate_bomb]]
+items = "obj.premade_chocolate_bomb"
+heal = 15
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.tangled_toads_legs]]
+items = "obj.tangled_toads_legs"
+heal = 15
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.premade_tangled_toads_legs]]
+items = "obj.premade_tangled_toads_legs"
+heal = 15
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.toads_legs]]
+items = "obj.toads_legs"
+heal = 3
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.paddlefish]]
+items = "obj.gauntlet_food"
+heal = 20
+
+[[dbrow.crystal_paddlefish]]
+items = "obj.gauntlet_combo_food"
+heal = 16
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.corrupted_paddlefish]]
+items = "obj.gauntlet_combo_food_hm"
+heal = 16
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.cooked_karambwan]]
+items = "obj.tbwt_cooked_karambwan"
+heal = 18
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.blighted_karambwan]]
+items = "obj.blighted_karambwan"
+heal = 18
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.blighted_manta_ray]]
+items = "obj.blighted_mantaray"
+heal = 22
+
+[[dbrow.blighted_anglerfish]]
+items = "obj.blighted_anglerfish"
+heal = -1
+overheal = true
+
+[[dbrow.purple_sweets]]
+items = "obj.trail_sweets"
+heal = -1
+
+[[dbrow.aluft_fruit_blast]]
+items = "obj.aluft_fruit_blast"
+heal = 9
+
+[[dbrow.aluft_pineapple_punch]]
+items = "obj.aluft_pineapple_punch"
+heal = 9
+
+[[dbrow.aluft_wizard_blizzard]]
+items = "obj.aluft_wizard_blizzard"
+heal = 5
+effect = "wizard_blizzard"
+
+[[dbrow.aluft_short_green_guy]]
+items = "obj.aluft_sgg"
+heal = 5
+effect = "short_green_guy"
+
+[[dbrow.aluft_drunk_dragon]]
+items = "obj.aluft_drunk_dragon"
+heal = 5
+effect = "drunk_dragon"
+
+[[dbrow.aluft_chocolate_saturday]]
+items = "obj.aluft_choc_saturday"
+heal = 5
+effect = "chocolate_saturday"
+
+[[dbrow.aluft_blurberry_special]]
+items = "obj.aluft_blurberry_special"
+heal = 7
+effect = "blurberry_special"
+
+[[dbrow.aluft_fruit_batta]]
+items = "obj.aluft_fruit_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.aluft_toad_batta]]
+items = "obj.aluft_toad_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.aluft_worm_batta]]
+items = "obj.aluft_worm_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.aluft_vegetable_batta]]
+items = "obj.aluft_vegetable_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.aluft_cheese_tomato_batta]]
+items = "obj.aluft_cheese+tom_batta"
+heal = 11
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.aluft_toad_crunchies]]
+items = "obj.aluft_toad_crunchies"
+heal = 8
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.aluft_spicy_crunchies]]
+items = "obj.aluft_spicy_crunchies"
+heal = 8
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.aluft_worm_crunchies]]
+items = "obj.aluft_worm_crunchies"
+heal = 8
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.aluft_chocolate_chip_crunchies]]
+items = "obj.aluft_chocchip_crunchies"
+heal = 7
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.aluft_worm_hole]]
+items = "obj.aluft_worm_hole"
+heal = 12
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.aluft_vegetable_ball]]
+items = "obj.aluft_veg_ball"
+heal = 12
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.aluft_tangled_toads_legs]]
+items = "obj.aluft_tangled_toads_legs"
+heal = 15
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.aluft_chocolate_bomb]]
+items = "obj.aluft_chocolate_bomb"
+heal = 15
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.vampyrium_mystery_kebab]]
+items = "obj.vampyrium_mystery_kebab"
+heal = 18
+combo = true
+eat_delay = 3
+combat_delay = 2
+
+[[dbrow.cox_fish_0]]
+items = "obj.raids_fish0_cooked"
+heal = 5
+
+[[dbrow.cox_fish_1]]
+items = "obj.raids_fish1_cooked"
+heal = 8
+
+[[dbrow.cox_fish_2]]
+items = "obj.raids_fish2_cooked"
+heal = 11
+
+[[dbrow.cox_fish_3]]
+items = "obj.raids_fish3_cooked"
+heal = 14
+
+[[dbrow.cox_fish_4]]
+items = "obj.raids_fish4_cooked"
+heal = 17
+
+[[dbrow.cox_fish_5]]
+items = "obj.raids_fish5_cooked"
+heal = 20
+
+[[dbrow.cox_fish_6]]
+items = "obj.raids_fish6_cooked"
+heal = 23
+
+[[dbrow.cox_bat_0]]
+items = "obj.raids_bat0_cooked"
+heal = 5
+
+[[dbrow.cox_bat_1]]
+items = "obj.raids_bat1_cooked"
+heal = 8
+
+[[dbrow.cox_bat_2]]
+items = "obj.raids_bat2_cooked"
+heal = 11
+
+[[dbrow.cox_bat_3]]
+items = "obj.raids_bat3_cooked"
+heal = 14
+
+[[dbrow.cox_bat_4]]
+items = "obj.raids_bat4_cooked"
+heal = 17
+
+[[dbrow.cox_bat_5]]
+items = "obj.raids_bat5_cooked"
+heal = 20
+
+[[dbrow.cox_bat_6]]
+items = "obj.raids_bat6_cooked"
+heal = 23

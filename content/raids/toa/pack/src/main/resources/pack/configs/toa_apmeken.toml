@@ -107,7 +107,7 @@ huntRange = 25
 "param.npc_attack_type" = "category.attacktype_crush"
 "param.attackrate" = 4
 "param.poison_immunity" = 1
-"param.venom_immunity" = 1
+"param.venom_immunity" = 2
 
 [[npc]]
 id = "npc.toa_path_apmeken_baboon_melee_2"
@@ -127,7 +127,7 @@ huntRange = 25
 "param.npc_attack_type" = "category.attacktype_crush"
 "param.attackrate" = 4
 "param.poison_immunity" = 1
-"param.venom_immunity" = 1
+"param.venom_immunity" = 2
 
 [[npc]]
 id = "npc.toa_path_apmeken_baboon_ranged_1"
@@ -149,7 +149,7 @@ huntRange = 25
 "param.proj_travel" = "spotanim.toa_baboon_ranged_travel_1"
 "param.proj_type" = "projanim.toa_apmeken_thrown"
 "param.poison_immunity" = 1
-"param.venom_immunity" = 1
+"param.venom_immunity" = 2
 
 [[npc]]
 id = "npc.toa_path_apmeken_baboon_ranged_2"
@@ -171,7 +171,7 @@ huntRange = 25
 "param.proj_travel" = "spotanim.toa_baboon_ranged_travel_2"
 "param.proj_type" = "projanim.toa_apmeken_thrown"
 "param.poison_immunity" = 1
-"param.venom_immunity" = 1
+"param.venom_immunity" = 2
 
 [[npc]]
 id = "npc.toa_path_apmeken_baboon_magic_1"
@@ -193,7 +193,7 @@ huntRange = 25
 "param.proj_travel" = "spotanim.toa_baboon_magic_travel_1"
 "param.proj_type" = "projanim.toa_apmeken_magic"
 "param.poison_immunity" = 1
-"param.venom_immunity" = 1
+"param.venom_immunity" = 2
 
 [[npc]]
 id = "npc.toa_path_apmeken_baboon_magic_2"
@@ -215,7 +215,7 @@ huntRange = 25
 "param.proj_travel" = "spotanim.toa_baboon_magic_travel_1"
 "param.proj_type" = "projanim.toa_apmeken_magic"
 "param.poison_immunity" = 1
-"param.venom_immunity" = 1
+"param.venom_immunity" = 2
 
 [[npc]]
 id = "npc.toa_path_apmeken_baboon_shaman"
@@ -255,7 +255,7 @@ huntRange = 25
 "param.npc_attack_type" = "category.attacktype_crush"
 "param.attackrate" = 4
 "param.poison_immunity" = 1
-"param.venom_immunity" = 1
+"param.venom_immunity" = 2
 
 [[npc]]
 id = "npc.toa_path_apmeken_baboon_zombie"
@@ -270,7 +270,7 @@ attackRange = 1
 "param.death_anim" = "seq.npc_mandrill_despawn02"
 "param.deathanim_delay"=3
 "param.poison_immunity" = 1
-"param.venom_immunity" = 1
+"param.venom_immunity" = 2
 
 [[npc]]
 id = "npc.toa_path_apmeken_baboon_cursed"
@@ -285,7 +285,7 @@ attackRange = 0
 "param.death_anim" = "seq.npc_mandrill_despawn02"
 "param.deathanim_delay"=3
 "param.poison_immunity" = 1
-"param.venom_immunity" = 1
+"param.venom_immunity" = 2
 
 [[projectile]]
 isServerOnly = true
