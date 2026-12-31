@@ -20,6 +20,7 @@ crafting_thread_uses=65452
 crafting_tanner_prices=65451
 
 [gamevals.dbtable]
+ancient_ring=60240
 crafting_facilities=65506
 crafting_hand=65505
 crafting_tanning=65504
@@ -27,6 +28,10 @@ crafting_silver=65503
 crafting_gold=65502
 
 [gamevals.dbrow]
+ancient_ring_ultor=60840
+ancient_ring_venator=60841
+ancient_ring_bellator=60842
+ancient_ring_magus=60843
 crafting_spin_ball_of_wool=64130
 crafting_spin_bow_string=64129
 crafting_spin_crossbow_string=64128
@@ -101,6 +106,10 @@ crafting_mixed_hide_cape=64060
 crafting_mixed_hide_boots=64059
 crafting_mixed_hide_legs=64058
 crafting_mixed_hide_top=64057
+crafting_gem_pouch=63047
+crafting_gem_satchel=63048
+crafting_gem_tote=63049
+crafting_gem_sack=63050
 crafting_hard_leather_shield=64056
 crafting_snakeskin_shield=64055
 crafting_green_dhide_shield=64054
@@ -264,3 +273,4 @@ crafting_amulet_of_rancour=63896
 crafting_confliction_gauntlets=63895
 crafting_necklace_of_rupture=63894
 crafting_celastrus_battlestaff=63839
+crafting_etch_araxyte_fang=63617

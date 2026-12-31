@@ -1,0 +1,6 @@
+[[npc]]
+isServerOnly = true
+id = "npc.devious_monk_dead"
+inherit = "npc.devious_monk_dead"
+moveRestrict = "NoMove"
+wanderRange = 0

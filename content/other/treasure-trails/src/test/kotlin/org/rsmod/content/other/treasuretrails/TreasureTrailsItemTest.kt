@@ -18,6 +18,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.death.NpcDeathKillContext
 import org.rsmod.api.inv.storage.PlayerItemStorage
@@ -27,6 +29,7 @@ import org.rsmod.api.music.MusicRepository
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.player.bonus.WornBonuses
 import org.rsmod.api.player.dialogue.align.TextAlignment
+import org.rsmod.api.player.events.interact.HeldEquipEvents
 import org.rsmod.api.player.input.ResumePCountDialogInput
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.interact.NpcInteractions
@@ -49,6 +52,7 @@ import org.rsmod.api.table.cluehelper.CluehelperClueEmoteRow
 import org.rsmod.api.table.cluehelper.CluehelperClueSkillchallengeRow
 import org.rsmod.content.other.treasuretrails.ClueStash.search
 import org.rsmod.content.other.treasuretrails.TrailFlow.advance
+import org.rsmod.content.other.treasuretrails.TrailFlow.assign
 import org.rsmod.content.other.treasuretrails.TrailFlow.openBox
 import org.rsmod.content.other.treasuretrails.TrailFlow.openScrollCase
 import org.rsmod.content.other.treasuretrails.TrailFlow.openVessel
@@ -157,6 +161,70 @@ class TreasureTrailsItemTest {
         f.run { openBox(f.tier) }
         assertEquals(0, f.player.inv.count(f.box))
         assertEquals(1, f.player.inv.count(f.clue))
+    }
+
+    @Test
+    fun `Sherlock accepts a completed master whip task after a beginner box opens`() {
+        val f = Fixture(TrailTiers.MASTER)
+        val beginner = TrailTiers.tier(TrailTiers.BEGINNER)
+        val box = beginner.boxObj.symbol()
+        f.player.inv[0] = InvObj(f.clue, 1)
+        f.player.inv[1] = InvObj(box, 1)
+        f.startTrail(ClueChallengeTasks.EQUIP_WHIP, length = 3)
+        val whipTask = checkNotNull(TrailFlow.currentStep(f.player, f.tier))
+        f.equipChallengeWhip()
+
+        f.run { openBox(beginner) }
+        assertEquals(0, f.player.inv.count(box))
+        assertEquals(1, f.player.inv.count(checkNotNull(beginner.clueObj).symbol()))
+        val sherlock = f.npcFor(whipTask)
+        f.run { with(f.npcHook) { op(sherlock, InteractionOp.Op1) } }
+        assertEquals(1, f.state.progress)
+        assertNotEquals(whipTask.rowId, f.state.step)
+        assertEquals(1, f.player.inv.count(f.clue))
+        assertFalse(ClueChallengeTasks.isDone(f.player, whipTask))
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [false, true])
+    fun `resetting master requires the whip task again`(legacy: Boolean) {
+        val f = Fixture(TrailTiers.MASTER)
+        f.player.inv[0] = InvObj(f.clue, 1)
+        f.startTrail(ClueChallengeTasks.EQUIP_WHIP, length = 3)
+        val whipTask = checkNotNull(TrailFlow.currentStep(f.player, f.tier))
+        if (legacy) {
+            VarPlayerIntMapSetter.set(f.player, "varp.trail_challenge_done", whipTask.rowId)
+        } else {
+            f.equipChallengeWhip()
+        }
+        assertTrue(ClueChallengeTasks.isDone(f.player, whipTask))
+
+        TrailFlow.resetTrail(f.player, TrailTiers.tier(TrailTiers.ELITE))
+        assertTrue(ClueChallengeTasks.isDone(f.player, whipTask))
+
+        TrailFlow.resetTrail(f.player, f.tier)
+        f.startTrail(ClueChallengeTasks.EQUIP_WHIP, length = 3)
+        f.run { with(f.npcHook) { op(f.npcFor(whipTask), InteractionOp.Op1) } }
+        assertEquals(0, f.state.progress)
+        assertEquals(whipTask.rowId, f.state.step)
+    }
+
+    @Test
+    fun `an easy step preserves a completed elite challenge`() {
+        val f = Fixture(TrailTiers.EASY)
+        val elite = TrailTiers.tier(TrailTiers.ELITE)
+        val row = CluehelperClueSkillchallengeRow.getRow(ClueChallengeTasks.BURN_YEW)
+        val challenge = ClueSteps.step(row.rowId)
+        f.player.inv[0] = InvObj(TrailTiers.clueObjs(f.tier.difficulty).first(), 1)
+        f.player.inv[1] = InvObj(TrailTiers.clueObjs(elite.difficulty).first(), 1)
+        TrailState(f.player, f.tier).length = 3
+        assertTrue(f.access().assign(elite, challenge))
+        ClueChallengeTasks.complete(f.player, ClueChallengeTasks.BURN_YEW)
+
+        f.access().advance(f.tier)
+        assertEquals(1, f.state.progress)
+        assertEquals(row.rowId, TrailFlow.currentStep(f.player, elite)?.rowId)
+        assertTrue(ClueChallengeTasks.isDone(f.player, challenge))
     }
 
     @Test
@@ -349,7 +417,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `a stash unit stores and returns exactly the outfit`() {
         val f = Fixture(EASY)
-        val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT.asRSCM()))
+        val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT))
         val outfit = listOf("obj.plainstaff", "obj.studded_body", "obj.bronze_platelegs")
         outfit.forEachIndexed { slot, obj -> f.player.inv[slot] = InvObj(obj, 1) }
         f.player.inv[3] = InvObj(FILLER, 1)
@@ -373,7 +441,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `the barrows stash unit stores any one full set`() {
         val f = Fixture(MASTER)
-        val unit = checkNotNull(ServerCacheManager.getObject("loc.hh_master003".asRSCM()))
+        val unit = checkNotNull(ServerCacheManager.getObject("loc.hh_master003"))
         val set = listOf("barrows_verac_head", "barrows_verac_weapon", "barrows_verac_body", "barrows_verac_legs")
         set.forEachIndexed { slot, obj -> f.player.inv[slot] = InvObj("obj.$obj", 1) }
 
@@ -385,7 +453,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `a stash unit takes equipped pieces only when the setting is on and inventory comes first`() {
         val f = Fixture(EASY)
-        val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT.asRSCM()))
+        val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT))
         f.player.inv[0] = InvObj("obj.plainstaff", 1)
         f.player.worn[Wearpos.Torso.slot] = InvObj("obj.studded_body", 1)
         f.player.worn[Wearpos.Legs.slot] = InvObj("obj.bronze_platelegs", 1)
@@ -405,7 +473,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `a stash unit takes nothing from an incomplete outfit`() {
         val f = Fixture(EASY)
-        val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT.asRSCM()))
+        val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT))
         f.player.inv[0] = InvObj("obj.plainstaff", 1)
         f.player.inv[1] = InvObj("obj.studded_body", 1)
 
@@ -576,6 +644,43 @@ class TreasureTrailsItemTest {
                 f.player.inv.count(master.boxObj.symbol())
         assertEquals(1, received)
         assertTrue(tiers.none { ClueWatson.stored(f.player, it) })
+    }
+
+    @Test
+    fun `watson takes the medium clue instead of the earlier question scroll`() {
+        val f = Fixture(MEDIUM)
+        val challenge = TrailTiers.challengeObjs(MEDIUM).first().symbol()
+        val clue = TrailTiers.clueObjs(MEDIUM).first().symbol()
+        f.player.inv[0] = InvObj(challenge, 1)
+        f.state.length = 3
+
+        with(ClueWatson) {
+            assertFalse(f.access().give(f.tier))
+            assertFalse(stored(f.player, f.tier))
+            assertEquals(1, f.player.inv.count(challenge))
+            assertEquals(3, f.state.length)
+
+            f.player.inv[1] = InvObj(clue, 1)
+            assertTrue(f.access().give(f.tier))
+            assertTrue(stored(f.player, f.tier))
+        }
+        assertEquals(1, f.player.inv.count(challenge))
+        assertEquals(0, f.player.inv.count(clue))
+        assertEquals(0, f.state.length)
+    }
+
+    @Test
+    fun `watson takes Sherlock's skill challenge as an elite clue`() {
+        val f = Fixture(ELITE)
+        val challenge = "obj.trail_elite_skill_challenge"
+        f.player.inv[0] = InvObj(challenge, 1)
+
+        with(ClueWatson) {
+            assertFalse(f.access().give(TrailTiers.tier(MEDIUM)))
+            assertTrue(f.access().give(f.tier))
+            assertTrue(stored(f.player, f.tier))
+        }
+        assertEquals(0, f.player.inv.count(challenge))
     }
 
     @Test
@@ -808,6 +913,16 @@ class TreasureTrailsItemTest {
             state.step = stepId(step)
         }
 
+        fun equipChallengeWhip() {
+            with(ClueWhipChallenge()) {
+                ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
+            }
+            player.coords = CoordGrid(3409, 3573, 2)
+            val whip = TrailTiers.type("obj.abyssal_whip".asRSCM())
+            player.worn[Wearpos.RightHand.slot] = InvObj(whip, 1)
+            access().publish(HeldEquipEvents.WearposChange(player, Wearpos.RightHand, whip))
+        }
+
         fun completed(): Int = player.vars[TrailTiers.varp(tier.completedVarp)]
 
         fun openCasket() = with(rewards) { access().openCasket(tier) }
@@ -887,7 +1002,7 @@ class TreasureTrailsItemTest {
         }
 
         private fun inventory(type: String, size: Int) =
-            Inventory(checkNotNull(ServerCacheManager.getInventory(type.asRSCM())), arrayOfNulls(size))
+            Inventory(type, size)
     }
 
     private class RecordingClient : Client<Any, Any> {

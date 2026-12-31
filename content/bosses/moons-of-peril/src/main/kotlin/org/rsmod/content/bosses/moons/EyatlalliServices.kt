@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.moons
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MesAnimType
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
@@ -25,9 +23,9 @@ constructor(private val random: GameRandom, private val frozenWeapons: FrozenWea
     override fun ScriptContext.startup() {
         for (npc in NPCS) {
             onOpNpc1(npc) { talk(it.npc) }
-            val npcType = checkNotNull(ServerCacheManager.getNpc(npc.asRSCM(RSCMType.NPC)))
+            val npcType = checkNotNull(ServerCacheManager.getNpc(npc))
             for (obj in MoonsUniques.ALL) {
-                val objType = checkNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ)))
+                val objType = checkNotNull(ServerCacheManager.getItem(obj))
                 onOpNpcU(npcType, objType) { sacrifice(it.npc, obj) }
             }
         }
@@ -217,7 +215,7 @@ constructor(private val random: GameRandom, private val frozenWeapons: FrozenWea
     }
 
     private fun itemName(obj: String): String =
-        checkNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))).name
+        checkNotNull(ServerCacheManager.getItem(obj)).name
 
     private suspend fun Dialogue.chatEyatlalli(anim: MesAnimType, text: String) =
         chatNpcSpecific("Eyatlalli", HEAD, anim, text)

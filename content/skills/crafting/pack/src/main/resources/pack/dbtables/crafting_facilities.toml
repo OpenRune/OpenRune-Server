@@ -1,0 +1,258 @@
+[[dbtable.crafting_facilities]]
+isServerOnly = true
+serializer = "production"
+
+columnPreset = "crafting_product"
+
+[[dbrow.crafting_spin_ball_of_wool]]
+input = "obj.wool"
+statReq = ["stat.crafting", 1]
+xp = 25
+output = "obj.ball_of_wool"
+category = "Spin"
+section = "Spinning"
+
+[[dbrow.crafting_spin_bow_string]]
+input = "obj.flax"
+statReq = ["stat.crafting", 10]
+xp = 150
+output = "obj.bow_string"
+category = "Spin"
+section = "Spinning"
+
+[[dbrow.crafting_spin_crossbow_string]]
+input = "obj.xbows_sinew"
+statReq = ["stat.crafting", 10]
+xp = 150
+output = "obj.xbows_crossbow_string"
+category = "Spin"
+section = "Spinning"
+
+[[dbrow.crafting_spin_crossbow_string_roots]]
+input = "obj.oak_roots"
+statReq = ["stat.crafting", 10]
+xp = 150
+output = "obj.xbows_crossbow_string"
+category = "Spin"
+section = "Spinning"
+
+[[dbrow.crafting_spin_magic_string]]
+input = "obj.magic_roots"
+statReq = ["stat.crafting", 19]
+xp = 300
+output = "obj.magic_string"
+category = "Spin"
+section = "Spinning"
+
+[[dbrow.crafting_spin_rope]]
+input = "obj.yak_hair"
+statReq = ["stat.crafting", 30]
+xp = 250
+output = "obj.rope"
+category = "Spin"
+section = "Spinning"
+
+[[dbrow.crafting_spin_linen_yarn]]
+input = "obj.flax"
+statReq = ["stat.crafting", 12]
+xp = 160
+output = "obj.linen_yarn"
+category = "Spin"
+section = "Spinning"
+
+[[dbrow.crafting_spin_hemp_yarn]]
+input = "obj.hemp"
+statReq = ["stat.crafting", 39]
+xp = 600
+output = "obj.hemp_yarn"
+category = "Spin"
+section = "Spinning"
+
+[[dbrow.crafting_spin_cotton_yarn]]
+input = "obj.cotton_boll"
+statReq = ["stat.crafting", 73]
+xp = 1050
+output = "obj.cotton_yarn"
+category = "Spin"
+section = "Spinning"
+
+[[dbrow.crafting_weave_strip_of_cloth]]
+input = [["obj.ball_of_wool", 4]]
+statReq = ["stat.crafting", 10]
+xp = 120
+output = "obj.regicide_cloth"
+category = "Weave"
+section = "Weaving"
+
+[[dbrow.crafting_weave_bolt_of_linen]]
+input = [["obj.linen_yarn", 2]]
+statReq = ["stat.crafting", 12]
+xp = 200
+output = "obj.bolt_of_linen"
+category = "Weave"
+section = "Weaving"
+
+[[dbrow.crafting_weave_empty_sack]]
+input = [["obj.jute_fibre", 4]]
+statReq = ["stat.crafting", 21]
+xp = 380
+output = "obj.sack_empty"
+category = "Weave"
+section = "Weaving"
+
+[[dbrow.crafting_weave_drift_net]]
+input = [["obj.jute_fibre", 2]]
+statReq = ["stat.crafting", 26]
+xp = 550
+output = "obj.fossil_drift_net"
+category = "Weave"
+section = "Weaving"
+
+[[dbrow.crafting_weave_basket]]
+input = [["obj.willow_branch", 6]]
+statReq = ["stat.crafting", 36]
+xp = 560
+output = "obj.basket_empty"
+category = "Weave"
+section = "Weaving"
+ticks = 4
+
+[[dbrow.crafting_weave_bolt_of_canvas]]
+input = [["obj.hemp_yarn", 2]]
+statReq = ["stat.crafting", 39]
+xp = 750
+output = "obj.bolt_of_canvas"
+category = "Weave"
+section = "Weaving"
+
+[[dbrow.crafting_weave_bolt_of_cotton]]
+input = [["obj.cotton_yarn", 2]]
+statReq = ["stat.crafting", 73]
+xp = 1320
+output = "obj.bolt_of_cotton"
+category = "Weave"
+section = "Weaving"
+
+[[dbrow.crafting_shape_pot]]
+input = "obj.softclay"
+statReq = ["stat.crafting", 1]
+xp = 63
+output = "obj.pot_unfired"
+category = "Shape"
+section = "PotteryShaping"
+
+[[dbrow.crafting_shape_cup]]
+input = "obj.softclay"
+statReq = ["stat.crafting", 3]
+xp = 85
+output = [["obj.cup_unfired", 4]]
+category = "Shape"
+section = "PotteryShaping"
+
+[[dbrow.crafting_shape_pie_dish]]
+input = "obj.softclay"
+statReq = ["stat.crafting", 7]
+xp = 150
+output = "obj.piedish_unfired"
+category = "Shape"
+section = "PotteryShaping"
+
+[[dbrow.crafting_shape_bowl]]
+input = "obj.softclay"
+statReq = ["stat.crafting", 8]
+xp = 180
+output = "obj.bowl_unfired"
+category = "Shape"
+section = "PotteryShaping"
+
+[[dbrow.crafting_shape_plant_pot]]
+input = "obj.softclay"
+statReq = ["stat.crafting", 19]
+xp = 200
+output = "obj.plantpot_unfired"
+category = "Shape"
+section = "PotteryShaping"
+
+[[dbrow.crafting_shape_pot_lid]]
+input = "obj.softclay"
+statReq = ["stat.crafting", 25]
+xp = 200
+output = "obj.potlid_unfired"
+category = "Shape"
+section = "PotteryShaping"
+
+[[dbrow.crafting_fire_pot]]
+input = "obj.pot_unfired"
+statReq = ["stat.crafting", 1]
+xp = 63
+output = "obj.pot_empty"
+category = "Fire"
+section = "PotteryFiring"
+success_low = 180
+success_high = 789
+
+[[dbrow.crafting_fire_cup]]
+input = "obj.cup_unfired"
+statReq = ["stat.crafting", 1]
+xp = 85
+output = "obj.cup_empty"
+category = "Fire"
+section = "PotteryFiring"
+success_low = 180
+success_high = 789
+
+[[dbrow.crafting_fire_pie_dish]]
+input = "obj.piedish_unfired"
+statReq = ["stat.crafting", 7]
+xp = 100
+output = "obj.piedish"
+category = "Fire"
+section = "PotteryFiring"
+success_low = 180
+success_high = 789
+
+[[dbrow.crafting_fire_bowl]]
+input = "obj.bowl_unfired"
+statReq = ["stat.crafting", 8]
+xp = 150
+output = "obj.bowl_empty"
+category = "Fire"
+section = "PotteryFiring"
+success_low = 180
+success_high = 789
+
+[[dbrow.crafting_fire_plant_pot]]
+input = "obj.plantpot_unfired"
+statReq = ["stat.crafting", 19]
+xp = 175
+output = "obj.plantpot_empty"
+category = "Fire"
+section = "PotteryFiring"
+success_low = 180
+success_high = 789
+
+[[dbrow.crafting_fire_pot_lid]]
+input = "obj.potlid_unfired"
+statReq = ["stat.crafting", 25]
+xp = 200
+output = "obj.potlid"
+category = "Fire"
+section = "PotteryFiring"
+success_low = 180
+success_high = 789
+
+[[dbrow.crafting_molten_glass]]
+input = ["obj.bucket_sand", "obj.soda_ash"]
+statReq = ["stat.crafting", 1]
+xp = 200
+output = ["obj.molten_glass", "obj.bucket_empty"]
+category = "Smelt"
+section = "GlassSmelting"
+
+[[dbrow.crafting_fill_bucket_sand]]
+input = "obj.bucket_empty"
+statReq = ["stat.crafting", 1]
+xp = 0
+output = "obj.bucket_sand"
+category = "Fill"
+section = "SandPit"

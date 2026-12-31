@@ -1,7 +1,6 @@
 package org.rsmod.content.quest.area.lumbridge
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
@@ -90,7 +89,7 @@ class CooksAssistantInteractionTest {
     }
 
     private fun bottomless(uses: Int): InvObj {
-        val inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
+        val inv = Inventory("inv.inv", 28)
         inv[0] = InvObj(MilkSources.BUCKET_EMPTY)
         ObjChargeManager().addCharges(inv, 0, uses, MilkSources.USES, MilkSources.MAX_USES)
         return checkNotNull(inv[0])
@@ -190,8 +189,8 @@ class CooksAssistantInteractionTest {
             coords = CoordGrid(3207, 3214, 0)
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
         }
 
         val script = CooksAssistant()

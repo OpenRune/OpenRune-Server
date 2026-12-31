@@ -6,10 +6,10 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.isOnQuest
+import org.rsmod.content.drops.isOnTaskFor
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -46,16 +46,20 @@ public val mossGiantIorwerthDungeonDropTable: RSDropTable<Player, DropRollItem> 
 
         5 weight SharedDropTables.herb
         4 weight SharedDropTables.gem
-        35 weight nothing()
+        35 weight SharedDropTables.uncommonSeed
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 4 weight "obj.rag_moss_giant_bone" count 1 condition {
+        1 outOf 1 weight "obj.rag_moss_giant_bone" count 1 condition {
             player -> player.isOnQuest("quest_ragandboneman2")
         }
-        1 outOf 24 weight "obj.arceuus_corpse_giant" count 1
+        1 outOf 24 weight "obj.arceuus_corpse_giant_initial" count 1
         1 outOf 24 weight "obj.prif_crystal_shard" count 3..5
-        // Drops Need Manual (rate): The mossy key drop rate is increased to 1/40 if the player is assigned moss giants as a Slayer task.
-        1 outOf 120 weight "obj.mossy_key" count 1
+        1 outOf 40 weight "obj.mossy_key" count 1 killCondition { player, npc, _ ->
+            player.isOnTaskFor(npc)
+        }
+        1 outOf 120 weight "obj.mossy_key" count 1 killCondition { player, npc, _ ->
+            !player.isOnTaskFor(npc)
+        }
         1 outOf 400 weight "obj.dorgesh_construction_bone" count 1
         1 outOf 5000 weight "obj.champions_challenge_giant" count 1
         1 outOf 5013 weight "obj.dorgesh_construction_bone_curved" count 1

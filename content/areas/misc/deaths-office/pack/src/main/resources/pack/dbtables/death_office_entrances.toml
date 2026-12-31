@@ -1,0 +1,38 @@
+[[dbtable.death_office_entrances]]
+isServerOnly = true
+
+[columns]
+entrance = "LOC"
+exit = "COORDGRID"
+
+[[dbrow.death_office_entrance_lumbridge]]
+entrance = "loc.death_office_access_grave"
+exit = [3238, 3194, 0]
+
+[[dbrow.death_office_entrance_ferox]]
+entrance = "loc.wildhub_death_entrance"
+exit = [3126, 3629, 0]
+
+[[dbrow.death_office_entrance_falador]]
+entrance = "loc.death_office_access_whitecoffin"
+exit = [2964, 3331, 0]
+
+[[dbrow.death_office_entrance_seers]]
+entrance = "loc.death_office_access_browngrave"
+exit = [2715, 3466, 0]
+
+[[dbrow.death_office_entrance_edgeville]]
+entrance = "loc.death_office_access_coffin"
+exit = [3096, 3475, 0]
+
+[[dbrow.death_office_entrance_kourend]]
+entrance = "loc.kourend_death_entrance"
+exit = [1622, 3663, 0]
+
+[[dbrow.death_office_entrance_prifddinas]]
+entrance = "loc.death_office_access_prif"
+exit = [3256, 6118, 0]
+
+[[dbrow.death_office_entrance_civitas]]
+entrance = "loc.civitas_death_entrance"
+exit = [1654, 3135, 0]

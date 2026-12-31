@@ -1,0 +1,81 @@
+name: Report Dependency Issues
+
+on:
+  workflow_run:
+    workflows: ["PR Checks"]
+    types: [completed]
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  report:
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' &&
+      (github.event.workflow_run.event == 'pull_request' ||
+       github.event.workflow_run.event == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # Treat artifacts as data. This job never checks out or runs PR code.
+      - name: Comment on dependency issues
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          RUN_HEAD: ${{ github.event.workflow_run.head_sha }}
+          RUN_HEAD_REPO: ${{ github.event.workflow_run.head_repository.id }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          report_dir="$RUNNER_TEMP/module-deps"
+          if ! gh run download "$RUN_ID" --name "module-deps-$RUN_ATTEMPT" --dir "$report_dir"; then
+            echo "No dependency report was uploaded for this run."
+            exit 0
+          fi
+
+          [[ -f "$report_dir/pr-number.txt" && ! -L "$report_dir/pr-number.txt" ]]
+          [[ -f "$report_dir/report.txt" && ! -L "$report_dir/report.txt" ]]
+          pr_number=$(head -c 20 "$report_dir/pr-number.txt")
+          [[ "$pr_number" =~ ^[1-9][0-9]{0,9}$ ]] || exit 1
+
+          # Fork workflow_run events may omit pull_requests. Verify the artifact's
+          # PR number against GitHub and skip reports for superseded commits.
+          if ! gh api "repos/$GH_REPO/pulls/$pr_number" |
+            jq -e --arg sha "$RUN_HEAD" --arg repo "$RUN_HEAD_REPO" \
+              '.state == "open" and .head.sha == $sha and (.head.repo.id | tostring) == $repo' > /dev/null; then
+            exit 0
+          fi
+
+          if [[ ! -s "$report_dir/report.txt" ]]; then
+            exit 0
+          fi
+
+          marker='<!-- openrune-check-module-deps -->'
+          {
+            echo "$marker"
+            echo "## Dependency declarations need a change"
+            echo
+            printf 'Commit `%s` · [Full log](%s)\n\n' "$RUN_HEAD" "$RUN_URL"
+            # Indent untrusted text as code so paths cannot inject Markdown or mentions.
+            head -c 10000 "$report_dir/report.txt" | tr '\r' ' ' | sed 's/^/    /'
+            echo
+            echo "Run \`python3 tools/scripts/check_module_deps.py --include-worktree\` locally to recheck."
+          } > "$RUNNER_TEMP/module-deps-comment.md"
+
+          comment_id=$(gh api --paginate "repos/$GH_REPO/issues/$pr_number/comments" |
+            jq -r --arg marker "$marker" \
+              '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith($marker))) | .id' |
+            tail -1)
+          if [[ -n "$comment_id" ]]; then
+            gh api --method PATCH "repos/$GH_REPO/issues/comments/$comment_id" \
+              -F "body=@$RUNNER_TEMP/module-deps-comment.md" > /dev/null
+          else
+            gh pr comment "$pr_number" --body-file "$RUNNER_TEMP/module-deps-comment.md"
+          fi

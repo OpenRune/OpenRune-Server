@@ -192,11 +192,11 @@ shared = "gem"
 
 [[main.entries]]
 weight = 1
-nothing = true
+shared = "talisman"
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_dagganoth_bone"
 count = 1
 quest = "quest_ragandboneman2"
@@ -205,7 +205,7 @@ quest_mode = "during"
 [[tertiary]]
 numerator = 1
 denominator = 20
-obj = "obj.arceuus_corpse_dagannoth"
+obj = "obj.arceuus_corpse_dagannoth_initial"
 count = 1
 
 [[tertiary]]
@@ -223,6 +223,3 @@ clue = "hard"
 numerator = 1
 denominator = 712
 clue = "elite"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (1 weight)

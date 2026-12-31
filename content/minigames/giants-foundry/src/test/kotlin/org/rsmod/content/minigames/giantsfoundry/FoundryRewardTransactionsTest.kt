@@ -1,7 +1,6 @@
 package org.rsmod.content.minigames.giantsfoundry
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.util.Wearpos
 import io.mockk.every
 import io.mockk.mockk
@@ -323,9 +322,7 @@ class FoundryRewardTransactionsTest {
 
         fun output(): String = client.messages.joinToString("\n")
 
-        private fun inventory(name: String, size: Int) = Inventory(
-            checkNotNull(ServerCacheManager.getInventory(name.asRSCM())), arrayOfNulls(size),
-        )
+        private fun inventory(name: String, size: Int) = Inventory(name, size)
 
         private fun invoke(block: () -> Any?): Any? = try {
             block()

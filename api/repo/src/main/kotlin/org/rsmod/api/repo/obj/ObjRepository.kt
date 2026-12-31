@@ -1,6 +1,7 @@
 package org.rsmod.api.repo.obj
 
 import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
@@ -24,18 +25,17 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
     private val delDurations = ArrayDeque<ObjDelDuration>()
     private val addDelayed = ConcurrentLinkedQueue<ObjAddDelayed>()
 
-    public fun add(obj: Obj, duration: Int, reveal: Int = DEFAULT_REVEAL_DELAY): Boolean {
+    public fun add(obj: Obj, duration: Int, reveal: Int? = null): Boolean {
         val register = register(obj, duration, reveal)
         return register.isSuccess()
     }
 
-    private fun register(obj: Obj, duration: Int, reveal: Int): ObjRegistryResult.Add {
+    private fun register(obj: Obj, duration: Int, revealDelay: Int?): ObjRegistryResult.Add {
         require(obj.count > 0) { "Obj must have a `count` higher than 0: $obj" }
+        val reveal = revealDelay ?: obj.defaultReveal()
         obj.setTimers(mapClock.cycle, mapClock + reveal, mapClock + duration)
         val register = registry.add(obj)
         when (register) {
-            // TODO: Check how the duration is supposed to be calculated. Does it take the
-            //  greater duration comparing the existing obj vs `duration` input from this call?
             is ObjRegistryResult.Add.Merge -> updateDurations(register.merged, duration, reveal)
             is ObjRegistryResult.Add.Split -> addDurations(register.split, duration, reveal)
             is ObjRegistryResult.Add.Stack -> addDuration(obj, duration, reveal)
@@ -53,7 +53,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
         duration: Int,
         receiver: Player? = null,
         count: Int = 1,
-        reveal: Int = DEFAULT_REVEAL_DELAY,
+        reveal: Int? = null,
     ): Obj {
         return add(RSCM.getReverseMapping(RSCMType.OBJ, type.id), coords, duration, receiver, count, reveal)
     }
@@ -64,7 +64,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
         duration: Int,
         receiver: Player? = null,
         count: Int = 1,
-        reveal: Int = DEFAULT_REVEAL_DELAY,
+        reveal: Int? = null,
     ): Obj {
         val obj =
             if (receiver != null) {
@@ -81,7 +81,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
         coords: CoordGrid,
         duration: Int,
         receiver: Player? = null,
-        reveal: Int = DEFAULT_REVEAL_DELAY,
+        reveal: Int? = null,
     ): Obj {
         val obj =
             if (receiver != null) {
@@ -106,7 +106,10 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
         return true
     }
 
-    private fun Obj.respawnRate(): Int = getObj(this).respawnRate
+    private fun Obj.defaultReveal(): Int =
+        if (isPrivate && !getObj(this).tradeable) Obj.NO_TIMER else DEFAULT_REVEAL_DELAY
+
+    private fun Obj.respawnRate(): Int = (getObj(this).respawnRate - 1).coerceAtLeast(0)
 
     private fun Obj.canRespawn(): Boolean = scope == ObjScope.Perm
 
@@ -119,6 +122,11 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
     public fun findAll(zone: ZoneKey): Sequence<Obj> = registry.findAll(zone)
 
     public fun findAll(coords: CoordGrid): Sequence<Obj> = registry.findAll(coords)
+
+    public fun containsOwned(type: String, player: Player): Boolean {
+        val ownerId = player.observerUUID ?: return false
+        return registry.containsOwned(type.asRSCM(RSCMType.OBJ), ownerId)
+    }
 
     private fun addDurations(objs: Iterable<Obj>, duration: Int, reveal: Int) {
         for (obj in objs) {
@@ -141,7 +149,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
             return
         }
         val oldDuration = addDurations.firstOrNull { it.obj === obj } ?: return
-        oldDuration.triggerCycle = mapClock + newDuration
+        oldDuration.triggerCycle = maxOf(oldDuration.triggerCycle, mapClock + newDuration)
         oldDuration.revealCycle = mapClock + newReveal
         obj.setTimers(mapClock.cycle, oldDuration.revealCycle, oldDuration.triggerCycle)
     }

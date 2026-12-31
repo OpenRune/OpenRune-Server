@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.runiteshop"
-name = "Scavvo's Rune Store"
+name = "Scavvo's Rune Store."
 
 scope = "Shared"
 stack = "Always"

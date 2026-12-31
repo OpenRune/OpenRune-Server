@@ -79,10 +79,7 @@ class CookingEvents @Inject constructor(
     }
 
     private suspend fun ProtectedAccess.canUseRange(surface: CookingSurface.Range): Boolean {
-        if (surface.rangeType != RangeType.LUMBRIDGE) return true
-        if (QuestRequirements.hasCompleted(player, "quest_cooksassistant")) return true
-        startDialogue { chatNpcSpecific("Cook", "npc.cook", angry, "Hey, who said you could use that?") }
-        return false
+        return surface.rangeType != RangeType.LUMBRIDGE || canUseLumbridgeRange()
     }
 
     private fun ProtectedAccess.burnReduction(surface: CookingSurface, food: CookingFoodsRow): Int {
@@ -115,11 +112,6 @@ class CookingEvents @Inject constructor(
             player.cookingLvl,
             food.input.internalName,
         )
-    }
-
-    private fun ProtectedAccess.hasCookingCape(): Boolean {
-        return "obj.skillcape_cooking" in player.worn ||
-            "obj.skillcape_cooking_trimmed" in player.worn
     }
 
     private fun cookAnim(surface: CookingSurface) =
@@ -201,8 +193,7 @@ class CookingEvents @Inject constructor(
             return
         }
         anim(cookAnim(surface))
-        val cycle = player.skillCycles("stat.cooking", food.cookTicks ?: DEFAULT_COOK_TICKS)
-        weakQueue("queue.cooking_cook", cycle, CookTask(food, surface, amount, 0))
+        weakQueue("queue.cooking_cook", 1, CookTask(food, surface, amount, 0))
     }
 
     private fun ProtectedAccess.processCookTick(task: CookTask) {
@@ -220,8 +211,9 @@ class CookingEvents @Inject constructor(
         val cooked = task.cooked + 1
         if (cooked < task.amount && inv.contains(food.raw.internalName)) {
             anim(cookAnim(task.surface))
-            val cycle = maxOf(food.cookTicks ?: DEFAULT_COOK_TICKS, MIN_REQUEUE_TICKS)
-            val delay = player.skillCycles("stat.cooking", cycle)
+            val cycle = player.skillCycles("stat.cooking", food.cookTicks ?: DEFAULT_COOK_TICKS)
+            // Keep the first short interval; later queues compensate for the same-pass decrement.
+            val delay = maxOf(cycle + if (cooked == 1) 0 else 1, MIN_REQUEUE_TICKS)
             weakQueue("queue.cooking_cook", delay, CookTask(food, task.surface, task.amount, cooked))
         }
     }
@@ -245,7 +237,8 @@ class CookingEvents @Inject constructor(
         if (burned) {
             spam("You accidentally burn the ${food.cooked.name.lowercase()}.")
         } else {
-            spam("You successfully cook the ${food.cooked.name.lowercase()}.")
+            val article = food.successArticle ?: "the"
+            spam("You successfully cook $article ${food.cooked.name.lowercase()}.")
         }
     }
 
@@ -264,4 +257,15 @@ class CookingEvents @Inject constructor(
 
         const val COOK_QUANTITY_VARP = "varp.cooking_skillmulti_quantity"
     }
+}
+
+internal suspend fun ProtectedAccess.canUseLumbridgeRange(): Boolean {
+    if (QuestRequirements.hasCompleted(player, "quest_cooksassistant")) return true
+    startDialogue { chatNpcSpecific("Cook", "npc.cook", angry, "Hey, who said you could use that?") }
+    return false
+}
+
+internal fun ProtectedAccess.hasCookingCape(): Boolean {
+    return "obj.skillcape_cooking" in player.worn ||
+        "obj.skillcape_cooking_trimmed" in player.worn
 }

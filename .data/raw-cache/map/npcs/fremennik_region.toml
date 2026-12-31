@@ -44,7 +44,7 @@ coords = "0_40_60_56_19"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_40_60_36_20"
+coords = "0_40_60_35_19"
 
 [[spawn]]
 npc = "npc.macaroni_penguin"
@@ -406,7 +406,7 @@ coords = "0_36_59_58_58"
 
 [[spawn]]
 npc = "npc.frisb_n_brg_grd_troll"
-coords = "0_36_59_12_57"
+coords = "0_36_59_19_57"
 
 [[spawn]]
 npc = "npc.frisb_n_brg_grd_troll"
@@ -638,7 +638,7 @@ coords = "0_42_58_24_7"
 
 [[spawn]]
 npc = "npc.horror_rockcrab_inactive"
-coords = "0_42_58_28_9"
+coords = "0_42_58_32_13"
 
 [[spawn]]
 npc = "npc.horror_rockcrab_small_inactive"
@@ -650,7 +650,7 @@ coords = "0_42_58_17_13"
 
 [[spawn]]
 npc = "npc.horror_rockcrab_small_inactive"
-coords = "0_42_58_23_3"
+coords = "0_42_58_26_6"
 
 [[spawn]]
 npc = "npc.horror_rockcrab_small_inactive"
@@ -658,15 +658,11 @@ coords = "0_42_58_24_13"
 
 [[spawn]]
 npc = "npc.horror_rockcrab_small_inactive"
-coords = "0_42_58_31_7"
+coords = "0_42_58_32_10"
 
 [[spawn]]
 npc = "npc.horror_rockcrab_small_inactive"
 coords = "0_42_58_6_12"
-
-[[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_41_56_30_25"
 
 [[spawn]]
 npc = "npc.mdaughter_eagle"
@@ -857,22 +853,6 @@ npc = "npc.0_37_59_tuna"
 coords = "0_37_59_54_13"
 
 [[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_37_59_25_25"
-
-[[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_37_59_37_32"
-
-[[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_37_59_45_27"
-
-[[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_37_59_45_43"
-
-[[spawn]]
 npc = "npc.fris_mine_guard"
 coords = "0_37_59_30_38"
 
@@ -938,7 +918,7 @@ coords = "2_37_59_4_25"
 
 [[spawn]]
 npc = "npc.frisd_izso_viking_woman1"
-coords = "0_37_59_22_25"
+coords = "0_37_59_25_26"
 
 [[spawn]]
 npc = "npc.frisd_izso_viking_woman2"
@@ -1314,7 +1294,7 @@ coords = "0_39_60_22_25"
 
 [[spawn]]
 npc = "npc.misc_sailor"
-coords = "0_40_60_21_7"
+coords = "0_40_60_17_12"
 
 [[spawn]]
 npc = "npc.misc_smithy"
@@ -1354,7 +1334,7 @@ coords = "0_39_60_15_14"
 
 [[spawn]]
 npc = "npc.penguin"
-coords = "0_39_60_3_53"
+coords = "0_39_60_5_56"
 
 [[spawn]]
 npc = "npc.penguin"
@@ -1420,7 +1400,7 @@ coords = "0_43_57_33_10"
 
 [[spawn]]
 npc = "npc.mdaughter_goat"
-coords = "0_43_57_61_39"
+coords = "0_43_57_58_39"
 
 [[spawn]]
 npc = "npc.mdaughter_goat2"
@@ -1457,22 +1437,6 @@ coords = "0_43_57_13_28"
 [[spawn]]
 npc = "npc.deadman_banker_neitiznot"
 coords = "0_36_59_35_31"
-
-[[spawn]]
-npc = "npc.deadman_banker_neitiznot_model"
-coords = "0_36_59_33_31"
-
-[[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_36_59_28_25"
-
-[[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_36_59_39_34"
-
-[[spawn]]
-npc = "npc.deadman_guard_ja"
-coords = "0_36_59_53_23"
 
 [[spawn]]
 npc = "npc.fris_r_burgher"
@@ -1717,34 +1681,6 @@ npc = "npc.chicken_brown"
 coords = "0_41_57_57_15"
 
 [[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_16_8"
-
-[[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_19_31"
-
-[[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_39_8"
-
-[[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_46_27"
-
-[[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_48_60"
-
-[[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_54_47"
-
-[[spawn]]
-npc = "npc.deadman_guard_rellekka"
-coords = "0_41_57_60_9"
-
-[[spawn]]
 npc = "npc.fat_cow_dumby_npc"
 coords = "0_41_57_54_22"
 
@@ -1855,10 +1791,6 @@ coords = "0_41_57_34_52"
 [[spawn]]
 npc = "npc.olaf_ingrid"
 coords = "0_41_57_46_14"
-
-[[spawn]]
-npc = "npc.olaf_volf"
-coords = "0_41_57_35_50"
 
 [[spawn]]
 npc = "npc.rooftops_bigredjapan"
@@ -2140,3 +2072,30 @@ coords = "0_41_57_39_46"
 
 ## Thorvald the Warrior End
 
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_40_57_50_43"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_40_57_52_37"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_41_57_14_47"
+
+[[spawn]]
+npc = "npc.seagull"
+coords = "0_41_57_18_56"
+
+[[spawn]]
+npc = "npc.shepard_wander_multi"
+coords = "0_42_57_29_48"
+
+[[spawn]]
+npc = "npc.viking_ant_hambling"
+coords = "0_41_57_33_30"
+
+[[spawn]]
+npc = "npc.olaf_volf_multi"
+coords = "0_41_57_35_50"

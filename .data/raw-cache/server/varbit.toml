@@ -406,6 +406,13 @@ endBit = 0
 
 [[varbit]]
 isServerOnly = true
+id = "varbit.herblore_amulet_chemistry_charges"
+varp = "varp.herblore_amulet_chemistry"
+startBit = 1
+endBit = 3
+
+[[varbit]]
+isServerOnly = true
 id = "varbit.slayer_combat_check"
 varp = "varp.slayer_player_state"
 startBit = 0
@@ -570,14 +577,14 @@ isServerOnly = true
 id = "varbit.drew_sandstone_bucket_sand"
 varp = "varp.drew_sandstone"
 startBit = 0
-endBit = 16
+endBit = 15
 
 [[varbit]]
 isServerOnly = true
 id = "varbit.drew_sandstone_empty_buckets"
 varp = "varp.drew_sandstone"
 startBit = 16
-endBit = 32
+endBit = 31
 
 [[varbit]]
 isServerOnly = true
@@ -669,3 +676,73 @@ id = "varbit.gauntlet_spoken_to_bryn"
 varp = "varp.gauntlet_flags"
 startBit = 0
 endBit = 0
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.mm_station_active"
+varp = "varp.mm_lab_temp"
+startBit = 0
+endBit = 1
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.mm_station_clicked"
+varp = "varp.mm_lab_temp"
+startBit = 2
+endBit = 2
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.mm_station_hits"
+varp = "varp.mm_lab_temp"
+startBit = 3
+endBit = 4
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.mm_station_cue_progress"
+varp = "varp.mm_lab_temp"
+startBit = 5
+endBit = 7
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.mm_station_window"
+varp = "varp.mm_lab_temp"
+startBit = 8
+endBit = 9
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.mm_station_retry_in"
+varp = "varp.mm_lab_temp"
+startBit = 10
+endBit = 12
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.mm_station_retried"
+varp = "varp.mm_lab_temp"
+startBit = 13
+endBit = 13
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.mm_digweed_threshold"
+varp = "varp.mm_lab_temp"
+startBit = 14
+endBit = 17
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.mm_digweed_due"
+varp = "varp.mm_lab_temp"
+startBit = 18
+endBit = 22
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.mm_digweed_life"
+varp = "varp.mm_lab_temp"
+startBit = 23
+endBit = 28

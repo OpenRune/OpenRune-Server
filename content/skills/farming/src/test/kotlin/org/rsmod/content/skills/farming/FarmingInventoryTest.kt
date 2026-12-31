@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ObjectServerType
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.coroutines.Continuation
@@ -60,6 +61,52 @@ class FarmingInventoryTest {
             val saved = PatchState.unpack((3 shl 28) or (index + 1))
             assertEquals("obj.${seed}_seed", saved.crop?.seed)
         }
+    }
+
+    @Test
+    fun `magic secateurs save lives from inventory or worn equipment`() {
+        for (worn in listOf(false, true)) {
+            val f = Fixture("guam", rolls = listOf(85))
+            val pending = f.grown(lives = 1)
+            f.fill()
+            f.player.inv[0] = null
+            if (worn) f.player.worn[3] = InvObj(MAGIC_SECATEURS) else f.player.inv[1] = InvObj(MAGIC_SECATEURS)
+            f.op()
+            assertEquals(1, f.count(f.crop.produce))
+            assertEquals(pending, f.state())
+            assertEquals(125, f.xp())
+        }
+    }
+
+    @Test
+    fun `bounty amulet saves two seeds on a lucky allotment plant and spends one charge`() {
+        val f = Fixture("potato", rolls = listOf(0))
+        f.state(PatchState().empty())
+        f.give(f.crop.seed, 3)
+        f.give(DIBBER)
+        f.player.worn[2] = InvObj(FarmingEquipment.BOUNTY)
+        f.use(f.crop.seed)
+        assertEquals(2, f.count(f.crop.seed))
+        assertEquals(f.crop.index, f.state().cropIndex)
+        assertEquals(1, f.player.vars[FarmingEquipment.BOUNTY_USES])
+        assertEquals(listOf(4), f.random.bounds)
+    }
+
+    @Test
+    fun `filling a pot needs a trowel and an empty weeded patch`() {
+        val f = Fixture("guam")
+        f.state(PatchState().empty())
+        f.give("obj.plantpot_empty", 2)
+        f.use("obj.plantpot_empty")
+        assertEquals(2, f.count("obj.plantpot_empty"))
+        f.give("obj.gardening_trowel")
+        f.use("obj.plantpot_empty")
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(1, f.count("obj.plantpot_compost"))
+        f.state(PatchState(weeds = 2))
+        f.use("obj.plantpot_empty")
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(0, f.xp())
     }
 
     @Test
@@ -466,6 +513,117 @@ class FarmingInventoryTest {
     }
 
     @Test
+    fun `planting a sapling needs a spade returns the empty pot and awards no XP`() {
+        val f = Fixture("oak tree")
+        f.state(PatchState().empty())
+        f.give(f.crop.seed)
+        f.give(DIBBER)
+        f.use(f.crop.seed)
+        assertEquals(PatchState().empty(), f.state())
+        assertEquals(1, f.count(f.crop.seed))
+        f.give(SPADE)
+        f.use(f.crop.seed)
+        assertEquals(f.crop.index, f.state().cropIndex)
+        assertEquals(0, f.count(f.crop.seed))
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(0, f.xp())
+        f.give(f.crop.seed)
+        f.use(f.crop.seed)
+        assertEquals(1, f.count(f.crop.seed))
+        assertEquals(1, f.plants.size)
+    }
+
+    @Test
+    fun `planting a sapling in a full inventory swaps it for the pot in place`() {
+        val f = Fixture("oak tree")
+        f.state(PatchState().empty())
+        f.fill()
+        f.player.inv[0] = InvObj(f.crop.seed)
+        f.use(f.crop.seed)
+        assertEquals(f.crop.index, f.state().cropIndex)
+        assertEquals(0, f.count(f.crop.seed))
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(27, f.count(SPADE))
+    }
+
+    @Test
+    fun `planting preserves earlier gaps and duplicate saplings`() {
+        val f = Fixture("oak tree")
+        f.state(PatchState().empty())
+        f.player.inv[1] = InvObj(SPADE)
+        f.player.inv[2] = InvObj(f.crop.seed)
+        f.player.inv[5] = InvObj(f.crop.seed)
+        f.startUse(f.crop.seed, selectedSlot = 5)
+        f.finish()
+        assertEquals(null, f.player.inv[0])
+        assertEquals(InvObj(f.crop.seed), f.player.inv[2])
+        assertEquals(InvObj("obj.plantpot_empty"), f.player.inv[5])
+        assertEquals(1, f.count(f.crop.seed))
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(f.crop.index, f.state().cropIndex)
+        assertEquals(0, f.xp())
+        f.startUse(f.crop.seed, selectedSlot = 2)
+        f.finish()
+        assertEquals(1, f.count(f.crop.seed))
+        assertEquals(1, f.count("obj.plantpot_empty"))
+        assertEquals(1, f.plants.size)
+    }
+
+    @Test
+    fun `changed selected sapling during planting leaves duplicates and patch untouched`() {
+        for (replacement in listOf(null, InvObj(SPADE))) {
+            val f = Fixture("oak tree")
+            val empty = PatchState().empty()
+            f.state(empty)
+            f.player.inv[1] = InvObj(SPADE)
+            f.player.inv[2] = InvObj(f.crop.seed)
+            f.player.inv[5] = InvObj(f.crop.seed)
+            f.startUse(f.crop.seed, selectedSlot = 5)
+            f.player.inv[5] = replacement
+            f.finish()
+            assertEquals(replacement, f.player.inv[5])
+            assertEquals(InvObj(f.crop.seed), f.player.inv[2])
+            assertEquals(1, f.count(f.crop.seed))
+            assertEquals(0, f.count("obj.plantpot_empty"))
+            assertEquals(empty, f.state())
+            assertEquals(0, f.xp())
+            assertTrue(f.plants.isEmpty())
+        }
+    }
+
+    @Test
+    fun `check-health pays check and planting XP once and makes the tree choppable`() {
+        val f = Fixture("oak tree")
+        f.grown()
+        f.op()
+        assertEquals(Phase.CHECKED, f.state().phase)
+        assertEquals(Math.round((f.crop.checkXp + f.crop.plantXp) * 10).toInt(), f.xp())
+        val checked = f.state()
+        f.op()
+        coVerify(exactly = 1) { with(f.treeChop) { any<ProtectedAccess>().chop(any(), any(), any()) } }
+        assertEquals(checked, f.state())
+        assertEquals(Math.round((f.crop.checkXp + f.crop.plantXp) * 10).toInt(), f.xp())
+        assertEquals(1, f.checks.size)
+    }
+
+    @Test
+    fun `an unfinished diseased or dead tree cannot be checked and a dead one pays planting XP when cleared`() {
+        val f = Fixture("oak tree")
+        for (state in listOf(f.planted().copy(stage = 1), f.planted().copy(stage = f.crop.stages, health = Health.DISEASED))) {
+            f.state(state)
+            f.op()
+            assertEquals(state, f.state())
+            assertEquals(0, f.xp())
+        }
+        val dead = f.planted().copy(stage = 2, health = Health.DEAD)
+        f.state(dead)
+        f.give(SPADE)
+        f.op()
+        assertEquals(dead.empty(), f.state())
+        assertEquals((f.crop.plantXp * 10).toInt(), f.xp())
+    }
+
+    @Test
     fun `inspect never consumes cures or harvests produce or clears dead crops`() {
         val f = Fixture("guam")
         f.give(PLANT_CURE)
@@ -724,6 +882,152 @@ class FarmingInventoryTest {
         assertEquals(0, f.count(f.crop.produce))
     }
 
+    @Test
+    fun `scarecrow item use refuses missing source and wrong patch without an event`() {
+        val flower = Fixture("marigold")
+        val empty = PatchState().empty()
+        flower.state(empty)
+        repeat(2) { flower.use(FarmingScarecrow.SCARECROW) }
+        assertEquals(empty, flower.state())
+        assertEquals(0, flower.count(FarmingScarecrow.SCARECROW))
+        assertEquals(0, flower.xp())
+        assertTrue(flower.scarecrows.isEmpty())
+
+        val herb = Fixture("guam")
+        herb.state(empty)
+        herb.give(FarmingScarecrow.SCARECROW)
+        repeat(2) { herb.use(FarmingScarecrow.SCARECROW) }
+        assertEquals(empty, herb.state())
+        assertEquals(1, herb.count(FarmingScarecrow.SCARECROW))
+        assertEquals(0, herb.xp())
+        assertTrue(herb.scarecrows.isEmpty())
+    }
+
+    @Test
+    fun `scarecrow placement rejects weedy and planted patches and consumes exactly one on weeded soil`() {
+        val f = Fixture("marigold")
+        f.give(FarmingScarecrow.SCARECROW)
+        for (state in listOf(PatchState(weeds = 1), PatchState(weeds = 3, cropIndex = f.crop.index))) {
+            f.state(state)
+            f.use(FarmingScarecrow.SCARECROW)
+            assertEquals(state, f.state())
+            assertEquals(1, f.count(FarmingScarecrow.SCARECROW))
+            assertTrue(f.scarecrows.isEmpty())
+        }
+        val empty = PatchState(weeds = 3, compost = Compost.SUPER)
+        f.state(empty)
+        f.use(FarmingScarecrow.SCARECROW)
+        assertEquals(empty.copy(scarecrow = true), f.state())
+        assertEquals(0, f.count(FarmingScarecrow.SCARECROW))
+        assertEquals(listOf(FarmingScarecrowPlacedEvent(f.player, f.patch)), f.scarecrows)
+        assertEquals(0, f.xp())
+    }
+
+    @Test
+    fun `placed scarecrow blocks planting and the spade removes it keeping weeds and compost`() {
+        val f = Fixture("marigold")
+        val placed = PatchState(weeds = 1, compost = Compost.SUPER, scarecrow = true)
+        f.state(placed)
+        f.fill()
+        f.use(FarmingScarecrow.SCARECROW)
+        f.use("obj.spade")
+        assertEquals(placed, f.state())
+        assertEquals(0, f.count(FarmingScarecrow.SCARECROW))
+        f.player.inv[0] = null
+        f.use("obj.spade")
+        assertEquals(placed.copy(scarecrow = false), f.state())
+        assertEquals(1, f.count(FarmingScarecrow.SCARECROW))
+        f.use("obj.spade")
+        assertEquals(1, f.count(FarmingScarecrow.SCARECROW))
+    }
+
+    @Test
+    fun `planting is refused while a scarecrow stands on a cleared patch`() {
+        val f = Fixture("marigold")
+        val placed = PatchState(weeds = 3, scarecrow = true)
+        f.state(placed)
+        f.give(DIBBER)
+        f.give(f.crop.seed, f.crop.seedsPerPlant)
+        f.use(f.crop.seed)
+        assertEquals(placed, f.state())
+        assertEquals(f.crop.seedsPerPlant, f.count(f.crop.seed))
+        assertTrue(f.plants.isEmpty())
+    }
+
+    @Test
+    fun `both scarecrow assembly stages require level 23 and only completion awards XP`() {
+        val f = Fixture("marigold")
+        val script = FarmingScarecrowScript(XpModifiers(emptySet()))
+        f.give("obj.scarecrow_torso")
+        f.give("obj.bronze_spear")
+        f.give("obj.watermelon")
+        val before = f.player.inv.toList()
+        f.player.statMap.setCurrentLevel(STAT_FARMING, 22)
+        f.run { with(script) { assemble("obj.scarecrow_torso", 0, "obj.bronze_spear", 1, "obj.scarecrow_torso_spear", false) } }
+        assertEquals(before, f.player.inv.toList())
+        f.player.statMap.setCurrentLevel(STAT_FARMING, 23)
+        f.run { with(script) { assemble("obj.scarecrow_torso", 0, "obj.bronze_spear", 1, "obj.scarecrow_torso_spear", false) } }
+        assertEquals(0, f.count("obj.scarecrow_torso"))
+        assertEquals(0, f.count("obj.bronze_spear"))
+        assertEquals(1, f.count("obj.scarecrow_torso_spear"))
+        assertEquals(0, f.xp())
+        val torso = f.player.inv.indices.first { f.player.inv[it]?.id == "obj.scarecrow_torso_spear".asRSCM() }
+        val melon = f.player.inv.indices.first { f.player.inv[it]?.id == "obj.watermelon".asRSCM() }
+        f.run { with(script) { assemble("obj.scarecrow_torso_spear", torso, "obj.watermelon", melon, FarmingScarecrow.SCARECROW, true) } }
+        assertEquals(0, f.count("obj.scarecrow_torso_spear"))
+        assertEquals(0, f.count("obj.watermelon"))
+        assertEquals(1, f.count(FarmingScarecrow.SCARECROW))
+        assertEquals(250, f.xp())
+    }
+
+    @Test
+    fun `scarecrow torso refuses poisoned noted or stale selected spears without taking another copy`() {
+        val f = Fixture("marigold")
+        val script = FarmingScarecrowScript(XpModifiers(emptySet()))
+        for (spear in listOf("obj.bronze_spear_p", "obj.bronze_spear_p+", "obj.bronze_spear_p++", "obj.cert_bronze_spear", "obj.spade")) {
+            f.fill()
+            f.player.inv[0] = InvObj("obj.scarecrow_torso")
+            f.player.inv[1] = InvObj(spear)
+            f.player.inv[2] = InvObj("obj.bronze_spear")
+            val before = f.player.inv.toList()
+            f.run { with(script) { assemble("obj.scarecrow_torso", 0, "obj.bronze_spear", 1, "obj.scarecrow_torso_spear", false) } }
+            assertEquals(before, f.player.inv.toList(), spear)
+            assertEquals(0, f.xp(), spear)
+        }
+    }
+
+    @Test
+    fun `scarecrow assembly consumes both components with full inventory and cannot repeat the reward`() {
+        val f = Fixture("marigold")
+        val script = FarmingScarecrowScript(XpModifiers(emptySet()))
+        f.fill()
+        f.player.inv[0] = InvObj("obj.scarecrow_torso_spear")
+        f.player.inv[1] = InvObj("obj.watermelon")
+        repeat(2) {
+            f.run { with(script) { assemble("obj.scarecrow_torso_spear", 0, "obj.watermelon", 1, FarmingScarecrow.SCARECROW, true) } }
+        }
+        assertEquals(0, f.count("obj.scarecrow_torso_spear"))
+        assertEquals(0, f.count("obj.watermelon"))
+        assertEquals(1, f.count(FarmingScarecrow.SCARECROW))
+        assertEquals(250, f.xp())
+    }
+
+    @Test
+    fun `vanished or noted scarecrow component leaves the other item and XP untouched`() {
+        val f = Fixture("marigold")
+        val script = FarmingScarecrowScript(XpModifiers(emptySet()))
+        f.player.inv[0] = InvObj("obj.scarecrow_torso_spear")
+        f.player.inv[1] = InvObj("obj.cert_watermelon")
+        val before = f.player.inv.toList()
+        f.run { with(script) { assemble("obj.scarecrow_torso_spear", 0, "obj.watermelon", 1, FarmingScarecrow.SCARECROW, true) } }
+        assertEquals(before, f.player.inv.toList())
+        f.player.inv[1] = null
+        f.run { with(script) { assemble("obj.scarecrow_torso_spear", 0, "obj.watermelon", 1, FarmingScarecrow.SCARECROW, true) } }
+        assertEquals(1, f.count("obj.scarecrow_torso_spear"))
+        assertEquals(0, f.count(FarmingScarecrow.SCARECROW))
+        assertEquals(0, f.xp())
+    }
+
     private class Fixture(
         name: String, rolls: List<Int> = emptyList(),
     ) {
@@ -731,8 +1035,12 @@ class FarmingInventoryTest {
         val patch = FarmingPatches.all.first { it.kind == crop.kind }
         val random = FixedRandom(rolls)
         private val events = EventBus()
-        val service = FarmingService(XpModifiers(emptySet()), random, events, FarmingSiteAccess(quests))
-        private val script = FarmingScript(service, FarmingCompostService(service))
+        val service = FarmingService(XpModifiers(emptySet()), random, events, FarmingSiteAccess(quests), FarmingEquipment(random))
+        val treeChop = mockk<FarmingTreeChop>(relaxed = true)
+        private val script =
+            FarmingScript(
+                service, FarmingCompostService(service, XpModifiers(emptySet())), treeChop, FarmingScarecrow(service),
+            )
         private val coroutine = GameCoroutine("farming-inventory-test")
         private var result: Result<Unit>? = null
         private var retriggered = false
@@ -745,8 +1053,10 @@ class FarmingInventoryTest {
             getRandom = { random }, getLocInteractions = { locInteractions },
         )
         val plants = mutableListOf<FarmingPlantEvent>()
+        val checks = mutableListOf<FarmingCheckHealthEvent>()
         val harvests = mutableListOf<FarmingHarvestEvent>()
         val clears = mutableListOf<FarmingClearEvent>()
+        val scarecrows = mutableListOf<FarmingScarecrowPlacedEvent>()
         val refreshes = mutableListOf<FarmingRefreshEvent>()
         val patchChanges = mutableListOf<FarmingPatchChangeEvent>()
         var onPatchChange: (FarmingPatchChangeEvent) -> Unit = {}
@@ -762,8 +1072,8 @@ class FarmingInventoryTest {
             coords = patch.coords.first()
             currentMapClock = 100
             processedMapClock = 100
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
             statMap.setXP(STAT_FARMING, 13_034_431)
             statMap.setBaseLevel(STAT_FARMING, 99)
             statMap.setCurrentLevel(STAT_FARMING, 99)
@@ -775,8 +1085,10 @@ class FarmingInventoryTest {
             // Pins the farming clock in the future so growth never replays mid-test.
             VarPlayerIntMapSetter.set(player, "varp.farming_clock", Int.MAX_VALUE)
             events.subscribeUnbound(FarmingPlantEvent::class.java) { plants += this }
+            events.subscribeUnbound(FarmingCheckHealthEvent::class.java) { checks += this }
             events.subscribeUnbound(FarmingHarvestEvent::class.java) { onHarvest(this); harvests += this }
             events.subscribeUnbound(FarmingClearEvent::class.java) { clears += this }
+            events.subscribeUnbound(FarmingScarecrowPlacedEvent::class.java) { scarecrows += this }
             events.subscribeUnbound(FarmingRefreshEvent::class.java) { onRefresh(this); refreshes += this }
             events.subscribeUnbound(FarmingPatchChangeEvent::class.java) { onPatchChange(this); patchChanges += this }
             with(script) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
@@ -791,7 +1103,7 @@ class FarmingInventoryTest {
             planted(crop).copy(stage = crop.stages, produce = lives).also { state(it) }
         fun fill() { for (slot in 0 until 28) player.inv[slot] = InvObj(SPADE) }
         fun give(obj: String, count: Int = 1) {
-            val stackable = checkNotNull(ServerCacheManager.getItem(obj.asRSCM())).stackable
+            val stackable = checkNotNull(ServerCacheManager.getItem(obj)).stackable
             repeat(if (stackable) 1 else count) {
                 val slot = (0 until 28).first { player.inv[it] == null }
                 player.inv[slot] = InvObj(obj, if (stackable) count else 1)
@@ -800,7 +1112,7 @@ class FarmingInventoryTest {
         fun op() { startOp(); finish() }
         private fun bound(): Pair<BoundLocInfo, ObjectServerType> {
             val name = patch.locs.first()
-            val type = checkNotNull(ServerCacheManager.getObject(name.asRSCM(RSCMType.LOC)))
+            val type = checkNotNull(ServerCacheManager.getObject(name))
             return BoundLocInfo(player.coords, LocEntity(type.id, 10, 0), 2, 1, 1, 0) to type
         }
         fun startOp() = start {
@@ -813,6 +1125,7 @@ class FarmingInventoryTest {
             val slot = selectedSlot ?: player.inv.indices.firstOrNull { player.inv[it]?.id == id } ?: 0
             with(script) { useItem(patch, obj, slot, bound().first) }
         }
+        fun run(action: suspend ProtectedAccess.() -> Unit) { start(action); finish() }
         fun inspect() { start { with(service) { inspect(patch) } }; finish() }
         fun awaitChoice() {
             assertTrue(coroutine.isAwaiting(ResumePauseButtonInput::class))
@@ -876,6 +1189,7 @@ class FarmingInventoryTest {
     }
 
     companion object {
+        private const val MAGIC_SECATEURS = "obj.fairy_enchanted_secateurs"
         private const val CAN_8 = "obj.watering_can_8"
         private const val CAN_7 = "obj.watering_can_7"
         private val restored = mutableListOf<() -> Unit>()

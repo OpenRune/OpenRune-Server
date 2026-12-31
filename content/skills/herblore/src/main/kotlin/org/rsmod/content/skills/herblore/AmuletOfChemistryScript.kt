@@ -1,9 +1,9 @@
 package org.rsmod.content.skills.herblore
 
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
-import org.rsmod.api.script.onOpWorn1
+import org.rsmod.api.script.onOpHeld4
+import org.rsmod.api.script.onOpWorn2
 import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -11,15 +11,13 @@ import org.rsmod.plugin.scripts.ScriptContext
 class AmuletOfChemistryScript : PluginScript() {
 
     override fun ScriptContext.startup() {
-        AmuletOfChemistry.AMULET_TYPES.forEach { amulet ->
-            onOpHeld2(amulet) { openOptions(it.slot) }
-            onOpHeld3(amulet) { breakAmulet(it.slot) }
-            onOpWorn1(amulet) { openOptionsWorn() }
-        }
+        onOpHeld3(AmuletOfChemistry.AMULET) { openOptions(it.slot) }
+        onOpHeld4(AmuletOfChemistry.AMULET) { breakAmulet(it.slot) }
+        onOpWorn2(AmuletOfChemistry.AMULET) { openOptionsWorn() }
     }
 
     private suspend fun ProtectedAccess.openOptions(slot: Int) {
-        inv[slot]?.takeIf { amulet -> AmuletOfChemistry.AMULET_TYPES.any { amulet.isType(it) } } ?: return
+        if (inv[slot]?.isType(AmuletOfChemistry.AMULET) != true) return
         showOptionsMenu()
     }
 
@@ -54,7 +52,7 @@ class AmuletOfChemistryScript : PluginScript() {
     }
 
     private suspend fun ProtectedAccess.breakAmulet(slot: Int) {
-        val amulet = inv[slot]?.takeIf { item -> AmuletOfChemistry.AMULET_TYPES.any { item.isType(it) } } ?: return
+        if (inv[slot]?.isType(AmuletOfChemistry.AMULET) != true) return
         val confirmed = choice2(
             choice1 = "Break the amulet of chemistry?",
             result1 = true,
@@ -65,8 +63,7 @@ class AmuletOfChemistryScript : PluginScript() {
         if (!confirmed) {
             return
         }
-        val typeName = AmuletOfChemistry.AMULET_TYPES.firstOrNull { amulet.isType(it) } ?: return
-        if (invDel(inv, typeName, 1, slot = slot).failure) {
+        if (invDel(inv, AmuletOfChemistry.AMULET, 1, slot = slot).failure) {
             return
         }
         AmuletOfChemistry.resetCharges(player)

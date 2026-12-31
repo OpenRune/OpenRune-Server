@@ -2,7 +2,6 @@ package org.rsmod.content.quest.area.morytania
 
 import kotlin.random.Random
 import org.rsmod.api.player.dialogue.Dialogue
-import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.boolVarBit
@@ -10,6 +9,7 @@ import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.quest.manager.QuestScript
@@ -65,11 +65,17 @@ class HisFaithfulServants :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line("The Strange Old Man asked me to slay the Barrows brothers and bring him an icon from the Barrows chest.")
-            line("I brought him the icon and he destroyed it, saying that there was a new plan.")
-            line("As a reward he gave me a lamp and a map of the Barrows crypt.")
-        }
+        finishedJournal(
+            """
+            I spoke to the Strange Old Man at the Barrows east of
+            Mort'ton. He asked me to kill all six Barrows Brothers and then
+            recover an Icon from their Crypt.
+            I recovered the Icon and took it to the Strange Old Man.
+            However, he destroyed it, claiming it was no longer needed. He
+            then rewarded me.
+            """,
+            miniquest = true,
+        )
 
     private fun stage(player: Player): Int = quest.getQuestStage(player)
 
@@ -192,9 +198,12 @@ class HisFaithfulServants :
         chatNpc(happy, "Oh, and don't forget your prize! He made it very clear you had to have a prize!")
         completeMiniquest()
         access.invAdd(access.inv, "obj.hfs_reward_lamp")
-        access.invAdd(access.inv, "obj.barrows_map")
-        player.midiJingle(COMPLETE_JINGLE)
-        doubleobjbox("obj.hfs_reward_lamp", "obj.barrows_map", "The Strange Old Man gives you a lamp and a map.")
+        val mapAdded = access.invAdd(access.inv, "obj.barrows_map").success
+        if (mapAdded) {
+            doubleobjbox("obj.hfs_reward_lamp", "obj.barrows_map", "The Strange Old Man gives you a lamp and a map.")
+        } else {
+            objbox("obj.hfs_reward_lamp", "The Strange Old Man gives you a lamp.")
+        }
         chatPlayer(confused, "Thanks... I guess.")
     }
 
@@ -319,12 +328,12 @@ class HisFaithfulServants :
     private suspend fun ProtectedAccess.rubLamp() {
         startDialogue {
             val xp = (LAMP_XP * player.xpRate * player.globalXpRate).toInt()
-            val claim = choice2("Yes.", true, "No.", false, title = "Use the lamp to receive ${"%,d".format(xp)} Prayer experience?")
+            val claim = choice2("Yes.", true, "No.", false, title = "Use the lamp to receive ${xp.formatAmount} Prayer experience?")
             if (!claim || access.invDel(access.inv, "obj.hfs_reward_lamp").failure) return@startDialogue
             player.lampClaimed = true
             val gained = access.statAdvance("stat.prayer", LAMP_XP)
             access.soundSynth("synth.found_gem")
-            mesbox("<col=0000ff>Your wish has been granted!</col> You have been awarded ${"%,d".format(gained)} Prayer experience!")
+            mesbox("<col=0000ff>Your wish has been granted!</col><br>You have been awarded ${gained.formatAmount} Prayer experience!")
         }
     }
 
@@ -345,7 +354,6 @@ class HisFaithfulServants :
         const val MENU_WARNINGS = 2
         const val MENU_LEAVE = 3
         const val LAMP_XP = 20_000.0
-        const val COMPLETE_JINGLE = "jingle.league_task_jingle"
         const val ICON_ECHO_DELAY = 30
     }
 }

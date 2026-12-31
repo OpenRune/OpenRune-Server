@@ -13,7 +13,7 @@ object MagicImbue {
     fun ProtectedAccess.activate() {
         player.magicImbueActive = 1
         clearQueue(EXPIRE_QUEUE)
-        weakQueue(EXPIRE_QUEUE, DURATION_CYCLES)
+        longQueueAccelerate(EXPIRE_QUEUE, DURATION_CYCLES)
         mes("You are imbued with the ability to bind combination runes without a talisman.")
         anim("seq.human_casting")
         spotanim("spotanim.quest_lunar_spellbook_magic_embue_spot_anim", height = 92)

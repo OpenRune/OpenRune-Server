@@ -2,8 +2,6 @@ package org.rsmod.content.travel.canoe.scripts
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.output.ClientScripts.highlightingOff
@@ -355,7 +353,7 @@ constructor(
             val coords = dest.sinkingCanoeCoords()
             val angle =
                 if (dest == CanoeDestination.WildernessPond) LocAngle.East else LocAngle.North
-            val sinking = lcParam(ServerCacheManager.getObject(canoe.loc.asRSCM(RSCMType.LOC))!!, params.next_loc_stage)
+            val sinking = lcParam(ServerCacheManager.getObject(canoe.loc)!!, params.next_loc_stage)
             locRepo.add(coords, sinking, 4, angle, LocShape.CentrepieceStraight)
         }
         soundSynth("synth.canoe_sink")

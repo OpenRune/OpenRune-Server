@@ -42,6 +42,7 @@ internal object DoomShockwave {
 
     const val FIGHT_TICKS_TRIGGER = 79
     const val PRE_SHOCKWAVE_ROCK_THROW_DELAY = 5
+    const val POST_EMERGE_VOLATILE_EARTH_DELAY = 1
 
     private const val CHARGE_DELAY = 15
     private const val CHARGE_LOOP_DELAY = 2
@@ -56,11 +57,21 @@ internal object DoomShockwave {
     private const val SLAM_SPOTANIM = "spotanim.vfx_doom_area_slam"
     private const val RETURN_IDLE_SEQ = "seq.doom_area_slam_return_idle"
 
+    fun chargeDelay(delve: DoomDelve): Int {
+        if (!delve.hasBurrow) {
+            return CHARGE_DELAY
+        }
+        val rockThrowDelay = delve.attackSpeed * DoomRockThrow.attackSlots(delve)
+        val extra =
+            rockThrowDelay - POST_EMERGE_VOLATILE_EARTH_DELAY - PRE_SHOCKWAVE_ROCK_THROW_DELAY
+        return CHARGE_DELAY + extra
+    }
+
     fun volatileEarth(delve: DoomDelve, scriptedRockThrow: AbilityRef): Effect =
         sequence(
             external(VOLATILE_EARTH_EXT, params = delve),
             if (delve.hasBurrow) Effect.NoOp else forceNext(scriptedRockThrow),
-            after(CHARGE_DELAY, shockwave(delve, scriptedRockThrow)),
+            after(chargeDelay(delve), shockwave(delve, scriptedRockThrow)),
         )
 
     private fun shockwave(delve: DoomDelve, scriptedRockThrow: AbilityRef): Effect =
@@ -120,7 +131,7 @@ constructor(
         deps.extensionRegistry.register(DoomShockwave.SLAM_EXT) { ext -> slam(ext.npc, ext.target) }
         deps.extensionRegistry.register(DoomShockwave.END_EXT) { ext -> waves.remove(ext.npc)?.let(::end) }
 
-        val nodeType = ServerCacheManager.getNpc(NODE.asRSCM(RSCMType.NPC))!!
+        val nodeType = ServerCacheManager.getNpc(NODE)!!
         script.onNpcQueue(nodeType, "queue.death") { onNodeDeath(this) }
         script.onModifyNpcHit(nodeType) {
             val attacker = hit.playerAttacker(deps.playerList) ?: return@onModifyNpcHit

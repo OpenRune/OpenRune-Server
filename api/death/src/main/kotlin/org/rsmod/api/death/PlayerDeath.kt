@@ -12,11 +12,11 @@ import org.rsmod.api.mechanics.burn.Burn
 import org.rsmod.api.mechanics.toxins.Toxin.cureAllToxins
 import org.rsmod.api.player.death.DEATH_CAUSE_ATTR
 import org.rsmod.api.player.death.DeathCause
-import org.rsmod.api.player.deathResetTimers
-import org.rsmod.api.player.disablePrayers
 import org.rsmod.api.player.hasProtectItemPrayer
 import org.rsmod.api.player.hook.TeleportType
+import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.resetPrayersAndTimersOnDeath
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.MapClock
@@ -67,9 +67,11 @@ constructor(
         val deathCoords = player.coords
         handleDeathDrops(player, deathCoords)
 
-        mes("Oh dear, you are dead!")
         midiSong("midi.silence")
-        midiJingle("jingle.death")
+        if (hooked == null || !respawnPoint.announceDeath(player)) {
+            mes("Oh dear, you are dead!")
+            player.midiJingle("jingle.death2", lengthMillis = 4_718)
+        }
         telejump(randomRespawn ?: respawn, TeleportType.Exempt)
         resetAnim()
         resetPlayerState()
@@ -107,10 +109,12 @@ constructor(
         val context = buildContext(player, deathCoords, killer)
         val handling = handlingResolver.resolve(context)
 
-        val emptied = storageHooks.flatMap { it.empty(player, context.isPvpDeath) }
-        val result = drops.withLost(drops.selectDrops(player, context, handling), emptied)
-        drops.applyDrops(player, result, handling, deathCoords)
-        drops.spawnRemains(deathCoords, handling)
+        if (!handling.safe) {
+            val emptied = storageHooks.flatMap { it.empty(player, context.isPvpDeath) }
+            val result = drops.withLost(drops.selectDrops(player, context, handling), emptied)
+            drops.applyDrops(player, result, handling, deathCoords)
+            drops.spawnRemains(deathCoords, handling)
+        }
 
         player.attr.remove(DEATH_KILLER_ATTR)
         player.attr.remove(DEATH_CAUSE_ATTR)
@@ -136,10 +140,9 @@ constructor(
     }
 
     private fun ProtectedAccess.resetPlayerState() {
-        player.disablePrayers()
+        player.resetPrayersAndTimersOnDeath()
         player.cureAllToxins()
         burn.clear(player)
-        player.deathResetTimers()
 
         player.specialAttackType = 0
         player.skullIcon = null

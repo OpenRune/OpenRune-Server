@@ -74,7 +74,9 @@ class ArchmageSedridor @Inject constructor(private val runeMysteries: RuneMyster
                 chatPlayer(sad, "I delivered the package, but I still need to collect his notes.")
                 chatNpc(happy, "Then return to Aubury in south-east Varrock and collect them.")
             }
-            stage >= RuneMysteriesQuest.STAGE_NOTES -> sedridorReceiveNotes(npc)
+            // UNVERIFIED: Resumed notes dialogue starts after the handover (wiki journal).
+            stage == RuneMysteriesQuest.STAGE_NOTES && player.rmNotesGiven -> sedridorFinishNotes()
+            stage == RuneMysteriesQuest.STAGE_NOTES -> sedridorReceiveNotes()
             else -> sedridorReceiveTalisman(npc)
         }
     }
@@ -357,7 +359,7 @@ class ArchmageSedridor @Inject constructor(private val runeMysteries: RuneMyster
         }
     }
 
-    private suspend fun Dialogue.sedridorReceiveNotes(npc: Npc) {
+    private suspend fun Dialogue.sedridorReceiveNotes() {
         chatNpc(
             happy,
             "Ah, ${player.displayName}. How goes your quest? Have you delivered my research to Aubury yet?",
@@ -378,7 +380,11 @@ class ArchmageSedridor @Inject constructor(private val runeMysteries: RuneMyster
         }
 
         player.rmNotesGiven = true
-        mesbox("You hand the notes to Sedridor.")
+        objbox(RuneMysteriesQuest.RESEARCH_NOTES, "You hand the notes to Sedridor.")
+        sedridorFinishNotes()
+    }
+
+    private suspend fun Dialogue.sedridorFinishNotes() {
         chatNpc(happy, "Alright, let's see what Aubury has for us...")
         chatNpc(happy, "Yes, this is it! The lost incantation!")
         chatPlayer(quiz, "So you'll be able to access that essence mine now?")
@@ -402,15 +408,6 @@ class ArchmageSedridor @Inject constructor(private val runeMysteries: RuneMyster
             "Oh, and you can have this air talisman back as well. I have no further need of it, and " +
                 "I'm sure you will find it useful.",
         )
-        if (access.invAdd(access.inv, RuneMysteriesQuest.AIR_TALISMAN).failure) {
-            player.rmOwedTalisman = true
-            chatNpc(
-                sad,
-                "Ah - your inventory is full. Take care of that and come speak to me again for the talisman.",
-            )
-        } else {
-            player.rmOwedTalisman = false
-        }
         chatNpc(
             happy,
             "In case you didn't know, the talisman can be used to craft air runes. Just take it to " +
@@ -425,10 +422,12 @@ class ArchmageSedridor @Inject constructor(private val runeMysteries: RuneMyster
         chatPlayer(happy, "Great! Thanks!")
         chatNpc(happy, "My pleasure!")
 
-        // Advance remaining stages up to completion (notes stage -> complete).
-        val remaining = quest.maxSteps - quest.getQuestStage(player)
-        if (remaining > 0) {
-            quest.advanceQuestStage(access, remaining)
+        quest.completeQuest(access) {
+            player.rmOwedTalisman = invAdd(inv, RuneMysteriesQuest.AIR_TALISMAN).failure
+        }
+        if (player.rmOwedTalisman) {
+            // UNVERIFIED: Full-pack notice at completion (existing recovery dialogue).
+            access.mes("Your inventory is full. Speak to Sedridor again to claim your air talisman.")
         }
 
         when (choice2("I'd better get going.", 1, "Can you teleport me to the Rune Essence Mine?", 2)) {

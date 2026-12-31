@@ -8,7 +8,7 @@ stack = "Always"
 
 sellMultiplier = 1000
 buyMultiplier = 700
-delta = 30
+delta = 20
 
 size = 9
 

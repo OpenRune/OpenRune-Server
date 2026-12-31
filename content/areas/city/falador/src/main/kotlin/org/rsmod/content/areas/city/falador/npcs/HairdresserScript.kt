@@ -2,8 +2,6 @@ package org.rsmod.content.areas.city.falador.npcs
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -16,6 +14,7 @@ import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.script.onOpNpc5
 import org.rsmod.api.table.FacialHairStylesRow
 import org.rsmod.api.table.HairStylesRow
+import org.rsmod.content.other.savedappearance.saveAppearance
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.Appearance
 import org.rsmod.plugin.scripts.PluginScript
@@ -141,6 +140,7 @@ class HairdresserScript : PluginScript() {
         val appearance = player.appearance
         vars[VAR_ORIGINAL_KIT] = appearance.identKitSnapshot()[type.kitSlot] + 1
         vars[VAR_ORIGINAL_COLOUR] = appearance.coloursSnapshot()[HAIR_COLOUR_SLOT].toInt()
+        player.saveAppearance()
         if (close) {
             ifClose()
         }
@@ -166,7 +166,7 @@ class HairdresserScript : PluginScript() {
 
     private fun MakeoverType.styles(): List<MakeoverStyle> {
         val enum =
-            ServerCacheManager.getEnum(stylesEnum.asRSCM(RSCMType.ENUM)) ?: return emptyList()
+            ServerCacheManager.getEnum(stylesEnum) ?: return emptyList()
         return enum.values.entries
             .sortedBy { it.key }
             .map { (_, row) ->

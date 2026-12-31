@@ -18,6 +18,7 @@ import org.rsmod.content.quest.manager.QuestScript
 import org.rsmod.content.quest.manager.rewards
 import org.rsmod.content.quest.manager.startQuestPrompt
 import org.rsmod.game.entity.Player
+import org.rsmod.game.obj.Obj
 import org.rsmod.plugin.scripts.ScriptContext
 
 private const val PROGRESS_VARBIT = "varbit.witchs_potion_progress"
@@ -71,12 +72,14 @@ class WitchsPotion : QuestScript(
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line(
-                "I brought Hetty an eye of newt, a rat's tail, an onion and some burnt meat. I " +
-                    "drank the potion she brewed from them and felt imbued with power."
-            )
-        }
+        finishedJournal(
+            """
+            I brought her an onion, a rat's tail, a piece of burnt meat and
+            an eye of newt which she used to make a potion.
+
+            I drank from the cauldron and my magic power increased!
+            """,
+        )
 
     private fun stage(player: Player): Int = quest.getQuestStage(player)
 
@@ -238,7 +241,13 @@ class WitchsPotionRatTail @Inject constructor(private val objRepo: ObjRepository
         val player = context.hero
         val stage = player.vars[PROGRESS_VARBIT]
         if (stage < STARTED || stage >= COMPLETE) return
-        objRepo.add(RATS_TAIL, context.dropCoords, constants.lootdrop_duration, player)
+        objRepo.add(
+            RATS_TAIL,
+            context.dropCoords,
+            constants.lootdrop_duration,
+            player,
+            reveal = Obj.NO_TIMER,
+        )
     }
 
     private companion object {

@@ -1,6 +1,7 @@
 plugins {
     id("base-conventions")
-
+    id("game-cache-test-conventions")
+    id("integration-test-suite")
 }
 
 kotlin {
@@ -8,7 +9,6 @@ kotlin {
 }
 
 dependencies {
-    implementation(libs.guice)
     implementation(projects.api.cache)
     implementation(projects.api.generated)
     implementation(projects.api.config)

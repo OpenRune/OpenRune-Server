@@ -3,8 +3,9 @@ plugins {
 }
 
 dependencies {
+    api(projects.api.instances)
     implementation(projects.api.areaChecker)
-    implementation(projects.api.instances)
-    implementation(projects.api.pluginCommons)
+    implementation(projects.api.attr)
+    implementation(projects.api.registry)
     implementation(projects.engine.utilsBits)
 }

@@ -1,14 +1,14 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.keldagrim_silver_stall"
-name = "Ardougne Silver Stall."
+name = "Silver Cog Silver Stall"
 
 scope = "Shared"
 stack = "Always"
 
-sellMultiplier = 1000
-buyMultiplier = 700
-delta = 20
+sellMultiplier = 1500
+buyMultiplier = 800
+delta = 30
 
 size = 3
 

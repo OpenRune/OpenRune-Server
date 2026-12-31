@@ -2,7 +2,6 @@ package org.rsmod.content.areas.misc.stronghold_of_security
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -60,7 +59,7 @@ class StrongholdRewards @Inject constructor(private val objRepo: ObjRepository) 
                 )
         }
         invAddOrDrop(objRepo, boots)
-        val name = ServerCacheManager.getItem(boots.asRSCM(RSCMType.OBJ))?.name
+        val name = ServerCacheManager.getItem(boots)?.name
         startDialogue { objbox(boots, "You take a pair of ${name?.lowercase()} from the cradle.") }
     }
 

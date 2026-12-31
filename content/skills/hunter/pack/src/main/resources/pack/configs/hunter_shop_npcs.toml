@@ -1,0 +1,44 @@
+[[npc]]
+id = "npc.hunting_shop_owner_yanille"
+inherit = "npc.hunting_shop_owner_yanille"
+
+[npc.params]
+"param.shop_sell_percentage" = 1200
+"param.shop_buy_percentage" = 700
+"param.shop_change_percentage" = 20
+
+[[npc]]
+id = "npc.hunting_shop_owner_nardah"
+inherit = "npc.hunting_shop_owner_nardah"
+
+[npc.params]
+"param.shop_sell_percentage" = 1200
+"param.shop_buy_percentage" = 700
+"param.shop_change_percentage" = 20
+
+[[npc]]
+id = "npc.tortugan_strom"
+inherit = "npc.tortugan_strom"
+
+[npc.params]
+"param.shop_sell_percentage" = 1200
+"param.shop_buy_percentage" = 700
+"param.shop_change_percentage" = 20
+
+[[npc]]
+id = "npc.hg_mixedhide_seller"
+inherit = "npc.hg_mixedhide_seller"
+
+[npc.params]
+"param.shop_sell_percentage" = 1300
+"param.shop_buy_percentage" = 400
+"param.shop_change_percentage" = 20
+
+[[npc]]
+id = "npc.fishing_npc_angler"
+inherit = "npc.fishing_npc_angler"
+
+[npc.params]
+"param.shop_sell_percentage" = 1000
+"param.shop_buy_percentage" = 0
+"param.shop_change_percentage" = 0

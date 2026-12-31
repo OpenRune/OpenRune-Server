@@ -1,7 +1,7 @@
 package dev.openrune.tools
 
+import com.fasterxml.jackson.databind.ObjectMapper
 import com.github.michaelbull.logging.InlineLogger
-import com.google.gson.JsonParser
 import dev.openrune.gamevals.GameValProvider
 import java.io.File
 import java.net.URI
@@ -28,7 +28,7 @@ internal object ShortestPathTransports {
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .build()
         val commits = client.fetch("https://api.github.com/repos/$REPO/commits?per_page=1")
-        val commit = JsonParser.parseString(commits).asJsonArray.first().asJsonObject.get("sha").asString
+        val commit = ObjectMapper().readTree(commits).first().get("sha").asText()
         require(shaPattern.matches(commit)) { "Invalid Shortest Path commit: $commit" }
         val baseUrl = "https://raw.githubusercontent.com/$REPO/$commit"
 

@@ -42,13 +42,17 @@ count = "5..8"
 
 [[main.entries]]
 weight = 10
-obj = "obj.coins"
-count = "1..75"
+obj = "obj.3dose1energy"
+count = 1
 
 [[main.entries]]
 weight = 1
 obj = "obj.mole_claw"
 count = 1
+
+[[main.entries]]
+weight = 1
+nothing = true
 
 [[main.entries]]
 weight = 32
@@ -58,24 +62,14 @@ shared = "herb"
 weight = 7
 shared = "gem"
 
-[[main.entries]]
-weight = 1
-nothing = true
+[[tertiary]]
+numerator = 1
+denominator = 64
+boosted = true
+obj = "obj.earth_emerald"
+count = 1
 
 [[tertiary]]
 numerator = 1
 denominator = 121
 clue = "easy"
-
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (1 weight)
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 64
-boosted = true
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.earth_emerald"
-count = 1

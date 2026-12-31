@@ -50,7 +50,7 @@ public class Npc(
     }
 
     public constructor(type: String, coords: CoordGrid) : this(
-        requireNotNull(ServerCacheManager.getNpc(type.asRSCM(RSCMType.NPC))) {
+        requireNotNull(ServerCacheManager.getNpc(type)) {
             "NPC type '$type' not found in cache"
         },
     ) {
@@ -100,6 +100,10 @@ public class Npc(
     public var spawnCoords: CoordGrid = coords
     public var defaultMoveSpeed: MoveSpeed = MoveSpeed.Walk
     public var respawnDir: Direction = type.respawnDir
+
+    /** Where the npc looked at the end of the last cycle. */
+    public var facingDirection: Direction = respawnDir
+
     public var respawns: Boolean = false
 
     public var mode: NpcMode? = type.defaultMode
@@ -184,6 +188,10 @@ public class Npc(
     public var huntMode: Int? = type.huntMode
         private set
 
+    /** Set from the moment a hunt finds a target until the npc loses it. */
+    public var isHuntPaused: Boolean = false
+        private set
+
     /**
      * The combat xp multiplier stored as an integer, with the decimal value scaled by `1000`. For
      * example, a value of `1075` represents a `1.075x` multiplier (`+7.5%`).
@@ -234,6 +242,7 @@ public class Npc(
         get() = type.name
 
     public var moveRestrict: MoveRestrict = type.moveRestrict
+        get() = walkMoveRestrict ?: field
 
     public val blockWalk: BlockWalk
         get() = type.blockWalk
@@ -268,6 +277,7 @@ public class Npc(
         abortRoute()
         moveSpeed = defaultMoveSpeed
         routeDestination.add(dest)
+        walkMoveRestrict = null
         arrivalAction = null
     }
 
@@ -284,21 +294,28 @@ public class Npc(
      * Walks the npc along a precomputed list of [waypoints] (e.g. the output of a pathfinder), running
      * [onArrival] once the route completes.
      */
-    public fun walk(waypoints: List<CoordGrid>, onArrival: (() -> Unit)? = null) {
+    public fun walk(
+        waypoints: List<CoordGrid>,
+        moveRestrictOverride: MoveRestrict? = null,
+        onArrival: (() -> Unit)? = null,
+    ) {
         abortRoute()
         moveSpeed = defaultMoveSpeed
         routeDestination.addAll(waypoints)
+        walkMoveRestrict = moveRestrictOverride
         arrivalAction = onArrival
     }
 
+    private var walkMoveRestrict: MoveRestrict? = null
     private var arrivalAction: (() -> Unit)? = null
 
     @InternalApi
     public fun processArrivalAction() {
-        val action = arrivalAction ?: return
         if (routeDestination.isNotEmpty()) {
             return
         }
+        walkMoveRestrict = null
+        val action = arrivalAction ?: return
         arrivalAction = null
         action()
     }
@@ -346,6 +363,11 @@ public class Npc(
     public fun setHunt(range: Int) {
         require(range >= 0) { "`range` must be positive. (range=$range)" }
         huntRange = range
+        isHuntPaused = false
+    }
+
+    public fun pauseHunt() {
+        isHuntPaused = true
     }
 
     public fun setHuntMode(mode: HuntModeType) {
@@ -361,6 +383,7 @@ public class Npc(
         huntPlayer = PlayerUid.NULL
         huntRange = type.huntRange
         huntMode = type.huntMode
+        isHuntPaused = false
     }
 
     @InternalApi
@@ -378,6 +401,7 @@ public class Npc(
             infoProtocol.resetTransmog(originalType = id)
         }
         transmog = null
+        avatar.size = type.size
         cachedHitmark = null
         mode = defaultMode
         assignUid()
@@ -507,9 +531,16 @@ public class Npc(
         faceSquare(target, targetWidth, targetLength)
     }
 
-    /** Pins this npc's facing toward the tile one step in [direction]. @see [lockFacing] */
+    /**
+     * Pins this npc's facing toward the tile one step in [direction]. The target square is the
+     * npc's own size, so a multi-tile npc faces the exact cardinal or ordinal angle instead of
+     * skewing towards the corner of a one-tile target.
+     *
+     * @see [lockFacing]
+     */
     public fun lockFacingDirection(direction: Direction) {
-        lockFacing(coords.translate(direction.xOff, direction.zOff))
+        val target = coords.translate(direction.xOff, direction.zOff)
+        lockFacing(target, targetWidth = size, targetLength = size)
     }
 
     public fun clearFacingLock() {
@@ -563,6 +594,15 @@ public class Npc(
         transmog = null
         lifecycleChangeCycle = -1
         infoProtocol.resetTransmog(originalType = id)
+    }
+
+    public fun resize(collision: CollisionFlagMap, size: Int) {
+        if (size == avatar.size) {
+            return
+        }
+        removeBlockWalkCollision(collision, coords)
+        avatar.size = size
+        addBlockWalkCollision(collision, coords)
     }
 
     public fun setBodyModel(model: Int) {
@@ -630,12 +670,14 @@ public class Npc(
     public fun resetMode() {
         clearInteraction()
         resetFaceEntity()
+        isHuntPaused = false
         mode = null
     }
 
     public fun defaultMode() {
         clearInteraction()
         resetFaceEntity()
+        isHuntPaused = false
 
         mode = defaultMode
     }
@@ -689,6 +731,12 @@ public class Npc(
     public fun isType(type: String): Boolean = this.type.isType(type)
 
     public fun isVisType(type: String): Boolean = this.visType.isType(type)
+
+    public val gameval: String
+        get() = type.gameval
+
+    public val visGameval: String
+        get() = visType.gameval
 
     /**
      * Returns the headbar associated with [headbar] param for the **current** npc [visType].

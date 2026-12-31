@@ -64,8 +64,12 @@ private val typeStat = StatType::class.asTypeName()
 private val typeSeq = SequenceServerType::class.asTypeName()
 private val typeSpot = SpotanimType::class.asTypeName()
 
-private fun varTypeCodegen(vt: VarType): VarTypeCodegen =
-    when (vt) {
+private fun varTypeCodegen(vt: VarType): VarTypeCodegen {
+    // The server registers VARBIT as an external literal, so it is not the definition's VARBIT object.
+    if (vt.name.equals("VARBIT", ignoreCase = true)) {
+        return VarTypeCodegen(codec = CodecPlacement.TopLevel to "VarbitIdCodec")
+    }
+    return when (vt) {
         VarType.BOOLEAN ->
             VarTypeCodegen(
                 typeBoolean,
@@ -192,6 +196,7 @@ private fun varTypeCodegen(vt: VarType): VarTypeCodegen =
         VarType.INV -> VarTypeCodegen(codec = CodecPlacement.TopLevel to "InvIdCodec")
         VarType.IDKIT -> VarTypeCodegen(codec = CodecPlacement.TopLevel to "IdkIdCodec")
         VarType.VARP -> VarTypeCodegen(codec = CodecPlacement.TopLevel to "VarpIdCodec")
+        VarType.JINGLE -> VarTypeCodegen(codec = CodecPlacement.TopLevel to "JingleIdCodec")
         VarType.STRUCT -> VarTypeCodegen(codec = CodecPlacement.TopLevel to "StructIdCodec")
         VarType.DBTABLE ->
             VarTypeCodegen(codec = CodecPlacement.TopLevel to "DbtableIdCodec")
@@ -200,6 +205,7 @@ private fun varTypeCodegen(vt: VarType): VarTypeCodegen =
             VarTypeCodegen(codec = CodecPlacement.TopLevel to "LocShapeIdCodec")
         else -> VarTypeCodegen()
     }
+}
 
 internal fun codecClassForVarType(vt: VarType): ClassName {
     val (placement, simple) = varTypeCodegen(vt).codec ?: return codecNested("IntCodec")
@@ -224,6 +230,24 @@ internal fun kotlinTypeForVarType(vt: VarType, nullable: Boolean): TypeName {
 
 /** Exposed for row wrappers that special-case scalar coord (no codec in init). */
 internal val tableCodegenCoordGridType: TypeName = typeCoordGrid
+
+/**
+ * Var types whose generated property is a cache type exposing a `gameval` member, so the row
+ * wrapper can emit a sibling `<prop>Gameval`/`<prop>Gamevals` accessor next to it.
+ */
+internal fun hasGameval(vt: VarType): Boolean =
+    when (vt) {
+        VarType.OBJ,
+        VarType.NAMEDOBJ,
+        VarType.NPC,
+        VarType.LOC,
+        VarType.SEQ,
+        VarType.STAT,
+        VarType.SPOTANIM,
+        VarType.AREA,
+        VarType.MIDI -> true
+        else -> false
+    }
 
 internal fun scalarDbHelperReaders(vt: VarType): Pair<String?, String?> =
     varTypeCodegen(vt).let { it.scalarReader to it.scalarOptionalReader }

@@ -27,6 +27,12 @@ public fun Player.runClientScript(id: Int, types: CharArray, args: List<Any>) {
 public object ClientScripts {
     public fun settingsSetDrawDistance(player: Player): Unit = player.runClientScript("clientscript.[clientscript,settings_set_draw_distance]".asRSCM(RSCMType.CLIENTSCRIPT))
 
+    public fun worldMapTransmitData(player: Player): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,worldmap_transmitdata]".asRSCM(RSCMType.CLIENTSCRIPT),
+            player.coords.packed,
+        )
+
     private const val LOOTTRACKER_ADD_LOOT_SCRIPT: Int = 7192
     private const val NOTIFICATION_DISPLAY_INIT_SCRIPT: Int = 3343
     private const val DEFAULT_NOTIFICATION_COLOUR: Int = 0xff981f
@@ -45,6 +51,79 @@ public object ClientScripts {
         objId: Int,
         count: Int,
     ): Unit = player.runClientScript(LOOTTRACKER_ADD_LOOT_SCRIPT, npcId, eventId, objId, count)
+
+    public fun lootTrackerAddNpcSource(
+        player: Player,
+        npcId: Int,
+        eventId: Int,
+        sourceType: Int,
+    ): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,script7191]".asRSCM(RSCMType.CLIENTSCRIPT),
+            npcId,
+            eventId,
+            sourceType,
+            -1,
+        )
+
+    public fun lootTrackerAddLocSource(
+        player: Player,
+        locId: Int,
+        eventId: Int,
+        sourceType: Int,
+    ): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,script7193]".asRSCM(RSCMType.CLIENTSCRIPT),
+            locId,
+            eventId,
+            sourceType,
+            -1,
+        )
+
+    public fun lootTrackerAddLocLoot(
+        player: Player,
+        locId: Int,
+        eventId: Int,
+        objId: Int,
+        count: Int,
+    ): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,script7194]".asRSCM(RSCMType.CLIENTSCRIPT),
+            locId,
+            eventId,
+            objId,
+            count,
+        )
+
+    /** For loot that comes from neither an npc nor a loc. The client knows [sourceId] by name. */
+    public fun lootTrackerAddCustomSource(
+        player: Player,
+        sourceId: Int,
+        eventId: Int,
+        sourceType: Int,
+    ): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,script7197]".asRSCM(RSCMType.CLIENTSCRIPT),
+            sourceId,
+            eventId,
+            sourceType,
+            -1,
+        )
+
+    public fun lootTrackerAddCustomLoot(
+        player: Player,
+        sourceId: Int,
+        eventId: Int,
+        objId: Int,
+        count: Int,
+    ): Unit =
+        player.runClientScript(
+            "clientscript.[clientscript,script7198]".asRSCM(RSCMType.CLIENTSCRIPT),
+            sourceId,
+            eventId,
+            objId,
+            count,
+        )
 
     public fun buffBarLayoutRedraw(player: Player) {
         player.runClientScript(5937)
@@ -206,7 +285,7 @@ public object ClientScripts {
             count,
             desc,
             if (market) 1 else 0,
-            marketPrice,
+            marketPrice.toLong(),
             if (alchable) 1 else 0,
             highAlch,
             lowAlch,

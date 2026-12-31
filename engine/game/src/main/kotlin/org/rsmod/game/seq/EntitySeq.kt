@@ -1,9 +1,18 @@
 package org.rsmod.game.seq
 
+import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+
 @JvmInline
 public value class EntitySeq(public val packed: Int) {
     public val id: Int
         get() = (packed shr ID_BIT_OFFSET) and ID_BIT_MASK
+
+    public val gameval: String
+        get() = RSCM.getReverseMapping(RSCMType.SEQ, id)
+
+    public fun isType(other: String): Boolean = id == other.asRSCM(RSCMType.SEQ)
 
     public val delay: Int
         get() = (packed shr DELAY_BIT_OFFSET) and DELAY_BIT_MASK

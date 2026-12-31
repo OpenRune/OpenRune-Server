@@ -7,6 +7,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpHeld1
@@ -21,6 +22,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.hit.Hitmark
+import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.ScriptContext
 
 class MudfootsBigAdventure
@@ -30,6 +32,7 @@ constructor(
     private val encounters: MudfootEncounters,
     private val storeCutscene: MudfootStoreCutscene,
     private val weapons: HarlanWeapons,
+    private val npcRepo: NpcRepository,
 ) :
     QuestScript(
         "quest_mudfootsbigadventure",
@@ -152,6 +155,8 @@ constructor(
             return
         }
         quest.setQuestStage(access, MudfootStage.STARTED)
+        // UNVERIFIED: Visibility packet timing during the briefing (wiki description).
+        player.mudfootVis = MudfootVis.GOBLIN_HOUSE
         chatPlayer(quiz, "Sounds like a job for me. What do you know about these thieves?")
         chatNpc(
             neutral,
@@ -161,11 +166,14 @@ constructor(
         )
         chatPlayer(neutral, "I guess I'll start over there then.")
         quest.setQuestStage(access, MudfootStage.FIND_GOBLINS)
-        player.mudfootVis = MudfootVis.GOBLIN_HOUSE
         chatNpc(neutral, "Good luck, adventurer.")
     }
 
     private suspend fun Dialogue.aboutThieves() {
+        if (stage(player) == MudfootStage.STARTED) {
+            quest.setQuestStage(access, MudfootStage.FIND_GOBLINS)
+            player.mudfootVis = MudfootVis.GOBLIN_HOUSE
+        }
         chatPlayer(quiz, "So, about those thieves...")
         val stage = stage(player)
         when {
@@ -439,21 +447,23 @@ constructor(
     }
 
     private suspend fun Dialogue.bountyPaid() {
-        if (player.inv.freeSpace() < REWARD_SLOTS) {
+        if (quest.canReceiveItemRewards(access)) {
             chatNpc(
-                neutral,
-                "Here's your half of the bounty, along with some lamps, but you'll need to make " +
-                    "some space in your inventory first, adventurer.",
+                happy,
+                "Right then... Thanks for all of your help with those thieves, adventurer. Here's " +
+                    "your half of the bounty, along with some lamps that I think you'll find useful. " +
+                    "All the best!",
             )
-            return
+            if (quest.completeQuest(access)) return
         }
         chatNpc(
-            happy,
-            "Right then... Thanks for all of your help with those thieves, adventurer. Here's " +
-                "your half of the bounty, along with some lamps that I think you'll find useful. " +
-                "All the best!",
+            neutral,
+            "Right then... Let's get you sorted with your half of the bounty. Alongside the " +
+                "coins I promised, I also have some lamps here that I think you'll find useful. " +
+                "I just need you to make some space for them.",
         )
-        quest.completeQuest(access)
+        // TODO(content): Correct mesanims. The dialogue is from the wiki transcript.
+        chatPlayer(neutral, "Okay, I'll be back shortly.")
     }
 
     private suspend fun Dialogue.mudfootDeparts(change: () -> Unit) {
@@ -664,9 +674,20 @@ constructor(
         }
         val played = with(storeCutscene) { play() }
         if (played) {
-            startDialogue { harlanDebrief() }
+            val harlan = findHarlan()
+            if (harlan == null) {
+                startDialogue { harlanDebrief() }
+                return
+            }
+            harlan.playerFaceClose(player)
+            startDialogue(harlan) { harlanDebrief() }
         }
     }
+
+    private fun ProtectedAccess.findHarlan(): Npc? =
+        npcRepo.findAll(ZoneKey.from(player.coords), zoneRadius = 1).firstOrNull {
+            it.isType(HARLAN)
+        }
 
     private suspend fun ProtectedAccess.confront(shout: String, fight: MudfootFight, from: Int) {
         val stage = stage(player)
@@ -744,7 +765,6 @@ constructor(
         const val LAMP_COUNT = 4
         const val MAX_LAMPS_COUNTED = 7
         const val BOUNTY_SHARE = 500
-        const val REWARD_SLOTS = 5
         const val LAMP = "obj.mba_lamp"
         const val LAMP_XP = 500.0
         const val LAMP_TITLE = "Choose the skill you wish to gain XP in."

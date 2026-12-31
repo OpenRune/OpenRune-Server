@@ -8,6 +8,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onPlayerLogin
@@ -38,11 +39,12 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
     constructor(
         npcRepo: NpcRepository,
         locRepo: LocRepository,
+        regionRepo: RegionRepository,
         collision: CollisionFlagMap,
         sight: RayCastValidator,
         music: MusicPlayer,
     ) : this(
-        WorldScenes(npcRepo, locRepo, collision, music),
+        WorldScenes(npcRepo, locRepo, regionRepo, collision, music),
         GuardTails(npcRepo, sight),
     )
 
@@ -71,6 +73,9 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
         onPlayerTimer(TailTimer) { tailTick() }
         onPlayerLogin {
             tails.stop(player)
+            if (stage(player) == CotsStage.Eavesdropping) {
+                VarPlayerIntMapSetter.set(player, "varbit.vmq1", CotsStage.Tailing)
+            }
             syncGuards(player)
         }
         onPlayerLogout { tails.stop(player) }
@@ -101,24 +106,32 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line(
-                "A delegation from Varlamore arrived in Varrock. Following a guard who looked " +
-                    "suspicious, I overheard four bandits plotting to attack them."
-            )
-            line(
-                "I warned Sergeant Tobyn and picked the disguised bandits out from among the " +
-                    "guards. They were arrested."
-            )
-            line(
-                "Prince Itzla Arkan questioned one of the prisoners with me. A Varlamorian had " +
-                    "paid them to kill Servius, the Teokan of Ralos."
-            )
-            line(
-                "The prince has invited me to join his investigation in Varlamore, and the road " +
-                    "there is now open to me."
-            )
-        }
+        finishedJournal(
+            """
+            I spoke to Alina and Noah in Varrock Square. They explained
+            that a Delegation from the Kingdom of Varlamore would soon
+            be arriving to finalise the opening up of the kingdom to
+            outsiders.
+            The Delegation from Varlamore arrived and entered the
+            Palace. However, as they did, I spotted a Guard acting
+            suspicious. I followed this Guard to a meeting with some
+            Bandits. The Guard gave the Bandits some disguises for them
+            to use to attack the Delegation.
+            I reported what I'd discovered to Sergeant Tobyn in Varrock
+            Square. At his request, I pointed out the Bandits disguised as
+            Guards. He quickly had them arrested.
+            I joined Sergeant Tobyn at the cell on the Palace Roof to
+            interrogate one of the Bandits. However, Prince Itzla Arkan of
+            Varlamore was waiting for us, having heard about the
+            commotion. He joined the interrogation and was able to
+            convince the Bandit to talk. The Bandit revealed that they
+            were paid by someone from Varlamore to assassinate the
+            Teokan of Ralos.
+            With the interrogation complete, Prince Itzla returned to the
+            Delegation. However, before doing so, he invited me to join
+            him in Varlamore to continue the investigation.
+            """,
+        )
 
     private fun stage(player: Player): Int = quest.getQuestStage(player)
 
@@ -128,14 +141,16 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
     }
 
     fun syncGuards(player: Player) {
-        val marking = stage(player) in CotsStage.Marking..CotsStage.MarkedAll
+        val stage = stage(player)
+        val marking = stage in CotsStage.Marking..CotsStage.MarkedAll
         for (guard in 1..CotsNpc.GuardCount) {
             val varbit = CotsNpc.guardVarbit(guard)
             val current = player.vars[varbit]
             val wanted =
                 when {
+                    stage == CotsStage.ReportToTobyn -> GuardNoOp
                     !marking -> GuardHidden
-                    current == GuardHidden -> GuardUnmarked
+                    current == GuardHidden || current == GuardNoOp -> GuardUnmarked
                     else -> current
                 }
             if (current != wanted) {
@@ -204,8 +219,13 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
 
     internal suspend fun ProtectedAccess.finishTail() {
         setStage(CotsStage.Eavesdropping)
-        scenes.eavesdrop(this)
-        setStage(CotsStage.ReportToTobyn)
+        try {
+            scenes.eavesdrop(this) { setStage(CotsStage.ReportToTobyn) }
+        } finally {
+            if (stage(player) == CotsStage.Eavesdropping) {
+                setStage(CotsStage.Tailing)
+            }
+        }
     }
 
     private suspend fun ProtectedAccess.talkToAlina(npc: Npc) {
@@ -534,8 +554,8 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
     }
 
     private suspend fun Dialogue.interrogate() {
-        scenes.interrogation(access)
-        access.setStage(CotsStage.Interrogated)
+        val played = scenes.interrogation(access) { access.setStage(CotsStage.Interrogated) }
+        if (!played) return
         afterInterrogation()
     }
 
@@ -626,6 +646,7 @@ internal constructor(private val scenes: CotsScenes, private val tails: CotsTail
         private const val GuardHidden = 0
         private const val GuardUnmarked = 1
         private const val GuardMarked = 2
+        private const val GuardNoOp = 3
 
         private val JournalSteps =
             listOf(

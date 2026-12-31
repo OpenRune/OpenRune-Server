@@ -2,7 +2,6 @@ package org.rsmod.content.raids.toa.raid.encounter
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.droptable.DropRateModifiers
 import org.rsmod.api.instances.InstanceSession
@@ -16,7 +15,9 @@ import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.raids.toa.raid.ToaRaid
 import org.rsmod.content.raids.toa.raid.ToaRoom
 import org.rsmod.content.raids.toa.raid.loot.ToaChestTables
+import org.rsmod.content.raids.toa.raid.loot.ToaLootMath
 import org.rsmod.content.raids.toa.raid.loot.ToaLootRoller
+import org.rsmod.content.raids.toa.raid.loot.ToaTertiaries
 import org.rsmod.content.raids.toa.raid.personalContribution
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocAngle
@@ -39,6 +40,13 @@ class ToaRewardEncounter(
     var sarcophagusReady = false
         private set
     private val logged = HashSet<Player>()
+    private val roller =
+        ToaLootRoller<Player>(
+            random = deps.random,
+            pickCommon = ToaChestTables::rollCommon,
+            pickUnique = ToaChestTables::rollUnique,
+            rateBoost = DropRateModifiers::multiplierFor,
+        )
 
     override fun onEnter(player: Player) {
         if (!rolled) {
@@ -53,28 +61,31 @@ class ToaRewardEncounter(
     private fun rollRewards() {
         val points = raid.players.associateWith { raid.points.lootPoints(it) }
         val level = raid.settings.raidLevel
-        val roller =
-            ToaLootRoller<Player>(
-                random = deps.random,
-                pickCommon = ToaChestTables::rollCommon,
-                pickUnique = ToaChestTables::rollUnique,
-                uniqueBoost = {
-                    if (forceUnique) FORCED_BOOST else DropRateModifiers.multiplierFor(it) * UNIQUE_BOOST
-                },
-            )
-        val roll = roller.rollRaid(points, level) { true }
-        val winners = roll.uniques.filterValues { !it.consolation }
-        sarcophagusWinner = winners.keys.toList().takeIf { it.isNotEmpty() }?.let(deps.random::pick)
-        sarcophagusObj = sarcophagusWinner?.let { winners.getValue(it).obj }
+        val tertiaries = ToaTertiaries(roller)
+        val roll =
+            roller.rollRaid(points, level, raid.points.departedUniquePoints, forceUnique) {
+                forceUnique || level >= ToaChestTables.minRaidLevel(it)
+            }
+        val unique = roll.unique?.takeUnless { it.consolation }
+        val uniqueObj = unique?.obj
+        val replacementWinner = roll.unique?.takeIf { it.consolation }?.winner
+        sarcophagusWinner = unique?.winner
+        sarcophagusObj = uniqueObj
 
         for (player in raid.players) {
             val chest = player.rewardChest
             chest.fillNulls()
             for (slot in chest.indices) chest[slot] = null
-            val unique = roll.uniques[player]?.obj
-            if (unique != null) store(player, unique, 1)
-            if (player in roll.dung) store(player, DUNG, 1)
+            if (player in roll.dung) {
+                store(player, DUNG, 1)
+                continue
+            }
+            if (uniqueObj != null && player === sarcophagusWinner) store(player, uniqueObj, 1)
             for (item in roll.commons[player].orEmpty()) store(player, item.obj, item.count)
+            val replacesUnique = player === replacementWinner
+            for (obj in tertiaries.roll(player, points.getValue(player), replacesUnique)) {
+                store(player, obj, 1)
+            }
         }
     }
 
@@ -84,10 +95,20 @@ class ToaRewardEncounter(
 
     fun onFirstOpen(player: Player) {
         if (!logged.add(player)) return
+        rollPet(player)
         player.personalContribution = 0
         for (obj in player.rewardChest.filterNotNull { true }) {
             CollectionLog.grant(player, RSCM.getReverseMapping(RSCMType.OBJ, obj.id), obj.count)
         }
+    }
+
+    private fun rollPet(player: Player) {
+        val points = raid.points.lootPoints(player)
+        if (points < ToaLootMath.DUNG_BELOW_POINTS) return
+        if (!roller.rollPet(player, points, raid.settings.raidLevel)) return
+        if (!deps.petRewards.give(player, PET)) return
+        CollectionLog.grant(player, PET)
+        announce(player, PET)
     }
 
     private fun showVault(player: Player) {
@@ -154,7 +175,11 @@ class ToaRewardEncounter(
     private fun announceRare() {
         val winner = sarcophagusWinner ?: return
         val obj = sarcophagusObj ?: return
-        val name = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))?.name ?: return
+        announce(winner, obj)
+    }
+
+    private fun announce(winner: Player, obj: String) {
+        val name = ServerCacheManager.getItem(obj)?.name ?: return
         for (player in players) {
             player.mes(
                 "<col=ef1020>${winner.displayName}</col> found something special: " +
@@ -169,7 +194,7 @@ class ToaRewardEncounter(
     }
 
     private fun locType(loc: String) =
-        checkNotNull(ServerCacheManager.getObject(loc.asRSCM(RSCMType.LOC)))
+        checkNotNull(ServerCacheManager.getObject(loc))
 
     private fun spawnOsmumten() {
         val tile = room.osmumtenTile ?: return
@@ -240,9 +265,8 @@ class ToaRewardEncounter(
 
         private var Player.shouldHaveLoot by intVarBit("varbit.toa_should_have_loot")
 
-        private const val UNIQUE_BOOST = 2.0
-        private const val FORCED_BOOST = 1_000_000.0
         private const val DUNG = "obj.cert_toa_loot_poo"
+        private const val PET = "obj.wardenpet_tumeken"
         private const val OSMUMTEN = "npc.toa_osmumten_vis"
         private const val JINGLE = "jingle.toa_boss_complete_jingle"
         private const val MUSIC = "midi.toa_victory"

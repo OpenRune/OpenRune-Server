@@ -1,8 +1,6 @@
 package org.rsmod.content.quest.area.lumbridge
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.events.interact.NpcUEvents
@@ -61,10 +59,11 @@ class SheepShearer @Inject constructor(private val objRepo: ObjRepository) :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line("I brought Fred the Farmer 20 balls of wool, which I sheared from his sheep and spun on a spinning wheel.")
-            line("He paid me for my trouble.")
-        }
+        finishedJournal(
+            """
+            I brought Farmer Fred 20 balls of wool, and he paid me for it!
+            """,
+        )
 
     private fun stage(player: Player): Int = quest.getQuestStage(player)
 
@@ -315,7 +314,7 @@ private fun ScriptContext.onNpcUseObj(
     obj: String,
     action: suspend ProtectedAccess.(NpcUEvents.Op) -> Unit,
 ) {
-    val npcType = checkNotNull(ServerCacheManager.getNpc(npc.asRSCM(RSCMType.NPC))) { npc }
-    val objType = checkNotNull(ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))) { obj }
+    val npcType = checkNotNull(ServerCacheManager.getNpc(npc)) { npc }
+    val objType = checkNotNull(ServerCacheManager.getItem(obj)) { obj }
     onOpNpcU(npcType, objType, action)
 }

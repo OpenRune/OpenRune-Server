@@ -3,7 +3,6 @@ package org.rsmod.content.interfaces.emotes
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcMode
 import dev.openrune.types.SequenceServerType
@@ -336,7 +335,7 @@ private constructor(
 
     private fun ProtectedAccess.simpleAnim(internal: String, spot: String? = null) {
 
-        val seq = ServerCacheManager.getAnim(internal.asRSCM(RSCMType.SEQ)) ?: error("Invalid sequence: $internal")
+        val seq = ServerCacheManager.getAnim(internal) ?: error("Invalid sequence: $internal")
         if (seq.requiresWalkTrigger() && !trySetWalkTrigger("walktrigger.emote_cancelanim")) {
             return
         }
@@ -441,7 +440,7 @@ private constructor(
         }
         playAnim(internal, spotanim)
 
-        val seq = ServerCacheManager.getAnim(internal.asRSCM(RSCMType.SEQ)) ?: error("Invalid sequence: $internal")
+        val seq = ServerCacheManager.getAnim(internal) ?: error("Invalid sequence: $internal")
 
         delay(seq)
         rebuildAppearance()
@@ -587,7 +586,7 @@ private constructor(
     private fun ProtectedAccess.publishEmoteEvent(seq: String) {
         val slot = performing[player] ?: return
         eventBus.publishIfHeard {
-            val type = ServerCacheManager.getAnim(seq.asRSCM(RSCMType.SEQ)) ?: error("Invalid sequence: $seq")
+            val type = ServerCacheManager.getAnim(seq) ?: error("Invalid sequence: $seq")
             PlayerEmoteEvent(player, emote_names.getValue(slot), slot, type)
         }
     }

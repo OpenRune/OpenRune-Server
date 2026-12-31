@@ -1,0 +1,11 @@
+[[enum]]
+isServerOnly = true
+id = "enum.blighted_spell_packs"
+keyType = "OBJ"
+valueType = "OBJ"
+
+[enum.values]
+"obj.58_ice_rush" = "obj.blighted_sack_icebarrage"
+"obj.70_ice_burst" = "obj.blighted_sack_icebarrage"
+"obj.82_ice_blitz" = "obj.blighted_sack_icebarrage"
+"obj.94_ice_barrage" = "obj.blighted_sack_icebarrage"

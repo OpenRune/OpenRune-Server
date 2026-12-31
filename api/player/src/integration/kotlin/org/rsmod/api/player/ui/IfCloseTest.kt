@@ -6,8 +6,8 @@ import net.rsprot.protocol.game.outgoing.misc.player.TriggerOnDialogAbort
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.rsmod.api.config.refs.mesanims
 import org.rsmod.api.net.rsprot.handlers.ResumePCountDialogHandler
+import org.rsmod.api.player.dialogue.mesanims
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.events.EventBus
 
@@ -33,7 +33,7 @@ class IfCloseTest {
         assertNull(input)
 
         val resume = ResumePCountDialog(5)
-        val handler = ResumePCountDialogHandler()
+        val handler = ResumePCountDialogHandler(EventBus())
         handler.handle(player, resume)
 
         assertNull(player.activeCoroutine)

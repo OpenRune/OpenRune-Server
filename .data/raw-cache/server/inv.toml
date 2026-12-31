@@ -40,7 +40,7 @@ id = "inv.tradeoffer"
 inherit = "inv.tradeoffer"
 size = 28
 scope = "Perm"
-protect = true
+protect = false
 
 [[inventory]]
 isServerOnly = true
@@ -88,4 +88,25 @@ id = "inv.dom_lootpile_during"
 inherit = "inv.dom_lootpile_during"
 scope = "Temp"
 stack = "Always"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.mm_lab_retort"
+inherit = "inv.mm_lab_retort"
+scope = "Perm"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.mm_lab_alembic"
+inherit = "inv.mm_lab_alembic"
+scope = "Perm"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.mm_lab_agitator"
+inherit = "inv.mm_lab_agitator"
+scope = "Perm"
 protect = false

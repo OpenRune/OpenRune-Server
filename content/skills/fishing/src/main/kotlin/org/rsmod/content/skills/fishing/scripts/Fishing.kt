@@ -5,7 +5,11 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
+import org.rsmod.api.enums.NamedEnums.fishing_extra_fish_chances
+import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
+import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.events.skilling.SkillingProduct
+import org.rsmod.api.player.events.skilling.SkillingProductPrepareEvent
 import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
@@ -56,6 +60,8 @@ constructor(
     private var typeById: Map<Int, ItemServerType>? = null
     private var cachedCookingXp: Map<String, Int>? = null
     private var methodsById: Map<Int, FishingMethodRow>? = null
+    private val extraFishChances: Map<String, Int> =
+        fishing_extra_fish_chances.filterValuesNotNull().associate { it.key.internalName to it.value }
     val ProtectedAccess.sharkLureUseQuantity: Int by intVarBit("varbit.shark_lure_use_quantity")
 
     private fun rows(): List<FishRow> =
@@ -295,16 +301,13 @@ constructor(
                 source = SkillingProductSource.Fishing(type),
             )
         val item = product.item
-        if (awardSkillingProduct(product) != SkillingAwardResult.Success) {
+        if (awardCatch(product, infernalHarpoon) != SkillingAwardResult.Success) {
             return
         }
 
         val name = type.name.lowercase().removePrefix("raw ")
         val article = if (active.article == "some") "some" else if (name.firstOrNull() in vowels) "an" else "a"
         spam("You catch $article $name.")
-        if (infernalHarpoon) {
-            cookInfernalCatch(item, product.count)
-        }
         if (caught.strXpTenths > 0) {
             statAdvance("stat.strength", caught.strXpTenths / 10.0 * xpMods.get(player, "stat.strength"))
         }
@@ -411,7 +414,7 @@ constructor(
      */
     private fun ProtectedAccess.rollExtraFish(item: String, count: Int, hasFlakes: Boolean) {
         val blessing = radasBlessingChance()
-        val chance = (if (hasFlakes) SPIRIT_FLAKES_CHANCE else 0) + blessing
+        val chance = (if (hasFlakes) extraFishChances.getValue(SPIRIT_FLAKES) else 0) + blessing
         if (chance <= 0 || inv.isFull() || random.of(100) >= chance) {
             return
         }
@@ -422,13 +425,7 @@ constructor(
     }
 
     private fun ProtectedAccess.radasBlessingChance(): Int =
-        when {
-            RADAS_BLESSING_4 in player.worn -> 8
-            RADAS_BLESSING_3 in player.worn -> 6
-            RADAS_BLESSING_2 in player.worn -> 4
-            RADAS_BLESSING_1 in player.worn -> 2
-            else -> 0
-        }
+        extraFishChances.entries.firstOrNull { it.key in player.worn }?.value ?: 0
 
     /**
      * How many shark lures are spent per shark. The selected amount is read from the client-side
@@ -453,18 +450,37 @@ constructor(
             else -> 0.25
         }
 
-    /**
-     * The infernal harpoon cooks and destroys one in three catches, awarding half of the Cooking
-     * experience the fish would have given when cooked normally. Fish with no Cooking entry are
-     * left alone.
-     */
-    private fun ProtectedAccess.cookInfernalCatch(item: String, count: Int) {
-        val cookingXp = cookingXpByRaw()[item] ?: return
-        if (random.of(3) != 0) {
-            return
+    private fun ProtectedAccess.awardCatch(
+        product: SkillingProduct,
+        infernalHarpoon: Boolean,
+    ): SkillingAwardResult {
+        val cookingXp = if (infernalHarpoon) cookingXpByRaw()[product.item] else null
+        if (cookingXp == null || random.of(3) != 0) {
+            return awardSkillingProduct(product)
         }
-        invDel(inv, item, count)
-        statAdvance("stat.cooking", cookingXp / 2.0 * count * xpMods.get(player, "stat.cooking"))
+        publish(SkillingProductPrepareEvent(product))
+        if (product.cancelled) {
+            return SkillingAwardResult.Cancelled
+        }
+        val fishingXp = if (product.grantsExperience) product.experience else 0.0
+        if (fishingXp > 0.0) {
+            statAdvance(product.skill, fishingXp)
+        }
+        statAdvance("stat.cooking", cookingXp / 2.0 * product.count * xpMods.get(player, "stat.cooking"))
+        // Completion still credits the catch, but no raw product survives for storage.
+        publish(
+            SkillingActionCompleteEvent(
+                player,
+                SkillingActionContext.Product(
+                    skill = product.skill,
+                    item = product.item,
+                    count = 0,
+                    experienceGranted = fishingXp,
+                    source = product.source,
+                ),
+            )
+        )
+        return SkillingAwardResult.Success
     }
 
     private fun cookingXpByRaw(): Map<String, Int> =
@@ -498,16 +514,11 @@ constructor(
         private const val BARBARIAN_ROD = "obj.brut_fishing_rod"
         private const val SANDWORMS = "obj.piscarilius_sandworms"
         private const val SPIRIT_FLAKES = "obj.spirit_flakes"
-        private const val SPIRIT_FLAKES_CHANCE = 50
         private const val SHARK_LURE = "obj.shark_lure"
         private const val DIABOLIC_WORMS = "obj.diabolic_worms"
         private const val DIABOLIC_WORMS_XP_MULTIPLIER = 0.66
-        private const val FISH_OFFCUTS = "obj.fish_chunks"
+        private const val FISH_OFFCUTS = "obj.brut_fish_cuts"
         private const val FINE_FISH_OFFCUTS = "obj.sailing_fine_fish_offcuts"
-        private const val RADAS_BLESSING_1 = "obj.zeah_blessing_easy"
-        private const val RADAS_BLESSING_2 = "obj.zeah_blessing_medium"
-        private const val RADAS_BLESSING_3 = "obj.zeah_blessing_hard"
-        private const val RADAS_BLESSING_4 = "obj.zeah_blessing_elite"
 
         private val SHARK_LURE_QUANTITIES = listOf(1, 3, 5)
 

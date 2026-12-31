@@ -1,18 +1,12 @@
 package org.rsmod.content.areas.misc.warriorsguild.dummy
 
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.SequenceServerType
-import dev.openrune.types.aconverted.SynthType
 import jakarta.inject.Inject
-import org.rsmod.api.combat.commons.CombatStance
-import org.rsmod.api.combat.commons.fx.MeleeAnimationAndSound
+import org.rsmod.api.combat.commons.fx.playMeleeSwing
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
-import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.righthand
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.controller.ControllerRepository
 import org.rsmod.api.repo.loc.LocRepository
@@ -25,7 +19,6 @@ import org.rsmod.content.areas.misc.warriorsguild.TokenLedger
 import org.rsmod.content.areas.misc.warriorsguild.dummyRound
 import org.rsmod.game.entity.Controller
 import org.rsmod.game.loc.LocInfo
-import org.rsmod.game.type.getOrNull
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -100,7 +93,7 @@ constructor(
             return
         }
         player.dummyRound = round
-        playAttackFx()
+        playMeleeSwing()
         delay(1)
         val rightStyle = dummy.attackStyle == 0 || dummy.attackStyle == style.id
         val rightType = dummy.attackType == 0 || dummy.attackType == type.id
@@ -116,16 +109,6 @@ constructor(
         player.frozen = true
         player.routeDestination.clear()
         player.timer(FREEZE_TIMER, STUN_TICKS)
-    }
-
-    private fun ProtectedAccess.playAttackFx() {
-        val stance = CombatStance[player.vars["varp.com_mode"]]
-        val fx = MeleeAnimationAndSound.from(stance)
-        val weapon = getOrNull(player.righthand)
-        val seq = weapon?.paramOrNull(fx.animParam) ?: SequenceServerType(fx.defaultAnim.asRSCM())
-        val synth = weapon?.paramOrNull(fx.soundParam) ?: SynthType(fx.defaultSound.asRSCM())
-        anim(RSCM.getReverseMapping(RSCMType.SEQ, seq.id))
-        player.soundSynth(synth)
     }
 
     private companion object {

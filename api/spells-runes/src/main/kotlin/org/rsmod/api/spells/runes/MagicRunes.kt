@@ -8,6 +8,7 @@ import dev.openrune.util.Wearpos
 import kotlin.math.max
 import kotlin.math.min
 import org.rsmod.api.combat.commons.magic.MagicSpell
+import org.rsmod.api.enums.NamedEnums.blighted_spell_packs
 import org.rsmod.api.spells.runes.combo.ComboRuneRepository
 import org.rsmod.api.spells.runes.compact.CompactRuneRepository
 import org.rsmod.api.spells.runes.fake.FakeRuneRepository
@@ -21,17 +22,9 @@ import org.rsmod.game.inv.isType
 
 public object MagicRunes {
     /*
-     * Warning: This function is complex, but necessarily so. It replicates subtle behavior from
-     * the official game regarding how requirements are validated and consumed - especially combo
-     * runes.
-     *
-     * When a combo rune can fulfill the requirements of **both** of its associated runes (and
-     * both are still needed), it is prioritized early and treated as a high-priority substitute.
-     * However, if it only satisfies one of the two requirements, the base rune is used instead.
-     * If that base rune cannot be validated (e.g., not enough in inventory), the system falls
-     * back to using the combo rune - even if it only fulfills a single requirement.
-     *
-     * This dual-pass structure ensures both priority and fallback behavior are reproduced.
+     * Prioritize combo runes while both components are still needed, even when they can cover
+     * only part of each cost. Use base runes next, then try combos for any remaining costs.
+     * Accepted sources reserve their inventory slot or pouch quantity across all passes.
      */
     public fun validateRequirements(
         inv: Inventory,
@@ -46,6 +39,7 @@ public object MagicRunes {
         fakes: FakeRuneRepository,
         runeSubs: RuneSubstituteRepository,
         staffSubs: StaffSubstituteRepository,
+        preferSunfire: Boolean,
     ): List<Validation> {
         val validationList = mutableListOf<Validation>()
 
@@ -77,7 +71,7 @@ public object MagicRunes {
 
             val minRemaining = min(runeReq1.remaining, runeReq2.remaining)
             val validation =
-                validateRune(
+                resolveRune(
                     inv = inv,
                     righthand = righthand,
                     lefthand = lefthand,
@@ -90,12 +84,18 @@ public object MagicRunes {
                     unlimited = unlimited,
                     subs = runeSubs,
                     fakes = fakes,
+                    validations = validationList,
+                    allowPartial = true,
                 )
-            if (validation.isValid) {
-                validationList += validation
-                runeReq1.remaining -= minRemaining
-                runeReq2.remaining -= minRemaining
-            }
+            val covered =
+                when (validation) {
+                    is Validation.Valid.Unlimited -> minRemaining
+                    is Validation.Valid.HasEnough -> validation.sources.sumOf { it.count }
+                    is Validation.Invalid -> continue
+                }
+            validationList += validation
+            runeReq1.remaining -= covered
+            runeReq2.remaining -= covered
         }
 
         var searchComboRunes = false
@@ -113,7 +113,7 @@ public object MagicRunes {
             }
 
             val validation =
-                validateRune(
+                resolveRune(
                     inv = inv,
                     righthand = righthand,
                     lefthand = lefthand,
@@ -126,6 +126,9 @@ public object MagicRunes {
                     unlimited = unlimited,
                     subs = runeSubs,
                     fakes = fakes,
+                    validations = validationList,
+                    allowPartial = false,
+                    preferSunfire = preferSunfire,
                 )
 
             // If this rune result is invalid, we defer handling it in case a combo rune can still
@@ -171,6 +174,7 @@ public object MagicRunes {
                     unlimited = unlimited,
                     subs = runeSubs,
                     fakes = fakes,
+                    validations = validationList,
                 )
 
             // Only include the combo rune if its validation is successful.
@@ -224,6 +228,29 @@ public object MagicRunes {
         unlimited: UnlimitedRuneRepository,
         subs: RuneSubstituteRepository,
         fakes: FakeRuneRepository,
+        validations: List<Validation>,
+    ): Validation =
+        resolveRune(
+            inv, righthand, lefthand, pouch, rune, required, useFakeRunes, runeFountain,
+            compact, unlimited, subs, fakes, validations, allowPartial = false,
+        )
+
+    private fun resolveRune(
+        inv: Inventory,
+        righthand: InvObj?,
+        lefthand: InvObj?,
+        pouch: RunePouch?,
+        rune: ItemServerType,
+        required: Int,
+        useFakeRunes: Boolean,
+        runeFountain: Boolean,
+        compact: CompactRuneRepository,
+        unlimited: UnlimitedRuneRepository,
+        subs: RuneSubstituteRepository,
+        fakes: FakeRuneRepository,
+        validations: List<Validation>,
+        allowPartial: Boolean,
+        preferSunfire: Boolean = false,
     ): Validation {
         require(required > 0) { "`required` must be greater than 0. (required=$required)" }
 
@@ -236,16 +263,16 @@ public object MagicRunes {
             return Validation.Valid.Unlimited
         }
 
-        if (unlimited.isHighPrioritySource(rune, righthand, lefthand)) {
-            return Validation.Valid.Unlimited
-        }
-
-        if (useFakeRunes) {
+        val highPrioritySource = unlimited.isHighPrioritySource(rune, righthand, lefthand)
+        if (!highPrioritySource && useFakeRunes) {
             val fake = fakes[rune]
             if (fake != null) {
                 val invFakeSlot = inv.indexOfFirst { it.isType(fake) }
                 val invFakeRune = inv[invFakeSlot]
-                val count = invFakeRune?.count ?: 0
+                val count =
+                    (invFakeRune?.count ?: 0) - allocatedCount(validations) {
+                        it is Source.InvSource && it.slot == invFakeSlot
+                    }
                 return if (count >= required) {
 
                     val internalName = RSCM.getReverseMapping(RSCMType.OBJ, fake.id)
@@ -258,31 +285,50 @@ public object MagicRunes {
             }
         }
 
-        if (unlimited.isLowPrioritySource(rune, righthand, lefthand)) {
-            return Validation.Valid.Unlimited
-        }
+        val unlimitedSource =
+            highPrioritySource || unlimited.isLowPrioritySource(rune, righthand, lefthand)
+        val runeToSpend =
+            if (unlimitedSource) {
+                if (!preferSunfire || useFakeRunes || !rune.isType("obj.firerune")) {
+                    return Validation.Valid.Unlimited
+                }
+                subs[rune]?.firstOrNull { it.isType("obj.sunfirerune") }
+                    ?: return Validation.Valid.Unlimited
+            } else {
+                rune
+            }
 
-        val invRuneSlot = inv.indexOfFirst { it.isType(rune) }
+        val invRuneSlot = inv.indexOfFirst { it.isType(runeToSpend) }
         val invRuneObj = inv[invRuneSlot]
+        val invRuneCount =
+            (invRuneObj?.count ?: 0) - allocatedCount(validations) {
+                it is Source.InvSource && it.slot == invRuneSlot
+            }
 
         // Fast-path: return single-list `HasEnough` validation when inv has enough runes.
-        if (invRuneObj != null && invRuneObj.count >= required) {
-            val internalName = RSCM.getReverseMapping(RSCMType.OBJ, rune.id)
+        if (invRuneCount >= required) {
+            val internalName = RSCM.getReverseMapping(RSCMType.OBJ, runeToSpend.id)
             val sources = listOf(Source.InvSource(internalName, invRuneSlot, required))
             return Validation.Valid.HasEnough(sources)
+        }
+
+        // UNVERIFIED: A short Sunfire stack falls back to the unlimited source (guess).
+        if (unlimitedSource && pouch == null) {
+            return Validation.Valid.Unlimited
         }
 
         val sources = mutableListOf<Source>()
         var remaining = required
 
         // Reduce remaining count from existing inv rune (if available).
-        if (invRuneObj != null) {
-            remaining -= invRuneObj.count
-            val internalName = RSCM.getReverseMapping(RSCMType.OBJ, rune.id)
-            sources += Source.InvSource(internalName, invRuneSlot, invRuneObj.count)
+        if (invRuneCount > 0) {
+            remaining -= invRuneCount
+            val internalName = RSCM.getReverseMapping(RSCMType.OBJ, runeToSpend.id)
+            sources += Source.InvSource(internalName, invRuneSlot, invRuneCount)
         }
 
         if (pouch != null) {
+            val paymentCompactId = if (unlimitedSource) compact[runeToSpend] else compactId
             val pouchCompactRune1 = pouch.compactId1
             val pouchCompactRune2 = pouch.compactId2
             val pouchCompactRune3 = pouch.compactId3
@@ -291,22 +337,22 @@ public object MagicRunes {
             val pouchRuneCount: Int
             val pouchCountVarBit: String?
             when {
-                pouchCompactRune1 == compactId -> {
+                pouchCompactRune1 == paymentCompactId -> {
                     pouchRuneCount = pouch.count1
                     pouchCountVarBit = pouch.countVarBit1
                 }
 
-                pouchCompactRune2 == compactId -> {
+                pouchCompactRune2 == paymentCompactId -> {
                     pouchRuneCount = pouch.count2
                     pouchCountVarBit = pouch.countVarBit2
                 }
 
-                pouchCompactRune3 == compactId -> {
+                pouchCompactRune3 == paymentCompactId -> {
                     pouchRuneCount = pouch.count3
                     pouchCountVarBit = pouch.countVarBit3
                 }
 
-                pouchCompactRune4 == compactId -> {
+                pouchCompactRune4 == paymentCompactId -> {
                     pouchRuneCount = pouch.count4
                     pouchCountVarBit = pouch.countVarBit4
                 }
@@ -317,11 +363,23 @@ public object MagicRunes {
                 }
             }
 
-            if (pouchCountVarBit != null && pouchRuneCount >= remaining) {
-                val internalName = RSCM.getReverseMapping(RSCMType.OBJ, rune.id)
-                sources += Source.VarBitSource(pouchCountVarBit, remaining, internalName)
-                return Validation.Valid.HasEnough(sources)
+            val availablePouchCount =
+                pouchRuneCount - allocatedCount(validations) {
+                    it is Source.VarBitSource && it.varbit == pouchCountVarBit
+                }
+            val take = min(availablePouchCount, remaining)
+            if (pouchCountVarBit != null && take > 0 && (take == remaining || allowPartial)) {
+                val internalName = RSCM.getReverseMapping(RSCMType.OBJ, runeToSpend.id)
+                sources += Source.VarBitSource(pouchCountVarBit, take, internalName)
+                remaining -= take
+                if (remaining == 0) {
+                    return Validation.Valid.HasEnough(sources)
+                }
             }
+        }
+
+        if (unlimitedSource) {
+            return Validation.Valid.Unlimited
         }
 
         val substitutes = subs[rune]
@@ -341,6 +399,7 @@ public object MagicRunes {
                         unlimited = unlimited,
                         subs = subs,
                         fakes = fakes,
+                        validations = validations,
                     )
                 val validResult = validate as? Validation.Valid ?: continue
                 return when (validResult) {
@@ -359,20 +418,38 @@ public object MagicRunes {
             }
         }
 
-        return Validation.Invalid.NotEnoughRunes(rune)
+        return if (allowPartial && sources.isNotEmpty()) {
+            Validation.Valid.HasEnough(sources)
+        } else {
+            Validation.Invalid.NotEnoughRunes(rune)
+        }
     }
 
-    // Note: We _could_ use an enum config and repository to define these "rune packs," but since
-    // they do not change often, it would likely be overengineering at this point. If the need
-    // arises later, we can refactor without much effort.
+    private inline fun allocatedCount(
+        validations: List<Validation>,
+        matches: (Source) -> Boolean,
+    ): Int {
+        var count = 0
+        for (validation in validations) {
+            if (validation !is Validation.Valid.HasEnough) continue
+            for (source in validation.sources) {
+                if (matches(source)) count += source.count
+            }
+        }
+        return count
+    }
+
     public fun validateRunePack(
         player: Player,
         spell: ItemServerType,
-        useFakeRunes: Boolean,
         allowBlighted: Boolean,
     ): Validation.Valid? {
+        if (!allowBlighted) return null
+        val sack = blighted_spell_packs[spell] ?: return null
+        val slot = player.inv.indexOfFirst { it.isType(sack) }
+        if (slot == -1) return null
 
-        return null
+        return Validation.Valid.HasEnough(Source.InvSource(sack.gameval, slot, count = 1))
     }
 
     public sealed class Validation {

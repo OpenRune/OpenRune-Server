@@ -168,7 +168,7 @@ coords = "1_33_73_37_39"
 
 [[spawn]]
 npc = "npc.non_combat_bat"
-coords = "1_33_73_49_48"
+coords = "1_33_73_48_45"
 
 [[spawn]]
 npc = "npc.non_combat_bat"

@@ -1,5 +1,6 @@
 plugins {
     id("base-conventions")
+    id("integration-test-suite")
     id("game-cache-test-conventions")
 }
 
@@ -11,9 +12,8 @@ dependencies {
     implementation(libs.kotlin.inline.logger)
     runtimeOnly(libs.logback.classic)
     implementation(libs.fastutil)
-    implementation(libs.guice)
     implementation(libs.kotlin.reflect)
-    implementation(libs.rsprot.api)
+    api(libs.rsprot.api)
     implementation(projects.api.areaChecker)
     implementation(projects.api.attr)
     implementation(projects.api.config)
@@ -43,8 +43,14 @@ dependencies {
     implementation(projects.engine.routefinder)
     implementation(projects.engine.utilsBits)
     testImplementation(libs.jupiter.params)
-    testImplementation(libs.mockk)
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.testing.testCapture)
     testImplementation(projects.api.testing.testRandom)
+    integrationImplementation(projects.api.hitPlugin)
+    integrationImplementation(projects.api.invPlugin)
+    integrationImplementation(projects.api.net)
+    integrationImplementation(projects.api.repo)
+    integrationImplementation(projects.api.script)
+    integrationImplementation(projects.engine.coroutine)
+    integrationImplementation(libs.rsprot.api)
 }

@@ -21,10 +21,12 @@ class PrinceAliRescueQuest @Inject constructor() :
             xp("stat.smithing", SMITHING_XP)
             xp("stat.crafting", CRAFTING_XP)
             item(COINS, COIN_REWARD, label = "$COIN_REWARD Coins")
-            extra("Free passage through the toll gate")
+            extra("Free use of the")
+            extra("Al Kharid Toll Gate")
         },
-        ItemRewardDisplay(KEY, zoom = 300),
+        ItemRewardDisplay(SKIN_PASTE, zoom = 400, x = 75, y = 128),
         questVarbit = "varbit.prince_ali_progress",
+        completeJingle = "jingle.quest_complete_2",
     ),
     FurnaceSmeltHook {
 
@@ -175,17 +177,29 @@ class PrinceAliRescueQuest @Inject constructor() :
     }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line(
-                "Chancellor Hassan and the spymaster Osman asked me to rescue Prince Ali, " +
-                    "kidnapped by Lady Keli and held in the jail east of Draynor Village."
-            )
-            line(
-                "With the help of Osman's daughter Leela I made a copy of the cell key and a " +
-                    "disguise, got the guard drunk and tied Keli up."
-            )
-            line("Prince Ali escaped disguised as Keli, and the Emir rewarded me.")
-        }
+        finishedJournal(
+            """
+            I spoke to Hassan, the Chancellor to the Emir of Al Kharid, in
+            the Al Kharid Palace. He asked for my help with an urgent
+            matter, and directed me to speak to Osman, Al Kharid's
+            Spymaster.
+            I spoke to Osman outside the Al Kharid Palace. He informed me
+            that Prince Ali, the Emir's heir, was captured by a group of
+            Bandits and taken to an Abandoned Jail east of Draynor
+            Village. Osman asked for my help in rescuing Prince Ali, and
+            suggested I speak with Leela in Draynor Village.
+            With help from Osman and Leela, I created a disguise to make
+            Prince Ali look like Lady Keli, the leader of the Bandits. I also
+            made a copy of the key to his cell.
+            To stop Prince Ali's Personal Guard from being a problem, I
+            gave him some Beer to get him drunk.
+            To get Lady Keli out of the way, I tied her up and put her in a
+            Cupboard.
+            With Lady Keli dealt with, I was able to free Prince Ali and get
+            him to safety. I returned to Al Kharid, where Hassan rewarded
+            me for my work.
+            """,
+        )
 
     fun stage(player: Player): Int = quest.getQuestStage(player)
 
@@ -201,11 +215,10 @@ class PrinceAliRescueQuest @Inject constructor() :
         setStage(access, STAGE_STARTED)
     }
 
-    fun complete(access: ProtectedAccess) {
-        if (KEY in access.inv) {
-            access.invDel(access.inv, KEY)
+    fun complete(access: ProtectedAccess): Boolean = quest.completeQuest(access) {
+        if (KEY in inv) {
+            invDel(inv, KEY)
         }
-        setStage(access, STAGE_COMPLETE)
     }
 
     fun keliAsked(player: Player): Boolean = player.keliAsked
@@ -222,11 +235,9 @@ class PrinceAliRescueQuest @Inject constructor() :
 
     fun keyOrdered(player: Player): Boolean = player.keyOrdered
 
-    fun orderKey(player: Player, ordered: Boolean) {
-        player.keyOrdered = ordered
+    fun clearKeyOrder(player: Player) {
+        player.keyOrdered = false
     }
-
-    fun keyObtained(player: Player): Boolean = player.keyObtained
 
     fun setKeyObtained(player: Player) {
         player.keyObtained = true

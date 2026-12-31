@@ -1,6 +1,7 @@
 package org.rsmod.api.invtx
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.definition.type.ObjStackability
 import dev.openrune.types.util.UncheckedType
 import dev.openrune.util.Dummyitem
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
@@ -21,6 +22,7 @@ public class InvTransactions(
     public val placeholderLookup: Map<Int, TransactionObjTemplate>,
     public val stackableLookup: Set<Int>,
     public val dummyitemLookup: Set<Int>,
+    public val neverStackLookup: Set<Int> = emptySet(),
 ) {
     public fun transaction(
         autoCommit: Boolean,
@@ -36,6 +38,7 @@ public class InvTransactions(
         transaction.placeholderLookup = placeholderLookup
         transaction.stackableLookup = stackableLookup
         transaction.dummyitemLookup = dummyitemLookup
+        transaction.neverStackLookup = neverStackLookup
         try {
             transaction.apply(init)
         } catch (_: TransactionCancellation) {
@@ -56,6 +59,7 @@ public class InvTransactions(
             val placeholderLookup = Int2ObjectOpenHashMap<TransactionObjTemplate>()
             val stackableLookup = IntOpenHashSet()
             val dummyitemLookup = IntOpenHashSet()
+            val neverStackLookup = IntOpenHashSet()
             for (item in ServerCacheManager.getItemTypes()) {
                 if (item.certlink != 0) {
                     certLookup[item.id] = TransactionObjTemplate(item.certlink, item.certtemplate)
@@ -74,6 +78,9 @@ public class InvTransactions(
                 if (item.resolvedDummyitem == Dummyitem.GraphicOnly) {
                     dummyitemLookup.add(item.id)
                 }
+                if (item.stacks == ObjStackability.Never) {
+                    neverStackLookup.add(item.id)
+                }
             }
             return InvTransactions(
                 certLookup = certLookup,
@@ -81,6 +88,7 @@ public class InvTransactions(
                 placeholderLookup = placeholderLookup,
                 stackableLookup = stackableLookup,
                 dummyitemLookup = dummyitemLookup,
+                neverStackLookup = neverStackLookup,
             )
         }
     }

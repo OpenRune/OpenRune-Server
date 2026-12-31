@@ -3,11 +3,11 @@ package org.rsmod.api.game.process.player
 import dev.openrune.types.ItemServerTypeList
 import dev.openrune.types.loc.LocTypeList
 import net.rsprot.protocol.api.util.ZonePartialEnclosedCacheBuffer
-import net.rsprot.protocol.game.outgoing.zone.header.UpdateZoneFullFollows
-import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV2
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjAdd
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjCount
-import net.rsprot.protocol.game.outgoing.zone.payload.ObjDel
+import net.rsprot.protocol.game.outgoing.zone.header.UpdateZoneFullFollowsV2
+import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV3
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjAddV3
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjCountV2
+import net.rsprot.protocol.game.outgoing.zone.payload.ObjDelV3
 import net.rsprot.protocol.message.ZoneProt
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -119,7 +119,7 @@ class PlayerZoneUpdateProcessorTest {
             process()
 
             // `processNewVisibleZones`
-            assertEquals(49, captured.countOf<UpdateZoneFullFollows>())
+            assertEquals(49, captured.countOf<UpdateZoneFullFollowsV2>())
 
             // `refreshVisibleZoneKeys`
             assertEquals(expectedZoneKeys.toSet(), visibleZoneKeys.toSet())
@@ -127,15 +127,15 @@ class PlayerZoneUpdateProcessorTest {
 
             // `processVisibleZoneUpdates`
             assertEquals(2, captured.count { it is ZoneProt })
-            assertEquals(1, captured.countOf<LocAddChangeV2>())
-            assertEquals(standardLoc, captured.singleMapOf(LocAddChangeV2::id))
-            assertEquals(1, captured.countOf<ObjAdd>())
-            assertEquals(standardObj, captured.singleMapOf(ObjAdd::id))
+            assertEquals(1, captured.countOf<LocAddChangeV3>())
+            assertEquals(standardLoc, captured.singleMapOf(LocAddChangeV3::id))
+            assertEquals(1, captured.countOf<ObjAddV3>())
+            assertEquals(standardObj, captured.singleMapOf(ObjAddV3::id))
 
             process()
 
             // Should no longer send update follows.
-            assertEquals(0, captured.countOf<UpdateZoneFullFollows>())
+            assertEquals(0, captured.countOf<UpdateZoneFullFollowsV2>())
 
             // Visible zones should have stayed the same.
             assertEquals(expectedZoneKeys.toSet(), visibleZoneKeys.toSet())
@@ -187,7 +187,7 @@ class PlayerZoneUpdateProcessorTest {
         process()
         endCycle()
 
-        // Add a new obj to be sent as an `ObjAdd` update.
+        // Add a new obj to be sent as an `ObjAddV3` update.
         val obj =
             Obj(
                 coords = startCoords.translate(1, 0),
@@ -202,8 +202,8 @@ class PlayerZoneUpdateProcessorTest {
 
         // Obj should be sent to `client2`.
         assertEquals(1, client2.count { it is ZoneProt })
-        assertEquals(1, client2.countOf<ObjAdd>())
-        assertEquals(stackableObj, client2.singleMapOf(ObjAdd::id))
+        assertEquals(1, client2.countOf<ObjAddV3>())
+        assertEquals(stackableObj, client2.singleMapOf(ObjAddV3::id))
 
         // `client1` should be oblivious to the Obj.
         assertEquals(0, client1.count { it is ZoneProt })
@@ -212,7 +212,7 @@ class PlayerZoneUpdateProcessorTest {
         endCycle()
 
         // Add the same type of obj on top of the existing stack, this should trigger an
-        // `ObjCount`.
+        // `ObjCountV2`.
         val countObj =
             Obj(
                 coords = startCoords.translate(1, 0),
@@ -226,10 +226,10 @@ class PlayerZoneUpdateProcessorTest {
 
         // Obj count should be updated for `client2`.
         assertEquals(1, client2.count { it is ZoneProt })
-        assertEquals(1, client2.countOf<ObjCount>())
-        assertEquals(stackableObj, client2.singleMapOf(ObjCount::id))
-        assertEquals(1, client2.singleMapOf(ObjCount::oldQuantity))
-        assertEquals(5, client2.singleMapOf(ObjCount::newQuantity))
+        assertEquals(1, client2.countOf<ObjCountV2>())
+        assertEquals(stackableObj, client2.singleMapOf(ObjCountV2::id))
+        assertEquals(1, client2.singleMapOf(ObjCountV2::oldQuantity))
+        assertEquals(5, client2.singleMapOf(ObjCountV2::newQuantity))
 
         // `client1` should be oblivious to the Obj.
         assertEquals(0, client1.count { it is ZoneProt })
@@ -245,9 +245,9 @@ class PlayerZoneUpdateProcessorTest {
 
         // Obj should be deleted for `client2`.
         assertEquals(1, client2.count { it is ZoneProt })
-        assertEquals(1, client2.countOf<ObjDel>())
-        assertEquals(stackableObj, client2.singleMapOf(ObjDel::id))
-        assertEquals(5, client2.singleMapOf(ObjDel::quantity))
+        assertEquals(1, client2.countOf<ObjDelV3>())
+        assertEquals(stackableObj, client2.singleMapOf(ObjDelV3::id))
+        assertEquals(5, client2.singleMapOf(ObjDelV3::quantity))
 
         // `client1` should be oblivious to the Obj.
         assertEquals(0, client1.count { it is ZoneProt })

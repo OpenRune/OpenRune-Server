@@ -70,10 +70,7 @@ public class ParamMap(
     override fun toString(): String = typedMap?.toString() ?: primitiveMap.toString()
 }
 
-public fun Map<Int, Any>.toParamMap(): ParamMap {
-    val primitive = this.mapNotNull { (key, value) -> key to value }.toMap()
-    return ParamMap(primitiveMap = primitive)
-}
+public fun Map<Int, Any>.toParamMap(): ParamMap = ParamMap(primitiveMap = this)
 
 public fun <T : Any> ParamMap?.resolve(param: ParamType): T {
     if (this == null) {
@@ -113,15 +110,26 @@ private val ParamType.typedDefault: Any?
         return codec.decode(default)
     }
 
-private fun ParamMap.buildTypedMap(): Map<Int, Any?> =
-    primitiveMap.mapValues { (key, primitive) ->
-        val param = ServerCacheManager.getParam(key)
-        if (param?.type == null) {
-            primitive
-        } else {
-            decodePrimitive(param, primitive)
+/**
+ * Returns [ParamMap.primitiveMap] itself when no param in it decodes to something different, so a
+ * type whose params are all plain ints keeps one map rather than two copies of the same content.
+ */
+private fun ParamMap.buildTypedMap(): Map<Int, Any?> {
+    var decoded: MutableMap<Int, Any?>? = null
+    for ((key, primitive) in primitiveMap) {
+        val param = ServerCacheManager.getParam(key) ?: continue
+        if (param.type == null) {
+            continue
         }
+        val value = decodePrimitive(param, primitive)
+        if (value === primitive) {
+            continue
+        }
+        val target = decoded ?: LinkedHashMap<Int, Any?>(primitiveMap).also { decoded = it }
+        target[key] = value
     }
+    return decoded ?: primitiveMap
+}
 
 private fun decodePrimitive(param: ParamType, primitive: Any): Any? {
     val codecType = param.type?.codecOut ?: return primitive

@@ -50,8 +50,6 @@ import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 
-internal const val WHISPERER_ATTACK_RATE = 6
-
 class Whisperer
 @Inject
 constructor(
@@ -127,7 +125,7 @@ constructor(
     }
 
     private fun spawnTentacles(boss: Npc, target: Player, formation: List<Pair<Int, Int>> = X_FORMATION) {
-        val type = ServerCacheManager.getNpc(TENTACLE_NPC.asRSCM(RSCMType.NPC))!!
+        val type = ServerCacheManager.getNpc(TENTACLE_NPC)!!
         val anchor = target.coords
         val lines = mutableListOf<List<CoordGrid>>()
 
@@ -356,7 +354,7 @@ constructor(
                 chargeTimers.remove(boss)
                 return@add
             }
-            val bar = ServerCacheManager.getHealthBar(CHARGE_HEADBAR.asRSCM(RSCMType.HEADBAR))!!
+            val bar = ServerCacheManager.getHealthBar(CHARGE_HEADBAR)!!
             val fill = bar.segments * (timer.ticks - step) / timer.ticks
             boss.removeHeadbar(boss.visHeadbar(params.headbar).id)
             boss.showHeadbar(Headbar.fromNoSource(bar.id, bar.id, fill, fill, 0, 0))
@@ -460,8 +458,8 @@ constructor(
         val resolve = { coords: CoordGrid ->
             session?.let { instances.resolveCoord(it, coords) } ?: coords
         }
-        val realType = ServerCacheManager.getNpc(SOUL_NPC.asRSCM(RSCMType.NPC))!!
-        val shadowType = ServerCacheManager.getNpc(SOUL_SHADOW_NPC.asRSCM(RSCMType.NPC))!!
+        val realType = ServerCacheManager.getNpc(SOUL_NPC)!!
+        val shadowType = ServerCacheManager.getNpc(SOUL_SHADOW_NPC)!!
         val phrases = SoulPhrase.entries.flatMap { phrase -> List(phrase.count) { phrase } }.shuffled()
 
         val souls =
@@ -648,7 +646,7 @@ constructor(
     }
 
     private fun spawnPillarNpc(npc: String, coords: CoordGrid, model: Int): Npc {
-        val type = ServerCacheManager.getNpc(npc.asRSCM(RSCMType.NPC))!!
+        val type = ServerCacheManager.getNpc(npc)!!
         val pillar = Npc(type, coords)
         pillar.mode = NpcMode.None
         deps.npcRepo.add(pillar, SCREECH_PILLAR_DURATION)
@@ -666,7 +664,7 @@ constructor(
     }
 
     private fun showPillarHealth(pillar: ScreechPillar) {
-        val headbar = ServerCacheManager.getHealthBar(PILLAR_HEADBAR.asRSCM(RSCMType.HEADBAR))!!
+        val headbar = ServerCacheManager.getHealthBar(PILLAR_HEADBAR)!!
         val fill = (pillar.shownHp * headbar.segments + PILLAR_MAX_HP - 1) / PILLAR_MAX_HP
         pillar.shadow.showHeadbar(
             Headbar.fromNoSource(
@@ -772,7 +770,7 @@ constructor(
 
     @OptIn(InternalApi::class)
     private fun enterMeleeForm(boss: Npc) {
-        val type = ServerCacheManager.getNpc(MELEE_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(MELEE_NPC) ?: return
         boss.transmog(type, Int.MAX_VALUE)
         boss.assignUid()
         boss.apRangeOverride = MELEE_AP_RANGE
@@ -781,7 +779,7 @@ constructor(
     @OptIn(InternalApi::class)
     private fun leaveMeleeForm(boss: Npc) {
         if (!boss.isSlotAssigned || boss.visType.id != MELEE_NPC.asRSCM(RSCMType.NPC)) return
-        val type = ServerCacheManager.getNpc(FORM_NPC.asRSCM(RSCMType.NPC)) ?: return
+        val type = ServerCacheManager.getNpc(FORM_NPC) ?: return
         boss.transmog(type, Int.MAX_VALUE)
         boss.assignUid()
         boss.apRangeOverride = null
@@ -804,7 +802,7 @@ constructor(
     private fun melee(): Effect = sequence(anim(MELEE_SEQ), external(MELEE))
 
     private fun fireBind(boss: Npc, target: Player) {
-        deps.suppressAttacks(boss, ATTACK_RATE)
+        deps.suppressAttacks(boss, CLOSE_ATTACK_DELAY)
         deps.bossProjectile(
             spotanim = BIND_TRAVEL_SPOTANIM.asRSCM(RSCMType.SPOTANIM),
             src = boss.coords.translate(1, 1),
@@ -865,10 +863,13 @@ constructor(
         val other = if (style == Style.Ranged) Style.Magic else Style.Ranged
         val allSpecials = specialsUsed(SPECIAL_ABILITIES.map { Condition.AbilityUsed(it) }, Condition::And)
         val anySpecial = specialsUsed(SPECIAL_ABILITIES.map { Condition.AbilityUsed(it) }, Condition::Or)
-        return whenever(
-            allSpecials,
-            volleyOf(style, other, style),
-            whenever(anySpecial, volleyOf(style, style, other), volleyOf(style, style, style)),
+        return sequence(
+            whenever(Condition.AbilityUsed("soul_siphon"), nextAttackIn(LATE_VOLLEY_RATE)),
+            whenever(
+                allSpecials,
+                volleyOf(style, other, style),
+                whenever(anySpecial, volleyOf(style, style, other), volleyOf(style, style, style)),
+            ),
         )
     }
 
@@ -920,13 +921,14 @@ constructor(
             if (!boss.isSlotAssigned) return@add
             encounter.invulnerable = false
             encounter.busyUntil = 0
+            encounter.nextAttackTick = null
             encounter.transitionTo(ENRAGED_PHASE, deps.mapClock.cycle)
         }
     }
 
     private fun ScriptContext.registerEnrageGuard() {
         for (name in listOf(SPAWN_NPC, FORM_NPC, MELEE_NPC)) {
-            val type = ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC))!!
+            val type = ServerCacheManager.getNpc(name)!!
             onNpcHit(type) {
                 preventPreEnrageDeath(npc)
                 val attacker = hit.resolvePlayerSource(deps.playerList)
@@ -941,7 +943,7 @@ constructor(
 
     private fun ScriptContext.registerDeath() {
         for (name in listOf(FORM_NPC, MELEE_NPC)) {
-            val type = ServerCacheManager.getNpc(name.asRSCM(RSCMType.NPC))!!
+            val type = ServerCacheManager.getNpc(name)!!
             onNpcQueue(type, "queue.death") {
                 val dropCoords = releaseFromShadowRealm(npc)
                 npcDeath.deathWithDrops(this, dropCoords)
@@ -1027,15 +1029,16 @@ constructor(
 
     override val spec: BossSpec by lazy {
         boss(SPAWN_NPC, FORM_NPC, MELEE_NPC) {
-            stats(attackRate = ATTACK_RATE)
+            stats(attackRate = VOLLEY_RATE)
 
             val ranged = ability("ranged_volley", volley(Style.Ranged))
             val magic = ability("magic_volley", volley(Style.Magic))
             val seeds = ability("corrupted_seeds", corruptedSeeds())
             val siphon = ability("soul_siphon", soulSiphon())
             val screech = ability("screech", screech())
-            val bind = ability("bind", bind())
-            val melee = ability("melee", melee())
+            val bind = ability("bind", bind(), attackDelay = CLOSE_ATTACK_DELAY)
+            val melee = ability("melee", melee(), attackDelay = CLOSE_ATTACK_DELAY)
+            val enragedMelee = ability("enraged_melee", melee())
             val enragedRanged3 = ability("enraged_ranged_3", enragedAttack(Style.Ranged, 3))
             val enragedRanged4 = ability("enraged_ranged_4", enragedAttack(Style.Ranged, 4))
             val enragedMagic3 = ability("enraged_magic_3", enragedAttack(Style.Magic, 3))
@@ -1053,7 +1056,7 @@ constructor(
             }
 
             phase(ENRAGED_PHASE, attackRate = ENRAGED_ATTACK_RATE) {
-                forceWhen(WithinMeleeRange, melee)
+                forceWhen(WithinMeleeRange, enragedMelee)
                 rotationSelector {
                     +then(enragedRanged3)
                     +then(enragedRanged4)
@@ -1092,7 +1095,13 @@ constructor(
         private const val SPAWN_NPC = "npc.whisperer_spawn"
         private const val SPAWN_IDLE_SEQ = "seq.npc_whisperer_01_spawn_02"
 
-        private const val ATTACK_RATE = WHISPERER_ATTACK_RATE
+        private const val VOLLEY_RATE = 10
+
+        // UNVERIFIED: starts after Soul Siphon here; recordings also fit a start below half health
+        private const val LATE_VOLLEY_RATE = 8
+
+        // UNVERIFIED: ticks from a bind or melee hit to the next attack (too rare in recordings)
+        private const val CLOSE_ATTACK_DELAY = 6
         private const val TENTACLE_SPAWN_WAIT = 2
 
         private const val SHOT_START_DELAY = 30

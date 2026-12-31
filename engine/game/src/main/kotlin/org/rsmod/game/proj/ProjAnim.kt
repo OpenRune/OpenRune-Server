@@ -1,8 +1,6 @@
 package org.rsmod.game.proj
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ProjAnimType
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
@@ -23,6 +21,7 @@ public data class ProjAnim(
     public val targetIndex: Int,
     public val startCoord: CoordGrid,
     public val endCoord: CoordGrid,
+    public val roundImpactUp: Boolean = false,
 ) {
     public val zoneGridX: Int
         get() = startCoord.x and ZoneGrid.X_BIT_MASK
@@ -33,8 +32,18 @@ public data class ProjAnim(
     public val clientCycles: Int
         get() = endTime
 
+    /**
+     * The hit delay for this flight. The shared arrows and spells npcs fire set [roundImpactUp]:
+     * they land on the first tick to start no more than [EARLY_IMPACT_CYCLES] before [endTime].
+     * Every other projectile lands on the tick it finishes in.
+     */
     public val serverCycles: Int
-        get() = 1 + (endTime / 30)
+        get() =
+            if (roundImpactUp) {
+                1 + (endTime - EARLY_IMPACT_CYCLES + CYCLES_PER_TICK - 1) / CYCLES_PER_TICK
+            } else {
+                1 + endTime / CYCLES_PER_TICK
+            }
 
     public val durations: Duration
         get() = Duration(serverDelay = serverCycles, clientDelay = clientCycles)
@@ -42,6 +51,9 @@ public data class ProjAnim(
     public data class Duration(val serverDelay: Int, val clientDelay: Int)
 
     public companion object {
+        private const val CYCLES_PER_TICK = 30
+        private const val EARLY_IMPACT_CYCLES = 10
+
         private val noSourceSlot: Int
             get() = 0
 
@@ -52,7 +64,8 @@ public data class ProjAnim(
             get() = slotId + 1
 
         public fun calculateEndTime(type: ProjAnimType, distance: Int): Int {
-            return type.delay + type.lengthAdjustment + (type.stepMultiplier * distance)
+            val endTime = type.delay + type.lengthAdjustment + (type.stepMultiplier * distance)
+            return maxOf(endTime, type.minEndTime)
         }
 
         private fun calculateEndTime(source: Bounds, target: CoordGrid, type: ProjAnimType): Int =
@@ -83,7 +96,7 @@ public data class ProjAnim(
             internal: String,
         ): ProjAnim {
 
-            val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
+            val type = ServerCacheManager.getProjectile(internal)
                 ?: error("Projectile not found: $internal")
 
             return ProjAnim(
@@ -106,9 +119,9 @@ public data class ProjAnim(
             target: Npc,
             spotanim: Int,
             internal: String,
-        ): ProjAnim  {
+        ): ProjAnim {
 
-            val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
+            val type = ServerCacheManager.getProjectile(internal)
                 ?: error("Projectile not found: $internal")
 
             return ProjAnim(
@@ -131,9 +144,9 @@ public data class ProjAnim(
             target: Player,
             spotanim: Int,
             internal: String,
-        ): ProjAnim  {
+        ): ProjAnim {
 
-            val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
+            val type = ServerCacheManager.getProjectile(internal)
                 ?: error("Projectile not found: $internal")
 
             return ProjAnim(
@@ -169,6 +182,7 @@ public data class ProjAnim(
                 targetIndex = noSourceSlot,
                 startCoord = source.coords,
                 endCoord = target,
+                roundImpactUp = type.roundImpactUp,
             )
 
         public fun fromNpcToNpc(
@@ -189,6 +203,7 @@ public data class ProjAnim(
                 targetIndex = target.projAnimSlot,
                 startCoord = source.coords,
                 endCoord = target.coords,
+                roundImpactUp = type.roundImpactUp,
             )
 
         public fun fromNpcToPlayer(
@@ -209,6 +224,7 @@ public data class ProjAnim(
                 targetIndex = target.projAnimSlot,
                 startCoord = source.coords,
                 endCoord = target.coords,
+                roundImpactUp = type.roundImpactUp,
             )
 
         public fun fromPlayerToCoord(
@@ -216,9 +232,9 @@ public data class ProjAnim(
             target: CoordGrid,
             spotanim: Int,
             internal: String,
-        ): ProjAnim  {
+        ): ProjAnim {
 
-            val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
+            val type = ServerCacheManager.getProjectile(internal)
                 ?: error("Projectile not found: $internal")
 
             return ProjAnim(
@@ -243,7 +259,7 @@ public data class ProjAnim(
             internal: String,
         ): ProjAnim {
 
-            val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
+            val type = ServerCacheManager.getProjectile(internal)
                 ?: error("Projectile not found: $internal")
 
             return ProjAnim(
@@ -266,9 +282,9 @@ public data class ProjAnim(
             target: Player,
             spotanim: Int,
             internal: String,
-        ): ProjAnim  {
+        ): ProjAnim {
 
-            val type = ServerCacheManager.getProjectile(internal.asRSCM(RSCMType.PROJANIM))
+            val type = ServerCacheManager.getProjectile(internal)
                 ?: error("Projectile not found: $internal")
 
             return ProjAnim(

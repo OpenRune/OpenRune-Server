@@ -321,7 +321,7 @@ constructor(
 
         private const val ROUTEFIND_TICKS = 3
         private val ROUTEFIND_TYPE by lazy {
-            checkNotNull(ServerCacheManager.getNpc("npc.cowboss_routefind".asRSCM(RSCMType.NPC)))
+            checkNotNull(ServerCacheManager.getNpc("npc.cowboss_routefind"))
         }
 
         private val STOMP_SELF_SPOTANIM = "spotanim.vfx_cowboss_stomp_impact02"

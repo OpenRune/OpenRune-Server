@@ -103,7 +103,8 @@ fun npcMaxHit(
     meleeAttackType: MeleeAttackType? = null,
     scale: Double = 1.0,
     minHit: Int = 0,
-): DamageExpr.NpcMaxHit = DamageExpr.NpcMaxHit(meleeAttackType, scale, minHit)
+    stats: HitType? = null,
+): DamageExpr.NpcMaxHit = DamageExpr.NpcMaxHit(meleeAttackType, scale, minHit, stats)
 
 fun projectile(
     spotanim: String,
@@ -117,6 +118,9 @@ fun projectile(
     onImpact: Effect? = null,
     from: TargetExpr.Single? = null,
     impactRounding: ImpactRounding = ImpactRounding.Down,
+    landing: LandingFx? = null,
+    onImpactWithHit: Boolean = false,
+    launchSound: Effect.Sound? = null,
 ): Effect =
     Effect.Projectile(
         spotanim,
@@ -130,7 +134,13 @@ fun projectile(
         onImpact,
         from,
         impactRounding,
+        landing,
+        onImpactWithHit,
+        launchSound,
     )
+
+fun landingFx(spotanim: String, height: Int = 0, synth: String? = null): LandingFx =
+    LandingFx(spotanim, height, synth)
 
 fun tileAoE(
     tiles: (Npc, Player) -> Collection<CoordGrid>,
@@ -297,6 +307,8 @@ fun hitDemonbane(): Condition = Condition.HitDemonbane
 
 fun hitDamageAtLeast(damage: Int): Condition = Condition.HitDamageAtLeast(damage)
 
+fun hitWithObj(obj: String): Condition = Condition.HitWithObj(obj)
+
 fun after(ticks: Int, effect: Effect, requireAlive: Boolean = true): Effect =
     Effect.After(ticks, effect, requireAlive)
 
@@ -313,6 +325,20 @@ fun removeLoc(at: TargetExpr.Single): Effect = Effect.RemoveLoc(at)
 fun locAnim(at: TargetExpr.Single, anim: String): Effect = Effect.LocAnim(at, anim)
 
 fun knockback(anim: String, within: Area): Effect = Effect.Knockback(anim, within)
+
+fun pushBack(
+    anim: String,
+    tiles: Int,
+    stunTicks: Int,
+    startCycle: Int = 0,
+    endCycle: Int = 30,
+    alongWalls: Boolean = false,
+): Effect = Effect.PushBack(anim, tiles, stunTicks, startCycle, endCycle, alongWalls)
+
+fun playerAnim(seq: String, delay: Int = 0, target: TargetExpr = TargetExpr.CurrentTarget): Effect =
+    Effect.PlayerAnim(seq, delay, target)
+
+fun approach(ticks: Int, range: Int = 0): Effect = Effect.Approach(ticks, range)
 
 fun hitNpcs(
     on: List<TargetExpr.Single>,
@@ -344,6 +370,9 @@ fun bearingTo(to: TargetExpr.Single, from: TargetExpr.Single = TargetExpr.Centre
 fun toward(from: TargetExpr.Single, to: TargetExpr.Single, distance: Double): TargetExpr.Single =
     TargetExpr.Toward(from, to, distance)
 
+fun lineStep(from: TargetExpr.Single, to: TargetExpr.Single, step: Int): TargetExpr.Single =
+    TargetExpr.LineStep(from, to, step)
+
 fun targetWithin(distance: Int, of: TargetExpr.Single = TargetExpr.Centre): Condition =
     Condition.TargetWithin(distance, of)
 
@@ -368,6 +397,11 @@ fun venom(odds: Odds): Effect = Effect.Venom(odds.chance, odds.outOf)
 fun freeze(ticks: Int, chance: Int = 1, outOf: Int = 1): Effect = Effect.Freeze(ticks, chance, outOf)
 
 fun freeze(ticks: Int, odds: Odds): Effect = Effect.Freeze(ticks, odds.chance, odds.outOf)
+
+fun freeze(ticks: Int, force: Boolean, notify: Boolean = true): Effect =
+    Effect.Freeze(ticks, force = force, notify = notify)
+
+fun unfreeze(): Effect = Effect.Unfreeze
 
 fun disablePrayers(overheadsOnly: Boolean = false): Effect = Effect.DisablePrayers(overheadsOnly)
 fun statDrain(block: StatDrainBuilder.() -> Unit): Effect = StatDrainBuilder().apply(block).build()
@@ -452,6 +486,8 @@ fun rotation(block: RotationBuilder.() -> Unit): Selector.Rotation = RotationBui
 class RotationBuilder internal constructor() {
     private val sequence = mutableListOf<String>()
 
+    var randomStart: Boolean = false
+
     @BossDsl
     inner class ThenPending(private val abilityName: String) {
         operator fun unaryPlus() {
@@ -463,7 +499,7 @@ class RotationBuilder internal constructor() {
 
     fun then(ability: String): ThenPending = ThenPending(ability)
 
-    internal fun build(): Selector.Rotation = Selector.Rotation(sequence)
+    internal fun build(): Selector.Rotation = Selector.Rotation(sequence, randomStart)
 }
 
 // Re-exports for clean spec authoring
@@ -497,7 +533,15 @@ val Ranged: HitType = HitType.Ranged
 val Magic: HitType = HitType.Magic
 val Dragonfire: HitType = HitType.Dragonfire
 val DragonfireMetal: HitType = HitType.DragonfireMetal
+val DragonfireElvarg: HitType = HitType.DragonfireElvarg
+val DragonfireVorkath: HitType = HitType.DragonfireVorkath
+val DragonfireKing: HitType = HitType.DragonfireKing
+val DragonfireKingSpecial: HitType = HitType.DragonfireKingSpecial
 val WyvernIce: HitType = HitType.WyvernIce
 val Typeless: HitType = HitType.Typeless
 val MagicalRanged: AccuracyKind = AccuracyKind.MagicalRanged
 val MagicAccuracy: AccuracyKind = AccuracyKind.Magic
+val RangedAccuracy: AccuracyKind = AccuracyKind.Ranged
+val RangedMagic: AccuracyKind = AccuracyKind.RangedMagic
+val RangedMelee: AccuracyKind = AccuracyKind.RangedMelee
+val MagicalMelee: AccuracyKind = AccuracyKind.MagicalMelee

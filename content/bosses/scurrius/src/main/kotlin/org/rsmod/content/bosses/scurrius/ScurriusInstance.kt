@@ -76,11 +76,11 @@ class ScurriusInstance @Inject constructor(
 
         private val PUBLIC_AREA = InstanceArea.Companion.copyRegions(
             centerRegionId = 13210,
-            npcSpawns = listOf(InstanceNpc("npc.rat_boss_normal", CoordGrid(3299, 9867))),
+            npcSpawns = listOf(InstanceNpc("npc.rat_boss_normal", CoordGrid(3301, 9867))),
         )
         private val PRIVATE_AREA = InstanceArea.Companion.copyRegions(
             centerRegionId = 13210,
-            npcSpawns = listOf(InstanceNpc("npc.rat_boss_instance", CoordGrid(3299, 9867))),
+            npcSpawns = listOf(InstanceNpc("npc.rat_boss_instance", CoordGrid(3301, 9867))),
         )
     }
 }

@@ -41,7 +41,8 @@ data class QuestReward(
     val xp: Map<String, Double> = emptyMap(),
     val items: List<Pair<String, Int>> = emptyList(),
     val extraLines: List<String> = emptyList(),
-    val itemLabels: Map<String, String> = emptyMap()
+    val itemLabels: Map<String, String> = emptyMap(),
+    val leadingLines: List<String> = emptyList(),
 )
 
 @QuestJournalDsl
@@ -55,6 +56,7 @@ class QuestRewardBuilder {
     private val _items = mutableListOf<Pair<String, Int>>()
     private val _itemLabels = mutableMapOf<String, String>()
     private val _extraLines = mutableListOf<String>()
+    private val _leadingLines = mutableListOf<String>()
 
     fun xp(skill: String, amount: Double) {
         _xp[skill] = amount
@@ -65,11 +67,11 @@ class QuestRewardBuilder {
         _items.add(id to amount)
     }
 
-    fun extra(text: String) {
-        _extraLines += text
+    fun extra(text: String, beforeRewards: Boolean = false) {
+        if (beforeRewards) _leadingLines += text else _extraLines += text
     }
 
-    fun build(): QuestReward = QuestReward(_xp, _items, _extraLines, _itemLabels)
+    fun build(): QuestReward = QuestReward(_xp, _items, _extraLines, _itemLabels, _leadingLines)
 }
 
 abstract class QuestScript(
@@ -132,4 +134,11 @@ abstract class QuestScript(
         player: ProtectedAccess,
         builder: QuestJournalBuilder.() -> Unit
     ): String = buildCompletionJournal(player, quest, builder)
+
+    protected fun finishedJournal(
+        text: String,
+        spaced: Boolean = true,
+        miniquest: Boolean = false,
+        after: List<String> = emptyList(),
+    ): String = buildFinishedJournal(text, spaced, miniquest, after)
 }

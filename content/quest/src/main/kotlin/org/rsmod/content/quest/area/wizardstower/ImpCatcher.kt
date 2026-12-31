@@ -71,16 +71,17 @@ class ImpCatcher @Inject constructor(private val worldRepo: WorldRepository) :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line(
-                "Wizard Grayzag summoned an army of imps to torment Wizard Mizgog, and they made " +
-                    "off with his four magical beads."
-            )
-            line(
-                "I tracked down a black, a red, a white and a yellow bead and returned them, and " +
-                    "Mizgog enchanted them into an amulet of accuracy for me."
-            )
-        }
+        finishedJournal(
+            """
+            I have spoken to Wizard Mizgog.
+
+            I have collected all the beads.
+
+            Wizard Mizgog thanked me for finding his beads and gave me
+            an Amulet of Accuracy.
+            """,
+            spaced = false,
+        )
 
     private suspend fun ProtectedAccess.startMizgog(npc: Npc) {
         startDialogue(npc) { mizgogDialogue(npc) }
@@ -278,7 +279,7 @@ class ImpCatcher @Inject constructor(private val worldRepo: WorldRepository) :
             }
             state.beadsTaken = true
             // Preview the table transform without completing saved progress before the reward.
-            val nativeStage = checkNotNull(ServerCacheManager.getVarp("varp.imp".asRSCM()))
+            val nativeStage = checkNotNull(ServerCacheManager.getVarp("varp.imp"))
             VarpSync.writeVarp(player.client, nativeStage, QuestCompleteStage)
 
             delay(1)

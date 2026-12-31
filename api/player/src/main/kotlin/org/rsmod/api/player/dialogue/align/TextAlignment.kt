@@ -2,12 +2,11 @@ package org.rsmod.api.player.dialogue.align
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.FontType
-import dev.openrune.rscm.RSCM.asRSCM
 import jakarta.inject.Inject
 import kotlin.math.ceil
 
 public class TextAlignment @Inject constructor() {
-    private val dialogueFont by lazy { ServerCacheManager.getFont("font.q8_full".asRSCM())!! }
+    private val dialogueFont by lazy { ServerCacheManager.getFont("font.q8_full")!! }
 
     public fun generateChatPageList(text: String): List<Page> {
         return generatePageList(text, CHAT_MAX_LINE_PIXEL_WIDTH, dialogueFont)

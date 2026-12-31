@@ -2,8 +2,6 @@ package org.rsmod.content.areas.city.rimmington.npcs
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MesAnimType
 import dev.openrune.types.NpcServerType
 import jakarta.inject.Inject
@@ -23,6 +21,7 @@ import org.rsmod.api.table.LeggingStylesRow
 import org.rsmod.api.table.ShoeStylesRow
 import org.rsmod.api.table.SleeveStylesRow
 import org.rsmod.api.table.TorsoStylesRow
+import org.rsmod.content.other.savedappearance.saveAppearance
 import org.rsmod.game.entity.player.Appearance
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -80,14 +79,14 @@ class MakeoverMageScript @Inject constructor(private val random: GameRandom) : P
         anim("seq.human_castentangle_staff")
         spotanim("spotanim.curse_impact", delay = 15, height = 124)
         delay(2)
-        val female = npc.visType.id == "npc.makeover_mage_female".asRSCM(RSCMType.NPC)
+        val female = npc.isVisType("npc.makeover_mage_female")
         npc.transmog(npcType(if (female) MAGES[0] else MAGES[1]), Int.MAX_VALUE)
         say(if (random.randomBoolean()) "Ahah!" else "Ooh!")
         aiTimer(random.of(SWITCH_MIN_TICKS, SWITCH_MAX_TICKS))
     }
 
     private fun npcType(internal: String): NpcServerType =
-        ServerCacheManager.getNpc(internal.asRSCM(RSCMType.NPC)) ?: error("Missing npc: $internal")
+        ServerCacheManager.getNpc(internal) ?: error("Missing npc: $internal")
 
     private suspend fun Dialogue.makeoverMage() {
         chatNpc(
@@ -230,6 +229,7 @@ class MakeoverMageScript @Inject constructor(private val random: GameRandom) : P
         }
         appearance.setColour(SKIN_COLOUR_SLOT, vars[VAR_COLOUR])
         appearance.pronoun = vars[VAR_PRONOUN]
+        player.saveAppearance()
     }
 
     private fun convertIdentKits(appearance: Appearance, toBodyTypeB: Boolean) {

@@ -36,9 +36,50 @@ object SlayerTaskManager {
         SlayerMastersRow.all().associateWith { tasksByMaster[it.masterId].orEmpty() }
     }
 
+    private const val JAD_OFFER_VARP = "varp.slayer_jad_offer"
+    private const val JAD_OFFER_TICKS = 100
+
     val slayerTargets = SlayerTaskRow.all()
 
     val slayerMasterNpcs = tasks.keys.flatMap { it.npcIds }
+
+    private val tzhaarTaskId = SlayerTaskRow.getRow("dbrow.slayer_target_tzhaar").id
+
+    private val jadTaskId = SlayerTaskRow.getRow("dbrow.slayer_target_jad").id
+
+    private val jadNpcId = "npc.tzhaar_fightcave_swarm_boss".asRSCM(RSCMType.NPC)
+
+    fun canTakeJadChallenge(player: Player): Boolean =
+        player.vars["varp.slayer_target"] == tzhaarTaskId &&
+            player.vars["varp.slayer_count"] == player.vars["varp.slayer_count_original"]
+
+    fun openJadOffer(player: Player, cycle: Int) {
+        VarPlayerIntMapSetter.set(player, JAD_OFFER_VARP, cycle + JAD_OFFER_TICKS)
+    }
+
+    fun closeJadOffer(player: Player) {
+        VarPlayerIntMapSetter.set(player, JAD_OFFER_VARP, 0)
+    }
+
+    /** An offer closed without an answer can be taken up again for a minute. */
+    fun hasOpenJadOffer(player: Player, masterNpcId: Int, cycle: Int): Boolean =
+        cycle < player.vars[JAD_OFFER_VARP] &&
+            canTakeJadChallenge(player) &&
+            getCurrentAssignedMaster(player)?.npcIds?.any { it.id == masterNpcId } == true
+
+    fun acceptJadChallenge(player: Player) {
+        VarPlayerIntMapSetter.set(player, "varp.slayer_target", jadTaskId)
+        VarPlayerIntMapSetter.set(player, "varp.slayer_count", 1)
+        VarPlayerIntMapSetter.set(player, "varp.slayer_count_original", 1)
+    }
+
+    fun isOnJadTask(player: Player): Boolean =
+        player.vars["varp.slayer_target"] == jadTaskId && player.vars["varp.slayer_count"] > 0
+
+    /** Dying in or leaving the Fight Caves forfeits the challenge, at no cost in points. */
+    fun cancelJadChallenge(player: Player) {
+        if (isOnJadTask(player)) resetTask(player)
+    }
 
     fun getCurrentSlayerTask(access: ProtectedAccess): SlayerTaskRow? =
         getCurrentSlayerTask(access.player)
@@ -217,13 +258,16 @@ object SlayerTaskManager {
     fun isTaskNpcType(type: NpcServerType, taskKey: Int): Boolean =
         SlayerTaskCredit.counts(type, taskKey)
 
+    /** The Jad challenge covers the whole cave, but only TzTok-Jad completes it. */
     fun countsAsTaskKill(npc: Npc, taskKey: Int): Boolean =
-        isTaskNpc(npc, taskKey) && npc.visType.paramOrNull(BaseParams.slayer_no_task_credit) != true
+        isTaskNpc(npc, taskKey) &&
+            npc.visType.paramOrNull(BaseParams.slayer_no_task_credit) != true &&
+            (taskKey != jadTaskId || npc.visType.id == jadNpcId)
 
     fun slayerXpForKill(npc: Npc): Double {
         val paramXp = npc.visType.paramOrNull(BaseParams.slayer_experience)
         if (paramXp != null && paramXp > 0) {
-            return paramXp.toDouble()
+            return paramXp / 10.0
         }
         return slayerXpForKill(npc.visType)
     }
@@ -250,7 +294,7 @@ object SlayerTaskManager {
     }
 
     fun isWildernessMaster(master: SlayerMastersRow): Boolean =
-        master.npcIds.any { it.id == "npc.slayer_master_7".asRSCM() }
+        master.npcIds.any { it.isType("npc.slayer_master_7") }
 
     fun isMortimerMaster(master: SlayerMastersRow): Boolean = MortimerAssignment.isMortimer(master)
 
@@ -295,7 +339,7 @@ object SlayerTaskManager {
     private fun moveLegacyStreak(player: Player, legacy: String, target: String) {
         val old = player.vars[legacy]
         if (old <= 0) return
-        val type = ServerCacheManager.getVarbit(target.asRSCM(RSCMType.VARBIT)) ?: return
+        val type = ServerCacheManager.getVarbit(target) ?: return
         val max = (1 shl (type.bits.last - type.bits.first + 1)) - 1
         val moved = maxOf(player.vars[target], old).coerceAtMost(max)
         VarPlayerIntMapSetter.set(player, target, moved)
@@ -480,7 +524,7 @@ object SlayerTaskManager {
 
     fun isCurrentTaskIneligible(access: ProtectedAccess): Boolean {
         val taskId = access.vars["varp.slayer_target"]
-        if (taskId == 0) return false
+        if (taskId == 0 || taskId == jadTaskId) return false
 
         val master = getCurrentAssignedMaster(access.player) ?: return false
         val masterTask = tasks[master].orEmpty().find { it.task.id == taskId } ?: return true
@@ -591,11 +635,8 @@ object SlayerTaskManager {
             }
         }
 
-        val statReqs = task.minStatRequirementAny
-        if (statReqs.isEmpty()) return true
-
-        return statReqs.any { (reqLevel, statType) ->
-            access.statBase(statType.internalName) >= reqLevel
+        return meetsTaskStatRequirements(task.minStatRequirementAll, task.minStatRequirementAny) {
+            access.statBase(it.internalName)
         }
     }
 

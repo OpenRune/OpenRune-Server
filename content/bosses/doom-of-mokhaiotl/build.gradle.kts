@@ -23,6 +23,4 @@ dependencies {
     implementation(projects.api.realm)
     implementation(projects.api.repo)
     implementation(projects.api.route)
-    implementation(projects.api.pluginCommons)
-    testImplementation(libs.fastutil)
 }

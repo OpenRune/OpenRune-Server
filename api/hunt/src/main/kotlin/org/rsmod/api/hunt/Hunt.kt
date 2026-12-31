@@ -24,82 +24,43 @@ constructor(
     private val objRegistry: ObjRegistry,
     private val locRegistry: LocRegistry,
 ) {
-    public fun findPlayers(center: CoordGrid, maxDistance: Int, vis: HuntVis): Sequence<Player> {
-        return sequence {
-            val centerZone = ZoneKey.from(center)
-            val zoneDistance = (maxDistance + ZONE_LENGTH_EXCLUSIVE) / ZoneGrid.LENGTH
-            for (x in zoneDistance downTo -zoneDistance) {
-                for (z in zoneDistance downTo -zoneDistance) {
-                    val zone = centerZone.translate(x, z)
-                    val players = playerRegistry.findAll(zone)
-                    for (player in players) {
-                        if (player.isInvisible) {
-                            continue
-                        }
-                        val inRange = inHuntRange(center, player.coords, maxDistance, vis)
-                        if (inRange) {
-                            yield(player)
-                        }
-                    }
-                }
-            }
+    public fun findPlayers(center: CoordGrid, maxDistance: Int, vis: HuntVis): Sequence<Player> =
+        findInZones(center, maxDistance, playerRegistry::findAll) {
+            !it.isInvisible && inHuntRange(center, it.coords, maxDistance, vis)
         }
-    }
 
-    public fun findLocs(center: CoordGrid, maxDistance: Int, vis: HuntVis): Sequence<LocInfo> {
-        return sequence {
-            val centerZone = ZoneKey.from(center)
-            val zoneDistance = (maxDistance + ZONE_LENGTH_EXCLUSIVE) / ZoneGrid.LENGTH
-            for (x in zoneDistance downTo -zoneDistance) {
-                for (z in zoneDistance downTo -zoneDistance) {
-                    val zone = centerZone.translate(x, z)
-                    val locs = locRegistry.findAll(zone)
-                    for (loc in locs) {
-                        val inRange = inHuntRange(center, loc.coords, maxDistance, vis)
-                        if (inRange) {
-                            yield(loc)
-                        }
-                    }
-                }
-            }
+    public fun findLocs(center: CoordGrid, maxDistance: Int, vis: HuntVis): Sequence<LocInfo> =
+        findInZones(center, maxDistance, locRegistry::findAll) {
+            inHuntRange(center, it.coords, maxDistance, vis)
         }
-    }
 
-    public fun findNpcs(center: CoordGrid, maxDistance: Int, vis: HuntVis): Sequence<Npc> {
-        return sequence {
-            val centerZone = ZoneKey.from(center)
-            val zoneDistance = (maxDistance + ZONE_LENGTH_EXCLUSIVE) / ZoneGrid.LENGTH
-            for (x in zoneDistance downTo -zoneDistance) {
-                for (z in zoneDistance downTo -zoneDistance) {
-                    val zone = centerZone.translate(x, z)
-                    val npcs = npcRegistry.findAll(zone)
-                    for (npc in npcs) {
-                        if (npc.isInvisible) {
-                            continue
-                        }
-                        val inRange = inHuntRange(center, npc.coords, maxDistance, vis)
-                        if (inRange) {
-                            yield(npc)
-                        }
-                    }
-                }
-            }
+    public fun findNpcs(center: CoordGrid, maxDistance: Int, vis: HuntVis): Sequence<Npc> =
+        findInZones(center, maxDistance, npcRegistry::findAll) {
+            !it.isInvisible && inHuntRange(center, it.coords, maxDistance, vis)
         }
-    }
 
-    public fun findObjs(center: CoordGrid, maxDistance: Int, vis: HuntVis): Sequence<Obj> {
-        return sequence {
-            val centerZone = ZoneKey.from(center)
-            val zoneDistance = (maxDistance + ZONE_LENGTH_EXCLUSIVE) / ZoneGrid.LENGTH
-            for (x in zoneDistance downTo -zoneDistance) {
-                for (z in zoneDistance downTo -zoneDistance) {
-                    val zone = centerZone.translate(x, z)
-                    val objs = objRegistry.findAll(zone)
-                    for (obj in objs) {
-                        val inRange = inHuntRange(center, obj.coords, maxDistance, vis)
-                        if (inRange) {
-                            yield(obj)
-                        }
+    public fun findObjs(center: CoordGrid, maxDistance: Int, vis: HuntVis): Sequence<Obj> =
+        findInZones(center, maxDistance, objRegistry::findAll) {
+            inHuntRange(center, it.coords, maxDistance, vis)
+        }
+
+    private inline fun <T> findInZones(
+        center: CoordGrid,
+        maxDistance: Int,
+        crossinline findAll: (ZoneKey) -> Sequence<T>,
+        crossinline include: (T) -> Boolean,
+    ): Sequence<T> = sequence {
+        val (centerX, centerZ, level) = ZoneKey.from(center)
+        val zoneDistance = (maxDistance + ZONE_LENGTH_EXCLUSIVE) / ZoneGrid.LENGTH
+        val minX = (centerX - zoneDistance).coerceAtLeast(0)
+        val maxX = (centerX + zoneDistance).coerceAtMost(ZoneKey.X_BIT_MASK)
+        val minZ = (centerZ - zoneDistance).coerceAtLeast(0)
+        val maxZ = (centerZ + zoneDistance).coerceAtMost(ZoneKey.Z_BIT_MASK)
+        for (x in maxX downTo minX) {
+            for (z in maxZ downTo minZ) {
+                for (candidate in findAll(ZoneKey(x, z, level))) {
+                    if (include(candidate)) {
+                        yield(candidate)
                     }
                 }
             }

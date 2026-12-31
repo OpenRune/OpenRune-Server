@@ -51,10 +51,8 @@ constructor(
 ) : PluginScript() {
     private val lineValidator = LineValidator(collision)
 
-    // TODO: Proper `_initial` head handling. Drop tables currently spawn plain heads, so nothing
-    //  produces `_initial` variants. They need a drop handler that spawns them with the real
-    //  params (ownership=self, despawn=200, neverturnpublic), plus a per-head drop location for
-    //  the 31x31 "where it died" rule instead of allowing initial heads anywhere.
+    // TODO: `_initial` heads need a per-head drop location for the 31x31 "where it died" rule,
+    //  instead of being allowed anywhere.
     private val corpseIds: Map<Int, Pair<ReanimatedHead, Boolean>> by lazy {
         buildMap {
             for (head in ReanimatedHead.entries) {
@@ -112,7 +110,7 @@ constructor(
             return
         }
 
-        val spellObj = ServerCacheManager.getItem(spell.obj.asRSCM(RSCMType.OBJ)) ?: return
+        val spellObj = ServerCacheManager.getItem(spell.obj) ?: return
         val magicSpell = spells.getObjSpell(spellObj) ?: return
         if (runes.attemptCast(player, magicSpell).isFailure()) {
             return

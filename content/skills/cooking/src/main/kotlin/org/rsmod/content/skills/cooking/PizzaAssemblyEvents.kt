@@ -2,18 +2,12 @@ package org.rsmod.content.skills.cooking
 
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpHeldU
-import org.rsmod.content.skills.SkillMultiConfig
-import org.rsmod.content.skills.SkillMultiEntry
-import org.rsmod.content.skills.Material
-import org.rsmod.content.skills.openSkillMulti
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 class PizzaAssemblyEvents : PluginScript() {
 
     override fun ScriptContext.startup() {
-        onOpHeldU("obj.knife", "obj.pineapple") { slicePineapple() }
-
         onOpHeldU("obj.pizza_base", "obj.tomato") { addTomato() }
         onOpHeldU("obj.incomplete_pizza", "obj.cheese") { addCheese() }
 
@@ -22,22 +16,6 @@ class PizzaAssemblyEvents : PluginScript() {
         onOpHeldU("obj.plain_pizza", "obj.cooked_chicken") { addTopping("obj.cooked_chicken", "obj.meat_pizza") }
         onOpHeldU("obj.plain_pizza", "obj.pineapple_chunks") { addTopping("obj.pineapple_chunks", "obj.pineapple_pizza") }
         onOpHeldU("obj.plain_pizza", "obj.pineapple_ring") { addTopping("obj.pineapple_ring", "obj.pineapple_pizza") }
-    }
-
-    private suspend fun ProtectedAccess.slicePineapple() {
-        openSkillMulti(SkillMultiConfig(
-            verb = "cut",
-            entries = listOf(
-                SkillMultiEntry("obj.pineapple_chunks", listOf(Material("obj.pineapple"))),
-                SkillMultiEntry("obj.pineapple_ring", listOf(Material("obj.pineapple"))),
-            ),
-        )) { selection ->
-            repeat(selection.amount) {
-                if (!inv.contains("obj.pineapple")) return@repeat
-                invDel(inv, "obj.pineapple", 1)
-                invAdd(inv, selection.entry.internal, 1)
-            }
-        }
     }
 
     private fun ProtectedAccess.addTomato() {

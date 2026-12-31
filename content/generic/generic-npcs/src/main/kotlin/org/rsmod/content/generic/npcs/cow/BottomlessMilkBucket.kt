@@ -1,8 +1,6 @@
 package org.rsmod.content.generic.npcs.cow
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import kotlin.math.min
@@ -14,6 +12,7 @@ import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldU
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
 import org.rsmod.game.type.cert
@@ -211,7 +210,7 @@ class BottomlessMilkBucket @Inject constructor(private val charges: ObjChargeMan
         private fun emptyOf(milk: String): String = if (isNoted(milk)) BUCKET_NOTE else BUCKET
 
         private fun type(name: String): ItemServerType =
-            checkNotNull(ServerCacheManager.getItem(name.asRSCM(RSCMType.OBJ)))
+            checkNotNull(ServerCacheManager.getItem(name))
 
         private fun isNoted(name: String): Boolean = type(name).isCert
 
@@ -221,6 +220,6 @@ class BottomlessMilkBucket @Inject constructor(private val charges: ObjChargeMan
             cert(milk).takeIf { it.isCert }?.internalName
 
         // UNVERIFIED: thousands separators above 999 (the captures stay below).
-        fun number(count: Int): String = "%,d".format(count)
+        fun number(count: Int): String = count.formatAmount
     }
 }

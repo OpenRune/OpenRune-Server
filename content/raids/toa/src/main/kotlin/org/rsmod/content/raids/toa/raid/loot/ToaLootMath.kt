@@ -11,6 +11,14 @@ internal object ToaLootMath {
 
     private const val UNIQUE_BASE_DIVISOR = 10_500.0
     private const val UNIQUE_LEVEL_STEP = 20.0
+    private const val UNIQUE_CHANCE_CAP = 0.55
+    private const val WEIGHTS_FROM_LEVEL = 300
+    private const val WEIGHTS_TO_LEVEL = 500
+    private const val WEIGHT_LEVEL_STEP = 50
+    private val FANG_WEIGHTS = listOf(70, 60, 40, 40, 30)
+    private val LIGHTBEARER_WEIGHTS = listOf(70, 60, 50, 40, 35)
+    private const val NORMAL_FROM_LEVEL = 150
+    private const val ENTRY_SCALE = 0.75
     private const val BOOST_FROM_LEVEL = 300
     private const val BOOST_BASE = 1.15
     private const val BOOST_PER_FIVE_LEVELS = 0.01
@@ -35,19 +43,31 @@ internal object ToaLootMath {
             else -> 350 + (raidLevel - 430) / 6.0
         }
 
-    fun uniqueChance(points: Int, raidLevel: Int, boost: Double = 1.0): Double {
+    fun uniqueChance(points: Double, raidLevel: Int): Double {
         val perPercent = UNIQUE_BASE_DIVISOR - UNIQUE_LEVEL_STEP * uniqueLevel(raidLevel)
-        return min(1.0, 0.01 * points / perPercent * boost)
+        return min(UNIQUE_CHANCE_CAP, 0.01 * points / perPercent)
+    }
+
+    fun fangWeight(raidLevel: Int): Int = weightAt(FANG_WEIGHTS, raidLevel)
+
+    fun lightbearerWeight(raidLevel: Int): Int = weightAt(LIGHTBEARER_WEIGHTS, raidLevel)
+
+    private fun weightAt(weights: List<Int>, raidLevel: Int): Int {
+        val above = raidLevel.coerceIn(WEIGHTS_FROM_LEVEL, WEIGHTS_TO_LEVEL) - WEIGHTS_FROM_LEVEL
+        val index = above / WEIGHT_LEVEL_STEP
+        val step = weights.getOrElse(index + 1) { weights.last() } - weights[index]
+        return weights[index] + step * (above % WEIGHT_LEVEL_STEP) / WEIGHT_LEVEL_STEP
     }
 
     fun commonQuantity(points: Int, divisor: Int, raidLevel: Int): Int {
         if (divisor <= 0) return 1
-        var quantity = points.toDouble() / divisor
-        if (raidLevel >= BOOST_FROM_LEVEL) {
-            quantity *=
-                BOOST_BASE + BOOST_PER_FIVE_LEVELS * (raidLevel - BOOST_FROM_LEVEL) / 5.0
-        }
-        return max(1, floor(quantity + EPSILON).toInt())
+        val scale =
+            when {
+                raidLevel < NORMAL_FROM_LEVEL -> ENTRY_SCALE
+                raidLevel < BOOST_FROM_LEVEL -> 1.0
+                else -> BOOST_BASE + BOOST_PER_FIVE_LEVELS * (raidLevel - BOOST_FROM_LEVEL) / 5.0
+            }
+        return max(1, floor(points / divisor * scale + EPSILON).toInt())
     }
 
     fun petChance(points: Int, raidLevel: Int): Double {
@@ -65,9 +85,10 @@ internal object ToaLootMath {
         return THREAD_BASE * (1 + KC_SCALING * min(killCount, THREAD_MAX_KC) / THREAD_MAX_KC)
     }
 
-    fun jewelChance(killCount: Int): Double {
-        val each = JEWEL_EACH * (1 + KC_SCALING * min(killCount, JEWEL_MAX_KC) / JEWEL_MAX_KC)
-        return each * JEWEL_COUNT
+    fun jewelChance(killCount: Int, allObtained: Boolean): Double {
+        val base = JEWEL_EACH * JEWEL_COUNT
+        if (allObtained) return base
+        return base * (1 + KC_SCALING * min(killCount, JEWEL_MAX_KC) / JEWEL_MAX_KC)
     }
 
     fun eliteClueChance(personalPoints: Int, combatAchievementBonus: Boolean): Double {

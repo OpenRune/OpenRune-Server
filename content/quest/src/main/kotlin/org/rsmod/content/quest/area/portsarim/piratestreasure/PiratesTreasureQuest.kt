@@ -82,15 +82,32 @@ class PiratesTreasureQuest @Inject constructor() :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            strike("I have spoken to Redbeard Frank. He has agreed to tell me")
-            strike("the location of some treasure for some Karamjan rum.")
-            strike("I smuggled some rum off Karamja, and gave it to him.")
-            strike("He gave me a key to One-Eyed Hector's chest in the")
-            strike("Blue Moon Inn in Varrock, and I found a message inside.")
-            strike("I followed the message to Falador Park, fought off an")
-            strike("angry gardener and dug up One-Eyed Hector's treasure.")
-        }
+        finishedJournal(
+            """
+
+            I have spoken to Redbeard Frank. He has agreed to tell me the
+            location of some treasure for some Karamja Rum.
+
+            I have smuggled some rum off Karamja, and retrieved it from
+            the back room of Wydin's shop.
+
+            I have given the rum to Redbeard Frank. He has told me that
+            the treasure is hidden in the chest in the upstairs room of
+            the Blue Moon Inn in Varrock.
+
+            I have opened the chest in the Blue Moon, and found a note
+            inside. I think it will tell me where to dig.
+
+            The note reads 'Visit the city of the White Knights. In the park,
+            Saradomin points to the X which marks the spot.'
+            """,
+            after =
+                listOf(
+                    "",
+                    "<blue>I've found the treasure, gained 2 Quest Points and gained</blue>",
+                    "<blue>access to the Pay-fare option to travel to and from Karamja!</blue>",
+                ),
+        )
 
     private fun rumProgress(player: Player): List<String> =
         when {
@@ -481,7 +498,6 @@ class PiratesTreasureQuest @Inject constructor() :
         if (stage(access.player) != STAGE_MESSAGE_READ || !access.inv.hasFreeSpace()) {
             return false
         }
-        access.mes("You dig a hole in the ground...")
         access.mes("and find a little chest of treasure.")
         return quest.completeQuest(access)
     }

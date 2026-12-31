@@ -1,8 +1,6 @@
 package org.rsmod.content.bosses.demonicgorilla
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.bosses.dsl.*
@@ -256,7 +254,7 @@ class DemonicGorilla @Inject constructor(private val deps: BossDeps, private val
         }
     }
 
-    private fun String.npcTypeId(): Int? = ServerCacheManager.getNpc(this.asRSCM(RSCMType.NPC))?.id
+    private fun String.npcTypeId(): Int? = ServerCacheManager.getNpc(this)?.id
 
     private companion object {
         private const val ATTACK_RATE = 5

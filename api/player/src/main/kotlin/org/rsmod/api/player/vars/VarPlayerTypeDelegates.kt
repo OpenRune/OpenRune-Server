@@ -2,9 +2,6 @@ package org.rsmod.api.player.vars
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.VarBitType
-import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.varp.VarpServerType
 import dev.openrune.types.varp.baseVar
 import dev.openrune.types.varp.bits
@@ -91,7 +88,7 @@ public fun boolVarBit(varBit: String): VariableTypeIntBitsDelegate<Boolean> =
 
 public fun typeCoordVarBit(internal: String): VariableTypeIntBitsDelegate<CoordGrid> {
 
-    val varBit : VarBitType = ServerCacheManager.getVarbit(internal.asRSCM(RSCMType.VARBIT))?: error("Varbit $internal not found")
+    val varBit : VarBitType = ServerCacheManager.getVarbit(internal)?: error("Varbit $internal not found")
 
     val requiredBits = CoordGrid.LEVEL_BIT_COUNT + CoordGrid.X_BIT_COUNT + CoordGrid.Z_BIT_COUNT
     val availableBits = varBit.bits.last - varBit.bits.first
@@ -140,10 +137,10 @@ public inline fun <reified V> enumVarBitOrNull(
 public class VariableIntDelegate(private val internal: String) {
 
     private val varp : VarpServerType
-        get() = ServerCacheManager.getVarp(internal.asRSCM(RSCMType.VARP))?: error("Varbit $internal not found")
+        get() = ServerCacheManager.getVarp(internal)?: error("Varp $internal not found")
 
     public operator fun getValue(thisRef: Player, property: KProperty<*>): Int {
-        return thisRef.vars[RSCM.getReverseMapping(RSCMType.VARP, varp.id)]
+        return thisRef.vars[varp]
     }
 
     public operator fun setValue(thisRef: Player, property: KProperty<*>, value: Int) {
@@ -151,7 +148,7 @@ public class VariableIntDelegate(private val internal: String) {
     }
 
     public operator fun getValue(thisRef: ProtectedAccess, property: KProperty<*>): Int {
-        return thisRef.player.vars[RSCM.getReverseMapping(RSCMType.VARP, varp.id)]
+        return thisRef.player.vars[varp]
     }
 
     public operator fun setValue(thisRef: ProtectedAccess, property: KProperty<*>, value: Int) {
@@ -166,10 +163,10 @@ public class VariableTypeIntDelegate<T>(
 ) {
 
     private val varp : VarpServerType
-        get() = ServerCacheManager.getVarp(internal.asRSCM(RSCMType.VARP))?: error("Varbit $internal not found")
+        get() = ServerCacheManager.getVarp(internal)?: error("Varp $internal not found")
 
     public operator fun getValue(thisRef: Player, property: KProperty<*>): T {
-        val varValue = thisRef.vars[RSCM.getReverseMapping(RSCMType.VARP, varp.id)]
+        val varValue = thisRef.vars[varp]
         return toType(varValue)
     }
 
@@ -183,7 +180,7 @@ public class VariableTypeIntDelegate<T>(
     }
 
     public operator fun getValue(thisRef: ProtectedAccess, property: KProperty<*>): T {
-        val varValue = thisRef.player.vars[RSCM.getReverseMapping(RSCMType.VARP, varp.id)]
+        val varValue = thisRef.player.vars[varp]
         return toType(varValue)
     }
 
@@ -200,7 +197,7 @@ public class VariableTypeIntDelegate<T>(
 public class VariableIntBitsDelegate(private val internal: String) {
 
     private val varbit : VarBitType
-        get() = ServerCacheManager.getVarbit(internal.asRSCM(RSCMType.VARBIT))?: error("Varbit $internal not found")
+        get() = ServerCacheManager.getVarbit(internal)?: error("Varbit $internal not found")
 
     private val baseVar: VarpServerType
         get() = varbit.baseVar
@@ -209,23 +206,23 @@ public class VariableIntBitsDelegate(private val internal: String) {
         get() = varbit.bits
 
     public operator fun getValue(thisRef: Player, property: KProperty<*>): Int {
-        return thisRef.vars[RSCM.getReverseMapping(RSCMType.VARBIT, varbit.id)]
+        return thisRef.vars[varbit]
     }
 
     public operator fun setValue(thisRef: Player, property: KProperty<*>, value: Int) {
         VarPlayerIntMap.assertVarBitBounds(varbit, value)
-        val mappedValue = thisRef.vars[RSCM.getReverseMapping(RSCMType.VARP, baseVar.id)]
+        val mappedValue = thisRef.vars[baseVar]
         val packedValue = mappedValue.withBits(bitRange, value)
         thisRef.syncVarp(baseVar, packedValue)
     }
 
     public operator fun getValue(thisRef: ProtectedAccess, property: KProperty<*>): Int {
-        return thisRef.player.vars[RSCM.getReverseMapping(RSCMType.VARBIT, varbit.id)]
+        return thisRef.player.vars[varbit]
     }
 
     public operator fun setValue(thisRef: ProtectedAccess, property: KProperty<*>, value: Int) {
         VarPlayerIntMap.assertVarBitBounds(varbit, value)
-        val mappedValue = thisRef.player.vars[RSCM.getReverseMapping(RSCMType.VARP, baseVar.id)]
+        val mappedValue = thisRef.player.vars[baseVar]
         val packedValue = mappedValue.withBits(bitRange, value)
         thisRef.syncVarp(baseVar, packedValue)
     }
@@ -238,7 +235,7 @@ public class VariableTypeIntBitsDelegate<T>(
 ) {
 
     private val varbit : VarBitType
-        get() = ServerCacheManager.getVarbit(internal.asRSCM(RSCMType.VARBIT))?: error("Varbit $internal not found")
+        get() = ServerCacheManager.getVarbit(internal)?: error("Varbit $internal not found")
 
 
     private val baseVar: VarpServerType
@@ -248,27 +245,27 @@ public class VariableTypeIntBitsDelegate<T>(
         get() = varbit.bits
 
     public operator fun getValue(thisRef: Player, property: KProperty<*>): T {
-        val varValue = thisRef.vars[RSCM.getReverseMapping(RSCMType.VARBIT, varbit.id)]
+        val varValue = thisRef.vars[varbit]
         return toType(varValue)
     }
 
     public operator fun setValue(thisRef: Player, property: KProperty<*>, value: T?) {
         val varValue = value?.let(fromType) ?: 0
         VarPlayerIntMap.assertVarBitBounds(varbit, varValue)
-        val mappedValue = thisRef.vars[RSCM.getReverseMapping(RSCMType.VARP, baseVar.id)]
+        val mappedValue = thisRef.vars[baseVar]
         val packedValue = mappedValue.withBits(bitRange, varValue)
         thisRef.syncVarp(baseVar, packedValue)
     }
 
     public operator fun getValue(thisRef: ProtectedAccess, property: KProperty<*>): T {
-        val varValue = thisRef.player.vars[RSCM.getReverseMapping(RSCMType.VARBIT, varbit.id)]
+        val varValue = thisRef.player.vars[varbit]
         return toType(varValue)
     }
 
     public operator fun setValue(thisRef: ProtectedAccess, property: KProperty<*>, value: T?) {
         val varValue = value?.let(fromType) ?: 0
         VarPlayerIntMap.assertVarBitBounds(varbit, varValue)
-        val mappedValue = thisRef.player.vars[RSCM.getReverseMapping(RSCMType.VARP, baseVar.id)]
+        val mappedValue = thisRef.player.vars[baseVar]
         val packedValue = mappedValue.withBits(bitRange, varValue)
         thisRef.syncVarp(baseVar, packedValue)
     }
@@ -277,7 +274,7 @@ public class VariableTypeIntBitsDelegate<T>(
 public class VariableStringDelegate(private val internal: String) {
 
     private val varp : VarpServerType
-        get() = ServerCacheManager.getVarp(internal.asRSCM(RSCMType.VARP))?: error("Varbit $internal not found")
+        get() = ServerCacheManager.getVarp(internal)?: error("Varp $internal not found")
 
     public operator fun getValue(thisRef: Player, property: KProperty<*>): String? {
         return thisRef.strVars[varp]
@@ -303,7 +300,7 @@ public class VariableTypeStringDelegate<T>(
 ) {
 
     private val varp : VarpServerType
-        get() = ServerCacheManager.getVarp(internal.asRSCM(RSCMType.VARP))?: error("varp $internal not found")
+        get() = ServerCacheManager.getVarp(internal)?: error("Varp $internal not found")
 
 
     public operator fun getValue(thisRef: Player, property: KProperty<*>): T {

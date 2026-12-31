@@ -3,6 +3,7 @@ package org.rsmod.content.quest.manager
 import org.rsmod.api.combat.commons.magic.SpellQuestRequirement
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.npc.hit.NpcHitpointsFloorHook
 import org.rsmod.api.player.hook.FurnaceSmeltHook
 import org.rsmod.api.player.hook.SpadeDigHook
 import org.rsmod.content.bosses.moons.neypotzli.NeypotzliHook
@@ -14,12 +15,12 @@ import org.rsmod.content.quest.area.draynor.vampyreslayer.CountDraynorAttackHook
 import org.rsmod.content.quest.area.draynor.vampyreslayer.VampyreSlayerQuest
 import org.rsmod.content.quest.area.falador.doricsquest.DoricsQuest
 import org.rsmod.content.quest.area.falador.knightssword.KnightsSwordQuest
+import org.rsmod.content.quest.area.kourend.queenofthieves.QueenOfThievesQuest
 import org.rsmod.content.quest.area.lumbridge.RuneMysteriesQuest
 import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest
 import org.rsmod.content.quest.area.lumbridge.xmarksthespot.XMarksTheSpotQuest
 import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureDig
 import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureGardenerAttackHook
-import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureGardenerKillHook
 import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureQuest
 import org.rsmod.content.quest.area.portsarim.piratestreasure.PiratesTreasureSmuggling
 import org.rsmod.content.quest.area.rimmington.WitchsPotionRatTail
@@ -29,6 +30,7 @@ import org.rsmod.content.quest.area.varlamore.perilousmoons.PerilousMoonsNaguaKi
 import org.rsmod.content.quest.area.varlamore.perilousmoons.PerilousMoonsRuins
 import org.rsmod.content.quest.area.varrock.daddyshome.DaddysHomeQuest
 import org.rsmod.content.quest.area.varrock.demonslayer.DelrithAttackHook
+import org.rsmod.content.quest.area.varrock.demonslayer.DelrithHitpointsFloor
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerCutscenes
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerScenes
@@ -54,6 +56,7 @@ public class QuestModule : PluginModule() {
         bindInstance<DruidicRitualQuest>()
         bindInstance<PrinceAliRescueQuest>()
         bindInstance<DisguiseMakers>()
+        bindInstance<QueenOfThievesQuest>()
         addSetBinding<SpellQuestRequirement>(PolicySpellQuestRequirement::class.java)
         addSetBinding<BookcaseSearchHook>(TouristCentreBookcases::class.java)
         addSetBinding<SpadeDigHook>(XMarksTheSpotQuest::class.java)
@@ -62,7 +65,7 @@ public class QuestModule : PluginModule() {
         addSetBinding<NpcDeathKillHook>(WitchsPotionRatTail::class.java)
         addSetBinding<NpcAttackValidateHook>(CountDraynorAttackHook::class.java)
         addSetBinding<NpcAttackValidateHook>(DelrithAttackHook::class.java)
-        addSetBinding<NpcDeathKillHook>(PiratesTreasureGardenerKillHook::class.java)
+        addSetBinding<NpcHitpointsFloorHook>(DelrithHitpointsFloor::class.java)
         addSetBinding<NpcAttackValidateHook>(PiratesTreasureGardenerAttackHook::class.java)
         addSetBinding<NpcAttackValidateHook>(SuitOfArmourAttackHook::class.java)
         addSetBinding<NpcDeathKillHook>(PerilousMoonsNaguaKill::class.java)

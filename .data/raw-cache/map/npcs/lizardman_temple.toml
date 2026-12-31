@@ -29,8 +29,3 @@ coords = "0_20_157_51_50"
 [[spawn]]
 npc = "npc.molch_temple_shaman"
 coords = "0_20_157_50_36"
-
-[[spawn]]
-npc = "npc.molch_temple_shaman_vis"
-coords = "0_20_157_51_36"
-

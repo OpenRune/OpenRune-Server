@@ -180,6 +180,18 @@ private constructor(
      *   their [Service.shutdown] logic.
      * @return [ShutdownResult] representing the outcome of the shutdown process.
      */
+    /**
+     * Blocks until [shutdown] is requested, without performing any teardown.
+     *
+     * This exists so a single caller can own teardown: others wait for the request here, then
+     * coordinate among themselves, rather than each racing into [awaitShutdown] where all but the
+     * CAS winner return [ShutdownResult.AlreadyShutDown] immediately and run on while services are
+     * still stopping.
+     */
+    public fun awaitShutdownRequest() {
+        shutdownLatch.await()
+    }
+
     public fun awaitShutdown(
         signalTimeoutSecs: Int = 30,
         cleanupTimeoutSecs: Int = 30,

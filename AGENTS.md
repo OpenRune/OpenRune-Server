@@ -1,6 +1,6 @@
 # OpenRune-Server — Agent Guide
 
-OSRS-compatible game server (revision 240.2), Kotlin, modular fork of RSMod/Alter.
+OSRS-compatible game server (revision 243), Kotlin, modular fork of RSMod/Alter.
 Gameplay ships as auto-loaded plugins in `content/` — core engine code rarely needs
 touching.
 
@@ -9,7 +9,16 @@ touching.
 - Java 21 toolchain (tools modules target JVM 17). Kotlin, Gradle.
 - First-time setup: `gradlew install`
 - Run the server: `gradlew run` (delegates to `:server:app:run`, main class
-  `org.rsmod.server.app.GameServerKt`). Success prints "OpenRune Server Successfully initialized".
+  `org.rsmod.server.app.GameServerKt`). Success prints "Server ready in ...".
+- Stopping it: `gradlew run` forks the server as a grandchild of the Gradle daemon, so cancelling
+  the build (an IDE's Stop button) reaches it as `Process.destroy()` — `TerminateProcess` on
+  Windows. **No JVM shutdown hooks run**, so players are not saved and the embedded postmaster is
+  left orphaned holding `.data/postgres` until the next boot reuses it. Use a direct-JVM run
+  configuration (`Game Server (graceful stop)`, main class above, working dir = repo root) when
+  the orderly path matters; Stop then sends Ctrl+C and `GameBootstrap` stops services in order
+  before Central and PostgreSQL. A leftover postmaster is survivable — boot reuses it — but can be
+  cleared with `pg_ctl -D .data/postgres -m fast stop` (binaries under `%TEMP%/embedded-pg/PG-*/bin`);
+  a clean stop removes `postmaster.pid`.
 - Tests: JUnit 5, parallel by default. Run with `gradlew test` or per-module.
 - Cache tasks (or-cache module): `buildCache`, `freshCache`, `cleanCs2`,
   `mergePluginGamevals`, `dumpLocs`, `dumpSeqs`. Cache data comes from OpenRS2 `.data/`.
@@ -67,6 +76,13 @@ Conventions:
 - Content `-pack` sibling modules hold cache data (`src/main/resources`); script
   modules hold Kotlin. Pack modules are merged into the cache automatically.
 - Drop tables: TOML or Kotlin `@RegisterDropTable` DSL — see `docs/drops.md`.
+- Quest journals: recordings first, then the OSRS wiki. If those have no journal
+  text, the RS3 wiki sometimes does — e.g.
+  [Transcript:Monk's Friend/Journal](https://runescape.wiki/w/Transcript:Monk%27s_Friend/Journal).
+  Before using it, open the quest's **Update history** on the RS3 wiki. OSRS launched
+  in August 2007: for a quest that was already in at launch, use the RS3 journal only
+  if RS3 has had no major rework since then. For a quest RS3 added later and OSRS
+  ported afterwards, use the RS3 journal if that quest never had a major rework.
 
 ## State storage — attrs are a last resort
 
@@ -82,6 +98,41 @@ else. Reach for it last, not first:
   (e.g. complex objects, non-serializable runtime-only references) — not as a
   shortcut to avoid registering a varbit/varp.
 
+## Never hold a Player or Npc in a long-lived collection
+
+`private val applicants = mutableListOf<Player>()` on a `@Singleton` or `object` is
+a memory leak waiting for one missed removal. Nothing fails when it happens — the
+entity just stays alive after logout or despawn and the heap grows — which makes it
+one of the worst classes of bug to track down. Flag it in review; don't write it.
+
+Locals and parameters are fine (`val struck = HashSet<Player>()` inside a function).
+The rule is about fields that outlive a single call.
+
+Reach for these, in order:
+
+- **Key by `PlayerUid`**, not `Player` — `content/skills/slayer/.../SlayerSuperiorManager.kt`
+  (`mutableMapOf<PlayerUid, MutableSet<Npc>>()`). Resolve back to the entity when
+  you need it.
+- **`Collections.synchronizedMap(WeakHashMap())`** when you really need the entity as
+  the key — `content/interfaces/combat-tab/.../CombatTabScript.kt`.
+If a strong reference genuinely has to live for a few ticks, bound it at the point
+you create it:
+
+- `try { ... } finally { set.remove(player) }` —
+  `content/bosses/vardorvis/.../VardorvisInstance.kt`.
+- A `worldQueues.add(n) { ... }` registered in the same breath as the insert, so it
+  fires whatever happens — `content/bosses/vardorvis/.../VardorvisStrangle.kt`.
+- A tick loop that tests `player.isSlotAssigned` / `npc.isSlotAssigned` and drops the
+  entry itself — `content/bosses/doom-of-mokhaiotl/.../DoomAcid.kt`.
+
+A module-level `onPlayerLogout` hook that clears the map works, but it is the weakest
+option: it puts the cleanup far from the insert, so the next map added to that module
+silently misses it. Never rely on a cleanup path that only runs on the happy case —
+removing on success alone leaks every time entry is aborted or the player drops.
+
+`PlayerLogoutProcess.forceExitAreas()` does fire `onAreaExit` on logout, so sets
+populated from `onArea`/`onAreaExit` pairs are cleaned for you.
+
 ## Gamevals
 
 Gamevals are the symbolic name → id mappings behind every `"npc.bob"` /
@@ -91,7 +142,9 @@ hardcode raw numeric ids in content code.
 - Storage: `.data/gamevals/*.rscm` text tables (`obj`, `area`, `category`, `content`,
   `currency`, `enum`, `dbtable`/`dbrow`, `param`, `stat`, `varbit`/`varp`/`varn`/
   `varobj`/`varcon`, `clientscript`, `timer`, `queue`, `controller`, `walktrigger`,
-  etc.), one `name=id` per line. NPC/loc/interface-component symbols live in the
+  `hunt`, etc.), one `name=id` per line. The file name *is* the table name
+  (`GameValProvider` reads `file.nameWithoutExtension`), so renaming a `.rscm` renames
+  the prefix every reference must use. NPC/loc/interface-component symbols live in the
   binary dumps under `.data/gamevals-binary/` (`gamevals.dat`,
   `gamevals_components.dat`, `max-ids.toml`), produced from the cache.
 - Reference format in scripts: `"<table>.<name>"`, e.g. `onOpNpc1("npc.bob")`,
@@ -102,6 +155,26 @@ hardcode raw numeric ids in content code.
   the cache. `gradlew :or-cache:checkGamevals` it reports every
   `"<table>.<name>"` literal that no gamevals table defines, and
   `-PfailOnMissing` makes it exit non-zero for CI.
+- Comparing a cache type against a known symbol: use `type.gameval` (every cache type exposes
+  it — `ItemServerType`, `NpcServerType`, `ObjectServerType`, `SequenceServerType`, `StatType`,
+  `SpotanimType`, `AreaType`, `MidiType`, `CategoryType`, `InventoryServerType`,
+  `VarpServerType`, plus extensions in `dev.openrune.rscm.Gamevals` for `DBRowType`,
+  `DBTableType`, `VarBitType`, `InterfaceType`, `ComponentType`):
+
+  ```kotlin
+  if (npc.visType.gameval == "npc.wild_cave_superior") { ... }
+  when (ore.gameval) { "obj.enakh_sandstone_tiny" -> ... }
+  ```
+
+  Generated dbtable rows carry the same thing per column: a typed column `rockObject` gets a
+  sibling `rockObjectGameval` (or `rockObjectGamevals: List<String>` for list columns).
+  These keep the full literal in source, so `checkGamevals` still verifies it.
+- Don't call `RSCM.getReverseMapping(table, id)` directly, use `type.gameval`. The first call
+  for a table builds an id → symbol index of the whole table, later calls are a map lookup. To
+  test membership in a known set, resolve the symbols once with `"obj.x".asRSCM(RSCMType.OBJ)`
+  into a `Set<Int>` and test `type.id in set`. For handler registration pass the type itself
+  (`onOpHeld1(type)`, `onOpLoc1(type)`); those overloads subscribe by `type.id`, while the
+  `String` overloads are for literal gamevals.
 - Custom symbols for new content: add a `gamevals.toml` in the content module's
   `src/main/resources` with `[gamevals.<table>]` sections:
 
@@ -112,6 +185,12 @@ hardcode raw numeric ids in content code.
   [gamevals.dbrow]
   shooting_star_dwarven_mine = 64678
   ```
+
+  Don't pick ids by hand. Write `my_symbol = -1` and `buildCache` replaces the `-1` with a free
+  id; commit the assigned number, not the placeholder. When you need the numbers up front, or a
+  consecutive block, run
+  `gradlew :or-cache:freeGamevals -Ptable=varbit -Pcount=5 [-Pconsecutive]`. Without `-Ptable` it
+  lists how many ids each table has left.
 
   `PluginGamevalMerger` walks `content/` for these files and merges them into
   `.data/gamevals` during the cache build (`mergePluginGamevals` /
@@ -131,8 +210,12 @@ data is already there.
 - Search first: Jagex usually ships the table or enum you need
   (`gameval_search`, osrs-dumps). Use it as-is.
 - New data goes in the module's `-pack`:
-  - dbtables: Kotlin `dbTable("dbtable.x") { ... }` returned from the pack's
-    `dbTables()` — see `content/events/shooting-stars/pack/.../ShootingStarsTable.kt`.
+  - dbtables: TOML is the preferred way to add table data. Put one table per file
+    under `pack/src/main/resources/pack/dbtables/`; the packer loads that directory
+    automatically, so leave `PluginPack.dbTables()` empty. Use RSCM symbols rather
+    than raw ids, and put defaults on the column. See
+    `content/skills/hunter/pack/src/main/resources/pack/dbtables/hunter_bird_house.toml`.
+    Do not add new tables with the old Kotlin `dbTable("dbtable.x") { ... }` DSL.
   - enums: `[[enum]]` TOML under `pack/configs/` — see
     `content/skills/crafting/pack/.../crafting_enums.toml`.
   - Register the symbols in `gamevals.toml`, then `buildCache`.
@@ -155,13 +238,13 @@ How custom interfaces flow through the stack.
 
 Server side (Kotlin):
 
-- Interface layouts are declared with the `buildInterface()` DSL inside a content
-  module's `-pack` submodule: internal name, width/height, nested layers, text,
-  fonts, scrollbars, and IfEvent click masks. The reference example in this repo is
-  `content/other/spawn/pack/src/main/kotlin/org/rsmod/content/other/spawn/pack/SpawnInterface.kt`
-  — a full 512x334 window with title bar, search bar, button row, scrollable grid
-  and scrollbar, with the layout expressed as named constants; copy its structure.
-  `content/other/toolbelt/pack/.../ToolbeltInterface.kt` is a second, smaller example.
+- Interface layouts are `.if3` files in a content module's `-pack` submodule, under
+  `src/main/resources/pack/interfaces/`: the interface's name, width and height, then
+  its components with type, parent, position, size, text, font and options. The
+  reference example in this repo is
+  `content/other/spawn/pack/src/main/resources/pack/interfaces/spawn_menu.if3`
+  — a full 512x334 window with border, search bar, button row, scrollable grid and
+  scrollbar; copy its structure.
 - Open/close with the player UI API (`ifOpenMainSidePair` and friends); react with
   `onIfOpen("interface.bankside")` / `onIfClose(...)` in a `PluginScript`.
 - The server drives client behaviour with
@@ -249,7 +332,7 @@ are below so you rarely need to look things up.
 
 ### Standard sizes and metrics
 
-Baseline numbers, taken from this repo's `SpawnInterface.kt` and the OSRS client:
+Baseline numbers, taken from this repo's `spawn_menu.if3` and the OSRS client:
 
 - Full-screen modal window: **512x334** (the fixed-mode viewport; never exceed it —
   it must also be checked in resizable mode).
@@ -266,16 +349,15 @@ Baseline numbers, taken from this repo's `SpawnInterface.kt` and the OSRS client
 - Title bar top-center and close button top-right come free from the frame
   component's CS2 — never place them manually. Keep consistent inner padding from
   the frame; scrollable lists sit flush against their scrollbar on the right.
-- Express layout as named constants derived from each other (see
-  `SpawnInterface.kt`: `CONTENT_W = WIDTH - INSET * 2`,
-  `GRID_W = CONTENT_W - SCROLLBAR_W - SCROLLBAR_GAP`) so spacing stays consistent
-  when sizes change.
+- Derive positions and sizes from the metrics above so spacing stays consistent when
+  sizes change. In `spawn_menu.if3` the content is 492px wide (512 - 2 * 10) and the
+  grid 474px (492 - 16 - 2).
 - Verify with `screenshot {interfaceId}` + `dump_interface` against an existing
   Jagex interface of the same shape — bounds, spacing and colors should match.
 
 ## Config
 
-- `game.yml`: name, `game-port: 43594`, `revision: 240.2`, environment, world id,
+- `game.yml`: name, `game-port: 43594`, `revision: 243`, environment, world id,
   central-server link (PostgreSQL). `game.example.yml` documents extra keys, e.g.
   `gameplay.quest-requirements.mode` (`assume-completed` / `respect-progress` /
   `virtual-completions`) and remote central config.
@@ -287,8 +369,30 @@ Baseline numbers, taken from this repo's `SpawnInterface.kt` and the OSRS client
 `drops.md` (drop table DSL + wiki dumper), `doors.md`, `gates.md` (quest and member
 access gates), `instances.md`, `ironman.md`, `boss-hp-bar.md`, `quirks.md` (known OSRS
 deviations), `external-plugins.md` (loading/hot-loading plugins from outside this repo's build),
+`mcp.md` (game server MCP, osrs-mcp and client MCP: tools, dashboards, evidence order),
 `RELEASE_CI.md` (release zip CI). `PROGRESS.md` is generated by
 `tools/progress/content-progress.mjs` — never edit by hand.
+
+## Dependencies
+
+`base-conventions` and `test-conventions` already give every module Guice, or-cache and
+MockK, plus `plugin-commons` for every non-pack `content/` module. Never declare those
+again in a module's `build.gradle.kts`.
+
+Pick the scope by how the dependency is used:
+
+- `api` — the dependency's types appear in this module's **public** signatures (parameters,
+  return types, supertypes, public properties). Consumers cannot name those types otherwise.
+- `implementation` — used only inside the module.
+- `runtimeOnly` — needed at runtime but never imported (JDBC drivers, logging bindings).
+- `compileOnly` — not used here; this repository ships everything it compiles against.
+
+Versions come from `gradle/libs.versions.toml`; don't hardcode coordinates in a module.
+
+`gradlew` is not involved: `python3 tools/scripts/check_module_deps.py --include-worktree`
+checks the modules you changed and reports unused libraries, wrong scopes and
+convention-provided duplicates. PR Checks runs the same script against the base branch and
+comments on the pull request.
 
 ## Code style
 
@@ -326,11 +430,16 @@ Default to no comments; the code and its names should carry the meaning.
 
 ## Unit tests — where they earn their keep
 
-Write tests for two kinds of code, and verify everything else in a live client:
+Tests go where a break would be silent or expensive. The question is not whether code
+*can* be tested but whether a mistake in it would go unnoticed — if a bug shows up the
+moment you look at the thing in a client, or the compiler catches it, it does not need
+a test. These three are where that bar is met; verify everything else in a live client.
 
 - **Complex logic and maths**: combat formulas, accuracy/max-hit rolls, drop-rate
   and probability maths, XP curves, pathing/geometry, multi-branch state machines —
-  anything where an off-by-one or wrong rounding is silent in play.
+  anything where an off-by-one or wrong rounding is silent in play. Complex means the
+  maths itself carries the risk; a threshold, interval or flag comparison is not
+  complex however many branches it has.
 - **Anything that moves items** in or out of an inventory, bank, shop, trade,
   equipment slot or ground stack. Every such flow needs a test proving no item can
   be duplicated or lost. Cover the dupe paths:
@@ -340,10 +449,19 @@ Write tests for two kinds of code, and verify everything else in a live client:
     check and the take (dropped, banked, already consumed);
   - every item taken is accounted for: total count of each obj before and after
     matches what the action is meant to do.
+- **Edits to `engine/`**: the game loop, event bus, routing, coroutines, service
+  lifecycle and the collections every plugin sits on. A regression here is silent
+  and repo-wide, so changed behaviour needs a test pinning it.
 
 Skip tests for straight-line content wiring (dialogue, simple op handlers, NPC
 spawns, interface layout) and for config-matches-cache/wiki checks — the live
 client covers those.
+
+Keep the ones you do write proportionate. One test pinning the behaviour beats six
+walking variations of the same arithmetic, and a rule simple enough to read at a glance
+— a threshold, an interval, a flag, a constant lookup — is cheaper left untested than
+maintained forever. When a change sits on the edge, say so in a sentence and let the
+user decide instead of writing the test anyway.
 
 ## Testing changes in a live client
 
@@ -364,6 +482,8 @@ on the same port.
 
 When verifying server content in-game, prefer these tools over asking the user to
 test manually. The plugin self-updates from GitHub releases on client startup.
+The game server MCP on port 7770 adds live world tools and the same evidence catalog;
+see [docs/mcp.md](docs/mcp.md).
 
 ### Install / connect (one-time)
 

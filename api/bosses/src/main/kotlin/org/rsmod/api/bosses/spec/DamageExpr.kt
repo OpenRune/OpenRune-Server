@@ -24,6 +24,7 @@ sealed interface DamageExpr {
         val meleeAttackType: MeleeAttackType? = null,
         val scale: Double = 1.0,
         val minHit: Int = 0,
+        val stats: HitType? = null,
     ) : DamageExpr
 }
 
@@ -36,4 +37,16 @@ enum class AccuracyKind {
 
     /** The npc's magic attack roll against the target's magic defence, whatever the hit's type. */
     Magic,
+
+    /** The npc's ranged attack roll against the target's ranged defence, whatever the hit's type. */
+    Ranged,
+
+    /** The npc's magic attack roll against the target's ranged defence roll. */
+    RangedMagic,
+
+    /** The npc's melee attack roll against the target's ranged defence roll. */
+    RangedMelee,
+
+    /** The npc's melee attack roll against the target's magic defence roll. */
+    MagicalMelee,
 }

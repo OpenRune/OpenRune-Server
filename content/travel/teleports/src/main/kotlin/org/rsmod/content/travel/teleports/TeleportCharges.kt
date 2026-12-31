@@ -2,7 +2,6 @@ package org.rsmod.content.travel.teleports
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.game.inv.Inventory
@@ -46,7 +45,7 @@ object TeleportCharges {
             return true
         }
         val next = item.afterCharge(name)
-        val replacement = next?.let { ServerCacheManager.getItem(it.asRSCM(RSCMType.OBJ)) }
+        val replacement = next?.let { ServerCacheManager.getItem(it) }
         val success =
             when {
                 next == null -> invDel(inv, name, count = 1, slot = slot).success

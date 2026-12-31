@@ -5,6 +5,9 @@ import org.rsmod.game.entity.Player
 
 data class FarmingPlantEvent(val player: Player, val patch: PatchDef, val crop: Crop) : UnboundEvent
 
+data class FarmingCheckHealthEvent(val player: Player, val patch: PatchDef, val crop: Crop) :
+    UnboundEvent
+
 /**
  * One committed harvest action. [final] marks harvest exhaustion, which leaves empty soil.
  */
@@ -16,6 +19,8 @@ data class FarmingHarvestEvent(
     val count: Int,
     val final: Boolean,
 ) : UnboundEvent
+
+data class FarmingScarecrowPlacedEvent(val player: Player, val patch: PatchDef) : UnboundEvent
 
 data class FarmingClearEvent(val player: Player, val patch: PatchDef, val crop: Crop?, val dead: Boolean) :
     UnboundEvent
@@ -38,6 +43,7 @@ enum class CureResult {
     EMPTY,
     NOT_DISEASED,
     DEAD,
+    PRUNE_ONLY,
     UNPAID,
     CURED,
 }

@@ -22,6 +22,14 @@ class FarmingGrowthTest {
     }
 
     @Test
+    fun `goutweed is a shipped herb crop beyond the legacy indices`() {
+        val goutweed = crop("obj.village_rare_tuber")
+        assertEquals(30, goutweed.index)
+        assertEquals(PatchKind.HERB, goutweed.kind)
+        assertTrue(goutweed.shipped)
+    }
+
+    @Test
     fun `a 20 minute crop advances exactly on its offset boundaries`() {
         val crop = crop("obj.guam_seed")
         val patch = patchFor(crop)
@@ -162,6 +170,49 @@ class FarmingGrowthTest {
     }
 
     @Test
+    fun `a weed covered scarecrow protects only sweetcorn on the same site`() {
+        val site = FarmingPatches.all.first { flowerSite(it.site) }.site
+        val allotment = FarmingPatches.bySite(site).first { it.kind == PatchKind.ALLOTMENT }
+        val flower = FarmingPatches.bySite(site).first { it.kind == PatchKind.FLOWER }
+        val elsewhere = FarmingPatches.all.first { it.kind == PatchKind.FLOWER && it.site != site }
+        for (crop in listOf(crop("obj.sweetcorn_seed"), crop("obj.potato_seed"))) {
+            for (protector in listOf(flower, elsewhere)) {
+                val states = arrayOf(planted(crop).copy(stage = 1), PatchState(scarecrow = true))
+                val minute = crop.cycleMinutes.toLong()
+                FarmingGrowth(listOf(allotment, protector), BooleanArray(2), FixedRandom(0, 0.0))
+                    .replay(states, minute - 1, minute, 0)
+                val expected = if (crop.seed == "obj.sweetcorn_seed" && protector == flower) Health.HEALTHY else Health.DISEASED
+                assertEquals(expected, states[0].health)
+                assertEquals(PatchState(scarecrow = true), states[1])
+            }
+        }
+    }
+
+    @Test
+    fun `saved scarecrow protects both allotments throughout offline replay while weeds regrow`() {
+        val site = FarmingPatches.all.first { flowerSite(it.site) }.site
+        val allotments = FarmingPatches.bySite(site).filter { it.kind == PatchKind.ALLOTMENT }
+        val flower = FarmingPatches.bySite(site).first { it.kind == PatchKind.FLOWER }
+        val sweetcorn = crop("obj.sweetcorn_seed")
+        for (patches in listOf(allotments + flower, listOf(flower) + allotments)) {
+            val states = patches.map {
+                val state = if (it == flower) PatchState(weeds = 3, scarecrow = true)
+                else planted(sweetcorn).copy(stage = 1)
+                PatchState.unpack(state.pack())
+            }.toTypedArray()
+            FarmingGrowth(patches, BooleanArray(patches.size), FixedRandom(0, 0.0))
+                .replay(states, 0, sweetcorn.cycleMinutes.toLong() * (sweetcorn.stages + 10), 0)
+            for (i in patches.indices) {
+                if (patches[i] == flower) assertEquals(PatchState(scarecrow = true), states[i])
+                else {
+                    assertEquals(sweetcorn.stages, states[i].stage)
+                    assertEquals(Health.HEALTHY, states[i].health)
+                }
+            }
+        }
+    }
+
+    @Test
     fun `empty patches regrow one weed stage on each five minute tick`() {
         val patch = FarmingPatches.all.first()
         val raked = PatchState(weeds = PatchState.CLEARED)
@@ -181,6 +232,30 @@ class FarmingGrowthTest {
         FarmingGrowth(patches, BooleanArray(3), random).replay(states, 0, 525_600L * 1000, 0)
         assertEquals(0, random.rolls)
         assertTrue(states.contentEquals(arrayOf(grown(potato), grown(potato).copy(health = Health.DEAD), PatchState())))
+    }
+
+    @Test
+    fun `a yew advances its first stage on the 5 minute tick and every later stage on the 40 minute tick`() {
+        val yew = crop("obj.plantpot_yew_sapling")
+        val patch = patchFor(yew)
+        val seedling = planted(yew)
+        assertEquals(seedling, replay(patch, seedling, 0, 4, 0))
+        assertEquals(1, replay(patch, seedling, 0, 5, 0).stage)
+        val growing = seedling.copy(stage = 1)
+        assertEquals(growing, replay(patch, growing, 4, 39, 0))
+        assertEquals(2, replay(patch, growing, 39, 40, 0).stage)
+    }
+
+    @Test
+    fun `a grown tree waits unchecked and a diseased tree dies on the 80 minute boundary`() {
+        val maple = crop("obj.plantpot_maple_sapling")
+        val patch = patchFor(maple)
+        val grown = planted(maple).copy(stage = maple.stages)
+        assertEquals(grown, grown.matured(maple))
+        assertEquals(grown, replay(patch, grown, 0, 525_600, 0))
+        val diseased = planted(maple).copy(stage = 3, health = Health.DISEASED)
+        assertEquals(diseased, replay(patch, diseased, 39, 40, 0))
+        assertEquals(diseased.copy(health = Health.DEAD), replay(patch, diseased, 79, 80, 0))
     }
 
     private class FixedRandom(private val roll: Int, private val double: Double = 0.999) : GameRandom {

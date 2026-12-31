@@ -7,7 +7,6 @@ dependencies {
     implementation(projects.api.dropTable)
     implementation(projects.api.dropTablePlugin)
     implementation(projects.content.drops)
-    implementation(projects.api.pluginCommons)
     implementation(projects.api.player)
     implementation(projects.api.npc)
     implementation(projects.api.repo)

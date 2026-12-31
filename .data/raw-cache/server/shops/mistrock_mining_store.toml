@@ -35,12 +35,12 @@ restockCycles = 100
 
 [[inventory.stock]]
 obj = "obj.iron_pickaxe"
-count = 6
+count = 5
 restockCycles = 100
 
 [[inventory.stock]]
 obj = "obj.steel_pickaxe"
-count = 6
+count = 4
 restockCycles = 200
 
 [[inventory.stock]]
@@ -87,4 +87,3 @@ restockCycles = 10
 obj = "obj.gold_ore"
 count = 0
 restockCycles = 10
-

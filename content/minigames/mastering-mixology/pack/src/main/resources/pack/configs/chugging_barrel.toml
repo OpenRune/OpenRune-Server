@@ -1,0 +1,7 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.prepot_device_inv"
+inherit = "inv.prepot_device_inv"
+scope = "Perm"
+stack = "Always"
+protect = false

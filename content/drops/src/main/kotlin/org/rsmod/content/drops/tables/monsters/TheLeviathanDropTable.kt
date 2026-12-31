@@ -1,5 +1,6 @@
 package org.rsmod.content.drops.tables.monsters
 
+import dtx.core.Single
 import dtx.rs.RSDropTable
 import dtx.rs.npcs
 import org.rsmod.api.droptable.ClueTier
@@ -10,8 +11,10 @@ import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.dt2Unique
 import org.rsmod.content.drops.shouldDropSanguineTorvaKit
 import org.rsmod.content.drops.vestigeProgressRoll
+import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -46,21 +49,25 @@ public val theLeviathanDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
         1 weight "obj.earthrune" count 180
         8 weight "obj.smokerune" count 300
         2 weight "obj.soulrune" count 600
-        1 outOf 768 separate "obj.soulreaper_axe_lure" count 1
-        3 outOf 768 separate vestigeProgressRoll("varp.leviathan_vestige_progress", "obj.venator_vestige")
-        3 outOf 768 separate "obj.chromium_ingot" count 1
-        1 outOf 2304 separate rsPlayerWeightedTable {
-            1 weight "obj.virtus_mask" count 1
-            1 weight "obj.virtus_top" count 1
-            1 weight "obj.virtus_legs" count 1
-        }
+        dt2Unique(1, 768, Single(DropRollItem("obj.soulreaper_axe_lure", 1)))
+        dt2Unique(3, 768, vestigeProgressRoll("varp.leviathan_vestige_progress", "obj.venator_vestige"))
+        dt2Unique(3, 768, Single(DropRollItem("obj.chromium_ingot", 1)))
+        dt2Unique(
+            3,
+            2304,
+            rsPlayerWeightedTable {
+                1 weight "obj.virtus_mask" count 1
+                1 weight "obj.virtus_top" count 1
+                1 weight "obj.virtus_legs" count 1
+            },
+        )
         1 outOf 26 separate "obj.leviathan_tablet" count 1 condition { player ->
             // Drops Need Manual: The scarred tablet will become more common at an unknown rate as kill count increases until the first drop is received. Afterwards, the item will no longer be dropped.
-             true
+            !CollectionLog.hasObtained(player, "obj.leviathan_tablet")
         }
         1 outOf 54 separate "obj.dt2_awakeners_orb" count 1
         1 outOf 206 separate "obj.smoke_quartz" count 1
-        1 outOf 5 separate rsPlayerWeightedTable {
+        3 outOf 5 separate rsPlayerWeightedTable {
             1 weight "obj.3doseprayerrestore" count 1
             1 weight "obj.2doserangerspotion" count 1
             1 weight "obj.seaturtle" count 3..4

@@ -2,7 +2,6 @@ package org.rsmod.api.death
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -21,6 +20,8 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.map.CoordGrid
+
+private const val COMBAT_LOOT_SOURCE = 1
 
 @Singleton
 public class NpcDeath
@@ -47,19 +48,43 @@ constructor(
         access.npc.spawnDeathDrops(dropCoords)
     }
 
-    private fun Npc.spawnDeathDrops(dropCoords: CoordGrid) {
+    public suspend fun deathWithDrops(
+        access: StandardNpcAccess,
+        animationClientDelay: Int,
+        extraAnimationTicks: Int,
+        onAnimation: (Player, Int) -> Unit,
+    ): NpcDeathKillContext? {
+        val dropCoords = access.coords
+        access.death(npcRepo, players, animationClientDelay, extraAnimationTicks) { ticks ->
+            access.findHero(players)?.let { onAnimation(it, ticks) }
+        }
+        return access.npc.spawnDeathDrops(dropCoords, registerLootSource = false)
+    }
+
+    private fun Npc.spawnDeathDrops(
+        dropCoords: CoordGrid,
+        registerLootSource: Boolean = true,
+    ): NpcDeathKillContext? {
         // TODO: Drop tables.
         val hero = findHero(players)
         if (hero != null) {
             val duration = hero.lootDropDuration ?: constants.lootdrop_duration
             val lootTrackerEventId = nextLootTrackerEventId()
+            if (registerLootSource) {
+                ClientScripts.lootTrackerAddNpcSource(
+                    hero,
+                    visType.id,
+                    lootTrackerEventId,
+                    COMBAT_LOOT_SOURCE,
+                )
+            }
 
             val remainsParam = paramOrNull(params.dropped_remains)
             val explicitlyNoRemains = remainsParam == null && type.hasParam(params.dropped_remains.raw)
             if (!explicitlyNoRemains) {
                 val droppedRemains =
                     remainsParam
-                        ?: ServerCacheManager.getItem("obj.bones".asRSCM())
+                        ?: ServerCacheManager.getItem("obj.bones")
                         ?: error("No bones")
                 val ctx = NpcDeathDropContext(
                     hero = hero,
@@ -98,7 +123,9 @@ constructor(
             for (hook in deathKillHooks) {
                 hook.onKill(killCtx)
             }
+            return killCtx
         }
+        return null
     }
 
     private fun nextLootTrackerEventId(): Int {
@@ -134,6 +161,16 @@ private var Npc.aggressivePlayer by typePlayerUidVarn("varn.aggressive_player")
  *   injecting `NpcDeath` and calling either [NpcDeath.deathWithDrops] or [NpcDeath.spawnDrops].
  */
 public suspend fun StandardNpcAccess.death(npcRepo: NpcRepository, players: PlayerList) {
+    death(npcRepo, players, onAnimation = null)
+}
+
+private suspend fun StandardNpcAccess.death(
+    npcRepo: NpcRepository,
+    players: PlayerList,
+    animationClientDelay: Int = 0,
+    extraAnimationTicks: Int = 0,
+    onAnimation: ((Int) -> Unit)?,
+) {
     walk(coords)
     noneMode()
     hideAllOps()
@@ -157,11 +194,16 @@ public suspend fun StandardNpcAccess.death(npcRepo: NpcRepository, players: Play
     }
 
     val deathAnim = param(params.death_anim)
-    anim(RSCM.getReverseMapping(RSCMType.SEQ, deathAnim.id))
-    delay(deathAnim)
+    val removalTicks = paramOrNull(params.deathanim_delay) ?: deathAnim.tickDuration
+    val duration = removalTicks + extraAnimationTicks
+    check(duration > 0) { "Death animation duration must be positive: $deathAnim" }
+    anim(RSCM.getReverseMapping(RSCMType.SEQ, deathAnim.id), delay = animationClientDelay)
+    onAnimation?.invoke(duration)
+    delay(duration)
 
     if (npc.respawns) {
-        npcRepo.despawn(npc, npc.type.respawnRate)
+        // The respawn tick itself counts towards the rate: a rate of 25 leaves the npc gone for 24.
+        npcRepo.despawn(npc, (npc.type.respawnRate - 1).coerceAtLeast(0))
         return
     }
 

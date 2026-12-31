@@ -16,7 +16,7 @@ import org.rsmod.game.hit.HitType
 @ResourceLock("ServerCacheManager")
 class SlayerWeaponRulesTest {
     private val rule =
-        SlayerRules.weaponRule(ServerCacheManager.getNpc("npc.slayer_kursk_1".asRSCM(RSCMType.NPC))!!)!!
+        SlayerRules.weaponRule(ServerCacheManager.getNpc("npc.slayer_kursk_1")!!)!!
 
     private fun obj(symbol: String): Int = symbol.asRSCM(RSCMType.OBJ)
 

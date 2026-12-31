@@ -1,6 +1,6 @@
 plugins {
     id("base-conventions")
-
+    id("integration-test-suite")
 }
 
 kotlin {
@@ -9,7 +9,6 @@ kotlin {
 
 dependencies {
     implementation(libs.fastutil)
-    implementation(libs.guice)
     implementation(projects.api.cache)
     implementation(projects.api.config)
     implementation(projects.api.invStorage)
@@ -21,5 +20,4 @@ dependencies {
     implementation(projects.engine.objtx)
     implementation(projects.engine.plugin)
 
-    testImplementation(libs.mockk)
 }

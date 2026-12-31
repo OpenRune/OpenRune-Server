@@ -1,0 +1,19 @@
+[[enum]]
+isServerOnly = true
+id = "enum.mm_mixer_transition_seqs"
+keyType = "INT"
+valueType = "SEQ"
+
+[enum.values]
+1 = "seq.machinery_alchemy01_mixer_clear_to_blue01"
+2 = "seq.machinery_alchemy01_mixer_clear_to_green01"
+3 = "seq.machinery_alchemy01_mixer_clear_to_red01"
+4 = "seq.machinery_alchemy01_mixer_blue_to_clear01"
+6 = "seq.machinery_alchemy01_mixer_blue_to_green01"
+7 = "seq.machinery_alchemy01_mixer_blue_to_red01"
+8 = "seq.machinery_alchemy01_mixer_green_to_clear01"
+9 = "seq.machinery_alchemy01_mixer_green_to_blue01"
+11 = "seq.machinery_alchemy01_mixer_green_to_red01"
+12 = "seq.machinery_alchemy01_mixer_red_to_clear01"
+13 = "seq.machinery_alchemy01_mixer_red_to_blue01"
+14 = "seq.machinery_alchemy01_mixer_red_to_green01"

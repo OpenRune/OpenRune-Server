@@ -1,8 +1,6 @@
 package org.rsmod.content.slayer.core
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -134,7 +132,7 @@ class SlayerTaskCompleteEventTest {
         SlayerTaskManager.tasks.keys.first { MortimerAssignment.isMortimer(it) }
 
     private class Fixture(val master: SlayerMastersRow) {
-        val npcType = checkNotNull(ServerCacheManager.getNpc("npc.araxyte_normal".asRSCM(RSCMType.NPC)))
+        val npcType = checkNotNull(ServerCacheManager.getNpc("npc.araxyte_normal"))
         val npc = Npc(npcType, CoordGrid(0, 50, 50, 0, 0))
         val taskKey = SlayerTaskCredit.keys(npcType).first()
         val events = EventBus()

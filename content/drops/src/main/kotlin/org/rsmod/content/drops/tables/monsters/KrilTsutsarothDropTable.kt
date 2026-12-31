@@ -7,11 +7,14 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.dropRollable
-import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.isOnQuest
+import org.rsmod.content.drops.tables.shared.godWarsGemDropTable
+import org.rsmod.content.drops.tables.shared.godWarsRareDropTable
+import org.rsmod.content.drops.tables.shared.godswordShardTable
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -20,10 +23,7 @@ public val krilTsutsarothDropTable: RSDropTable<Player, DropRollItem> = RSDropTa
     tableIdentifier = "K'ril Tsutsaroth Drops",
     npcs = npcs("npc.godwars_zamorak_avatar"),
     guaranteed = rsPlayerGuaranteedTable {
-        "obj.nex_frozen_key_zamorak" count 1 condition { player ->
-            // Drops Need Manual: Frozen key pieces are only dropped during The Frozen Door miniquest.
-             true
-        }
+        "obj.nex_frozen_key_zamorak" count 1 condition { player -> player.isOnQuest("miniquest_frozendoor") }
     },
     mainTable = rsPlayerWeightedTable(total = 127) {
         name("K'ril Tsutsaroth Drops")
@@ -40,24 +40,19 @@ public val krilTsutsarothDropTable: RSDropTable<Player, DropRollItem> = RSDropTa
         8 weight dropRollable(DropRollItem("obj.3dose2restore", 3, bonusDrops = listOf(
             DropRollItem("obj.3dosepotionofzamorak", 3),
         )))
-        37 weight "obj.coins" count (19500..20000) condition { player ->
-            // Drops Need Manual: Coins come from rolls on all loot tables, including the unique table, GDT and RDT.
-             true
-        }
+        32 weight "obj.coins" count (19500..20000)
         8 weight "obj.cert_unidentified_lantadyme" count 10
         8 weight "obj.lantadyme_seed" count 3
         8 weight "obj.deathrune" count 120..125
         8 weight "obj.bloodrune" count 80..85
-        1 outOf 508 separate rsPlayerWeightedTable {
+        1 weight rsPlayerWeightedTable {
             1 weight "obj.sotd" count 1
             1 weight "obj.godwars_godsword_hilt_zamorak" count 1
+            2 weight "obj.coins" count (19500..20000)
         }
-        1 outOf 762 separate rsPlayerWeightedTable {
-            1 weight "obj.godwars_godsword_blade1" count 1
-            1 weight "obj.godwars_godsword_blade2" count 1
-            1 weight "obj.godwars_godsword_blade3" count 1
-        }
-        7 weight nothing()
+        1 weight godswordShardTable(coins = 19_500..20_000)
+        8 weight godWarsRareDropTable
+        2 weight godWarsGemDropTable
     },
     tertiaries = rsPlayerTertiaryTable {
         onBuilder { brimstoneKeyRoll() }

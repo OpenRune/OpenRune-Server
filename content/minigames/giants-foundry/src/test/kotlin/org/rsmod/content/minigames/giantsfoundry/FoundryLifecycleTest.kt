@@ -64,7 +64,7 @@ class FoundryLifecycleTest {
         every { config.gameplay.gravestones.enabled } returns false
         val drops = PlayerDeathDrops(MapClock(), repo, prices, GroundItemDropResolver(emptySet()), emptySet(), config)
         val death = PlayerDeath(
-            MapClock(), drops, PlayerDeathHandlingResolver(emptySet()),
+            MapClock(), drops, PlayerDeathHandlingResolver(emptySet(), emptySet()),
             setOf(FoundryDeathPreDropHook(f.events)), emptySet(), emptySet(),
             PlayerRespawnPoint(emptySet()), emptySet(),
             mockk<AreaChecker>(relaxed = true), mockk<org.rsmod.api.mechanics.burn.Burn>(relaxed = true),
@@ -166,8 +166,8 @@ class FoundryLifecycleTest {
             assignUid()
             coords = FOUNDRY_INSIDE
             lastKnownNormalCoord = coords
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
             worn[Wearpos.RightHand.slot] = InvObj(PREFORM, 1)
             sleepingGiantsTutorial = SleepingGiants.TUTORIAL_PREFORM_TAKEN
             preformQuality = 120

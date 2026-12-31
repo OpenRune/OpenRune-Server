@@ -5,8 +5,8 @@ import it.unimi.dsi.fastutil.ints.IntList
 import jakarta.inject.Inject
 import java.util.ArrayList
 import net.rsprot.protocol.common.client.OldSchoolClientType
-import net.rsprot.protocol.game.outgoing.zone.header.UpdateZoneFullFollows
-import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialEnclosed
+import net.rsprot.protocol.game.outgoing.zone.header.UpdateZoneFullFollowsV2
+import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialEnclosedV2
 import net.rsprot.protocol.message.ZoneProt
 import org.rsmod.api.registry.loc.LocRegistry
 import org.rsmod.api.registry.obj.ObjRegistry
@@ -71,7 +71,7 @@ constructor(
 
             // Identify zones that have been visible for more than one cycle (or one call to this
             // processor). These zones will have their transient updates sent. This prevents a newly
-            // visible zone from immediately sending a transient update (e.g., an `ObjAdd` update)
+            // visible zone from immediately sending a transient update (e.g., an `ObjAddV3` update)
             // right after a persistent entity update, which could occur if an obj is spawned on the
             // ground the same cycle the zone becomes visible to the player.
             val oldZones = IntArrayList(currZones).apply { removeAll(newZones) }
@@ -97,7 +97,7 @@ constructor(
     private fun Player.sendZoneResetUpdate(buildArea: CoordGrid, zoneBase: CoordGrid) {
         val deltaX = zoneBase.x - buildArea.x
         val deltaZ = zoneBase.z - buildArea.z
-        val message = UpdateZoneFullFollows(deltaX, deltaZ, zoneBase.level)
+        val message = UpdateZoneFullFollowsV2(deltaX, deltaZ, zoneBase.level)
         client.write(message)
     }
 
@@ -172,7 +172,7 @@ constructor(
         val buffer = enclosedBuffers.computeBufferForClient(OldSchoolClientType.DESKTOP, updates)
         val deltaX = zoneBase.x - buildArea.x
         val deltaZ = zoneBase.z - buildArea.z
-        val message = UpdateZonePartialEnclosed(deltaX, deltaZ, zoneBase.level, buffer)
+        val message = UpdateZonePartialEnclosedV2(deltaX, deltaZ, zoneBase.level, buffer)
         client.write(message)
     }
 
@@ -185,7 +185,7 @@ constructor(
         val buffer = enclosed[OldSchoolClientType.DESKTOP] ?: return
         val deltaX = zoneBase.x - buildArea.x
         val deltaZ = zoneBase.z - buildArea.z
-        val prot = UpdateZonePartialEnclosed(deltaX, deltaZ, zoneBase.level, buffer)
+        val prot = UpdateZonePartialEnclosedV2(deltaX, deltaZ, zoneBase.level, buffer)
         client.write(prot)
     }
 

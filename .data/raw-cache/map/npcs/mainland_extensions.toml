@@ -1348,10 +1348,6 @@ coords = "0_33_53_54_25"
 npc = "npc.prif_ghost"
 coords = "0_33_53_56_38"
 
-[[spawn]]
-npc = "npc.prif_ghost_visible"
-coords = "0_33_53_60_38"
-
 ## Nature Altar
 
 [[spawn]]
@@ -1364,7 +1360,7 @@ coords = "0_37_75_39_27"
 
 [[spawn]]
 npc = "npc.mm_jungle_bird_green"
-coords = "0_37_75_12_39"
+coords = "0_37_75_19_42"
 
 [[spawn]]
 npc = "npc.mm_jungle_bird_green"
@@ -1389,10 +1385,6 @@ coords = "0_37_75_19_46"
 [[spawn]]
 npc = "npc.regicide_bunny2"
 coords = "0_37_75_23_29"
-
-[[spawn]]
-npc = "npc.regicide_bunny2"
-coords = "0_37_75_31_56"
 
 [[spawn]]
 npc = "npc.seabird1"
@@ -1716,19 +1708,11 @@ coords = "0_40_67_30_32"
 
 [[spawn]]
 npc = "npc.ii_rare_impling_precursor_maze"
-coords = "0_40_67_10_10"
-
-[[spawn]]
-npc = "npc.ii_rare_impling_precursor_maze"
 coords = "0_40_67_16_48"
 
 [[spawn]]
 npc = "npc.ii_rare_impling_precursor_maze"
 coords = "0_40_67_50_13"
-
-[[spawn]]
-npc = "npc.ii_rare_impling_precursor_maze"
-coords = "0_40_67_50_50"
 
 [[spawn]]
 npc = "npc.ii_uncommon_impling_precursor"
@@ -2413,10 +2397,6 @@ coords = "0_45_85_20_45"
 ## Sote Cutscene Ardougne Square
 
 [[spawn]]
-npc = "npc.deadman_guard_ardougne"
-coords = "0_52_92_63_41"
-
-[[spawn]]
 npc = "npc.poh_estate_agent"
 coords = "0_52_92_15_27"
 
@@ -2480,7 +2460,7 @@ coords = "0_34_49_22_51"
 
 [[spawn]]
 npc = "npc.butterfly"
-coords = "0_34_49_23_47"
+coords = "0_34_49_18_50"
 
 [[spawn]]
 npc = "npc.butterfly"
@@ -2564,7 +2544,7 @@ coords = "0_35_49_11_5"
 
 [[spawn]]
 npc = "npc.butterfly"
-coords = "0_35_49_12_4"
+coords = "0_35_49_9_0"
 
 [[spawn]]
 npc = "npc.butterfly"
@@ -2584,7 +2564,7 @@ coords = "0_35_49_15_39"
 
 [[spawn]]
 npc = "npc.butterfly"
-coords = "0_35_49_16_37"
+coords = "0_35_49_16_44"
 
 [[spawn]]
 npc = "npc.butterfly"
@@ -2592,7 +2572,7 @@ coords = "0_35_49_17_41"
 
 [[spawn]]
 npc = "npc.butterfly"
-coords = "0_35_49_1_3"
+coords = "0_35_49_17_1"
 
 [[spawn]]
 npc = "npc.butterfly"
@@ -2604,7 +2584,7 @@ coords = "0_35_49_2_14"
 
 [[spawn]]
 npc = "npc.butterfly"
-coords = "0_35_49_3_4"
+coords = "0_35_49_6_8"
 
 [[spawn]]
 npc = "npc.butterfly"
@@ -2628,7 +2608,7 @@ coords = "0_35_49_47_17"
 
 [[spawn]]
 npc = "npc.butterfly"
-coords = "0_35_49_4_1"
+coords = "0_35_49_7_1"
 
 [[spawn]]
 npc = "npc.butterfly"
@@ -2800,7 +2780,7 @@ coords = "0_35_49_10_44"
 
 [[spawn]]
 npc = "npc.butterfly2"
-coords = "0_35_49_12_3"
+coords = "0_35_49_15_2"
 
 [[spawn]]
 npc = "npc.butterfly2"
@@ -2812,7 +2792,7 @@ coords = "0_35_49_2_15"
 
 [[spawn]]
 npc = "npc.butterfly2"
-coords = "0_35_49_2_7"
+coords = "0_35_49_7_6"
 
 [[spawn]]
 npc = "npc.butterfly2"
@@ -2836,7 +2816,7 @@ coords = "0_35_49_4_2"
 
 [[spawn]]
 npc = "npc.butterfly2"
-coords = "0_35_49_4_43"
+coords = "0_35_49_7_46"
 
 [[spawn]]
 npc = "npc.butterfly2"
@@ -3255,10 +3235,6 @@ npc = "npc.regicide_old_camp_tracker"
 coords = "0_35_49_17_13"
 
 [[spawn]]
-npc = "npc.regicide_old_camp_tracker_vis"
-coords = "0_35_49_21_15"
-
-[[spawn]]
 npc = "npc.regicide_rabbit"
 coords = "0_33_52_56_37"
 
@@ -3425,10 +3401,6 @@ coords = "0_34_49_6_11"
 [[spawn]]
 npc = "npc.regicide_tyras_lazy_guard"
 coords = "0_34_49_5_48"
-
-[[spawn]]
-npc = "npc.regicide_tyras_lazy_guard_vis"
-coords = "0_34_49_6_50"
 
 [[spawn]]
 npc = "npc.regicide_willothewisp1"
@@ -3736,7 +3708,7 @@ coords = "0_45_73_44_30"
 
 [[spawn]]
 npc = "npc.qip_watchtower_wizard_02"
-coords = "2_45_73_48_45"
+coords = "2_45_73_51_45"
 
 [[spawn]]
 npc = "npc.qip_watchtower_wizard_03"
@@ -3751,4 +3723,3 @@ npc = "npc.watchtower_wizard"
 coords = "2_45_73_53_44"
 
 ## Yanille Watchtower Top End
-

@@ -7,7 +7,7 @@ kotlin {
 }
 
 dependencies {
-    api(libs.jackson.databind)
-    implementation(libs.guice)
+    api(libs.guice)
+    implementation(libs.jackson.databind)
     implementation(libs.jackson.module.kotlin)
 }

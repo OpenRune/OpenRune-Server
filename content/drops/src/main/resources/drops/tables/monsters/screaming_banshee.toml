@@ -46,11 +46,6 @@ obj = "obj.chaosrune"
 count = 7
 
 [[main.entries]]
-weight = 10
-obj = "obj.coins"
-count = 13
-
-[[main.entries]]
 weight = 8
 obj = "obj.coins"
 count = 26
@@ -66,9 +61,14 @@ obj = "obj.cert_blankrune_high"
 count = 13
 
 [[main.entries]]
-weight = 22
-obj = "obj.fishing_bait"
-count = 15
+weight = 21
+obj = "obj.cert_4dose1energy"
+count = 2
+
+[[main.entries]]
+weight = 10
+obj = "obj.2dose1energy"
+count = 1
 
 [[main.entries]]
 weight = 5
@@ -92,6 +92,10 @@ shared = "herb"
 [[main.entries]]
 weight = 2
 shared = "gem"
+
+[[main.entries]]
+weight = 1
+nothing = true
 
 [[main.separate_rolls]]
 numerator = 1

@@ -5,6 +5,10 @@ scope = "Temp"
 transmit = "Never"
 
 [[varp]]
+id = "varp.music_current_track"
+scope = "Temp"
+
+[[varp]]
 isServerOnly = true
 id = "varp.music_temp_state_3"
 scope = "Temp"
@@ -261,7 +265,7 @@ transmit = "Never"
 [[varp]]
 isServerOnly = true
 id = "varp.ecto_grinder_recipe"
-scope = "Temp"
+scope = "Perm"
 transmit = "Never"
 
 [[varp]]
@@ -842,19 +846,37 @@ transmit = "Never"
 
 [[varp]]
 isServerOnly = true
+id = "varp.vardorvis_vestige_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.duke_sucellus_vestige_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.leviathan_vestige_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.whisperer_vestige_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
 id = "varp.drop_rate_multiplier"
 scope = "Perm"
 transmit = "Never"
 
 [[varp]]
 isServerOnly = true
-[[varp]]
 id = "varp.wilderness_boss_fee_nowarn"
-scope = "Perm"
-transmit = "Never"
-
-[[varp]]
-id = "varp.barrows_state"
 scope = "Perm"
 transmit = "Never"
 
@@ -868,6 +890,18 @@ transmit = "Never"
 isServerOnly = true
 id = "varp.dom_loot_claimed"
 scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.gauntlet_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.gauntlet_best_time_hm"
+scope = "Perm"
 transmit = "Never"
 
 [[varp]]
@@ -897,19 +931,13 @@ transmit = "Never"
 [[varp]]
 isServerOnly = true
 id = "varp.aggression_tolerance_start"
-scope = "Temp"
+scope = "Perm"
 transmit = "Never"
 
 [[varp]]
 isServerOnly = true
 id = "varp.aggression_tolerance_anchor"
-scope = "Temp"
-transmit = "Never"
-
-[[varp]]
-isServerOnly = true
-id = "varp.aggression_tolerance_seen"
-scope = "Temp"
+scope = "Perm"
 transmit = "Never"
 
 [[varp]]
@@ -943,6 +971,10 @@ scope = "Temp"
 transmit = "Never"
 
 [[varp]]
+id = "varp.burn_damage2"
+scope = "Temp"
+
+[[varp]]
 isServerOnly = true
 id = "varp.frostweaver_pending"
 scope = "Temp"
@@ -958,4 +990,16 @@ transmit = "Never"
 isServerOnly = true
 id = "varp.clue_drop_rate_percent"
 scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.mm_lab_temp"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.mm_refine_origin"
+scope = "Temp"
 transmit = "Never"

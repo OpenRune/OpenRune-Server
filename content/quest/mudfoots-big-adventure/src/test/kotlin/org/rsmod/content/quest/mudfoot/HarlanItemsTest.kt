@@ -1,7 +1,6 @@
 package org.rsmod.content.quest.mudfoot
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -143,8 +142,8 @@ class HarlanItemsTest {
     @OptIn(InternalApi::class)
     private fun player() =
         Player().apply {
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(INV_SIZE))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", INV_SIZE)
+            worn = Inventory("inv.worn", 14)
         }
 
     companion object {

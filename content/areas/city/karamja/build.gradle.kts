@@ -1,7 +1,4 @@
 plugins {
     id("base-conventions")
-}
-
-dependencies {
-    implementation(projects.api.pluginCommons)
+    id("integration-test-suite")
 }

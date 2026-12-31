@@ -17,6 +17,7 @@ import org.rsmod.content.skills.shootingstars.ALL_TIME_TOTAL_DUST
 import org.rsmod.content.skills.shootingstars.MINING_STAR
 import org.rsmod.content.skills.shootingstars.SEEN_SHOOTING_STAR
 import org.rsmod.content.skills.shootingstars.ShootingStarManager
+import org.rsmod.content.skills.shootingstars.ShootingStarManager.Companion.DISCOVERER_BONUS_DUST
 import org.rsmod.content.skills.shootingstars.ShootingStarStages
 import org.rsmod.game.MapClock
 import org.rsmod.game.inv.InvObj
@@ -32,17 +33,24 @@ constructor(
     private val invisibleLvls: InvisibleLevels,
     private val mapClock: MapClock,
 ) {
-    fun ProtectedAccess.attempt(rock: BoundLocInfo) {
+    suspend fun ProtectedAccess.attempt(rock: BoundLocInfo) {
         if (!stars.isActiveStar(rock)) {
             mes("The star is no longer here.")
             return
         }
 
-        stars.noteDiscovery(player)
+        if (stars.noteDiscovery(player)) {
+            midiJingle("jingle.star_mining_boost")
+            mesbox(
+                "Congratulations! You were the first person to find this star! " +
+                    "Your star dust gain will be doubled for the next $DISCOVERER_BONUS_DUST dust you mine!",
+            )
+            return
+        }
 
         val stage = stars.currentStage()
         if (player.miningLvl < stage.miningLevel) {
-            stars.chipUnderLevelProgress()
+            stars.chipUnderLevelProgress(player)
             mes(
                 "This is a size-${stage.size} star. A Mining level of at least " +
                     "${stage.miningLevel} is required to mine this layer. " +
@@ -50,7 +58,7 @@ constructor(
             )
             return
         }
-        if (inv.isFull() && player.skillNeedsSpace("stat.mining")) {
+        if (inventoryCannotHoldStardust()) {
             mes("Your inventory is too full to hold any more stardust.")
             soundSynth("synth.pillory_wrong")
             return
@@ -60,8 +68,6 @@ constructor(
             return
         }
 
-        stars.startLayerMining()
-        player.attr[MINING_STAR] = true
         if (actionDelay < mapClock) {
             actionDelay = mapClock + 3
             skillAnimDelay = mapClock + 3
@@ -69,7 +75,7 @@ constructor(
         } else {
             val pickaxe = Mining.findPickaxe(player) ?: return
             anim(pickaxeAnim(pickaxe))
-            spam("You swing your pick at the rock.")
+            spam("You swing your pick at the star.")
             mine(rock)
         }
     }
@@ -100,13 +106,12 @@ constructor(
             return
         }
 
-        if (inv.isFull() && player.skillNeedsSpace("stat.mining")) {
+        if (inventoryCannotHoldStardust()) {
             soundSynth("synth.pillory_wrong")
             stopMining("Your inventory is too full to hold any more stardust.")
             return
         }
 
-        stars.startLayerMining()
         player.attr[MINING_STAR] = true
 
         if (skillAnimDelay <= mapClock) {
@@ -145,6 +150,11 @@ constructor(
 
         opLoc3(live)
     }
+
+    private fun ProtectedAccess.inventoryCannotHoldStardust(): Boolean =
+        inv.isFull() &&
+            inv.physicalCount("obj.star_dust") == 0 &&
+            player.skillNeedsSpace("stat.mining")
 
     private fun ProtectedAccess.awardStardust(amount: Int): Boolean {
         val added = invAdd(inv, "obj.star_dust", amount)

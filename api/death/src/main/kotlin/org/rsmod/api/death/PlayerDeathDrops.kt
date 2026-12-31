@@ -14,6 +14,7 @@ import org.rsmod.api.server.config.ServerConfig
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.inv.Inventory
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
@@ -52,15 +53,18 @@ constructor(
         }
 
         val slotlessKept = allCarried.filter { isSlotlessKept(it, rules) }
-        val neverKept = allCarried.filter { isNeverKeptInternal(it, rules) }
+        val neverKept = allCarried.filter { isNeverKept(it, rules) }
         val normal = allCarried - slotlessKept.toSet() - neverKept.toSet()
 
         if (handling.untradeableHandling == UntradeableHandling.KEEP) {
-            return selectInstanceDrops(slotlessKept, normal, handling)
+            return selectInstanceDrops(slotlessKept, neverKept, normal, handling)
         }
 
         val keptNormal = normal.take(handling.keepCount)
-        val lost = normal.drop(handling.keepCount).filterNot { handling.deleteSupplies && isDeletedSupply(it) }
+        val (deletedSupplies, lost) =
+            normal.drop(handling.keepCount).partition {
+                handling.deleteSupplies && isDeletedSupply(it)
+            }
 
         val (supply, lostRemainder) = if (handling.supplyPile) {
             lost.partition { isSupplyPileItem(it) }
@@ -75,10 +79,12 @@ constructor(
         } else 0L
 
         return DeathDropResult(
-            kept = slotlessKept + keptNormal,
+            alwaysKept = slotlessKept,
+            protectedItems = keptNormal,
             supplyPile = supply,
             lostTradeable = lostTradeable,
             lostUntradeable = lostUntradeable,
+            deleted = neverKept + deletedSupplies,
             coinsForKiller = coinsForKiller,
         )
     }
@@ -90,6 +96,7 @@ constructor(
 
     private fun selectInstanceDrops(
         slotlessKept: List<InvObj>,
+        neverKept: List<InvObj>,
         normal: List<InvObj>,
         handling: PlayerDeathHandling,
     ): DeathDropResult {
@@ -97,10 +104,12 @@ constructor(
         val keptTradeables = tradeables.take(handling.keepCount)
         val lostTradeables = tradeables.drop(handling.keepCount)
         return DeathDropResult(
-            kept = slotlessKept + untradeablesKept + keptTradeables,
+            alwaysKept = slotlessKept + untradeablesKept,
+            protectedItems = keptTradeables,
             supplyPile = emptyList(),
             lostTradeable = lostTradeables,
             lostUntradeable = emptyList(),
+            deleted = neverKept,
             coinsForKiller = 0L,
         )
     }
@@ -111,7 +120,7 @@ constructor(
         rules: DeathDropRules,
     ): DeathDropResult {
         val slotlessKept = allCarried.filter { isSlotlessKept(it, rules) }
-        val neverKept = allCarried.filter { isNeverKeptInternal(it, rules) }
+        val neverKept = allCarried.filter { isNeverKept(it, rules) }
         val rest = allCarried - slotlessKept.toSet() - neverKept.toSet()
 
         val (supply, remaining) = if (handling.supplyPile) {
@@ -121,10 +130,12 @@ constructor(
         }
 
         return DeathDropResult(
-            kept = slotlessKept,
+            alwaysKept = slotlessKept,
+            protectedItems = emptyList(),
             supplyPile = supply,
             lostTradeable = remaining,
             lostUntradeable = emptyList(),
+            deleted = neverKept,
             coinsForKiller = 0L,
         )
     }
@@ -159,28 +170,39 @@ constructor(
         if (result.supplyPile.isNotEmpty()) {
             player.mes("Some supplies have been dropped where you died.")
         }
-        val dropped = storeInGrave(player, coords, handling, lost)
+        val retrieval = handling.retrieval
+        val dropped =
+            retrieval?.store(player, lost) ?: storeInGrave(player, coords, handling, lost)
+        val dropAt = handling.dropCoords ?: coords
 
+        val kept =
+            if (result.kept.size > player.inv.size) {
+                retainWornOverflow(player.worn, result.kept, player.inv.size)
+            } else {
+                player.worn.fillNulls()
+                result.kept
+            }
         player.inv.fillNulls()
-        player.worn.fillNulls()
-
-        for (item in result.kept) {
-            addToInvDirect(player, item)
+        for (slot in 0 until minOf(kept.size, player.inv.size)) {
+            player.inv[slot] = kept[slot]
         }
 
         for (item in result.supplyPile) {
-            dropItem(player, item, coords, handling, receiver = null)
+            dropItem(player, item, dropAt, handling, player, reveal = Int.MAX_VALUE)
         }
 
         for (item in dropped) {
-            dropItem(player, item, coords, handling, handling.dropReceiver)
+            dropItem(player, item, dropAt, handling, handling.dropReceiver)
         }
 
         if (handling.untradeableHandling == UntradeableHandling.COINS && result.coinsForKiller > 0) {
             val count = result.coinsForKiller.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
-            dropItem(player, InvObj(COINS_OBJ, count), coords, handling, handling.dropReceiver)
+            dropItem(player, InvObj(COINS_OBJ, count), dropAt, handling, handling.dropReceiver)
         }
     }
+
+    public fun usesGrave(handling: PlayerDeathHandling): Boolean =
+        handling.grave != null && config.gameplay.gravestones.enabled
 
     private fun storeInGrave(
         player: Player,
@@ -188,10 +210,7 @@ constructor(
         handling: PlayerDeathHandling,
         lost: List<InvObj>,
     ): List<InvObj> {
-        if (!config.gameplay.gravestones.enabled) {
-            return lost
-        }
-        val grave = handling.grave ?: return lost
+        val grave = handling.grave?.takeIf { usesGrave(handling) } ?: return lost
         val hook = graveHooks.firstOrNull() ?: return lost
         // Called with nothing lost too: a death still prunes an existing grave.
         return hook.store(player, coords, grave, lost)
@@ -203,6 +222,7 @@ constructor(
         coords: CoordGrid,
         handling: PlayerDeathHandling,
         receiver: Player?,
+        reveal: Int = handling.revealDelay,
     ) {
         val type = getInvObj(item)
         val dropParams =
@@ -215,7 +235,7 @@ constructor(
                     receiver = receiver,
                 ),
                 duration = handling.dropDuration,
-                reveal = handling.revealDelay,
+                reveal = reveal,
             )
 
         val effectiveReceiver =
@@ -227,18 +247,37 @@ constructor(
         val obj =
             when {
                 effectiveReceiver != null && effectiveReceiver !== player ->
-                    Obj.fromPvp(effectiveReceiver, player, item)
+                    Obj.fromPvp(effectiveReceiver, player, item, coords)
                 effectiveReceiver != null -> Obj.fromOwner(effectiveReceiver, coords, item)
                 else -> Obj.fromServer(mapClock, coords, item)
             }
         objRepo.add(obj, dropParams.duration, dropParams.reveal)
     }
 
-    private fun addToInvDirect(player: Player, item: InvObj) {
-        val freeSlot = player.inv.objs.indexOfFirst { it == null }
-        if (freeSlot >= 0) {
-            player.inv[freeSlot] = item
+    private fun retainWornOverflow(
+        worn: Inventory,
+        items: List<InvObj>,
+        inventorySize: Int,
+    ): List<InvObj> {
+        val kept = items.toMutableList()
+        val reserved = BooleanArray(worn.size)
+        // UNVERIFIED: Which equipped items stay equipped when kept items overflow (guess).
+        for (index in kept.indices.reversed()) {
+            val item = kept[index]
+            val slot = worn.indices.firstOrNull { !reserved[it] && worn[it] === item } ?: continue
+            reserved[slot] = true
+            kept.removeAt(index)
+            if (kept.size == inventorySize) {
+                break
+            }
         }
+
+        for (slot in worn.indices) {
+            if (!reserved[slot] && worn[slot] != null) {
+                worn[slot] = null
+            }
+        }
+        return kept
     }
 
     private fun sortedCarriedObjs(player: Player): List<InvObj> =
@@ -255,9 +294,7 @@ constructor(
         return false
     }
 
-    public fun isNeverKept(obj: InvObj, rules: DeathDropRules): Boolean = isNeverKeptInternal(obj, rules)
-
-    private fun isNeverKeptInternal(obj: InvObj, rules: DeathDropRules): Boolean {
+    private fun isNeverKept(obj: InvObj, rules: DeathDropRules): Boolean {
         val type = getInvObj(obj)
         if (type.param(params.death_never_kept)) return true
         if (rules.isPvpDeath && isRunePouch(type.internalName)) return true
@@ -286,7 +323,7 @@ constructor(
     private fun effectiveDeathValue(type: dev.openrune.types.ItemServerType): Long =
         (marketPrices[type] ?: type.cost).toLong().coerceAtLeast(1)
 
-    private fun untradeableConversionValue(obj: InvObj): Long {
+    public fun untradeableConversionValue(obj: InvObj): Long {
         val type = getInvObj(obj)
         val override = type.paramOrNull(params.death_pvp_coin_value)
         if (override != null && override > 0) return override.toLong()
@@ -294,12 +331,17 @@ constructor(
     }
 
     public data class DeathDropResult(
-        val kept: List<InvObj>,
+        /** Kept without counting towards the protected items. */
+        val alwaysKept: List<InvObj>,
+        val protectedItems: List<InvObj>,
         val supplyPile: List<InvObj>,
         val lostTradeable: List<InvObj>,
         val lostUntradeable: List<InvObj>,
+        val deleted: List<InvObj>,
         val coinsForKiller: Long,
-    )
+    ) {
+        val kept: List<InvObj> = alwaysKept + protectedItems
+    }
 
     public companion object {
         public const val DROP_DURATION_STANDARD: Int = 6000
@@ -318,5 +360,19 @@ constructor(
             val base = if (isSkulled) 0 else 3
             return if (hasProtectItem) base + 1 else base
         }
+
+        public fun ultimateIronmanPile(
+            player: Player,
+            dropCoords: CoordGrid? = null,
+        ): PlayerDeathHandling =
+            PlayerDeathHandling(
+                keepCount = 0,
+                dropReceiver = player,
+                dropDuration = DROP_DURATION_STANDARD,
+                revealDelay = Int.MAX_VALUE,
+                supplyPile = false,
+                untradeableHandling = UntradeableHandling.DROP,
+                dropCoords = dropCoords,
+            )
     }
 }

@@ -1,0 +1,126 @@
+id = "Terror dog Level 110"
+npcs = ["npc.lotr_terror_dog_large"]
+
+[main]
+total = 128
+name = "Terror dog Level 110"
+
+[[main.entries]]
+weight = 4
+obj = "obj.steel_platelegs"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.mithril_axe"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.steel_battleaxe"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.mithril_spear"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.adamant_full_helm"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.granite_helm"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.mithril_kiteshield"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.rune_dagger"
+count = 1
+
+[[main.entries]]
+weight = 8
+obj = "obj.waterrune"
+count = 75
+
+[[main.entries]]
+weight = 5
+obj = "obj.naturerune"
+count = 15
+
+[[main.entries]]
+weight = 3
+obj = "obj.lawrune"
+count = 3
+
+[[main.entries]]
+weight = 1
+obj = "obj.firerune"
+count = 37
+
+[[main.entries]]
+weight = 29
+obj = "obj.coins"
+count = 44
+
+[[main.entries]]
+weight = 25
+obj = "obj.coins"
+count = 132
+
+[[main.entries]]
+weight = 10
+obj = "obj.coins"
+count = 200
+
+[[main.entries]]
+weight = 5
+obj = "obj.coins"
+count = 11
+
+[[main.entries]]
+weight = 1
+obj = "obj.coins"
+count = 440
+
+[[main.entries]]
+weight = 3
+obj = "obj.adamantite_ore"
+count = 1
+
+[[main.entries]]
+weight = 2
+obj = "obj.bass"
+count = 1
+
+[[main.entries]]
+weight = 15
+shared = "herb"
+
+[[main.entries]]
+weight = 5
+shared = "gem"
+
+[[tertiary]]
+numerator = 1
+denominator = 400
+obj = "obj.dorgesh_construction_bone"
+count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 5013
+obj = "obj.dorgesh_construction_bone_curved"
+count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 121
+clue = "hard"

@@ -4,3 +4,11 @@ npcs = ["npc.ugthanki"]
 [[guaranteed]]
 obj = "obj.raw_ugthanki_meat"
 count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_ugthanki"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"

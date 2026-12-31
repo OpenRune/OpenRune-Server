@@ -6,12 +6,13 @@ import dev.openrune.types.InventoryServerType
 import dev.openrune.types.util.UncheckedType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.inv.storage.PlayerItemStorageContext
 import org.rsmod.api.inv.storage.PlayerItemStorageHook
@@ -47,6 +48,28 @@ class InvConsumeAndAddTest {
         assertTrue(result.success)
         assertEquals(0, count(inv, RAW))
         assertEquals(1, count(inv, COOKED))
+    }
+
+    @Test
+    fun `an input with a slot is taken from there and replaced by the product`() {
+        val inv = inventory(size = 5, OTHER to 1, RAW to 1, RAW to 1)
+        val costs = listOf(InvCost(OTHER, 1), InvCost(RAW, 1, slot = 2))
+
+        val result = player.invConsumeAndAdd(inv, costs, COOKED, 1)
+
+        assertTrue(result.success)
+        assertEquals(listOf(null, RAW to 1, COOKED to 1, null, null), snapshot(inv))
+    }
+
+    @Test
+    fun `an input that is no longer in its slot changes nothing`() {
+        val inv = inventory(size = 4, RAW to 1, OTHER to 1)
+        val before = snapshot(inv)
+
+        val result = player.invConsumeAndAdd(inv, listOf(InvCost(RAW, 1, slot = 1)), COOKED, 1)
+
+        assertFalse(result.success)
+        assertEquals(before, snapshot(inv))
     }
 
     @Test
@@ -250,19 +273,23 @@ class InvConsumeAndAddTest {
         assertEquals(1, count(inv, STACK_IN))
     }
 
-    @Test
-    fun `storage paying less than it counted creates no product`() {
-        val storage = storage(stored = 3, VirtualItemConsumePolicy.StorageFirst)
+    @ParameterizedTest
+    @CsvSource("StorageFirst, 2, 0", "InventoryFirst, 0, 2")
+    fun `duplicate costs share the same stored and loose inputs`(
+        policy: VirtualItemConsumePolicy,
+        looseRemaining: Long,
+        storedRemaining: Int,
+    ) {
+        val storage = storage(stored = 3, policy)
         val inv = inventory(size = 4, STACK_IN to 5)
-        val before = snapshot(inv)
-
         val costs = listOf(storedCost(3), storedCost(3))
 
-        assertThrows(IllegalStateException::class.java) {
-            player.invConsumeAndAdd(inv, costs, COOKED, 1)
-        }
-        assertEquals(0, storage.stored)
-        assertEquals(before, snapshot(inv))
+        val result = player.invConsumeAndAdd(inv, costs, COOKED, 1)
+
+        assertTrue(result.success)
+        assertEquals(1, count(inv, COOKED))
+        assertEquals(looseRemaining, count(inv, STACK_IN))
+        assertEquals(storedRemaining, storage.stored)
     }
 
     @Test

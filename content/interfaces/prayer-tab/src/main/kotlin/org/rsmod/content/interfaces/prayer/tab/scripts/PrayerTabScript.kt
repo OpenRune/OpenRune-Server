@@ -73,8 +73,7 @@ private constructor(
             return
         }
         if (player.prayerLvl == 0) {
-            // Note: This is probably implicitly called by some other function, but as of now, we do
-            // not know what that is.
+            player.resyncVar(prayer.enabled)
             ClientScripts.pvpIconsComLevelRange(player, player.combatLevel)
             return
         }
@@ -87,6 +86,7 @@ private constructor(
         disableCollisions(prayer)
         vars[prayer.enabled] = 1
         soundSynth(prayer.sound)
+        ClientScripts.pvpIconsComLevelRange(player, player.combatLevel)
         enablePrayerDrain()
         enablePrayerStatRegen(prayer)
         if (prayer.overhead != null) {
@@ -98,6 +98,7 @@ private constructor(
     private fun ProtectedAccess.disablePrayer(prayer: Prayer) {
         vars[prayer.enabled] = 0
         soundSynth("synth.cancel_prayer")
+        ClientScripts.pvpIconsComLevelRange(player, player.combatLevel)
         disablePrayerStatRegen(prayer)
         if (prayer.overhead != null && player.overheadIcon == prayer.overhead) {
             player.overheadIcon = null

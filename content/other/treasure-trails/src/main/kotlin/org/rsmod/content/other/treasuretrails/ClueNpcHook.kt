@@ -1,6 +1,6 @@
 package org.rsmod.content.other.treasuretrails
 
-import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.enums.TrailEnums
@@ -118,7 +118,8 @@ constructor(
         tier: TrailTierRow,
         praise: String? = null,
         epilogue: String? = null,
-        obtained: Boolean = false,
+        /** Sherlock hands his reward over; the master part merge says "obtained" instead. */
+        handedOver: Boolean = false,
     ) {
         val given = advance(tier) ?: return
         val name = npcVisType(npc).name
@@ -126,9 +127,9 @@ constructor(
         val modern = TrailTiers.newWording(tier)
         val text =
             when {
+                casket && modern && handedOver -> "You've been given a casket!"
                 casket && modern -> MasterParts.CASKET
                 casket -> "$name has given you a casket!"
-                modern && obtained -> MasterParts.NEW_CLUE
                 modern -> "You've been given a new clue!"
                 else -> "$name has given you another clue scroll!"
             }
@@ -228,12 +229,12 @@ constructor(
                 return
             }
             if (TrailFlow.clueSlot(player, tier) == null) return
-            completeTalk(npc, tier, obtained = true)
+            completeTalk(npc, tier, praise = SHERLOCK_PRAISE, handedOver = true)
             return
         }
         val task = TrailCharlieTaskRow.all().firstOrNull { it.step.rowId == step.rowId } ?: return
         val item = task.obj.symbol()
-        val worn = RSCM.getReverseMapping(RSCMType.DBROW, step.rowId) == WORN_TASK_STEP
+        val worn = step.rowId == WORN_TASK_STEP.asRSCM(RSCMType.DBROW)
         val held = if (worn) player.worn.count(item) else inv.count(item)
         if (held == 0) {
             startDialogue(npc) { mesbox(step.text.orEmpty()) }
@@ -241,7 +242,7 @@ constructor(
         }
         if (TrailFlow.clueSlot(player, tier) == null) return
         if (!worn && invDel(inv, item, 1).failure) return
-        completeTalk(npc, tier, obtained = true)
+        completeTalk(npc, tier)
     }
 
     private suspend fun ProtectedAccess.faloSong(npc: Npc, tier: TrailTierRow, step: ClueStep) {
@@ -318,6 +319,7 @@ constructor(
 
     private companion object {
         const val ABBOT_EPILOGUE = "I must say, I despise the equipment you have chosen to wear."
+        const val SHERLOCK_PRAISE = "Fantastic! Here, have this."
         const val MIN_MAGIC_ATTACK = 100
         const val MIN_MELEE_STRENGTH = 100
         const val MIN_RANGED_ATTACK = 180

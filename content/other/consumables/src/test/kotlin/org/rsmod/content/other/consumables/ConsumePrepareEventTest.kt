@@ -1,7 +1,6 @@
 package org.rsmod.content.other.consumables
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import io.mockk.every
 import io.mockk.mockk
 import java.nio.file.Files
@@ -35,6 +34,7 @@ import org.rsmod.content.other.consumables.food.FoodSpecialEffectService
 import org.rsmod.content.other.consumables.food.kebab.KebabEffect
 import org.rsmod.content.other.consumables.food.stew.SpicyStewEffect
 import org.rsmod.content.other.consumables.potion.ConsumePotionScript
+import org.rsmod.content.other.consumables.potion.PotionDrinking
 import org.rsmod.content.other.consumables.potion.PotionEffectService
 import org.rsmod.content.other.consumables.potion.PotionSpecialEffectService
 import org.rsmod.coroutine.GameCoroutine
@@ -237,15 +237,9 @@ class ConsumePrepareEventTest {
                 statMap.setBaseLevel(HITPOINTS, BASE_HP.toByte())
                 statMap.setCurrentLevel(HITPOINTS, START_HP.toByte())
                 inv =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())),
-                        arrayOfNulls(28),
-                    )
+                    Inventory("inv.inv", 28)
                 worn =
-                    Inventory(
-                        checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())),
-                        arrayOfNulls(14),
-                    )
+                    Inventory("inv.worn", 14)
             }
 
         private val events = EventBus()
@@ -272,11 +266,11 @@ class ConsumePrepareEventTest {
             ) {
                 script.startup()
             }
+            val potionEffects = PotionEffectService(special, MapClock())
             with(
                 ConsumePotionScript(
-                    areas,
-                    PotionEffectService(special, MapClock()),
-                    access,
+                    potionEffects,
+                    PotionDrinking(areas, potionEffects, access),
                 )
             ) {
                 script.startup()

@@ -2,7 +2,7 @@ id = "Insatiable Bloodveld Drops"
 npcs = ["npc.superior_bloodveld"]
 
 [[guaranteed]]
-obj = "obj.arceuus_corpse_bloodveld"
+obj = "obj.arceuus_corpse_bloodveld_initial"
 count = 1
 
 [[guaranteed]]
@@ -11,7 +11,7 @@ count = 1
 should_drop_brimstone_key = true
 
 [main]
-total = 138
+total = 128
 name = "Insatiable Bloodveld Drops"
 
 [[main.entries]]
@@ -95,19 +95,22 @@ obj = "obj.coins"
 count = 450
 
 [[main.entries]]
-weight = 10
-obj = "obj.bones"
-count = 1
-
-[[main.entries]]
 weight = 7
 obj = "obj.big_bones"
+count = 1
+
+[[main.entries.also]]
+obj = "obj.bones"
 count = 1
 
 [[main.entries]]
 weight = 3
 obj = "obj.big_bones"
 count = 3
+
+[[main.entries.also]]
+obj = "obj.bones"
+count = 1
 
 [[main.entries]]
 weight = 2

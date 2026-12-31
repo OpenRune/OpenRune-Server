@@ -108,13 +108,13 @@ class DeathOfficeCapacityTest {
         val player = Player().apply {
             client = mockk<Client<Any, Any>>(relaxed = true); uuid = 600; observerUUID = 600; slotId = 1; assignUid(); members = true
             currentMapClock = 100; processedMapClock = 100; gamemode = if (ironman)1 else 0
-            inv = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM())), arrayOfNulls(28))
-            worn = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM())), arrayOfNulls(14))
+            inv = Inventory("inv.inv", 28)
+            worn = Inventory("inv.worn", 14)
         }
         val feeEach = GraveFees.officeFee(200_000, ironman)
         init {
             val graves = mockk<Gravestones>(); every { graves.value(any()) } answers { if (firstArg<InvObj>().id == NOTE.asRSCM())200_000L else 1L }
-            with(DeathsOfficeScript(graves, mockk(), mockk())) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
+            with(DeathsOfficeScript(graves, mockk(), mockk(), mockk())) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
         }
         fun nearlyFull() {
             player.inv[0] = InvObj(NOTE, Int.MAX_VALUE - 10); player.deathOffice[0] = InvObj(NOTE, 40)
@@ -140,7 +140,7 @@ class DeathOfficeCapacityTest {
 
         @JvmStatic @BeforeAll fun cache() {
             ServerCacheManager.init(241).close()
-            val note = checkNotNull(ServerCacheManager.getItem(NOTE.asRSCM())); assertTrue(note.isStackable)
+            val note = checkNotNull(ServerCacheManager.getItem(NOTE)); assertTrue(note.isStackable)
             for ((owner, name) in listOf("org.rsmod.api.invtx.InvTransactionsScriptKt" to "cachedInventoryTransactions", "org.rsmod.api.invtx.VirtualInvTransactionsKt" to "cachedPlayerItemStorage")) {
                 val field = Class.forName(owner).getDeclaredField(name).apply { isAccessible = true }; val old = field.get(null); restore += { field.set(null, old) }
             }
