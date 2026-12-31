@@ -3,17 +3,23 @@ package org.rsmod.content.minigames.arceuuslibrary
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.content.quest.area.kourend.depthsofdespair.DepthsOfDespairQuest
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 class LibrarianScript
 @Inject
-constructor(private val bookcases: Bookcases, private val books: LibraryBooks) : PluginScript() {
+constructor(
+    private val bookcases: Bookcases,
+    private val books: LibraryBooks,
+    private val quest: DepthsOfDespairQuest,
+) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1("npc.arceuus_library_assistant") { startDialogue(it.npc) { biblia() } }
         onOpNpc1("npc.arceuus_library_librarian") { startDialogue(it.npc) { logosia() } }
         onOpNpc1("npc.arceuus_library_customer_1") { startDialogue(it.npc) { horphis() } }
+        onOpNpc1("npc.hosidiusquest_librarian") { startDialogue(it.npc) { galana() } }
     }
 
     private suspend fun Dialogue.biblia() {
@@ -55,6 +61,63 @@ constructor(private val bookcases: Bookcases, private val books: LibraryBooks) :
             }
             Topic.Leave -> chatPlayer(neutral, LEAVE)
         }
+    }
+
+    private suspend fun Dialogue.galana() {
+        val stage = quest.stage(player)
+        when {
+            stage == DepthsOfDespairQuest.STAGE_ASK_GALANA -> tellOfAccord()
+            stage >= DepthsOfDespairQuest.STAGE_FIND_ENVOY || quest.hasCompleted(player) -> {
+                chatPlayer(quiz, "Could you remind me where I can find that book on the Accord?")
+                pointToEnvoy()
+            }
+            else -> chatNpc(neutral, "No time to talk I'm afraid.")
+        }
+    }
+
+    private suspend fun Dialogue.tellOfAccord() {
+        chatNpc(quiz, "Do you need something?")
+        chatPlayer(quiz, "I'm looking for information on the Royal Accord of Twill.")
+        chatNpc(
+            neutral,
+            "The Royal Accord of Twill was signed by the heads of Kourend's five houses, known " +
+                "then as the Royal Lords. This was over a thousand years ago.",
+        )
+        chatNpc(
+            neutral,
+            "The Accord declared that they would take over rulership of Great Kourend from the " +
+                "Council of Elders.",
+        )
+        chatNpc(
+            neutral,
+            "For many years after the Accord was signed, the Royal Lords took it in turns to rule " +
+                "the kingdom. Each of them ruled for ten years in turn.",
+        )
+        chatNpc(
+            neutral,
+            "Those practices have long since been abolished though and Kourend is now ruled by " +
+                "the Kourend Council. The original Accord has since been lost, but copies still " +
+                "exist in this library.",
+        )
+        chatPlayer(quiz, "What if I wanted to find the original?")
+        quest.advance(
+            player,
+            DepthsOfDespairQuest.STAGE_ASK_GALANA,
+            DepthsOfDespairQuest.STAGE_FIND_ENVOY,
+        )
+        chatNpc(
+            neutral,
+            "Many have tried and failed. You would likely have no better luck. However, if it " +
+                "interests you, you might wish to read The Envoy to Varlamore, by Deryk Paulson.",
+        )
+        chatNpc(neutral, "It details how the original Accord was lost.")
+        chatPlayer(quiz, "Do you know where I can find the book?")
+        pointToEnvoy()
+    }
+
+    private suspend fun Dialogue.pointToEnvoy() {
+        chatNpc(bored, "Try the ${describe(bookcases.find(books.envoy))}.")
+        chatPlayer(happy, "Thank you.")
     }
 
     private fun describe(bookcase: CoordGrid): String {

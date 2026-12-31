@@ -40356,7 +40356,7 @@ id = "obj.veos_memoirs_hos_page"
 inherit = "obj.veos_memoirs_hos_page"
 tradeable = false
 [item.params]
-"param.destroy_note_desc"="You can obtain another by speaking to [[Lord Kandur Hosidius]] in Hosidius."
+"param.destroy_note_desc"="You can obtain another by speaking to Lord Kandur Hosidius in Hosidius."
 
 
 [[item]]

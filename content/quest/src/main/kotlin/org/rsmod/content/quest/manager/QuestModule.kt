@@ -17,6 +17,8 @@ import org.rsmod.content.quest.area.falador.doricsquest.DoricsQuest
 import org.rsmod.content.quest.area.falador.knightssword.KnightsSwordQuest
 import org.rsmod.content.quest.area.kourend.ascentofarceuus.AscentOfArceuusQuest
 import org.rsmod.content.quest.area.kourend.ascentofarceuus.TrappedSoulAttackHook
+import org.rsmod.content.quest.area.kourend.depthsofdespair.DepthsOfDespairQuest
+import org.rsmod.content.quest.area.kourend.depthsofdespair.SandSnakeKillHook
 import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest
 import org.rsmod.content.quest.area.kourend.queenofthieves.QueenOfThievesQuest
 import org.rsmod.content.quest.area.kourend.taleoftherighteous.StrangeDeviceAttackHook
@@ -62,6 +64,7 @@ public class QuestModule : PluginModule() {
         bindInstance<PrinceAliRescueQuest>()
         bindInstance<DisguiseMakers>()
         bindInstance<AscentOfArceuusQuest>()
+        bindInstance<DepthsOfDespairQuest>()
         bindInstance<ForsakenTowerQuest>()
         bindInstance<QueenOfThievesQuest>()
         bindInstance<TaleOfTheRighteousQuest>()
@@ -79,6 +82,7 @@ public class QuestModule : PluginModule() {
         addSetBinding<NpcAttackValidateHook>(TrappedSoulAttackHook::class.java)
         addSetBinding<NpcAttackValidateHook>(StrangeDeviceAttackHook::class.java)
         addSetBinding<NpcDeathKillHook>(PerilousMoonsNaguaKill::class.java)
+        addSetBinding<NpcDeathKillHook>(SandSnakeKillHook::class.java)
         addSetBinding<NeypotzliHook>(PerilousMoonsRuins::class.java)
     }
 }
