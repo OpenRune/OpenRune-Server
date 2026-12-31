@@ -64,7 +64,11 @@ jobs:
           if [[ "${{ github.event_name }}" == "pull_request" ]]; then
             apply=(--apply)
           fi
-          python3 tools/scripts/check_dbtable_format.py --base "$base" --report "$report_dir" "${apply[@]}" 2>&1 |
+          # The branch can hold an older script than this workflow, or none.
+          script="$RUNNER_TEMP/check_dbtable_format.py"
+          git fetch --no-tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git show "$GITHUB_SHA:tools/scripts/check_dbtable_format.py" > "$script"
+          python3 "$script" --base "$base" --report "$report_dir" "${apply[@]}" 2>&1 |
             tee "$report_dir/check.log" || status=$?
 
           if [[ ! -s "$report_dir/report.txt" ]]; then
