@@ -11,6 +11,7 @@ import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.tables.shared.seaCreaturePreRoll
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -19,8 +20,8 @@ public val narwhalDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Narwhal Drops",
     npcs = npcs("npc.sailing_narwhal"),
     preRoll = rsPlayerPrerollTable {
-        1 outOf 20 weight "obj.narwhal_horn" count 1
-        1 outOf 75 weight "obj.nails_dragon" count 3..7
+        seaCreaturePreRoll(20, "obj.narwhal_horn")
+        seaCreaturePreRoll(75, "obj.nails_dragon", 3..7, bountyCount = 5..10)
     },
     mainTable = rsPlayerWeightedTable(total = 60) {
         name("Narwhal Drops")

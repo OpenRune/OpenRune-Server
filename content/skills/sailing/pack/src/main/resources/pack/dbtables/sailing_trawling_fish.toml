@@ -1,0 +1,46 @@
+# Each deep sea fish, from the OSRS Wiki's raw fish pages: its raw item, a net catch's Fishing XP in tenths, its rare form
+# and its crate.
+[[dbtable.sailing_trawling_fish]]
+isServerOnly = true
+
+[columns]
+raw = "OBJ"
+xp = "INT"
+rare = "OBJ"
+crate = "OBJ"
+
+[[dbrow.sailing_trawling_fish_giant_krill]]
+raw = "obj.raw_giant_krill"
+xp = 1125
+rare = "obj.poh_trophydrop_giant_krill"
+crate = "obj.fish_crate_giant_krill"
+
+[[dbrow.sailing_trawling_fish_haddock]]
+raw = "obj.raw_haddock"
+xp = 1285
+rare = "obj.poh_trophydrop_haddock"
+crate = "obj.fish_crate_haddock"
+
+[[dbrow.sailing_trawling_fish_yellowfin]]
+raw = "obj.raw_yellowfin"
+xp = 1555
+rare = "obj.poh_trophydrop_yellowfin"
+crate = "obj.fish_crate_yellowfin"
+
+[[dbrow.sailing_trawling_fish_halibut]]
+raw = "obj.raw_halibut"
+xp = 1955
+rare = "obj.poh_trophydrop_halibut"
+crate = "obj.fish_crate_halibut"
+
+[[dbrow.sailing_trawling_fish_bluefin]]
+raw = "obj.raw_bluefin"
+xp = 2205
+rare = "obj.poh_trophydrop_bluefin"
+crate = "obj.fish_crate_bluefin"
+
+[[dbrow.sailing_trawling_fish_marlin]]
+raw = "obj.raw_marlin"
+xp = 2655
+rare = "obj.poh_trophydrop_marlin"
+crate = "obj.fish_crate_marlin"

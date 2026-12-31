@@ -10,6 +10,8 @@ public fun areas(vararg ids: String): List<String> = ids.toList()
 
 public fun pickpockets(vararg ids: String): List<String> = ids.toList()
 
+public fun objs(vararg ids: String): List<String> = ids.toList()
+
 public class RSDropTableBuilder<T, R> {
     public var tableIdentifier: String = "Unnamed Drop Table"
     public var npcs: List<String> = emptyList()
@@ -23,6 +25,7 @@ public class RSDropTableBuilder<T, R> {
     public var hooks: TableHooks<T, R> = TableHooks.Default()
     public var mainRolls: Int = 1
     public var pickpockets: List<String> = emptyList()
+    public var objs: List<String> = emptyList()
 
     public fun npcs(vararg ids: String) {
         npcs = ids.toList()
@@ -40,6 +43,10 @@ public class RSDropTableBuilder<T, R> {
         pickpockets = ids.toList()
     }
 
+    public fun objs(vararg ids: String) {
+        objs = ids.toList()
+    }
+
     public fun build(): RSDropTable<T, R> =
         RSDropTable(
             tableIdentifier = tableIdentifier,
@@ -54,6 +61,7 @@ public class RSDropTableBuilder<T, R> {
             hooks = hooks,
             mainRolls = mainRolls,
             pickpockets = pickpockets,
+            objs = objs,
         )
 }
 

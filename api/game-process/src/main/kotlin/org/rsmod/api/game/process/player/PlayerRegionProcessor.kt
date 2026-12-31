@@ -16,6 +16,11 @@ public class PlayerRegionProcessor @Inject constructor(
     }
 
     private fun Player.assignRegionUid() {
+        // A world entity's deck is drawn by its own rebuild; the root map stays a normal one.
+        if (deckEntity != null) {
+            regionUid = null
+            return
+        }
         val region = regionReg[coords]
         regionUid = region?.uid
     }

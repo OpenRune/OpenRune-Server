@@ -1,0 +1,342 @@
+# The open sea's rapids, from the cache map: each kind of rapid, and where it stands by its south-west tile. The Barracuda
+# Trials' own are in sailing_trial_course.
+[[dbtable.sailing_sea_rapid]]
+isServerOnly = true
+
+[columns]
+rapid = "LOC"
+spots = "COORDGRID"
+
+[[dbrow.sailing_sea_rapid_dusks_maw]]
+rapid = "loc.sailing_charting_rapids_dusks_maw"
+spots = [[1166, 2904, 0], [1182, 2923, 0], [1185, 2886, 0], [1216, 2851, 0], [1250, 2864, 0]]
+
+[[dbrow.sailing_sea_rapid_misty_sea]]
+rapid = "loc.sailing_charting_rapids_misty_sea"
+spots = [[1290, 2680, 0], [1301, 2625, 0], [1308, 2661, 0], [1498, 2743, 0]]
+
+[[dbrow.sailing_sea_rapid_sunset_bay]]
+rapid = "loc.sailing_charting_rapids_sunset_bay"
+spots = [
+    [1385, 3009, 0], [1403, 3028, 0], [1541, 2902, 0], [1551, 2914, 0], [1552, 2883, 0], [1559, 2934, 0],
+    [1568, 2893, 0], [1570, 2928, 0], [1572, 2915, 0], [1575, 2903, 0], [1585, 2887, 0],
+]
+
+[[dbrow.sailing_sea_rapid_wyrms_waters]]
+rapid = "loc.sailing_charting_rapids_wyrms_waters"
+spots = [[1570, 2841, 0], [1595, 2824, 0], [1669, 2808, 0], [1695, 2790, 0]]
+
+[[dbrow.sailing_sea_rapid_great_sound]]
+rapid = "loc.sailing_charting_rapids_great_sound"
+spots = [[1537, 3337, 0], [1558, 3330, 0], [1543, 3409, 0], [1571, 3405, 0]]
+
+[[dbrow.sailing_sea_rapid_sapphire_sea]]
+rapid = "loc.sailing_charting_rapids_sapphire_sea"
+spots = [[1687, 2604, 0], [1730, 2663, 0], [1768, 2643, 0], [1881, 2549, 0], [1899, 2515, 0]]
+
+[[dbrow.sailing_sea_rapid_southern_expanse]]
+rapid = "loc.sailing_charting_rapids_southern_expanse"
+spots = [[1754, 2449, 0], [1792, 2304, 0], [1809, 2324, 0], [1997, 2425, 0], [2015, 2411, 0]]
+
+[[dbrow.sailing_sea_rapid_aureum_coast]]
+rapid = "loc.sailing_charting_rapids_aureum_coast"
+spots = [[1751, 2868, 0], [1757, 2845, 0], [1731, 2905, 0], [1758, 2912, 0], [1761, 2889, 0], [1773, 2927, 0]]
+
+[[dbrow.sailing_sea_rapid_litus_lucis]]
+rapid = "loc.sailing_charting_rapids_litus_lucis"
+spots = [[1743, 3194, 0], [1772, 3194, 0], [1797, 3160, 0], [1824, 3154, 0], [1849, 3149, 0]]
+
+[[dbrow.sailing_sea_rapid_crabclaw_bay]]
+rapid = "loc.sailing_charting_rapids_crabclaw_bay"
+spots = [[1753, 3446, 0], [1777, 3449, 0], [1813, 3345, 0], [1832, 3367, 0]]
+
+[[dbrow.sailing_sea_rapid_everwinter_sea]]
+rapid = "loc.sailing_charting_rapids_everwinter_sea"
+spots = [[1767, 4011, 0], [1773, 4121, 0], [1808, 3983, 0], [1809, 4020, 0], [1834, 3991, 0]]
+
+[[dbrow.sailing_sea_rapid_the_everdeep]]
+rapid = "loc.sailing_charting_rapids_the_everdeep"
+spots = [
+    [1810, 2711, 0], [1847, 2743, 0], [1941, 2604, 0], [1975, 2606, 0], [1922, 2637, 0], [1955, 2659, 0],
+    [1979, 2625, 0],
+]
+
+[[dbrow.sailing_sea_rapid_fortis_bay]]
+rapid = "loc.sailing_charting_rapids_fortis_bay"
+spots = [
+    [1792, 2961, 0], [1829, 2983, 0], [1833, 2953, 0], [1798, 3040, 0], [1820, 3048, 0], [1844, 3057, 0],
+    [1904, 2973, 0], [1906, 2992, 0], [1865, 3075, 0], [1866, 3130, 0], [1873, 3095, 0], [1874, 3114, 0],
+]
+
+[[dbrow.sailing_sea_rapid_crystal_sea]]
+rapid = "loc.sailing_charting_rapids_crystal_sea"
+spots = [[1854, 3280, 0], [1860, 3318, 0], [1908, 3267, 0], [1916, 3324, 0]]
+
+[[dbrow.sailing_sea_rapid_pilgrims_passage]]
+rapid = "loc.sailing_charting_rapids_pilgrims_passage"
+spots = [
+    [1882, 3334, 0], [1883, 3356, 0], [1884, 3378, 0], [1857, 3406, 0], [1863, 3416, 0], [1866, 3434, 0],
+    [1878, 3446, 0], [1894, 3447, 0], [1906, 3450, 0],
+]
+
+[[dbrow.sailing_sea_rapid_hosidian_sea]]
+rapid = "loc.sailing_charting_rapids_hosidian_sea"
+spots = [[1877, 3563, 0], [1879, 3541, 0], [2007, 3533, 0], [2013, 3549, 0], [2034, 3578, 0]]
+
+[[dbrow.sailing_sea_rapid_gulf_of_kourend]]
+rapid = "loc.sailing_charting_rapids_gulf_of_kourend"
+spots = [
+    [1856, 3721, 0], [1856, 3742, 0], [1856, 3757, 0], [1862, 3732, 0], [1862, 3767, 0], [1863, 3751, 0],
+    [1856, 3835, 0], [1886, 3835, 0],
+]
+
+[[dbrow.sailing_sea_rapid_winters_edge]]
+rapid = "loc.sailing_charting_rapids_winters_edge"
+spots = [[1871, 3963, 0], [1878, 3950, 0], [2005, 3885, 0], [2014, 3879, 0]]
+
+[[dbrow.sailing_sea_rapid_western_gate]]
+rapid = "loc.sailing_charting_rapids_western_gate"
+spots = [[1927, 2871, 0], [1929, 2827, 0], [1956, 2849, 0], [2025, 2901, 0], [2043, 2914, 0]]
+
+[[dbrow.sailing_sea_rapid_vagabonds_rest]]
+rapid = "loc.sailing_charting_rapids_vagabonds_rest"
+spots = [
+    [2007, 3690, 0], [2016, 3661, 0], [2070, 3627, 0], [2080, 3639, 0], [2086, 3623, 0], [2096, 3637, 0],
+    [2064, 3669, 0], [2107, 3648, 0], [2113, 3686, 0], [2115, 3667, 0], [2130, 3678, 0],
+]
+
+[[dbrow.sailing_sea_rapid_barracuda_belt]]
+rapid = "loc.sailing_charting_rapids_barracuda_belt"
+spots = [[2052, 2646, 0], [2080, 2648, 0], [2178, 2603, 0], [2209, 2587, 0], [2234, 2570, 0]]
+
+[[dbrow.sailing_sea_rapid_soul_bay]]
+rapid = "loc.sailing_charting_rapids_soul_bay"
+spots = [
+    [2073, 2742, 0], [2078, 2694, 0], [2076, 2857, 0], [2078, 2875, 0], [2088, 2846, 0], [2104, 2835, 0],
+    [2132, 2802, 0], [2120, 2820, 0],
+]
+
+[[dbrow.sailing_sea_rapid_zul_egil]]
+rapid = "loc.sailing_charting_rapids_zul_egil"
+spots = [[2076, 3027, 0], [2102, 3059, 0], [2196, 3009, 0], [2200, 3031, 0]]
+
+[[dbrow.sailing_sea_rapid_porth_neigwl]]
+rapid = "loc.sailing_charting_rapids_porth_neigwl"
+spots = [
+    [2060, 3136, 0], [2091, 3196, 0], [2122, 3154, 0], [2141, 3166, 0], [2145, 3144, 0], [2150, 3181, 0],
+    [2153, 3194, 0], [2143, 3222, 0], [2146, 3204, 0], [3167, 5974, 0], [3170, 5956, 0],
+]
+
+[[dbrow.sailing_sea_rapid_tirannwn_bight]]
+rapid = "loc.sailing_charting_rapids_tirannwn_bight"
+spots = [[2063, 3315, 0], [2066, 3290, 0], [2121, 3397, 0], [2133, 3392, 0], [3145, 6149, 0], [3157, 6144, 0]]
+
+[[dbrow.sailing_sea_rapid_moonshadow]]
+rapid = "loc.sailing_charting_rapids_moonshadow"
+spots = [[2063, 3797, 0], [2105, 3788, 0], [2122, 3786, 0], [2149, 3787, 0]]
+
+[[dbrow.sailing_sea_rapid_lunar_sea]]
+rapid = "loc.sailing_charting_rapids_lunar_sea"
+spots = [[2055, 3933, 0], [2088, 3958, 0], [2196, 4013, 0], [2213, 4024, 0]]
+
+[[dbrow.sailing_sea_rapid_lunar_bay]]
+rapid = "loc.sailing_charting_rapids_lunar_bay"
+spots = [
+    [2150, 3842, 0], [2161, 3875, 0], [2166, 3851, 0], [2170, 3866, 0], [2148, 3914, 0], [2160, 3920, 0],
+    [2164, 3951, 0], [2172, 3924, 0], [2174, 3938, 0],
+]
+
+[[dbrow.sailing_sea_rapid_sea_of_souls]]
+rapid = "loc.sailing_charting_rapids_sea_of_souls"
+spots = [
+    [2188, 2704, 0], [2210, 2739, 0], [2185, 2767, 0], [2203, 2761, 0], [2224, 2759, 0], [2249, 2736, 0],
+    [2286, 2698, 0], [2246, 2770, 0], [2258, 2776, 0], [2272, 2777, 0], [2286, 2775, 0], [2304, 2781, 0],
+]
+
+[[dbrow.sailing_sea_rapid_rainbow_reef]]
+rapid = "loc.sailing_charting_rapids_rainbow_reef"
+spots = [[2276, 2202, 0], [2293, 2194, 0], [2240, 2368, 0], [2270, 2407, 0]]
+
+[[dbrow.sailing_sea_rapid_piscatoris_sea]]
+rapid = "loc.sailing_charting_rapids_piscatoris_sea"
+spots = [[2269, 3697, 0], [2274, 3683, 0], [2261, 3734, 0], [2281, 3712, 0]]
+
+[[dbrow.sailing_sea_rapid_kannski_tides]]
+rapid = "loc.sailing_charting_rapids_kannski_tides"
+spots = [[2287, 3949, 0], [2297, 3924, 0], [2392, 3900, 0], [2415, 3897, 0]]
+
+[[dbrow.sailing_sea_rapid_breakbone_strait]]
+rapid = "loc.sailing_charting_rapids_breakbone_strait"
+spots = [[2330, 2863, 0], [2355, 2828, 0], [2368, 2896, 0], [2407, 2880, 0]]
+
+[[dbrow.sailing_sea_rapid_fremennik_strait]]
+rapid = "loc.sailing_charting_rapids_fremennik_strait"
+spots = [[2352, 3779, 0], [2378, 3697, 0], [2404, 3690, 0], [2419, 3658, 0]]
+
+[[dbrow.sailing_sea_rapid_the_skullhorde]]
+rapid = "loc.sailing_charting_rapids_the_skullhorde"
+spots = [[2384, 2382, 0], [2386, 2419, 0], [2416, 2385, 0], [2453, 2466, 0], [2466, 2440, 0], [2456, 2531, 0]]
+
+[[dbrow.sailing_sea_rapid_vs_belt]]
+rapid = "loc.sailing_charting_rapids_vs_belt"
+spots = [
+    [2427, 3831, 0], [2428, 3817, 0], [2430, 3787, 0], [2430, 3799, 0], [2423, 3859, 0], [2425, 3842, 0],
+    [2529, 3827, 0], [2551, 3830, 0],
+]
+
+[[dbrow.sailing_sea_rapid_stoneheart_sea]]
+rapid = "loc.sailing_charting_rapids_stoneheart_sea"
+spots = [[2416, 4019, 0], [2427, 3993, 0], [2442, 4013, 0], [2486, 4004, 0]]
+
+[[dbrow.sailing_sea_rapid_the_lonely_sea]]
+rapid = "loc.sailing_charting_rapids_the_lonely_sea"
+spots = [[2465, 2274, 0], [2489, 2281, 0]]
+
+[[dbrow.sailing_sea_rapid_mythic_sea]]
+rapid = "loc.sailing_charting_rapids_mythic_sea"
+spots = [
+    [2467, 2747, 0], [2476, 2745, 0], [2488, 2742, 0], [2432, 2765, 0], [2442, 2801, 0], [2497, 2743, 0],
+    [2508, 2736, 0], [2496, 2788, 0], [2555, 2752, 0],
+]
+
+[[dbrow.sailing_sea_rapid_grandroot_bay]]
+rapid = "loc.sailing_charting_rapids_grandroot_bay"
+spots = [[2484, 3639, 0], [2445, 3659, 0], [2476, 3704, 0], [2484, 3665, 0]]
+
+[[dbrow.sailing_sea_rapid_fremensund]]
+rapid = "loc.sailing_charting_rapids_fremensund"
+spots = [
+    [2516, 3705, 0], [2528, 3705, 0], [2497, 3719, 0], [2505, 3713, 0], [2547, 3714, 0], [2555, 3727, 0],
+    [2582, 3650, 0], [2609, 3687, 0], [2652, 3731, 0], [2683, 3739, 0],
+]
+
+[[dbrow.sailing_sea_rapid_ooglog_channel]]
+rapid = "loc.sailing_charting_rapids_ooglog_channel"
+spots = [[2575, 2829, 0], [2626, 2755, 0], [2661, 2753, 0], [2626, 2887, 0]]
+
+[[dbrow.sailing_sea_rapid_the_simian_sea]]
+rapid = "loc.sailing_charting_rapids_the_simian_sea"
+spots = [
+    [2633, 2620, 0], [2662, 2618, 0], [2643, 2624, 0], [2655, 2628, 0], [2679, 2625, 0], [2697, 2561, 0],
+    [2817, 2643, 0], [2843, 2658, 0],
+]
+
+[[dbrow.sailing_sea_rapid_feldip_gulf]]
+rapid = "loc.sailing_charting_rapids_feldip_gulf"
+spots = [
+    [2653, 2971, 0], [2688, 2997, 0], [2689, 2968, 0], [2697, 2989, 0], [2698, 2969, 0], [2703, 2979, 0],
+    [2748, 2979, 0],
+]
+
+[[dbrow.sailing_sea_rapid_idestia_strait]]
+rapid = "loc.sailing_charting_rapids_idestia_strait"
+spots = [[2624, 3857, 0], [2624, 3884, 0], [2721, 3857, 0], [2730, 3870, 0]]
+
+[[dbrow.sailing_sea_rapid_kharazi_strait]]
+rapid = "loc.sailing_charting_rapids_kharazi_strait"
+spots = [
+    [2697, 2804, 0], [2717, 2810, 0], [2736, 2814, 0], [2756, 2818, 0], [2773, 2819, 0], [2793, 2819, 0],
+    [2808, 2817, 0], [2848, 2795, 0], [2882, 2817, 0], [2890, 2851, 0], [2915, 2836, 0],
+]
+
+[[dbrow.sailing_sea_rapid_gutanoth_bay]]
+rapid = "loc.sailing_charting_rapids_gutanoth_bay"
+spots = [[2705, 3061, 0], [2730, 3055, 0], [2736, 3010, 0]]
+
+[[dbrow.sailing_sea_rapid_strait_of_khazard]]
+rapid = "loc.sailing_charting_rapids_strait_of_khazard"
+spots = [[2714, 3102, 0], [2723, 3101, 0], [2695, 3193, 0], [2701, 3145, 0]]
+
+[[dbrow.sailing_sea_rapid_brimhaven_passage]]
+rapid = "loc.sailing_charting_rapids_brimhaven_passage"
+spots = [[2756, 3267, 0], [2759, 3291, 0], [2791, 3290, 0], [2793, 3266, 0]]
+
+[[dbrow.sailing_sea_rapid_catherby_bay]]
+rapid = "loc.sailing_charting_rapids_catherby_bay"
+spots = [[2784, 3331, 0], [2784, 3358, 0], [2866, 3357, 0], [2874, 3344, 0]]
+
+[[dbrow.sailing_sea_rapid_weissmere]]
+rapid = "loc.sailing_charting_rapids_weissmere"
+spots = [
+    [2792, 3890, 0], [2761, 3980, 0], [2772, 3992, 0], [2782, 4003, 0], [2796, 4009, 0], [2807, 4004, 0],
+    [2825, 3924, 0],
+]
+
+[[dbrow.sailing_sea_rapid_anglerfishs_light]]
+rapid = "loc.sailing_charting_rapids_anglerfishs_light"
+spots = [[2821, 2338, 0], [2829, 2317, 0], [2856, 2304, 0], [2858, 2359, 0], [2883, 2312, 0], [2915, 2347, 0]]
+
+[[dbrow.sailing_sea_rapid_red_reef]]
+rapid = "loc.sailing_charting_rapids_red_reef"
+spots = [
+    [2819, 2529, 0], [2819, 2544, 0], [2833, 2530, 0], [2847, 2524, 0], [2848, 2512, 0], [2856, 2500, 0],
+    [2897, 2551, 0], [2915, 2496, 0], [2923, 2535, 0],
+]
+
+[[dbrow.sailing_sea_rapid_arrow_passage]]
+rapid = "loc.sailing_charting_rapids_arrow_passage"
+spots = [[2885, 2743, 0], [2886, 2701, 0], [2925, 2739, 0], [2935, 2694, 0]]
+
+[[dbrow.sailing_sea_rapid_rimmington_strait]]
+rapid = "loc.sailing_charting_rapids_rimmington_strait"
+spots = [[2894, 3228, 0], [2887, 3312, 0], [2903, 3273, 0]]
+
+[[dbrow.sailing_sea_rapid_weiss_melt]]
+rapid = "loc.sailing_charting_rapids_weiss_melt"
+spots = [[2941, 3966, 0], [2880, 4037, 0], [2890, 4083, 0], [2916, 4053, 0]]
+
+[[dbrow.sailing_sea_rapid_turtle_belt]]
+rapid = "loc.sailing_charting_rapids_turtle_belt"
+spots = [
+    [2987, 2632, 0], [3011, 2613, 0], [3018, 2561, 0], [3068, 2601, 0], [3009, 2637, 0], [3013, 2649, 0],
+    [3025, 2662, 0], [3036, 2671, 0], [3051, 2681, 0],
+]
+
+[[dbrow.sailing_sea_rapid_mudskipper_sound]]
+rapid = "loc.sailing_charting_rapids_mudskipper_sound"
+spots = [
+    [3004, 3024, 0], [3005, 3066, 0], [3006, 3039, 0], [3006, 3054, 0], [2975, 3105, 0], [2994, 3074, 0],
+    [2951, 3162, 0], [3041, 3049, 0],
+]
+
+[[dbrow.sailing_sea_rapid_kharidian_sea]]
+rapid = "loc.sailing_charting_rapids_kharidian_sea"
+spots = [[3017, 2958, 0], [3033, 2955, 0], [3087, 3004, 0], [3131, 2966, 0]]
+
+[[dbrow.sailing_sea_rapid_bay_of_sarim]]
+rapid = "loc.sailing_charting_rapids_bay_of_sarim"
+spots = [[3008, 3109, 0], [3037, 3100, 0], [3062, 3143, 0], [3085, 3141, 0], [3127, 3143, 0]]
+
+[[dbrow.sailing_sea_rapid_sea_of_shells]]
+rapid = "loc.sailing_charting_rapids_sea_of_shells"
+spots = [
+    [3080, 2269, 0], [3117, 2267, 0], [3121, 2295, 0], [3079, 2399, 0], [3081, 2412, 0], [3088, 2425, 0],
+    [3102, 2389, 0], [3114, 2384, 0], [3128, 2380, 0],
+]
+
+[[dbrow.sailing_sea_rapid_menaphite_sea]]
+rapid = "loc.sailing_charting_rapids_menaphite_sea"
+spots = [[3102, 2726, 0], [3127, 2710, 0], [3169, 2624, 0], [3191, 2664, 0]]
+
+[[dbrow.sailing_sea_rapid_lumbridge_basin]]
+rapid = "loc.sailing_charting_rapids_lumbridge_basin"
+spots = [[3124, 3010, 0], [3165, 3124, 0], [3167, 3085, 0]]
+
+[[dbrow.sailing_sea_rapid_bay_of_elidinis]]
+rapid = "loc.sailing_charting_rapids_bay_of_elidinis"
+spots = [[3221, 2586, 0], [3201, 2624, 0], [3227, 2672, 0], [3300, 2696, 0]]
+
+[[dbrow.sailing_sea_rapid_pearl_bank]]
+rapid = "loc.sailing_charting_rapids_pearl_bank"
+spots = [
+    [3274, 2257, 0], [3310, 2293, 0], [3275, 2304, 0], [3294, 2308, 0], [3305, 2314, 0], [3310, 2342, 0],
+    [3315, 2319, 0], [3317, 2335, 0], [3363, 2289, 0],
+]
+
+[[dbrow.sailing_sea_rapid_tortugan_sea]]
+rapid = "loc.sailing_charting_rapids_tortugan_sea"
+spots = [[3332, 2419, 0], [3353, 2369, 0], [3359, 2412, 0], [3381, 2373, 0]]
+
+[[dbrow.sailing_sea_rapid_strong]]
+rapid = "loc.sailing_rapids_strong"
+spots = [[2400, 2909, 0], [2432, 2907, 0]]

@@ -13,6 +13,7 @@ import org.rsmod.api.script.onOpContentLoc1
 import org.rsmod.api.script.onOpContentMixedLocU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocCategoryU
+import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.cooking.CookingFoodsRow
@@ -72,6 +73,15 @@ class CookingEvents @Inject constructor(
             onOpContentLoc1(content) {
                 val surface = CookingSurface.Range(rangeType, it.type.internalName)
                 if (canUseRange(surface)) openCookingMenu(surface)
+            }
+        }
+
+        onOpLoc1("loc.sailing_facility_range") {
+            openCookingMenu(CookingSurface.Range(RangeType.STANDARD, it.type.internalName))
+        }
+        foods.forEach { food ->
+            onOpLocU("loc.sailing_facility_range", food.raw.internalName) {
+                cookUsedFood(food, CookingSurface.Range(RangeType.STANDARD, it.type.internalName))
             }
         }
 

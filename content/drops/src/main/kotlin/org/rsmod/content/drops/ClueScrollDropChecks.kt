@@ -1,6 +1,8 @@
 package org.rsmod.content.drops
 
 import kotlin.math.floor
+import org.rsmod.api.droptable.ClueScrollDrops
+import org.rsmod.api.droptable.ClueTier
 import org.rsmod.game.entity.Player
 
 /** Easy Combat Achievements reward tier unlocked (improves clue drop rate). Stub defaults to true. */
@@ -42,3 +44,25 @@ public fun Player.eliteClueDropDenominator(baseDenominator: Int): Int =
 
 public fun Player.masterClueDropDenominator(baseDenominator: Int): Int =
     if (hasUnlockedMasterCombat()) combatAchievementClueDenominator(baseDenominator) else baseDenominator
+
+public fun clueTierForObj(obj: String): ClueTier? {
+    val normalized = obj.removePrefix("obj.").lowercase()
+    return when {
+        "beginner" in normalized -> ClueTier.Beginner
+        "easy" in normalized -> ClueTier.Easy
+        "medium" in normalized -> ClueTier.Medium
+        "hard" in normalized -> ClueTier.Hard
+        "elite" in normalized -> ClueTier.Elite
+        "master" in normalized -> ClueTier.Master
+        else -> null
+    }
+}
+
+/**
+ * For `transformObj` on clue scroll drops: what the treasure trails rules hand out for the scroll's
+ * tier (a scroll box once X Marks the Spot is done), or null to keep the scroll item.
+ */
+public fun Player.clueScrollTransformObj(scrollObj: String): String? {
+    val tier = clueTierForObj(scrollObj) ?: return null
+    return ClueScrollDrops.resolve(this, tier)
+}
