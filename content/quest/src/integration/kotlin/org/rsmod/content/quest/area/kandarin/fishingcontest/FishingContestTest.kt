@@ -24,6 +24,9 @@ import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestQuest.
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestQuest.Companion.STAGE_STARTED
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestQuest.Companion.STAGE_WILLOW
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestQuest.Companion.STAGE_WON
+import org.rsmod.content.quest.manager.QuestRequirementMode
+import org.rsmod.content.quest.manager.QuestRequirementPolicy
+import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
@@ -151,10 +154,16 @@ class FishingContestTest {
             FishingContestPipe::class,
             FishingContestTunnel::class,
         ) {
-            player.placeAt(CoordGrid(2640, 3437, 0))
-            player.clearInv()
-            player.setVarBit("varbit.fishing_contest_progress", STAGE_STARTED)
-            body()
+            val oldPolicy = QuestRequirements.activePolicy()
+            QuestRequirements.install(QuestRequirementPolicy(QuestRequirementMode.RespectProgress))
+            try {
+                player.placeAt(CoordGrid(2640, 3437, 0))
+                player.clearInv()
+                player.setVarBit("varbit.fishing_contest_progress", STAGE_STARTED)
+                body()
+            } finally {
+                QuestRequirements.install(oldPolicy)
+            }
         }
 
     private val Player.stage: Int

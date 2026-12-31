@@ -39,12 +39,11 @@ class FishingContestQuest @Inject constructor(private val objRepo: ObjRepository
         onOpNpcU(VESTRI) { offerTrophy(it.npc, it.objType.gameval) }
     }
 
-    // UNVERIFIED: the journal wording before and during the quest (guess).
     override fun subTitle(): String =
-        "I can start this quest by speaking to <red>Austri</red> or <red>Vestri</red> at the " +
-            "stairs on either side of <red>White Wolf Mountain</red>. I need level " +
-            "<red>10 Fishing</red>."
+        "speaking to the <col=800000>Dwarves<col=000080> at the tunnel entrances on either " +
+            "side of <col=800000>White Wolf Mountain<col=000080>."
 
+    // UNVERIFIED: the journal wording during the quest (guess).
     override fun questLog(player: ProtectedAccess): String =
         questJournal(player) {
             strike("The dwarves will let me use their tunnel if I win the")
@@ -74,16 +73,14 @@ class FishingContestQuest @Inject constructor(private val objRepo: ObjRepository
 
     override fun completedLog(player: ProtectedAccess): String =
         completionJournal(player) {
-            listOf(
-                "The Dwarves wanted me to earn their friendship by winning the",
-                "Hemenster Fishing Competition.",
-                "I scared away a vampyre with some garlic and easily won the",
-                "contest by catching some Giant Carp.",
-                "As a reward for getting the Fishing Competition Trophy the",
-                "Dwarves will let me use their tunnel to travel quickly and",
-                "safely under White Wolf Mountain anytime I wish.",
-            )
-                .forEach { addRawLine("<blue>$it</blue>") }
+            line("The Dwarves wanted me to earn their friendship by winning the")
+            line("Hemenster Fishing Competition.")
+            line("I scared away a vampyre with some garlic and easily won the")
+            line("contest by catching some Giant Carp.")
+            // UNVERIFIED: the tunnel reward lines after the quest (guess).
+            line("As a reward for getting the Fishing Competition Trophy the")
+            line("Dwarves will let me use their tunnel to travel quickly and")
+            line("safely under White Wolf Mountain anytime I wish.")
         }
 
     fun stage(player: Player): Int = quest.getQuestStage(player)
@@ -289,8 +286,8 @@ class FishingContestQuest @Inject constructor(private val objRepo: ObjRepository
         chatPlayer(happy, "Yes I have!")
         chatNpc(happy, "Well done! That's brilliant! Do you have the trophy with you?")
         if (TROPHY !in player.inv) {
-            // UNVERIFIED: the reply without the trophy (guess).
-            chatPlayer(sad, "No, I don't have it with me.")
+            chatPlayer(sad, "Uh... I don't have it with me.")
+            chatNpc(neutral, "You'd better go get it then hadn't you?")
             return
         }
         chatPlayer(happy, "Yep, I have it right here!")

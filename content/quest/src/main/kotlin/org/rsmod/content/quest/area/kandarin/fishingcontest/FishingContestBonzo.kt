@@ -86,8 +86,8 @@ constructor(
             return
         }
         if (!FishingContestItems.payEntrance(player)) {
-            // UNVERIFIED: the reply to a player without 5 coins (guess).
-            access.mes("You don't have enough coins.")
+            chatPlayer(sad, "I don't have the 5gp though...")
+            chatNpc(neutral, "No pay, no play.")
             return
         }
         player.contestPaid = true

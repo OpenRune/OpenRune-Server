@@ -67,11 +67,9 @@ class FishingContestWoods @Inject constructor(private val locRepo: LocRepository
     private suspend fun ProtectedAccess.squeezeThrough(railing: BoundLocInfo) {
         val (near, far) = doorCrossing(coords, railing.coords, railing.shape, railing.angle)
         if (coords != near) forcedWalk(near, 1)
-        // UNVERIFIED: the angle going west, as only the way east was recorded (guess).
-        val angle = if (far.x > near.x) EASTWARD_ANGLE else WESTWARD_ANGLE
         spam("You squeeze through the loose railing.")
         anim("seq.railing_squeeze")
-        exactMove(near, far, delay1 = SQUEEZE_START, delay2 = SQUEEZE_END, dir = angle)
+        exactMove(near, far, delay1 = SQUEEZE_START, delay2 = SQUEEZE_END, dir = SQUEEZE_ANGLE)
         delay(SQUEEZE_TICKS)
     }
 
@@ -80,8 +78,7 @@ class FishingContestWoods @Inject constructor(private val locRepo: LocRepository
         const val SQUEEZE_START = 15
         const val SQUEEZE_END = 90
         const val SQUEEZE_TICKS = 3
-        const val EASTWARD_ANGLE = 512
-        const val WESTWARD_ANGLE = 1536
+        const val SQUEEZE_ANGLE = 512
 
         val VINES =
             listOf(
