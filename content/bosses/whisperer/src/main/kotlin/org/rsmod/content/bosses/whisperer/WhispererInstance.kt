@@ -14,6 +14,7 @@ import org.rsmod.api.bosses.runtime.repeatTick
 import org.rsmod.api.bosses.runtime.suppressAttacks
 import org.rsmod.api.instances.BossInstanceRegistry
 import org.rsmod.api.instances.InstanceArea
+import org.rsmod.api.instances.InstanceId
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceNpc
 import org.rsmod.api.instances.InstanceScript
@@ -58,6 +59,9 @@ internal constructor(
 
     override fun area(): InstanceArea = INSTANCE
 
+    // Every visit is a new fight, which can take another orb.
+    override fun destroyWhenEmpty(): Boolean = true
+
     override fun runsEnterPrelude(player: Player, result: InstanceManager.Result): Boolean =
         result !is InstanceManager.Result.Failed
 
@@ -67,12 +71,10 @@ internal constructor(
             if (inArea(ENTRANCE_AREA, player.coords)) enterArena()
         }
         onEnterObject { enterArena() }
-        onEnterPrelude { result, enter ->
+        onEnterPrelude { _, enter ->
             wade {
                 enter()
-                manager.sessionForPlayer(player)?.let {
-                    if (result.isFreshRun() || fights.against(player) == null) barrier.open(it)
-                }
+                manager.sessionForPlayer(player)?.let(barrier::open)
             }
             if (manager.sessionForPlayer(player) != null) {
                 player.ifOpenFullOverlay(SANITY_OVERLAY, eventBus)
@@ -86,6 +88,7 @@ internal constructor(
         onInstancePlayerLeave {
             player.npcViewDistance = null
             stopSanity(player)
+            barrier.forget(instanceId)
         }
         onPlayerSoftTimer(SANITY_TIMER) { tickSanity(player) }
         onPlayerSoftTimer(FADE_TIMER) { player.disableSanityFade() }
@@ -347,15 +350,16 @@ constructor(private val deps: BossDeps, private val instances: InstanceManager) 
     /** An orb dropped by an earlier kill can't be used before leaving. */
     fun isFresh(session: InstanceSession): Boolean = session.id.value !in usedSessions
 
-    fun open(session: InstanceSession) {
-        usedSessions.remove(session.id.value)
-        place(session, EXIT_LOC, EXIT_LOC, ANGLES)
-    }
+    fun open(session: InstanceSession) = place(session, EXIT_LOC, EXIT_LOC, ANGLES)
 
     fun reopen(boss: Npc) {
         val session = instances.instanceForNpc(boss)?.let(instances::sessionForId) ?: return
         usedSessions += session.id.value
         place(session, EXIT_LOC, EXIT_LOC, ANGLES.map { LocAngle.West })
+    }
+
+    fun forget(id: InstanceId) {
+        usedSessions.remove(id.value)
     }
 
     fun close(session: InstanceSession) = place(session, ESCAPE_LOC, ESCAPE_SHADOW_LOC, ANGLES)
