@@ -66,10 +66,10 @@ constructor(private val quest: QueenOfThievesQuest, private val locRepo: LocRepo
 
     private fun ProtectedAccess.readLetter() {
         // UNVERIFIED: the interface and the line breaks.
-        ifOpenMainModal("interface.letterscroll")
         LETTER_LINES.forEachIndexed { index, line ->
             ifSetText("component.letterscroll:lj${index + 1}", line)
         }
+        ifOpenMainModal("interface.letterscroll")
     }
 
     private suspend fun Dialogue.hughes() {

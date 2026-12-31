@@ -10502,6 +10502,7 @@ defaultMode = "Wander"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.venom_immunity"=1
+"param.killcount_varp"="varp.total_chaosele_kills"
 "param.death_anim"="seq.chaoselemental_death"
 "param.boss_hp_bar_mode"=1
 
@@ -20699,6 +20700,8 @@ wanderRange = 0
 [npc.params]
 "param.demon"=1
 "param.demonbane_resistant"=1
+"param.killcount_varp"="varp.total_duke_sucellus_kills"
+"param.killcount_varp_awakened"="varp.total_duke_sucellus_awakened_kills"
 "param.boss_hp_bar_mode"=2
 
 
