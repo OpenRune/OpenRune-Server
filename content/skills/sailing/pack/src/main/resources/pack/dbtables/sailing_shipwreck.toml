@@ -1,0 +1,158 @@
+# The kinds of shipwreck, from the OSRS Wiki's shipwreck and salvage pages: the raised (active) and sunken locs, the
+# Sailing level for a wreck and its salvage, the hook's and the sorting XP in tenths, how long it stays up once salvaged,
+# and the success chart per hook tier (bronze to dragon, each out of 256 at levels 1 and 99).
+[[dbtable.sailing_shipwreck]]
+isServerOnly = true
+
+[columns]
+key = "STRING"
+active = "LOC"
+sunken = "LOC"
+level = "INT"
+xp = "INT"
+salvage = "OBJ"
+sort_xp = "INT"
+despawn_seconds = "INT"
+success = "INT"
+salvage_name = "STRING"
+inspect_name = "STRING"
+idle = "SEQ"
+sunken_idle = "SEQ"
+sink = "SEQ"
+rise = "SEQ"
+
+[[dbrow.sailing_shipwreck_small]]
+key = "small"
+active = "loc.sailing_small_shipwreck"
+sunken = "loc.sailing_small_shipwreck_stump"
+level = 15
+xp = 100
+salvage = "obj.sailing_small_shipwreck_salvage"
+sort_xp = 55
+despawn_seconds = 150
+success = [50, 100, 52, 105, 55, 110, 57, 115, 60, 120, 62, 125, 67, 135]
+salvage_name = "Small salvage"
+inspect_name = "small"
+idle = "seq.small_shipwreck_full_idle"
+sunken_idle = "seq.small_shipwreck_depleted_idle"
+sink = "seq.small_shipwreck_full_to_depleted"
+rise = "seq.small_shipwreck_depleted_to_full"
+
+[[dbrow.sailing_shipwreck_fishermans]]
+key = "fishermans"
+active = "loc.sailing_fisherman_shipwreck"
+sunken = "loc.sailing_fisherman_shipwreck_stump"
+level = 26
+xp = 170
+salvage = "obj.sailing_fisherman_shipwreck_salvage"
+sort_xp = 90
+despawn_seconds = 180
+success = [48, 96, 50, 100, 52, 105, 55, 110, 57, 115, 60, 120, 64, 129]
+salvage_name = "Fishy salvage"
+inspect_name = "fisherman's"
+idle = "seq.fisherman_shipwreck_full_idle"
+sunken_idle = "seq.fisherman_shipwreck_depleted_idle"
+sink = "seq.fisherman_shipwreck_full_to_depleted"
+rise = "seq.fisherman_shipwreck_depleted_to_full"
+
+[[dbrow.sailing_shipwreck_barracuda]]
+key = "barracuda"
+active = "loc.sailing_barracuda_shipwreck"
+sunken = "loc.sailing_barracuda_shipwreck_stump"
+level = 35
+xp = 310
+salvage = "obj.sailing_barracuda_shipwreck_salvage"
+sort_xp = 155
+despawn_seconds = 180
+success = [45, 90, 47, 94, 49, 99, 51, 103, 54, 108, 56, 112, 60, 121]
+salvage_name = "Barracuda salvage"
+inspect_name = "Barracuda"
+idle = "seq.barracuda_shipwreck_full_idle"
+sunken_idle = "seq.barracuda_shipwreck_depleted_idle"
+sink = "seq.barracuda_shipwreck_full_to_depleted"
+rise = "seq.barracuda_shipwreck_depleted_to_full"
+
+[[dbrow.sailing_shipwreck_large]]
+key = "large"
+active = "loc.sailing_large_shipwreck"
+sunken = "loc.sailing_large_shipwreck_stump"
+level = 53
+xp = 480
+salvage = "obj.sailing_large_shipwreck_salvage"
+sort_xp = 240
+despawn_seconds = 180
+success = [42, 84, 44, 88, 46, 92, 48, 96, 50, 100, 52, 105, 56, 113]
+salvage_name = "Large salvage"
+inspect_name = "large"
+idle = "seq.large_shipwreck_full_idle"
+sunken_idle = "seq.large_shipwreck_depleted_idle"
+sink = "seq.large_shipwreck_full_to_depleted"
+rise = "seq.large_shipwreck_depleted_to_full"
+
+[[dbrow.sailing_shipwreck_pirate]]
+key = "pirate"
+active = "loc.sailing_pirate_shipwreck"
+sunken = "loc.sailing_pirate_shipwreck_stump"
+level = 64
+xp = 760
+salvage = "obj.sailing_pirate_shipwreck_salvage"
+sort_xp = 315
+despawn_seconds = 180
+success = [40, 80, 42, 84, 44, 88, 46, 92, 48, 96, 50, 100, 54, 108]
+salvage_name = "Plundered salvage"
+inspect_name = "pirate"
+idle = "seq.pirate_shipwreck_full_idle"
+sunken_idle = "seq.pirate_shipwreck_depleted_idle"
+sink = "seq.pirate_shipwreck_full_to_depleted"
+rise = "seq.pirate_shipwreck_depleted_to_full"
+
+[[dbrow.sailing_shipwreck_mercenary]]
+key = "mercenary"
+active = "loc.sailing_mercenary_shipwreck"
+sunken = "loc.sailing_mercenary_shipwreck_stump"
+level = 73
+xp = 1380
+salvage = "obj.sailing_mercenary_shipwreck_salvage"
+sort_xp = 635
+despawn_seconds = 195
+success = [32, 64, 33, 67, 35, 70, 36, 73, 38, 76, 40, 80, 43, 86]
+salvage_name = "Martial salvage"
+inspect_name = "mercenary"
+idle = "seq.mercenary_shipwreck_full_idle"
+sunken_idle = "seq.mercenary_shipwreck_depleted_idle"
+sink = "seq.mercenary_shipwreck_full_to_depleted"
+rise = "seq.mercenary_shipwreck_depleted_to_full"
+
+[[dbrow.sailing_shipwreck_fremennik]]
+key = "fremennik"
+active = "loc.sailing_fremennik_shipwreck"
+sunken = "loc.sailing_fremennik_shipwreck_stump"
+level = 80
+xp = 1620
+salvage = "obj.sailing_fremennik_shipwreck_salvage"
+sort_xp = 750
+despawn_seconds = 225
+success = [28, 58, 29, 60, 30, 63, 32, 66, 33, 69, 35, 72, 37, 78]
+salvage_name = "Fremennik salvage"
+inspect_name = "Fremennik"
+idle = "seq.fremennik_shipwreck_full_idle"
+sunken_idle = "seq.fremennik_shipwreck_depleted_idle"
+sink = "seq.fremennik_shipwreck_full_to_depleted"
+rise = "seq.fremennik_shipwreck_depleted_to_full"
+
+[[dbrow.sailing_shipwreck_merchant]]
+key = "merchant"
+active = "loc.sailing_merchant_shipwreck"
+sunken = "loc.sailing_merchant_shipwreck_stump"
+level = 87
+xp = 2000
+salvage = "obj.sailing_merchant_shipwreck_salvage"
+sort_xp = 950
+despawn_seconds = 240
+success = [24, 50, 25, 52, 26, 55, 27, 57, 28, 60, 30, 62, 32, 67]
+salvage_name = "Opulent salvage"
+inspect_name = "merchant"
+idle = "seq.merchant_shipwreck_full_idle"
+sunken_idle = "seq.merchant_shipwreck_depleted_idle"
+sink = "seq.merchant_shipwreck_full_to_depleted"
+rise = "seq.merchant_shipwreck_depleted_to_full"
