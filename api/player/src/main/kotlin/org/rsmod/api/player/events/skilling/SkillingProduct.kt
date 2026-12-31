@@ -20,6 +20,11 @@ public class SkillingProduct(
     public var destination: Inventory? = null,
 )
 
-public data class SkillingInput(public val item: String, public val count: Int = 1)
+/** With [slot] set, the item is taken from that inventory slot and the product takes its place. */
+public data class SkillingInput(
+    public val item: String,
+    public val count: Int = 1,
+    public val slot: Int? = null,
+)
 
 public data class SkillingByproduct(public val item: String, public val count: Int = 1)

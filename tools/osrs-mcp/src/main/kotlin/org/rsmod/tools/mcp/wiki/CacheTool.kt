@@ -24,6 +24,7 @@ enum class CacheKind {
 enum class CacheSearchType(val key: String) {
     Npc("npc"),
     Obj("obj"),
+    Loc("loc"),
     Item("item"),
     Anim("anim"),
     Enum("enum"),
@@ -43,6 +44,7 @@ enum class CacheSearchType(val key: String) {
             return entries.firstOrNull {
                 it.key == normalized ||
                     (it == Obj && normalized == "object") ||
+                    (it == Loc && (normalized == "locs" || normalized == "scenery")) ||
                     (it == Anim && (normalized == "sequence" || normalized == "seq")) ||
                     (it == DbRow && (normalized == "row" || normalized == "db_row")) ||
                     (it == DbTable && (normalized == "table" || normalized == "db_table"))
@@ -74,7 +76,7 @@ class CacheTool {
 
     internal data class Snapshot(
         val revision: Int,
-        val byType: Map<CacheSearchType, List<IndexedHit>>,
+        val byType: MutableMap<CacheSearchType, List<IndexedHit>>,
     )
 
     internal val snapshots = ConcurrentHashMap<CacheKind, Snapshot>()
@@ -86,10 +88,15 @@ class CacheTool {
     fun search(cacheKind: CacheKind, type: CacheSearchType, query: String?, id: Int?, limit: Int): SearchResult {
         val root = resolveRoot(cacheKind)
         val revision = resolveRevision(root)
-        val snapshot = snapshots.compute(cacheKind) { _, existing ->
-            if (existing?.revision == revision) existing else buildSnapshot(cacheKind, root, revision)
-        } ?: error("Failed to load cache snapshot.")
-
+        val snapshot =
+            snapshots.compute(cacheKind) { _, existing ->
+                if (existing?.revision == revision) {
+                    existing
+                } else {
+                    Snapshot(revision, ConcurrentHashMap())
+                }
+            } ?: error("Failed to load cache snapshot.")
+        ensureIndexed(snapshot, cacheKind, type, root, revision)
         return searchSnapshot(snapshot, cacheKind, type, query, id, limit)
     }
 
@@ -106,7 +113,7 @@ class CacheTool {
 
         val pool =
             if (type == CacheSearchType.All) {
-                snapshot.byType.values.flatten()
+                snapshot.byType.filterKeys { it != CacheSearchType.Obj }.values.flatten()
             } else {
                 snapshot.byType[type].orEmpty()
             }
@@ -129,36 +136,63 @@ class CacheTool {
         )
     }
 
-    private fun buildSnapshot(cacheKind: CacheKind, root: Path, revision: Int): Snapshot {
-        val cachePath = root.resolve(".data").resolve("cache").resolve(cacheKind.name)
-        require(Files.isDirectory(cachePath)) { "Unable to find cache directory at: $cachePath" }
-
-        CacheVarLiteral.registerExternal(253, '[', name = "PROJANIM")
-        CacheVarLiteral.registerExternal(254, ']', name = "VARBIT")
-        val cache = Cache.load(cachePath)
-        try {
-            val provider = OsrsCacheProvider(cache, revision)
-            provider.init()
-
-            val byType = mutableMapOf<CacheSearchType, List<IndexedHit>>()
-            byType[CacheSearchType.Npc] = indexNpcs(provider.npcs)
-            byType[CacheSearchType.Obj] = indexGeneric(CacheSearchType.Obj, provider.objects)
-            byType[CacheSearchType.Item] = indexItems(provider.items)
-            byType[CacheSearchType.Anim] = indexGeneric(CacheSearchType.Anim, provider.anims)
-            byType[CacheSearchType.Enum] = indexGeneric(CacheSearchType.Enum, provider.enums)
-            byType[CacheSearchType.Struct] = indexGeneric(CacheSearchType.Struct, provider.structs)
-            byType[CacheSearchType.HealthBar] = indexGeneric(CacheSearchType.HealthBar, provider.healthBars)
-            byType[CacheSearchType.HitSplat] = indexGeneric(CacheSearchType.HitSplat, provider.hitsplats)
-            byType[CacheSearchType.Varbit] = indexGeneric(CacheSearchType.Varbit, provider.varbits)
-            byType[CacheSearchType.Varp] = indexGeneric(CacheSearchType.Varp, provider.varps)
-            byType[CacheSearchType.DbRow] = indexGeneric(CacheSearchType.DbRow, provider.dbrows)
-            byType[CacheSearchType.DbTable] = indexGeneric(CacheSearchType.DbTable, provider.dbtables)
-
-            return Snapshot(revision = revision, byType = byType)
-        } finally {
-            cache.close()
+    private fun ensureIndexed(
+        snapshot: Snapshot,
+        cacheKind: CacheKind,
+        type: CacheSearchType,
+        root: Path,
+        revision: Int,
+    ) {
+        val needed =
+            if (type == CacheSearchType.All) {
+                CacheSearchType.entries.filter { it != CacheSearchType.All && it != CacheSearchType.Obj }
+            } else {
+                listOf(type)
+            }
+        if (needed.all { snapshot.byType.containsKey(it) }) {
+            return
+        }
+        synchronized(snapshot) {
+            if (needed.all { snapshot.byType.containsKey(it) }) {
+                return
+            }
+            val cachePath = root.resolve(".data").resolve("cache").resolve(cacheKind.name)
+            require(Files.isDirectory(cachePath)) { "Unable to find cache directory at: $cachePath" }
+            CacheVarLiteral.registerExternal(253, '[', name = "PROJANIM")
+            CacheVarLiteral.registerExternal(254, ']', name = "VARBIT")
+            val cache = Cache.load(cachePath)
+            try {
+                val provider = OsrsCacheProvider(cache, revision)
+                provider.init()
+                for (kind in needed) {
+                    if (snapshot.byType.containsKey(kind)) {
+                        continue
+                    }
+                    snapshot.byType[kind] = indexType(provider, kind)
+                }
+            } finally {
+                cache.close()
+            }
         }
     }
+
+    private fun indexType(provider: OsrsCacheProvider, type: CacheSearchType): List<IndexedHit> =
+        when (type) {
+            CacheSearchType.Npc -> indexNpcs(provider.npcs)
+            CacheSearchType.Obj -> indexGeneric(CacheSearchType.Obj, provider.objects)
+            CacheSearchType.Loc -> indexGeneric(CacheSearchType.Loc, provider.objects)
+            CacheSearchType.Item -> indexItems(provider.items)
+            CacheSearchType.Anim -> indexGeneric(CacheSearchType.Anim, provider.anims)
+            CacheSearchType.Enum -> indexGeneric(CacheSearchType.Enum, provider.enums)
+            CacheSearchType.Struct -> indexGeneric(CacheSearchType.Struct, provider.structs)
+            CacheSearchType.HealthBar -> indexGeneric(CacheSearchType.HealthBar, provider.healthBars)
+            CacheSearchType.HitSplat -> indexGeneric(CacheSearchType.HitSplat, provider.hitsplats)
+            CacheSearchType.Varbit -> indexGeneric(CacheSearchType.Varbit, provider.varbits)
+            CacheSearchType.Varp -> indexGeneric(CacheSearchType.Varp, provider.varps)
+            CacheSearchType.DbRow -> indexGeneric(CacheSearchType.DbRow, provider.dbrows)
+            CacheSearchType.DbTable -> indexGeneric(CacheSearchType.DbTable, provider.dbtables)
+            CacheSearchType.All -> emptyList()
+        }
 
     private fun indexNpcs(values: Map<Int, NpcType>): List<IndexedHit> =
         values.map { (id, npc) ->
@@ -178,7 +212,7 @@ class CacheTool {
         values.map { (id, value) ->
             val extractedName = runCatching { value.javaClass.getMethod("getName").invoke(value) as? String }.getOrNull()
             val name = extractedName?.ifBlank { null } ?: "(${type.key} $id)"
-            indexed(type, id, name, value.toString(), describeValue(value))
+            indexed(type, id, name, value.toString().take(80), describeValue(value))
         }
 
     internal fun indexed(type: CacheSearchType, id: Int, name: String, summary: String, data: String): IndexedHit {

@@ -1,0 +1,66 @@
+[[dbtable.toa_pickaxes]]
+isServerOnly = true
+
+[columns]
+value = "INT"
+obj = "OBJ"
+
+[[dbrow.toa_pickaxe_iron_pickaxe]]
+value = 1
+obj = "obj.iron_pickaxe"
+
+[[dbrow.toa_pickaxe_steel_pickaxe]]
+value = 2
+obj = "obj.steel_pickaxe"
+
+[[dbrow.toa_pickaxe_black_pickaxe]]
+value = 3
+obj = "obj.black_pickaxe"
+
+[[dbrow.toa_pickaxe_mithril_pickaxe]]
+value = 4
+obj = "obj.mithril_pickaxe"
+
+[[dbrow.toa_pickaxe_adamant_pickaxe]]
+value = 5
+obj = "obj.adamant_pickaxe"
+
+[[dbrow.toa_pickaxe_rune_pickaxe]]
+value = 6
+obj = "obj.rune_pickaxe"
+
+[[dbrow.toa_pickaxe_trail_gilded_pickaxe]]
+value = 7
+obj = "obj.trail_gilded_pickaxe"
+
+[[dbrow.toa_pickaxe_dragon_pickaxe]]
+value = 8
+obj = "obj.dragon_pickaxe"
+
+[[dbrow.toa_pickaxe_dragon_pickaxe_pretty]]
+value = 9
+obj = "obj.dragon_pickaxe_pretty"
+
+[[dbrow.toa_pickaxe_zalcano_pickaxe]]
+value = 10
+obj = "obj.zalcano_pickaxe"
+
+[[dbrow.toa_pickaxe_infernal_pickaxe]]
+value = 11
+obj = "obj.infernal_pickaxe"
+
+[[dbrow.toa_pickaxe_infernal_pickaxe_empty]]
+value = 12
+obj = "obj.infernal_pickaxe_empty"
+
+[[dbrow.toa_pickaxe_3a_pickaxe]]
+value = 13
+obj = "obj.3a_pickaxe"
+
+[[dbrow.toa_pickaxe_crystal_pickaxe]]
+value = 14
+obj = "obj.crystal_pickaxe"
+
+[[dbrow.toa_pickaxe_crystal_pickaxe_inactive]]
+value = 15
+obj = "obj.crystal_pickaxe_inactive"

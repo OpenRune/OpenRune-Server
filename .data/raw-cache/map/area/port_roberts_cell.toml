@@ -1,0 +1,12 @@
+[[area]]
+name = "Port Roberts Cell"
+area_id = "area.port_roberts_cell"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [1883, 3272],
+    [1885, 3272],
+    [1885, 3274],
+    [1883, 3274],
+]

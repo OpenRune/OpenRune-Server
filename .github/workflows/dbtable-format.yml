@@ -1,0 +1,183 @@
+name: DB Table Format
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      pull_request:
+        description: PR number when called from PR Checks
+        required: false
+        type: number
+  push:
+    branches: [main]
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: dbtable-format-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    name: db table format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: ${{ github.event_name == 'pull_request' }}
+          fetch-depth: 0
+          repository: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name || github.repository }}
+          ref: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Fetch base
+        run: |
+          base="${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}"
+          if [[ "$base" =~ ^0+$ ]]; then
+            base="main"
+          fi
+          git fetch --no-tags origin "$base" || git fetch --no-tags origin main
+
+      - name: Check db table format
+        id: check
+        run: |
+          report_dir="$RUNNER_TEMP/dbtable-format"
+          mkdir -p "$report_dir"
+          printf '%s\n' "${{ inputs.pull_request || github.event.pull_request.number || 0 }}" > "$report_dir/pr-number.txt"
+
+          status=0
+          base="${{ github.event.pull_request.base.sha || github.event.before || 'origin/main' }}"
+          if [[ "$base" =~ ^0+$ ]]; then
+            base="origin/main"
+          fi
+          apply=()
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            apply=(--apply)
+          fi
+          # The branch can hold an older script than this workflow, or none.
+          script="$RUNNER_TEMP/check_dbtable_format.py"
+          git fetch --no-tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git show "$GITHUB_SHA:tools/scripts/check_dbtable_format.py" > "$script"
+          python3 "$script" --base "$base" --report "$report_dir" "${apply[@]}" 2>&1 |
+            tee "$report_dir/check.log" || status=$?
+
+          if [[ ! -s "$report_dir/report.txt" ]]; then
+            tail -80 "$report_dir/check.log" > "$report_dir/report.txt"
+          fi
+
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "## DB table format"
+            echo
+            if [[ "$status" -eq 2 ]]; then
+              echo "Converted Kotlin DSL db tables to TOML."
+              echo
+              echo '```'
+              cat "$report_dir/report.txt"
+              echo
+              echo '```'
+            elif [[ "$status" -eq 0 ]]; then
+              echo "No new db tables use the old Kotlin DSL."
+            else
+              echo "New db tables must use the TOML format, not the old Kotlin DSL."
+              echo
+              echo '```'
+              head -c 40000 "$report_dir/report.txt"
+              echo
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$status" -eq 0 || "$status" -eq 2 ]]; then
+            exit 0
+          fi
+          while IFS= read -r file; do
+            echo "::error file=$file::Use the new db table TOML format instead of the old Kotlin DSL."
+          done < <(grep -E '^- .+\.kt$' "$report_dir/report.txt" | sed 's/^- //')
+          exit 1
+
+      - name: Commit, push, and report the conversion
+        if: ${{ github.event_name == 'pull_request' && steps.check.outputs.status == '2' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          report_dir="$RUNNER_TEMP/dbtable-format"
+          if [[ "$SAME_REPO" != "true" ]]; then
+            echo "::error::Kotlin DSL db tables on a fork PR. Push the converted TOML to the branch, or open the PR from this repo."
+            {
+              echo "<!-- openrune-check-dbtable-format -->"
+              echo "## Convert db tables to TOML"
+              echo
+              echo "CI converted the Kotlin DSL tables, but it cannot push to a fork. Apply these edits on the branch:"
+              echo
+              if [[ -f "$report_dir/edits.txt" ]]; then
+                sed 's/^/- /' "$report_dir/edits.txt"
+              else
+                sed 's/^/    /' "$report_dir/report.txt"
+              fi
+            } > "$RUNNER_TEMP/dbtable-format-comment.md"
+            gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/dbtable-format-comment.md" || true
+            cat "$report_dir/report.txt"
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A -- content api or-cache
+          if git diff --cached --quiet; then
+            echo "Nothing staged."
+            exit 0
+          fi
+
+          git commit -m "fix(dbtables): convert Kotlin DSL tables to TOML"
+          git push origin "HEAD:refs/heads/$HEAD_BRANCH"
+
+          {
+            echo "<!-- openrune-check-dbtable-format -->"
+            echo "## Converted db tables to TOML"
+            echo
+            echo "CI converted the Kotlin DSL tables in this PR and pushed a fix commit."
+            echo
+            echo "Edited:"
+            echo
+            if [[ -f "$report_dir/edits.txt" ]]; then
+              sed 's/^/- /' "$report_dir/edits.txt"
+            else
+              sed 's/^/    /' "$report_dir/report.txt"
+            fi
+          } > "$RUNNER_TEMP/dbtable-format-comment.md"
+
+          comment_id=$(gh api --paginate "repos/${{ github.repository }}/issues/$PR_NUMBER/comments" |
+            jq -r '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- openrune-check-dbtable-format -->"))) | .id' |
+            tail -1)
+          if [[ -n "$comment_id" ]]; then
+            gh api --method PATCH "repos/${{ github.repository }}/issues/comments/$comment_id" \
+              -F "body=@$RUNNER_TEMP/dbtable-format-comment.md" > /dev/null
+          else
+            gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/dbtable-format-comment.md"
+          fi
+
+          # A GITHUB_TOKEN push leaves the new PR run awaiting approval.
+          gh workflow run pr-checks.yml --ref "$HEAD_BRANCH" -f pull_request="$PR_NUMBER"
+
+      - name: Upload converted TOML
+        if: ${{ !cancelled() && failure() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: dbtable-format-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/dbtable-format
+          if-no-files-found: error

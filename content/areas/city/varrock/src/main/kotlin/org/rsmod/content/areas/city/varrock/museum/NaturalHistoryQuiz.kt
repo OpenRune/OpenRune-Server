@@ -1,6 +1,8 @@
 package org.rsmod.content.areas.city.varrock.museum
 
+import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.MesAnimType
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
@@ -42,7 +44,7 @@ class NaturalHistoryQuiz @Inject constructor(private val eventBus: EventBus) : P
             return
         }
         val display = displays[index]
-        if (vars[display.varbit] >= QUESTIONS_PER_DISPLAY) {
+        if (vars[display.varbitName()] >= QUESTIONS_PER_DISPLAY) {
             openCreatureInfo(display)
             return
         }
@@ -101,8 +103,8 @@ class NaturalHistoryQuiz @Inject constructor(private val eventBus: EventBus) : P
             return
         }
 
-        val progress = vars[display.varbit] + 1
-        vars[display.varbit] = progress
+        val progress = vars[display.varbitName()] + 1
+        vars[display.varbitName()] = progress
         val displayDone = progress >= QUESTIONS_PER_DISPLAY
         if (displayDone) {
             player.vmKudos += KUDOS_PER_DISPLAY
@@ -152,6 +154,9 @@ class NaturalHistoryQuiz @Inject constructor(private val eventBus: EventBus) : P
             )
     }
 }
+
+private fun VmNathisDisplaysRow.varbitName(): String =
+    RSCM.getReverseMapping(RSCMType.VARBIT, varbit)
 
 internal const val NATHIS_ALL_DONE = (1 shl 28) - 1
 

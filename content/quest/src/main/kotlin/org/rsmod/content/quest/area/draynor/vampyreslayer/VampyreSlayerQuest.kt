@@ -65,18 +65,22 @@ class VampyreSlayerQuest :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            strike(STARTED_LOG.withoutTags())
-            strike(
-                "I travelled to the Blue Moon Inn in Varrock and found Dr Harlow. He told me " +
-                    "that vampyres are hard to kill due to their ability to regenerate. However, " +
-                    "he gave me a Stake and told me I could use it to prevent the regeneration."
-            )
-            strike(
-                " I entered Draynor Manor and found Count Draynor in the basement. However, I " +
-                    "was able to use the Stake that Dr Harlow gave me to kill him for good."
-            )
-        }
+        finishedJournal(
+            """
+            I spoke to Morgan at his home in Draynor Village. He told me
+            about Count Draynor, a vampyre living in Draynor Manor north
+            of the village. At his request, I agreed to try and kill Count
+            Draynor. Morgan suggested I begin by seeking out Dr Harlow,
+            a retired vampyre hunter, at the Blue Moon Inn in Varrock.
+            I travelled to the Blue Moon Inn in southern Varrock and found
+            Dr Harlow. He told me that vampyres are hard to kill due to
+            their ability to regenerate. However, he gave me a Stake and
+            told me I could use it to prevent the regeneration.
+            I entered Draynor Manor and found Count Draynor in the
+            basement. However, I was able to use the Stake that Dr Harlow
+            gave me to kill him for good.
+            """,
+        )
 
     private fun stakeLog(hasStake: Boolean): String {
         val stakeText =

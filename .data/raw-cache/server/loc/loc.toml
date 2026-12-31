@@ -420,54 +420,6 @@ contentGroup = "content.tree"
 "param.next_loc_stage" = "loc.deadtree2_stump_dark"
 
 [[object]]
-id = "loc.castledoubledoorl"
-inherit = "loc.castledoubledoorl"
-contentGroup = "content.closed_left_door"
-
-[object.params]
-"param.next_loc_stage" = "loc.opencastledoubledoorl"
-
-[[object]]
-id = "loc.opencastledoubledoorl"
-inherit = "loc.opencastledoubledoorl"
-contentGroup = "content.opened_left_door"
-
-[object.params]
-"param.next_loc_stage" = "loc.castledoubledoorl"
-
-[[object]]
-id = "loc.castledoubledoorr"
-inherit = "loc.castledoubledoorr"
-contentGroup = "content.closed_right_door"
-
-[object.params]
-"param.next_loc_stage" = "loc.opencastledoubledoorr"
-
-[[object]]
-id = "loc.opencastledoubledoorr"
-inherit = "loc.opencastledoubledoorr"
-contentGroup = "content.opened_right_door"
-
-[object.params]
-"param.next_loc_stage" = "loc.castledoubledoorr"
-
-[[object]]
-id = "loc.poordoor"
-inherit = "loc.poordoor"
-contentGroup = "content.closed_single_door"
-
-[object.params]
-"param.next_loc_stage" = "loc.poordooropen"
-
-[[object]]
-id = "loc.poordooropen"
-inherit = "loc.poordooropen"
-contentGroup = "content.opened_single_door"
-
-[object.params]
-"param.next_loc_stage" = "loc.poordoor"
-
-[[object]]
 id = "loc.fai_wiztower_poor_door"
 inherit = "loc.fai_wiztower_poor_door"
 contentGroup = "content.closed_single_door"
@@ -484,24 +436,6 @@ contentGroup = "content.opened_single_door"
 "param.next_loc_stage" = "loc.fai_wiztower_poor_door"
 
 [[object]]
-id = "loc.poshdoor"
-inherit = "loc.poshdoor"
-contentGroup = "content.closed_single_door"
-
-[object.params]
-"param.next_loc_stage" = "loc.poshdooropen"
-"param.opensound" = "synth.nicedoor_open"
-
-[[object]]
-id = "loc.poshdooropen"
-inherit = "loc.poshdooropen"
-contentGroup = "content.opened_single_door"
-
-[object.params]
-"param.closesound" = "synth.nicedoor_close"
-"param.next_loc_stage" = "loc.poshdoor"
-
-[[object]]
 id = "loc.elfdoor"
 inherit = "loc.elfdoor"
 contentGroup = "content.closed_single_door"
@@ -516,42 +450,6 @@ contentGroup = "content.opened_single_door"
 
 [object.params]
 "param.next_loc_stage" = "loc.elfdoor"
-
-[[object]]
-id = "loc.fencegate_l"
-inherit = "loc.fencegate_l"
-contentGroup = "content.closed_left_picketgate"
-
-[object.params]
-"param.next_loc_stage" = "loc.openfencegate_l"
-"param.opensound" = "synth.gate_open"
-
-[[object]]
-id = "loc.openfencegate_l"
-inherit = "loc.openfencegate_l"
-contentGroup = "content.opened_left_picketgate"
-
-[object.params]
-"param.closesound" = "synth.gate_close"
-"param.next_loc_stage" = "loc.fencegate_l"
-
-[[object]]
-id = "loc.fencegate_r"
-inherit = "loc.fencegate_r"
-contentGroup = "content.closed_right_picketgate"
-
-[object.params]
-"param.next_loc_stage" = "loc.openfencegate_r"
-"param.opensound" = "synth.gate_open"
-
-[[object]]
-id = "loc.openfencegate_r"
-inherit = "loc.openfencegate_r"
-contentGroup = "content.opened_right_picketgate"
-
-[object.params]
-"param.closesound" = "synth.gate_close"
-"param.next_loc_stage" = "loc.fencegate_r"
 
 [[object]]
 id = "loc.achey_tree"
@@ -757,11 +655,6 @@ contentGroup = "content.tree"
 "param.skill_productitem" = "obj.logs"
 "param.skill_xp" = 250
 "param.next_loc_stage" = "loc.mdaughter_passable_tree_stump"
-
-[[object]]
-id = "loc.fai_varrock_posh_bookcase_short_east_offset"
-inherit = "loc.fai_varrock_posh_bookcase_short_east_offset"
-contentGroup = "content.bookcase"
 
 [[object]]
 id = "loc.fat_cow"
@@ -1091,11 +984,6 @@ contentGroup = "content.ladder_down"
 id = "loc.ladder_directional"
 inherit = "loc.ladder_directional"
 contentGroup = "content.ladder_up"
-
-[[object]]
-id = "loc.ladder_from_cellar"
-inherit = "loc.ladder_from_cellar"
-contentGroup = "content.dungeonladder_up"
 
 [[object]]
 id = "loc.fai_wiztower_spiralstairs"
@@ -1533,6 +1421,11 @@ contentGroup = "content.spiralstaircase_down"
 [[object]]
 id = "loc.range"
 inherit = "loc.range"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.aluft_gnome_cooker"
+inherit = "loc.aluft_gnome_cooker"
 contentGroup = "content.cooking_range_standard"
 
 [[object]]

@@ -5,14 +5,9 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
-import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.config.refs.params
-import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.events.interact.HeldBanksideEvents
 import org.rsmod.api.player.events.interact.HeldObjEvents
-import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
-import org.rsmod.api.player.events.skilling.SkillingActionContext
-import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onEvent
@@ -22,18 +17,18 @@ import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeld5
 import org.rsmod.api.script.onOpHeldU
-import org.rsmod.api.table.fishing.FishingSpotRow
 import org.rsmod.content.interfaces.bank.bankAdd
+import org.rsmod.content.skills.fishing.FishBarrel
+import org.rsmod.content.skills.fishing.FishBarrel.BARREL_CLOSED
+import org.rsmod.content.skills.fishing.FishBarrel.BARREL_OPEN
+import org.rsmod.content.skills.fishing.FishBarrel.CAPACITY
+import org.rsmod.content.skills.fishing.FishBarrel.SACK_CLOSED
+import org.rsmod.content.skills.fishing.FishBarrel.SACK_OPEN
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 class FishBarrelScript @Inject constructor() : PluginScript() {
-
-    private val rawFish: Set<String> by lazy {
-        FishingSpotRow.all().mapTo(mutableSetOf()) { RSCM.getReverseMapping(RSCMType.OBJ, it.fish.id) }
-            .apply { add("obj.tbwt_raw_karambwan") }
-    }
 
     override fun ScriptContext.startup() {
         for (barrel in ALL_BARRELS) {
@@ -47,13 +42,6 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
 
         onOpHeldU(FISH_SACK, BARREL_CLOSED) { combine(BARREL_CLOSED, SACK_CLOSED) }
         onOpHeldU(FISH_SACK, BARREL_OPEN) { combine(BARREL_OPEN, SACK_OPEN) }
-
-        onEvent<SkillingActionCompleteEvent> {
-            val ctx = context
-            if (ctx is SkillingActionContext.Product && ctx.source is SkillingProductSource.Fishing && ctx.count > 0) {
-                tryAutoDeposit(player, ctx.item)
-            }
-        }
     }
 
     private fun ProtectedAccess.combine(barrel: String, sackBarrel: String) {
@@ -64,7 +52,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
     }
 
     private fun emptyIntoBank(player: Player) {
-        val store = player.attr.getOrPut(FISH_BARREL_ATTR) { mutableMapOf() }
+        val store = FishBarrel.contents(player)
         if (store.isEmpty()) {
             player.mes("The fish barrel is empty.")
             return
@@ -99,19 +87,16 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
         }
     }
 
-    private fun ProtectedAccess.contents(): MutableMap<String, Int> =
-        player.attr.getOrPut(FISH_BARREL_ATTR) { mutableMapOf() }
-
     private fun MutableMap<String, Int>.total(): Int = values.sum()
 
     private fun ProtectedAccess.fill() {
-        val store = contents()
+        val store = FishBarrel.contents(player)
         if (store.total() >= CAPACITY) {
             mes(FishBarrelMessages.FULL)
             return
         }
         var filled = false
-        for (name in rawFish) {
+        for (name in FishBarrel.storable) {
             if (store.total() >= CAPACITY) break
             val have = invTotal(inv, name)
             if (have <= 0) continue
@@ -126,7 +111,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
     }
 
     private fun ProtectedAccess.empty() {
-        val store = contents()
+        val store = FishBarrel.contents(player)
         if (store.isEmpty()) {
             mes("The fish barrel is empty.")
             return
@@ -149,7 +134,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
 
     private suspend fun ProtectedAccess.check(barrel: String) {
         val entries =
-            contents().map { (name, count) ->
+            FishBarrel.contents(player).map { (name, count) ->
                 val display = ServerCacheManager.getItem(name)?.name ?: name
                 display to count
             }
@@ -164,7 +149,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
         val header = type.param(params.destroy_note_title)
         // The fish barrel's note has an empty variant (wiki infobox); the sack barrel's has one.
         val text =
-            if (contents().isEmpty() && barrel in PLAIN_BARRELS) {
+            if (FishBarrel.contents(player).isEmpty() && barrel in PLAIN_BARRELS) {
                 FishBarrelMessages.DESTROY_EMPTY
             } else {
                 type.param(params.destroy_note_desc)
@@ -178,7 +163,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
         }
         // Barrels share one store; it goes with the last barrel the player holds.
         if (ALL_BARRELS.none { it in inv || it in worn }) {
-            player.attr.remove(FISH_BARREL_ATTR)
+            player.attr.remove(FishBarrel.CONTENTS)
         }
     }
 
@@ -196,27 +181,10 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
         mes(if (opened) "You open the fish barrel." else "You close the fish barrel.")
     }
 
-    private fun tryAutoDeposit(player: Player, item: String) {
-        if (BARREL_OPEN !in player.inv && SACK_OPEN !in player.inv) return
-        val store = player.attr.getOrPut(FISH_BARREL_ATTR) { mutableMapOf() }
-        if (store.values.sum() >= CAPACITY) return
-        if (item !in rawFish) return
-        player.invDel(player.inv, item, 1)
-        store[item] = (store[item] ?: 0) + 1
-    }
-
     private companion object {
-        private const val BARREL_CLOSED = "obj.fish_barrel_closed"
-        private const val BARREL_OPEN = "obj.fish_barrel_open"
-        private const val SACK_CLOSED = "obj.fish_sack_barrel_closed"
-        private const val SACK_OPEN = "obj.fish_sack_barrel_open"
         private const val FISH_SACK = "obj.fish_sack"
-        private const val CAPACITY = 28
 
         private val ALL_BARRELS = listOf(BARREL_CLOSED, BARREL_OPEN, SACK_CLOSED, SACK_OPEN)
         private val PLAIN_BARRELS = setOf(BARREL_CLOSED, BARREL_OPEN)
-
-        private val FISH_BARREL_ATTR =
-            AttributeKey<MutableMap<String, Int>>(persistenceKey = "fish_barrel")
     }
 }
