@@ -1,5 +1,6 @@
 package org.rsmod.content.areas.wilderness.ferox
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.invtx.add
@@ -17,11 +18,14 @@ import org.rsmod.plugin.scripts.ScriptContext
 class AndrosMai : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(ANDROS_MAI) { startDialogue(it.npc) { talk() } }
-        onOpNpcU(ANDROS_MAI, CHAINMACE) { startDialogue(it.npc) { showChainmace() } }
-        onOpNpcU(ANDROS_MAI, CLAWS) { startDialogue(it.npc) { showClaws() } }
-        onOpNpcU(ANDROS_MAI, "obj.wbr_venenatis_fang") { startDialogue(it.npc) { showFangs() } }
-        onOpNpcU(ANDROS_MAI, "obj.wbr_vetion_skull") { startDialogue(it.npc) { showSkull() } }
+        val andros = checkNotNull(ServerCacheManager.getNpc(ANDROS_MAI)) { ANDROS_MAI }
+        onOpNpcU(andros, item(CHAINMACE)) { startDialogue(it.npc) { showChainmace() } }
+        onOpNpcU(andros, item(CLAWS)) { startDialogue(it.npc) { showClaws() } }
+        onOpNpcU(andros, item("obj.wbr_venenatis_fang")) { startDialogue(it.npc) { showFangs() } }
+        onOpNpcU(andros, item("obj.wbr_vetion_skull")) { startDialogue(it.npc) { showSkull() } }
     }
+
+    private fun item(symbol: String) = checkNotNull(ServerCacheManager.getItem(symbol)) { symbol }
 
     private suspend fun Dialogue.talk() {
         val hasChainmace = CHAINMACE in player.inv
