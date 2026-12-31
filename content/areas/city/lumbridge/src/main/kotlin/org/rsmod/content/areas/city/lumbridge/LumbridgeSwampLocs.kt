@@ -52,12 +52,6 @@ class LumbridgeSwampLocs @Inject constructor(
         onIfModalButton("component.cws_warning_13:warn2") { ifClose() }
         onOpLoc1("loc.swamp_cave_climbing_rope") { climbRope() }
         onPlayerSoftTimer(INSECT_TIMER) { player.insectWarning() }
-        onOpLoc1("loc.ham_multi_trapdoor") {
-            arriveDelay()
-            mes("You try to open the trap door.", ChatType.Spam)
-            mes("This trapdoor seems totally locked.", ChatType.Spam)
-            soundSynth("synth.locked")
-        }
         onOpLoc1("loc.zanarisdoor") { shedDoor(it.loc) }
     }
 

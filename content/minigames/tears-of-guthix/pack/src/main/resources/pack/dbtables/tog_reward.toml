@@ -1,0 +1,131 @@
+[[dbtable.tog_reward]]
+isServerOnly = true
+
+[columns]
+priority = "INT"
+stat = "STAT"
+message = "STRING"
+quest = { type = "STRING", default = "" }
+
+[[dbrow.tog_reward_attack]]
+priority = 0
+stat = "stat.attack"
+message = "You feel a brief surge of aggression!"
+
+[[dbrow.tog_reward_strength]]
+priority = 1
+stat = "stat.strength"
+message = "Your muscles bulge!"
+
+[[dbrow.tog_reward_ranged]]
+priority = 2
+stat = "stat.ranged"
+message = "Your aim improves."
+
+[[dbrow.tog_reward_magic]]
+priority = 3
+stat = "stat.magic"
+message = "You feel magical power coursing through your body."
+
+[[dbrow.tog_reward_defence]]
+priority = 4
+stat = "stat.defence"
+message = "You feel very defensive!"
+
+[[dbrow.tog_reward_hitpoints]]
+priority = 5
+stat = "stat.hitpoints"
+message = "You feel more healthy."
+
+[[dbrow.tog_reward_prayer]]
+priority = 6
+stat = "stat.prayer"
+message = "You suddenly feel very close to the gods."
+
+[[dbrow.tog_reward_agility]]
+priority = 7
+stat = "stat.agility"
+message = "You feel very nimble."
+
+[[dbrow.tog_reward_herblore]]
+priority = 8
+stat = "stat.herblore"
+message = "You gain a deep understanding of all kinds of strange plants."
+quest = "quest_druidicritual"
+
+[[dbrow.tog_reward_thieving]]
+priority = 9
+stat = "stat.thieving"
+message = "You feel your respect for others' property slipping away."
+
+[[dbrow.tog_reward_crafting]]
+priority = 10
+stat = "stat.crafting"
+message = "Your fingers feel nimble and suited to delicate work."
+
+[[dbrow.tog_reward_runecrafting]]
+priority = 11
+stat = "stat.runecrafting"
+message = "You gain a deep understanding of runes."
+quest = "quest_runemysteries"
+
+[[dbrow.tog_reward_mining]]
+priority = 12
+stat = "stat.mining"
+message = "You gain a deep understanding of the stones of the earth."
+
+[[dbrow.tog_reward_smithing]]
+priority = 13
+stat = "stat.smithing"
+message = "You gain a deep understanding of metal."
+
+[[dbrow.tog_reward_fishing]]
+priority = 14
+stat = "stat.fishing"
+message = "You gain a deep understanding of the creatures of the sea."
+
+[[dbrow.tog_reward_cooking]]
+priority = 15
+stat = "stat.cooking"
+message = "You have a brief urge to cook some food."
+
+[[dbrow.tog_reward_firemaking]]
+priority = 16
+stat = "stat.firemaking"
+message = "You have a brief urge to set light to something!"
+
+[[dbrow.tog_reward_woodcutting]]
+priority = 17
+stat = "stat.woodcutting"
+message = "You gain a deep understanding of the trees in the forest."
+
+[[dbrow.tog_reward_fletching]]
+priority = 18
+stat = "stat.fletching"
+message = "You gain a deep understanding of wooden sticks."
+
+[[dbrow.tog_reward_slayer]]
+priority = 19
+stat = "stat.slayer"
+message = "You gain a deep understanding of many strange creatures."
+
+[[dbrow.tog_reward_farming]]
+priority = 20
+stat = "stat.farming"
+message = "You gain a deep understanding of the cycles of nature."
+
+[[dbrow.tog_reward_construction]]
+priority = 21
+stat = "stat.construction"
+message = "You feel homesick."
+
+[[dbrow.tog_reward_hunter]]
+priority = 22
+stat = "stat.hunter"
+message = "You briefly experience the joy of the hunt."
+
+[[dbrow.tog_reward_sailing]]
+priority = 23
+stat = "stat.sailing"
+message = "You gain a deep understanding of navigating the sea."
+quest = "quest_pandemonium"

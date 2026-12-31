@@ -1,0 +1,35 @@
+[[npc]]
+isServerOnly = true
+id = "npc.multi_skippy"
+inherit = "npc.multi_skippy"
+timer = 31
+
+[[npc]]
+isServerOnly = true
+id = "npc.mudskipper_ogre"
+inherit = "npc.mudskipper_ogre"
+timer = 10
+wanderRange = 8
+maxRange = 13
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.fishing_explosive"
+startHeight = 163
+endHeight = 30
+delay = 41
+angle = 15
+lengthAdjustment = 5
+progress = 11
+stepMultiplier = 5
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.skippy_bottle"
+startHeight = 163
+endHeight = 146
+delay = 41
+angle = 15
+lengthAdjustment = 5
+progress = 11
+stepMultiplier = 5

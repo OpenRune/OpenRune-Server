@@ -1,0 +1,45 @@
+[[varp]]
+isServerOnly = true
+id = "varp.tog_visits"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.tog_last_visit_day"
+varp = "varp.tog_visits"
+startBit = 0
+endBit = 16
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.tog_reminders_off"
+varp = "varp.tog_visits"
+startBit = 17
+endBit = 17
+
+[[varp]]
+isServerOnly = true
+id = "varp.tog_xp_before_return"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.tog_end_clock"
+scope = "Temp"
+transmit = "Never"
+
+[[item]]
+isServerOnly = true
+id = "obj.tog_bowl"
+inherit = "obj.tog_bowl"
+
+[item.params]
+"param.bas_readyanim" = "seq.tog_ready_bowl"
+"param.bas_turnonspot" = "seq.human_turnonspot"
+"param.bas_walk_f" = "seq.tog_walk_bowl"
+"param.bas_walk_b" = "seq.tog_walk_bowl"
+"param.bas_walk_l" = "seq.tog_walk_bowl"
+"param.bas_walk_r" = "seq.tog_walk_bowl"
+"param.bas_running" = "seq.tog_run_bowl"

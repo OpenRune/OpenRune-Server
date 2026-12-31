@@ -1,0 +1,45 @@
+[gamevals.dbtable]
+tog_reward = 65468
+
+[gamevals.dbrow]
+tog_reward_attack = 63415
+tog_reward_strength = 63414
+tog_reward_ranged = 63413
+tog_reward_magic = 63409
+tog_reward_defence = 63408
+tog_reward_hitpoints = 63407
+tog_reward_prayer = 63399
+tog_reward_agility = 63398
+tog_reward_herblore = 63397
+tog_reward_thieving = 63396
+tog_reward_crafting = 63395
+tog_reward_runecrafting = 63394
+tog_reward_mining = 63393
+tog_reward_smithing = 63392
+tog_reward_fishing = 63391
+tog_reward_cooking = 63390
+tog_reward_firemaking = 63389
+tog_reward_woodcutting = 63388
+tog_reward_fletching = 63387
+tog_reward_slayer = 63386
+tog_reward_farming = 63385
+tog_reward_construction = 63384
+tog_reward_hunter = 63383
+tog_reward_sailing = 63382
+
+[gamevals.queue]
+tog_time_up = 65505
+
+[gamevals.timer]
+tog_time = 65519
+tog_collect = 65518
+tog_step = 65517
+
+[gamevals.varbit]
+tog_last_visit_day = 65391
+tog_reminders_off = 65387
+
+[gamevals.varp]
+tog_visits = 65419
+tog_xp_before_return = 65417
+tog_end_clock = 65416

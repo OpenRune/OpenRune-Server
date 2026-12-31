@@ -6,6 +6,7 @@ import org.rsmod.api.player.events.PlayerConsumeEvents
 import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
 import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld2
 import org.rsmod.api.script.onOpHeld3
@@ -13,6 +14,7 @@ import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.table.PotionRow
 import org.rsmod.content.other.consumables.ConsumableDelayState
 import org.rsmod.content.other.consumables.ConsumableType
+import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -23,6 +25,8 @@ constructor(
     private val effects: PotionEffectService,
     private val drinking: PotionDrinking,
 ) : PluginScript() {
+    private val Player.smashVials by boolVarBit("varbit.auto_smash_vials")
+
     override fun ScriptContext.startup() {
         val registrations =
             mutableListOf<PotionRegistration>()
@@ -180,9 +184,13 @@ constructor(
             return
         }
 
-        val replacement =
+        val nextDose =
             potion.items.getOrNull(doseIndex + 1)
-                ?: potion.empty
+
+        val smashVial =
+            nextDose == null &&
+                player.smashVials &&
+                potion.emptyGameval == EMPTY_VIAL
 
         val prepare =
             PlayerConsumeEvents.Prepare(
@@ -200,12 +208,20 @@ constructor(
 
         if (prepare.consumed) {
             val transaction =
-                invReplaceSlot(
-                    inv = inventory,
-                    slot = slot,
-                    count = 1,
-                    replacement = replacement,
-                )
+                if (smashVial) {
+                    invDel(
+                        inv = inventory,
+                        type = type.gameval,
+                        slot = slot,
+                    )
+                } else {
+                    invReplaceSlot(
+                        inv = inventory,
+                        slot = slot,
+                        count = 1,
+                        replacement = nextDose ?: potion.empty,
+                    )
+                }
 
             if (transaction.failure) {
                 return
@@ -217,16 +233,20 @@ constructor(
 
         drinking.applyDose(this, potion, prepare.heal)
 
-        mes(
+        spam(
             "You drink some of your ${potion.name.lowercase()}.",
         )
 
-        mes(
+        spam(
             remainingDoseMessage(
                 potion = potion,
                 consumedIndex = if (prepare.consumed) doseIndex else doseIndex - 1,
             ),
         )
+
+        if (smashVial && prepare.consumed) {
+            spam("You quickly smash the empty vial using the trick a Barbarian taught you.")
+        }
 
         publish(
             SkillingActionCompleteEvent(
@@ -285,6 +305,9 @@ constructor(
     )
 
     private companion object {
+        const val EMPTY_VIAL: String =
+            "obj.vial_empty"
+
         const val DRINK_SOUND: String =
             "synth.liquid"
 

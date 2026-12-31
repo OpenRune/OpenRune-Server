@@ -27,6 +27,7 @@ import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onPlayerConsumePrepare
 import org.rsmod.content.other.consumables.food.ConsumeFoodScript
 import org.rsmod.content.other.consumables.food.FoodEffectService
@@ -230,6 +231,41 @@ class ConsumePrepareEventTest {
         }
     }
 
+    @Test
+    fun `the last dose leaves a vial unless the player smashes them`() {
+        for (smash in listOf(false, true)) {
+            val f = Fixture()
+            VarPlayerIntMapSetter.set(f.player, "varbit.auto_smash_vials", if (smash) 1 else 0)
+            f.player.inv[2] = InvObj(EMPTY_VIAL)
+            f.player.inv[3] = InvObj(ATTACK_MIX_1)
+            f.player.inv[4] = InvObj(ATTACK_MIX_1)
+            f.player.inv[5] = InvObj(ATTACK_MIX_2)
+
+            f.click(3)
+
+            assertEquals(if (smash) null else InvObj(EMPTY_VIAL), f.player.inv[3])
+            assertEquals(InvObj(EMPTY_VIAL), f.player.inv[2])
+            assertEquals(InvObj(ATTACK_MIX_1), f.player.inv[4])
+            assertEquals(InvObj(ATTACK_MIX_2), f.player.inv[5])
+        }
+    }
+
+    @Test
+    fun `smashing vials does not touch a dose that is not the last or was kept`() {
+        val f = Fixture()
+        VarPlayerIntMapSetter.set(f.player, "varbit.auto_smash_vials", 1)
+        f.player.inv[3] = InvObj(ATTACK_MIX_2)
+        f.click(3)
+        assertEquals(InvObj(ATTACK_MIX_1), f.player.inv[3])
+
+        val kept = Fixture()
+        VarPlayerIntMapSetter.set(kept.player, "varbit.auto_smash_vials", 1)
+        kept.player.inv[3] = InvObj(ATTACK_MIX_1)
+        kept.onPrepare { consumed = false }
+        kept.click(3)
+        assertEquals(InvObj(ATTACK_MIX_1), kept.player.inv[3])
+    }
+
     private class Fixture {
         val player =
             Player().apply {
@@ -336,6 +372,7 @@ class ConsumePrepareEventTest {
         private const val HALF_MEAT_PIE = "obj.half_a_meat_pie"
         private const val ATTACK_MIX_2 = "obj.brutal_2dose1attack"
         private const val ATTACK_MIX_1 = "obj.brutal_1dose1attack"
+        private const val EMPTY_VIAL = "obj.vial_empty"
         private const val SPADE = "obj.spade"
 
         private val RESTORED = mutableListOf<() -> Unit>()

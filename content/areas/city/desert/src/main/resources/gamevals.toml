@@ -1,0 +1,20 @@
+[gamevals.area]
+desert_heat = 32742
+desert_heat_shelter = 32743
+desert_mining_camp = 32754
+
+[gamevals.enum]
+desert_heat_resistance = 65459
+desert_heat_armour = 65458
+desert_heat_evaporation = 65457
+desert_heat_waterskins = 65449
+
+[gamevals.timer]
+desert_heat = 65522
+
+[gamevals.varp]
+shantay_pass = 65421
+
+[gamevals.varbit]
+shantay_met = 65393
+shantay_jail = 65392

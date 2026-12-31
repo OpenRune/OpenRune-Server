@@ -8,11 +8,11 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
+import org.rsmod.content.generic.locs.doors.swingThrough
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.CRANDOR_MAP
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.MAZE_KEY
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.MELZAR_PIECE
 import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Companion.ownsAny
-import org.rsmod.content.quest.util.swingThrough
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript

@@ -5,4 +5,5 @@ plugins {
 
 dependencies {
     implementation(projects.content.other.pets)
+    implementation(projects.content.quest)
 }

@@ -9,6 +9,9 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.area.asgarnia.icemountain.BimMarley
 import org.rsmod.content.quest.area.asgarnia.icemountain.bimMarley
+import org.rsmod.content.quest.area.kandarin.barcrawl.BarcrawlBar
+import org.rsmod.content.quest.area.kandarin.barcrawl.canOrderBarcrawlDrink
+import org.rsmod.content.quest.area.kandarin.barcrawl.orderBarcrawlDrink
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -26,6 +29,8 @@ class BlueMoonBartender @Inject constructor(private val objRepo: ObjRepository) 
                     "A glass of your finest ale please." to Topic.Ale,
                     "Can you recommend where an adventurer might make his fortune?" to Topic.Fortune,
                     "Do you know where I can get some good equipment?" to Topic.Equipment,
+                    ("I'm doing Alfred Grimhand's Barcrawl." to Topic.Barcrawl)
+                        .takeIf { player.canOrderBarcrawlDrink(BarcrawlBar.BlueMoon) },
                     ("Hey, Marley sent me in here for a Steak sandwich." to Topic.Marley)
                         .takeIf { player.bimMarley in MARLEY_WANTS_SANDWICH },
                 ),
@@ -33,6 +38,7 @@ class BlueMoonBartender @Inject constructor(private val objRepo: ObjRepository) 
         ) {
             Topic.Ale -> ale()
             Topic.Fortune -> fortune()
+            Topic.Barcrawl -> orderBarcrawlDrink(BarcrawlBar.BlueMoon)
             Topic.Marley -> {
                 chatPlayer(neutral, "Hey, Marley sent me in here for a Steak sandwich.")
                 chatNpc(
@@ -112,6 +118,7 @@ class BlueMoonBartender @Inject constructor(private val objRepo: ObjRepository) 
         Ale,
         Fortune,
         Equipment,
+        Barcrawl,
         Marley,
     }
 

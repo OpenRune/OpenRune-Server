@@ -15,6 +15,7 @@ dependencies {
     implementation(projects.api.route)
     implementation(projects.api.utils.utilsTime)
     implementation(projects.content.drops)
+    implementation(projects.content.quest)
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.dropTablePlugin)
     integrationImplementation(projects.api.generated)

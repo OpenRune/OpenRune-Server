@@ -1,9 +1,11 @@
-package org.rsmod.content.quest.util
+package org.rsmod.content.generic.locs.doors
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import dev.openrune.types.aconverted.SynthType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.repo.loc.LocRepository
-import org.rsmod.content.generic.locs.doors.DoorTranslations
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
@@ -11,15 +13,22 @@ import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 
 /**
- * Walks the player through a one-way quest door the way Jagex does it: the wall becomes an
- * invisible wall and the open leaf stands on the tile across the wall, turned a quarter clockwise.
- * A player who clicked the door from the tile beside it steps in front of it first.
+ * Walks the player through a one-way door the way Jagex does it: the wall becomes an invisible wall
+ * and the open leaf stands on the tile across the wall, turned a quarter clockwise. A player who
+ * clicked the door from the tile beside it steps in front of it first.
  */
-internal suspend fun ProtectedAccess.swingThrough(
+suspend fun ProtectedAccess.swingThrough(
     locRepo: LocRepository,
     door: BoundLocInfo,
     openLeaf: String,
     sound: String,
+): Unit = swingThrough(locRepo, door, openLeaf, SynthType(sound.asRSCM(RSCMType.SYNTH)))
+
+suspend fun ProtectedAccess.swingThrough(
+    locRepo: LocRepository,
+    door: BoundLocInfo,
+    openLeaf: String,
+    sound: SynthType,
 ) {
     val (near, far) = doorCrossing(coords, door.coords, door.shape, door.angle)
     stepInFront(near)
@@ -35,7 +44,7 @@ internal suspend fun ProtectedAccess.swingThrough(
  * [openTicks] counts the opening cycle, so the default returns the leaves the tick after they
  * swung; a gate the player should still see open on arrival needs the crossing plus a tail.
  */
-internal suspend fun ProtectedAccess.swingDoubleThrough(
+suspend fun ProtectedAccess.swingDoubleThrough(
     locRepo: LocRepository,
     left: LocInfo?,
     leftOpen: String,
@@ -57,7 +66,7 @@ internal suspend fun ProtectedAccess.swingDoubleThrough(
 }
 
 /** The tile in front of the door on the side of [from], then the tile across the wall. */
-internal fun doorCrossing(
+fun doorCrossing(
     from: CoordGrid,
     door: CoordGrid,
     shape: LocShape,
