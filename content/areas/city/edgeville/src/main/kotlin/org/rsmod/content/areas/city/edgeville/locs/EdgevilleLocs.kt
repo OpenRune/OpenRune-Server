@@ -8,6 +8,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.api.script.onOpLoc2
 import org.rsmod.content.quest.area.morytania.priestinperil.PriestInPerilTravel
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
