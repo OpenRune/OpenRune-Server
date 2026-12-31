@@ -52,22 +52,19 @@ constructor(
     }
 
     @OptIn(UncheckedType::class)
-    private fun syncStarTeleportShopStock() {
+    private fun syncStarTeleportShopStock(): Inventory {
         val inv = shops.globalInvs.getOrPut(SHOP_INV) { Inventory.create(SHOP_INV) }
         val tabletSlot = inv.indices.firstOrNull { inv[it]?.isType(STAR_TELEPORT) == true }
 
         if (settings.starTeleportEnabled) {
-            if (tabletSlot != null) {
-                return
+            if (tabletSlot == null) {
+                val empty = inv.indices.firstOrNull { inv[it] == null } ?: return inv
+                inv[empty] = InvObj(STAR_TELEPORT.asRSCM(RSCMType.OBJ), 100)
             }
-            val empty = inv.indices.firstOrNull { inv[it] == null } ?: return
-            inv[empty] = InvObj(STAR_TELEPORT.asRSCM(RSCMType.OBJ), 100)
-            return
-        }
-
-        if (tabletSlot != null) {
+        } else if (tabletSlot != null) {
             inv[tabletSlot] = null
         }
+        return inv
     }
 
     private suspend fun ProtectedAccess.talk(npc: Npc) = startDialogue(npc) { dialogue(npc) }
@@ -216,15 +213,16 @@ constructor(
     }
 
     private fun Player.openStarShop() {
-        syncStarTeleportShopStock()
         shops.open(
             player = this,
             title = "Dusuri's Star Shop",
-            shopInv = SHOP_INV,
+            shopInv = syncStarTeleportShopStock(),
+            sideInv = inv,
             buyPercentage = 80.0,
             sellPercentage = 100.0,
             changePercentage = 0.0,
             currency = CURRENCY,
+            refundable = SHOP_REFUNDABLE,
         )
     }
 
@@ -237,6 +235,14 @@ constructor(
         private const val STAR_TELEPORT = "obj.poh_tablet_shootingstar"
         private val DUSURI_NPCS =
             listOf("npc.star_trader", "npc.star_trader_1op", "npc.star_trader_2op")
+
+        private val SHOP_REFUNDABLE =
+            setOf(
+                "obj.celestial_ring",
+                "obj.star_fragment",
+                "obj.star_reward_gem_bag",
+                "obj.star_pack_softclay",
+            )
 
         private val FIXED_PRICES =
             mapOf(

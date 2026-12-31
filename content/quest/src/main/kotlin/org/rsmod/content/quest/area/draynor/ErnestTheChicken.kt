@@ -17,8 +17,8 @@ import org.rsmod.content.quest.area.draynor.ErnestProgress.Companion.LAMP
 import org.rsmod.content.quest.manager.ItemRewardDisplay
 import org.rsmod.content.quest.manager.QuestProgressState
 import org.rsmod.content.quest.manager.QuestScript
-import org.rsmod.content.quest.manager.chooseLampSkill
 import org.rsmod.content.quest.manager.rewards
+import org.rsmod.content.quest.manager.withLampSkill
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.proj.ProjAnim
@@ -92,16 +92,17 @@ constructor(
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line(
-                "Veronica's fiance Ernest had been turned into a chicken by Professor Oddenstein, " +
-                    "who lives in Draynor Manor."
-            )
-            line(
-                "I recovered the rubber tube, pressure gauge and oil can that the house gremlins had " +
-                    "stolen, and Oddenstein turned Ernest back into a man."
-            )
-        }
+        finishedJournal(
+            """
+            I have spoken to Veronica
+
+            I have collected all the parts for the machine
+
+            Dr Oddenstein thanked me for helping fix his machine
+            We turned Ernest back to normal and he rewarded me
+            """,
+            spaced = false,
+        )
 
     private val progress = ErnestProgress(quest)
 
@@ -156,15 +157,16 @@ constructor(
 
     private suspend fun ProtectedAccess.rubLamp(slot: Int) {
         if (!progress.canUseLamp(player)) return
-        val stat = chooseLampSkill("Choose the stat you wish to be advanced!", minLevel = 1) ?: return
-        val name = lampSkillLabels.getValue(stat.asRSCM(RSCMType.STAT))
-        if (!progress.spendLamp(this, slot)) return
-        statAdvance(stat, LAMP_XP.toDouble())
-        soundSynth("synth.found_gem")
-        mesbox(
-            "<col=0000ff>Your wish has been granted!</col><br>" +
-                "You have been awarded $LAMP_XP $name experience!"
-        )
+        withLampSkill("Choose the stat you wish to be advanced!", minLevel = 1) { stat ->
+            val name = lampSkillLabels.getValue(stat.asRSCM(RSCMType.STAT))
+            if (!progress.spendLamp(this, slot)) return@withLampSkill
+            statAdvance(stat, LAMP_XP.toDouble())
+            soundSynth("synth.found_gem")
+            mesbox(
+                "<col=0000ff>Your wish has been granted!</col><br>" +
+                    "You have been awarded $LAMP_XP $name experience!"
+            )
+        }
     }
 
     private suspend fun Dialogue.oddenstein(npc: Npc) {
@@ -332,7 +334,7 @@ constructor(
                 "Thank you, sir. It was dreadfully irritating being a chicken. How can I ever " +
                     "thank you?",
             )
-            chatPlayer(happy, "Well a cash reward is always nice...")
+            chatPlayer(shifty, "Well, a reward is always nice...")
             chatNpcSpecific("Ernest", "npc.ernest", happy, "Of course, of course.")
         }
         if (!quest.isQuestCompleted(player)) {

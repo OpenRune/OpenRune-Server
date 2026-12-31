@@ -10,12 +10,14 @@ import org.rsmod.api.instances.events.InstanceTimeTickEvent
 import org.rsmod.api.instances.events.instanceEventId
 import org.rsmod.api.instances.hook.InstanceEnterAction
 import org.rsmod.api.instances.hook.InstanceEnterPrelude
+import org.rsmod.api.instances.hook.InstanceObjectAction
 import org.rsmod.api.instances.hook.InstanceObjectHookRegistry
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onApLoc2
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.table.InstanceSettingsRow
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
@@ -75,7 +77,14 @@ public abstract class InstanceScript(
             else -> false
         }
 
-    private fun runsEnterPrelude(player: Player, result: InstanceManager.Result): Boolean =
+    /**
+     * Takes the price of entering, such as a key, right before the player is sent in: menus that
+     * were cancelled and rooms that turned the player away cost nothing. False keeps them outside.
+     */
+    protected open fun ProtectedAccess.payForEntry(): Boolean = true
+
+    /** Whether this entry plays the enter prelude or transition. Owner rejoins skip it by default. */
+    protected open fun runsEnterPrelude(player: Player, result: InstanceManager.Result): Boolean =
         when (result) {
             is InstanceManager.Result.Created -> true
             is InstanceManager.Result.Joined ->
@@ -95,11 +104,11 @@ public abstract class InstanceScript(
             .copy(recordsKillTime = ::recordsKillTime, bestTimeVarp = bestTimeVarp())
     }
 
-    protected fun onEnterObject(action: suspend ProtectedAccess.() -> Unit) {
+    protected fun onEnterObject(action: InstanceObjectAction) {
         objectHooks.registerEnter(key, action)
     }
 
-    protected fun onExitObject(action: suspend ProtectedAccess.() -> Unit) {
+    protected fun onExitObject(action: InstanceObjectAction) {
         objectHooks.registerExit(key, action)
     }
 
@@ -147,8 +156,12 @@ public abstract class InstanceScript(
                     else -> return
                 }
                 val enter: InstanceEnterAction = {
-                    telejump(enterCoord, TeleportType.Exempt)
-                    manager.finalizeEntry(player, session, worldClock.cycle)
+                    if (payForEntry()) {
+                        telejump(enterCoord, TeleportType.Exempt)
+                        manager.finalizeEntry(player, session, worldClock.cycle)
+                    } else {
+                        manager.cancelPendingEntry(player, worldClock.cycle)
+                    }
                 }
                 if (runPreludeWhen(result)) {
                     objectHooks.getEnterPrelude(key)?.let { prelude ->
@@ -316,7 +329,7 @@ public abstract class InstanceScript(
     }
 
     private suspend fun ProtectedAccess.showCreateDialogue(spec: InstanceSpec) {
-        val fee = "%,d".format(spec.fee)
+        val fee = spec.fee.formatAmount
         mes("<col=8f0000>Instance Setup:</col> ${spec.bossName}")
         mes("Recommended Combat: ${spec.recommendedCombat ?: "-"}+ | Team Size: ${spec.teamSize}")
 

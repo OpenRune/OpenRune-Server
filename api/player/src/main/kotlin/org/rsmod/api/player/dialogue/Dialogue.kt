@@ -225,8 +225,13 @@ public class Dialogue(
         type: String,
         mesanim: MesAnimType?,
         text: String,
+        logInChat: Boolean = true,
     ) {
-        access.chatNpcSpecificNp(title, type, mesanim, text)
+        access.chatNpcSpecificNp(title, type, mesanim, text, logInChat)
+    }
+
+    public suspend fun choice1(choice1: String, title: String = Constants.cm_options) {
+        access.choice1(choice1 = choice1, title = title)
     }
 
     /** @see [ProtectedAccess.choice2] */

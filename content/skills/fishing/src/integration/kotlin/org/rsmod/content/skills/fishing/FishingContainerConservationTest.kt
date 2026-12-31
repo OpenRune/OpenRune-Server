@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.attr.AttributeKey
+import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.HeldBanksideEvents
 import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.testing.GameTestState
@@ -48,6 +49,34 @@ class FishingContainerConservationTest {
 
             assertEquals(1, player.inv.count(SHARK))
             assertEquals(0, stored())
+        }
+
+    @Test
+    fun GameTestState.`with a full inventory an aerial fish fills an open barrel once, then is refused`() =
+        runGameTest(FishBarrelScript::class) {
+            seedBarrel(27)
+            for (slot in player.inv.indices) player.inv[slot] = InvObj(HARPOON, 1)
+            player.inv[0] = InvObj(BARREL, 1)
+
+            assertTrue(player.invAdd(player.inv, EEL).success)
+            assertTrue(player.invAdd(player.inv, EEL).failure)
+
+            assertEquals(27, stored())
+            assertEquals(1, storedOf(EEL))
+            assertEquals(0, player.inv.count(EEL))
+        }
+
+    @Test
+    fun GameTestState.`an aerial fish enters an open barrel and stays outside a full one`() =
+        runGameTest(FishBarrelScript::class) {
+            seedBarrel(27)
+            player.clearInv()
+            player.inv[0] = InvObj(BARREL, 1)
+
+            repeat(2) { assertTrue(player.invAdd(player.inv, EEL).success) }
+
+            assertEquals(1, storedOf(EEL))
+            assertEquals(1, player.inv.count(EEL))
         }
 
     @Test
@@ -165,17 +194,39 @@ class FishingContainerConservationTest {
         }
 
     @Test
+    fun GameTestState.`empty returns old fish chunks when inventory space becomes available`() =
+        runGameTest(TackleBoxScript::class) {
+            openBox(freeSlots = 0)
+            val chunks = "obj.fish_chunks"
+            box[0] = InvObj(chunks, 5)
+
+            press(EMPTY)
+
+            assertEquals(5, box.count(chunks))
+            assertEquals(0, player.inv.count(chunks))
+
+            player.inv[1] = null
+            repeat(2) { press(EMPTY) }
+
+            assertEquals(0, box.count(chunks))
+            assertEquals(5, player.inv.count(chunks))
+        }
+
+    @Test
     fun GameTestState.`fill moves supported items into a box with room`() =
         runGameTest(TackleBoxScript::class) {
             openBox(freeSlots = 27)
             player.inv[1] = InvObj(ROD, 1)
             player.inv[2] = InvObj(BAIT, 20)
+            val offcuts = "obj.brut_fish_cuts"
+            player.inv[3] = InvObj(offcuts, 3)
 
             press(FILL)
 
             assertEquals(1, box.count(ROD))
             assertEquals(20, box.count(BAIT))
-            assertEquals(0, player.inv.count(ROD) + player.inv.count(BAIT))
+            assertEquals(3, box.count(offcuts))
+            assertEquals(0, player.inv.count(ROD) + player.inv.count(BAIT) + player.inv.count(offcuts))
         }
 
     @Test
@@ -290,6 +341,7 @@ class FishingContainerConservationTest {
         const val BARREL = "obj.fish_barrel_open"
         const val SHARK = "obj.raw_shark"
         const val TUNA = "obj.raw_tuna"
+        const val EEL = "obj.aerial_fishing_mottled_eel"
         const val BAIT = "obj.fishing_bait"
         const val FEATHER = "obj.feather"
         const val HARPOON = "obj.harpoon"

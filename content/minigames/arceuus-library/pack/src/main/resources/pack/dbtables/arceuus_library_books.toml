@@ -1,0 +1,88 @@
+[[dbtable.arceuus_library_books]]
+isServerOnly = true
+
+[columns]
+id = "INT"
+book = "OBJ"
+text = "DBROW"
+
+[[dbrow.arceuus_library_rada_census]]
+id = 0
+book = "obj.arceuus_library_censusrada"
+text = "dbrow.census_of_king_rada"
+
+[[dbrow.arceuus_library_ricktor_diary]]
+id = 1
+book = "obj.arceuus_library_diaryricktor7"
+text = "dbrow.diary_of_steklan_ricktor"
+
+[[dbrow.arceuus_library_eathram_extract]]
+id = 2
+book = "obj.arceuus_library_eathramrada"
+text = "dbrow.extract_from_eathram_and_rada"
+
+[[dbrow.arceuus_library_killing_of_a_king]]
+id = 3
+book = "obj.arceuus_library_killingking"
+text = "dbrow.killing_of_a_king"
+
+[[dbrow.arceuus_library_hosidius_letter]]
+id = 4
+book = "obj.arceuus_library_hosidiusletter"
+text = "dbrow.letter_of_lord_hosidius"
+
+[[dbrow.arceuus_library_wintertodt_parable]]
+id = 5
+book = "obj.arceuus_library_wintertodtparable"
+text = "dbrow.parable_of_the_wintertodt"
+
+[[dbrow.arceuus_library_twill_accord]]
+id = 6
+book = "obj.arceuus_library_twillaccord"
+text = "dbrow.royal_accord_of_twill"
+
+[[dbrow.arceuus_library_byrne_speech]]
+id = 7
+book = "obj.arceuus_library_byrnespeech"
+text = "dbrow.coronation_speech_of_king_byrne"
+
+[[dbrow.arceuus_library_ideology_of_darkness]]
+id = 8
+book = "obj.arceuus_library_ideologydarkness"
+text = "dbrow.ideology_of_darkness"
+
+[[dbrow.arceuus_library_rada_journey]]
+id = 9
+book = "obj.arceuus_library_radajourney"
+text = "dbrow.journey_of_rada"
+
+[[dbrow.arceuus_library_transvergence_theory]]
+id = 10
+book = "obj.arceuus_library_transvergencetheory"
+text = "dbrow.theory_of_transvergence"
+
+[[dbrow.arceuus_library_tristessa_tragedy]]
+id = 11
+book = "obj.arceuus_library_tristessatragedy"
+text = "dbrow.tragedy_of_tristessa"
+
+[[dbrow.arceuus_library_treachery_of_royalty]]
+id = 12
+book = "obj.arceuus_library_treacheryroyalty"
+text = "dbrow.treachery_of_royalty"
+
+[[dbrow.arceuus_library_transportation_incantations]]
+id = 13
+book = "obj.arceuus_library_teleportunlock"
+text = "dbrow.transportation_incantations"
+
+# UNVERIFIED: the ids of the last two, the others follow the order of the items.
+[[dbrow.arceuus_library_soul_journey]]
+id = 14
+book = "obj.arceuus_library_soulbearerbook"
+text = "dbrow.journey_of_souls"
+
+[[dbrow.arceuus_library_varlamore_envoy]]
+id = 15
+book = "obj.hosidiusquest_book"
+text = "dbrow.envoy_to_varlamore"

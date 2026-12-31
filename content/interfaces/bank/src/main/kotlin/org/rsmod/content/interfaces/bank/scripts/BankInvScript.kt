@@ -44,10 +44,13 @@ import org.rsmod.content.interfaces.bank.configs.bank_constants
 import org.rsmod.content.interfaces.bank.insertMode
 import org.rsmod.content.interfaces.bank.lastQtyInput
 import org.rsmod.content.interfaces.bank.leftClickQtyMode
+import org.rsmod.content.interfaces.bank.lockedInvSlots
 import org.rsmod.content.interfaces.bank.notifySlotUpdate
 import org.rsmod.content.interfaces.bank.selectedTab
 import org.rsmod.content.interfaces.bank.setBankWornBonuses
 import org.rsmod.content.interfaces.bank.setBanksideExtraOps
+import org.rsmod.content.interfaces.bank.slotLockOpReplacesExamine
+import org.rsmod.content.interfaces.bank.toggleSlotLock
 import org.rsmod.content.interfaces.bank.trimGapsAndReturnTrailingGaps
 import org.rsmod.content.interfaces.bank.util.bulkShift
 import org.rsmod.content.interfaces.bank.util.leftShift
@@ -115,8 +118,12 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.mainInvOp(slot: Int, op: IfButtonOp) {
-        if (op == IfButtonOp.Op10) {
+        if (op == IfButtonOp.Op11) {
             objExamine(bank, slot)
+            return
+        }
+        if (op == IfButtonOp.Op9) {
+            // TODO(content): `Configure-Charges` (auto-charging on withdrawal).
             return
         }
         mainInvWithdraw(slot, op)
@@ -153,7 +160,7 @@ constructor(
                 }
                 IfButtonOp.Op7 -> obj.count
                 IfButtonOp.Op8 -> obj.count - 1
-                IfButtonOp.Op9 -> obj.count
+                IfButtonOp.Op10 -> obj.count
                 else -> throw IllegalStateException("Invalid main inv op: $op")
             }
         val transaction =
@@ -164,7 +171,7 @@ constructor(
                 count = count,
                 strict = false,
                 cert = withdrawCert,
-                placehold = alwaysPlacehold || op == IfButtonOp.Op9,
+                placehold = alwaysPlacehold || op == IfButtonOp.Op10,
             )
         val result = transaction[0]
 
@@ -192,7 +199,11 @@ constructor(
 
     private suspend fun ProtectedAccess.sideInvOp(slot: Int, op: IfButtonOp) {
         if (op == IfButtonOp.Op10) {
-            objExamine(inv, slot)
+            if (slotLockOpReplacesExamine) {
+                toggleSlotLock(slot)
+            } else {
+                objExamine(inv, slot)
+            }
             return
         }
         if (op == IfButtonOp.Op1) {
@@ -235,23 +246,30 @@ constructor(
             return false
         }
 
-        if (hooks.any { it.deposit(this, inventory, slot, count) }) {
+        val lockedSlots = if (inventory === inv) lockedInvSlots() else emptySet()
+        val fromSlot =
+            resolveUnlockedSlot(slot, obj, objType, inventory, lockedSlots) ?: return false
+        if (hooks.any { it.deposit(this, inventory, fromSlot, count, lockedSlots) }) {
             setBanksideExtraOps()
             return true
         }
 
         val tab = selectedTab
 
-        val bankType = uncert(objType)
+        val bankType = untransform(uncert(objType))
         val placeholder = placeholder(bankType)
-        val individual = obj.vars != 0 || bankType.stacks == ObjStackability.Never
+        val individual =
+            checkNotNull(inventory[fromSlot]).vars != 0 ||
+                bankType.stacks == ObjStackability.Never
         val placeholderSlot =
             if (placeholder.id != bankType.id) bank.indexOfFirst { it?.id == placeholder.id }
             else -1
         val stackSlot = if (individual) -1 else bank.indexOfFirst { it?.id == bankType.id }
         val newSlots =
             if (individual) {
-                val moving = if (count == 1) 1 else min(count, inventory.count { it?.id == obj.id })
+                val held =
+                    inventory.indices.count { it !in lockedSlots && inventory[it]?.id == obj.id }
+                val moving = min(count, held)
                 moving - if (placeholderSlot != -1) 1 else 0
             } else if (stackSlot != -1 || placeholderSlot != -1) {
                 0
@@ -285,10 +303,13 @@ constructor(
                         this.shiftCount = shiftSlots
                     }
                 }
+                // `transfer` also takes matching objs from other slots, so locked ones are hidden.
+                val lockedObjs = lockedSlots.associateWith { fromInv.image[it] }
+                lockedSlots.forEach { fromInv.image[it] = null }
                 transfer {
                     this.from = fromInv
                     this.into = bankInv
-                    this.fromSlot = slot
+                    this.fromSlot = fromSlot
                     this.intoSlot =
                         when {
                             stackSlot != -1 -> stackSlot
@@ -298,8 +319,10 @@ constructor(
                     this.intoCapacity = bankCapacity
                     this.count = count
                     this.uncert = true
+                    this.untransform = true
                     this.strict = false
                 }
+                lockedObjs.forEach { (lockedSlot, locked) -> fromInv.image[lockedSlot] = locked }
                 if (shiftSlots > 0) {
                     val insertedRange = tabSlots.last + 1 until tabSlots.last + 1 + shiftSlots
                     insertedSlots = insertedRange.count { bankInv.image[it] != null }
@@ -348,6 +371,28 @@ constructor(
         return true
     }
 
+    private fun ProtectedAccess.resolveUnlockedSlot(
+        slot: Int,
+        obj: InvObj,
+        type: ItemServerType,
+        inventory: Inventory,
+        lockedSlots: Set<Int>,
+    ): Int? {
+        if (slot !in lockedSlots) {
+            return slot
+        }
+        if (type.isStackable) {
+            mes("You have locked this slot. View the bank's Lock settings to unlock it.")
+            return null
+        }
+        val unlocked =
+            inventory.indices.firstOrNull { it !in lockedSlots && inventory[it]?.id == obj.id }
+        if (unlocked == null) {
+            mes("The inventory has locked slots. View the bank's Lock settings to unlock slots.")
+        }
+        return unlocked
+    }
+
     private suspend fun ProtectedAccess.wornInvOp(slot: Int, op: IfButtonOp) {
         if (op == IfButtonOp.Op10) {
             objExamine(inv, slot)
@@ -372,7 +417,12 @@ constructor(
             mes("You have nothing to deposit.")
             return
         }
-        depositInventory(inv)
+        val lockedSlots = lockedInvSlots()
+        if (inv.indices.all { inv[it] == null || it in lockedSlots }) {
+            mes("Items in locked slots are not deposited")
+            return
+        }
+        depositInventory(inv, lockedSlots)
     }
 
     public fun ProtectedAccess.depositWorn() {
@@ -391,13 +441,19 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.depositInventory(from: Inventory) {
+    private fun ProtectedAccess.depositInventory(
+        from: Inventory,
+        lockedSlots: Set<Int> = emptySet(),
+    ) {
         if (hooks.isNotEmpty()) {
             for (slot in from.indices) {
+                if (slot in lockedSlots) {
+                    continue
+                }
                 val obj = from[slot] ?: continue
-                hooks.any { it.deposit(this, from, slot, obj.count) }
+                hooks.any { it.deposit(this, from, slot, obj.count, lockedSlots) }
             }
-            if (from.isEmpty()) {
+            if (from.indices.all { from[it] == null || it in lockedSlots }) {
                 setBanksideExtraOps()
                 return
             }
@@ -407,9 +463,12 @@ constructor(
             from.indices
                 .filter {
                     val obj = from[it]
-                    obj != null && getInvObj(obj).param(params.no_bank) != 0
+                    it !in lockedSlots &&
+                        obj != null &&
+                        getInvObj(obj).param(params.no_bank) != 0
                 }
                 .toHashSet()
+        val keepSlots = unbankableSlots + lockedSlots
 
         val tab = selectedTab
         if (tab.isMainTab) {
@@ -421,7 +480,7 @@ constructor(
                     untransform = true,
                     intoStartSlot = tab.firstSlot(this),
                     intoCapacity = bankCapacity,
-                    keepSlots = unbankableSlots,
+                    keepSlots = keepSlots,
                 )
             val result = transaction[0]
 
@@ -452,7 +511,7 @@ constructor(
             return
         }
 
-        if (from.indices.all { from[it] == null || it in unbankableSlots }) {
+        if (from.indices.all { from[it] == null || it in keepSlots }) {
             mes("Your items cannot be stored in the bank.")
             return
         }
@@ -461,7 +520,11 @@ constructor(
 
         val uniqueInvObjs = mutableSetOf<Int>()
         val individualInvObjs = mutableMapOf<Int, Int>()
-        for (invObj in from.filterNotNull()) {
+        for (slot in from.indices) {
+            if (slot in lockedSlots) {
+                continue
+            }
+            val invObj = from[slot] ?: continue
             val type = getOrNull(invObj) ?: continue
             val uncert = uncert(type)
             if (uncert.param(params.no_bank) != 0) {
@@ -522,7 +585,7 @@ constructor(
                     untransform = true,
                     intoStartSlot = tabSlots.first,
                     intoCapacity = bankCapacity,
-                    keepSlots = unbankableSlots,
+                    keepSlots = keepSlots,
                 )
                 val insertedRange = tabSlots.last + 1 until tabSlots.last + 1 + newInsertSlots
                 insertedSlots = insertedRange.count { bankInv.image[it] != null }
@@ -914,7 +977,7 @@ constructor(
             return
         }
         soundSynth("synth.paper_turn")
-        for (tab in tabUpdates) {
+        for (tab in tabUpdates.sortedByDescending(BankTab::index)) {
             notifySlotUpdate(tab)
         }
     }
@@ -944,7 +1007,7 @@ constructor(
             }
         }
         soundSynth("synth.paper_turn")
-        for (tab in tabUpdates) {
+        for (tab in tabUpdates.sortedByDescending(BankTab::index)) {
             notifySlotUpdate(tab)
         }
     }
@@ -1177,11 +1240,10 @@ constructor(
         }
 
         val targetTab = BankTab.Main
-        val startSlot = targetTab.slotRange(access).first
-        val emptySlots = (startSlot until bankCapacity).filter { bank[it] == null }
-
+        val tabSlots = targetTab.slotRange(access)
         var completed = 0
-        for (slot in emptySlots) {
+        var lastFilledSlot = -1
+        for (slot in tabSlots.first until bankCapacity) {
             if (completed >= count) {
                 break
             }
@@ -1189,6 +1251,7 @@ constructor(
                 // Give the filler vars to avoid any sort of merging through later transactions.
                 val filler = InvObj("obj.bank_filler", vars = 1)
                 bank[slot] = filler
+                lastFilledSlot = slot
                 completed++
             }
         }
@@ -1198,7 +1261,9 @@ constructor(
         } else {
             val formatCount = if (completed == 1) "bank filler" else "bank fillers"
             access.mes("You add $completed $formatCount to your bank.")
-            targetTab.increaseSize(access, completed)
+            if (lastFilledSlot > tabSlots.last) {
+                targetTab.increaseSize(access, lastFilledSlot - tabSlots.last)
+            }
         }
     }
 

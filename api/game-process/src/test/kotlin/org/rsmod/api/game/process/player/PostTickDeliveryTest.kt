@@ -1,10 +1,19 @@
 package org.rsmod.api.game.process.player
 
+import dev.openrune.ServerCacheManager
+import net.rsprot.protocol.game.outgoing.inv.UpdateInvPartial
 import net.rsprot.protocol.game.outgoing.util.OpFlags
 import net.rsprot.protocol.game.outgoing.zone.payload.LocAddChangeV3
 import net.rsprot.protocol.game.outgoing.zone.payload.ObjDelV3
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.player.startInvTransmit
+import org.rsmod.game.client.ClientCycle
+import org.rsmod.game.client.NoopClientCycle
+import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
+import org.rsmod.game.inv.Inventory
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.obj.ObjEntity
 import org.rsmod.game.obj.ObjScope
@@ -12,6 +21,63 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
 class PostTickDeliveryTest {
+    @Test
+    @ResourceLock("ServerCacheManager")
+    fun `inventory changes follow info and precede inventory dependent output`() {
+        val f = LateZoneUpdateTest.Fixture()
+        val player = f.players.single()
+        val client = f.clients.single()
+        val inventory = f.startInventory()
+        val info = Any()
+        val afterInventory = Any()
+        player.clientCycle = object : ClientCycle by NoopClientCycle {
+            override fun flush(player: Player) {
+                player.client.write(info)
+            }
+        }
+
+        inventory[0] = InvObj("obj.bucket_milk")
+        player.afterInventoryUpdates { client.write(afterInventory) }
+        f.tick()
+        val relevantPackets = client.outgoing.filter {
+            it === info || it === afterInventory || it is UpdateInvPartial
+        }
+        val partial = client.outgoing.filterIsInstance<UpdateInvPartial>().single()
+        assertEquals(inventory.type.id, partial.inventoryId)
+        assertEquals(listOf(info, partial, afterInventory), relevantPackets)
+
+        f.tick()
+        assertFalse(client.outgoing.any { it is UpdateInvPartial || it === afterInventory })
+    }
+
+    @Test
+    @ResourceLock("ServerCacheManager")
+    fun `info failure does not skip inventory processing`() {
+        val f = LateZoneUpdateTest.Fixture()
+        val player = f.players.single()
+        val inventory = f.startInventory()
+        player.clientCycle = object : ClientCycle by NoopClientCycle {
+            override fun flush(player: Player) {
+                error("Failed to queue player info")
+            }
+        }
+
+        inventory[0] = InvObj("obj.bucket_milk")
+        f.tick(expectedFailures = 1)
+
+        val partial = f.clients.single().outgoing.filterIsInstance<UpdateInvPartial>().single()
+        assertEquals(inventory.type.id, partial.inventoryId)
+        assertTrue(player.forceDisconnect)
+    }
+
+    private fun LateZoneUpdateTest.Fixture.startInventory(): Inventory {
+        ServerCacheManager.init(240).close()
+        val inventory = Inventory("inv.inv")
+        players.single().startInvTransmit(inventory)
+        tick()
+        return inventory
+    }
+
     @Test fun privateExpiryReachesOnlyOwnerOnExactExpiryTickWithoutExtraLifetimeOrRepeat() {
         var remaining = 3
         var owned = true

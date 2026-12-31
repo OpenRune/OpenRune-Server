@@ -36,7 +36,7 @@ coords = "0_43_43_29_32"
 
 [[spawn]]
 npc = "npc.mm_aberab"
-coords = "0_43_43_12_51"
+coords = "0_43_43_16_47"
 
 [[spawn]]
 npc = "npc.mm_bunkdo"
@@ -216,7 +216,7 @@ coords = "0_42_42_61_22"
 
 [[spawn]]
 npc = "npc.mm_karam"
-coords = "0_43_43_15_24"
+coords = "0_43_43_13_21"
 
 [[spawn]]
 npc = "npc.mm_karam"
@@ -400,7 +400,7 @@ coords = "0_43_43_17_37"
 
 [[spawn]]
 npc = "npc.mm_trefaji"
-coords = "0_43_43_16_51"
+coords = "0_43_43_16_48"
 
 [[spawn]]
 npc = "npc.mm_tutab"
@@ -478,3 +478,6 @@ coords = "1_43_43_54_35"
 npc = "npc.mm_warehouse_spider"
 coords = "2_43_43_0_46"
 
+[[spawn]]
+npc = "npc.mm_jungle_bird_blue"
+coords = "0_43_43_15_21"

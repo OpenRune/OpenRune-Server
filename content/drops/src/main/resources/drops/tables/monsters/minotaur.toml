@@ -85,8 +85,16 @@ nothing = true
 
 [[tertiary]]
 numerator = 1
+denominator = 1
+obj = "obj.rag3_bone_minotaur"
+count = 1
+quest = "quest_ragandboneman3"
+quest_mode = "during"
+
+[[tertiary]]
+numerator = 1
 denominator = 50
-obj = "obj.arceuus_corpse_minotaur"
+obj = "obj.arceuus_corpse_minotaur_initial"
 count = 1
 
 [[tertiary]]
@@ -94,5 +102,7 @@ numerator = 1
 denominator = 60
 clue = "beginner"
 
-
-# Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (1 weight)
+[[tertiary]]
+numerator = 1
+denominator = 95
+clue = "easy"

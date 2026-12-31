@@ -212,12 +212,12 @@ constructor(
         }
         val task = WomTask.byId(player.womTask) ?: return false
         val inv = access.inv
-        val carried = inv.count(task.obj)
+        val carried = task.accepted.sumOf { inv.count(it) }
         if (carried == 0) return false
         val needed = player.womNumber
         if (carried < needed) {
             chatPlayer(happy, "I've got some of the stuff you wanted.")
-            access.invDel(inv, task.obj, carried)
+            task.takeAccepted(access, carried)
             player.womNumber = needed - carried
             chatNpc(happy, "Ahh, you are very kind.")
             chatPlayer(happy, "I'll come back when I've got the rest.")
@@ -232,11 +232,22 @@ constructor(
             )
             return true
         }
-        access.invDel(inv, task.obj, needed)
+        task.takeAccepted(access, needed)
         player.womTask = WOM_TASK_NONE
         player.womNumber = 0
         reward(task.hard)
         return true
+    }
+
+    private fun WomTask.takeAccepted(access: ProtectedAccess, amount: Int) {
+        var remaining = amount
+        for (obj in accepted) {
+            if (remaining == 0) break
+            val take = minOf(remaining, access.inv.count(obj))
+            if (take == 0) continue
+            access.invDel(access.inv, obj, take)
+            remaining -= take
+        }
     }
 
     private fun WomTask.freesSpace(carried: Int, needed: Int): Boolean =
@@ -490,7 +501,7 @@ constructor(
                         "Demons from the Abyss have already escaped into this land; Saradomin be " +
                         "thanked that they are very rare!",
                 )
-                if (completed(SHADOW_OF_THE_STORM)) {
+                if (completedShadowOfTheStorm()) {
                     chatPlayer(
                         neutral,
                         "I've been through a portal into the lair of some ancient demon. It was " +
@@ -763,7 +774,7 @@ constructor(
                         "against the minions of Zamorak, but many brave warriors and noble " +
                         "cities were overthrown and destroyed utterly."
                 )
-                if (completed(SHADOW_OF_THE_STORM)) {
+                if (completedShadowOfTheStorm()) {
                     wom(
                         "You have visited Uzer, and seen for yourself the damage that could be " +
                             "wrought by an elder-demon in its wrath."
@@ -1117,6 +1128,14 @@ constructor(
     private fun Dialogue.completed(quest: String): Boolean =
         QuestRequirements.hasCompleted(player, quest)
 
+    private fun Dialogue.completedShadowOfTheStorm(): Boolean =
+        QuestRequirements.hasReached(
+            player,
+            SHADOW_OF_THE_STORM,
+            "varbit.agrith_quest",
+            SHADOW_OF_THE_STORM_COMPLETE,
+        )
+
     private fun Dialogue.isLad(): Boolean = player.appearance.bodyType == Constants.bodytype_a
 
     private enum class WomTopic {
@@ -1153,6 +1172,7 @@ constructor(
         const val TAI_BWO_WANNAI_TRIO = "quest_taibwowannaitrio"
         const val SHILO_VILLAGE = "quest_shilovillage"
         const val SHADOW_OF_THE_STORM = "quest_shadowofthestorm"
+        const val SHADOW_OF_THE_STORM_COMPLETE = 125
         const val RUNE_MYSTERIES = "quest_runemysteries"
         const val MOUNTAIN_DAUGHTER = "quest_mountaindaughter"
         const val ICTHLARINS_LITTLE_HELPER = "quest_icthlarinslittlehelper"

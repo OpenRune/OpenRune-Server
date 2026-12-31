@@ -9,6 +9,7 @@ import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.standsIn
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -44,10 +45,7 @@ public val greaterNechryaelDropTableRegular: RSDropTable<Player, DropRollItem> =
         5 weight SharedDropTables.rareSeed
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 24 weight "obj.prif_crystal_shard" count (3..5) condition { player ->
-            // Drops Need Manual: Crystal shards are only dropped by those found within the Iorwerth Dungeon.
-             true
-        }
+        1 outOf 24 weight "obj.prif_crystal_shard" count (3..5) killCondition standsIn("area.iorwerth_dungeon")
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
         1 outOf 121 chance clue(ClueTier.Hard)
     },

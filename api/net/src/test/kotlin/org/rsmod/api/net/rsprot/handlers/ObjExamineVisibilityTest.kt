@@ -52,6 +52,7 @@ class ObjExamineVisibilityTest {
             if (!pileFirst) dropPile(tile)
 
             assertEquals(emptyList<Int>(), examinedCounts(other, tile))
+            if (pileFirst) assertEquals(listOf(5000), examinedCounts(owner, tile))
             repeat(100) {
                 clock.tick()
                 lifecycle.process()

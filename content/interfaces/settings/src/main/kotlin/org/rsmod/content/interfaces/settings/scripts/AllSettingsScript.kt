@@ -1,5 +1,6 @@
 package org.rsmod.content.interfaces.settings.scripts
 
+import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM
@@ -38,6 +39,7 @@ constructor(
     private val config: ServerConfig,
 ) :
     PluginScript() {
+    private val logger = InlineLogger()
 
     data class SettingsClick(
         val value: Int,
@@ -81,6 +83,7 @@ constructor(
 
         onPlayerLogin {
             player.setDefaultOptions()
+            player.syncDesktopVolumes()
         }
 
         onDialogInput {
@@ -215,7 +218,7 @@ constructor(
             // Handled elsewhere.
             SettingType.DROPDOWN, SettingType.KEYBIND -> {}
 
-            else -> println("$type not implemented for setting id=$settingId")
+            else -> logger.warn { "$type not implemented for setting id=$settingId" }
         }
     }
 
@@ -339,6 +342,13 @@ constructor(
         }
     }
 
+    /** The client only reads the legacy volumes, so they win over a desktop copy that differs. */
+    private fun Player.syncDesktopVolumes() {
+        for ((legacy, desktop) in DESKTOP_VOLUMES) {
+            VarPlayerIntMapSetter.set(this, desktop, vars[legacy])
+        }
+    }
+
     private val AccountDefaultVarsRow.varValue: String
         get() =
             varbit?.let { RSCM.getReverseMapping(RSCMType.VARBIT, it) }
@@ -426,6 +436,14 @@ constructor(
 
         private const val COLLECTION_NEW_ITEM_CHAT_SETTING_ID = 85
         private const val COLLECTION_NEW_ITEM_POPUP_SETTING_ID = 171
+
+        private val DESKTOP_VOLUMES =
+            listOf(
+                "varp.option_master_volume" to "varbit.option_master_volume_desktop",
+                "varp.option_music" to "varbit.option_music_desktop",
+                "varp.option_sounds" to "varbit.option_sounds_desktop",
+                "varp.option_areasounds" to "varbit.option_areasounds_desktop",
+            )
 
         private const val MASTER_VOLUME_DEFAULT = 100
         private const val MUSIC_VOLUME_DEFAULT = 20

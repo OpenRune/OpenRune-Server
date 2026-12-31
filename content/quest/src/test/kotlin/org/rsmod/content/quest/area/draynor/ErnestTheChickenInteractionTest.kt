@@ -166,12 +166,18 @@ class ErnestTheChickenInteractionTest {
         assertEquals(1, f.player.inv.count(LAMP))
 
         f.rubLamp(0)
+        assertEquals(1, f.player.vars["varbit.busy"])
         f.cancel()
+        assertEquals(0, f.player.vars["varbit.busy"])
         assertEquals(0, f.player.statMap.getXP("stat.runecrafting"))
         assertEquals(1, f.player.inv.count(LAMP))
 
         f.rubLamp(0)
+        f.advance()
+        assertTrue(f.player.ui.containsModal("interface.messagebox"))
+        assertEquals(1, f.player.vars["varbit.busy"])
         f.finish()
+        assertEquals(0, f.player.vars["varbit.busy"])
         f.assertMessageBox(
             "<col=0000ff>Your wish has been granted!</col><br>" +
                 "You have been awarded 500 Runecraft experience!"
@@ -279,7 +285,7 @@ class ErnestTheChickenInteractionTest {
             player.activeCoroutine = null
         }
 
-        private fun advance() {
+        fun advance() {
             if (coroutine.isAwaiting(ResumePauseButtonInput::class)) {
                 val input = when {
                     player.ui.containsModal("interface.chat_left") ->

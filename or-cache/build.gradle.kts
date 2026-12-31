@@ -36,6 +36,24 @@ dependencies {
 }
 
 tasks {
+    register<JavaExec>("checkDbTables") {
+        group = "cache"
+        description = "Validate packed db table TOML without building the cache"
+        classpath = sourceSets["main"].runtimeClasspath
+        mainClass.set("dev.openrune.CacheToolsKt")
+        args = listOf("CHECK_DBTABLES")
+        dependsOn("classes")
+    }
+
+    register<JavaExec>("checkDbTableFormat") {
+        group = "cache"
+        description = "Fail when a change adds db tables with the old Kotlin DSL, and write converted TOML"
+        classpath = sourceSets["main"].runtimeClasspath
+        mainClass.set("dev.openrune.CacheToolsKt")
+        args = listOf("CHECK_DBTABLE_FORMAT", providers.gradleProperty("dbTableFormatBase").orElse("origin/main").get())
+        dependsOn("classes")
+    }
+
     register("buildCache",JavaExec::class) {
         group = "cache"
         description = "Build Cache"
@@ -112,6 +130,21 @@ tasks {
             providers.gradleProperty("baseGamevalsDir").orNull?.let {
                 add("--snapshot-dir=${rootProject.file(it).absolutePath}")
             }
+        }
+    }
+
+    register<JavaExec>("freeGamevals") {
+        group = "tools"
+        description =
+            "Prints -Pcount free ids for the gameval table in -Ptable (-Pconsecutive for one block), " +
+                "or how many ids every table has left"
+        classpath = sourceSets["main"].runtimeClasspath
+        mainClass.set("dev.openrune.CacheToolsKt")
+        args = buildList {
+            add("FREE_GAMEVALS")
+            add(providers.gradleProperty("table").getOrElse(""))
+            add(providers.gradleProperty("count").getOrElse("1"))
+            if (project.hasProperty("consecutive")) add("--consecutive")
         }
     }
 

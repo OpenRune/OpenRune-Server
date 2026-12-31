@@ -1,0 +1,10 @@
+id = "Myre Blamish Snail Round"
+npcs = ["npc.mmsnailround_swamp"]
+
+[[guaranteed]]
+obj = "obj.shellround_swamp"
+count = 1
+
+[[guaranteed]]
+obj = "obj.snail_corpse1"
+count = 1

@@ -156,6 +156,17 @@ Mutations during an in-flight autosave remain dirty for a subsequent snapshot. R
 consume the same snapshot before newer requests. Shutdown drains an interrupted batch
 before queued requests, retaining each request until it succeeds or reports failure.
 
+`AccountManager.saveExchange` stores both sides of a trade in one transaction. If it keeps
+failing, only the newest snapshot of each character is held until it can be saved. While too
+many are waiting, new trades are refused and open ones are cancelled at the final accept,
+which OSRS has no equivalent message for.
+
+## Group Ironman trading
+
+OSRS lets Group Ironmen trade members of their own group. This server does not track group
+membership yet, so it cannot tell who shares a group and deliberately blocks every trade
+with a Group Ironman, including between two of them.
+
 ## Player timer phases
 
 Soft timers normally run before interactions. `softTimer(..., afterInteractions = true)`
@@ -260,6 +271,11 @@ finished Black Arm player at the doors and NPCs (rev 232) and a Leagues auto-com
   Fossil Island topics come with those quests. King Roald only has the Shield of Arrav and
   lamp topics. Baraek has no Ring of Charos(a) or Treasure Trail dialogue.
 - Chathead expressions are chosen by hand.
+
+## Warriors' Guild basement entry
+
+OSRS takes ten tokens on the final approach step. This server takes them on the
+crossing so an interrupted approach does not cost tokens.
 
 ## Shooting star tablet
 

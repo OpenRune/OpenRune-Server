@@ -7,6 +7,7 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.varp.VarpServerType
 import dev.openrune.types.varp.baseVar
 import net.rsprot.protocol.game.outgoing.varp.VarpReset
+import org.rsmod.api.enums.NamedEnums.login_clientcode_varp_defaults
 import org.rsmod.api.player.output.VarpSync
 import org.rsmod.game.entity.Player
 import org.rsmod.game.movement.MoveSpeed
@@ -50,17 +51,23 @@ public fun Player.resyncVar(varp: VarpServerType) {
 public fun Player.resyncVar(varBit: VarBitType): Unit = resyncVar(varBit.baseVar)
 
 /**
- * Resets the client's varps and sends every transmitted var in ascending id order. Writes queued
- * before the first processed tick are covered by this sync, so they are dropped; writes made after
- * it are still queued and sent on that tick.
+ * Resets the client's varps and sends stored transmitted vars and unset login defaults in ascending
+ * id order. This covers writes queued before the first processed tick, so they are dropped. Writes
+ * made after this sync still go out on that tick.
  */
 public fun Player.resyncAllVars() {
+    // UNVERIFIED: Zero for unset quest points, run, private chat and attacks (server defaults).
+    val defaults = login_clientcode_varp_defaults
+    // UNVERIFIED: VarpReset does not apply clientcode fields (fork observation).
     client.write(VarpReset)
-    val ids = vars.backing.keys.toIntArray()
-    ids.sort()
-    for (id in ids) {
-        val varp = ServerCacheManager.getVarp(id) ?: continue
-        resyncVar(varp)
+    for (varp in ServerCacheManager.getTransmitVarps()) {
+        val value =
+            if (varp in vars) {
+                vars[varp]
+            } else {
+                defaults[varp.id] ?: continue
+            }
+        VarpSync.writeVarp(client, varp, value)
     }
     varpsSetBeforeFirstTick.clear()
 }

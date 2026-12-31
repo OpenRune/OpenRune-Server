@@ -17,6 +17,9 @@ class InstanceSession(
 
     val occupants = mutableSetOf<Long>()
 
+    internal var hasCompletedEntry = false
+        private set
+
     val timeWarningsSent = mutableSetOf<Int>()
     val graceWarningsSent = mutableSetOf<Int>()
 
@@ -27,6 +30,8 @@ class InstanceSession(
         private set
 
     var bossFightStartTick: Int? = null
+
+    var bestTimeKey: String = key
 
     var state: SessionState = SessionState.Active
         private set
@@ -52,6 +57,7 @@ class InstanceSession(
 
     fun addOccupant(player: Long) {
         occupants += player
+        hasCompletedEntry = true
         if (state is SessionState.Reclaim) {
             state = SessionState.Active
         }

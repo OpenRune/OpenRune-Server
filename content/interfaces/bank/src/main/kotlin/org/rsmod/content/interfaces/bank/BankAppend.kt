@@ -9,6 +9,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
 import org.rsmod.game.type.placeholder
+import org.rsmod.game.type.uncert
 
 private var Player.bankMainTabSize by intVarBit("varbit.bank_tab_main")
 
@@ -44,11 +45,12 @@ fun Player.growBankMainTab(appended: Int) {
  * to the bank interface. Stacks onto an existing entry or placeholder, otherwise takes the next
  * free slot at the end of the main tab. The move is one transaction; on `false` nothing moved.
  */
-fun Player.bankAppend(from: Inventory, fromSlot: Int): Boolean {
+fun Player.bankAppend(from: Inventory, fromSlot: Int, uncert: Boolean = false): Boolean {
     val obj = from[fromSlot] ?: return false
     val bank = invMap.getOrPut("inv.bank")
     val capacity = bankCapacity
-    val slot = bankAppendSlot(bank, getInvObj(obj))
+    val type = getInvObj(obj)
+    val slot = bankAppendSlot(bank, if (uncert) uncert(type) else type)
     if (slot == -1) return false
     val appendsToMain = bank[slot] == null
 
@@ -63,6 +65,7 @@ fun Player.bankAppend(from: Inventory, fromSlot: Int): Boolean {
                 this.intoSlot = slot
                 this.intoCapacity = capacity
                 this.count = obj.count
+                this.uncert = uncert
                 this.strict = true
             }
         }

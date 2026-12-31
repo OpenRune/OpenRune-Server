@@ -1,0 +1,44 @@
+[[dbtable.firemaking_colored_logs]]
+isServerOnly = true
+
+[columns]
+log_item = "OBJ"
+firelighter = "OBJ"
+fire_object = "LOC"
+campfire_object = "LOC"
+index = "INT"
+
+[[dbrow.firemaking_colored_logs_blue]]
+log_item = "obj.blue_logs"
+firelighter = "obj.gnomish_firelighter_blue"
+fire_object = "loc.blue_fire"
+campfire_object = "loc.forestry_fire_blue"
+index = 0
+
+[[dbrow.firemaking_colored_logs_green]]
+log_item = "obj.green_logs"
+firelighter = "obj.gnomish_firelighter_green"
+fire_object = "loc.green_fire"
+campfire_object = "loc.forestry_fire_green"
+index = 1
+
+[[dbrow.firemaking_colored_logs_purple]]
+log_item = "obj.trail_logs_purple"
+firelighter = "obj.trail_gnomish_firelighter_purple"
+fire_object = "loc.trail_purple_fire"
+campfire_object = "loc.forestry_fire_purple"
+index = 2
+
+[[dbrow.firemaking_colored_logs_red]]
+log_item = "obj.red_logs"
+firelighter = "obj.gnomish_firelighter_red"
+fire_object = "loc.red_fire"
+campfire_object = "loc.forestry_fire_red"
+index = 3
+
+[[dbrow.firemaking_colored_logs_white]]
+log_item = "obj.trail_logs_white"
+firelighter = "obj.trail_gnomish_firelighter_white"
+fire_object = "loc.trail_white_fire"
+campfire_object = "loc.forestry_fire_white"
+index = 4

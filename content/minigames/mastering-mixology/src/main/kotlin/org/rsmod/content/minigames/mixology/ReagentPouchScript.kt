@@ -135,10 +135,16 @@ class BankProximity @Inject constructor(private val locs: LocRegistry) {
     }
 }
 
-/** All or nothing: the storage hook contract has no partial redirect. */
+internal fun Player.reagentPouchSpace(name: String): Int {
+    val pouch = reagentPouch()
+    val held = pouch.count(name)
+    if (held == 0 && pouch.freeSpace() == 0) return 0
+    return (ReagentPouch.CAPACITY - held).coerceAtLeast(0)
+}
+
 internal fun Player.collectIntoReagentPouch(name: String, amount: Int): Int {
     val pouch = reagentPouch()
-    if (amount <= 0 || pouch.count(name) + amount > ReagentPouch.CAPACITY) return 0
+    if (amount <= 0 || amount > reagentPouchSpace(name)) return 0
     val result = invTransaction(pouch) { add(select(pouch), name.asRSCM(RSCMType.OBJ), amount) }
     return if (result.success) amount else 0
 }
@@ -183,6 +189,9 @@ class ReagentPouchStorageHook @Inject constructor(private val banks: BankProximi
 
     override fun remove(ctx: PlayerItemStorageContext, amount: Int): Int =
         if (banks.isNear(ctx.player)) ctx.player.takeFromReagentPouch(ctx.itemInternal, amount) else 0
+
+    override fun space(ctx: PlayerItemStorageContext): Int =
+        ctx.player.reagentPouchSpace(ctx.itemInternal)
 
     override fun add(ctx: PlayerItemStorageContext, amount: Int): Int =
         ctx.player.collectIntoReagentPouch(ctx.itemInternal, amount)

@@ -26,6 +26,7 @@ import org.rsmod.api.player.protect.clearPendingAction
 import org.rsmod.api.shops.Shops
 import org.rsmod.api.table.SawmillOperatorsRow
 import org.rsmod.api.table.SawmillPlanksRow
+import org.rsmod.content.other.planksack.PlankSack
 import org.rsmod.content.skills.validButtons
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
@@ -61,6 +62,41 @@ class SawmillOperatorTest {
     }
 
     @Test
+    fun `a carried empty plank sack takes all 28 bought planks`() {
+        val f =
+            Fixture(
+                coins = 7_007,
+                PlankSack.SACK to 1,
+                "obj.oak_logs" to 28,
+                slots = 30,
+            )
+        f.buyPlank(SawmillOperators.lumberYard)
+        f.finish(plank = plank("oak") to 28)
+
+        val oak = checkNotNull(PlankSack.plank("obj.plank_oak"))
+        assertEquals(28, PlankSack.stored(f.player, oak))
+        assertEquals(0, f.player.inv.physicalCount(oak.obj))
+        assertEquals(0, f.player.inv.physicalCount("obj.oak_logs"))
+        assertEquals(7, f.player.inv.physicalCount("obj.coins"))
+    }
+
+    @Test
+    fun `only planks beyond the remaining sack space go into a full inventory`() {
+        val f = Fixture(coins = 2_000, PlankSack.SACK to 1, "obj.oak_logs" to 26)
+        val teak = checkNotNull(PlankSack.plank("obj.plank_teak"))
+        val oak = checkNotNull(PlankSack.plank("obj.plank_oak"))
+        PlankSack.add(f.player, teak, 26)
+        f.buyPlank(SawmillOperators.lumberYard)
+        f.finish(plank = plank("oak") to 5)
+
+        assertEquals(26, PlankSack.stored(f.player, teak))
+        assertEquals(2, PlankSack.stored(f.player, oak))
+        assertEquals(3, f.player.inv.physicalCount(oak.obj))
+        assertEquals(21, f.player.inv.physicalCount("obj.oak_logs"))
+        assertEquals(750, f.player.inv.physicalCount("obj.coins"))
+    }
+
+    @Test
     fun `having only a different log type is the same as having none`() {
         val f = Fixture(coins = 100000, "obj.logs" to 10)
         f.buyPlank(SawmillOperators.lumberYard)
@@ -82,7 +118,7 @@ class SawmillOperatorTest {
 
     @Test
     fun `not enough coins reports the full price and changes nothing`() {
-        val f = Fixture(coins = 1499, "obj.mahogany_logs" to 1)
+        val f = Fixture(coins = 1499, "obj.mahogany_logs" to 1, PlankSack.SACK to 1)
         f.buyPlank(SawmillOperators.lumberYard)
         f.finish(plank = plank("mahogany") to 1)
         assertTrue(
@@ -91,7 +127,8 @@ class SawmillOperatorTest {
         )
         assertEquals(1, f.player.inv.count("obj.mahogany_logs"))
         assertEquals(1499, f.player.inv.count("obj.coins"))
-        assertEquals(0, f.player.inv.count("obj.plank_mahogany"))
+        assertEquals(0, f.player.inv.physicalCount("obj.plank_mahogany"))
+        assertEquals(0, PlankSack.total(f.player))
     }
 
     @Test
@@ -177,12 +214,13 @@ class SawmillOperatorTest {
 
     @Test
     fun `logs dropped while the quantity menu is open are neither converted nor charged`() {
-        val f = Fixture(coins = 1_000, "obj.oak_logs" to 3)
+        val f = Fixture(coins = 1_000, "obj.oak_logs" to 3, PlankSack.SACK to 1)
         f.buyPlank(SawmillOperators.lumberYard)
-        for (slot in 0 until 28) if (f.player.inv[slot].isType("obj.oak_logs")) f.player.inv[slot] = null
+        for (slot in f.player.inv.indices) if (f.player.inv[slot].isType("obj.oak_logs")) f.player.inv[slot] = null
         f.finish(plank = plank("oak") to 3)
-        assertEquals(0, f.player.inv.count("obj.plank_oak"))
+        assertEquals(0, f.player.inv.physicalCount("obj.plank_oak"))
         assertEquals(1_000, f.player.inv.count("obj.coins"))
+        assertEquals(0, PlankSack.total(f.player))
     }
 
     @Test
@@ -211,6 +249,7 @@ class SawmillOperatorTest {
         coins: Int = 0,
         vararg items: Pair<String, Int>,
         val shops: Shops = Shops(EventBus()),
+        slots: Int = 28,
     ) {
         val events = EventBus()
         val hooks = SawmillHooks()
@@ -237,10 +276,8 @@ class SawmillOperatorTest {
                 coords = CoordGrid(3302, 3490, 0)
                 currentMapClock = 100
                 processedMapClock = 100
-                inv =
-                    Inventory("inv.inv", 28)
-                worn =
-                    Inventory("inv.worn", 14)
+                inv = Inventory("inv.inv", slots)
+                worn = Inventory("inv.worn", 14)
             }
 
         init {
@@ -255,7 +292,7 @@ class SawmillOperatorTest {
                 val type = checkNotNull(ServerCacheManager.getItem(obj))
                 val stacks = if (type.stackable) listOf(count) else List(count) { 1 }
                 for (amount in stacks) {
-                    val slot = (0 until 28).first { player.inv[it] == null }
+                    val slot = player.inv.indices.first { player.inv[it] == null }
                     player.inv[slot] = InvObj(obj, amount)
                 }
             }
@@ -267,7 +304,7 @@ class SawmillOperatorTest {
 
         fun totals(): Map<String, Int> {
             val totals = mutableMapOf<String, Int>()
-            for (slot in 0 until 28) {
+            for (slot in player.inv.indices) {
                 val obj = player.inv[slot] ?: continue
                 val name = checkNotNull(ServerCacheManager.getItem(obj.id)).internalName
                 totals.merge(name, obj.count, Int::plus)

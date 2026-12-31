@@ -13,3 +13,6 @@ public fun Player.hasObjInInventoryOrBank(obj: String): Boolean {
     val bank = invMap[BANK]
     return bank != null && obj in bank
 }
+
+internal fun Player.carriedOrBanked(obj: String): Int =
+    listOf(INV, BANK).sumOf { invMap[it]?.count(obj) ?: 0 }

@@ -102,7 +102,7 @@ public sealed class PathingEntity {
     public val routeDestination: RouteDestination = RouteDestination()
     public var routeRequest: RouteRequest? = null
 
-    /** Collision bypass for a scripted crossing; cleared when its route is aborted. */
+    /** Lets a scripted crossing ignore collision and open modals; cleared by [abortRoute]. */
     public var forcedRoute: Boolean = false
 
     // Used for setting temporary move speed for single requests, aka ctrl run mode.
@@ -130,7 +130,7 @@ public sealed class PathingEntity {
     public var pendingFaceLength: Int = 1
 
     public var pendingSequence: EntitySeq = EntitySeq.NULL
-    public val pendingSpotanims: LongArrayList = LongArrayList()
+    public val pendingSpotanims: LongArrayList = LongArrayList(0)
 
     public var interaction: Interaction? = null
 

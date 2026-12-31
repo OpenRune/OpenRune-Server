@@ -50,8 +50,6 @@ import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 
-internal const val WHISPERER_ATTACK_RATE = 6
-
 class Whisperer
 @Inject
 constructor(
@@ -804,7 +802,7 @@ constructor(
     private fun melee(): Effect = sequence(anim(MELEE_SEQ), external(MELEE))
 
     private fun fireBind(boss: Npc, target: Player) {
-        deps.suppressAttacks(boss, ATTACK_RATE)
+        deps.suppressAttacks(boss, CLOSE_ATTACK_DELAY)
         deps.bossProjectile(
             spotanim = BIND_TRAVEL_SPOTANIM.asRSCM(RSCMType.SPOTANIM),
             src = boss.coords.translate(1, 1),
@@ -865,10 +863,13 @@ constructor(
         val other = if (style == Style.Ranged) Style.Magic else Style.Ranged
         val allSpecials = specialsUsed(SPECIAL_ABILITIES.map { Condition.AbilityUsed(it) }, Condition::And)
         val anySpecial = specialsUsed(SPECIAL_ABILITIES.map { Condition.AbilityUsed(it) }, Condition::Or)
-        return whenever(
-            allSpecials,
-            volleyOf(style, other, style),
-            whenever(anySpecial, volleyOf(style, style, other), volleyOf(style, style, style)),
+        return sequence(
+            whenever(Condition.AbilityUsed("soul_siphon"), nextAttackIn(LATE_VOLLEY_RATE)),
+            whenever(
+                allSpecials,
+                volleyOf(style, other, style),
+                whenever(anySpecial, volleyOf(style, style, other), volleyOf(style, style, style)),
+            ),
         )
     }
 
@@ -920,6 +921,7 @@ constructor(
             if (!boss.isSlotAssigned) return@add
             encounter.invulnerable = false
             encounter.busyUntil = 0
+            encounter.nextAttackTick = null
             encounter.transitionTo(ENRAGED_PHASE, deps.mapClock.cycle)
         }
     }
@@ -1027,15 +1029,16 @@ constructor(
 
     override val spec: BossSpec by lazy {
         boss(SPAWN_NPC, FORM_NPC, MELEE_NPC) {
-            stats(attackRate = ATTACK_RATE)
+            stats(attackRate = VOLLEY_RATE)
 
             val ranged = ability("ranged_volley", volley(Style.Ranged))
             val magic = ability("magic_volley", volley(Style.Magic))
             val seeds = ability("corrupted_seeds", corruptedSeeds())
             val siphon = ability("soul_siphon", soulSiphon())
             val screech = ability("screech", screech())
-            val bind = ability("bind", bind())
-            val melee = ability("melee", melee())
+            val bind = ability("bind", bind(), attackDelay = CLOSE_ATTACK_DELAY)
+            val melee = ability("melee", melee(), attackDelay = CLOSE_ATTACK_DELAY)
+            val enragedMelee = ability("enraged_melee", melee())
             val enragedRanged3 = ability("enraged_ranged_3", enragedAttack(Style.Ranged, 3))
             val enragedRanged4 = ability("enraged_ranged_4", enragedAttack(Style.Ranged, 4))
             val enragedMagic3 = ability("enraged_magic_3", enragedAttack(Style.Magic, 3))
@@ -1053,7 +1056,7 @@ constructor(
             }
 
             phase(ENRAGED_PHASE, attackRate = ENRAGED_ATTACK_RATE) {
-                forceWhen(WithinMeleeRange, melee)
+                forceWhen(WithinMeleeRange, enragedMelee)
                 rotationSelector {
                     +then(enragedRanged3)
                     +then(enragedRanged4)
@@ -1092,7 +1095,13 @@ constructor(
         private const val SPAWN_NPC = "npc.whisperer_spawn"
         private const val SPAWN_IDLE_SEQ = "seq.npc_whisperer_01_spawn_02"
 
-        private const val ATTACK_RATE = WHISPERER_ATTACK_RATE
+        private const val VOLLEY_RATE = 10
+
+        // UNVERIFIED: starts after Soul Siphon here; recordings also fit a start below half health
+        private const val LATE_VOLLEY_RATE = 8
+
+        // UNVERIFIED: ticks from a bind or melee hit to the next attack (too rare in recordings)
+        private const val CLOSE_ATTACK_DELAY = 6
         private const val TENTACLE_SPAWN_WAIT = 2
 
         private const val SHOT_START_DELAY = 30

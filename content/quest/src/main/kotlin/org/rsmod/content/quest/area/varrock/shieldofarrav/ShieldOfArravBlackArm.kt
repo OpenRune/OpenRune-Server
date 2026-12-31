@@ -13,6 +13,8 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpObj3
+import org.rsmod.content.quest.area.asgarnia.icemountain.charlieMarley
+import org.rsmod.content.quest.area.asgarnia.icemountain.wantsMarley
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
@@ -63,6 +65,7 @@ constructor(
                     chatNpc(neutral, "Thanks anyway.")
                     return
                 }
+                CharlieTopic.Marley -> return charlieMarley()
                 CharlieTopic.GetAJob -> {
                     chatPlayer(angry, "Go get a job!")
                     chatNpc(angry, "You startin? I hope your nose falls off!")
@@ -78,7 +81,10 @@ constructor(
         val none = "Sorry, I haven't got any." to CharlieTopic.NoChange
         val job = "Go get a job!" to CharlieTopic.GetAJob
         val blackArm = "I'm looking for the Black Arm Gang." to CharlieTopic.BlackArm
-        return when {
+        val marley =
+            listOf("I'm looking for a man named Marley. Have you seen him?" to CharlieTopic.Marley)
+                .filter { player.wantsMarley }
+        return marley + when {
             !player.isOnQuest || player.isBlackArmMember -> listOf(who, none, job, give)
             player.blackArmGang == BLACKARM_TASK ->
                 listOf(who, "Any idea where the Phoenix Gang are based?" to CharlieTopic.Phoenix, give, none)
@@ -686,6 +692,7 @@ constructor(
         GiveCoin,
         NoChange,
         GetAJob,
+        Marley,
     }
 
     companion object {

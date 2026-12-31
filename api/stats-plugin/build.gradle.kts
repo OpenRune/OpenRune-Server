@@ -23,5 +23,6 @@ dependencies {
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.deathPlugin)
     integrationImplementation(projects.api.hitPlugin)
+    integrationImplementation(projects.api.serverConfig)
     integrationImplementation(projects.engine.module)
 }

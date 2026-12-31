@@ -195,10 +195,6 @@ npc = "npc.ardougne_guard_variant01"
 coords = "0_41_52_12_12"
 
 [[spawn]]
-npc = "npc.arena_bouncer"
-coords = "0_40_49_48_26"
-
-[[spawn]]
 npc = "npc.arena_bouncer_cage"
 coords = "0_40_49_48_26"
 
@@ -343,16 +339,8 @@ npc = "npc.arena_guard_family"
 coords = "0_40_49_46_18"
 
 [[spawn]]
-npc = "npc.arena_ogre"
-coords = "0_40_49_48_29"
-
-[[spawn]]
 npc = "npc.arena_ogre_cage"
 coords = "0_40_49_48_29"
-
-[[spawn]]
-npc = "npc.arena_scorpion"
-coords = "0_40_49_48_23"
 
 [[spawn]]
 npc = "npc.arena_scorpion_cage"
@@ -935,10 +923,6 @@ npc = "npc.bigdave"
 coords = "0_41_53_10_33"
 
 [[spawn]]
-npc = "npc.bob_sinclair"
-coords = "0_42_55_60_40"
-
-[[spawn]]
 npc = "npc.bonzo"
 coords = "0_41_53_17_45"
 
@@ -1025,10 +1009,6 @@ coords = "0_42_52_4_5"
 [[spawn]]
 npc = "npc.brownbear"
 coords = "0_42_52_6_16"
-
-[[spawn]]
-npc = "npc.brut_ascending_spirit"
-coords = "0_39_54_7_42"
 
 [[spawn]]
 npc = "npc.brut_otto"
@@ -1216,7 +1196,7 @@ coords = "0_38_50_36_43"
 
 [[spawn]]
 npc = "npc.chaosmonk2"
-coords = "0_38_50_38_43"
+coords = "0_38_50_46_43"
 
 [[spawn]]
 npc = "npc.chaosmonk2"
@@ -1292,7 +1272,7 @@ coords = "0_39_50_27_11"
 
 [[spawn]]
 npc = "npc.cow"
-coords = "0_41_52_33_13"
+coords = "0_41_52_38_16"
 
 [[spawn]]
 npc = "npc.cow"
@@ -1428,14 +1408,6 @@ coords = "0_40_53_59_29"
 
 [[spawn]]
 npc = "npc.duck"
-coords = "0_40_53_60_13"
-
-[[spawn]]
-npc = "npc.duck"
-coords = "0_40_53_60_15"
-
-[[spawn]]
-npc = "npc.duck"
 coords = "0_40_53_60_57"
 
 [[spawn]]
@@ -1544,27 +1516,11 @@ coords = "0_40_53_56_31"
 
 [[spawn]]
 npc = "npc.duck_female"
-coords = "0_40_53_57_13"
-
-[[spawn]]
-npc = "npc.duck_female"
 coords = "0_40_53_57_18"
 
 [[spawn]]
 npc = "npc.duck_female"
 coords = "0_40_53_57_56"
-
-[[spawn]]
-npc = "npc.duck_female"
-coords = "0_40_53_58_14"
-
-[[spawn]]
-npc = "npc.duck_female"
-coords = "0_40_53_58_30"
-
-[[spawn]]
-npc = "npc.duck_female"
-coords = "0_40_53_59_32"
 
 [[spawn]]
 npc = "npc.duck_female"
@@ -1577,10 +1533,6 @@ coords = "0_40_53_60_11"
 [[spawn]]
 npc = "npc.duck_female"
 coords = "0_40_53_61_13"
-
-[[spawn]]
-npc = "npc.duck_female"
-coords = "0_40_53_61_18"
 
 [[spawn]]
 npc = "npc.duck_update_ducklings"
@@ -1688,11 +1640,11 @@ coords = "0_41_52_22_36"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_38_49_53_42"
+coords = "0_38_49_55_47"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_41_52_47_40"
+coords = "0_41_52_48_53"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
@@ -2037,10 +1989,6 @@ coords = "0_41_53_26_60"
 [[spawn]]
 npc = "npc.grandtree_femi"
 coords = "0_38_52_27_54"
-
-[[spawn]]
-npc = "npc.grandtree_hazelmere"
-coords = "1_41_48_54_14"
 
 [[spawn]]
 npc = "npc.grave_scorpion"
@@ -2596,10 +2544,6 @@ coords = "0_36_56_6_58"
 
 [[spawn]]
 npc = "npc.ii_common_impling_precursor"
-coords = "0_36_56_27_55"
-
-[[spawn]]
-npc = "npc.ii_common_impling_precursor"
 coords = "0_36_56_50_24"
 
 [[spawn]]
@@ -2612,31 +2556,7 @@ coords = "0_40_52_7_56"
 
 [[spawn]]
 npc = "npc.ii_common_impling_precursor"
-coords = "0_41_53_22_29"
-
-[[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_42_55_52_15"
-
-[[spawn]]
-npc = "npc.ii_common_impling_precursor"
 coords = "0_43_54_32_7"
-
-[[spawn]]
-npc = "npc.ii_rare_impling_precursor"
-coords = "0_40_50_32_52"
-
-[[spawn]]
-npc = "npc.ii_rare_impling_precursor"
-coords = "0_41_53_22_29"
-
-[[spawn]]
-npc = "npc.ii_uncommon_impling_precursor"
-coords = "0_36_56_27_55"
-
-[[spawn]]
-npc = "npc.ii_uncommon_impling_precursor"
-coords = "0_42_55_52_15"
 
 [[spawn]]
 npc = "npc.imp"
@@ -2939,10 +2859,6 @@ npc = "npc.legends_guild_guard2"
 coords = "0_42_52_43_20"
 
 [[spawn]]
-npc = "npc.lost_property_merchant_combatty"
-coords = "0_43_54_3_25"
-
-[[spawn]]
 npc = "npc.lostgnome"
 coords = "0_39_49_25_41"
 
@@ -3128,15 +3044,15 @@ coords = "0_41_54_59_28"
 
 [[spawn]]
 npc = "npc.plaguesheep_1"
-coords = "0_40_52_49_16"
+coords = "0_40_52_46_19"
 
 [[spawn]]
 npc = "npc.plaguesheep_1"
-coords = "0_40_52_50_15"
+coords = "0_40_52_49_21"
 
 [[spawn]]
 npc = "npc.plaguesheep_1"
-coords = "0_40_52_50_17"
+coords = "0_40_52_48_21"
 
 [[spawn]]
 npc = "npc.plaguesheep_2"
@@ -3144,7 +3060,7 @@ coords = "0_40_52_61_39"
 
 [[spawn]]
 npc = "npc.plaguesheep_2"
-coords = "0_40_52_62_38"
+coords = "0_40_52_55_41"
 
 [[spawn]]
 npc = "npc.plaguesheep_2"
@@ -3172,7 +3088,7 @@ coords = "0_40_52_51_62"
 
 [[spawn]]
 npc = "npc.plaguesheep_4"
-coords = "0_40_52_52_63"
+coords = "0_40_52_50_59"
 
 [[spawn]]
 npc = "npc.pmod_town_crier_seers"
@@ -3336,7 +3252,7 @@ coords = "0_38_50_36_42"
 
 [[spawn]]
 npc = "npc.salamander_red"
-coords = "0_38_50_40_39"
+coords = "0_38_50_44_37"
 
 [[spawn]]
 npc = "npc.salamander_red"
@@ -3359,14 +3275,6 @@ npc = "npc.secret_ghost1"
 coords = "0_39_53_59_52"
 
 [[spawn]]
-npc = "npc.secret_ghost_explorer"
-coords = "0_39_53_62_54"
-
-[[spawn]]
-npc = "npc.seer"
-coords = "0_42_54_17_27"
-
-[[spawn]]
 npc = "npc.seer"
 coords = "0_42_54_28_29"
 
@@ -3377,10 +3285,6 @@ coords = "0_43_54_8_20"
 [[spawn]]
 npc = "npc.shadow_maj_multi_scout2"
 coords = "0_38_52_25_29"
-
-[[spawn]]
-npc = "npc.shadow_maj_scout2"
-coords = "0_38_52_29_46"
 
 [[spawn]]
 npc = "npc.shadow_warrior_rasool"
@@ -3455,16 +3359,12 @@ npc = "npc.sotn_evelot_initial"
 coords = "0_41_50_20_2"
 
 [[spawn]]
-npc = "npc.sotn_evelot_vis"
-coords = "0_41_50_19_2"
-
-[[spawn]]
 npc = "npc.spider"
 coords = "0_39_49_39_45"
 
 [[spawn]]
 npc = "npc.spider"
-coords = "0_39_49_39_47"
+coords = "0_39_49_50_51"
 
 [[spawn]]
 npc = "npc.spider"
@@ -3756,7 +3656,7 @@ coords = "0_40_52_15_56"
 
 [[spawn]]
 npc = "npc.wgs_washerman"
-coords = "0_40_49_7_36"
+coords = "0_40_49_4_36"
 
 [[spawn]]
 npc = "npc.wolf"
@@ -3870,3 +3770,18 @@ coords = "0_38_48_27_36"
 npc = "npc.zep_multi_assistant_cast"
 coords = "0_38_48_28_36"
 
+[[spawn]]
+npc = "npc.chaosmonk2"
+coords = "0_38_50_50_40"
+
+[[spawn]]
+npc = "npc.salamander_red"
+coords = "0_38_50_29_24"
+
+[[spawn]]
+npc = "npc.salamander_red"
+coords = "0_38_50_48_41"
+
+[[spawn]]
+npc = "npc.grandtree_hazelmere_multi"
+coords = "1_41_48_54_14"

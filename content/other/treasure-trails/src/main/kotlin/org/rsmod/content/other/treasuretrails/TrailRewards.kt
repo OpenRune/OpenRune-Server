@@ -3,14 +3,7 @@ package org.rsmod.content.other.treasuretrails
 import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.types.ItemServerType
-import dtx.core.ArgMap
-import dtx.core.RollResult
-import dtx.core.flatten
-import dtx.rs.RSWeightedTable
 import jakarta.inject.Inject
-import org.rsmod.api.droptable.DropRollItem
-import org.rsmod.api.droptable.resolveObj
-import org.rsmod.api.droptable.rollCount
 import org.rsmod.api.invtx.invClear
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -18,7 +11,9 @@ import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.table.TrailTierRow
+import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.content.interfaces.collectionlog.CollectionLog
+import org.rsmod.content.other.treasuretrails.CasketRoll.rollCasket
 import org.rsmod.game.entity.Player
 
 class TrailRewards
@@ -30,7 +25,7 @@ constructor(private val objRepo: ObjRepository, private val marketPrices: Market
      * them.
      */
     fun ProtectedAccess.openCasket(tier: TrailTierRow) {
-        val table = CasketTables.forDifficulty(tier.difficulty) ?: return
+        if (CasketTables.forDifficulty(tier.difficulty) == null) return
         if (invDel(inv, tier.casketObj.symbol(), 1).failure) {
             return
         }
@@ -38,7 +33,7 @@ constructor(private val objRepo: ObjRepository, private val marketPrices: Market
         val completed = player.vars[completedVarp] + 1
         VarPlayerIntMapSetter.set(player, completedVarp, completed)
 
-        val rewards = rollRewards(tier, table) + tertiaryRewards(player, tier, completed)
+        val rewards = rollRewards(tier) + tertiaryRewards(player, tier, completed)
         val masterClue = masterClueReward(tier)
         for (reward in rewards + listOfNotNull(masterClue)) {
             invAddOrDrop(objRepo, reward.obj, reward.count)
@@ -49,7 +44,7 @@ constructor(private val objRepo: ObjRepository, private val marketPrices: Market
             CollectionLog.grant(player, reward.obj, reward.count)
         }
         val value = rewards.sumOf { it.value() }
-        mes("<col=ef1020>Your treasure is worth around ${"%,d".format(value)} coins!</col>")
+        mes("<col=ef1020>Your treasure is worth around ${value.formatAmount} coins!</col>")
         showRewards(rewards + listOfNotNull(masterClue))
     }
 
@@ -74,21 +69,10 @@ constructor(private val objRepo: ObjRepository, private val marketPrices: Market
         player.stopInvTransmit(display)
     }
 
-    private fun ProtectedAccess.rollRewards(
-        tier: TrailTierRow,
-        table: RSWeightedTable<Player, DropRollItem>,
-    ): List<CasketReward> {
+    private fun ProtectedAccess.rollRewards(tier: TrailTierRow): List<CasketReward> {
         val rolls =
             TrailEvents.casketRolls(player, tier, random.of(tier.rewardRollsMin, tier.rewardRollsMax))
-        return (0 until rolls)
-            .flatMap {
-                when (val result = table.roll(player, ArgMap()).flatten()) {
-                    is RollResult.Single -> listOfNotNull(reward(result.result))
-                    is RollResult.ListOf -> result.results.mapNotNull { reward(it) }
-                    else -> emptyList()
-                }
-            }
-            .flatMap { reward -> listOf(reward) + COMPANIONS[reward.obj].orEmpty() }
+        return (0 until rolls).flatMap { rollCasket(tier.difficulty) }
     }
 
     /**
@@ -118,12 +102,6 @@ constructor(private val objRepo: ObjRepository, private val marketPrices: Market
             .map { CasketReward(it.symbol(), 1) }
     }
 
-    private fun ProtectedAccess.reward(drop: DropRollItem): CasketReward? {
-        if (drop.isNothing || !drop.condition(player)) return null
-        val obj = drop.resolveObj(player) ?: return null
-        return CasketReward(obj, drop.rollCount(random))
-    }
-
     private fun ProtectedAccess.showRewards(rewards: List<CasketReward>) {
         val display = player.invMap.getOrPut(REWARD_INV)
         invClear(display)
@@ -141,20 +119,9 @@ constructor(private val objRepo: ObjRepository, private val marketPrices: Market
         return (marketPrices[type] ?: 0).toLong() * count
     }
 
-    private data class CasketReward(val obj: String, val count: Int)
-
     internal companion object {
         const val REWARD_INV = "inv.trail_rewardinv"
         const val REWARD_INTERFACE = "interface.trail_rewardscreen"
         const val TREASURE_JINGLE = "jingle.treasure_hunt_win"
-
-        private val COMPANIONS =
-            mapOf(
-                "obj.cert_4dose2attack" to
-                    listOf(
-                        CasketReward("obj.cert_4dose2strength", 5),
-                        CasketReward("obj.cert_4dose2defense", 5),
-                    )
-            )
     }
 }

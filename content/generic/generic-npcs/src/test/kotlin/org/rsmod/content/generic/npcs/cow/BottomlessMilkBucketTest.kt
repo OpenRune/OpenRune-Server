@@ -6,6 +6,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assertions.fail
 import org.junit.jupiter.api.BeforeAll
@@ -19,10 +20,13 @@ import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.player.dialogue.align.TextAlignment
+import org.rsmod.api.player.events.interact.HeldObjEvents
+import org.rsmod.api.player.events.interact.LocUContentEvents
 import org.rsmod.api.player.input.ResumePCountDialogInput
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
+import org.rsmod.api.script.onOpContentLocU
 import org.rsmod.content.generic.npcs.cow.BottomlessMilkBucket.Companion.EMPTY
 import org.rsmod.content.generic.npcs.cow.BottomlessMilkBucket.Companion.MAX_USES
 import org.rsmod.content.generic.npcs.cow.BottomlessMilkBucket.Companion.USES
@@ -35,6 +39,9 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.isType
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocEntity
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
@@ -42,6 +49,59 @@ import org.rsmod.plugin.scripts.ScriptContext
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
 class BottomlessMilkBucketTest {
+    @Test
+    fun `item on loc hook dispatches by both content groups`() {
+        val fixture = Fixture()
+        val cow = checkNotNull(ServerCacheManager.getObject("loc.fat_cow_fawest"))
+        val axe = checkNotNull(ServerCacheManager.getItem("obj.bronze_axe"))
+        val loc = BoundLocInfo(LocInfo(2, fixture.player.coords, LocEntity(cow.id, 10, 2)), cow)
+        val event = LocUContentEvents.OpContent(loc, loc, cow, axe, 0)
+        val events = EventBus()
+        val scripts = ScriptContext(events, CheatCommandMap(), EngineQueueCache())
+        var received: LocUContentEvents.OpContent? = null
+        scripts.onOpContentLocU("content.dairy_cow", "content.woodcutting_axe") { received = it }
+
+        fixture.run { events.publish(this, event) }
+
+        assertSame(event, received)
+    }
+
+    @Test
+    fun `emptying milk replaces only the clicked slot even in a full inventory`() {
+        val f = Fixture()
+        val inv = f.player.inv
+        val milk = InvObj(MILK)
+        val type = checkNotNull(ServerCacheManager.getItem(MILK))
+        val events = EventBus()
+        val scripts = ScriptContext(events, CheatCommandMap(), EngineQueueCache())
+        with(DairyCow(ObjChargeManager())) { scripts.startup() }
+        for (slot in inv.indices) {
+            inv[slot] = InvObj("obj.bronze_axe")
+        }
+        inv[1] = milk
+        inv[2] = milk
+        val click = HeldObjEvents.Op4(2, milk, type, inv)
+
+        f.run {
+            events.publish(this, click)
+            events.publish(this, click)
+        }
+
+        assertTrue(inv[2].isType(BUCKET))
+        assertTrue(inv[1].isType(MILK))
+        assertEquals(1, inv.count(BUCKET))
+        assertEquals(1, inv.count(MILK))
+        assertEquals(inv.size - 2, inv.count("obj.bronze_axe"))
+
+        inv[0] = null
+        f.run { events.publish(this, HeldObjEvents.Op4(1, milk, type, inv)) }
+
+        assertEquals(null, inv[0])
+        assertTrue(inv[1].isType(BUCKET))
+        assertEquals(2, inv.count(BUCKET))
+        assertEquals(0, inv.count(MILK))
+    }
+
     @Test
     fun `filling takes unnoted and noted milk together when one form runs short`() {
         val f = Fixture()

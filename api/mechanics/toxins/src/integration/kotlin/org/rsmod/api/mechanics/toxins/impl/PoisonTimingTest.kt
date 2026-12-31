@@ -1,5 +1,7 @@
 package org.rsmod.api.mechanics.toxins.impl
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Test
@@ -145,6 +147,22 @@ class PoisonTimingTest {
             assertEquals(1, npc.queueList.size)
             assertEquals(4, (npc.queueList.iterator()!!.next().args as Hit).damage)
             assertEquals(19, npc.vars["varn.poison_severity"])
+        }
+
+    @Test
+    fun GameTestState.`npc poison does not apply while venom is active`() =
+        runGameTest {
+            val npc = spawnNpc(
+                CoordGrid(0, 50, 50, 0, 0),
+                npcTypeFactory.create { hitpoints = 20 },
+            )
+            assertTrue(NpcVenom.tryVenom(npc))
+
+            assertFalse(NpcPoison.tryPoison(npc, severity = 20))
+
+            assertEquals(0, npc.vars["varn.poison_severity"])
+            val venomTimer = "timer.npc_venom".asRSCM(RSCMType.TIMER).toShort()
+            assertEquals(listOf(venomTimer), npc.timerMap.map { it.shortKey })
         }
 
     @Test

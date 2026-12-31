@@ -1,0 +1,5 @@
+package org.rsmod.content.bosses.nex.pack
+
+import dev.openrune.pack.PluginPack
+
+class NexPluginPack : PluginPack()

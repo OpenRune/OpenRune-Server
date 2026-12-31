@@ -38,17 +38,17 @@ count = 8
 [[main.entries]]
 weight = 28
 obj = "obj.coins"
-count = 5
-
-[[main.entries]]
-weight = 3
-obj = "obj.coins"
-count = 9
-
-[[main.entries]]
-weight = 3
-obj = "obj.coins"
 count = 15
+
+[[main.entries]]
+weight = 3
+obj = "obj.3dose1energy"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.4dose1energy"
+count = 1
 
 [[main.entries]]
 weight = 2
@@ -110,7 +110,7 @@ quest_mode = "during"
 [[tertiary]]
 numerator = 1
 denominator = 35
-obj = "obj.arceuus_corpse_goblin"
+obj = "obj.arceuus_corpse_goblin_initial"
 count = 1
 
 [[tertiary]]

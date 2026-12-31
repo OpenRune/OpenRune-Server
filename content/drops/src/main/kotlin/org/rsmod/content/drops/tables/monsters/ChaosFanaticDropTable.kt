@@ -11,6 +11,7 @@ import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.hasWildernessClueBoost
 import org.rsmod.content.drops.shouldDropLootingBag
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
@@ -24,7 +25,7 @@ public val chaosFanaticDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
         1 outOf 256 weight "obj.odium_shard1" count 1
         1 outOf 256 weight "obj.malediction_shard1" count 1
     },
-    mainTable = rsPlayerWeightedTable(total = 133) {
+    mainTable = rsPlayerWeightedTable(total = 128) {
         name("Chaos Fanatic Drops")
         5 weight "obj.cert_battlestaff" count 5
         5 weight "obj.splitbark_body" count 1
@@ -46,11 +47,11 @@ public val chaosFanaticDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
         7 weight "obj.ring_of_life" count 1
         6 weight "obj.chaos_talisman" count 1
         6 weight "obj.cert_wine_of_zamorak" count 10
-        5 weight "obj.cert_uncut_emerald" count 6 condition { player ->
-            // Drops Need Manual: 6 uncut emeralds are dropped alongside 4 uncut sapphires.
-             true
-        }
-        5 weight "obj.cert_uncut_sapphire" count 4
+        5 weight DropRollItem(
+            "obj.cert_uncut_emerald",
+            6,
+            bonusDrops = listOf(DropRollItem("obj.cert_uncut_sapphire", 4)),
+        )
         4 weight "obj.sinister_key" count 1
         2 weight "obj.cert_blankrune_high" count 250
 
@@ -63,7 +64,7 @@ public val chaosFanaticDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
         }
         onBuilder { brimstoneKeyRoll() }
         1 outOf 1000 weight "obj.chaoselepet" count 1
-        1 outOf 121 chance clue(ClueTier.Hard)
-        1 outOf 64 chance clue(ClueTier.Hard)
+        1 outOf 121 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
+        1 outOf 64 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
 )

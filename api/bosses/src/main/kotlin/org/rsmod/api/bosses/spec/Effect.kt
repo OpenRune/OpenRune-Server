@@ -42,6 +42,7 @@ sealed interface Effect {
         val radius: Int = 10,
         val at: TargetExpr.Single? = null,
         val delay: Int = 0,
+        val loops: Int = 1,
     ) : Effect
 
     /** Plays [synth] to [target] only, rather than to the area around the caster like [Sound]. */
@@ -95,15 +96,27 @@ sealed interface Effect {
         /** Percentage (0-100) of a protection prayer's block this hit ignores. */
         val penetration: Int = 0,
         val missSpotanim: String? = null,
+        /** Height of [missSpotanim]; null plays it at [spotanimHeight]. */
+        val missSpotanimHeight: Int? = null,
         val missSound: String? = null,
+        val hitSound: String? = null,
         val onHit: Effect? = null,
         val onHitEvenOnMiss: Boolean = false,
         val lifesteal: Int = 0,
+        val lifestealHitsplat: Boolean = false,
         /**
          * Show [spotanim] only when the target isn't praying against [type], even on a 0. Needs a
          * projectile with [Projectile.resolveOnImpact].
          */
         val spotanimUnlessPraying: Boolean = false,
+        /**
+         * Show [spotanim] whenever the accuracy roll passes, even on a 0. Needs [damage] to be a
+         * [DamageExpr.Accuracy].
+         */
+        val spotanimOnAccuracy: Boolean = false,
+        /** Plays to everyone within [spotanimSoundRadius] of the target, whenever [spotanim] shows. */
+        val spotanimSound: String? = null,
+        val spotanimSoundRadius: Int = 1,
         /**
          * When set, [penetration] only applies if this holds for the target on impact. Needs a
          * projectile with [Projectile.resolveOnImpact].
@@ -114,6 +127,10 @@ sealed interface Effect {
         val resolveOnImpact: Boolean = false,
         val reactOnLanding: Boolean = false,
         val react: Boolean = true,
+        /** Played to the target when the projectile arrives; ignored for hits without one. */
+        val impactSound: String? = null,
+        /** With [react] off, still lets the target auto-retaliate. */
+        val retaliate: Boolean = false,
     ) : Effect
 
     data class HitNpcs(
@@ -149,6 +166,14 @@ sealed interface Effect {
         /** Launch tile, without an entity anchor; the caster itself when null. */
         val from: TargetExpr.Single? = null,
         val impactRounding: ImpactRounding = ImpactRounding.Down,
+        val landing: LandingFx? = null,
+        /**
+         * Runs [onImpact] on the tick a [hit] fired with it would land. Otherwise it runs at the
+         * start of the tick after, like the rest of the deferred effects.
+         */
+        val onImpactWithHit: Boolean = false,
+        /** Plays at launch, after the projectile is sent and before any of [hit]'s effects. */
+        val launchSound: Effect.Sound? = null,
     ) : Effect
 
     data class TileAoE(
@@ -255,7 +280,20 @@ sealed interface Effect {
 
     /** Envenoms the current target with probability [chance]/[outOf], unless they are immune. */
     data class Venom(val chance: Int = 1, val outOf: Int = 1) : Effect
-    data class Freeze(val ticks: Int, val chance: Int = 1, val outOf: Int = 1) : Effect
+
+    /**
+     * With [force] it replaces a running freeze and ignores freeze immunity. [notify] sends the
+     * standard freeze message; turn it off when the attack has its own.
+     */
+    data class Freeze(
+        val ticks: Int,
+        val chance: Int = 1,
+        val outOf: Int = 1,
+        val force: Boolean = false,
+        val notify: Boolean = true,
+    ) : Effect
+
+    data object Unfreeze : Effect
     data class DisablePrayers(val overheadsOnly: Boolean = false) : Effect
     data class StatDrain(val entries: List<StatDrainEntry>) : Effect {
         init {
@@ -345,7 +383,51 @@ sealed interface Effect {
 
     /** Shoves the target one tile to a random free neighbour inside [within], playing [anim]. */
     data class Knockback(val anim: String, val within: Area) : Effect
+
+    /**
+     * Slides the target up to [tiles] tiles away from the caster's centre tile, diagonally unless
+     * they share a row or column with it. Even-sized casters use the north-east of their middle four
+     * tiles. Stops at the first blocked step, or takes the free part of it when [alongWalls], and
+     * holds the target for [stunTicks]. [anim] plays even when they cannot move.
+     * The slide runs between client cycles [startCycle] and [endCycle].
+     *
+     * Without [stunTicks] the target lands at once and carries on with what they were doing.
+     */
+    data class PushBack(
+        val anim: String,
+        val tiles: Int,
+        val stunTicks: Int,
+        val startCycle: Int = 0,
+        val endCycle: Int = 30,
+        val alongWalls: Boolean = false,
+    ) : Effect {
+        init {
+            require(tiles > 0) { "PushBack tiles must be greater than 0." }
+            require(stunTicks >= 0) { "PushBack stunTicks must not be negative." }
+            require(startCycle < endCycle) { "PushBack startCycle must be before endCycle." }
+        }
+    }
+
+    /** Plays [seq] on the resolved players. */
+    data class PlayerAnim(val seq: String, val delay: Int, val target: TargetExpr) : Effect
+
+    /**
+     * Makes the caster walk up to within [range] tiles of its target for the next [ticks] ticks
+     * instead of holding range.
+     */
+    data class Approach(val ticks: Int, val range: Int = 0) : Effect {
+        init {
+            require(ticks > 0) { "Approach ticks must be greater than 0." }
+            require(range >= 0) { "Approach range must not be negative." }
+        }
+    }
 }
+
+/**
+ * A graphic and sound on the struck player, timed to the projectile's flight. Unlike
+ * [Effect.Hit.spotanim] they play whatever the hit rolls, and without a hit at all.
+ */
+data class LandingFx(val spotanim: String, val height: Int = 0, val synth: String? = null)
 
 enum class HitType {
     Melee,
@@ -354,6 +436,9 @@ enum class HitType {
     Dragonfire,
     DragonfireMetal,
     DragonfireElvarg,
+    DragonfireVorkath,
+    DragonfireKing,
+    DragonfireKingSpecial,
     WyvernIce,
     Typeless,
 }

@@ -2695,15 +2695,7 @@ npc = "npc.dorgesh_dark_wizard"
 coords = "3_42_81_18_56"
 
 [[spawn]]
-npc = "npc.dorgesh_dark_wizard_there"
-coords = "3_42_81_18_56"
-
-[[spawn]]
 npc = "npc.dorgesh_khazard_bodyguard"
-coords = "3_42_81_19_55"
-
-[[spawn]]
-npc = "npc.dorgesh_khazard_bodyguard_there"
 coords = "3_42_81_19_55"
 
 [[spawn]]
@@ -3732,7 +3724,7 @@ coords = "0_44_159_38_23"
 
 [[spawn]]
 npc = "npc.dwarf_city_excentric_dwarf"
-coords = "0_44_159_19_49"
+coords = "0_44_159_21_45"
 
 [[spawn]]
 npc = "npc.dwarf_city_gardener_dwarf"
@@ -8512,7 +8504,7 @@ coords = "0_32_61_37_10"
 
 [[spawn]]
 npc = "npc.lunar_moonclan_monk_watering"
-coords = "0_32_61_61_16"
+coords = "0_32_61_50_19"
 
 [[spawn]]
 npc = "npc.lunar_oneiromancer"
@@ -9689,10 +9681,6 @@ coords = "1_36_84_52_30"
 [[spawn]]
 npc = "npc.mm_dugopul"
 coords = "0_43_42_50_58"
-
-[[spawn]]
-npc = "npc.mm_duke_noncombat"
-coords = "0_42_43_41_13"
 
 [[spawn]]
 npc = "npc.mm_duke_postquest"
@@ -15841,4 +15829,3 @@ coords = "0_45_148_43_35"
 [[spawn]]
 npc = "npc.zqzombie_unarmed3"
 coords = "0_45_148_34_57"
-

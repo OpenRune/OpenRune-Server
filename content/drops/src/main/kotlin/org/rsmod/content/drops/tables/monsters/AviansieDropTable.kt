@@ -6,11 +6,12 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
-import org.rsmod.api.droptable.ringNothing
+import org.rsmod.api.droptable.nothing
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
+import org.rsmod.content.drops.hasWildernessClueBoost
 import org.rsmod.content.drops.tables.shared.SharedDropTables
 import org.rsmod.game.entity.Player
 
@@ -41,7 +42,7 @@ public val aviansieDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         10 weight "obj.silver_ore" count 1
         1 weight "obj.xbows_crossbow_limbs_runite" count 1
         5 weight "obj.3doseantipoison" count 5
-        3 weight ringNothing()
+        3 weight nothing()
         2 weight "obj.swordfish" count 5
 
         15 weight SharedDropTables.herb
@@ -49,10 +50,10 @@ public val aviansieDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     },
     tertiaries = rsPlayerTertiaryTable {
         // Drops Need Manual (rate): Aviansie in the God Wars Dungeon drop the ensouled head at a rate of 1/35, while those in the Wilderness God Wars Dungeon drop it at a rate of 1/20.
-        1 outOf 35 weight "obj.arceuus_corpse_aviansie" count 1
+        1 outOf 35 weight "obj.arceuus_corpse_aviansie_initial" count 1
         // Drops Need Manual (rate): Brimstone key drop rates for levels 69, 71, 73, 79, 83, 84, 89, 92, 94, 97, 131, 137, and 148 are 1/292, 1/268, 1/245, 1/188, 1/157, 1/151, 1/124, 1/112, 1/101, 1/107, 1/93, 1/92, and 1/90, respectively.
         onBuilder { brimstoneKeyRoll() }
-        1 outOf 121 chance clue(ClueTier.Hard)
-        1 outOf 64 chance clue(ClueTier.Hard)
+        1 outOf 121 chance clue(ClueTier.Hard) { player -> !player.hasWildernessClueBoost() }
+        1 outOf 64 chance clue(ClueTier.Hard) { player -> player.hasWildernessClueBoost() }
     },
 )

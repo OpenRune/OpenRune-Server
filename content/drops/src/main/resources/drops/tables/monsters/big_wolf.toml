@@ -3,7 +3,7 @@ npcs = ["npc.wolfpack_leader_whiter", "npc.wolfpack_leader"]
 
 [[tertiary]]
 numerator = 1
-denominator = 4
+denominator = 1
 obj = "obj.rag_wolf_bone"
 count = 1
 quest = "quest_ragandboneman2"

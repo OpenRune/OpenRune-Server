@@ -1,5 +1,6 @@
 package org.rsmod.content.quest.area.varrock.dragonslayer
 
+import dev.openrune.ServerCacheManager
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
@@ -14,6 +15,7 @@ import org.rsmod.content.quest.manager.rewards
 import org.rsmod.content.quest.manager.startQuestPrompt
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.ScriptContext
 
 class DragonSlayerQuest :
@@ -30,6 +32,7 @@ class DragonSlayerQuest :
         ItemRewardDisplay(ELVARGS_HEAD, zoom = 400),
         questVarbit = "varbit.dragon_slayer_progress",
     ) {
+    private val beerGlass = checkNotNull(ServerCacheManager.getItem("obj.beer_glass"))
 
     override fun ScriptContext.init() {
         check(quest.maxSteps == STAGE_COMPLETE) {
@@ -149,23 +152,39 @@ class DragonSlayerQuest :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            strike("The Guildmaster of the Champions' Guild said I could earn")
-            strike("the right to wear rune armour if I went on a quest for")
-            strike("Oziach, who makes the armour.")
-            strike("I spoke to Oziach in Edgeville. He told me to slay the")
-            strike("dragon of Crandor island.")
-            strike("The Champions' Guild Guildmaster told me I had to find")
-            strike("three pieces of a map to Crandor, a ship, a captain to take")
-            strike("me there and a shield to protect me from the dragon's")
-            strike("breath.")
-            strike("I found the three pieces of the map, a ship and a captain,")
-            strike("and the Duke of Lumbridge gave me an anti-dragonbreath")
-            strike("shield.")
-            strike("I sailed to Crandor and killed the dragon. I am a true")
-            strike("champion and have proved myself worthy to wear rune")
-            strike("platemail!")
-        }
+        finishedJournal(
+            buildString {
+                appendLine("The Guildmaster of the Champions' Guild said I could earn the")
+                appendLine("right to wear rune armour if I went on a quest for Oziach, who")
+                appendLine("makes the armour.")
+                appendLine("I spoke to Oziach in Edgeville. He told me to slay the dragon of")
+                appendLine("Crandor island.")
+                appendLine("The Champions' Guild Guildmaster told me I had to find three")
+                appendLine("pieces of a map to Crandor, a ship, a captain to take me there")
+                appendLine("and a shield to protect me from the dragon's breath.")
+                appendLine("I found the piece of the map that was hidden in Melzar's")
+                appendLine("Maze.")
+                appendLine("I found the piece of the map that was hidden beneath Ice")
+                appendLine("Mountain.")
+                appendLine("I found the piece of the map that the goblin, Wormbrain, stole.")
+                appendLine("The Duke of Lumbridge gave me an anti-dragonbreath shield.")
+                if (player.player.foundSecretDoor == 1) {
+                    appendLine("I have found a secret passage leading from Karamja to")
+                    appendLine("Crandor, so I no longer need to worry about finding a")
+                    appendLine("seaworthy ship and captain to take me there.")
+                }
+                appendLine("I sailed to Crandor and killed the dragon. I am now a true")
+                appendLine("champion and have proved myself worthy to wear rune")
+                append("platemail!")
+            },
+            spaced = false,
+            after =
+                listOf(
+                    "<blue>I gained <red>2 Quest Points</red>, <red>18,650 Strength XP</red>, " +
+                        "<red>18,650 Defence XP</red> and the right to wear " +
+                        "<red>rune platebodies</red>.</blue>",
+                ),
+        )
 
     fun stage(player: Player): Int = quest.getQuestStage(player)
 
@@ -653,7 +672,7 @@ class DragonSlayerQuest :
         isCollectingMap(player) && player.oracleInstructions == 0
 
     suspend fun Dialogue.oracleRiddle() {
-        chatPlayer(quiz, "I seek a piece of the map to the island of Crandor.")
+        chatPlayer(neutral, "I seek a piece of the map to the island of Crandor.")
         player.secretTold = 1
         chatNpc(
             neutral,
@@ -687,7 +706,7 @@ class DragonSlayerQuest :
      * Puts [obj] into Thalzar's door. Returns true once the fourth item is in, so the caller
      * opens the door straight away.
      */
-    fun ProtectedAccess.putInMagicDoor(obj: String): Boolean {
+    fun ProtectedAccess.putInMagicDoor(obj: String, slot: Int): Boolean {
         if (!isCollectingMap(player) || isComplete(player) || player.secretTold != 1) {
             // UNVERIFIED: Refusal text before the Oracle riddle (guess).
             mes("Nothing interesting happens.")
@@ -707,7 +726,16 @@ class DragonSlayerQuest :
             mes("Nothing interesting happens.")
             return false
         }
-        if (invDel(inv, obj, 1).failure) {
+        val handIn =
+            if (obj == MIND_BOMB) {
+                if (!inv[slot].isType(MIND_BOMB)) {
+                    return false
+                }
+                invReplaceSlot(inv, slot, 1, beerGlass)
+            } else {
+                invDel(inv, obj, 1)
+            }
+        if (handIn.failure) {
             return false
         }
         when (obj) {

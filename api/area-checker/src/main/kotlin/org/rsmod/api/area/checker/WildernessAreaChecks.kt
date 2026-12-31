@@ -12,7 +12,7 @@ public fun CoordGrid.isInWildernessBasic(): Boolean {
     return x in SURFACE_MIN_X..SURFACE_MAX_X && z in SURFACE_MIN_Z..SURFACE_MAX_Z
 }
 
-private fun CoordGrid.isInWildernessSlayerCave(): Boolean =
+public fun CoordGrid.isInWildernessSlayerCave(): Boolean =
     level in 0..3 && x in SLAYER_CAVE_MIN_X..SLAYER_CAVE_MAX_X && z in SLAYER_CAVE_MIN_Z..SLAYER_CAVE_MAX_Z
 
 private const val SURFACE_MIN_X = 2944

@@ -56,6 +56,7 @@ respawnRate = 0
 "param.attack_anim" = "seq.bear_rework_attack"
 "param.defend_anim" = "seq.bear_rework_defend"
 "param.death_anim" = "seq.bear_rework_death"
+"param.deathanim_delay"=5
 "param.npc_attack_type" = "category.attacktype_slash"
 "param.attackrate" = 4
 "param.dropped_remains" = -1

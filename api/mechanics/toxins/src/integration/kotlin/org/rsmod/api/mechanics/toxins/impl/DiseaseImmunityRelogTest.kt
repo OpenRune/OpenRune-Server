@@ -1,5 +1,7 @@
 package org.rsmod.api.mechanics.toxins.impl
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Test
 import org.rsmod.api.game.process.player.PlayerTimerProcessor
 import org.rsmod.api.mechanics.toxins.PlayerPoisonTimerScript
@@ -25,5 +27,11 @@ class DiseaseImmunityRelogTest {
             player.currentMapClock = mapClock.cycle
             timers.process(player)
             assertFalse(PlayerDisease.hasImmunity(player))
+
+            mapClock.tick()
+            player.currentMapClock = mapClock.cycle
+            timers.process(player)
+            val timerId = PlayerDisease.IMMUNITY_TIMER.asRSCM(RSCMType.TIMER).toShort()
+            assertFalse(player.timerMap.any { it.shortKey == timerId })
         }
 }

@@ -10,6 +10,7 @@ data class Gameframe(
     val resizable: Boolean,
     val isDefault: Boolean,
     val stoneArrangement: Boolean,
+    val mobile: Boolean,
 ) {
     val isGameplay: Boolean
         get() = topLevel != "interface.toplevel_display"

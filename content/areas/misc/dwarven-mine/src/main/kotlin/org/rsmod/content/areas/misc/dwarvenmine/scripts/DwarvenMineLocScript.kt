@@ -39,7 +39,7 @@ constructor(
 
         onOpLoc1(MAGIC_DOOR) { openMagicDoor(it.loc) }
         for (item in MAGIC_DOOR_ITEMS) {
-            onOpLocU(MAGIC_DOOR, item) { useOnMagicDoor(it.loc, item) }
+            onOpLocU(MAGIC_DOOR, item) { useOnMagicDoor(it.loc, item, it.invSlot) }
         }
 
         onOpLoc1("loc.oraclechestshut") { openOracleChest(it.loc) }
@@ -84,9 +84,9 @@ constructor(
         spam("You climb your way through the narrow crevice.")
     }
 
-    private suspend fun ProtectedAccess.useOnMagicDoor(door: BoundLocInfo, item: String) {
+    private suspend fun ProtectedAccess.useOnMagicDoor(door: BoundLocInfo, item: String, slot: Int) {
         arriveDelay()
-        val opens = with(dragonSlayer) { putInMagicDoor(item) }
+        val opens = with(dragonSlayer) { putInMagicDoor(item, slot) }
         if (opens) {
             passMagicDoor(door)
         }

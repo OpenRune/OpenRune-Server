@@ -1,5 +1,6 @@
 package org.rsmod.content.other.treasuretrails
 
+import dev.openrune.rscm.RSCM.asRSCM
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.table.TrailTierRow
@@ -24,11 +25,13 @@ object ClueWatson {
     fun complete(player: Player): Boolean = tiers().all { stored(player, it) }
 
     fun heldSlot(player: Player, tier: TrailTierRow): Int? {
-        val challenges = TrailTiers.challengeObjs(tier.difficulty).map { it.id }.toSet()
+        val sherlockScroll =
+            if (tier.difficulty == TrailTiers.ELITE) "obj.trail_elite_skill_challenge".asRSCM()
+            else null
         return (0 until player.inv.size).firstOrNull { slot ->
             val obj = player.inv[slot] ?: return@firstOrNull false
-            TrailTiers.clueDifficulty(TrailTiers.type(obj.id)) == tier.difficulty ||
-                obj.id in challenges
+            obj.id == sherlockScroll ||
+                TrailTiers.clueDifficulty(TrailTiers.type(obj.id)) == tier.difficulty
         }
     }
 

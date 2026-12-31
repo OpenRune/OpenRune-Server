@@ -112,22 +112,53 @@ constructor(
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line(
-                "I dealt with a creature that escaped from the ruins beneath Cam Torum, and " +
-                    "Attala let me into the city in return."
-            )
-            line(
-                "I set up camps in the ruins for Jessamine's dig and followed a pair of " +
-                    "talismans to Eyatlalli, the nagua that guards the place. It is Neypotzli, " +
-                    "a prison for the Moons of Peril."
-            )
-            line(
-                "Zuma disturbed the seal that holds the Moons. I gathered what Eyatlalli needed " +
-                    "for a ritual and kept all three Moons busy while she repaired it."
-            )
-            line("Eyatlalli has asked me to keep distracting the Moons, and will reward me for it.")
-        }
+        finishedJournal(
+            """
+            I spoke to Zuma, a Priest of Ranul, and Attala, a Dwarven
+            Official, at the entrance to Cam Torum. They were having a
+            disagreement about some sort of Ruins found beneath the
+            city. However, before I could learn more, we were informed
+            that a Creature had escaped from these Ruins.
+            I dealt with the Creature that had escaped from the Ruins and
+            I was granted access to Cam Torum in return. Within the city, I
+            was invited by Jessamine to join her expedition into the
+            Ruins.
+            I entered the Ruins below Cam Torum with Jessamine. Zuma
+            and Attala decided to join the expedition as well. Inside, we
+            found a selection of Murals depicting apocalyptic scenes
+            along with an Inscription. I established some Camps elsewhere
+            in the Ruins while Jessamine worked on deciphering the
+            Inscription.
+            Having deciphered the Inscription, Jessamine revealed the
+            Ruins to be called Neypotzli, with them being built to house
+            some sort of Emissaries using the power of Earth and
+            Streams. To locate the source of this power, Attala suggested
+            I take some Talismans found by Jessamine to Nahta in Cam
+            Torum's Magic Shop.
+            I spoke to Nahta in Cam Torum's Magic Shop and she
+            enchanted the Talismans found by Jessamine. She then sent
+            me to Cam Torum's Blacksmith who finished them off for me.
+            I used the Talismans to find the source of power in Neypotzli.
+            It turned out that this source of power was a creature known
+            as a Nagua. She introduced herself as Eyatlalli and told me
+            that Neypotzli was built to contain three dangerous Nagua
+            called the Moons of Peril. However, before she could tell me
+            more, we were interrupted by a sudden shaking.
+            I returned to the Neypotzli Antechamber to find that Zuma
+            had disturbed the seal keeping the Moons of Peril contained.
+            To restore the seal, I gathered some items for Eyatlalli to use
+            as part of a ritual.
+            Eyatlalli started to perform the ritual to restore the seal
+            keeping the Moons of Peril contained. However, she asked me
+            to directly take them on to keep them distracted until the end
+            of the ritual.
+            I confronted and distracted all three of the Moons of Peril,
+            allowing Eyatlalli to complete the ritual. With the Moons of
+            Peril contained, Cam Torum is now safe. However, Eyatlalli
+            promised me further rewards if I assist her in keeping them
+            imprisoned.
+            """,
+        )
 
     private suspend fun ProtectedAccess.talkTo(npc: Npc) {
         when {

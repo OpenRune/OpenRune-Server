@@ -1,0 +1,93 @@
+[[dbtable.comborune_recipe]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Combination Runes"
+
+[columns]
+talisman = "OBJ"
+
+[[dbrow.mist_from_wateraltar]]
+input = "obj.waterrune"
+statReq = ["stat.runecrafting", 6]
+xp = 80
+output = "obj.mistrune"
+talisman = "obj.water_talisman"
+
+[[dbrow.mist_from_airaltar]]
+input = "obj.airrune"
+statReq = ["stat.runecrafting", 6]
+xp = 85
+output = "obj.mistrune"
+talisman = "obj.air_talisman"
+
+[[dbrow.dust_from_earthaltar]]
+input = "obj.earthrune"
+statReq = ["stat.runecrafting", 10]
+xp = 83
+output = "obj.dustrune"
+talisman = "obj.earth_talisman"
+
+[[dbrow.dust_from_airaltar]]
+input = "obj.airrune"
+statReq = ["stat.runecrafting", 10]
+xp = 90
+output = "obj.dustrune"
+talisman = "obj.air_talisman"
+
+[[dbrow.mud_from_earthaltar]]
+input = "obj.earthrune"
+statReq = ["stat.runecrafting", 13]
+xp = 93
+output = "obj.mudrune"
+talisman = "obj.earth_talisman"
+
+[[dbrow.mud_from_wateraltar]]
+input = "obj.waterrune"
+statReq = ["stat.runecrafting", 13]
+xp = 95
+output = "obj.mudrune"
+talisman = "obj.water_talisman"
+
+[[dbrow.smoke_from_firealtar]]
+input = "obj.firerune"
+statReq = ["stat.runecrafting", 15]
+xp = 85
+output = "obj.smokerune"
+talisman = "obj.fire_talisman"
+
+[[dbrow.smoke_from_airaltar]]
+input = "obj.airrune"
+statReq = ["stat.runecrafting", 15]
+xp = 95
+output = "obj.smokerune"
+talisman = "obj.air_talisman"
+
+[[dbrow.steam_from_firealtar]]
+input = "obj.firerune"
+statReq = ["stat.runecrafting", 19]
+xp = 95
+output = "obj.steamrune"
+talisman = "obj.fire_talisman"
+
+[[dbrow.steam_from_wateraltar]]
+input = "obj.waterrune"
+statReq = ["stat.runecrafting", 19]
+xp = 100
+output = "obj.steamrune"
+talisman = "obj.water_talisman"
+
+[[dbrow.lava_from_firealtar]]
+input = "obj.firerune"
+statReq = ["stat.runecrafting", 23]
+xp = 100
+output = "obj.lavarune"
+talisman = "obj.fire_talisman"
+
+[[dbrow.lava_from_earthaltar]]
+input = "obj.earthrune"
+statReq = ["stat.runecrafting", 23]
+xp = 105
+output = "obj.lavarune"
+talisman = "obj.earth_talisman"

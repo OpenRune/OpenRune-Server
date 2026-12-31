@@ -11,9 +11,15 @@ import org.rsmod.objtx.TransactionResultList
 
 /**
  * [count] of [obj] taken as the cost of a crafted product. With [internal] set, virtual storage
- * holding the item (a coal bag, essence pouches) can pay some or all of the cost.
+ * holding the item (a coal bag, essence pouches) can pay some or all of the cost. With [slot] set,
+ * the inventory pays only with the item in that slot.
  */
-public data class InvCost(val obj: Int, val count: Int, val internal: String? = null)
+public data class InvCost(
+    val obj: Int,
+    val count: Int,
+    val internal: String? = null,
+    val slot: Int? = null,
+)
 
 public data class InvGain(val obj: Int, val count: Int)
 
@@ -23,9 +29,8 @@ public data class InvGain(val obj: Int, val count: Int)
  * at all changes, so inputs are never lost without the outputs and outputs are never created without
  * their inputs.
  *
- * Virtual storage cannot join an inventory transaction, so its share is taken only after the
- * transaction has succeeded and before it commits. Outputs always go to [into], never to virtual
- * storage.
+ * Virtual storage pays its share when the inventory changes commit. Outputs always go to [into],
+ * never to virtual storage. When a cost names its slot, [obj] takes that slot if it is free.
  */
 public fun Player.invConsumeAndAdd(
     inv: Inventory,
@@ -36,7 +41,13 @@ public fun Player.invConsumeAndAdd(
     into: Inventory = inv,
 ): TransactionResultList<InvObj> =
     consumeWith(inv, consume, into) { output ->
-        add(output, obj, count)
+        val freedSlot = if (into === inv) consume.firstNotNullOfOrNull { it.slot } else null
+        insert {
+            this.into = output
+            this.obj = obj
+            this.strictCount = count
+            this.slot = freedSlot ?: 0
+        }
         for (byproduct in byproducts) {
             add(output, byproduct.obj, byproduct.count)
         }
@@ -53,17 +64,29 @@ private fun Player.consumeWith(
     into: Inventory,
     alongside: Transaction<InvObj>.(TransactionInventory<InvObj>) -> Unit,
 ): TransactionResultList<InvObj> {
-    val stored = consume.map { storedShare(inv, it) }
+    var debits: MutableMap<String, Int>? = null
     val separateOutput = into !== inv
     val result =
         invTransaction(inv, if (separateOutput) into else null, autoCommit = false) {
             val target = select(inv)
             val output = if (separateOutput) select(into) else target
-            consume.forEachIndexed { index, cost ->
-                val fromStorage = stored[index]
+            for (cost in consume) {
+                val internal = cost.internal
+                val fromStorage =
+                    if (internal == null) {
+                        0
+                    } else {
+                        val reserved = debits?.get(internal) ?: 0
+                        val share = storedShare(inv, target, cost, internal, reserved)
+                        if (share > 0) {
+                            val pending = debits ?: mutableMapOf<String, Int>().also { debits = it }
+                            pending[internal] = reserved + share
+                        }
+                        share
+                    }
                 val fromInv = cost.count - fromStorage
                 if (fromInv > 0) {
-                    delete(target, cost.obj, fromInv)
+                    delete(target, cost.obj, fromInv, cost.slot)
                 }
                 if (fromStorage > 0) {
                     execute { TransactionResult.Ok(fromStorage, fromStorage) }
@@ -74,32 +97,34 @@ private fun Player.consumeWith(
     if (result.failure) {
         return result
     }
-    consume.forEachIndexed { index, cost -> takeFromStorage(inv, cost, stored[index]) }
+    debits?.let { pending ->
+        result.wrapInventoryCommit { commit ->
+            commit()
+            for ((internal, amount) in pending) {
+                debitVirtualStorage(inv, internal, amount)
+            }
+        }
+    }
     result.commitAll()
     return result
 }
 
-private fun Player.storedShare(inv: Inventory, cost: InvCost): Int {
-    val internal = cost.internal ?: return 0
+private fun Player.storedShare(
+    inv: Inventory,
+    target: TransactionInventory<InvObj>,
+    cost: InvCost,
+    internal: String,
+    reserved: Int,
+): Int {
+    if (cost.count <= 0) return 0
     val storage = cachedPlayerItemStorage
-    if (!storage.isManaged(this, inv, internal)) {
-        return 0
-    }
-    val stored = storage.additionalCount(this, inv, internal)
+    val available = storage.additionalCount(this, inv, internal) - reserved
+    if (available <= 0) return 0
     return when (storage.consumePolicy(this, inv, internal)) {
-        VirtualItemConsumePolicy.StorageFirst -> minOf(cost.count, stored)
+        VirtualItemConsumePolicy.StorageFirst -> minOf(cost.count, available)
         VirtualItemConsumePolicy.InventoryFirst -> {
-            val physical = inv.objs.sumOf { if (it?.id == cost.obj) it.count.toLong() else 0L }
-            (cost.count - physical).coerceIn(0L, stored.toLong()).toInt()
+            val physical = target.image.sumOf { if (it?.id == cost.obj) it.count.toLong() else 0L }
+            (cost.count - physical).coerceIn(0L, available.toLong()).toInt()
         }
     }
-}
-
-private fun Player.takeFromStorage(inv: Inventory, cost: InvCost, amount: Int) {
-    val internal = cost.internal
-    if (internal == null || amount <= 0) {
-        return
-    }
-    val removed = cachedPlayerItemStorage.removeFromStorage(this, inv, internal, amount)
-    check(removed == amount) { "Storage gave $removed of $internal, $amount were counted." }
 }

@@ -1,0 +1,109 @@
+[[dbtable.slayer_gear]]
+isServerOnly = true
+
+[columns]
+tasks = { type = "INT", resolve = "slayer_boss_task" }
+variant = "INT"
+item = "OBJ"
+group = { type = "INT", resolve = "symbol_id" }
+fixed_hit = "INT"
+max_hit = "INT"
+hitpoints_percent = "INT"
+guaranteed = "BOOLEAN"
+penetration = "INT"
+drains = "ENUM"
+first_hit_only = "BOOLEAN"
+repel_message = "STRING"
+
+[[dbrow.slayer_gear_41_1]]
+tasks = 41
+variant = 1
+item = "obj.slayer_nosepeg"
+group = "content.slayer_helmet"
+fixed_hit = 14
+penetration = 100
+drains = "enum.slayer_drain_nose_peg"
+
+[[dbrow.slayer_gear_41_2]]
+tasks = 41
+variant = 2
+item = "obj.slayer_nosepeg"
+group = "content.slayer_helmet"
+drains = "enum.slayer_drain_nose_peg"
+
+[[dbrow.slayer_gear_38_1]]
+tasks = 38
+variant = 1
+item = "obj.slayer_earmuffs"
+group = "content.slayer_helmet"
+fixed_hit = 6
+drains = "enum.slayer_drain_earmuffs"
+
+[[dbrow.slayer_gear_38_2]]
+tasks = 38
+variant = 2
+item = "obj.slayer_earmuffs"
+group = "content.slayer_helmet"
+drains = "enum.slayer_drain_earmuffs"
+
+[[dbrow.slayer_gear_49_1]]
+tasks = 49
+variant = 1
+item = "obj.slayer_facemask"
+group = "content.slayer_helmet"
+fixed_hit = 16
+drains = "enum.slayer_drain_dust_devil"
+
+[[dbrow.slayer_gear_49_2]]
+tasks = 49
+variant = 2
+item = "obj.slayer_facemask"
+group = "content.slayer_helmet"
+drains = "enum.slayer_drain_dust_devil"
+
+[[dbrow.slayer_gear_95_1]]
+tasks = [95, "dbrow.slayer_boss_task_smokedevilboss"]
+variant = 1
+item = "obj.slayer_facemask"
+group = "content.slayer_helmet"
+drains = "enum.slayer_drain_smoke_devil"
+
+[[dbrow.slayer_gear_44_1]]
+tasks = 44
+variant = 1
+group = "content.slayer_mirror_shield"
+drains = "enum.slayer_drain_gaze_cockatrice"
+
+[[dbrow.slayer_gear_43_1]]
+tasks = 43
+variant = 1
+group = "content.slayer_mirror_shield"
+drains = "enum.slayer_drain_gaze_basilisk"
+
+[[dbrow.slayer_gear_43_2]]
+tasks = 43
+variant = 2
+group = "content.slayer_mirror_shield"
+drains = "enum.slayer_drain_gaze_basilisk_knight"
+
+[[dbrow.slayer_gear_61_1]]
+tasks = 61
+variant = 1
+item = "obj.wallbeast_spike_helmet"
+group = "content.slayer_helmet"
+max_hit = 18
+guaranteed = true
+first_hit_only = true
+repel_message = "Your helmet repels the wall beast!"
+
+[[dbrow.slayer_gear_80_1]]
+tasks = 80
+variant = 1
+item = "obj.witchwood_icon"
+hitpoints_percent = 10
+
+[[dbrow.slayer_gear_73_1]]
+tasks = 73
+variant = 1
+item = "obj.slayer_boots"
+max_hit = 15

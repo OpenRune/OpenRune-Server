@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.events.interact.LocUnimplementedEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onProtectedEvent
+import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -15,7 +16,9 @@ import org.rsmod.plugin.scripts.ScriptContext
  *
  * The bundled rows are refreshed by the revision sync workflow or `downloadTransports`.
  */
-class MapTransportScript @Inject constructor(private val table: MapTransportTable) :
+class MapTransportScript
+@Inject
+constructor(private val table: MapTransportTable, private val levers: LeverTeleport) :
     PluginScript() {
     private val logger = InlineLogger()
 
@@ -23,11 +26,11 @@ class MapTransportScript @Inject constructor(private val table: MapTransportTabl
         for ((key, transports) in table.byLocAndOp) {
             val (locId, op) = key
             when (op) {
-                1 -> onProtectedEvent<LocUnimplementedEvents.Op1>(locId) { use(transports) }
-                2 -> onProtectedEvent<LocUnimplementedEvents.Op2>(locId) { use(transports) }
-                3 -> onProtectedEvent<LocUnimplementedEvents.Op3>(locId) { use(transports) }
-                4 -> onProtectedEvent<LocUnimplementedEvents.Op4>(locId) { use(transports) }
-                else -> onProtectedEvent<LocUnimplementedEvents.Op5>(locId) { use(transports) }
+                1 -> onProtectedEvent<LocUnimplementedEvents.Op1>(locId) { use(it.loc, transports) }
+                2 -> onProtectedEvent<LocUnimplementedEvents.Op2>(locId) { use(it.loc, transports) }
+                3 -> onProtectedEvent<LocUnimplementedEvents.Op3>(locId) { use(it.loc, transports) }
+                4 -> onProtectedEvent<LocUnimplementedEvents.Op4>(locId) { use(it.loc, transports) }
+                else -> onProtectedEvent<LocUnimplementedEvents.Op5>(locId) { use(it.loc, transports) }
             }
         }
         logger.debug {
@@ -35,6 +38,13 @@ class MapTransportScript @Inject constructor(private val table: MapTransportTabl
         }
     }
 
-    private suspend fun ProtectedAccess.use(transports: List<MapTransport>) =
-        with(table) { travel(transports) }
+    private suspend fun ProtectedAccess.use(loc: BoundLocInfo, transports: List<MapTransport>) {
+        val transport = MapTransports.pick(transports, player.coords) ?: return
+        val lever = table.lever(transport)
+        if (lever != null) {
+            with(levers) { pull(loc, lever, transport.destination) }
+        } else {
+            with(table) { travel(transports) }
+        }
+    }
 }

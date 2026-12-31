@@ -1,6 +1,6 @@
 [[spawn]]
 npc = "npc.0_53_51_slimey_eel"
-coords = "0_53_51_45_8"
+coords = "0_53_51_47_12"
 
 [[spawn]]
 npc = "npc.0_53_51_slimey_eel"
@@ -12,27 +12,15 @@ coords = "0_53_51_48_16"
 
 [[spawn]]
 npc = "npc.0_53_51_slimey_eel"
-coords = "0_53_51_48_7"
+coords = "0_53_51_48_14"
 
 [[spawn]]
 npc = "npc.0_53_51_slimey_eel"
-coords = "0_53_51_51_8"
+coords = "0_53_51_48_14"
 
 [[spawn]]
 npc = "npc.0_53_51_slimey_eel"
-coords = "0_53_51_53_10"
-
-[[spawn]]
-npc = "npc.0_53_53_slimey_eel"
-coords = "0_53_53_32_17"
-
-[[spawn]]
-npc = "npc.0_53_53_slimey_eel"
-coords = "0_53_53_33_15"
-
-[[spawn]]
-npc = "npc.0_53_53_slimey_eel"
-coords = "0_53_53_33_18"
+coords = "0_53_51_48_14"
 
 [[spawn]]
 npc = "npc.0_53_53_slimey_eel"
@@ -40,11 +28,23 @@ coords = "0_53_53_39_23"
 
 [[spawn]]
 npc = "npc.0_53_53_slimey_eel"
-coords = "0_53_53_42_25"
+coords = "0_53_53_33_15"
 
 [[spawn]]
 npc = "npc.0_53_53_slimey_eel"
-coords = "0_53_53_48_18"
+coords = "0_53_53_39_23"
+
+[[spawn]]
+npc = "npc.0_53_53_slimey_eel"
+coords = "0_53_53_39_23"
+
+[[spawn]]
+npc = "npc.0_53_53_slimey_eel"
+coords = "0_53_53_39_23"
+
+[[spawn]]
+npc = "npc.0_53_53_slimey_eel"
+coords = "0_53_53_39_23"
 
 [[spawn]]
 npc = "npc.0_54_53_slimey_eel"
@@ -136,7 +136,7 @@ coords = "0_57_54_12_60"
 
 [[spawn]]
 npc = "npc.ahoy_oldman"
-coords = "1_56_55_33_24"
+coords = "1_56_55_36_24"
 
 [[spawn]]
 npc = "npc.ahoy_tortured_soul"
@@ -252,11 +252,11 @@ coords = "0_56_55_43_6"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_53_54_62_12"
+coords = "0_53_54_59_21"
 
 [[spawn]]
 npc = "npc.farming_tools_leprechaun"
-coords = "0_56_55_12_4"
+coords = "0_56_55_13_2"
 
 [[spawn]]
 npc = "npc.fever_port_ship_teach"
@@ -308,7 +308,7 @@ coords = "0_53_52_25_57"
 
 [[spawn]]
 npc = "npc.ghast_invis"
-coords = "0_53_52_25_9"
+coords = "0_53_52_30_6"
 
 [[spawn]]
 npc = "npc.ghast_invis"
@@ -392,7 +392,7 @@ coords = "0_53_52_62_18"
 
 [[spawn]]
 npc = "npc.ghast_invis"
-coords = "0_53_52_62_41"
+coords = "0_54_52_1_41"
 
 [[spawn]]
 npc = "npc.ghast_invis"
@@ -428,7 +428,7 @@ coords = "0_53_53_27_21"
 
 [[spawn]]
 npc = "npc.ghast_invis"
-coords = "0_53_53_27_3"
+coords = "0_53_53_31_3"
 
 [[spawn]]
 npc = "npc.ghast_invis"
@@ -572,7 +572,7 @@ coords = "0_54_52_13_40"
 
 [[spawn]]
 npc = "npc.ghast_invis"
-coords = "0_54_52_13_62"
+coords = "0_54_53_16_0"
 
 [[spawn]]
 npc = "npc.ghast_invis"
@@ -644,7 +644,7 @@ coords = "0_54_52_30_52"
 
 [[spawn]]
 npc = "npc.ghast_invis"
-coords = "0_54_52_31_40"
+coords = "0_54_52_35_40"
 
 [[spawn]]
 npc = "npc.ghast_invis"
@@ -916,7 +916,7 @@ coords = "0_54_53_53_29"
 
 [[spawn]]
 npc = "npc.ghast_invis"
-coords = "0_54_53_55_16"
+coords = "0_54_53_60_16"
 
 [[spawn]]
 npc = "npc.ghast_invis"
@@ -924,7 +924,7 @@ coords = "0_54_53_55_5"
 
 [[spawn]]
 npc = "npc.ghast_invis"
-coords = "0_54_53_58_26"
+coords = "0_54_53_62_24"
 
 [[spawn]]
 npc = "npc.ghast_invis"
@@ -936,7 +936,7 @@ coords = "0_54_53_5_14"
 
 [[spawn]]
 npc = "npc.ghast_invis"
-coords = "0_54_53_5_45"
+coords = "0_54_53_2_45"
 
 [[spawn]]
 npc = "npc.ghast_invis"
@@ -960,7 +960,7 @@ coords = "0_54_53_62_7"
 
 [[spawn]]
 npc = "npc.ghast_invis"
-coords = "0_54_53_6_7"
+coords = "0_54_53_9_9"
 
 [[spawn]]
 npc = "npc.ghast_invis"
@@ -976,7 +976,7 @@ coords = "0_54_53_7_56"
 
 [[spawn]]
 npc = "npc.ghast_invis"
-coords = "0_54_53_8_49"
+coords = "0_54_53_5_49"
 
 [[spawn]]
 npc = "npc.ghast_invis"
@@ -1843,10 +1843,6 @@ npc = "npc.ig_seagull"
 coords = "0_57_49_35_50"
 
 [[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_53_52_49_23"
-
-[[spawn]]
 npc = "npc.lesabre_mort_diary"
 coords = "0_54_54_9_22"
 
@@ -2049,10 +2045,6 @@ coords = "0_54_53_11_18"
 [[spawn]]
 npc = "npc.mmsnailpoint_yellow"
 coords = "0_54_53_24_32"
-
-[[spawn]]
-npc = "npc.mmsnailpoint_yellow"
-coords = "0_54_53_28_50"
 
 [[spawn]]
 npc = "npc.mmsnailpoint_yellow"
@@ -2611,30 +2603,6 @@ npc = "npc.nasty_tree_swamp"
 coords = "0_56_54_46_33"
 
 [[spawn]]
-npc = "npc.ramble_easy_fighter"
-coords = "0_53_54_43_31"
-
-[[spawn]]
-npc = "npc.ramble_easy_mage"
-coords = "0_53_54_43_31"
-
-[[spawn]]
-npc = "npc.ramble_hard_fighter"
-coords = "0_53_54_43_29"
-
-[[spawn]]
-npc = "npc.ramble_hard_ranger"
-coords = "0_53_54_44_30"
-
-[[spawn]]
-npc = "npc.ramble_med_mage"
-coords = "0_53_54_45_31"
-
-[[spawn]]
-npc = "npc.ramble_med_ranger"
-coords = "0_53_54_43_31"
-
-[[spawn]]
 npc = "npc.ramble_multi_easy_fighter"
 coords = "0_53_54_41_30"
 
@@ -2707,10 +2675,6 @@ npc = "npc.route_curpile_fyod"
 coords = "0_54_53_52_48"
 
 [[spawn]]
-npc = "npc.route_curpile_fyod_child"
-coords = "0_54_53_52_49"
-
-[[spawn]]
 npc = "npc.sailing_transport_trader_stan_crew_man2"
 coords = "0_57_54_53_47"
 
@@ -2724,7 +2688,7 @@ coords = "0_55_53_12_54"
 
 [[spawn]]
 npc = "npc.salamander_green"
-coords = "0_55_53_17_53"
+coords = "0_55_53_18_57"
 
 [[spawn]]
 npc = "npc.salamander_green"
@@ -2736,7 +2700,7 @@ coords = "0_55_53_27_50"
 
 [[spawn]]
 npc = "npc.salamander_green"
-coords = "0_55_53_29_45"
+coords = "0_55_53_28_48"
 
 [[spawn]]
 npc = "npc.salamander_green"
@@ -2960,15 +2924,7 @@ coords = "0_56_54_44_17"
 
 [[spawn]]
 npc = "npc.small_bat"
-coords = "0_56_54_4_16"
-
-[[spawn]]
-npc = "npc.small_bat"
 coords = "0_56_54_52_10"
-
-[[spawn]]
-npc = "npc.small_bat"
-coords = "0_56_54_55_54"
 
 [[spawn]]
 npc = "npc.spider_that_spawns_vampyres"
@@ -2976,15 +2932,11 @@ coords = "0_55_54_46_1"
 
 [[spawn]]
 npc = "npc.spider_that_spawns_vampyres"
-coords = "0_55_54_47_47"
-
-[[spawn]]
-npc = "npc.spider_that_spawns_vampyres"
 coords = "0_56_54_13_33"
 
 [[spawn]]
 npc = "npc.spider_that_spawns_vampyres"
-coords = "0_56_54_27_6"
+coords = "0_56_54_29_9"
 
 [[spawn]]
 npc = "npc.spider_that_spawns_vampyres"
@@ -2992,7 +2944,7 @@ coords = "0_56_54_36_44"
 
 [[spawn]]
 npc = "npc.spider_that_spawns_vampyres"
-coords = "0_56_54_52_28"
+coords = "0_56_54_48_25"
 
 [[spawn]]
 npc = "npc.swampcrab_inactive"
@@ -3128,19 +3080,11 @@ coords = "0_56_54_13_23"
 
 [[spawn]]
 npc = "npc.vampire_juve"
-coords = "0_56_54_1_22"
-
-[[spawn]]
-npc = "npc.vampire_juve"
 coords = "0_56_54_23_10"
 
 [[spawn]]
 npc = "npc.vampire_juve"
 coords = "0_56_54_2_24"
-
-[[spawn]]
-npc = "npc.vampire_juve"
-coords = "0_56_54_2_40"
 
 [[spawn]]
 npc = "npc.vampire_juve"
@@ -3192,10 +3136,6 @@ coords = "0_55_54_17_40"
 
 [[spawn]]
 npc = "npc.vampire_leech"
-coords = "0_55_54_25_46"
-
-[[spawn]]
-npc = "npc.vampire_leech"
 coords = "0_55_54_26_6"
 
 [[spawn]]
@@ -3216,19 +3156,7 @@ coords = "0_55_54_40_6"
 
 [[spawn]]
 npc = "npc.vampire_leech"
-coords = "0_55_54_46_27"
-
-[[spawn]]
-npc = "npc.vampire_leech"
 coords = "0_55_54_47_18"
-
-[[spawn]]
-npc = "npc.vampire_leech"
-coords = "0_55_54_52_36"
-
-[[spawn]]
-npc = "npc.vampire_leech"
-coords = "0_55_54_54_51"
 
 [[spawn]]
 npc = "npc.vampire_leech"
@@ -3428,7 +3356,7 @@ coords = "0_54_54_13_14"
 
 [[spawn]]
 npc = "npc.willothewisp"
-coords = "0_54_54_14_13"
+coords = "0_54_54_11_11"
 
 [[spawn]]
 npc = "npc.willothewisp"
@@ -3440,7 +3368,7 @@ coords = "0_54_54_23_55"
 
 [[spawn]]
 npc = "npc.willothewisp"
-coords = "0_54_54_24_12"
+coords = "0_54_54_27_12"
 
 [[spawn]]
 npc = "npc.willothewisp"
@@ -3496,7 +3424,7 @@ coords = "0_54_54_50_59"
 
 [[spawn]]
 npc = "npc.willothewisp"
-coords = "0_54_54_51_59"
+coords = "0_54_54_48_59"
 
 [[spawn]]
 npc = "npc.willothewisp"
@@ -4309,20 +4237,12 @@ npc = "npc.rat"
 coords = "0_54_50_60_22"
 
 [[spawn]]
-npc = "npc.templetrek_child_hard"
-coords = "0_54_50_24_37"
-
-[[spawn]]
-npc = "npc.templetrek_man_med"
-coords = "0_54_50_24_37"
-
-[[spawn]]
 npc = "npc.templetrek_multi_child_hard"
 coords = "0_54_50_19_35"
 
 [[spawn]]
 npc = "npc.templetrek_multi_man_med"
-coords = "0_54_50_24_37"
+coords = "0_54_50_32_29"
 
 [[spawn]]
 npc = "npc.templetrek_multi_oldman_hard"
@@ -4339,22 +4259,6 @@ coords = "0_54_50_24_41"
 [[spawn]]
 npc = "npc.templetrek_multi_woman_med"
 coords = "0_54_50_23_37"
-
-[[spawn]]
-npc = "npc.templetrek_oldman_hard"
-coords = "0_54_50_24_37"
-
-[[spawn]]
-npc = "npc.templetrek_retired_man_easy"
-coords = "0_54_50_26_36"
-
-[[spawn]]
-npc = "npc.templetrek_retired_soldier_easy"
-coords = "0_54_50_25_37"
-
-[[spawn]]
-npc = "npc.templetrek_woman_med"
-coords = "0_54_50_26_36"
 
 ## Canifis
 
@@ -4411,20 +4315,8 @@ npc = "npc.fourdiamonds_vampire_lord"
 coords = "0_54_54_41_22"
 
 [[spawn]]
-npc = "npc.nightmare_sleepwalker_pre4_canifis"
-coords = "0_54_54_39_45"
-
-[[spawn]]
 npc = "npc.poh_taxidermist"
 coords = "0_54_54_24_28"
-
-[[spawn]]
-npc = "npc.slayer_master_2_achtryn_vis"
-coords = "0_54_54_55_53"
-
-[[spawn]]
-npc = "npc.slayer_master_2_mazchna"
-coords = "0_54_54_55_53"
 
 [[spawn]]
 npc = "npc.werewolfshopkeeper1"
@@ -4484,7 +4376,7 @@ coords = "0_54_54_53_56"
 
 [[spawn]]
 npc = "npc.willothewisp"
-coords = "0_54_54_55_32"
+coords = "0_54_54_59_33"
 
 [[spawn]]
 npc = "npc.willothewisp"
@@ -4511,10 +4403,6 @@ coords = "0_54_54_34_18"
 [[spawn]]
 npc = "npc.canafis_man5"
 coords = "0_54_54_39_20"
-
-[[spawn]]
-npc = "npc.canafis_stranger"
-coords = "0_54_54_47_21"
 
 [[spawn]]
 npc = "npc.canafis_woman10"
@@ -4600,10 +4488,6 @@ coords = "1_58_52_7_31"
 
 [[spawn]]
 npc = "npc.slepe_damien"
-coords = "1_58_52_6_30"
-
-[[spawn]]
-npc = "npc.slepe_damien_vis"
 coords = "1_58_52_6_30"
 
 ## Darkmeyer
@@ -4880,7 +4764,7 @@ coords = "0_56_52_14_25"
 
 [[spawn]]
 npc = "npc.darkm_bloodveld_pet"
-coords = "0_56_52_20_17"
+coords = "0_56_52_12_9"
 
 [[spawn]]
 npc = "npc.darkm_buyer_1"
@@ -5065,10 +4949,6 @@ npc = "npc.fenk_fenkenstrain_in_tower"
 coords = "2_55_55_29_35"
 
 [[spawn]]
-npc = "npc.fenk_gardener"
-coords = "0_55_55_29_43"
-
-[[spawn]]
 npc = "npc.fenk_gardener_multi_2"
 coords = "0_55_55_31_41"
 
@@ -5244,7 +5124,7 @@ coords = "0_56_50_46_61"
 
 [[spawn]]
 npc = "npc.myq3_dog_stray_02"
-coords = "0_56_51_52_20"
+coords = "0_56_51_52_23"
 
 [[spawn]]
 npc = "npc.myq3_dog_stray_02"
@@ -5568,7 +5448,7 @@ coords = "0_56_51_43_17"
 
 [[spawn]]
 npc = "npc.myreque_pt3_male_citizen7"
-coords = "0_56_51_47_61"
+coords = "0_56_51_47_58"
 
 [[spawn]]
 npc = "npc.myreque_pt3_male_citizen8"
@@ -5904,7 +5784,7 @@ coords = "0_56_50_47_25"
 
 [[spawn]]
 npc = "npc.sanguinesti_old_man_ral"
-coords = "0_56_50_18_9"
+coords = "0_56_50_21_9"
 
 [[spawn]]
 npc = "npc.tob_door_guard"
@@ -5935,10 +5815,6 @@ coords = "0_54_51_46_13"
 [[spawn]]
 npc = "npc.mort_afflicted_man"
 coords = "0_54_51_55_36"
-
-[[spawn]]
-npc = "npc.mort_afflicted_man"
-coords = "0_54_51_61_21"
 
 [[spawn]]
 npc = "npc.mort_afflicted_man2"
@@ -6742,7 +6618,7 @@ coords = "3_53_155_48_8"
 
 [[spawn]]
 npc = "npc.slayer_cave_gargoyle"
-coords = "3_53_155_52_11"
+coords = "3_53_155_44_18"
 
 [[spawn]]
 npc = "npc.slayer_nechryael_strongholdcave"
@@ -6837,10 +6713,6 @@ npc = "npc.ahoy_ghost_innkeeper"
 coords = "0_57_54_33_40"
 
 [[spawn]]
-npc = "npc.ahoy_ghost_protestor"
-coords = "0_57_54_12_43"
-
-[[spawn]]
 npc = "npc.ahoy_ghost_sailor"
 coords = "0_57_54_38_47"
 
@@ -6911,30 +6783,6 @@ coords = "0_57_54_30_54"
 [[spawn]]
 npc = "npc.deadman_banker_ahoy_north"
 coords = "0_57_54_42_8"
-
-[[spawn]]
-npc = "npc.deadman_guard_portphas"
-coords = "0_57_54_12_47"
-
-[[spawn]]
-npc = "npc.deadman_guard_portphas"
-coords = "0_57_54_16_32"
-
-[[spawn]]
-npc = "npc.deadman_guard_portphas"
-coords = "0_57_54_19_13"
-
-[[spawn]]
-npc = "npc.deadman_guard_portphas"
-coords = "0_57_54_33_46"
-
-[[spawn]]
-npc = "npc.deadman_guard_portphas"
-coords = "0_57_54_36_30"
-
-[[spawn]]
-npc = "npc.deadman_guard_portphas"
-coords = "0_57_54_49_17"
 
 [[spawn]]
 npc = "npc.fever_teach"
@@ -7017,10 +6865,6 @@ coords = "0_58_51_17_38"
 [[spawn]]
 npc = "npc.slepe_bartender"
 coords = "0_58_51_38_32"
-
-[[spawn]]
-npc = "npc.slepe_bartender_roy"
-coords = "0_58_51_37_34"
 
 [[spawn]]
 npc = "npc.slepe_child_female_1"
@@ -7410,3 +7254,18 @@ coords = "0_57_50_25_23"
 
 ## Ver Sinhaza End
 
+[[spawn]]
+npc = "npc.salamander_green"
+coords = "0_55_53_43_53"
+
+[[spawn]]
+npc = "npc.salamander_green"
+coords = "0_55_53_44_49"
+
+[[spawn]]
+npc = "npc.willothewisp"
+coords = "0_54_54_59_47"
+
+[[spawn]]
+npc = "npc.slayer_master_2"
+coords = "0_54_54_55_53"

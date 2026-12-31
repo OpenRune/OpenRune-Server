@@ -1,0 +1,89 @@
+[[dbtable.gnome_cooking_cocktails]]
+isServerOnly = true
+
+[columns]
+cuisine = "INT"
+mixed = "OBJ"
+poured = "OBJ"
+mixed_text = "STRING"
+pour_xp = "INT"
+garnish = "OBJ"
+unheated = "OBJ"
+heated = "OBJ"
+heat_xp = "INT"
+plain = "OBJ"
+topped = "OBJ"
+topping = "OBJ"
+top_xp = "INT"
+
+# Garnishes go in while pouring. The two drinks that need a range are poured as something else and
+# take their toppings before (drunk dragon) or after (choc saturday) the heating.
+# UNVERIFIED: the mixing texts of the choc saturday, the drunk dragon and the blurberry special
+# follow the recorded ones.
+[[dbrow.gnome_cooking_cocktail_0]]
+cuisine = 0
+mixed = "obj.aluft_shaker_fruit_blast"
+poured = "obj.fruit_blast"
+mixed_text = "You just need to pour this into an empty cocktail glass and garnish with sliced lemon before serving."
+pour_xp = 20
+garnish = "obj.lemon_slices"
+
+[[dbrow.gnome_cooking_cocktail_1]]
+cuisine = 1
+mixed = "obj.aluft_shaker_pineapple_punch"
+poured = "obj.pineapple_punch"
+mixed_text = "You just need to pour this into an empty cocktail glass and garnish with lime chunks, pineapple chunks and a slice of orange before serving."
+pour_xp = 40
+garnish = ["obj.lime_chunks", "obj.pineapple_chunks", "obj.orange_slices"]
+
+[[dbrow.gnome_cooking_cocktail_2]]
+cuisine = 2
+mixed = "obj.aluft_shaker_wizzard_blizzard"
+poured = "obj.wizard_blizzard"
+mixed_text = "You just need to pour this into an empty cocktail glass and garnish with diced pineapple and a sliced lime before serving."
+pour_xp = 80
+garnish = ["obj.pineapple_chunks", "obj.lime_slices"]
+
+[[dbrow.gnome_cooking_cocktail_3]]
+cuisine = 3
+mixed = "obj.aluft_shaker_sgg"
+poured = "obj.sgg"
+mixed_text = "You just need to pour this into an empty cocktail glass and garnish with a sliced lime and Equa leaves before serving."
+pour_xp = 90
+garnish = ["obj.lime_slices", "obj.equa_leaves"]
+
+[[dbrow.gnome_cooking_cocktail_6]]
+cuisine = 6
+mixed = "obj.aluft_shaker_blurberry_special"
+poured = "obj.blurberry_special"
+mixed_text = "You just need to pour this into an empty cocktail glass and garnish with lemon chunks, orange chunks, a sliced lime and Equa leaves before serving."
+pour_xp = 150
+garnish = ["obj.lemon_chunks", "obj.orange_chunks", "obj.lime_slices", "obj.equa_leaves"]
+
+[[dbrow.gnome_cooking_cocktail_4]]
+cuisine = 4
+mixed = "obj.aluft_shaker_drunk_dragon"
+poured = "obj.aluft_shaker_drunk_dragon_prefinish"
+mixed_text = "You just need to pour this into an empty cocktail glass, garnish with diced pineapple and cream and heat it before serving."
+pour_xp = 0
+unheated = "obj.aluft_shaker_drunk_dragon_preheat"
+heated = "obj.drunk_dragon"
+heat_xp = 130
+plain = "obj.aluft_shaker_drunk_dragon_prefinish"
+topped = "obj.aluft_shaker_drunk_dragon_preheat"
+topping = ["obj.pineapple_chunks", "obj.pot_of_cream"]
+top_xp = 0
+
+[[dbrow.gnome_cooking_cocktail_5]]
+cuisine = 5
+mixed = "obj.aluft_shaker_choc_saturday"
+poured = "obj.aluft_shaker_choc_saturday_preheat"
+mixed_text = "You just need to pour this into an empty cocktail glass, heat it and garnish with cream and chocolate dust before serving."
+pour_xp = 0
+unheated = "obj.aluft_shaker_choc_saturday_preheat"
+heated = "obj.aluft_shaker_choc_saturday_heated"
+heat_xp = 0
+plain = "obj.aluft_shaker_choc_saturday_heated"
+topped = "obj.chocolate_saturday"
+topping = ["obj.chocolate_dust", "obj.pot_of_cream"]
+top_xp = 140

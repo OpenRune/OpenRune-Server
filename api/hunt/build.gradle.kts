@@ -12,4 +12,6 @@ dependencies {
     implementation(projects.engine.game)
     implementation(projects.engine.map)
     implementation(projects.engine.module)
+    testImplementation(projects.engine.events)
+    testImplementation(projects.engine.routefinder)
 }

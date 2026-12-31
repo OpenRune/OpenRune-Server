@@ -1,0 +1,36 @@
+id = "Magic axe Catacombs of Kourend"
+npcs = ["npc.kourend_magicaxe"]
+
+[main]
+total = 500
+name = "Magic axe Catacombs of Kourend"
+
+[[main.entries]]
+weight = 475
+obj = "obj.iron_battleaxe"
+count = 1
+
+[[main.entries]]
+weight = 10
+obj = "obj.steel_battleaxe"
+count = 1
+
+[[main.entries]]
+weight = 10
+obj = "obj.mithril_battleaxe"
+count = 1
+
+[[main.entries]]
+weight = 4
+obj = "obj.adamant_battleaxe"
+count = 1
+
+[[main.entries]]
+weight = 1
+obj = "obj.rune_battleaxe"
+count = 1
+
+[[tertiary]]
+numerator = 1
+denominator = 243
+clue = "medium"

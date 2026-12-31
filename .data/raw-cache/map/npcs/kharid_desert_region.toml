@@ -29,32 +29,12 @@ npc = "npc.al_the_camel"
 coords = "0_51_49_10_31"
 
 [[spawn]]
-npc = "npc.ali_the_farmer"
-coords = "0_51_49_41_62"
-
-[[spawn]]
 npc = "npc.ali_the_farmer_multinpc"
 coords = "0_51_49_42_61"
 
 [[spawn]]
-npc = "npc.ali_the_guard"
-coords = "0_51_49_41_62"
-
-[[spawn]]
-npc = "npc.ali_the_smith"
-coords = "0_51_49_41_62"
-
-[[spawn]]
-npc = "npc.ali_the_tailor"
-coords = "0_51_49_37_62"
-
-[[spawn]]
 npc = "npc.ali_the_tailor_multinpc"
 coords = "0_51_50_39_4"
-
-[[spawn]]
-npc = "npc.alice_the_camel"
-coords = "0_51_50_19_0"
 
 [[spawn]]
 npc = "npc.alice_the_camel_multinpc"
@@ -257,10 +237,6 @@ npc = "npc.camel"
 coords = "0_51_51_46_5"
 
 [[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_51_51_28_1"
-
-[[spawn]]
 npc = "npc.imp"
 coords = "0_51_51_35_9"
 
@@ -286,7 +262,7 @@ coords = "0_51_51_35_24"
 
 [[spawn]]
 npc = "npc.scorpion"
-coords = "0_51_51_36_51"
+coords = "0_51_51_34_39"
 
 [[spawn]]
 npc = "npc.scorpion"
@@ -315,14 +291,6 @@ coords = "0_49_46_42_42"
 [[spawn]]
 npc = "npc.capt_siad"
 coords = "1_51_47_27_24"
-
-[[spawn]]
-npc = "npc.capt_siad_vis"
-coords = "1_51_47_27_25"
-
-[[spawn]]
-npc = "npc.escaped_slave"
-coords = "0_51_47_39_17"
 
 [[spawn]]
 npc = "npc.mining_cart_driver"
@@ -475,10 +443,6 @@ coords = "0_54_48_26_12"
 [[spawn]]
 npc = "npc.agrith_sandstorm"
 coords = "0_54_48_33_30"
-
-[[spawn]]
-npc = "npc.agrith_sandy"
-coords = "0_54_48_15_26"
 
 [[spawn]]
 npc = "npc.bcs_maisa_camp"
@@ -669,10 +633,6 @@ npc = "npc.hunting_bird_desert"
 coords = "0_53_49_8_13"
 
 [[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_53_48_16_53"
-
-[[spawn]]
 npc = "npc.kalphite_oldman"
 coords = "0_50_48_27_34"
 
@@ -738,7 +698,7 @@ coords = "0_53_48_22_3"
 
 [[spawn]]
 npc = "npc.salamander_orange"
-coords = "0_53_48_23_8"
+coords = "0_53_48_19_6"
 
 [[spawn]]
 npc = "npc.salamander_orange"
@@ -759,10 +719,6 @@ coords = "0_49_44_2_47"
 [[spawn]]
 npc = "npc.shadow_maj_multi_scout4"
 coords = "0_51_48_37_28"
-
-[[spawn]]
-npc = "npc.shadow_maj_scout4"
-coords = "0_51_48_40_37"
 
 [[spawn]]
 npc = "npc.slayer_lizard_large1_green"
@@ -1679,10 +1635,6 @@ npc = "npc.enakh_aristarchus"
 coords = "0_52_46_10_17"
 
 [[spawn]]
-npc = "npc.enakh_lazim"
-coords = "0_49_45_55_46"
-
-[[spawn]]
 npc = "npc.enakh_lazim_statue_east_multinpc"
 coords = "0_49_45_55_46"
 
@@ -1771,10 +1723,6 @@ npc = "npc.feud_menap_boss"
 coords = "0_52_46_6_12"
 
 [[spawn]]
-npc = "npc.feud_menap_boss_vis"
-coords = "0_52_46_6_12"
-
-[[spawn]]
 npc = "npc.feud_villager_multi_2"
 coords = "0_52_46_14_10"
 
@@ -1784,7 +1732,7 @@ coords = "0_49_46_23_37"
 
 [[spawn]]
 npc = "npc.fourdiamonds_elder"
-coords = "0_49_46_49_39"
+coords = "0_49_46_49_35"
 
 [[spawn]]
 npc = "npc.fourdiamonds_indiana"
@@ -1996,10 +1944,6 @@ coords = "0_53_45_36_30"
 
 [[spawn]]
 npc = "npc.secret_ghost4"
-coords = "0_49_46_26_38"
-
-[[spawn]]
-npc = "npc.secret_ghost_thief"
 coords = "0_49_46_26_38"
 
 [[spawn]]
@@ -2401,16 +2345,8 @@ npc = "npc.pvpa_guard_2"
 coords = "0_51_50_61_57"
 
 [[spawn]]
-npc = "npc.pvpa_guard_2_model"
-coords = "0_51_50_61_54"
-
-[[spawn]]
 npc = "npc.pvpa_guard_3"
 coords = "0_52_51_14_4"
-
-[[spawn]]
-npc = "npc.pvpa_guard_3_model"
-coords = "0_52_51_13_6"
 
 [[spawn]]
 npc = "npc.pvpa_guard_4"
@@ -2633,10 +2569,6 @@ npc = "npc.feud_bandit_boss"
 coords = "0_52_46_25_58"
 
 [[spawn]]
-npc = "npc.feud_bandit_boss_vis"
-coords = "0_52_46_27_56"
-
-[[spawn]]
 npc = "npc.feud_bjseller"
 coords = "0_52_46_22_27"
 
@@ -2691,10 +2623,6 @@ coords = "0_52_46_24_14"
 [[spawn]]
 npc = "npc.feud_street_urchin"
 coords = "0_52_46_27_28"
-
-[[spawn]]
-npc = "npc.feud_street_urchin"
-coords = "0_52_46_32_26"
 
 [[spawn]]
 npc = "npc.feud_street_urchin"
@@ -3159,36 +3087,12 @@ npc = "npc.contact_market_dagger_multi"
 coords = "0_51_43_32_53"
 
 [[spawn]]
-npc = "npc.deadman_guard_sophanem"
-coords = "0_51_43_20_54"
-
-[[spawn]]
-npc = "npc.deadman_guard_sophanem"
-coords = "0_51_43_25_32"
-
-[[spawn]]
-npc = "npc.deadman_guard_sophanem"
-coords = "0_51_43_31_6"
-
-[[spawn]]
-npc = "npc.deadman_guard_sophanem"
-coords = "0_51_43_40_39"
-
-[[spawn]]
-npc = "npc.deadman_guard_sophanem"
-coords = "0_51_43_41_52"
-
-[[spawn]]
-npc = "npc.deadman_guard_sophanem"
-coords = "0_51_43_45_27"
-
-[[spawn]]
 npc = "npc.death_growncat_black_sophanem"
 coords = "0_51_43_35_34"
 
 [[spawn]]
 npc = "npc.ics_little_cat"
-coords = "0_51_43_34_5"
+coords = "0_51_43_48_14"
 
 [[spawn]]
 npc = "npc.ics_little_linen1"
@@ -3347,78 +3251,6 @@ npc = "npc.ics_little_plague_frog"
 coords = "0_51_43_9_53"
 
 [[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_10_46"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_10_47"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_10_50"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_10_52"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_11_43"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_11_44"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_11_46"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_13_0"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_13_1"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_13_4"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_13_5"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_14_0"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_14_1"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_14_2"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_14_3"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_8_50"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_9_50"
-
-[[spawn]]
-npc = "npc.ics_little_plague_frog_vis"
-coords = "0_51_43_9_53"
-
-[[spawn]]
 npc = "npc.ics_little_priest"
 coords = "0_51_43_16_12"
 
@@ -3445,10 +3277,6 @@ coords = "0_51_43_57_9"
 [[spawn]]
 npc = "npc.ics_little_spectre"
 coords = "0_51_43_25_31"
-
-[[spawn]]
-npc = "npc.ics_little_spectre_vis"
-coords = "0_51_43_26_33"
 
 [[spawn]]
 npc = "npc.ics_little_sphinx"
@@ -3487,10 +3315,6 @@ npc = "npc.ntk_tarik"
 coords = "0_51_43_25_35"
 
 ## Sophanem Building Floors
-
-[[spawn]]
-npc = "npc.contact_stone_mason"
-coords = "0_51_43_50_5"
 
 [[spawn]]
 npc = "npc.contact_stone_mason_multi"
@@ -3750,3 +3574,10 @@ coords = "0_54_47_54_16"
 
 ## Uzer Oasis End
 
+[[spawn]]
+npc = "npc.salamander_orange"
+coords = "0_53_48_20_12"
+
+[[spawn]]
+npc = "npc.salamander_orange"
+coords = "0_53_48_22_14"

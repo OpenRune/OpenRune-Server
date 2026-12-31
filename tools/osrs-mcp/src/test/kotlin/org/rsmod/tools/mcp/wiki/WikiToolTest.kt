@@ -52,9 +52,8 @@ class WikiToolTest {
             val service = WikiTool(wikiProvider = { WikiClient(client, mapper, "https://example.test/api.php") })
             val output = service.wikiSearch("lumbridge", 2)
 
-            assertContains(output, "Found 2 results for 'lumbridge'")
+            assertContains(output, "wiki-only")
             assertContains(output, "Lumbridge")
-            assertContains(output, "https://oldschool.runescape.wiki/w/Lumbridge")
             assertContains(output, "Starter town near the River Lum.")
         }
     }
@@ -91,9 +90,10 @@ class WikiToolTest {
             val service = WikiTool(wikiProvider = { WikiClient(client, mapper, "https://example.test/api.php") })
             val output = service.wikiPage("Lumbridge", 1000)
 
-            assertContains(output, "Title: Lumbridge")
-            assertContains(output, "URL: https://oldschool.runescape.wiki/w/Lumbridge")
-            assertContains(output, "Lumbridge is a city. It has a castle.")
+            assertContains(output, "wiki-only")
+            assertContains(output, "Lumbridge")
+            assertContains(output, "Lumbridge is a city.")
+            assertContains(output, "It has a castle.")
         }
     }
 
@@ -126,6 +126,57 @@ class WikiToolTest {
 
             assertEquals(50, page.text.length)
             assertContains(page.text, "...")
+        }
+    }
+
+    @Test
+    fun `wiki_history lists revisions with timestamps`() = runBlocking {
+        val engine =
+            MockEngine { request ->
+                val action = request.url.parameters["action"]
+                if (action == "query") {
+                    respond(
+                        content =
+                            """
+                            {
+                              "query": {
+                                "pages": [
+                                  {
+                                    "title": "Lumbridge",
+                                    "revisions": [
+                                      {
+                                        "revid": 99,
+                                        "timestamp": "2026-01-02T03:04:05Z",
+                                        "user": "Editor",
+                                        "comment": "Updated shops"
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            }
+                            """.trimIndent(),
+                        status = HttpStatusCode.OK,
+                        headers =
+                            headersOf(
+                                HttpHeaders.ContentType,
+                                ContentType.Application.Json.toString(),
+                            ),
+                    )
+                } else {
+                    error("Unexpected action: $action")
+                }
+            }
+
+        HttpClient(engine).use { client ->
+            val service =
+                WikiTool(
+                    wikiProvider = { WikiClient(client, mapper, "https://example.test/api.php") },
+                )
+            val output = service.wikiHistory("Lumbridge", 5)
+            assertContains(output, "wiki-only")
+            assertContains(output, "2026-01-02T03:04:05Z rev 99 Editor")
+            assertContains(output, "Updated shops")
         }
     }
 
@@ -173,11 +224,11 @@ class WikiToolTest {
             val service = WikiTool(wikiProvider = { WikiClient(client, mapper, "https://example.test/api.php") })
             val output = service.wikiNpcSpawns(title = "Cave kraken", npcName = "Kraken", location = "Kraken Cove")
 
-            assertContains(output, "Found 1 spawn entries")
+            assertContains(output, "1 spawns")
             assertContains(output, "Kraken")
-            assertContains(output, "Location: Kraken Cove")
-            assertContains(output, "Spawn count: 2")
-            assertContains(output, "x:2245,y:10026|x:2246,y:10013")
+            assertContains(output, "Kraken Cove")
+            assertContains(output, "n=2")
+            assertContains(output, "2245,10026|2246,10013")
         }
     }
 
@@ -204,10 +255,8 @@ class WikiToolTest {
 
             val output = service.gamevalSearch(query = "testbeast", table = "npc", id = null, limit = 2)
 
-            assertContains(output, "Found 3 gameval matches; showing 2")
-            assertContains(output, "npc.testbeast = 1234")
-            assertContains(output, "Results truncated. Increase 'limit' to see more.")
-            assertContains(output, "rerun with an exact key")
+            assertContains(output, "2/3")
+            assertContains(output, "npc.testbeast=1234")
         }
     }
 

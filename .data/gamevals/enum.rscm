@@ -168,3 +168,7 @@ potionstore_unfinished=4829
 mm_mixer_transition_seqs=65210
 omnishop_currency_varps=65211
 omnishop_currency_varbits=65212
+nex_prison_essence=65310
+zarosian_items=65311
+fremennik_name_prefixes=65467
+fremennik_name_suffixes=65468

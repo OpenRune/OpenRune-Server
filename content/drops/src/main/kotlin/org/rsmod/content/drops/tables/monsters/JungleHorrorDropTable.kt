@@ -6,8 +6,8 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
+import org.rsmod.api.droptable.dropRollable
 import org.rsmod.api.droptable.nothing
-import org.rsmod.api.droptable.ringNothing
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
@@ -32,21 +32,20 @@ public val jungleHorrorDropTable: RSDropTable<Player, DropRollItem> = RSDropTabl
         9 weight "obj.cert_teak_logs" count 3
         3 weight "obj.mahogany_logs" count 1
         8 weight "obj.pineapple" count 2
-        5 weight "obj.bones" count 1 condition { player ->
-            // Drops Need Manual: Always dropped with big bones
-             true
-        }
-        3 weight "obj.big_bones" count 1
-        2 weight "obj.big_bones" count 3
-        2 weight ringNothing()
+        3 weight dropRollable(DropRollItem("obj.big_bones", 1, bonusDrops = listOf(
+            DropRollItem("obj.bones", 1),
+        )))
+        2 weight dropRollable(DropRollItem("obj.big_bones", 3, bonusDrops = listOf(
+            DropRollItem("obj.bones", 1),
+        )))
+        2 weight nothing()
 
         6 weight SharedDropTables.herb
         1 weight SharedDropTables.gem
-        // Pool padding (F2P drops removed / subtable access missing from wiki parse)
-        10 weight nothing()
+        15 weight SharedDropTables.allotmentSeed
     },
     tertiaries = rsPlayerTertiaryTable {
-        1 outOf 40 weight "obj.arceuus_corpse_horror" count 1
+        1 outOf 40 weight "obj.arceuus_corpse_horror_initial" count 1
         1 outOf 121 chance clue(ClueTier.Medium)
     },
 )

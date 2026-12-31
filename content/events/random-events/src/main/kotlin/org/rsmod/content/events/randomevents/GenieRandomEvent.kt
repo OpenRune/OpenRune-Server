@@ -28,7 +28,7 @@ import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.server.config.ServerConfig
-import org.rsmod.content.quest.manager.chooseLampSkill
+import org.rsmod.content.quest.manager.withLampSkill
 import org.rsmod.content.skills.shootingstars.ShootingStarStages
 import org.rsmod.game.MapClock
 import org.rsmod.game.cheat.Cheat
@@ -236,16 +236,17 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.rub() {
-        val stat = chooseLampSkill("Choose the stat you wish to be advanced!") ?: return
-        val xp = statBase(stat) * LAMP_XP_PER_LEVEL
-        if (invDel(inv, LAMP).failure) return
-        statAdvance(stat, xp.toDouble(), rate = 1.0, globalRate = 1.0)
-        soundSynth(WISH_SOUND)
-        val skill =
-            ServerCacheManager.getStats(stat)
-                ?.displayName
-                ?.replaceFirstChar(Char::uppercaseChar)
-        mesbox("Your wish has been granted!<br>You have been awarded $xp $skill XP!")
+        withLampSkill("Choose the stat you wish to be advanced!") { stat ->
+            val xp = statBase(stat) * LAMP_XP_PER_LEVEL
+            if (invDel(inv, LAMP).failure) return@withLampSkill
+            statAdvance(stat, xp.toDouble(), rate = 1.0, globalRate = 1.0)
+            soundSynth(WISH_SOUND)
+            val skill =
+                ServerCacheManager.getStats(stat)
+                    ?.displayName
+                    ?.replaceFirstChar(Char::uppercaseChar)
+            mesbox("Your wish has been granted!<br>You have been awarded $xp $skill XP!")
+        }
     }
 
     private fun leave(genie: Genie) {

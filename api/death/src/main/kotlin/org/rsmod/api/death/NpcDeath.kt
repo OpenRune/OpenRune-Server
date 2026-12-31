@@ -21,6 +21,8 @@ import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.map.CoordGrid
 
+private const val COMBAT_LOOT_SOURCE = 1
+
 @Singleton
 public class NpcDeath
 @Inject
@@ -56,15 +58,26 @@ constructor(
         access.death(npcRepo, players, animationClientDelay, extraAnimationTicks) { ticks ->
             access.findHero(players)?.let { onAnimation(it, ticks) }
         }
-        return access.npc.spawnDeathDrops(dropCoords)
+        return access.npc.spawnDeathDrops(dropCoords, registerLootSource = false)
     }
 
-    private fun Npc.spawnDeathDrops(dropCoords: CoordGrid): NpcDeathKillContext? {
+    private fun Npc.spawnDeathDrops(
+        dropCoords: CoordGrid,
+        registerLootSource: Boolean = true,
+    ): NpcDeathKillContext? {
         // TODO: Drop tables.
         val hero = findHero(players)
         if (hero != null) {
             val duration = hero.lootDropDuration ?: constants.lootdrop_duration
             val lootTrackerEventId = nextLootTrackerEventId()
+            if (registerLootSource) {
+                ClientScripts.lootTrackerAddNpcSource(
+                    hero,
+                    visType.id,
+                    lootTrackerEventId,
+                    COMBAT_LOOT_SOURCE,
+                )
+            }
 
             val remainsParam = paramOrNull(params.dropped_remains)
             val explicitlyNoRemains = remainsParam == null && type.hasParam(params.dropped_remains.raw)
@@ -181,14 +194,16 @@ private suspend fun StandardNpcAccess.death(
     }
 
     val deathAnim = param(params.death_anim)
-    val duration = deathAnim.tickDuration + extraAnimationTicks
+    val removalTicks = paramOrNull(params.deathanim_delay) ?: deathAnim.tickDuration
+    val duration = removalTicks + extraAnimationTicks
     check(duration > 0) { "Death animation duration must be positive: $deathAnim" }
     anim(RSCM.getReverseMapping(RSCMType.SEQ, deathAnim.id), delay = animationClientDelay)
     onAnimation?.invoke(duration)
     delay(duration)
 
     if (npc.respawns) {
-        npcRepo.despawn(npc, npc.type.respawnRate)
+        // The respawn tick itself counts towards the rate: a rate of 25 leaves the npc gone for 24.
+        npcRepo.despawn(npc, (npc.type.respawnRate - 1).coerceAtLeast(0))
         return
     }
 

@@ -449,7 +449,7 @@ constructor(
         val thresholdWarning = player.vars["varbit.option_dropwarning_on"] == 1
         if (thresholdWarning) {
             val threshold = player.vars["varbit.option_dropwarning_value"]
-            val cost = (marketPrices[type] ?: 0) * obj.count
+            val cost = (marketPrices[type] ?: 0).toLong() * obj.count
             if (cost >= threshold) {
                 access.dropWithWarning(inventory, dropSlot, obj, type)
                 return

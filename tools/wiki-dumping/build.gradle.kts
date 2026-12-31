@@ -12,6 +12,7 @@ dependencies {
     implementation(libs.jackson.dataformat.toml)
     implementation(libs.jackson.module.kotlin)
     implementation(libs.or2.all.cache)
+    implementation(libs.or2.toml.rsconfig)
     implementation(libs.or2.wiki)
     implementation(libs.ktor.client.cio)
     implementation(libs.kotlin.coroutines.core)
@@ -59,4 +60,15 @@ tasks.register<JavaExec>("dumpShops") {
             "Example: ./gradlew :tools:wiki-dumping:dumpShops --args=\"--inv=axeshop --quiet\""
     classpath = sourceSets["main"].runtimeClasspath
     mainClass.set("org.rsmod.tools.wiki.dumping.ShopWikiDumperKt")
+}
+
+tasks.register<JavaExec>("dumpNpcCombatStats") {
+    group = "application"
+    description =
+        "Writes the npc combat stats, respawn times and aggression the client cache lacks to " +
+            ".data/raw-cache/server/npc_combat_stats.toml, from the wiki's monster infoboxes"
+    classpath = sourceSets["main"].runtimeClasspath
+    mainClass.set("org.rsmod.tools.wiki.dumping.NpcCombatStatsDumperKt")
+    // or-cache reads the revision from ../game.yml.
+    workingDir = rootProject.file("or-cache")
 }

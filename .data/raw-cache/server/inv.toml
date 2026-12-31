@@ -40,7 +40,7 @@ id = "inv.tradeoffer"
 inherit = "inv.tradeoffer"
 size = 28
 scope = "Perm"
-protect = true
+protect = false
 
 [[inventory]]
 isServerOnly = true

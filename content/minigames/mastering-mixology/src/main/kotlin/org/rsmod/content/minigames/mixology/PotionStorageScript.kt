@@ -126,14 +126,20 @@ class PotionStorageBankHook @Inject constructor(private val state: PotionStorage
         )
     }
 
-    override fun deposit(access: ProtectedAccess, from: Inventory, slot: Int, count: Int): Boolean {
+    override fun deposit(
+        access: ProtectedAccess,
+        from: Inventory,
+        slot: Int,
+        count: Int,
+        lockedSlots: Set<Int>,
+    ): Boolean {
         val player = access.player
         if (from !== player.inv || player.vars[PotionStore.UNLOCKED] == 0) return false
         val obj = from[slot] ?: return false
         val onTab = player.vars[PotionStore.CURRENT_TAB] == PotionStore.TAB
         val isVial = uncert(getInvObj(obj)).id == state.store.vial
         if (!onTab && (isVial || player.vars[PotionStore.DEPOSIT_SETTING] == 0)) return false
-        return player.storePotion(state.store, from, slot, count)
+        return player.storePotion(state.store, from, slot, count, lockedSlots)
     }
 }
 

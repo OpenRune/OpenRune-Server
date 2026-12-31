@@ -59,6 +59,21 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
     }
 
     @Test
+    fun `potions in locked slots are neither stored nor lost`() {
+        val player = newPlayer()
+        for (slot in 0 until 4) player.inv[slot] = InvObj(AGILITY_4, 1)
+        val locked = setOf(0, 2)
+        assertFalse(player.storePotion(store, player.inv, 0, 1, locked))
+        assertTrue(player.storePotion(store, player.inv, 1, Int.MAX_VALUE, locked))
+        assertEquals(
+            listOf(InvObj(AGILITY_4, 1), null, InvObj(AGILITY_4, 1), null),
+            player.inv.take(4),
+        )
+        assertEquals(8, player.doses(agility))
+        assertEquals(2, player.storedVials())
+    }
+
+    @Test
     fun `noted potions are stored by count`() {
         val player = newPlayer()
         player.inv[0] = InvObj("obj.cert_4dose1agility", 25)

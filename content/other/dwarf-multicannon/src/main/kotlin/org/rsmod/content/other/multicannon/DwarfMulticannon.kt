@@ -276,7 +276,7 @@ constructor(
 
     private fun ProtectedAccess.beginFiring(cannon: Cannon) {
         cannon.firing = true
-        player.cannonFiring = FIRING_FLAG
+        player.cannonFiring = true
         player.softTimer(FIRE_TIMER, 1)
     }
 
@@ -405,7 +405,7 @@ constructor(
     private fun Player.pushTick(cannon: Cannon) {
         if (coords == cannon.origin) {
             cannon.pushing = false
-            cannonFiring = FIRING_FLAG
+            cannonFiring = true
             return
         }
         if (routeDestination.isEmpty() && !hasMovedPreviousCycle) {
@@ -612,7 +612,7 @@ constructor(
     private fun Player.logoutCannon() {
         val cannon = cannons[key]
         if (cannon == null) {
-            cannonFiring = 0
+            cannonFiring = false
             return
         }
         if (cannon.destroyed) {
@@ -669,14 +669,14 @@ constructor(
     private fun stopFiring(player: Player, cannon: Cannon) {
         cannon.firing = false
         cannon.pushing = false
-        player.cannonFiring = 0
+        player.cannonFiring = false
         player.clearSoftTimer(FIRE_TIMER)
     }
 
     private fun clearCannon(player: Player) {
         cannons.remove(player.key)
         player.clearSoftTimer(FIRE_TIMER)
-        player.cannonFiring = 0
+        player.cannonFiring = false
         player.cannonStage = 0
         player.cannonAmmo = 0
         player.cannonWorld = 0
@@ -752,9 +752,9 @@ constructor(
         val broken: String = row.broken.internalName
         val fireSeqs: List<String> = row.fireSeqs.map { it.internalName }
         val turnSeqs: List<String> = row.turnSeqs.map { it.internalName }
-        val projectile: Int = row.projectile
-        val graniteProjectile: Int = row.graniteProjectile
-        val ornamented: Boolean = row.rowId == ORNAMENT_KIT_ROW.asRSCM(RSCMType.DBROW) and 0xFFFF
+        val projectile: Int = row.projectile.id
+        val graniteProjectile: Int = row.graniteProjectile.id
+        val ornamented: Boolean = row.rowId == ORNAMENT_KIT_ROW.asRSCM(RSCMType.DBROW)
     }
 
     private suspend fun ProtectedAccess.applyOrnament(part: Int) {
@@ -822,7 +822,6 @@ constructor(
         val SETUP_DELAYS = listOf(2, 2, 3, 3)
 
         private const val HIT_CHANCE_SCALE = 10_000
-        private const val FIRING_FLAG = 1 shl 20
         private const val DWARF_CANNON_QUEST = "quest_dwarfcannon"
 
         const val BROKEN_MESSAGE = "<col=ef1020>Your cannon has broken!"
@@ -911,7 +910,7 @@ private var Player.cannonCoord: Int by intVarp("varp.ownedmcannon")
 private var Player.cannonCoordTemp: Int by intVarp("varp.ownedmcannon_temp")
 private var Player.cannonSetupTime: Int by intVarBit("varbit.mcannon_setuptime")
 private var Player.cannonBallType: Int by intVarBit("varbit.mcannon_last_balltype")
-private var Player.cannonFiring: Int by intVarp("varp.mcannonmulti")
+private var Player.cannonFiring: Boolean by boolVarBit("varbit.mcannon_firing")
 private var Player.cannonDecayed: Boolean by boolVarBit("varbit.mcannon_decayed")
 private var Player.cannonWorld: Int by intVarBit("varbit.mcannon_world")
 private var Player.cannonLoadX: Int by intVarBit("varbit.option_cannonballs_load_x")

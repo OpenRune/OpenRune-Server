@@ -1,0 +1,194 @@
+[[dbtable.slayer_masters]]
+isServerOnly = true
+
+[columns]
+master_id = "INT"
+npc_ids = "NPC"
+slayer_level = "INT"
+combat_level = "INT"
+points_per_task = { type = "INT", default = 0 }
+block_varbits = "VARBIT"
+assign_bosses = { type = "BOOLEAN", default = false }
+block_cost = "INT"
+diary_varbit = "VARBIT"
+diary_points_per_task = "INT"
+bosses = "DBROW"
+excluded_bosses = "DBROW"
+
+[[dbrow.turael_aya]]
+master_id = 1
+npc_ids = ["npc.slayer_master_1_tureal", "npc.slayer_master_1_aya"]
+slayer_level = 1
+combat_level = 1
+block_varbits = [
+    "varbit.slayer_blocked_turael_1",
+    "varbit.slayer_blocked_turael_2",
+    "varbit.slayer_blocked_turael_3",
+    "varbit.slayer_blocked_turael_4",
+    "varbit.slayer_blocked_turael_5",
+    "varbit.slayer_blocked_turael_6",
+    "varbit.slayer_blocked_turael_diary",
+]
+block_cost = 40
+
+[[dbrow.spira]]
+master_id = 9
+npc_ids = ["npc.slayer_master_9_active", "npc.porcine_spria"]
+slayer_level = 1
+combat_level = 1
+block_varbits = [
+    "varbit.slayer_blocked_turael_1",
+    "varbit.slayer_blocked_turael_2",
+    "varbit.slayer_blocked_turael_3",
+    "varbit.slayer_blocked_turael_4",
+    "varbit.slayer_blocked_turael_5",
+    "varbit.slayer_blocked_turael_6",
+    "varbit.slayer_blocked_turael_diary",
+]
+block_cost = 40
+
+[[dbrow.krystilia]]
+master_id = 7
+npc_ids = "npc.slayer_master_7"
+slayer_level = 1
+combat_level = 1
+points_per_task = 25
+block_varbits = [
+    "varbit.slayer_blocked_krystilia_1",
+    "varbit.slayer_blocked_krystilia_2",
+    "varbit.slayer_blocked_krystilia_3",
+    "varbit.slayer_blocked_krystilia_4",
+    "varbit.slayer_blocked_krystilia_5",
+    "varbit.slayer_blocked_krystilia_6",
+    "varbit.slayer_blocked_krystilia_diary",
+]
+block_cost = 100
+bosses = [
+    "dbrow.slayer_boss_task_callisto",
+    "dbrow.slayer_boss_task_venenatis",
+    "dbrow.slayer_boss_task_vetion",
+    "dbrow.slayer_boss_task_chaoselemental",
+    "dbrow.slayer_boss_task_chaosfanatic",
+    "dbrow.slayer_boss_task_crazyarchaeologist",
+    "dbrow.slayer_boss_task_scorpia",
+]
+
+[[dbrow.mazchna_achtryn]]
+master_id = 2
+npc_ids = ["npc.slayer_master_2_mazchna", "npc.slayer_master_2_achtryn_vis"]
+slayer_level = 1
+combat_level = 20
+points_per_task = 6
+block_varbits = [
+    "varbit.slayer_blocked_mazchna_1",
+    "varbit.slayer_blocked_mazchna_2",
+    "varbit.slayer_blocked_mazchna_3",
+    "varbit.slayer_blocked_mazchna_4",
+    "varbit.slayer_blocked_mazchna_5",
+    "varbit.slayer_blocked_mazchna_6",
+    "varbit.slayer_blocked_mazchna_diary",
+]
+block_cost = 50
+
+[[dbrow.vannaka]]
+master_id = 3
+npc_ids = "npc.slayer_master_3"
+slayer_level = 1
+combat_level = 40
+points_per_task = 8
+block_varbits = [
+    "varbit.slayer_blocked_vannaka_1",
+    "varbit.slayer_blocked_vannaka_2",
+    "varbit.slayer_blocked_vannaka_3",
+    "varbit.slayer_blocked_vannaka_4",
+    "varbit.slayer_blocked_vannaka_5",
+    "varbit.slayer_blocked_vannaka_6",
+    "varbit.slayer_blocked_vannaka_diary",
+]
+block_cost = 60
+
+[[dbrow.chaeldar]]
+master_id = 4
+npc_ids = "npc.slayer_master_4"
+slayer_level = 1
+combat_level = 70
+points_per_task = 10
+block_varbits = [
+    "varbit.slayer_blocked_chaeldar_1",
+    "varbit.slayer_blocked_chaeldar_2",
+    "varbit.slayer_blocked_chaeldar_3",
+    "varbit.slayer_blocked_chaeldar_4",
+    "varbit.slayer_blocked_chaeldar_5",
+    "varbit.slayer_blocked_chaeldar_6",
+    "varbit.slayer_blocked_chaeldar_diary",
+]
+block_cost = 70
+
+[[dbrow.konar]]
+master_id = 8
+npc_ids = "npc.slayer_master_8"
+slayer_level = 1
+combat_level = 75
+points_per_task = 18
+block_varbits = [
+    "varbit.slayer_blocked_konar_1",
+    "varbit.slayer_blocked_konar_2",
+    "varbit.slayer_blocked_konar_3",
+    "varbit.slayer_blocked_konar_4",
+    "varbit.slayer_blocked_konar_5",
+    "varbit.slayer_blocked_konar_6",
+    "varbit.slayer_blocked_konar_diary",
+]
+assign_bosses = true
+block_cost = 80
+diary_varbit = "varbit.kourend_diary_elite_complete"
+diary_points_per_task = 20
+excluded_bosses = "dbrow.slayer_boss_task_maggot_king"
+
+[[dbrow.nieve_steve]]
+master_id = 6
+npc_ids = ["npc.slayer_master_nieve", "npc.slayer_master_steve"]
+slayer_level = 1
+combat_level = 85
+points_per_task = 12
+block_varbits = [
+    "varbit.slayer_blocked_nieve_1",
+    "varbit.slayer_blocked_nieve_2",
+    "varbit.slayer_blocked_nieve_3",
+    "varbit.slayer_blocked_nieve_4",
+    "varbit.slayer_blocked_nieve_5",
+    "varbit.slayer_blocked_nieve_6",
+    "varbit.slayer_blocked_nieve_diary",
+]
+assign_bosses = true
+block_cost = 90
+diary_varbit = "varbit.western_diary_elite_complete"
+diary_points_per_task = 15
+excluded_bosses = ["dbrow.slayer_boss_task_hydraboss", "dbrow.slayer_boss_task_maggot_king"]
+
+[[dbrow.duradel_kuradal]]
+master_id = 5
+npc_ids = ["npc.slayer_master_5_kuradal", "npc.slayer_master_5_duradel"]
+slayer_level = 50
+combat_level = 100
+points_per_task = 15
+block_varbits = [
+    "varbit.slayer_blocked_duradel_1",
+    "varbit.slayer_blocked_duradel_2",
+    "varbit.slayer_blocked_duradel_3",
+    "varbit.slayer_blocked_duradel_4",
+    "varbit.slayer_blocked_duradel_5",
+    "varbit.slayer_blocked_duradel_6",
+    "varbit.slayer_blocked_duradel_diary",
+]
+assign_bosses = true
+block_cost = 100
+excluded_bosses = ["dbrow.slayer_boss_task_hydraboss", "dbrow.slayer_boss_task_maggot_king"]
+
+[[dbrow.mortimer]]
+master_id = 10
+npc_ids = "npc.slayer_master_mortimer_vis"
+slayer_level = 70
+combat_level = 100
+block_varbits = ["varbit.slayer_blocked_mortimer_1", "varbit.slayer_blocked_mortimer_2"]
+block_cost = 120

@@ -25,6 +25,15 @@ jobs:
   formatting:
     uses: ./.github/workflows/format.yml
 
+  dbtable-format:
+    uses: ./.github/workflows/dbtable-format.yml
+    with:
+      pull_request: ${{ github.event.pull_request.number || inputs.pull_request }}
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+
   check-revision:
     runs-on: ubuntu-latest
     steps:
@@ -97,7 +106,7 @@ jobs:
 
   check-gamevals:
     # Keep this job name stable for the required status check.
-    needs: [formatting, check-revision, gameval-conflicts]
+    needs: [check-revision, gameval-conflicts]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 30

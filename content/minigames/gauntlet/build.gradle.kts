@@ -26,4 +26,6 @@ dependencies {
     implementation(projects.content.other.pets)
     implementation(projects.content.skills.utils)
     integrationImplementation(libs.mockk)
+    integrationImplementation(projects.api.dropTablePlugin)
+    integrationImplementation(projects.content.drops)
 }

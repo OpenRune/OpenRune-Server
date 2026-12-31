@@ -1,13 +1,22 @@
 package dev.openrune.gamevals
 
+import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.definition.constants.GameValWrite
+import dev.openrune.definition.constants.GamevalConflicts
 import dev.openrune.definition.constants.MutableMappingProvider
 import dev.openrune.definition.constants.UnassignedGameVal
 import dev.openrune.definition.constants.use
 import dev.openrune.rscm.RSCMType
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet
 import java.io.File
+import java.io.IOException
 import java.io.InputStream
+import java.nio.file.FileVisitResult
+import java.nio.file.Files
+import java.nio.file.Path
 import java.nio.file.Paths
+import java.nio.file.SimpleFileVisitor
+import java.nio.file.attribute.BasicFileAttributes
 import kotlin.io.use
 
 class GameValProvider(
@@ -22,6 +31,12 @@ class GameValProvider(
     private val unassigned: MutableList<UnassignedGameVal> = mutableListOf()
 
     private var generatedFile: File? = null
+
+    private val usedValues: MutableMap<String, IntOpenHashSet> = mutableMapOf()
+
+    private var conflicts = GamevalConflicts.Collector()
+
+    private val logger = InlineLogger()
 
     companion object {
         const val UNASSIGNED_ID = -1
@@ -58,33 +73,94 @@ class GameValProvider(
         sources.clear()
         formats.clear()
         unassigned.clear()
+        usedValues.clear()
+        conflicts = GamevalConflicts.Collector()
 
-        decodeGameValDat(files[0])
+        val timings = if (logger.isDebugEnabled) LinkedHashMap<String, Long>() else null
+
+        timings.step("dat") { decodeGameValDat(files[0]) }
 
         generatedFile = files.getOrNull(1)
-        generatedFile?.takeIf { it.exists() }?.let { decodeGameValDat(it, updateMaxBaseId = false) }
+        timings.step("generated-dat") {
+            generatedFile?.takeIf { it.exists() }?.let {
+                decodeGameValDat(it, updateMaxBaseId = false)
+            }
+        }
 
         val contentDir = files.getOrNull(2)?.takeIf { it.exists() && it.isDirectory }
         val apiDir = files.getOrNull(3)?.takeIf { it.exists() && it.isDirectory }
         val gamevalsDir = files.getOrNull(4)?.takeIf { it.exists() && it.isDirectory }
 
-        listOfNotNull(contentDir, apiDir).forEach { dir ->
-            dir.walk()
-                .filter {
-                    it.isFile &&
-                        it.name == "gamevals.toml" &&
-                        !it.isGeneratedOutputPath()
-                }
-                .forEach(::processGameValToml)
+        val sourceTomls =
+            timings.step("source-scan") {
+                listOfNotNull(contentDir, apiDir).flatMap(::findGameValTomls)
+            }
+        timings.step("source-parse") { sourceTomls.forEach(::processGameValToml) }
+
+        timings.step("rscm") {
+            gamevalsDir?.walk()
+                ?.filter(File::isFile)
+                ?.forEach(::processRSCMFile)
         }
 
-        gamevalsDir?.walk()
-            ?.filter(File::isFile)
-            ?.forEach(::processRSCMFile)
+        timings.step("classpath-toml") { loadClasspathGameValTomls() }
 
-        loadClasspathGameValTomls()
+        timings.step("collect-unassigned") { collectUnassigned() }
 
-        collectUnassigned()
+        reportConflicts()
+
+        if (timings != null) {
+            logger.debug {
+                "Gameval load: " + timings.entries.joinToString { (k, v) -> "$k=${v}ms" }
+            }
+        }
+    }
+
+    /**
+     * Finds the `gamevals.toml` files under [dir], in sorted order so the ids handed to `-1`
+     * placeholders do not depend on filesystem enumeration order.
+     *
+     * `File.walk` costs a `stat` per entry; on this tree (~4.8k source files for 86 matches) the NIO
+     * walk is about twice as fast because Windows returns the attributes with the directory entry.
+     */
+    private fun findGameValTomls(dir: File): List<File> {
+        val found = ArrayList<File>()
+        Files.walkFileTree(
+            dir.toPath(),
+            object : SimpleFileVisitor<Path>() {
+                override fun preVisitDirectory(
+                    path: Path,
+                    attrs: BasicFileAttributes,
+                ): FileVisitResult =
+                    if (path.fileName.toString() in GENERATED_DIRS) {
+                        FileVisitResult.SKIP_SUBTREE
+                    } else {
+                        FileVisitResult.CONTINUE
+                    }
+
+                override fun visitFile(path: Path, attrs: BasicFileAttributes): FileVisitResult {
+                    if (attrs.isRegularFile && path.fileName.toString() == "gamevals.toml") {
+                        found += path.toFile()
+                    }
+                    return FileVisitResult.CONTINUE
+                }
+
+                override fun visitFileFailed(path: Path, exc: IOException): FileVisitResult =
+                    FileVisitResult.CONTINUE
+            },
+        )
+        found.sortBy { it.invariantSeparatorsPath }
+        return found
+    }
+
+    private inline fun <T> MutableMap<String, Long>?.step(name: String, block: () -> T): T {
+        if (this == null) {
+            return block()
+        }
+        val start = System.nanoTime()
+        val result = block()
+        put(name, (System.nanoTime() - start) / 1_000_000)
+        return result
     }
 
     private fun collectUnassigned() {
@@ -120,6 +196,10 @@ class GameValProvider(
 
         entries.forEach { entry ->
             mappings.getOrPut(entry.table) { mutableMapOf() }["${entry.table}.${entry.key}"] = entry.id
+            // This writes straight into `mappings`, so the uniqueness index has to follow it.
+            if (entry.id != UNASSIGNED_ID) {
+                usedValues[entry.table]?.add(entry.id)
+            }
             if (!entry.generated) {
                 entry.source?.let { sources[entry.table to entry.key] = it }
             }
@@ -345,22 +425,58 @@ class GameValProvider(
                 remember()
                 return
             }
-            throw IllegalArgumentException(
-                "Mapping conflict in table '$table': key '$fullKey' already exists with value " +
-                    "'$existingValueForKey' (attempted '$value'). Keys must be unique."
-            )
+            // Keep reading. Stopping here would hide every later collision until the next build.
+            conflicts.add(table, key, existingValueForKey, sourceLabel(table, key, null))
+            conflicts.add(table, key, value, sourceLabel(table, key, file))
+            return
         }
 
-        tableMappings.entries.find { it.value == value }?.let { existing ->
-            throw IllegalArgumentException(
-                "Mapping conflict in table '$table': value '$value' is already mapped to key " +
-                    "'${existing.key}'. Values must be unique."
-            )
+        if (!usedValuesFor(table, tableMappings).add(value)) {
+            val existing = tableMappings.entries.first { it.value == value }
+            val existingName = existing.key.substringAfter('.', existing.key)
+            conflicts.add(table, existingName, value, sourceLabel(table, existingName, null))
+            conflicts.add(table, key, value, sourceLabel(table, key, file))
+            return
         }
 
         tableMappings[fullKey] = value
         remember()
     }
+
+    private fun sourceLabel(table: String, key: String, file: File?): String =
+        file?.path ?: sources[table to key]?.path ?: "classpath:gamevals.toml"
+
+    private fun reportConflicts() {
+        val found = conflicts.conflicts()
+        if (found.isEmpty()) return
+        throw IllegalArgumentException(
+            buildString {
+                append("Conflicting gamevals:")
+                found.forEach { append('\n').append("  ").append(it.message) }
+            },
+        )
+    }
+
+    /**
+     * The ids already taken in [table], so the uniqueness check in [putMapping] is a set probe.
+     *
+     * It used to scan every entry of the table per insert, which is ~35k comparisons for `obj`, and
+     * every symbol in a `gamevals.toml` or `.rscm` file pays it - about a second of boot between the
+     * two passes. The remaining linear scan only runs on the throw path, to name the clashing key.
+     *
+     * Built from the table on first use, which is after [decodeGameValDat] has inserted the base
+     * symbols directly, and maintained by [putMapping] and [writeGameVals] after that.
+     */
+    private fun usedValuesFor(table: String, tableMappings: Map<String, Int>): IntOpenHashSet =
+        usedValues.getOrPut(table) {
+            val set = IntOpenHashSet(tableMappings.size)
+            for (value in tableMappings.values) {
+                if (value != UNASSIGNED_ID) {
+                    set.add(value)
+                }
+            }
+            set
+        }
 
     private fun parseRSCMV2Line(line: String, lineNumber: Int): Pair<String, Int> = when {
         line.contains("=") -> {
@@ -388,7 +504,8 @@ class GameValProvider(
             entries.forEach { itemString ->
                 try {
                     val (key, value) = parseRSCMV2Line(itemString, 0)
-                    mappings[tableName]?.putIfAbsent("$tableName.$key", value)
+                    val inserted = mappings[tableName]?.putIfAbsent("$tableName.$key", value)
+                    if (inserted == null) sources[tableName to key] = datFile
                 } catch (e: Exception) {
                     throw IllegalArgumentException(
                         "Failed to parse item in table '$tableName' from ${datFile.name}: '$itemString'", e
@@ -415,10 +532,7 @@ class GameValProvider(
     }
 }
 
-private fun File.isGeneratedOutputPath(): Boolean {
-    val normalized = invariantSeparatorsPath
-    return "/build/" in normalized || "/out/" in normalized || "/target/" in normalized
-}
+private val GENERATED_DIRS = setOf("build", "out", "target")
 
 private fun File.lineSeparator(): String =
     if (exists() && readText().contains("\r\n")) "\r\n" else "\n"

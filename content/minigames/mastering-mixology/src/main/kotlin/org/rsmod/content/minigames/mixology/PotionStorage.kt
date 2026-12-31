@@ -127,22 +127,31 @@ internal fun Player.setVialSize(potion: PotionStoreEntry, dose: Int) {
 }
 
 /** Returns false when nothing was stored, so the bank can deposit the obj as usual. */
-internal fun Player.storePotion(store: PotionStore, from: Inventory, slot: Int, count: Int): Boolean {
+internal fun Player.storePotion(
+    store: PotionStore,
+    from: Inventory,
+    slot: Int,
+    count: Int,
+    lockedSlots: Set<Int> = emptySet(),
+): Boolean {
+    if (slot in lockedSlots) return false
     val obj = from[slot] ?: return false
     val type = getInvObj(obj)
     val uncerted = uncert(type)
-    val held = from.count(obj, type)
+    val held =
+        if (type.isStackable) obj.count
+        else from.indices.count { it !in lockedSlots && from[it]?.id == obj.id }
     val vials = storedVials()
     if (uncerted.id == store.vial) {
         val amount = minOf(count, held, Int.MAX_VALUE - vials)
-        if (amount <= 0 || !deleteObj(from, obj.id, amount)) return false
+        if (amount <= 0 || !deleteObj(from, obj.id, amount, lockedSlots)) return false
         setVials(vials + amount)
         return true
     }
     val (potion, dose) = store.find(uncerted.id) ?: return false
     val doses = storedDoses(potion)
     val amount = minOf(count, held, (Int.MAX_VALUE - doses) / dose, Int.MAX_VALUE - vials)
-    if (amount <= 0 || !deleteObj(from, obj.id, amount)) return false
+    if (amount <= 0 || !deleteObj(from, obj.id, amount, lockedSlots)) return false
     if (doses == 0) setVialSize(potion, dose)
     VarPlayerIntMapSetter.set(this, potion.doses, doses + dose * amount)
     setVials(vials + amount)
@@ -197,8 +206,21 @@ internal fun Player.clearUnsetFavourites() {
     }
 }
 
-private fun Player.deleteObj(from: Inventory, obj: Int, count: Int): Boolean =
-    invTransaction(from) { delete(select(from), obj, count) }.success
+private fun Player.deleteObj(
+    from: Inventory,
+    obj: Int,
+    count: Int,
+    lockedSlots: Set<Int>,
+): Boolean =
+    invTransaction(from) {
+            val fromInv = select(from)
+            // `delete` takes matching objs from any slot, so locked ones are hidden from it.
+            val lockedObjs = lockedSlots.associateWith { fromInv.image[it] }
+            lockedSlots.forEach { fromInv.image[it] = null }
+            delete(fromInv, obj, count)
+            lockedObjs.forEach { (lockedSlot, locked) -> fromInv.image[lockedSlot] = locked }
+        }
+        .success
 
 private fun Player.setVials(value: Int) {
     VarPlayerIntMapSetter.set(this, checkNotNull(ServerCacheManager.getVarp(PotionStore.VIALS.asRSCM())), value)

@@ -1,0 +1,72 @@
+id = "Earth elemental Regular"
+npcs = ["npc.elemental_earth"]
+
+[[guaranteed]]
+obj = "obj.swamprocks1"
+count = 1
+
+[main]
+total = 128
+name = "Earth elemental Regular"
+
+[[main.entries]]
+weight = 13
+obj = "obj.earthrune"
+count = 15
+
+[[main.entries]]
+weight = 9
+obj = "obj.naturerune"
+count = 2
+
+[[main.entries]]
+weight = 7
+obj = "obj.chaosrune"
+count = 2
+
+[[main.entries]]
+weight = 6
+obj = "obj.lawrune"
+count = 1
+
+[[main.entries]]
+weight = 4
+obj = "obj.deathrune"
+count = 1
+
+[[main.entries]]
+weight = 3
+obj = "obj.earthrune"
+count = 20
+
+[[main.entries]]
+weight = 1
+obj = "obj.bloodrune"
+count = 1
+
+[[main.entries]]
+weight = 36
+obj = "obj.coins"
+count = 12
+
+[[main.entries]]
+weight = 3
+obj = "obj.coins"
+count = 42
+
+[[main.entries]]
+weight = 2
+obj = "obj.staff_of_earth"
+count = 1
+
+[[main.entries]]
+weight = 14
+shared = "herb"
+
+[[main.entries]]
+weight = 2
+shared = "gem"
+
+[[main.entries]]
+weight = 28
+nothing = true

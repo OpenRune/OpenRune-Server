@@ -13,8 +13,17 @@ interface BankHook {
     /** Op1 (View/Configure) on a bankside obj; returns true when the hook switched the view. */
     fun banksideView(access: ProtectedAccess, slot: Int): Boolean = false
 
-    /** Returns true when the hook stored the obj itself, so the bank must not deposit it. */
-    fun deposit(access: ProtectedAccess, from: Inventory, slot: Int, count: Int): Boolean = false
+    /**
+     * Returns true when the hook stored the obj itself, so the bank must not deposit it. Objs in
+     * [lockedSlots] must stay where they are, even when they match the obj in [slot].
+     */
+    fun deposit(
+        access: ProtectedAccess,
+        from: Inventory,
+        slot: Int,
+        count: Int,
+        lockedSlots: Set<Int>,
+    ): Boolean = false
 }
 
 class BankModule : PluginModule() {
