@@ -157,6 +157,11 @@ constructor(
         players.filter { it.brokeIn && houses.isInside(house, it.coords) }
 
     private fun placeDoor(house: StealingValuablesHouseRow, door: String, angle: Int) {
+        // The door of the map comes back with its collision when the one in front of it goes.
+        repeat(2) {
+            val old = locRepo.findExact(house.door, LocShape.WallStraight) ?: return@repeat
+            locRepo.del(old, Int.MAX_VALUE)
+        }
         locRepo.add(house.door, door, Int.MAX_VALUE, LocAngle[angle], LocShape.WallStraight)
     }
 

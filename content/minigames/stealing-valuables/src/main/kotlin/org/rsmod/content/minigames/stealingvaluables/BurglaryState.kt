@@ -1,6 +1,6 @@
 package org.rsmod.content.minigames.stealingvaluables
 
-import org.rsmod.api.enums.NamedEnums
+import org.rsmod.api.enums.ColosseumGloryEnums
 import org.rsmod.api.player.output.MiscOutput
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
@@ -75,6 +75,7 @@ fun Player.endBurglary() {
 val Player.gloryTitle: String?
     get() {
         val glory = vars["varp.colosseum_glory"]
-        val earned = NamedEnums.colosseum_glory_titles.keys.filter { it <= glory }
-        return earned.maxOrNull()?.let(NamedEnums.colosseum_glory_titles::getValue)
+        val ranks = ColosseumGloryEnums.colosseum_glory_ranks
+        val earned = ranks.keys.filter { it <= glory }.maxOrNull() ?: return null
+        return ColosseumGloryEnums.colosseum_glory_titles[ranks.getValue(earned)]
     }
