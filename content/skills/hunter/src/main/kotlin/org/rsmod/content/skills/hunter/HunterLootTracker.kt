@@ -23,6 +23,14 @@ class HunterLootTracker {
         }
     }
 
+    internal fun trackNpc(player: Player, npc: Int, kind: Int, items: List<Pair<Int, Int>>) {
+        eventId = if (eventId == Int.MAX_VALUE) 1 else eventId + 1
+        ClientScripts.lootTrackerAddNpcSource(player, npc, eventId, kind)
+        for ((obj, count) in items) {
+            ClientScripts.lootTrackerAddLoot(player, npc, eventId, obj, count)
+        }
+    }
+
     private companion object {
         const val HUNTER_LOOT_SOURCE = 7
     }

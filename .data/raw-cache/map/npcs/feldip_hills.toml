@@ -27,10 +27,6 @@ npc = "npc.gorad"
 coords = "0_40_47_17_13"
 
 [[spawn]]
-npc = "npc.ii_uncommon_impling_precursor"
-coords = "0_40_46_24_28"
-
-[[spawn]]
 npc = "npc.ogre"
 coords = "0_39_46_24_29"
 
@@ -613,10 +609,6 @@ coords = "0_40_45_5_23"
 [[spawn]]
 npc = "npc.huntingbeast_barbedtail"
 coords = "0_40_45_7_23"
-
-[[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_39_44_4_59"
 
 [[spawn]]
 npc = "npc.multicoloured_bird"

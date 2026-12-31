@@ -22,7 +22,7 @@ constructor(private val followers: PetFollowers, private val care: DogCare) : Pl
     override fun ScriptContext.startup() {
         for (dog in Dogs.all) {
             onOpHeld5(dog.obj) { drop(it.slot, dog) }
-            onPetOp(dog.npc, PICK_UP_OP) { pickUp(it, dog) }
+            onPetOp(dog.npc, PICK_UP_OP) { pickUp(it) }
             onPetOpIfPresent(dog.npc, PET_OP) { pet(it, dog) }
             onPetOpIfPresent(dog.npc, INTERACT_OP) { interact(it, dog) }
             onPetOpIfPresent(dog.npc, DIG_OP) { dig(it) }
@@ -47,16 +47,8 @@ constructor(private val followers: PetFollowers, private val care: DogCare) : Pl
         followers.spawn(player, dog.form)
     }
 
-    private fun ProtectedAccess.pickUp(npc: Npc, dog: DogForm) {
-        if (!followers.requireOwned(this, npc)) {
-            return
-        }
-        if (inv.isFull()) {
-            mes("You don't have enough inventory space to pick up your follower.")
-            return
-        }
-        followers.dismiss(player)
-        invAdd(inv, dog.obj, 1)
+    private fun ProtectedAccess.pickUp(npc: Npc) {
+        if (followers.requireOwned(this, npc)) followers.pickUp(this)
     }
 
     private fun ProtectedAccess.pet(npc: Npc, dog: DogForm) {
