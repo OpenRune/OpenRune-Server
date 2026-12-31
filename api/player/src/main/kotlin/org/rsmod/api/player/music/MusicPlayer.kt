@@ -40,7 +40,23 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
 
     private var Player.currentTrack by intVarp("varp.music_current_track")
     private var Player.musicPlaylist by intVarp("varp.music_playlist")
-    private var Player.unlockMessageDisabled by boolVarBit("varbit.music_unlock_text_toggle")
+    private var Player.unlockMessagesEnabled by boolVarBit("varbit.music_unlock_text_toggle")
+
+    private var Player.currentTrackRow by intVarp("varp.music_current_track")
+    private var Player.lastTrackRow by intVarp("varp.music_last_track")
+    private var Player.overrideTrackRow by intVarp("varp.music_override_track")
+
+    public fun initializeSession(player: Player) {
+        if (player.currentTrackRow == 0) {
+            player.currentTrackRow = NO_TRACK_ROW
+        }
+        if (player.lastTrackRow == 0) {
+            player.lastTrackRow = NO_TRACK_ROW
+        }
+        if (player.overrideTrackRow == 0) {
+            player.overrideTrackRow = NO_TRACK_ROW
+        }
+    }
 
     public fun unlockAndPlay(player: Player, musicRow: MusicRow) {
         val music = getUnlockableOrThrow(musicRow)
@@ -81,6 +97,8 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         if (!alreadyPlaying) {
             player.musicClocks = 0
             player.musicDuration = music.duration
+            player.currentTrackRow = music.rowId
+            player.overrideTrackRow = NO_TRACK_ROW
         }
         player.currMusicId = music.id
         player.currentTrack = music.rowId
@@ -102,6 +120,11 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     public fun stop(player: Player) {
+        val currentRow = player.currentTrackRow
+        if (currentRow != NO_TRACK_ROW) {
+            player.lastTrackRow = currentRow
+            player.currentTrackRow = NO_TRACK_ROW
+        }
         player.lastMusicId = player.currMusicId
         player.currMusicId = 0
         player.currentTrack = NO_TRACK
@@ -145,7 +168,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     private fun Player.sendUnlockMessage(music: Music) {
-        if (unlockMessageDisabled) {
+        if (!unlockMessagesEnabled) {
             return
         }
         val color = chatMesColorTag(opaque = "e00a19", transparent = "ff3045")
@@ -295,5 +318,6 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         private const val NO_TRACK = -1
         private const val NOW_PLAYING_SCRIPT =
             "clientscript.[clientscript,music_now_playing_text]"
+        private const val NO_TRACK_ROW: Int = -1
     }
 }

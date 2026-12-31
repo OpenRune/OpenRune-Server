@@ -6,7 +6,7 @@ contentGroup = "content.closed_single_door"
 [object.params]
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
-"param.door_open_duration" = 2
+"param.door_open_duration" = 3
 
 [[object]]
 id = "loc.newbie_door2"
@@ -16,7 +16,7 @@ contentGroup = "content.closed_single_door"
 [object.params]
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
-"param.door_open_duration" = 2
+"param.door_open_duration" = 3
 
 [[object]]
 id = "loc.newbie_door3"
@@ -26,7 +26,7 @@ contentGroup = "content.closed_single_door"
 [object.params]
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
-"param.door_open_duration" = 2
+"param.door_open_duration" = 3
 
 [[object]]
 id = "loc.newbie_door4"
@@ -36,7 +36,7 @@ contentGroup = "content.closed_single_door"
 [object.params]
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
-"param.door_open_duration" = 2
+"param.door_open_duration" = 3
 
 [[object]]
 id = "loc.newbie_door6"
@@ -46,7 +46,7 @@ contentGroup = "content.closed_single_door"
 [object.params]
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
-"param.door_open_duration" = 2
+"param.door_open_duration" = 3
 
 [[object]]
 id = "loc.newbie_door7"
@@ -56,7 +56,7 @@ contentGroup = "content.closed_single_door"
 [object.params]
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
-"param.door_open_duration" = 1
+"param.door_open_duration" = 2
 
 [[object]]
 id = "loc.newbie_door8"
@@ -66,7 +66,7 @@ contentGroup = "content.closed_single_door"
 [object.params]
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
-"param.door_open_duration" = 2
+"param.door_open_duration" = 3
 
 [[object]]
 id = "loc.newbiegateclosedl2"
@@ -76,7 +76,7 @@ contentGroup = "content.closed_left_picketgate"
 [object.params]
 "param.next_loc_stage" = "loc.inactivefencegate_l"
 "param.opensound" = "synth.gate_open"
-"param.door_open_duration" = 2
+"param.door_open_duration" = 3
 "param.gate_open_offset_x" = 1
 "param.gate_open_offset_z" = 0
 "param.gate_open_angle" = 1
@@ -89,7 +89,7 @@ contentGroup = "content.closed_right_picketgate"
 [object.params]
 "param.next_loc_stage" = "loc.inactivefencegate_r"
 "param.opensound" = "synth.gate_open"
-"param.door_open_duration" = 2
+"param.door_open_duration" = 3
 "param.gate_open_offset_x" = 2
 "param.gate_open_offset_z" = 1
 "param.gate_open_angle" = 1
@@ -102,7 +102,7 @@ contentGroup = "content.closed_left_picketgate"
 [object.params]
 "param.next_loc_stage" = "loc.inacmetalgateopenl"
 "param.opensound" = "synth.iron_door_open"
-"param.door_open_duration" = 2
+"param.door_open_duration" = 3
 "param.gate_open_offset_x" = 1
 "param.gate_open_offset_z" = 0
 "param.gate_open_angle" = 1
@@ -115,7 +115,7 @@ contentGroup = "content.closed_right_picketgate"
 [object.params]
 "param.next_loc_stage" = "loc.inacmetalgateopenl"
 "param.opensound" = "synth.iron_door_open"
-"param.door_open_duration" = 2
+"param.door_open_duration" = 3
 "param.gate_open_offset_x" = 1
 "param.gate_open_offset_z" = 0
 "param.gate_open_angle" = 3
@@ -128,7 +128,7 @@ contentGroup = "content.closed_left_picketgate"
 [object.params]
 "param.next_loc_stage" = "loc.inacmetalgateopenl"
 "param.opensound" = "synth.iron_door_open"
-"param.door_open_duration" = 2
+"param.door_open_duration" = 3
 "param.gate_open_offset_x" = -1
 "param.gate_open_offset_z" = 0
 "param.gate_open_angle" = 3
@@ -141,7 +141,7 @@ contentGroup = "content.closed_right_picketgate"
 [object.params]
 "param.next_loc_stage" = "loc.inacmetalgateopenr"
 "param.opensound" = "synth.iron_door_open"
-"param.door_open_duration" = 2
+"param.door_open_duration" = 3
 "param.gate_open_offset_x" = -1
 "param.gate_open_offset_z" = 0
 "param.gate_open_angle" = 1

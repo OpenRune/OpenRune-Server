@@ -52,3 +52,8 @@ auto_script = true
 area = "tutorial_island"
 tracks = "dbrow.music_newbie_melody"
 auto_script = true
+
+[[dbrow.music_modern_tutorial_island_dungeon]]
+area = "tutorial_island_dungeon"
+tracks = "dbrow.music_scape_cave"
+auto_script = true

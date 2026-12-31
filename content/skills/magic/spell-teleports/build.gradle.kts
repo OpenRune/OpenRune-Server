@@ -7,6 +7,7 @@ dependencies {
     implementation(projects.api.combat.combatManager)
     implementation(projects.api.generated)
     implementation(projects.api.player)
+    implementation(projects.api.repo)
     implementation(projects.api.script)
     implementation(projects.api.spells)
     implementation(projects.api.spellsRunes)

@@ -6,9 +6,11 @@ tutorial_poll = 63521
 
 [gamevals.area]
 tutorial_island = 32762
+tutorial_island_dungeon = 32751
 
 [gamevals.dbrow]
 music_modern_tutorial_island = 59009
+music_modern_tutorial_island_dungeon = 63503
 tutorial_completion_kit_bronze_axe = 17376
 tutorial_completion_kit_bronze_pickaxe = 17377
 tutorial_completion_kit_tinderbox = 17378

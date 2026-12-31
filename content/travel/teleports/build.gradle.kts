@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.api.repo)
     implementation(projects.content.quest)
 
     testImplementation(projects.api.invPlugin)

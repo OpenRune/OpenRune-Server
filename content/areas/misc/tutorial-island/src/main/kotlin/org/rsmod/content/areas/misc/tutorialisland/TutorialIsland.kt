@@ -2502,8 +2502,8 @@ constructor(
         private const val FURNACE_HINT_DELAY_TICKS = 3
         private const val LOGOUT_TAB = 10
         private const val ACCOUNT_TAB = 8
-        private const val TREE_STUMP_TICKS = 3
-        private const val ROCK_DEPLETED_TICKS = 2
+        private const val TREE_STUMP_TICKS = 4
+        private const val ROCK_DEPLETED_TICKS = 3
         private val FIRE_WALK_DIRECTIONS =
             listOf(Direction.West, Direction.East, Direction.South, Direction.North)
         private val MESOVERLAY =

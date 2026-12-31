@@ -203,9 +203,16 @@ private constructor(
         equip(invSlot, inventory)
     }
 
-    private fun ProtectedAccess.equip(invSlot: Int, inventory: Inventory) {
+    private suspend fun ProtectedAccess.equip(invSlot: Int, inventory: Inventory) {
         val result = equipOp.equip(player, invSlot, inventory)
-        if (result is HeldEquipResult.Fail) {
+        if (result is HeldEquipResult.Fail.Prevented && result.modal) {
+            vars["varbit.busy"] = 1
+            try {
+                result.messages.forEach { mesbox(it) }
+            } finally {
+                vars["varbit.busy"] = 0
+            }
+        } else if (result is HeldEquipResult.Fail) {
             result.messages.forEach(::mes)
         }
     }

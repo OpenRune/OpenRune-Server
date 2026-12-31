@@ -1,11 +1,13 @@
 package org.rsmod.content.interfaces.journal.tab
 
+import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.ui.ifCloseSub
 import org.rsmod.api.player.ui.ifOpenOverlay
+import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.enumVarBit
 import org.rsmod.api.player.vars.resyncVar
 import org.rsmod.events.EventBus
@@ -48,7 +50,18 @@ internal fun Player.updateSummaryCombatLevel() {
 }
 
 internal fun Player.openQuestTab(eventBus: EventBus) {
+    ifCloseSub("interface.questlist", eventBus)
+    ClientScripts.playerMember(this)
     ifOpenOverlay("interface.questlist", "component.side_journal:tab_container", eventBus)
+    ifSetEvents(
+        "component.questlist:list",
+        0..214,
+        IfEvent.Op1,
+        IfEvent.Op2,
+        IfEvent.Op3,
+        IfEvent.Op4,
+        IfEvent.Op5,
+    )
 }
 
 internal fun Player.openTaskTab(eventBus: EventBus) {

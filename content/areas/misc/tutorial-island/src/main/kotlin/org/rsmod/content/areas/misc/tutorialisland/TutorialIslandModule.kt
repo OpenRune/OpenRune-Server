@@ -1,7 +1,7 @@
 package org.rsmod.content.areas.misc.tutorialisland
 
 import org.rsmod.api.death.NpcAttackValidateHook
-import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.death.NpcDeathStartHook
 import org.rsmod.api.player.hook.DoorGateHook
 import org.rsmod.api.player.hook.HeldEquipValidateHook
 import org.rsmod.api.player.hook.LevelUpFlashSideHook
@@ -15,7 +15,7 @@ import org.rsmod.plugin.module.PluginModule
 internal class TutorialIslandModule : PluginModule() {
     override fun bind() {
         addSetBinding<XpMod>(TutorialXpMod::class.java)
-        addSetBinding<NpcDeathKillHook>(TutorialRatKillHook::class.java)
+        addSetBinding<NpcDeathStartHook>(TutorialRatKillHook::class.java)
         addSetBinding<NpcAttackValidateHook>(TutorialRatAttackHook::class.java)
         addSetBinding<SpellCastHook>(TutorialSpellCastHook::class.java)
         addSetBinding<PlayerTeleportValidateHook>(TutorialTeleportHook::class.java)

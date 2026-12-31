@@ -1,11 +1,16 @@
 package org.rsmod.content.areas.misc.tutorialisland
 
 import dev.openrune.definition.type.widget.IfEvent
+import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.ui.ifCloseSub
 import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.ui.ifSetEvents
+import org.rsmod.api.player.vars.enumVarBit
+import org.rsmod.content.interfaces.journal.tab.SideJournalTab
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+
+private var Player.sideJournalTab by enumVarBit<SideJournalTab>("varbit.side_journal_tab")
 
 internal object TutorialTabs {
     private data class Tab(
@@ -153,6 +158,7 @@ internal object TutorialTabs {
             }
             return
         }
+        selectQuestTab(player)
         for (tab in TABS) {
             val unlocked =
                 tab.alwaysUnlocked ||
@@ -163,12 +169,42 @@ internal object TutorialTabs {
                 disable(player, tab, eventBus)
             }
         }
+        if (player.tutorialStage == TutorialStage.QUEST_GUIDE_TALKED) {
+            ensureQuestList(player, eventBus)
+        }
     }
 
     fun unlockAll(player: Player, eventBus: EventBus) {
         for (tab in TABS) {
             enable(player, tab, eventBus)
         }
+    }
+
+    fun selectQuestTab(player: Player) {
+        player.sideJournalTab = SideJournalTab.Quests
+    }
+
+    private fun ensureQuestList(player: Player, eventBus: EventBus) {
+        if (player.ui.containsOverlay("interface.questlist")) {
+            return
+        }
+        player.sideJournalTab = SideJournalTab.Quests
+        player.ifCloseSub("interface.questlist", eventBus)
+        ClientScripts.playerMember(player)
+        player.ifOpenOverlay(
+            "interface.questlist",
+            "component.side_journal:tab_container",
+            eventBus,
+        )
+        player.ifSetEvents(
+            "component.questlist:list",
+            0..214,
+            IfEvent.Op1,
+            IfEvent.Op2,
+            IfEvent.Op3,
+            IfEvent.Op4,
+            IfEvent.Op5,
+        )
     }
 
     private fun enable(player: Player, tab: Tab, eventBus: EventBus) {

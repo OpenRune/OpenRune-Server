@@ -3,6 +3,8 @@ package org.rsmod.content.areas.misc.tutorialisland
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.attr.AttributeKey
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.output.HintArrowPosition
 import org.rsmod.api.player.output.MiscOutput
 import org.rsmod.api.player.output.runClientScript
@@ -11,6 +13,7 @@ import org.rsmod.api.player.ui.ifOpenFullOverlay
 import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.ui.ifSetHide
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.table.MusicRow
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionNpc
@@ -22,6 +25,7 @@ internal class TutorialGuide
 constructor(
     private val npcRepo: NpcRepository,
     private val eventBus: EventBus,
+    private val musicPlayer: MusicPlayer,
 ) {
 
     fun setStage(player: Player, stage: Int) {
@@ -59,7 +63,7 @@ constructor(
         TutorialHighlights.homeTeleport(player)
         player.openMesOverlay()
         player.runClientScript(MESOVERLAY, READY_TO_LEAVE_TEXT)
-        player.runClientScript(OVERLAY_HINT, 23)
+        showOverlayHint(player, 23)
     }
 
     fun advanceOrRestore(player: Player, stage: Int) {
@@ -84,6 +88,12 @@ constructor(
         progress(stage)?.let { player.tutorialOverlayProgress = it }
         player.flashSide = FLASH_SIDE[stage] ?: 0
         TutorialTabs.sync(player, eventBus)
+        when (stage) {
+            TutorialStage.LADDER_DOWN ->
+                musicPlayer.unlockAndPlay(player, MusicRow.getRow("dbrow.music_scape_cave"))
+            TutorialStage.LADDER_UP ->
+                musicPlayer.unlockAndPlay(player, MusicRow.getRow("dbrow.music_newbie_melody"))
+        }
         show(player, stage)
     }
 
@@ -114,8 +124,12 @@ constructor(
             player.runClientScript(MESOVERLAY, hint.text)
         }
         if (hint.hintId != null) {
-            player.runClientScript(OVERLAY_HINT, hint.hintId)
+            if (player.attr[LAST_HINT_ID] != hint.hintId) {
+                player.runClientScript(OVERLAY_HINT, hint.hintId)
+                player.attr[LAST_HINT_ID] = hint.hintId
+            }
         } else {
+            player.attr.remove(LAST_HINT_ID)
             player.ifSetHide("component.tutorial_overlay:hint_layer", true)
         }
         clearArrow(player)
@@ -149,13 +163,18 @@ constructor(
     }
 
     fun showOverlayHint(player: Player, hintId: Int) {
+        if (player.attr[LAST_HINT_ID] == hintId) {
+            return
+        }
         player.runClientScript(OVERLAY_HINT, hintId)
+        player.attr[LAST_HINT_ID] = hintId
     }
 
     fun showCustomHint(player: Player, text: String) {
         player.openMesOverlay()
         player.chatoverlayAllowMesOverlap = 1
         player.runClientScript(MESOVERLAY, text)
+        player.attr.remove(LAST_HINT_ID)
         player.ifSetHide("component.tutorial_overlay:hint_layer", true)
         clearArrow(player)
     }
@@ -192,6 +211,7 @@ constructor(
 
     fun clear(player: Player) {
         clearArrow(player)
+        player.attr.remove(LAST_HINT_ID)
         player.chatoverlayAllowMesOverlap = 0
         player.flashSide = 0
         player.ifSetHide("component.tutorial_overlay:hint_layer", true)
@@ -243,6 +263,7 @@ constructor(
     )
 
     internal companion object {
+        private val LAST_HINT_ID = AttributeKey<Int>(temp = true)
         private const val ARROW_NPC_ZONE_RADIUS = 2
         private val MESOVERLAY = "clientscript.[clientscript,mesoverlay]".asRSCM(RSCMType.CLIENTSCRIPT)
         private val OVERLAY_HINT =

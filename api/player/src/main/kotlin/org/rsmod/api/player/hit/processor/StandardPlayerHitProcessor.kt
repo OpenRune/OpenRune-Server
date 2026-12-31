@@ -4,6 +4,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.SynthType
+import dev.openrune.util.Wearpos
 import kotlin.math.min
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.BaseParams
@@ -32,6 +33,16 @@ public object StandardPlayerHitProcessor : QueuedPlayerHitProcessor {
         listOf("synth.female_hit_1", "synth.female_hit_2").map {
             SynthType(it.asRSCM(RSCMType.SYNTH))
         }
+
+    private val defaultShieldBlockSounds =
+        listOf(
+                "synth.wood_armour3_1",
+                "synth.wood_armour3_2",
+                "synth.wood_armour3_3",
+                "synth.wood_armour3_4",
+                "synth.wood_armour3_5",
+            )
+            .map { SynthType(it.asRSCM(RSCMType.SYNTH)) }
 
     override fun ProtectedAccess.process(hit: Hit) {
         if (!hit.isValid(this)) {
@@ -130,6 +141,9 @@ public object StandardPlayerHitProcessor : QueuedPlayerHitProcessor {
         if (lefthandSound != null) {
             return lefthandSound
         }
+        if (lefthand != null && lefthand.usesShieldBlockSound()) {
+            return random.pick(defaultShieldBlockSounds)
+        }
 
         val torsoSound = torso?.randomBlockSound(random)
         if (torsoSound != null) {
@@ -137,6 +151,14 @@ public object StandardPlayerHitProcessor : QueuedPlayerHitProcessor {
         }
 
         return SynthType("synth.human_block_1".asRSCM(RSCMType.SYNTH))
+    }
+
+    private fun ItemServerType.usesShieldBlockSound(): Boolean {
+        if (wearpos1 != Wearpos.LeftHand.slot) {
+            return false
+        }
+        val defendAnim = paramOrNull(BaseParams.defend_anim) ?: return true
+        return defendAnim.isType("seq.human_unarmedblock")
     }
 
     private fun ItemServerType.randomBlockSound(random: GameRandom): SynthType? {

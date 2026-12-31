@@ -16,6 +16,8 @@ import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.PlayerTimerEvent
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.input.StringDialogInput
+import org.rsmod.api.player.music.MusicPlayer
+import org.rsmod.api.player.output.ClientScripts.toplevelSidebuttonSwitch
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -37,6 +39,7 @@ import org.rsmod.api.script.onIfToplevelButton
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.script.onVarChanged
+import org.rsmod.api.table.MusicRow
 import org.rsmod.content.quest.manager.Quest
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
@@ -58,6 +61,7 @@ constructor(
     private val playerList: PlayerList,
     private val db: GameDbManager,
     private val characterRepository: CharacterAccountRepository,
+    private val musicPlayer: MusicPlayer,
 ) : PluginScript() {
 
     private var Player.newAccount by boolVarBit("varbit.new_player_account")
@@ -103,8 +107,10 @@ constructor(
                 return@onIfToplevelButton
             }
             when {
-                player.tutorialStage == TutorialStage.QUEST_GUIDE_TALKED ->
+                player.tutorialStage == TutorialStage.QUEST_GUIDE_TALKED -> {
                     guide.advance(player, TutorialStage.QUEST_LIST_OPENED)
+                    toplevelSidebuttonSwitch(player, 2)
+                }
                 player.tutorialStage == TutorialStage.LEFT_ISLAND &&
                     player.adventurePaths == 1 ->
                     protectedAccess.launch(player) { with(exit) { calloutJon() } }
@@ -189,6 +195,9 @@ constructor(
     }
 
     private fun SessionStateEvent.PrepareLogin.prepareLogin() {
+        if (player.inTutorial || (player.newAccount && player.tutorialStage == 0)) {
+            TutorialTabs.selectQuestTab(player)
+        }
         if (!player.newAccount) {
             return
         }
@@ -202,6 +211,14 @@ constructor(
     }
 
     private fun SessionStateEvent.Login.login() {
+        if (player.inTutorial) {
+            musicPlayer.initializeSession(player)
+            val inDungeon =
+                player.tutorialStage >= TutorialStage.LADDER_DOWN &&
+                    player.tutorialStage < TutorialStage.LADDER_UP
+            val track = if (inDungeon) "dbrow.music_scape_cave" else "dbrow.music_newbie_melody"
+            musicPlayer.unlockAndPlay(player, MusicRow.getRow(track))
+        }
         TutorialTabs.sync(player, eventBus)
         if (!player.inTutorial) {
             return

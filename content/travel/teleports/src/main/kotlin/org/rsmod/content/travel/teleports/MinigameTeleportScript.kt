@@ -11,6 +11,7 @@ import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.ifSetEvents
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onPlayerLogin
@@ -35,6 +36,7 @@ class MinigameTeleportScript
 constructor(
     private val teleportValidator: PlayerTeleportValidator,
     private val areaChecker: AreaChecker,
+    private val worldRepo: WorldRepository,
 ) : PluginScript() {
     private val landings: Map<Int, TeleportDestination> by lazy {
         val byName = TeleportNetworks.of(NETWORK).associateBy { it.name }
@@ -133,6 +135,7 @@ constructor(
             spotanim(stage.spotanim, height = stage.spotanimHeight)
         }
         anim(stage.anim)
+        stage.sound?.let { worldRepo.soundArea(player.coords, it, radius = SOUND_RADIUS) }
         val next = STAGES.getOrNull(task.stage + 1)
         if (next != null) {
             val cycles = next.tick - stage.tick + SAME_TICK_QUEUE
@@ -173,6 +176,7 @@ constructor(
         val spotanim: String?,
         val tick: Int,
         val spotanimHeight: Int = 0,
+        val sound: String? = null,
     )
 
     private companion object {
@@ -206,20 +210,37 @@ constructor(
         private const val BUSY = "varbit.busy"
         private const val CANCEL_ANIM_WALK_TRIGGER = "walktrigger.emote_cancelanim"
         private const val LANDING_TICK = 24
+        private const val SOUND_RADIUS = 4
 
         // A weak queue added before or during queue processing is decremented on that same tick.
         private const val SAME_TICK_QUEUE = 1
 
         private val STAGES =
             listOf(
-                Stage("seq.aide_drawing_chalk_circle", "spotanim.aide_chalk_circle", tick = 1),
-                Stage("seq.aide_sitting_down_crosslegged", spotanim = null, tick = 7),
-                Stage("seq.aide_player_getting_book", "spotanim.aide_player_book_get", tick = 13),
+                Stage(
+                    "seq.aide_drawing_chalk_circle",
+                    "spotanim.aide_chalk_circle",
+                    tick = 1,
+                    sound = "synth.aide_teleport_chalk",
+                ),
+                Stage(
+                    "seq.aide_sitting_down_crosslegged",
+                    spotanim = null,
+                    tick = 7,
+                    sound = "synth.aide_teleport_sitdown",
+                ),
+                Stage(
+                    "seq.aide_player_getting_book",
+                    "spotanim.aide_player_book_get",
+                    tick = 13,
+                    sound = "synth.aide_teleport_book",
+                ),
                 Stage(
                     "seq.aide_reciting_incantation",
                     "spotanim.aide_player_book_portal",
                     tick = 17,
                     spotanimHeight = 65526,
+                    sound = "synth.aide_teleport_portal",
                 ),
                 Stage("seq.aide_player_teleporting", "spotanim.aide_player_teleport", tick = 21),
             )

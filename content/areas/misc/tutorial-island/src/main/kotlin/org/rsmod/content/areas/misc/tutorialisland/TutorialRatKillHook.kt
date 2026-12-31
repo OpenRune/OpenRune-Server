@@ -1,13 +1,13 @@
 package org.rsmod.content.areas.misc.tutorialisland
 
 import jakarta.inject.Inject
-import org.rsmod.api.death.NpcDeathKillContext
-import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.death.NpcDeathStartContext
+import org.rsmod.api.death.NpcDeathStartHook
 
 internal class TutorialRatKillHook
 @Inject
-constructor(private val guide: TutorialGuide) : NpcDeathKillHook {
-    override fun onKill(context: NpcDeathKillContext) {
+constructor(private val guide: TutorialGuide) : NpcDeathStartHook {
+    override fun onDeathStart(context: NpcDeathStartContext) {
         val player = context.hero
         if (!player.inTutorial) {
             return

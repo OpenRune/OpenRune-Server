@@ -126,8 +126,8 @@ constructor(
 
     private fun equip(player: Player, type: ItemServerType): HeldEquipResult {
         for (hook in hooks) {
-            val refusal = hook.validate(player, type) ?: continue
-            return HeldEquipResult.Fail.Prevented(refusal)
+            val refusal = hook.validateRefusal(player, type) ?: continue
+            return HeldEquipResult.Fail.Prevented(refusal.message, refusal.modal)
         }
         val statRequirements =
             type.statRequirements().filter { player.statBase(RSCM.getReverseMapping(RSCMType.STAT, it.stat.id)) < it.level }
