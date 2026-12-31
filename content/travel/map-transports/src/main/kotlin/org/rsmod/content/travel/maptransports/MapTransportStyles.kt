@@ -61,7 +61,7 @@ internal class MapTransportStyles {
         if (style.ticks > 0) {
             delay(style.ticks)
         }
-        if (style.resetSeq) {
+        if (style.resetSeq && !style.resetWithFade) {
             resetAnim()
         }
         telejump(transport.destination, transport.teleportType)
@@ -76,6 +76,9 @@ internal class MapTransportStyles {
     private suspend fun ProtectedAccess.fadeIn(tick: Int, style: MapTransportStyleRow) {
         if (tick > 0) {
             delay(tick)
+        }
+        if (style.resetWithFade) {
+            resetAnim()
         }
         fadeOverlay(0, 0, 0, 255, style.fadeInCycles)
         closeFadeOverlay(OVERLAY_CLOSE_TICKS)
