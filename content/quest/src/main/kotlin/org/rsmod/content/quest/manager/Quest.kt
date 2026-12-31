@@ -343,7 +343,9 @@ data class Quest(
             val stat = ServerCacheManager.getStats(skill)
                 ?: error("No stat found for $skill")
 
-            val skillName = stat.displayName.replaceFirstChar { it.uppercase() }
+            val skillName =
+                if (skill == "stat.runecrafting") "Runecraft"
+                else stat.displayName.replaceFirstChar { it.uppercase() }
             rewardLines.add("${"%,d".format(Locale.US, amount.toInt())} $skillName XP")
         }
 

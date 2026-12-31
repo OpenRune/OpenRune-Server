@@ -15,7 +15,9 @@ import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.content.raids.toa.raid.ToaRaid
 import org.rsmod.content.raids.toa.raid.ToaRoom
 import org.rsmod.content.raids.toa.raid.loot.ToaChestTables
+import org.rsmod.content.raids.toa.raid.loot.ToaLootMath
 import org.rsmod.content.raids.toa.raid.loot.ToaLootRoller
+import org.rsmod.content.raids.toa.raid.loot.ToaTertiaries
 import org.rsmod.content.raids.toa.raid.personalContribution
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocAngle
@@ -38,6 +40,13 @@ class ToaRewardEncounter(
     var sarcophagusReady = false
         private set
     private val logged = HashSet<Player>()
+    private val roller =
+        ToaLootRoller<Player>(
+            random = deps.random,
+            pickCommon = ToaChestTables::rollCommon,
+            pickUnique = ToaChestTables::rollUnique,
+            rateBoost = DropRateModifiers::multiplierFor,
+        )
 
     override fun onEnter(player: Player) {
         if (!rolled) {
@@ -52,16 +61,14 @@ class ToaRewardEncounter(
     private fun rollRewards() {
         val points = raid.players.associateWith { raid.points.lootPoints(it) }
         val level = raid.settings.raidLevel
-        val roller =
-            ToaLootRoller<Player>(
-                random = deps.random,
-                pickCommon = ToaChestTables::rollCommon,
-                pickUnique = ToaChestTables::rollUnique,
-                uniqueBoost = DropRateModifiers::multiplierFor,
-            )
-        val roll = roller.rollRaid(points, level, raid.points.departedUniquePoints, forceUnique) { true }
+        val tertiaries = ToaTertiaries(roller)
+        val roll =
+            roller.rollRaid(points, level, raid.points.departedUniquePoints, forceUnique) {
+                forceUnique || level >= ToaChestTables.minRaidLevel(it)
+            }
         val unique = roll.unique?.takeUnless { it.consolation }
         val uniqueObj = unique?.obj
+        val replacementWinner = roll.unique?.takeIf { it.consolation }?.winner
         sarcophagusWinner = unique?.winner
         sarcophagusObj = uniqueObj
 
@@ -69,9 +76,16 @@ class ToaRewardEncounter(
             val chest = player.rewardChest
             chest.fillNulls()
             for (slot in chest.indices) chest[slot] = null
+            if (player in roll.dung) {
+                store(player, DUNG, 1)
+                continue
+            }
             if (uniqueObj != null && player === sarcophagusWinner) store(player, uniqueObj, 1)
-            if (player in roll.dung) store(player, DUNG, 1)
             for (item in roll.commons[player].orEmpty()) store(player, item.obj, item.count)
+            val replacesUnique = player === replacementWinner
+            for (obj in tertiaries.roll(player, points.getValue(player), replacesUnique)) {
+                store(player, obj, 1)
+            }
         }
     }
 
@@ -81,10 +95,20 @@ class ToaRewardEncounter(
 
     fun onFirstOpen(player: Player) {
         if (!logged.add(player)) return
+        rollPet(player)
         player.personalContribution = 0
         for (obj in player.rewardChest.filterNotNull { true }) {
             CollectionLog.grant(player, RSCM.getReverseMapping(RSCMType.OBJ, obj.id), obj.count)
         }
+    }
+
+    private fun rollPet(player: Player) {
+        val points = raid.points.lootPoints(player)
+        if (points < ToaLootMath.DUNG_BELOW_POINTS) return
+        if (!roller.rollPet(player, points, raid.settings.raidLevel)) return
+        if (!deps.petRewards.give(player, PET)) return
+        CollectionLog.grant(player, PET)
+        announce(player, PET)
     }
 
     private fun showVault(player: Player) {
@@ -151,6 +175,10 @@ class ToaRewardEncounter(
     private fun announceRare() {
         val winner = sarcophagusWinner ?: return
         val obj = sarcophagusObj ?: return
+        announce(winner, obj)
+    }
+
+    private fun announce(winner: Player, obj: String) {
         val name = ServerCacheManager.getItem(obj)?.name ?: return
         for (player in players) {
             player.mes(
@@ -238,6 +266,7 @@ class ToaRewardEncounter(
         private var Player.shouldHaveLoot by intVarBit("varbit.toa_should_have_loot")
 
         private const val DUNG = "obj.cert_toa_loot_poo"
+        private const val PET = "obj.wardenpet_tumeken"
         private const val OSMUMTEN = "npc.toa_osmumten_vis"
         private const val JINGLE = "jingle.toa_boss_complete_jingle"
         private const val MUSIC = "midi.toa_victory"

@@ -1,0 +1,6 @@
+[[inventory]]
+id = "inv.mm_reagent_pouch"
+size = 32
+scope = "Perm"
+stack = "Always"
+protect = false

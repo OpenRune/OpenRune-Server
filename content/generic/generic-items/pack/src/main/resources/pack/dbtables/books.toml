@@ -4,6 +4,7 @@ isServerOnly = true
 [columns]
 title = "STRING"
 pages = "STRING"
+pictures = "OBJ"
 
 [[dbrow.book_on_baxtorian]]
 title = "Book on Baxtorian"
@@ -30,4 +31,271 @@ pages = [
     "On moving through the forest,<br>it is impossible to miss that<br>the footsteps of the ents<br>occasionally causes<br>spectacular growths to<br>emerge. My understanding is<br>that by walking through these<br>growths, one can feel more<br>connected to the ent that<br>left it behind.<br><br>I've not collected enough<br>information to confirm, but I<br>believe the ents offer more<br>reward to those connected to",
     "them.<br><br>I'm sure there is more that I<br>have not yet discovered so I<br>will keep working to build a<br>stronger picture of how this<br>ritual process works.",
     "",
+]
+
+# UNVERIFIED: where the lines of the last two recipes break.
+
+[[dbrow.census_of_king_rada]]
+title = "Census of King Rada III"
+pages = [
+    "",
+    "By the command of His<br>Royal Highness King Rada<br>III, here follows the complete<br>census of the skilled peoples,<br>animals and estates of the<br>Lords of the settlement of<br>Kourend.",
+    "<col=0000ff>Lord Rasmus Arceuus</col><br><br>Sp. Lady Rusena<br>Mst Pecule<br>Mst Gro'an<br><br><col=7f0000>Estate</col><br>14 acres<br>17 dwellings<br>1 municipal hall<br>1 temple<br><br><col=7f0000>Animals</col><br>2 dzn cows<br>17 pigs",
+    "<col=7f0000>Skilled inhabitants</col><br>24 scribes<br>13 wood turners<br>4 master builders",
+    "<col=0000ff>Lord Lorenz Lovakengj</col><br><br>Sp. Lady Arametta<br>Mst Svelgn<br><br><col=7f0000>Estate</col><br>18 acres (6 of which are a<br>mine)<br>5 dwellings<br>7 forges<br><br><col=7f0000>Animals</col><br>7 cows<br>2 pigs",
+    "<col=7f0000>Skilled inhabitants</col><br>1 farrier<br>21 master stonemasons<br>13 master blacksmiths",
+    "<col=0000ff>Lord Ferral Piscarilius</col><br><br>Sp. Lady Garanta<br><br><col=7f0000>Estate</col><br>3 Acres<br>21 dwellings<br>1 Inn<br><br><col=7f0000>Animals</col><br>7 pigs<br><br><col=7f0000>Skilled inhabitants</col><br>38 master fishermen<br>7 master shipwrights",
+    "",
+    "<col=0000ff>Lord Draben Shayzien</col><br><br>Sp. Lady Chine<br>Mst Seabry<br>Ms Seaette<br>Ms Seatelle<br><br><col=7f0000>Estate</col><br>12 acres<br>1 great hall<br>32 temporary dwellings<br><br><col=7f0000>Animals</col><br>13 cows<br>12 Pigs",
+    "<col=7f0000>Skilled inhabitants</col><br>41 knights<br>84 sergeant-at-arms",
+    "<col=0000ff>Lord Horatio Hosidius</col><br><br>Sp. Lady Noretta<br>Mst Horatio<br><br><col=7f0000>Estate</col><br>76 Acres<br>31 dwellings<br>3 breweries<br>1 grape house<br>1 manor<br><br><col=7f0000>Animals</col><br>171 cows<br>65 pigs",
+    "<col=7f0000>Skilled inhabitants</col><br>16 master farmers",
+    "As proclaimed by the Census<br>General Matthias Vorseth by<br>appointment to His Most<br>Gracious Royal Highness<br>King Rada III.",
+]
+
+[[dbrow.diary_of_steklan_ricktor]]
+title = "Diary of Steklan Ricktor, Vol. VII"
+pages = [
+    "<col=7f0000>1st</col><br><br>A grim morn as the frosts<br>landed early this year; a<br>surprise as it has been late<br>these last three years. I met<br>with Magister Sattayas who<br>in discourse conveyed my<br>request to Lord Arceuus to<br>investigate the Dark Altar<br>further.<br><br>I retired to Madam Turner's<br>on the great concourse for<br>mutton pie and drank to the",
+    "health of the new King.<br><br>With Messrs. Stalae and<br>Frayn I planned the first<br>visit to the Dark Altar; due<br>to take place on the morrow,<br>with the utmost care due to<br>the reputation it had received.",
+    "<col=7f0000>2nd</col><br><br>A fair day in regards to the<br>content rather than the<br>weather. The rain did beat<br>down heavily and seemed to<br>only increase as we<br>approached the Dark Altar.<br>Unperturbed we continued<br>and felt the better for our<br>persistence the closer we got<br>to the altar.<br><br>Messrs. Stalae and Frayn<br>proceeded to survey the site",
+    "as I studied the ancient text<br>found around the Altar itself.<br>I feel that even though the<br>text is ancient I will be able<br>to make progress on<br>understanding it.",
+    "<col=7f0000>3rd</col><br><br>This morning the rain had<br>turned to snow and seemed<br>to beat down more fiercely<br>than I have known in these<br>past 42 years. I have never<br>known it so treacherous.<br>Nevertheless we arrived;<br>although weather beaten for<br>our troubles; at the Dark<br>Altar.<br><br>As Messrs. Stalae and Frayn<br>continued the survey I",
+    "turned my attention to the<br>ancient text carefully<br>ensuring I was making notes<br>accurately. Some of the<br>forms of the text suggest<br>ideas and thoughts to me<br>which make me believe I shall<br>be able to read this text<br>before long.",
+    "<col=7f0000>4th</col><br><br>Travlyn Stalae was taken<br>with a fever the last night.<br>Mr Frayn and I continued<br>to the Dark Altar. The<br>weather was no better than<br>the previous day, but<br>mercifully it was no worse.<br><br>Without Mr Stalae to help<br>Mr Frayn do the survey we<br>both concentrated on ancient<br>text. I found Mr Frayn's<br>lack of imagination and",
+    "understanding of ancient<br>language intolerable. How he<br>ever came to work for<br>Magister Sattayas I will<br>never know. I will have to<br>raise his suitability for this<br>task when I next speak to<br>him.<br><br>Progress was slow and I feel<br>I am no further to<br>understanding the ancient<br>text than I was yesterday.",
+    "<col=7f0000>5th</col><br><br>Yet again I must bear the<br>company of Mr Frayn as<br>Mr Stalae has worsened this<br>night. I declare that the<br>progress of this day did not<br>surpass yester'; I will have to<br>find other means of<br>engagement for Mr Frayn.<br>I spent much of the day in<br>conversation with Mr Frayn<br>about the meaning of one<br>symbol in particular. His lack<br>of understand of such",
+    "matters still astounds me and<br>does naught to inspire me<br>with regard to his ability.",
+    "<col=7f0000>6th</col><br><br>I met upon the mid noon<br>with Magister Sattayas;<br>leaving Mr Frayn at the<br>Dark Altar; with the purpose<br>to find alternative<br>engagement for Mr Frayn.<br>The audience did not go well<br>as Magister Sattayas<br>disagreed with my assessment<br>and I must tolerate Mr<br>Frayn further.<br><br>Upon returning to the Dark",
+    "Altar in the mid afternoon I<br>discovered Mr Frayn<br>studying the base. There was<br>much temptation; some might<br>call it provocation, to resolve<br>the issue permanently. I did<br>not.",
+    "<col=7f0000>7th</col><br><br>The wind continues to blow<br>such a force tainted with<br>biting snow these last seven<br>days. I have not known such<br>a tumultuous condition in all<br>my memory. Nevertheless I<br>was determined to continue<br>my work at the Dark Altar<br>however the King has shut<br>the gates in order to have a<br>day of thanks for our good<br>health. The fool.",
+    "I could not do anything, let<br>alone give thanks, as my<br>mind was consumed with my<br>work. If others would, or<br>should I say could,<br>understand the importance of<br>my work they would let me<br>pass and continue.<br><br>Instead I must console<br>myself with quiet<br>contemplation as I review my<br>work.",
+    "<col=7f0000>8th</col><br><br>It is with relief that I awoke<br>to the news that both Messrs.<br>Frayn and Stalae both have a<br>fever. Thus, my study of the<br>Dark Altar can continue<br>undisturbed by the<br>nonsensical murmurings of<br>others.<br><br>The progress was swift today<br>as the symbols unravelled<br>themselves in my mind.<br>When I present my findings",
+    "to the Magister he and his<br>peers will see the true<br>message that I bring them.<br>They will see that I was<br>always right and am far<br>superior to them in intellect.<br><br>I was sore tempted to work<br>through all the night as I feel<br>so close to an epiphany which<br>will uncover the final parts of<br>this endeavour.",
+    "<col=7f0000>9th</col><br><br>The weather only seems to<br>worsen; that means I should<br>be interrupted less. I<br>continue to grasp the basics<br>of the language I am seeing<br>but the message still alludes<br>me. One word keeps<br>appearing in all of the text I<br>read, sacrifice. I do not yet<br>know under what terms the<br>word should be used, I must<br>study further to understand<br>more.",
+    "<br>I arrived back at my<br>lodgings to the news that Mr<br>Stalae's condition is improved.<br>I hope he has more<br>intellectual capacity than the<br>Magister and Mr Frayn.",
+    "<col=7f0000>10th</col><br><br>What a fool I was to think<br>Mr Stalae would be any<br>different to the Magister and<br>Mr Frayn. The complete<br>ignorance and uneducated<br>manner was apparent as soon<br>as I saw him again. His<br>understanding of the<br>language is beyond laughable<br>and his translation of the<br>symbol as 'death' rather than<br>'sacrifice, is simply absurd.",
+    "I do not doubt the Magister<br>has no great understanding<br>of the complication Mr<br>Stalaen will bring to my<br>studies, I shall have to find<br>another use for him.<br><br>My work slows. Considerably.",
+    "<col=7f0000>11th</col><br><br>Today I may have stepped<br>too far over the boundary of<br>what is acceptable. As Mr<br>Stalae and myself were at<br>the Dark Altar I realised that<br>to unlock the rest of the<br>language a sacrifice was<br>needed. It seemed obvious.<br><br>As the weather worsened<br>through the day visibility<br>dropped which gave me the<br>opportunity to test my",
+    "theory. At last I have found<br>a purpose for Mr Stalae and<br>Mr Frayn.<br><br>I do not regret my actions,<br>there is always a cost to<br>progress.",
+]
+
+[[dbrow.extract_from_eathram_and_rada]]
+title = "Extract from Eathram and Rada"
+pages = [
+    "The world dids't pass from<br>Horatio to Eathram, yet still<br>did wisdom not prevail.<br>Through oppression Eathram<br>stood up and, arm'd in<br>naught but leather and steel,<br>did he steal back the people.<br>He doth cried, not full of<br>mourning but with passion.<br>Unto him was said, '<col=7f0000>you are</col><br><col=7f0000>a man, a man of hope, a man</col><br><col=7f0000>of truth and innocence</col>' and<br>he was emboldened in his<br>mission beforest.",
+    "'Wither now thee go, my<br>lord?' was he asked, to which<br>he replied, '<col=7f0000>my future is</col><br><col=7f0000>ordained and my path has</col><br><col=7f0000>been shown unto me.</col>' And<br>arm'd with leather and steel<br>he did leave.<br><br>And so his path led him, and<br>other men to the place<br>whence they would make a<br>history.<br><br>First was Lord Pecule then<br>Eathram, then the Elders",
+    "Draben and Ferral and the<br>young Svelgn.<br><br>'Welcome,' said Eathram to<br>all and gave thanks for their<br>presence and health unto this<br>time. And so in such a place<br>was the decision made. It was<br>a just decision as they<br>agreed and one which would<br>combat the evil they faced.<br><br>Ahead of 4 phalanx of spears<br>and 100 knights did Eathram<br>enter Kourend unopposed.",
+    "The hope for his people and<br>the fear for his enemies<br>carried before him. Such<br>force showed his might so<br>much so that the King could<br>do naught but turn his sword<br>upon his self.",
+]
+
+[[dbrow.killing_of_a_king]]
+title = "Killing of a King"
+pages = "The hope he had<br>Upon his shoulders,<br>Of all that's bad<br>With his soldiers.<br><br>It was a fools<br>Errand we say,<br>To end the rules<br>And make him pay.<br><br>But yet he charged,<br>With his fighters,<br>Through they barged,<br>Not leave survivors.<br><br>They made a roar<br>And plunged the knife,<br>In all mans' hope<br>To end his life.<br><br>But it was brief<br>That all the men<br>Felt such relief<br>As it was then<br><br>The sky turned dark,<br>The clouds did muster,<br>The army did mark<br>That men did cluster.<br><br>Together to make<br>The feelings safe,<br>For their own sake<br>The coming wraith<br><br>Upon the blood field,<br>A spirit did raise,<br>Not ready to yield<br>To his army's praise.<br><br>His power that day<br>It grew and grew,<br>He won the battle<br>With his body new.<br><br>He reigned with fear<br>For a hundred years,<br>With every tear<br>You heard his cheers.<br><br>Time has long past<br>And this story epic,<br>The memory must last<br>Of the evil Xeric."
+
+[[dbrow.letter_of_lord_hosidius]]
+title = "Letter of Lord Hosidius"
+pages = "To the most venerable chamber of the Council of<br>Elders.<br><br>I hope that this time finds you well and that your times<br>are bountiful. Sadly I cannot say that the same is true<br>for everyone in this great kingdom of ours. This<br>morning I passed children starving in the streets,<br>unable to walk or already dead in the gutter and<br>although I have the ability to help them, I am forbidden<br>to do so.<br><br>My most venerable Council, I beseech you to grant my<br>request as mentioned in previous meetings at your<br>chamber. We can grow enough food to extricate us<br>from the famine we have experienced these last five<br>years. However, I cannot do so without the appropriate<br>amount of land.<br><br>Only yesterday did I meet with the lords of the other<br>houses and we agreed in principle that all houses would<br>offer half their land so we may farm more. Within six<br>months we can have enough food to halt this famine.<br><br>I understand the most venerable Council's concern of<br>the political implications of such a move, however the<br>political security of this great kingdom will not matter if<br>it is unable to feed itself. Anarchy is only months away<br>and as such any delay in this decision can have<br>catastrophic results.<br><br>I know the Council is wise and I am sure you will see<br>the decision you must make is to grant this request.<br><br>Yours most respectfully,<br>Lord Hosidius"
+
+[[dbrow.parable_of_the_wintertodt]]
+title = "Parable of the Wintertodt"
+pages = [
+    "There was a man called<br>Dentristus, a farm hand on<br>his lord's farm. His lord had<br>a beautiful daughter,<br>Arastasia, with whom he was<br>in love, but always he knew<br>he would never win her<br>hand.<br><br>That winter was the Great<br>Winter which drew down the<br>Wintertodt from the north.<br>It proceeded to devour the<br>animals upon the farm and<br>freezing the next year's",
+    "crops. The lord had no food<br>and Arastasia wept at the<br>fear and distress caused to<br>her people. This broke the<br>heart of Dentristus and so<br>he approached the lord.<br><br>'My Lord! I cannot bear to<br>see your beautiful daughter<br>cry so over the despair that<br>this beast has caused. I vow<br>that I will venture into the<br>mountains and destroy the<br>beast so it shall trouble us no<br>more.'",
+    "'Dentristus, you are a brave<br>man,' replied the lord. 'This is<br>a dangerous undertaking and<br>if you succeed I will grant<br>you my daughter's hand in<br>marriage as you will truly be<br>the only man that can make<br>her happy.'<br><br>Dressed in the lord's best<br>armour and wielding his most<br>dangerous weapon Dentristus<br>started upon his quest.",
+    "Into the mountains<br>Dentristus climbed, camping<br>at night in caves to protect<br>himself from the wind and<br>snow in search of the<br>Wintertodt. From devastated<br>village to devastated village he<br>travelled, following the<br>carnage of the Wintertodt.<br><br>With hope in his heart and<br>love strengthening his arm<br>Dentristus felt invincible in<br>his armour and powerful with<br>his sword in his hand, he was",
+    "ready when he met the<br>Wintertodt.<br><br>One wishes you could say he<br>put up a fight, but<br>Dentristus lay dead before<br>he even saw the Wintertodt,<br>the icy wind freezing him to<br>the bone before he could lay<br>a blow.<br><br>The fate of Dentristus is a<br>notable reminder that some<br>battles cannot be fought<br>alone.",
+]
+
+[[dbrow.royal_accord_of_twill]]
+title = "Royal Accord of Twill"
+pages = [
+    "Know that before the Council<br>of Elders, for the health of<br>our soul and those of our<br>ancestors and heirs, and the<br>better ordering of our<br>kingdom, at the advice of<br>Ethrain Hosidius, Seabry<br>Shayzien, Ret Piscarilius,<br>Solange Lovakengj and<br>Bourath Arceuus all Royal<br>Lords of our Kingdom.",
+    "First, that of this day the<br>Council of Elders shall cease<br>to exercise authority over<br>any action, collection of<br>revenues, mobilisation of<br>armies, distribution of<br>revenues, seizure of goods or<br>chattels belonging to any free<br>man of the kingdom or any<br>other thing as may be<br>considered in the interest of<br>the kingdom; within the<br>Kingdom of Great Kourend<br>in perpetuity.",
+    "Second, that of this day the<br>Royal Lords of our Kingdom<br>whom are part of the great<br>houses of Hosidius, Lovakengj,<br>Shayzien, Piscarilius and<br>Arceuus take complete<br>responsibility for the kingdom<br>in perpetuity.",
+    "Third, that of this day one<br>member from the Royal<br>Lords of our Kingdom whom<br>are part of the great houses<br>of Hosidius, Lovakengj,<br>Shayzien, Piscarilius and<br>Arceuus shall be chosen to be<br>the Grand Lord of Kourend<br>for a period of no more than<br>ten years and be able to<br>exercise authority over any<br>action, collection of revenues,<br>mobilisation of armies,<br>distribution of revenues,<br>seizure of goods or chattels",
+    "belonging to any free man of<br>the kingdom or any other<br>thing as may be considered<br>in the interest of the<br>kingdom; within the Kingdom<br>of Great Kourend.",
+    "Fourth, that of this day the<br>Royal Lord of our Kingdom<br>whom is part of the great<br>house of Hosidius, will have<br>ten years in the role of<br>Grand Lord. Upon the expiry<br>of these ten years he will<br>willingly pass the title of<br>Grand Lord to the Royal<br>Lord of our Kingdom whom<br>is part of the great house of<br>Lovakengj for a period of no<br>more than ten years. And so<br>it shall continue for the<br>Royal Lord of our Kingdom",
+    "whom is part of the great<br>house of Shayzien, then for<br>the Royal Lord of our<br>Kingdom whom is part of the<br>great house of Piscarilius and<br>finally for the Royal Lord of<br>our Kingdom whom is part of<br>the great house of Arceuus.<br>Henceforth this is known as<br>the Right of Succession to<br>the Office of Grand Lord.",
+    "Fifth, upon the expiry of the<br>title of Grand Lord of the<br>Royal Lord of our Kingdom<br>whom is part of the great<br>house of Arceuus, the title of<br>Grand Lord is passed<br>willingly to the Royal Lord of<br>our Kingdom whom is part of<br>the great house of Hosidius<br>and henceforth continues as<br>the fourth statement of this<br>Accord.",
+    "Sixth, that if a suitable male<br>lord of the any of the Royal<br>Lords of our Kingdom whom<br>are part of the great houses<br>of Hosidius, Lovakengj,<br>Shayzien, Piscarilius and<br>Arceuus cannot be found at<br>the start of their period as<br>Grand Lord, whether due to<br>infirmity of mind or body or<br>of questionable morality, the<br>Right of Succession to the<br>Office of the Grand Lord is<br>annulled and passed to the<br>next Royal Lords of our",
+    "Kingdom whom are part of<br>the great houses of Hosidius,<br>Lovakengj, Shayzien,<br>Piscarilius and Arceuus in<br>line.",
+    "We, the Royal Lords of our<br>Kingdom whom are part of<br>the great houses of Hosidius,<br>Lovakengj, Shayzien,<br>Piscarilius and Arceuus have<br>sworn that all this shall be<br>observed in good faith and<br>without deceit.",
+]
+
+[[dbrow.coronation_speech_of_king_byrne]]
+title = "Coronation Speech of King Byrne I"
+pages = "Now, we can talk with our own voices. Together we<br>bring liberation, freedom and a future. Gone is the<br>tyrant; we threw him down.<br><br>Our freedom is not without cost. Many died and much<br>has been destroyed. Yet more needs to be destroyed<br>before we can heal the wounds of this past century. All<br>icons and imagery that betray our freedom must be<br>cast down. Not only cast down but resurrected also.<br>Resurrected as symbols of freedom, hope and warning!<br><br>My friends, my people, we start a journey today. A<br>most difficult journey. We must rebuild much of what<br>has been destroyed, our houses, our farms and our<br>temples. We must rebuild more than just buildings. We<br>must rebuild our friendships, our memories and our<br>understanding of freedom. We must remember what<br>hope is, what hope means and dare to imagine what<br>hope can bring.<br><br>We have the chance to create a great future, make<br>Kourend great once more! Together we can achieve<br>anything and we must be together to progress. Forget<br>your rivalries, forget past grievances and forget them<br>you must. Only with a clear mind and unified approach<br>can we achieve our deserved future.<br><br>Forward as one!<br><br>Speech of King Byrne I on the occasion of his<br>coronation"
+
+[[dbrow.ideology_of_darkness]]
+title = "The Ideology of Darkness"
+pages = [
+    "It was upon a summer's day<br>when seated in the garden<br>did one of my pupils<br>approach me.<br><br>'Master' he enquired, 'of the<br>altar yonder I hear some say<br>it is a power of light and yet<br>some say it is a power of<br>darkness. Can these not both<br>be true?'<br><br>It was not without<br>coincidence that I had spent<br>much of the previous day",
+    "pondering this very same<br>conundrum as the subject<br>had arisen in lectures and so<br>I had expected this question<br>in the forthcoming days. I<br>replied. 'To answer that<br>question, you must first<br>decide what is light and what<br>is darkness.'<br><br>'I see master,' said my<br>student. I interrupted quickly<br>as I expected this response.<br>'Do you really see? With<br>light you can see, but with",
+    "darkness you cannot see.<br>How can you answer the<br>question when half of it<br>remains hidden?'<br><br>My student looked puzzled.<br>'Master, if half of it remains<br>hidden I must look harder to<br>see if I can see the other<br>half.'<br><br>'That is correct, and how will<br>you look for what is hidden?'<br><br>'I must search harder for",
+    "what I seek, Master, and<br>continue until I find it.'<br><br>'But,' I replied, 'If the<br>darkness is too great you will<br>be searching as a blind man<br>without a stick, that will<br>ultimately lead you to<br>failure.'<br><br>'Then I must find a stick,<br>Master.'<br><br>'What would be better than<br>finding a stick?' I prompted.",
+    "'To not be blind, master.'<br><br>I felt that we were nearing<br>the end of our conversation,<br>stood and walked towards a<br>grove of trees. My student<br>followed.<br><br>'And how would you not be<br>blind in the darkness?' I<br>asked.<br><br>'I would bring a light, my<br>master.'",
+    "'And how would you find a<br>light?'<br><br>'Master, I would search for<br>the light and when I found<br>the light I would be able to<br>search for what is hidden in<br>the darkness.'<br><br>For many students I have<br>seen, they would have<br>finished at this point, realising<br>the revelation they had<br>reached. However, this<br>student was very thoughtful",
+    "and his next question<br>continued the conversation.<br><br>'But Master, if I have a light<br>and find what is hidden in<br>the darkness it is no longer<br>hidden, or in darkness.'<br><br>'That is correct,' I confirmed,<br>'so how does that relate to<br>your original question of<br>whether altar yonder is of<br>light or darkness?'",
+    "'Master, I believe I<br>understand now.'<br><br>He left the garden with his<br>lesson learnt and the<br>darkness in his mind now<br>light.",
+]
+
+[[dbrow.journey_of_rada]]
+title = "The journey of Rada"
+pages = "And so the King did stand on high,<br>Above the heavens they heard him cry,<br>So those with ears to take heed,<br>To whom he wished to bequeath,<br>The most important part of wisdom,<br>To help with the journey of his son.<br><br>The King did lament his son's course,<br>He didn't know if there was recourse,<br>Should his son never return,<br>And he could not yet ever learn,<br>Of what had happened from this day,<br>And how his son's future lay.<br><br>The years went past but not a word,<br>About his son had he heard,<br>A stick did aid, His eyes did fade,<br>But still no word to him was bade,<br>As every man must fall to time,<br>This King no different did decline.<br><br>Had the King have seen his son,<br>He would have surely seen him shone,<br>After many years of travel,<br>And thinking his journey would unravel,<br>He led his people through the gloom,<br>A princely man to which he bloom.<br><br>A towering kingdom he has today,<br>Even though the King would have no way,<br>To know the future of his son,<br>At all the trials he had overcome,<br>He would be happy at the end,<br>If he could have seen Great Kourend."
+
+[[dbrow.theory_of_transvergence]]
+title = "The Theory of Transvergence"
+pages = [
+    "We have known for the past<br>150 years about the<br>possibility of turning rune<br>essence into runes which can<br>be used for magic. The<br>ancient mage who visited us<br>imparted his knowledge before<br>he died. If we combine that<br>with the stories that our<br>explorers regularly tell about<br>far off lands which have an<br>abundance of runes we see<br>that there are some startling<br>differences between the<br>creation of runes both here",
+    "and in other lands.<br><br>We are told in far off lands<br>that access to rune essence<br>is guarded by magicians who<br>teleport individuals to hidden<br>mines to collect the essence.<br>However, we have pillars of<br>essence reaching into the<br>sky.<br><br>In order to craft the essence<br>into runes we are told that<br>in these far off lands special<br>devices are needed to teleport",
+    "individuals to another<br>dimension where they can<br>achieve this. For us, we can<br>use energy that emanates<br>from the ground to change<br>our essence.<br><br>One of the most mysterious<br>differences is that none of<br>the tales make mention of an<br>altar such as the Dark Altar<br>or any method of<br>transforming essence into<br>different stages.",
+    "If these tales are to be<br>believed, then we must come<br>to the conclusion that the<br>process for us to craft<br>essence into runes is<br>different to how it is in other<br>lands.<br><br>The next question we must<br>ask is how the process is<br>different.<br><br>In all the tales from the<br>other lands there is a<br>constant theme, teleportation.",
+    "Crafters must be teleported<br>to a hidden mine to collect<br>essence using a series of<br>magic words. They must also<br>use a device which combines<br>with a magic altar to teleport<br>to another dimension and<br>turn the essence into runes.<br>Neither of these are the case<br>here.<br><br>As I mentioned earlier, there<br>is also no mention of any<br>structure which has the same<br>purpose as our Dark Altar.",
+    "One must conclude that in<br>order for those in other lands<br>to craft runes differently to<br>us is because they don't have<br>anything that acts as our<br>Dark Altar.<br><br>Next we must look at why<br>the Dark Altar does what it<br>does.<br><br>In order to craft runes we<br>must change the essence<br>from what we mine into dark<br>essence. The dark essence",
+    "then can be used to harness<br>the energy coming from the<br>ground which are focussed<br>through altars to become<br>runes.<br><br>The key question must now<br>be how does this happen.<br><br>If we look at the Dark Altar<br>as a whole we can see that it<br>is able to bring life out of<br>death when reanimating<br>corpses, corrupt individuals<br>and break minds. I think it is",
+    "no coincidence that the Dark<br>Altar allows blood and soul<br>runes to be created only as<br>these are primarily needed to<br>reanimate the dead.<br><br>If the Dark Altar can alter<br>minds and alter life then it is<br>logical to suppose that it has<br>the ability to change<br>dimensions.<br><br>I believe the power of the<br>Dark Altar allows the energy<br>needed to change essence",
+    "into runes to seep through to<br>this dimension.<br><br>By only being able to<br>harness the essence changing<br>power with dark essence, the<br>Dark Altar has even more<br>use and purpose. It is almost<br>as if the Dark Altar has some<br>sense of self preservation and<br>is looking for as many ways<br>as possible to be integral to<br>our community and thus,<br>gain power within it.",
+    "In conclusion, I believe the<br>Dark Altar has the ability to<br>merge power and dimensions<br>such as life and death, sanity<br>and insanity as well as<br>converging the dimensions<br>needed to craft runes.<br><br>Albeit, with an agenda.",
+]
+
+[[dbrow.tragedy_of_tristessa]]
+title = "The Tragedy of Tristessa"
+pages = "Across the kingdom I did stare,<br>As it burned into the air,<br>To dream I did not even dare,<br>That across the kingdom looking fair,<br>A man of such a countenance did bear<br>My love, a feeling which was rare.<br><br>With death the kingdom was in disaster,<br>Life was lost and what else after,<br>The end of things and never laughter,<br>And yet the feeling for my master,<br>A man of such a countenance did bear<br>My love, a feeling which was rare.<br><br>Across the kingdom our love betrayed,<br>Within our houses we had stayed,<br>And yet with such a willing maid,<br>Our plans to be together were laid<br>With a man of such countenance did bear<br>My love, a feeling which was rare.<br><br>The day drew near to launch our plan,<br>Together we would be again,<br>The time apart which caused the strain,<br>Would soon be over as I deign,<br>A man such a countenance did bear<br>My love, a feeling which was rare.<br><br>Where once our love grew so strong,<br>We would meet where we begun,<br>But how could I have been so wrong,<br>For who did I wait all day long?<br>A man such a countenance did bear<br>My love no more did he share.<br><br>With sorrow I did look for sign,<br>Not understanding what was mine,<br>And our love which was entwine,<br>The future did seem only a crime,<br>As a man of such a countenance did bear<br>My love no more did he share.<br><br>I climbed up to the highest tower,<br>And below as I looked upon the flower,<br>Down below my heart did not cower,<br>And I knew that this was the hour,<br>As the man of such countenance did bear<br>My love, no more would any man share."
+
+[[dbrow.treachery_of_royalty]]
+title = "The Treachery of Royalty"
+pages = [
+    "It is generally acknowledged<br>that the death of King Byrne<br>III was not as straight<br>forward as it was reported at<br>the time. The young king<br>was found brutally stabbed to<br>death in his chamber by<br>guards who after mobilising<br>the militia conducted a<br>thorough search of the royal<br>compound where they found<br>the assassin.<br><br>It is reported that the day<br>before his trial, the assassin",
+    "was killed by a guard who<br>through grief could contain<br>his feelings no longer. I will<br>hope to show that there were<br>other factors in the murder<br>of King Byrne III.<br><br>To start, we must look at<br>Queen Biyrene I. After the<br>death of her husband King<br>Byrne II she took control of<br>the Kingdom until her son,<br>King Byrne III came of<br>age. It was no secret that at<br>this time she took Lord",
+    "Piscarilius as her consort who<br>fathered her daughter Queen<br>Biyrene II.<br><br>At the time of the death of<br>King Byrne II, Lord<br>Piscarilius also held the<br>position of Lord of<br>Intelligence and as such<br>responsible for the spy<br>network in Kourend. This<br>position he held until his death<br>and was subsequently passed<br>on to his son.",
+    "It is also known that Queen<br>Biyrene I was loathe to give<br>up the throne to her son. As<br>she said in her speech, '<col=7f0000>If</col><br><col=7f0000>t'were not a requirement</col><br><col=7f0000>within the law of my departed</col><br><col=7f0000>husband, I would finish the</col><br><col=7f0000>work for this kingdom that I</col><br><col=7f0000>have started.</col>'<br><br>If we take into account<br>Queen Biyrene I's desire to<br>remain on the throne and<br>her relationship with Lord<br>Piscarilius, who had the ability",
+    "to arrange an assassination<br>through the spy network, we<br>see an intriguing plot<br>developing.<br><br>Finally, let us look at the<br>death of the assassin who was<br>caught for the murder of<br>King Byrne III. King<br>Byrne III was a mediocre<br>king. He was not in power<br>long enough to create any<br>strong sense of adoration<br>and had not achieved<br>anything of note during this",
+    "short time. When combined<br>with the lack of public display<br>of the body of the assassin as<br>would have been normal in<br>those times, I am left with the<br>conclusion that the death of<br>the assassin never took place.",
+]
+
+[[dbrow.transportation_incantations]]
+title = "Transportation Incantations"
+pages = [
+    "In the most common forms<br>of magic, a sufficiently skilled<br>caster need only provide<br>runes to power the spell.<br><br>Certain spells may require<br>the presence of a particular<br>artefact, but nevertheless the<br>process is fully understood -<br>even the most junior<br>magicians can identify the<br>origin and flow patterns of<br>the power.<br><br>However, the ancient mage",
+    "told us of spells in his native<br>land that require the caster<br>to utter 'magic words'.<br><br>Of particular interest is the<br>incantation used in those<br>lands to transport crafters to<br>their hidden rune essence<br>mine.<br><br>If we could identify that<br>incantation, we might thus<br>gain access to their mine,<br>allowing us study the<br>differences between their",
+    "essence and ours.<br>Regrettably, the ancient<br>mage was unable - or<br>unwilling - to divulge the<br>exact words.<br><br>In time, we may be able to<br>learn this incantation on our<br>own, but the study of<br>teleportation magicks has<br>always been very limited<br>throughout Kourend's history,<br>likely due to the short supply<br>of law runes.",
+    "Our blood and soul altars are<br>focal points where the energy<br>comes into this dimension<br>from the true Blood and<br>Soul Altars, wherever they<br>may be. As I have written<br>elsewhere, I believe the Dark<br>Altar has made that energy<br>available to us because those<br>runes are particularly useful<br>in the reanimation of the<br>dead.<br><br>It is, perhaps, unsettling to<br>consider that the Dark Altar",
+    "has not chosen to grant us<br>access to runes that would be<br>useful in teleportation.<br><br>Whatever agenda the Dark<br>Altar may have, it seems it<br>would prefer that the people<br>of Kourend not leave these<br>lands.",
+]
+
+[[dbrow.journey_of_souls]]
+title = "The Journey of Souls"
+pages = [
+    "If a culture does not respect<br>its past, it deserves no<br>future.<br><br>In Kourend, every<br>generation owes a debt of<br>gratitude and honour to the<br>previous generations,<br>recognising their toil and<br>blood that raised our kingdom<br>from its humble origins to its<br>present glories.<br><br>It has therefore been my<br>privilege to study the soul",
+    "altar, that mystical beacon<br>that gathers the souls of the<br>departed, guiding them into<br>the River.<br><br>My study is no mere<br>academic interest; I embark<br>on it as a mark of respect<br>and honour for the deceased<br>generations whose souls now<br>flow in the River.",
+    "<col=7f0000>The River</col><br><br>As the mortals of Kourend<br>reach their death, their souls<br>abandon the flesh-temples<br>they inhabited, leaving the<br>flesh to suffer corruption and<br>decay.<br><br>The soul, however, does not<br>decay. Released from the<br>fetters of its flesh-temple, and<br>from the constraints of the<br>material world, the soul is at<br>last free.",
+    "Mercifully, the soul is not left<br>to wander aimlessly through<br>the world. Instead, the soul<br>altar calls it, reaching across<br>the land to all the wandering<br>souls of Kourend, drawing<br>them to the River.<br><br>The River leads the souls<br>through unchartable realms,<br>transcending the plane of the<br>world.<br><br>Yet they are not abandoned<br>to the forces that might prey",
+    "on them - the three-headed<br>Guardian is there as a<br>protector, keeping them safe<br>as the River flows beyond all<br>knowledge.",
+    "<col=7f0000>The Guardian's Keeper</col><br><br>Many years ago, before the<br>Ascent of Arceuus, I was a<br>young assistant to the<br>Elders. A day came when<br>there was terrible turmoil<br>down the River. A human<br>adventurer had breached the<br>Guardian's cave; this broke<br>the bonds of the Guardian,<br>and she sought to escape<br>from her solemn duty of<br>protecting the souls.",
+    "The Elders acted fast to<br>restore the Guardian to her<br>post.<br><br>There was, at that time, a<br>herbalist whose mind and<br>body were known to be in a<br>manipulable state due to his<br>foolish experiments. Seizing<br>him while he was helpless in<br>his potion-induced trance, the<br>Elders cast spells of torment<br>upon him; in order to relieve<br>the torment, he agreed to<br>become our Key Master,",
+    "bound to watch the<br>Guardian's cave to ensure<br>the Guardian does not break<br>loose again.<br><br>He has served well over the<br>years. It was cruel of the<br>Elders to subject him to such<br>a fate, but the need was<br>desperate.",
+    "<col=7f0000>The Soul Altar</col><br><br>The soul altar is therefore a<br>blessing to the people of<br>Kourend, bringing their souls<br>to the safety of the River.<br>We cannot know the fate of<br>souls in distant lands beyond<br>the reach of our soul altar,<br>but the destiny provided by<br>our soul altar is a sure<br>comfort to us here.<br><br>We therefore owe a debt of<br>gratitude to the Dark Altar,",
+    "for it is the Dark Altar's<br>power that creates and<br>maintains Kourend's soul<br>altar, drawing energy to this<br>realm from the unknown<br>plane where the true Soul<br>Altar resides.<br><br>Without the Dark Altar's<br>influence, there would be no<br>soul altar here, and the souls<br>of our forebears would be<br>abandoned to an unknown<br>fate.",
+    "It is not known why the<br>Dark Altar has created our<br>soul altar or blood altar;<br>cynical minds have speculated<br>that its motives may not be<br>benevolent, but I call shame<br>on such suspicious<br>murmurings - the soul altar<br>enables our kingdom's<br>departed souls to have the<br>comforting certainty of the<br>River; it is clearly a great<br>blessing and a fitting reward<br>for those who have served the<br>kingdom in their mortal lives.",
+    "<col=7f0000>The Ensouled</col><br><br>The soul does not always<br>succeed in freeing itself from<br>its flesh-temple at the time of<br>death. Many warriors have<br>found, to their horror, that<br>the soul of their foe remains<br>trapped in the corpse.<br><br>Ensouled heads are a sign of<br>a soul in torment; it is<br>therefore our duty to free<br>such souls from their prison<br>with all due speed.",
+    "The magic of the Dark Altar<br>enables the ensouled head to<br>re-form itself a rudimentary<br>body; this may be slain in<br>order to grant liberty to the<br>soul at last.",
+    "<col=7f0000>The Soul Bearer</col><br><br>I have written of the time<br>when a human adventurer<br>breached the Guardian's cave.<br><br>While in there, the human<br>attempted to steal an artefact<br>from the cave. This<br>disruption to the River<br>caused the loosening of the<br>Guardian's bonds, allowing<br>her to attempt to escape from<br>her duty.",
+    "Naturally she slew the foolish<br>adventurer, who deserved no<br>better.<br><br>After the Elders had restored<br>balance to the River and<br>appointed the Key Master to<br>watch over the Guardian in<br>future, they came across the<br>artefact among the items and<br>bones dropped by the<br>adventurer.<br><br>The origin of the artefact is<br>unclear, but it is believed to",
+    "draw a soul from one place<br>to another, enabling the soul<br>to travel with the River<br>across the dimensions. Thus<br>it was named the Soul<br>Bearer. Mercifully the River<br>still flows in its established<br>path without further aid from<br>the artefact.<br><br>However, in the death of the<br>adventurer the artefact had<br>become damaged, so they<br>brought it back to Kourend<br>in the hope that someone",
+    "among the Elders could<br>repair it. Sadly, even the<br>most learned Elders could<br>not repair the artefact, and<br>eventually it was buried with<br>all due ceremony and<br>reverence, protected by spells<br>to ensure no future explorer<br>would find it by chance.<br><br>If the artefact could ever be<br>repaired, it would regain its<br>powers to draw a soul from<br>one place to another. Indeed,<br>I believe it could do this to",
+    "an ensouled head, exerting its<br>power on the soul contained<br>within the head.<br><br>However, following the Ascent<br>of Arceuus, this ability would<br>be of no practical benefit to<br>us.",
+]
+
+[[dbrow.envoy_to_varlamore]]
+title = "The Envoy to Varlamore"
+pages = [
+    "Although it has been many<br>years since the fighting<br>ended, the war with<br>Varlamore remains fresh in<br>the minds of Kourend's<br>people. The betrayal of<br>Emperor Imafore is hard to<br>forget and it is likely that this<br>mistrust will continue for<br>numerous lifetimes.<br><br>In the hope of repairing the<br>relationship with Varlamore,<br>King Kharedst III ordered<br>an envoy be sent to the",
+    "Shining Kingdom. However,<br>the envoy is not all that was<br>sent.<br><br>For over one hundred<br>decades the original Royal<br>Accord of Twill was kept safe<br>within the Historical Archive<br>of Kourend. The Accord<br>survived the Long Winter,<br>the Age of Strife and the<br>War of the Five Houses but<br>it did not survive the<br>foolishness of our great King<br>Kharedst.",
+    "Despite the protests of many,<br>the King insisted that the<br>Accord be taken with the<br>envoy to Varlamore to be<br>displayed in the Grand<br>Museum of Civitas illa Fortis.<br>Alas, the Accord never made<br>it to Varlamore.",
+    "It was day 1,372 of the<br>135th decade when they<br>departed. They left by ship<br>from Port Piscarilius for the<br>week long journey to the<br>Civitas Port.<br><br>Less than half way into the<br>journey, disaster struck. The<br>ship was travelling off the<br>south coast of Kourend,<br>when it was caught up in a<br>great storm. The ship, the<br>crew and the Accord itself<br>were all lost beneath the",
+    "waves. The only survivor was<br>the envoy himself, saved by<br>some passing fishermen.",
+    "Following the loss of the<br>Accord, the King ordered a<br>great search be conducted in<br>an attempt to recover it. For<br>over fourty years, searches<br>were conducted both above<br>and below the waves in an<br>attempt to find the Accord.<br>Despite the efforts of many,<br>it was never found.<br><br>Many years later, rulership<br>of Kourend was transferred<br>to the Kourend Council. Not<br>long after the Council took",
+    "over, the search for the<br>Accord was finally called off.",
+    "Over time, the Accord was<br>mostly forgotten, but there<br>were still some who desired to<br>see it return to Kourend.<br>Many years after the search<br>ended, a new lead was found.<br>Not far from Land's End, a<br>set of caves were discovered<br>that led deep below the sea.<br><br>Those searching for the<br>Accord theorised that the ship<br>may have sunk beneath the<br>seabed and into the caves<br>below. They assembled a",
+    "search party and entered the<br>caves.<br><br>Alas, the search party<br>consisted of historians, not<br>adventurers. They were<br>poorly equipped to face the<br>perils of those caves. Of those<br>who entered, only two<br>returned, and the search for<br>the Accord was once again<br>over.",
+    "Perhaps it is meant to be this<br>way, perhaps the Accord was<br>meant to stay lost. However,<br>this may not be the end of<br>the story. All it would need is<br>for an adventurer to enter<br>those caves and reach the<br>bottom and the Accord may<br>yet return to Kourend.",
+]
+
+[[dbrow.giannes_cook_book]]
+title = "Gianne's Cook Book"
+pages = [
+    "<col=000080>Gnome Bowls</col><br><br>Chocolate Bomb<br>Tangled Toad's Legs<br>Worm Hole<br>Veg Ball<br><br><col=000080>Gnome Crunchies</col><br><br>Worm Crunchies<br>Choc Chip Crunchies<br>Spicy Crunchies<br>Toad Crunchies",
+    "<col=000080>Gnome Battas</col><br><br>Worm Batta<br>Toad Batta<br>Cheese & Tomato Batta<br>Fruit Batta<br>Vegetable Batta",
+    "<col=000080>Chocolate Bomb</col><br><br><br><br><br><br><br><br>Knead a ball of Gianne<br>dough into a gnomebowl<br>mould. Bake this briefly.<br>Decadently add four bars of<br>chocolate to the bowl and top<br>with one sprig of equa leaves.<br>Bake the bowl in the oven to",
+    "melt the chocolate. Then mix<br>in two big dollops of cream<br>and finally sprinkle chocolate<br>dust all over.<br><br><br>Chocolate is a relatively<br>recent cooking ingredients<br>for gnomes, having been<br>imported from human lands.",
+    "<col=000080>Tangled Toad's Legs</col><br><br><br><br><br><br><br><br>Shape a portion of fresh<br>Gianne dough into a<br>gnomebowl mould. Bake this<br>until it is slightly springy.<br>Add to the bowl... 4 pairs of<br>toad's legs 2 portions of<br>cheese 2 sprigs of equa",
+    "leaves 2 dashes of gnome<br>spice 1 bunch of dwellberries<br>Bake the dish in the oven<br>once more prior to serving.<br><br><br>Tangled Toads Legs was a<br>special dish created by gnome<br>chef Deelie to celebrate the<br>first Healthorg the Great<br>Day.",
+    "<col=000080>Worm Hole</col><br><br><br><br><br><br><br><br>Starting with a gnomebowl<br>mould, shape a portion of<br>fresh Gianne dough into a<br>rough bowl. Bake this until it<br>is firm to the touch. Add to<br>the bowl four king worms,<br>two onions and a dash of",
+    "gnome spices. Bake the bowl<br>in the oven once more. To<br>finish the dish simply add a<br>topping of equa leaves.<br><br><br>Worms are specially favoured<br>by gnomes as they<br>purportedly aid virility.",
+    "<col=000080>Veg Ball</col><br><br><br><br><br><br><br><br>As with all gnomebowl dishes,<br>throw a ball of fresh Gianne<br>dough into a mould. Bake<br>this as usual. Bake this<br>briefly. Add to the bowl two<br>onions, two potatoes and a<br>dash of gnome spices. Bake",
+    "the bowl in the oven once<br>more. To finish simply top<br>with equa leaves.<br><br><br>Vegetable dishes are seen as<br>luxurious food, since for most<br>of gnome history growing<br>vegetables was harder than<br>finding toads and worms",
+    "<col=000080>Worm Crunchies</col><br><br><br><br><br><br><br><br>Using a crunchy tray, form<br>a portion of Gianne dough<br>into small evenly sized balls.<br>Heat these briefly in an<br>oven. Mix into the dough<br>balls two king worms, one<br>sprig of equa leaves and a",
+    "shake of gnome spices. Bake<br>the crunchies for a short<br>time in the oven. Sprinkle<br>generously with gnome spices<br>to finish.<br><br><br>Crunchies were invented<br>accidentally by Pukkamay,<br>who was Deelie's assistant<br>before his sacking. He started<br>a successful crunchy making<br>business before dying in a<br>bizarre Terrorbird accident.",
+    "<col=000080>Choc Chip Crunchies</col><br><br><br><br><br><br><br><br>Fill up a crunchy tray with<br>balls of Gianne dough. Heat<br>these briefly in a warm oven.<br>Break up two bars of<br>chocolate and mix these with<br>the balls of dough. Next add<br>a little gnome spice to each",
+    "ball. Bake the crunchies for a<br>short time in the oven. Top<br>the crunchies with a<br>sprinkling of chocolate dust to<br>finish.<br><br><br>(A large chocolate stain<br>covers the rest of the page.)",
+    "<col=000080>Spicy Crunchies</col><br><br><br><br><br><br><br><br>Using a crunchy tray, form<br>a portion of Gianne dough<br>into small evenly sized balls.<br>Heat these briefly in a warm<br>oven. Add a generous shake<br>of spice and two sprigs of<br>equa leaves to the dough",
+    "balls. Bake the crunchies for<br>a short time in the oven.<br>Sprinkle a load more gnome<br>spice over the cookies to<br>finish.<br><br><br>The special mix of herbs and<br>spices in gnome spice is a<br>closely guarded secret. It is<br>rumoured to contain (the<br>rest is scribbled out)",
+    "<col=000080>Toad Crunchies</col><br><br><br><br><br><br><br><br>Fill a crunchy tray with<br>Gianne dough as normal.<br>Heat these briefly in a warm<br>oven. Mix into the dough<br>balls two pairs of toad's legs<br>and a shake of gnome spices.<br>Bake the crunchies for a",
+    "short time in the oven. Finish<br>the crunchies with a<br>sprinkling of equa leaves.<br><br><br>When Pukkamay first made<br>toad crunchies, everyone<br>thought he was mad. 'Chewy<br>toads, in crunchies? It'll<br>never work' they said - how<br>wrong they were...",
+    "<col=000080>Worm Batta</col><br><br><br><br><br><br><br><br>First take some fresh Gianne<br>dough and place it in a batta<br>tin. Bake the dough until it is<br>lightly browned. Take one<br>king worm, some gnome spice<br>and a little cheese. Add these<br>to the batta before briefly",
+    "baking it in the oven once<br>more. Finish the batta with a<br>topping of equa leaves.<br><br><br>Battas are usually cooked by<br>gnome mother during the<br>cold winter months.",
+    "<col=000080>Toad Batta</col><br><br><br><br><br><br><br><br>Mould some Gianne dough<br>into a batta tin. Bake the tin<br>until it is almost cooked.<br>Next add some prime toad's<br>legs, a sprig of equa leaves<br>and some spice along with<br>some cheese to the batta.",
+    "Bake the batta in the oven<br>once more and serve hot.<br><br><br>Toad battas are sometimes<br>called Toad in the Hole.<br>Apparently there is a similar<br>human dish that uses<br>sausages. How odd.",
+    "<col=000080>Cheese & Tomato Batta</col><br><br><br><br><br><br><br><br>Place some Gianne dough in<br>a batta tin. Bake it as<br>normal. Top the plain batta<br>with equal quantities of cheese<br>and tomato. Place the batta<br>in the oven once more until<br>all the cheese has melted.",
+    "Finish the dish with a<br>sprinkling of equa leaves.<br><br><br>The combination of cheese<br>and tomato was discovered<br>by the explorer Wingstone<br>while was visiting the human<br>lands. Apparently it's used a<br>lot in a strange flat human<br>dish called a pizza.",
+    "<col=000080>Fruit Batta</col><br><br><br><br><br><br><br><br>Prepare Gianne dough in a<br>batta tin as normal. Bake the<br>dough for a short while. Top<br>the batta with chunks of<br>pineapple, orange and lime.<br>Lay four sprigs of equa<br>leaves on top of the batta",
+    "before baking it in the oven<br>once more. Finish the batta<br>with a sprinkling of gnome<br>spices.<br><br><br>Battas are normally savoury<br>dish, and the fruit batta is<br>definitely an acquired taste.",
+    "<col=000080>Vegetable Batta</col><br><br><br><br><br><br><br><br>Place some Gianne dough in<br>a batta tin and bake as<br>normal. Add to the plain<br>batta two tomatos, one onion,<br>one cabbage and some<br>dwellberries. Top the batta<br>with cheese and briefly place",
+    "it in the oven once more.<br>Finish the dish with a<br>sprinkling of equa leaves.<br><br><br>There's no better batta than<br>a vegetable batta.",
+]
+pictures = [
+    "obj.chocolate_bomb",
+    "obj.tangled_toads_legs",
+    "obj.worm_hole",
+    "obj.veg_ball",
+    "obj.worm_crunchies",
+    "obj.chocchip_crunchies",
+    "obj.spicy_crunchies",
+    "obj.toad_crunchies",
+    "obj.worm_batta",
+    "obj.toad_batta",
+    "obj.cheese+tom_batta",
+    "obj.fruit_batta",
+    "obj.vegetable_batta",
+]
+
+[[dbrow.blurberry_cocktail_guide]]
+title = "The Blurberry Cocktail Guide"
+pages = [
+    "",
+    "<br><col=000080>Cocktail Recipes</col><br><br><br>Blurberry Special<br>Chocolate Saturday<br>Drunk Dragon<br>Fruit Blast<br>Pineapple Punch<br>Short Green Guy<br>Wizard Blizzard",
+    "<col=000080>Blurberry Special</col><br><br><br><br><br><br><br>Ingredients:<br><br>1 shot vodka<br>1 shot gin<br>1 shot brandy<br>Juice 2 lemons<br>Juice 1 orange",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker. Shake<br>well and pour into a glass.<br>Add diced orange followed by<br>chunks of lemon. Top the<br>glass with a slice of lime and<br>finish with some equa leaves.",
+    "<col=000080>Chocolate Saturday</col><br><br><br><br><br><br><br>Ingredients:<br><br>1 shot whisky<br>1 sprig of equa leaves<br>Dash of milk<br>1 bar of chocolate",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker along<br>with a crumbled chocolate<br>bar. Shake well and pour into<br>a glass. Warm it in an oven,<br>then add fresh cream. Finally<br>sprinkle with chocolate dust.",
+    "<col=000080>Drunk Dragon</col><br><br><br><br><br><br><br>Ingredients:<br><br>1 shot vodka<br>1 shot gin<br>Dwellberry juice",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker. Shake<br>well and pour into a glass.<br>Add diced pineapple then top<br>with fresh cream.<br>Heat the drink briefly in a<br>warm oven before serving.",
+    "<col=000080>Fruit Blast</col><br><br><br><br><br><br><br>Ingredients:<br><br>Juice 1 pineapple<br>Juice 1 orange<br>Juice 1 lemon",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker. Shake<br>well and pour into a glass.<br>Simply top with slices of fresh<br>lemon to finish this light and<br>refreshing mix.",
+    "<col=000080>Pineapple Punch</col><br><br><br><br><br><br><br>Ingredients:<br><br>Juice 1 lemon<br>Juice 1 orange<br>Juice 2 pineapples",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker. Shake<br>well and pour into a glass.<br>Add chunks of pineapple<br>followed by diced lime.<br>Finish the drink by placing a<br>single slice of orange on top.",
+    "<col=000080>Short Green Guy (SGG)</col><br><br><br><br><br><br><br>Ingredients:<br><br>1 shot vodka<br>Juice 3 limes",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker. Shake<br>well and pour into a glass.<br>Add a sprinkling of equa<br>leaves followed by a single<br>lime slice to finish this gnome<br>classic.",
+    "<col=000080>Wizard Blizzard</col><br><br><br><br><br><br><br>Ingredients:<br><br>2 shots vodka<br>1 shot gin<br>Juice 1 orange<br>Juice 1 lime<br>Juice 1 lemon",
+    "<br><br><br>Mix the ingredients together<br>in the cocktail shaker. Shake<br>well and pour into a glass.<br>Add pineapple chunks to the<br>drink.<br>Finally finish this magical<br>concoction with slices of lime.",
+]
+pictures = [
+    "obj.blurberry_special",
+    "obj.chocolate_saturday",
+    "obj.drunk_dragon",
+    "obj.fruit_blast",
+    "obj.pineapple_punch",
+    "obj.sgg",
+    "obj.wizard_blizzard",
 ]

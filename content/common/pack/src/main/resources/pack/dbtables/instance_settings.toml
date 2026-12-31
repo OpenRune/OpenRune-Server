@@ -91,7 +91,7 @@ recommended_combat = [80, 90]
 team_size = 20
 loot_multiplier = "x1.0"
 description = "Armadyl's aerial commander in the God Wars Dungeon."
-enter_coord = [2839, 5295, 2]
+enter_coord = [2839, 5296, 2]
 enter_object = "loc.godwars_dungeon_door_armadyl"
 exit_object = "loc.godwars_dungeon_armadyl_altar01"
 
@@ -106,7 +106,7 @@ recommended_combat = [80, 90]
 team_size = 20
 loot_multiplier = "x1.0"
 description = "Leader of Saradomin's forces in the God Wars Dungeon."
-enter_coord = [2908, 5265, 0]
+enter_coord = [2907, 5265, 0]
 enter_object = "loc.godwars_dungeon_door_saradomin"
 exit_object = "loc.godwars_dungeon_saradomin_altar01"
 
@@ -121,7 +121,7 @@ recommended_combat = [80, 90]
 team_size = 20
 loot_multiplier = "x1.0"
 description = "Leader of Zamorak's forces in the God Wars Dungeon."
-enter_coord = [2925, 5332, 2]
+enter_coord = [2925, 5331, 2]
 enter_object = "loc.godwars_dungeon_door_zamorak"
 exit_object = "loc.godwars_dungeon_zamorak_altar01"
 
@@ -246,6 +246,22 @@ description = "A colossal sea serpent lurking beneath the waters of the Scar."
 enter_coord = [2067, 6370, 0]
 enter_object = "loc.dt2_scar_boat_camp"
 exit_object = ["loc.dt2_scar_boat_island_escape", "loc.dt2_scar_boat_island_leave"]
+
+[[dbrow.instance_sarachnis]]
+key = "sarachnis"
+exit_coord = [1842, 9913, 0]
+fee = 25000
+max_players = 1
+grace_minutes = 10
+boss_name = "Sarachnis"
+recommended_combat = [70, 100]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "Mother of the temple spiders."
+enter_coord = [1842, 9913, 0]
+enter_object = "loc.hosdun_sarachnis_entrance"
+exit_object = "loc.hosdun_sarachnis_exit"
+fee_from_bank = true
 
 [[dbrow.instance_amoxliatl]]
 key = "amoxliatl"

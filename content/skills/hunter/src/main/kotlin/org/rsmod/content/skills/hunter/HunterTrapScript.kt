@@ -169,16 +169,30 @@ constructor(
             soundSynth(SynthType(kind.laySynth))
         }
         if (wait != 0) delay(if (ready) wait else LAY_TICKS)
-        if (traps.containsKey(tile) || !objRepo.del(laid, Int.MAX_VALUE)) return
+        if (traps.containsKey(tile) || !takeLaid(kind, laid)) return
         anim(LAY_SEQ)
         val loc = placeLoc(tile, kind.setLoc)
         // UNVERIFIED: one salt a trap, taken as it stands (guess)
-        val salted = invDel(inv, ANTI_ODOUR_SALT).success
+        val salted = kind.smokeRefusal.isEmpty() && invDel(inv, ANTI_ODOUR_SALT).success
         val trap = Trap(player.uid, kind, tile, loc, TrapState.Set, null, clock.cycle, smoked = salted)
         traps[tile] = trap
         actionDelay = max(actionDelay, mapClock + NEXT_TRAP_TICKS)
         player.overlay(trap, SET_COLOUR)
         player.softTimer(TIMER, 1)
+    }
+
+    private fun ProtectedAccess.takeLaid(kind: TrapKind, laid: Obj): Boolean {
+        val dropped = objRepo.findAll(laid.coords).toList()
+        val stack =
+            dropped.firstOrNull { it === laid }
+                ?: dropped.firstOrNull {
+                    kind.itemType.isStackable && it.type == laid.type && it.isVisibleTo(player) && it.isOriginalOwner(player)
+                }
+                ?: return false
+        val left = stack.count - 1
+        if (!objRepo.del(stack, Int.MAX_VALUE)) return false
+        if (left > 0) objRepo.add(kind.item, stack.coords, OBJ_DURATION, player, left, OBJ_DURATION)
+        return true
     }
 
     // UNVERIFIED: a box trap that is still set (Leagues captures only)
@@ -209,6 +223,10 @@ constructor(
     // UNVERIFIED: the wording and animation of smoking a trap (guess)
     private fun ProtectedAccess.smoke(coords: CoordGrid) {
         val trap = ownTrap(coords) ?: return
+        if (trap.kind.smokeRefusal.isNotEmpty()) {
+            mes(trap.kind.smokeRefusal)
+            return
+        }
         if (stat(HUNTER) < SMOKE_LEVEL) {
             mes("You need a Hunter level of $SMOKE_LEVEL to smoke a trap.")
             return
@@ -242,7 +260,7 @@ constructor(
         val creature = trap.creature
         if (trap.state != TrapState.Full || creature == null) return false
         val loot = creature.loot.map { it.obj to random.of(it.min, it.max) }
-        val items = listOf(trap.kind.item to 1) + loot
+        val items = (if (trap.kind.consumed) emptyList() else listOf(trap.kind.item to 1)) + loot
         if (!canAdd(items)) {
             // UNVERIFIED: refusal wording (guess: that of other full inventories)
             mes("You don't have enough inventory space.")
@@ -553,6 +571,8 @@ constructor(
                 collapseText = row.collapseText,
                 quest = row.quest,
                 questStage = row.questStage,
+                consumed = row.consumed,
+                smokeRefusal = row.smokeRefusal,
                 overlay = row.overlayTimer,
                 snare = row.snare,
                 lootSource = row.lootSource,
@@ -673,6 +693,8 @@ constructor(
         val collapseText: String,
         val quest: String,
         val questStage: Int,
+        val consumed: Boolean,
+        val smokeRefusal: String,
         val overlay: Boolean,
         val snare: Boolean,
         val lootSource: Int,

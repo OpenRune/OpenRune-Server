@@ -65,11 +65,17 @@ class HisFaithfulServants :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line("The Strange Old Man asked me to slay the Barrows brothers and bring him an icon from the Barrows chest.")
-            line("I brought him the icon and he destroyed it, saying that there was a new plan.")
-            line("As a reward he gave me a lamp and a map of the Barrows crypt.")
-        }
+        finishedJournal(
+            """
+            I spoke to the Strange Old Man at the Barrows east of
+            Mort'ton. He asked me to kill all six Barrows Brothers and then
+            recover an Icon from their Crypt.
+            I recovered the Icon and took it to the Strange Old Man.
+            However, he destroyed it, claiming it was no longer needed. He
+            then rewarded me.
+            """,
+            miniquest = true,
+        )
 
     private fun stage(player: Player): Int = quest.getQuestStage(player)
 

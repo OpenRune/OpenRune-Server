@@ -16,6 +16,8 @@ quest_stage = "INT"
 overlay_timer = "BOOLEAN"
 snare = "BOOLEAN"
 loot_source = "INT"
+consumed = { type = "BOOLEAN", default = false }
+smoke_refusal = { type = "STRING", default = "" }
 
 [[dbrow.hunter_trap_bird_snare]]
 item = "obj.hunting_ojibway_bird_snare"
@@ -48,6 +50,29 @@ quest_stage = 35
 overlay_timer = true
 snare = false
 loot_source = 47
+
+[[dbrow.hunter_trap_magic_box]]
+item = "obj.magic_imp_box"
+name = "magic box"
+level = 71
+set_loc = "loc.hunting_imptrap_empty"
+failing_loc = "loc.hunting_imptrap_failed"
+broken_loc = "loc.hunting_imptrap_failed"
+# UNVERIFIED: its messages, animations, sounds, ticks, step off and item on the ground (guess: the box trap's)
+check_seq = "seq.hunting_setting_trap_small"
+# UNVERIFIED: the sound (by its name; no recording)
+lay_synth = "synth.hunting_laymagicboxtrap"
+# UNVERIFIED: the words (guess: the box trap's)
+collapse_text = "The magic box that you laid has collapsed."
+quest = ""
+quest_stage = 0
+# UNVERIFIED: no overlay timer (guess)
+overlay_timer = false
+snare = false
+# UNVERIFIED: the source (the name in enum 4976; no capture)
+loot_source = 52
+consumed = true
+smoke_refusal = "Imps steal so many human items, they're unlikely to be worried by human smells."
 
 [[dbrow.hunter_trap_rabbit_snare]]
 item = "obj.hunting_snare"

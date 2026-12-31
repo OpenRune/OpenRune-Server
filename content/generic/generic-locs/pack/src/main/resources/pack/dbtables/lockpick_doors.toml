@@ -70,3 +70,15 @@ loc = "loc.osf_trapdoor_closed"
 level = 1
 xp_tenths = 38
 exit = [3149, 9652, 0]
+
+[[dbrow.lockpick_door_port_roberts_cell_inside]]
+loc = "loc.port_roberts_cell_door_in"
+level = 1
+xp_tenths = 0
+exit = [1886, 3273, 0]
+
+[[dbrow.lockpick_door_port_roberts_cell_outside]]
+loc = "loc.port_roberts_cell_door_out"
+level = 1
+xp_tenths = 0
+exit = [0, 0, 0]

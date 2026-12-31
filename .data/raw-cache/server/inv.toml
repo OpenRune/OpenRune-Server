@@ -92,6 +92,27 @@ protect = false
 
 [[inventory]]
 isServerOnly = true
+id = "inv.mm_lab_retort"
+inherit = "inv.mm_lab_retort"
+scope = "Perm"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.mm_lab_alembic"
+inherit = "inv.mm_lab_alembic"
+scope = "Perm"
+protect = false
+
+[[inventory]]
+isServerOnly = true
+id = "inv.mm_lab_agitator"
+inherit = "inv.mm_lab_agitator"
+scope = "Perm"
+protect = false
+
+[[inventory]]
+isServerOnly = true
 id = "inv.poh_costume_room_armour_inv"
 inherit = "inv.poh_costume_room_armour_inv"
 size = 450

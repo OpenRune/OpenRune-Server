@@ -1,0 +1,10 @@
+[[dbtable.hunter_butterfly_rules]]
+isServerOnly = true
+
+[columns]
+barehanded_extra_levels = "INT"
+max_shared = "INT"
+
+[[dbrow.hunter_butterfly_rules]]
+barehanded_extra_levels = 10
+max_shared = 3

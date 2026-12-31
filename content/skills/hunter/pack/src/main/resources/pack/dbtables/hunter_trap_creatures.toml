@@ -284,6 +284,60 @@ quest = "quest_bloodmoonrises"
 caught_text = "You've caught a letvek."
 backoff_seq = "seq.npc_letvek_backoff"
 
+[[dbrow.hunter_trap_creature_imp]]
+trap = "dbrow.hunter_trap_magic_box"
+name = "imp"
+npc = "npc.imp"
+level = 71
+xp_tenths = 4500
+trapping_locs = "loc.hunting_imptrap_trapping"
+full_loc = "loc.hunting_imptrap_full"
+loot = [
+    "obj.magic_imp_box_full",
+    1,
+    1,
+]
+low = 0
+high = 197
+respawn_ticks = 50
+# UNVERIFIED: the animation (guess by name)
+approach_seq = "seq.hunting_imp_caught"
+bait = [
+    "obj.red_bead",
+    "obj.yellow_bead",
+    "obj.black_bead",
+    "obj.white_bead",
+]
+# UNVERIFIED: the words (guess: the box trap's)
+caught_text = "You've caught an imp."
+
+[[dbrow.hunter_trap_creature_godwars_imp]]
+trap = "dbrow.hunter_trap_magic_box"
+name = "imp"
+npc = "npc.godwars_ancient_imp"
+level = 71
+xp_tenths = 4500
+trapping_locs = "loc.hunting_imptrap_trapping"
+full_loc = "loc.hunting_imptrap_full"
+loot = [
+    "obj.magic_imp_box_full",
+    1,
+    1,
+]
+low = 0
+high = 197
+respawn_ticks = 60
+# UNVERIFIED: the animation (guess by name)
+approach_seq = "seq.hunting_imp_caught"
+bait = [
+    "obj.red_bead",
+    "obj.yellow_bead",
+    "obj.black_bead",
+    "obj.white_bead",
+]
+# UNVERIFIED: the words (guess: the box trap's)
+caught_text = "You've caught an imp."
+
 [[dbrow.hunter_trap_creature_white_rabbit]]
 trap = "dbrow.hunter_trap_rabbit_snare"
 name = "white rabbit"

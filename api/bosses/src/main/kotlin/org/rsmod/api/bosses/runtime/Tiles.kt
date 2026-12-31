@@ -94,3 +94,21 @@ internal fun Npc.resolveTile(
         }
     }
 }
+
+internal fun pushBackTile(
+    start: CoordGrid,
+    dx: Int,
+    dz: Int,
+    tiles: Int,
+    alongWalls: Boolean,
+    canStep: (from: CoordGrid, dx: Int, dz: Int) -> Boolean,
+): CoordGrid {
+    val steps = if (alongWalls) listOf(dx to dz, dx to 0, 0 to dz) else listOf(dx to dz)
+    var tile = start
+    repeat(tiles) {
+        val (stepX, stepZ) =
+            steps.firstOrNull { (x, z) -> (x != 0 || z != 0) && canStep(tile, x, z) } ?: return tile
+        tile = tile.translate(stepX, stepZ)
+    }
+    return tile
+}

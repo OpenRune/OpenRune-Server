@@ -87,11 +87,18 @@ class CooksAssistant : QuestScript(
         }
     }
 
-    override fun completedLog(player: ProtectedAccess): String = completionJournal(player) {
-        line("It was the Duke of Lumbridge's birthday, but his cook had forgotten to buy the ingredients he needed to make him a cake.")
-        line("I brought the cook an egg, some flour and some milk and the cook made a delicious looking cake with them.")
-        line("As a reward he now lets me use his high quality range which lets me burn things less whenever I wish to cook there.")
-    }
+    override fun completedLog(player: ProtectedAccess): String =
+        finishedJournal(
+            """
+            It was the Duke of Lumbridge's birthday, but his cook had
+            forgotten to buy the ingredients he needed to make him a
+            cake. I brought the cook an egg, some flour and some milk and
+            the cook made a delicious looking cake with them.
+
+            As a reward he now lets me use his high quality range which
+            lets me burn things less whenever I wish to cook there.
+            """,
+        )
 
     private fun holdsMilk(player: Player): Boolean = MilkSources.has(player.inv)
 

@@ -1843,10 +1843,6 @@ npc = "npc.ig_seagull"
 coords = "0_57_49_35_50"
 
 [[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_53_52_49_23"
-
-[[spawn]]
 npc = "npc.lesabre_mort_diary"
 coords = "0_54_54_9_22"
 

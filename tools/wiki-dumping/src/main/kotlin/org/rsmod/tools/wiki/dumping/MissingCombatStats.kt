@@ -57,7 +57,12 @@ object MissingCombatStats {
                 "venom_resistance",
                 "elemental_weakness",
                 "elemental_weakness_percent",
+                "is_aggressive",
             )
+
+    /** Only a plain yes counts: "Yes, unless wearing ..." and the like need a script. */
+    fun isAggressive(versions: List<MonsterInfobox>): Boolean =
+        versions.all { it.fields["is_aggressive"].equals("yes", ignoreCase = true) }
 
     /**
      * Npc properties and their values. [cached] holds the stats the cache has for the npc, by wiki

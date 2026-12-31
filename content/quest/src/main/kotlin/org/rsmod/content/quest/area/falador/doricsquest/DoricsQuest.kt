@@ -67,14 +67,17 @@ constructor(private val objRepo: ObjRepository, private val npcRepo: NpcReposito
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line("I have spoken to <red>Doric</red>.")
-            addRawLine("")
-            line("I have collected some Clay, Copper Ore, and Iron Ore.")
-            addRawLine("")
-            line("Doric rewarded me for all my hard work.")
-            line("I can now use Doric's Anvils whenever I want.")
-        }
+        finishedJournal(
+            """
+            I have spoken to Doric.
+
+            I have collected some Clay, Copper Ore, and Iron Ore.
+
+            Doric rewarded me for all my hard work.
+            I can now use Doric's Anvils whenever I want.
+            """,
+            spaced = false,
+        )
 
     /**
      * Returns `true` if [loc] isn't one of Doric's anvils or the player may use them. Otherwise
