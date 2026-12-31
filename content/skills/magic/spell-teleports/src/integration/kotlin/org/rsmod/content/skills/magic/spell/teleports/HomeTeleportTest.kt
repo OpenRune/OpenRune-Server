@@ -1,28 +1,34 @@
 package org.rsmod.content.skills.magic.spell.teleports
 
 import com.google.inject.AbstractModule
+import com.google.inject.Provides
 import com.google.inject.multibindings.Multibinder
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.util.UncheckedType
-import net.rsprot.protocol.api.util.ZonePartialEnclosedCacheBuffer
-import net.rsprot.protocol.common.client.OldSchoolClientType
-import net.rsprot.protocol.game.outgoing.zone.header.UpdateZonePartialEnclosedV2
 import net.rsprot.protocol.message.ZoneProt
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.combat.commons.magic.SpellQuestRequirement
+import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.death.PlayerRespawnHook
+import org.rsmod.api.death.PlayerRespawnPoint
+import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
-import org.rsmod.api.player.hook.PlayerPostTickHook
+import org.rsmod.api.player.hook.PlayerTeleportValidator
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.registry.zone.ZoneUpdateTransformer
+import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.server.config.ServerConfig
 import org.rsmod.api.spells.MagicSpellModule
+import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.api.utils.time.epochMinute
@@ -60,11 +66,11 @@ class HomeTeleportTest {
         val recorder = CastRecorder()
         runInjectedGameTest(
             SpellTeleportScript::class,
-            HomeTeleportTestModule(recorder),
+            HomeTeleportTestModule(recorder.zoneUpdates),
             SpellTeleportScript::class,
         ) {
             prepare()
-            recorder.clear()
+            eventBus.subscribeUnbound(GameLifecycle.UpdateInfo::class.java) { recorder.record(player) }
             castHome()
 
             advance()
@@ -206,59 +212,38 @@ class HomeTeleportTest {
                 recorder.latest.spotanims,
             )
         }
-        if (sound == null) {
-            assertTrue(enclosedPayloads().isEmpty(), "${enclosedPayloads().map { it.size }}")
-        } else {
-            assertEquals(listOf(encodedSound(sound)), enclosedPayloads())
-        }
+        assertEquals(listOfNotNull(sound?.let(::soundAtStart)), recorder.takeZoneUpdates())
     }
 
-    private fun GameTestScope.enclosedPayloads(): List<ByteArray> =
-        client.filterIsInstance<UpdateZonePartialEnclosedV2>().map { message ->
-            ByteArray(message.payload.readableBytes()).also {
-                message.payload.getBytes(message.payload.readerIndex(), it)
-            }
-        }
-
-    private fun encodedSound(synth: String): ByteArray =
-        encoded(
-            ZoneUpdateTransformer.toSoundAreaProt(
-                START,
-                synth.asRSCM(RSCMType.SYNTH),
-                delay = 0,
-                loops = 1,
-                radius = 4,
-                size = 0,
-            ),
+    private fun soundAtStart(synth: String): ZoneProt =
+        ZoneUpdateTransformer.toSoundAreaProt(
+            START,
+            synth.asRSCM(RSCMType.SYNTH),
+            delay = 0,
+            loops = 1,
+            radius = 4,
+            size = 0,
         )
-
-    private fun encoded(prot: ZoneProt): ByteArray {
-        val cache = ZonePartialEnclosedCacheBuffer()
-        try {
-            val buffer = cache.computeZoneForClient(OldSchoolClientType.DESKTOP, listOf(prot))
-            return ByteArray(buffer.readableBytes()).also {
-                buffer.getBytes(buffer.readerIndex(), it)
-            }
-        } finally {
-            cache.releaseBuffers()
-        }
-    }
 
     private fun resetSpotanim(): EntitySpotanim = EntitySpotanim(65535, 0, 0, 0)
 
-    private class CastRecorder : PlayerPostTickHook {
+    private class CastRecorder {
         data class Frame(val sequence: EntitySeq, val spotanims: List<EntitySpotanim>)
+
+        val zoneUpdates = ZoneUpdateMap()
 
         private val frames = mutableListOf<Frame>()
 
         val latest: Frame
             get() = frames.last()
 
-        fun clear() {
-            frames.clear()
+        fun takeZoneUpdates(): List<ZoneProt> {
+            val updates = zoneUpdates.updatedZones.values.flatten()
+            zoneUpdates.clear()
+            return updates
         }
 
-        override fun onPostTick(player: Player) {
+        fun record(player: Player) {
             frames +=
                 Frame(
                     player.pendingSequence,
@@ -267,18 +252,33 @@ class HomeTeleportTest {
         }
     }
 
-    private class HomeTeleportTestModule(private val recorder: CastRecorder? = null) :
-        AbstractModule() {
+    private class HomeTeleportTestModule(
+        private val zoneUpdates: ZoneUpdateMap = ZoneUpdateMap(),
+    ) : AbstractModule() {
         override fun configure() {
             install(MagicSpellModule())
             Multibinder.newSetBinder(binder(), SpellQuestRequirement::class.java)
             Multibinder.newSetBinder(binder(), PlayerRespawnHook::class.java)
-            if (recorder != null) {
-                Multibinder.newSetBinder(binder(), PlayerPostTickHook::class.java)
-                    .addBinding()
-                    .toInstance(recorder)
-            }
         }
+
+        @Provides
+        fun script(
+            spells: MagicSpellRegistry,
+            runes: MagicRuneManager,
+            teleportValidator: PlayerTeleportValidator,
+            areaChecker: AreaChecker,
+            config: ServerConfig,
+            respawnPoint: PlayerRespawnPoint,
+        ): SpellTeleportScript =
+            SpellTeleportScript(
+                spells,
+                runes,
+                teleportValidator,
+                areaChecker,
+                config,
+                respawnPoint,
+                WorldRepository(zoneUpdates),
+            )
     }
 
     private companion object {
