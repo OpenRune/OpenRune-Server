@@ -49819,6 +49819,12 @@ tradeable = false
 
 
 [[item]]
+id = "obj.shark_lure_pack"
+inherit = "obj.shark_lure_pack"
+tradeable = false
+
+
+[[item]]
 id = "obj.macro_quiz_tool1"
 inherit = "obj.macro_quiz_tool1"
 dummyitem = 1
