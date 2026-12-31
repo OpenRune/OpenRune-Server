@@ -26,7 +26,6 @@ import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 
-/** The attacks only the awakened Duke has: his bile and the Orbs of Darkness. */
 class DukeSucellusAwakened @Inject constructor(private val deps: BossDeps) {
     fun registerExtensions() {
         deps.extensionRegistry.register(BILE) { _, npc, target, _ -> coverInBile(npc, target) }
@@ -52,7 +51,6 @@ class DukeSucellusAwakened @Inject constructor(private val deps: BossDeps) {
         drip(npc, target)
     }
 
-    /** Leaves a pool on every tile [target] steps on; an older pool underfoot burns each tick. */
     private fun drip(npc: Npc, target: Player) {
         val pools = HashMap<CoordGrid, Int>()
         var previous: CoordGrid? = null
@@ -211,7 +209,6 @@ internal fun Npc.isFightingDuke(): Boolean =
 
 internal fun Npc.isAwakenedDuke(): Boolean = vars["varn.awakened_state"] == 1
 
-/** Avoidable damage costs the bigger loot of a perfect kill, unless Duke is already beaten. */
 internal fun Npc.spoilPerfectKill() {
     if (hitpoints > 0) vars["varn.dt2_imperfect_kill"] = 1
 }

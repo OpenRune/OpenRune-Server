@@ -149,7 +149,7 @@ constructor(
         return nearest.firstOrNull { !isBurning(it) } ?: nearest.first()
     }
 
-    /** A cloud that rose this very tick does not count yet, so two flares may share a vent. */
+    // A cloud that rose this very tick does not count yet, so two flares may share a vent.
     private fun isBurning(vent: CoordGrid): Boolean =
         deps.npcRepo.findAll(vent.translate(-1, -1)).any {
             it.isType(GAS_VENT_NPC) &&
@@ -418,6 +418,8 @@ constructor(
         private const val MELEE_ICICLES = "duke_sucellus.melee_icicles"
         private const val MELEE_SLAM = "duke_sucellus.melee_slam"
         private val MELEE_CHIP_DAMAGE = 0..11
+
+        // UNVERIFIED: the wiki gives 11, as in the normal fight. Special worlds show up to 13.
         private val MELEE_CHIP_DAMAGE_AWAKENED = 0..15
         private const val MELEE_CHIP_PENETRATION = 50
         private const val MELEE_SLAM_DELAY = 2

@@ -268,7 +268,7 @@ constructor(
         }
     }
 
-    /** Set again every tick because the awakened Duke is immune to stat drains. */
+    // Set again every tick because the awakened Duke is immune to stat drains.
     private fun setAwakenedStats(npc: Npc) {
         npc.attackLvl = AWAKENED_ATTACK
         npc.strengthLvl = AWAKENED_STRENGTH
