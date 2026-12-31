@@ -946,6 +946,8 @@ constructor(
             val type = ServerCacheManager.getNpc(name)!!
             onNpcQueue(type, "queue.death") {
                 val dropCoords = releaseFromShadowRealm(npc)
+                // Her fight does not track avoidable damage yet, so no kill counts as perfect.
+                npc.vars["varn.dt2_imperfect_kill"] = 1
                 npcDeath.deathWithDrops(this, dropCoords)
             }
         }
