@@ -1,8 +1,10 @@
 package org.rsmod.content.other.gravestones
 
+import dev.openrune.definition.type.ObjStackability
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.type.getInvObj
 
 /**
  * Adds [items] to [grave] and sorts it by value, most valuable first, the order the client's fee
@@ -23,6 +25,13 @@ fun storeForRetrieval(player: Player, storage: Inventory, items: List<InvObj>): 
     val ordered = items.sortedBy { carried.indexOf(it).toUInt() }
     return storeStacked(storage, ordered) { it }
 }
+
+/**
+ * How many of a grouped [obj] one transfer may take: a transfer copies one obj's vars, and it
+ * looks for objs that never stack in separate slots.
+ */
+internal fun transferCount(obj: InvObj): Int =
+    if (obj.vars != 0 || getInvObj(obj).stacks == ObjStackability.Never) 1 else obj.count
 
 private fun storeStacked(
     storage: Inventory,
