@@ -87,6 +87,9 @@ constructor(
     private var spawnedMasters = false
 
     override fun ScriptContext.startup() {
+        // Reads their cache data now, so that missing data stops the boot.
+        listOf(PortTaskBounties, PortTaskCargo, PortTasks)
+
         for (board in PortTaskData.boards.keys) {
             val loc = boardLoc(board) ?: continue
             onOpLoc1(loc) {
