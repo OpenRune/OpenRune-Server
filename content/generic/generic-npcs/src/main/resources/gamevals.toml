@@ -16,7 +16,7 @@ bottomless_milk_type = 64400
 shopkeeper = 65516
 
 [gamevals.dbtable]
-skillcape_shop = 65481
+skillcape_shop = -1
 
 [gamevals.dbrow]
 skillcape_shop_fletching = 63378
