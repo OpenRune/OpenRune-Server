@@ -158,7 +158,7 @@ constructor(
             onProtectedEvent<LocEvents.Op4>(location.portal.id) { visitFromPortal(location) }
         }
 
-        onPlayerQueueWithArgs<HouseSession>(EXPEL_QUEUE) {
+        onPlayerQueueWithArgs<HouseSession>(PohInstance.EXPEL_QUEUE) {
             if (pohInstance.sessionOf(player) === it.args) {
                 with(pohInstance) { leaveHouse() }
             }
@@ -256,7 +256,7 @@ constructor(
             }
             servantNpc.despawnServant(player)
             val (session, guests) = pohInstance.endHosting(player) ?: return@onEvent
-            guests.forEach { it.strongQueue(EXPEL_QUEUE, 1, session) }
+            guests.forEach { pohInstance.expel(it, session) }
         }
     }
 
@@ -297,7 +297,7 @@ constructor(
 
         val guests = session.occupants - player.uid
         for (guest in guests.mapNotNull { it.resolve(playerList) }) {
-            guest.strongQueue(EXPEL_QUEUE, 1, session)
+            pohInstance.expel(guest, session)
         }
     }
 
@@ -363,19 +363,10 @@ constructor(
             mes("Could not find a player with that name.")
             return
         }
-        val location = pohInstance.houseLocation(host)
-        if (portal != null && location != portal.locationId) {
-            mes("Their house is in ${PohHouseLocations.name(location)}.")
-            return
-        }
-        with(pohInstance) {
-            visitHouse(host)
-        }
+        with(pohInstance) { visitHouse(host, portal?.locationId) }
     }
 
     internal companion object {
-        private const val EXPEL_QUEUE = "queue.poh_expelled"
-
         private val BELL_PULLS =
             listOf("loc.poh_bellpull_1", "loc.poh_bellpull_2", "loc.poh_bellpull_3")
 

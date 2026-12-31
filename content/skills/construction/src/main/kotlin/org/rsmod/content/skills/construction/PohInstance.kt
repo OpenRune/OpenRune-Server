@@ -20,6 +20,7 @@ import org.rsmod.api.table.PohRoomRow
 import org.rsmod.api.table.construction.ConstructionHouseStyleRow
 import org.rsmod.content.other.pets.PetFollowers
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
+import org.rsmod.content.skills.construction.PohVars.pohHouseLocked
 import org.rsmod.content.skills.construction.servants.ServantNpc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -89,6 +90,11 @@ constructor(
         sessions.endHosting(owner)?.let { session ->
             session to session.occupants.mapNotNull { it.resolve(playerList) }
         }
+
+    /** Sends [guest] out of the house of [session] on the next tick, if they are still in it. */
+    fun expel(guest: Player, session: HouseSession) {
+        guest.strongQueue(EXPEL_QUEUE, 1, session)
+    }
 
     fun isInHouse(player: Player): Boolean {
         val region = sessionOf(player)?.region ?: return false
@@ -166,8 +172,35 @@ constructor(
             return
         }
 
-        val styleId = houseStyle(player)
-        val (styleBaseZoneX, styleLevel) = styleZoneInfo(styleId)
+        val oldRegion = hostSession(player)?.region
+        val region = buildHouse(player, buildingMode)
+        if (region == null) {
+            closeHouseEntry()
+            mes(NO_ROOM_FOR_HOUSE)
+            return
+        }
+
+        val spawnCoords =
+            if (oldRegion != null && oldRegion.contains(player.coords)) {
+                CoordGrid(
+                    region.southWest.x + player.coords.x - oldRegion.southWest.x,
+                    region.southWest.z + player.coords.z - oldRegion.southWest.z,
+                    player.coords.level,
+                )
+            } else {
+                houseSpawnCoords(player, region)
+            }
+
+        telejump(spawnCoords)
+        rebuildAppearance()
+        servantNpc.checkReturn(player)
+        servantNpc.spawnServant(player, spawnCoords.translate(1, 0))
+        finishHouseEntry()
+    }
+
+    /** Builds the house of [owner] from their saves, whoever it is that wants to go in. */
+    private fun buildHouse(owner: Player, buildingMode: Boolean, isHome: Boolean = true): Region? {
+        val (styleBaseZoneX, styleLevel) = styleZoneInfo(houseStyle(owner))
         val landSourceZone = ZoneKey(styleBaseZoneX + 1, POH_TEMPLATE_BASE_ZONE_Z, styleLevel)
         val basementSourceZone = ZoneKey(styleBaseZoneX + 3, POH_TEMPLATE_BASE_ZONE_Z, styleLevel)
         val blankSourceZone = ZoneKey(styleBaseZoneX + 4, POH_TEMPLATE_BASE_ZONE_Z + 1, styleLevel)
@@ -176,7 +209,7 @@ constructor(
         val indoorGroundCells = mutableSetOf<Long>()
 
         val template = RegionTemplate.create {
-            forEachRoom(player) { level, cellX, cellZ, roomType, rotation ->
+            forEachRoom(owner) { level, cellX, cellZ, roomType, rotation ->
                 val roomRow = PohDefinitions.roomsByRoomType[roomType] ?: return@forEachRoom
                 if (roomRow.sourceOffset.size < 2) return@forEachRoom
 
@@ -232,7 +265,7 @@ constructor(
 
                         val cellKey = cellX.toLong() shl 32 or cellZ.toLong()
                         if (!buildingMode && cellKey in indoorGroundCells) {
-                            val roofZone = getRoofZone(player, styleBaseZoneX, styleLevel, cellX, cellZ)
+                            val roofZone = getRoofZone(owner, styleBaseZoneX, styleLevel, cellX, cellZ)
                             this[ox, oz, 2] = RegionZoneCopy(roofZone.first, rotation = roofZone.second, flag = null)
                         } else if (upperOccupied.isNotEmpty()) {
                             this[ox, oz, 2] = RegionZoneCopy(blankSourceZone, rotation = 0, flag = null)
@@ -242,53 +275,22 @@ constructor(
             }
         }
 
-        val region = regionRepo.add(template)
-        if (region == null) {
-            closeHouseEntry()
-            mes("Could not create house instance. Try again in a few seconds.")
-            return
-        }
+        val region = regionRepo.add(template) ?: return null
         regionRepo.protect(region)
+        sessions.open(owner, region, isHome)
 
-        val oldRegion = hostSession(player)?.region
-        sessions.open(player, region)
-
-        val garden = arrivalGarden(player)
-        val gardenCellX = garden?.cellX ?: GRID_CENTER
-        val gardenCellZ = garden?.cellZ ?: GRID_CENTER
-
+        val garden = arrivalGarden(owner)
         if (garden != null && !garden.hasExitPortal) {
             placeExitPortal(region, garden.level, garden.cellX, garden.cellZ)
         }
-
-        restoreSavedFurniture(player, region)
-        replaceWindowPlaceholders(player, region)
+        restoreSavedFurniture(owner, region)
+        replaceWindowPlaceholders(owner, region)
         if (!buildingMode) {
-            spawnDoorsAtConnectedEdges(player, region)
-            despawnAllDoorMarkers(player, region)
-            despawnHotspotMarkers(player, region)
+            spawnDoorsAtConnectedEdges(owner, region)
+            despawnAllDoorMarkers(owner, region)
+            despawnHotspotMarkers(owner, region)
         }
-
-        val keepPosition = oldRegion != null && oldRegion.contains(player.coords)
-        val spawnCoords = if (keepPosition && oldRegion != null) {
-            val relX = player.coords.x - oldRegion.southWest.x
-            val relZ = player.coords.z - oldRegion.southWest.z
-            val relLevel = player.coords.level
-            CoordGrid(region.southWest.x + relX, region.southWest.z + relZ, relLevel)
-        } else {
-            val spawnZone = ZoneKey.fromAbsolute(
-                region.southWest.x + (gardenCellX + REGION_OFFSET) * 8,
-                region.southWest.z + (gardenCellZ + REGION_OFFSET) * 8,
-                GROUND_REGION_LEVEL,
-            )
-            CoordGrid(spawnZone.x * 8 + 3, spawnZone.z * 8 + 3, GROUND_REGION_LEVEL)
-        }
-
-        telejump(spawnCoords)
-        rebuildAppearance()
-        servantNpc.checkReturn(player)
-        servantNpc.spawnServant(player, spawnCoords.translate(1, 0))
-        finishHouseEntry()
+        return region
     }
 
     /** Has to come before the player joins a house, which is closed to anyone standing outside. */
@@ -575,7 +577,26 @@ constructor(
         return withPortal ?: fallback
     }
 
-    suspend fun ProtectedAccess.visitHouse(host: Player) {
+    /** Why nobody can visit [host] now, or null when they can. */
+    fun visitRefusal(host: Player): String? =
+        when {
+            // UNVERIFIED: wording
+            !hasAnyRoom(host) -> "${host.displayName} doesn't own a house."
+            host.pohHouseLocked -> {
+                val whose = POSSESSIVES[host.appearance.subjectPronoun()] ?: "their"
+                "${host.displayName} has locked $whose house to visitors."
+            }
+            host.pohBuildingMode -> "${host.displayName} is in building mode at the moment."
+            else -> null
+        }
+
+    /** Visits [host], whose house has to be at [from] if that is given. */
+    suspend fun ProtectedAccess.visitHouse(host: Player, from: Int? = null) {
+        val location = houseLocation(host)
+        if (from != null && location != from) {
+            mes("Their house is in ${PohHouseLocations.name(location)}.")
+            return
+        }
         if (host.uid == player.uid) {
             enterHouse(buildingMode = false)
             return
@@ -589,30 +610,29 @@ constructor(
             mes(it)
             return
         }
+        ifClose()
         pohBuildingMode = false
+        player.attr[LAST_VISITED_ATTR] = host.displayName
         rememberEntryCoord()
         showHouseEntry(houseStyle(host))
-        val hostSession = hostSession(host)
-        val refusal = visitRefusal(host)
-        if (hostSession == null || refusal != null) {
+        visitRefusal(host)?.let {
             closeHouseEntry()
-            refusal?.let { mes(it) }
+            mes(it)
             return
         }
-        sessions.join(hostSession, player)
-        val spawn = houseSpawnCoords(host, hostSession.region)
+        if (hostSession(host) == null) buildHouse(host, buildingMode = false, isHome = false)
+        val session = hostSession(host)
+        if (session == null) {
+            closeHouseEntry()
+            mes(NO_ROOM_FOR_HOUSE)
+            return
+        }
+        sessions.join(session, player)
+        val spawn = houseSpawnCoords(host, session.region)
         telejump(spawn)
         rebuildAppearance()
         finishHouseEntry()
     }
-
-    private fun visitRefusal(host: Player): String? =
-        when {
-            hostSession(host)?.let { host.uid in it.occupants } != true ->
-                "Your friend doesn't seem to be home."
-            host.pohBuildingMode -> "Your friend is in building mode."
-            else -> null
-        }
 
     data class PlacedRoom(
         val row: PohRoomRow,
@@ -634,6 +654,14 @@ constructor(
     )
 
     companion object {
+        const val EXPEL_QUEUE = "queue.poh_expelled"
+
+        val LAST_VISITED_ATTR = AttributeKey<String>(persistenceKey = "poh_last_visited")
+
+        private const val NO_ROOM_FOR_HOUSE =
+            "Could not create house instance. Try again in a few seconds."
+        private val POSSESSIVES = mapOf("He" to "his", "She" to "her")
+
         const val POH_TEMPLATE_BASE_ZONE_X = 232
         const val POH_TEMPLATE_BASE_ZONE_Z = 880
         const val GROUND_REGION_LEVEL = 1

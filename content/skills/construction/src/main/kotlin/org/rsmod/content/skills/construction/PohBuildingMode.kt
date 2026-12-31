@@ -605,9 +605,9 @@ class PohBuildingMode @Inject constructor(
         /** The tool or material missing to build [furniture], or null when nothing is. */
         fun shortfall(inv: Inventory, furniture: FurnitureRow): String? =
             when {
-                HAMMERS.none(inv::contains) -> "You need a hammer to build that."
-                CRYSTAL_SAW !in inv && SAWS.none(inv::contains) ->
-                    "You need a saw to build that."
+                HAMMERS.none(inv::contains) ||
+                    CRYSTAL_SAW !in inv && SAWS.none(inv::contains) ->
+                    "You need a saw and hammer in order to make furniture."
                 furniture.materialCost.any { PohNails.count(inv, it.t0.internalName) < it.t1 } ->
                     "You don't have all the required materials."
                 else -> null

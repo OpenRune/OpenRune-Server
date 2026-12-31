@@ -34,14 +34,14 @@ internal class HouseSessions(private val release: (Region) -> Unit) {
     fun hostedBy(owner: Player): HouseSession? = byOwner[owner.uid]
 
     /** Opens a new house for [owner], in place of the one they had open. */
-    fun open(owner: Player, region: Region): HouseSession {
+    fun open(owner: Player, region: Region, isHome: Boolean = true): HouseSession {
         hostedBy(owner)?.let { old ->
             old.occupants.forEach(byOccupant::remove)
             close(old)
         }
         val session = HouseSession(owner.uid, region)
         byOwner[owner.uid] = session
-        join(session, owner)
+        if (isHome) join(session, owner)
         return session
     }
 

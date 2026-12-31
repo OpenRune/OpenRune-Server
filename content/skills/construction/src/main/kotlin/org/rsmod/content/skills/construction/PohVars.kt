@@ -15,6 +15,7 @@ object PohVars {
     var Player.pohTeleOutside: Boolean by boolVarBit("varbit.poh_tele_toggle")
     var Player.pohDefaultBuildMode: Boolean by boolVarBit("varbit.poh_teleport_building_mode")
     var Player.pohDoorsOption: Int by intVarBit("varbit.poh_doors_option")
+    var Player.pohHouseLocked: Boolean by boolVarBit("varbit.poh_house_locked")
 
     var Player.pohPrizeCoins: Int by intVarp("varp.poh_prize_coins")
     var Player.pohMoneyBag: Int by intVarp("varp.poh_servant_money_bag")

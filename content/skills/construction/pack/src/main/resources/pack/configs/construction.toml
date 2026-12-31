@@ -29,6 +29,25 @@ scope = "Perm"
 transmit = "Never"
 
 [[varp]]
+id = "varp.poh_advert_minute"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_advert_step"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_board_next_refresh"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_board_transmit_temp"
+scope = "Temp"
+
+[[varp]]
 id = "varp.poh_nexus_temp"
 scope = "Temp"
 

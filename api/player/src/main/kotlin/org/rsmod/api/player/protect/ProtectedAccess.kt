@@ -64,6 +64,7 @@ import org.rsmod.api.player.hit.takeInstantHit
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.input.ResumePCountDialogInput
 import org.rsmod.api.player.input.ResumePLongDialogInput
+import org.rsmod.api.player.input.ResumePNameDialogInput
 import org.rsmod.api.player.input.ResumePObjDialogInput
 import org.rsmod.api.player.input.ResumePStringDialogInput
 import org.rsmod.api.player.input.ResumePauseButtonInput
@@ -2144,6 +2145,17 @@ public class ProtectedAccess(
      * @see [await]
      */
     public suspend fun pauseButton(): ResumePauseButtonInput = await(ResumePauseButtonInput::class)
+
+    /**
+     * Suspends the coroutine until the client sends a [ResumePNameDialogInput]. Some interfaces do
+     * so on their own, without a dialog the player types into.
+     *
+     * @throws ProtectedAccessLostException if the player could not retain protected access after
+     *   the coroutine suspension.
+     * @see [await]
+     */
+    public suspend fun pauseNameDialog(): ResumePNameDialogInput =
+        await(ResumePNameDialogInput::class)
 
     /**
      * @throws ProtectedAccessLostException if the player could not retain protected access after

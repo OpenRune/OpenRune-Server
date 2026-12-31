@@ -13,6 +13,7 @@ dependencies {
     implementation(projects.api.instances)
     implementation(projects.api.invtx)
     implementation(projects.api.registry)
+    implementation(projects.api.scriptAdvanced)
     implementation(projects.api.spells)
     implementation(projects.api.spellsRunes)
     implementation(projects.api.combat.combatCommons)

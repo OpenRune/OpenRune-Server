@@ -12,6 +12,7 @@ construction_house_style = 60209
 construction_costume_unit = 60216
 construction_ranging_game = 54814
 construction_dummy_kind = 54815
+construction_board_feature = 54816
 construction_house_location = 60212
 construction_portal_destination = 60211
 construction_boss_display = 60210
@@ -34,6 +35,9 @@ poh_servant_money_bag = 60200
 poh_costumes_treasure_tier = 54802
 poh_costumes_shown = 54803
 poh_dummy_unlocks = 54804
+poh_advert_minute = 54805
+poh_advert_step = 54806
+poh_board_next_refresh = 54807
 
 [gamevals.varbit]
 poh_dummy_wilderness_unlocked = 54807
@@ -52,6 +56,8 @@ poh_tablet_next = 60200
 
 [gamevals.timer]
 poh_servant_return = 48
+poh_advert = 54800
+poh_board_refresh = 54801
 
 [gamevals.param]
 poh_nexus_cost_obj_1 = 664
@@ -369,6 +375,12 @@ construction_dummy_kind_kalphite = 54820
 construction_dummy_kind_kurask = 54821
 construction_dummy_kind_vampyre = 54822
 construction_dummy_kind_dragon = 54823
+construction_board_feature_gilded_altar = 54824
+construction_board_feature_portal_nexus = 54825
+construction_board_feature_jewellery_box = 54826
+construction_board_feature_pool = 54827
+construction_board_feature_spellbook_altar = 54828
+construction_board_feature_armour_stand = 54829
 construction_costume_unit_armour_case = 60590
 construction_costume_unit_magic_wardrobe = 60589
 construction_costume_unit_cape_rack = 60588
