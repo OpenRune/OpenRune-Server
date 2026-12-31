@@ -60,6 +60,11 @@ that client is up, the server MCP lists those tools with a `client_` prefix
 unless you want the full local archive; recordings are otherwise fetched from the API
 and cached by id.
 
+Downloaded recordings are read from disk, decoded by the RSProx its launcher installed on
+this machine. Without it, or if a file cannot be decoded, the tools ask the API. Every
+answer names its source. `recording_search` finds dialogue and messages in the downloaded
+files of any revision even without RSProx, but those hits have no tick.
+
 ---
 
 ## Dashboard
