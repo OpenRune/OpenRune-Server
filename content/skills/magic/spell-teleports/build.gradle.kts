@@ -15,7 +15,11 @@ dependencies {
     integrationImplementation(projects.api.spells)
     integrationImplementation(projects.api.utils.utilsTime)
     integrationImplementation(projects.api.combat.combatCommons)
+    integrationImplementation(projects.api.combat.combatManager)
     integrationImplementation(projects.api.death)
+    integrationImplementation(projects.api.gameProcess)
     integrationImplementation(projects.api.spellsRunes)
     integrationImplementation(projects.api.registry)
+    integrationImplementation(projects.api.areaChecker)
+    integrationImplementation(projects.api.serverConfig)
 }
