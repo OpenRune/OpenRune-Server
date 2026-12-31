@@ -185,6 +185,8 @@ pmoon_ruins_vault = 32452
 camdozaal_ruins = 32739
 camdozaal_vault = 32740
 corsair_cove = 32741
+phileas_rimor_house = 32100
+quidamortem_cave_ambush = 32101
 
 [gamevals.mesanim]
 priest_peril_concerned = 64790
