@@ -58,7 +58,6 @@ data class ItemRewardDisplay(
     val zoom: Int = 10,
     val x: Int? = null,
     val y: Int? = null,
-    val showQuestPoints: Boolean = true,
 )
 
 data class Quest(
@@ -78,7 +77,6 @@ data class Quest(
     val closeDialogue: QuestClose = QuestClose.OnFinished,
     val closeScroll: QuestClose = QuestClose.Never,
     val completeJingle: String = QUEST_COMPLETE_JINGLE,
-    val completeJingleId: Int? = null,
 ) {
 
     private val completeJingleMillis =
@@ -113,7 +111,6 @@ data class Quest(
             closeDialogue: QuestClose = QuestClose.OnFinished,
             closeScroll: QuestClose = QuestClose.Never,
             completeJingle: String = QUEST_COMPLETE_JINGLE,
-            completeJingleId: Int? = null,
         ): Quest {
 
             val rowKeyID = "dbrow.${rowKey}".asRSCM()
@@ -135,7 +132,6 @@ data class Quest(
                 closeDialogue = closeDialogue,
                 closeScroll = closeScroll,
                 completeJingle = completeJingle,
-                completeJingleId = completeJingleId,
             )
             questsByKey[rowKey.normalizedQuestKey()] = quest
             return quest
@@ -244,7 +240,7 @@ data class Quest(
         }
 
         if (oldStage == 0 && newStage > 0) {
-            access.mes("You've started a new quest: <col=081190>$displayName</col>")
+            access.mes("You've started a new quest: @q_mes@$displayName</col>")
         }
 
         if (!wasCompleted && newStage >= maxSteps) {
@@ -330,15 +326,11 @@ data class Quest(
 
     private fun presentCompletion(access: ProtectedAccess, grantExperience: Boolean) {
         access.mes(
-            "Congratulations, you've completed a quest: <col=081190>$displayName</col>",
+            "Congratulations, you've completed a quest: @q_mes@$displayName</col>",
         )
 
         access.player.midiSong("midi.silence")
-        if (completeJingleId != null) {
-            access.player.midiJingle(completeJingleId)
-        } else {
-            access.player.midiJingle(completeJingle, completeJingleMillis)
-        }
+        access.player.midiJingle(completeJingle, completeJingleMillis)
         access.ifSetText("component.questscroll:quest_title", "You have completed ${displayName}!")
         if (itemDisplay.item.isNotBlank()) {
             access.ifSetObj(
@@ -362,8 +354,7 @@ data class Quest(
             access.ifSetText(component, "")
         }
         val questPointLabel = if (questPoints == 1) "Quest Point" else "Quest Points"
-        val questPointText = if (itemDisplay.showQuestPoints) "$questPoints $questPointLabel" else ""
-        access.ifSetText(QUEST_REWARD_COMPONENTS[0], questPointText)
+        access.ifSetText(QUEST_REWARD_COMPONENTS[0], "$questPoints $questPointLabel")
 
         if (grantExperience) grantCompletionExperience(access)
         val rewardLines = rewards.leadingLines.toMutableList()

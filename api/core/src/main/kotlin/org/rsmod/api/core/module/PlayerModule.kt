@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.hook.DoorGateHook
 import org.rsmod.api.player.hook.GroundItemDropResolver
 import org.rsmod.api.player.hook.HeldEquipValidateHook
+import org.rsmod.api.player.hook.LevelUpFlashSideHook
 import org.rsmod.api.player.hook.PlayerGroundItemDropHook
 import org.rsmod.api.player.hook.PlayerHomeTeleportDestinationHook
 import org.rsmod.api.player.hook.PlayerLocOpHook
@@ -26,6 +27,7 @@ public object PlayerModule : ExtendedModule() {
         newSetBinding<PlayerTeleportValidateHook>()
         newSetBinding<PlayerHomeTeleportDestinationHook>()
         newSetBinding<HeldEquipValidateHook>()
+        newSetBinding<LevelUpFlashSideHook>()
         newSetBinding<PlayerGroundItemDropHook>()
         newSetBinding<PlayerObjTakeValidateHook>()
         newSetBinding<PlayerNpcOpHook>()

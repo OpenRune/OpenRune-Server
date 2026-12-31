@@ -27236,3 +27236,62 @@ defence = 3
 "param.npc_attack_type"="category.attacktype_stab"
 "param.dropped_remains"="obj.newbiebones"
 
+[[npc]]
+id = "npc.newbie_basics_instructor"
+inherit = "npc.newbie_basics_instructor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.newbie_survival_instructor"
+inherit = "npc.newbie_survival_instructor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.newbie_cook_instructor"
+inherit = "npc.newbie_cook_instructor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.newbie_quest_instructor"
+inherit = "npc.newbie_quest_instructor"
+wanderRange = 0
+
+[[npc]]
+id = "npc.newbie_mining_instructor"
+inherit = "npc.newbie_mining_instructor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.newbie_combat_instructor"
+inherit = "npc.newbie_combat_instructor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.newbie_account_instructor"
+inherit = "npc.newbie_account_instructor"
+wanderRange = 1
+
+[[npc]]
+id = "npc.newbie_magic_instructor"
+inherit = "npc.newbie_magic_instructor"
+wanderRange = 1
+
+[[npc]]
+id = "npc.brother_noob"
+inherit = "npc.brother_noob"
+wanderRange = 2
+
+[[npc]]
+id = "npc.ironman_tutor_2"
+inherit = "npc.ironman_tutor_2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.ironman_tutor_2_visible"
+inherit = "npc.ironman_tutor_2_visible"
+wanderRange = 1
+
+[[npc]]
+id = "npc.noobbanker"
+inherit = "npc.noobbanker"
+wanderRange = 0

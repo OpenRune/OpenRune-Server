@@ -202,10 +202,6 @@ constructor(
     }
 
     private fun SessionStateEvent.Login.login() {
-        if (player.tutorialStage >= TutorialStage.COMPLETE && player.vars["varp.qp"] == 0) {
-            player.repairQuestCompletion()
-        }
-        player.migrateLegacyTutorial()
         TutorialTabs.sync(player, eventBus)
         if (!player.inTutorial) {
             return
@@ -222,26 +218,6 @@ constructor(
         } else {
             player.hasDisplayNameTransmitter = true
             player.resumeTutorial()
-        }
-    }
-
-    private fun Player.migrateLegacyTutorial() {
-        if (tutorialStage == 0 && vars["varp.qp"] > 0) {
-            tutorialStage = TutorialStage.LEFT_ISLAND
-            tutorialOverlayProgress = 20
-        }
-    }
-
-    private fun Player.repairQuestCompletion() {
-        val stage = tutorialStage
-        protectedAccess.launch(this) {
-            val quest = Quest.get("quest_learningtheropes") ?: return@launch
-            player.tutorialStage = TutorialStage.COMPLETE - 1
-            quest.completeQuest(this)
-            player.tutorialStage = stage
-            if (player.ui.containsModal("interface.questscroll")) {
-                ifCloseSub("interface.questscroll")
-            }
         }
     }
 

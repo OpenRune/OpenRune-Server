@@ -22,8 +22,10 @@ import kotlin.contracts.contract
 public enum class WalkTriggerPriority(public val id: Int) {
     /** This walk trigger has no restrictions and can be overwritten by any other trigger. */
     None(0),
+
     /** This walk trigger can only be overwritten by other [Low] or [High] priority triggers. */
     Low(1),
+
     /** This walk trigger **cannot** be overwritten, even by another [High] priority trigger. */
     High(2);
 

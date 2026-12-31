@@ -161,6 +161,7 @@ class GameServer(private val skipTypeVerificationOverride: Boolean? = null) :
                 override fun onNpcSpawn(def: MapNpcDefinition, coords: CoordGrid) {
                     val type = ServerCacheManager.getNpc(def.id) ?: return
                     val npc = Npc(type, coords)
+                    def.facing?.let { npc.respawnDir = it }
                     npcRepo.addDelayed(npc, spawnDelay = 0, duration = Int.MAX_VALUE)
                 }
 

@@ -25,7 +25,7 @@ public value class VarPlayerIntMap(public val backing: Int2IntMap = Int2IntOpenH
 
     public operator fun get(key: String): Int {
         if (key.startsWith("varp")) {
-            val varp = ServerCacheManager.getVarp(key)?: error("Unable to find varp: $key")
+            val varp = ServerCacheManager.getVarp(key) ?: error("Unable to find varp: $key")
             return get(varp)
         } else {
             val varbit = ServerCacheManager.getVarbit(key) ?: error("Unable to find varbit: $key")

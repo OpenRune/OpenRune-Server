@@ -5,9 +5,6 @@ swamp_cave_light_strengths = 64480
 swamp_cave_insects = 401
 ap_guide_callout = 64405
 
-[gamevals.queue]
-ap_guide_callout = 64404
-
 [gamevals.varp]
 lumbridge_tutor_claim = 63630
 lumbridge_advisor_state = 63631

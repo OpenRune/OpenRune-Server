@@ -4,7 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper
 import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.DirectoryConstants
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
 import jakarta.inject.Inject
 import java.nio.file.Files
 import java.nio.file.Path

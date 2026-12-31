@@ -13,9 +13,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.stat.statBase
-import org.rsmod.api.table.TutorialNpcPlacementsRow
 import org.rsmod.api.testing.GameTestState
-import org.rsmod.game.map.Direction
 import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -424,30 +422,22 @@ class TutorialRulesTest {
         }
 
     @Test
-    fun GameTestState.`tutorial npc placements apply only to matching tutorial spawns`() =
-        runGameTest(TutorialNpcPlacements::class) {
-            val basics = checkNotNull(ServerCacheManager.getNpc("npc.newbie_basics_instructor"))
-            val instructor = spawnNpc(CoordGrid(3095, 3107, 0), basics)
-
-            assertEquals(Direction.SouthEast, instructor.respawnDir)
-            assertEquals(2, instructor.wanderRange)
-
-            val butterflyType = checkNotNull(ServerCacheManager.getNpc("npc.butterfly"))
-            val tutorialButterfly = spawnNpc(CoordGrid(3082, 3077, 0), butterflyType)
-            assertEquals(Direction.South, tutorialButterfly.respawnDir)
-            assertEquals(10, tutorialButterfly.wanderRange)
-
-            val otherButterfly = spawnNpc(CoordGrid(3100, 3200, 0), butterflyType)
-            assertEquals(butterflyType.respawnDir, otherButterfly.respawnDir)
-            assertEquals(butterflyType.wanderRange, otherButterfly.wanderRange)
-        }
-
-    @Test
-    fun GameTestState.`tutorial placement dbrows resolve by symbol`() {
+    fun GameTestState.`tutorial npc wander ranges come from npc types`() {
         assertEquals(
-            "npc.0_48_48_newbiefishing",
-            TutorialNpcPlacementsRow.getRow("dbrow.tutorial_npc_placement_fishing_spot_1")
-                .npcGameval,
+            2,
+            checkNotNull(ServerCacheManager.getNpc("npc.newbie_basics_instructor")).wanderRange,
+        )
+        assertEquals(
+            0,
+            checkNotNull(ServerCacheManager.getNpc("npc.newbie_quest_instructor")).wanderRange,
+        )
+        assertEquals(
+            1,
+            checkNotNull(ServerCacheManager.getNpc("npc.newbie_account_instructor")).wanderRange,
+        )
+        assertEquals(
+            0,
+            checkNotNull(ServerCacheManager.getNpc("npc.noobbanker")).wanderRange,
         )
     }
 }

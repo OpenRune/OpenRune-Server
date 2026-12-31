@@ -12,4 +12,10 @@ internal class TutorialSmithingHook @Inject constructor() : SmithingRestrictHook
         }
         return "You cannot make this on Tutorial Island."
     }
+
+    override fun suppressForgedMessage(
+        player: Player,
+        product: SmithingProductMeta,
+    ): Boolean =
+        player.inTutorial && product.product.internalName == "obj.bronze_dagger"
 }

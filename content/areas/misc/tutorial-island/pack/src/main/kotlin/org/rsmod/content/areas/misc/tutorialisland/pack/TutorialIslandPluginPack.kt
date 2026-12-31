@@ -8,6 +8,5 @@ class TutorialIslandPluginPack : PluginPack() {
         listOf(
             TutorialCompletionKitTable.table(),
             TutorialDesignPartsTable.table(),
-            TutorialNpcPlacementsTable.table(),
         )
 }

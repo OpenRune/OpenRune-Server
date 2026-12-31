@@ -1,7 +1,6 @@
 package org.rsmod.api.player.headbar
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.types.HealthBarServerType
 import org.rsmod.game.headbar.Headbar
 import org.rsmod.game.hit.Hitmark
 

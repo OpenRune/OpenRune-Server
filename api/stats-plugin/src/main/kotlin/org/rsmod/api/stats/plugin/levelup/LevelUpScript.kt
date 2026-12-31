@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.player.hook.LevelUpFlashSideHook
 import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.ChatType
@@ -33,6 +34,7 @@ constructor(
     private val worldRepo: WorldRepository,
     private val worldQueues: WorldQueueList,
     private val config: ServerConfig,
+    private val flashSideHooks: Set<@JvmSuppressWildcards LevelUpFlashSideHook>,
 ) : PluginScript() {
     private val unlocks by lazy { SkillUnlocks.load() }
     private val guideUnlocks by lazy { LevelUpUnlocks.load() }
@@ -118,7 +120,7 @@ constructor(
             if (player.vars[stat.listVarbit] == 0) {
                 vars[stat.listVarbit] = previousLevel + 1
             }
-            if (!player.isInTutorial()) {
+            if (flashSideHooks.none { it.suppressFlashSide(player) }) {
                 vars[FLASHSIDE_VARBIT] = FLASHSIDE_STATS
             }
         }
@@ -189,8 +191,6 @@ constructor(
                 "spotanim.levelup_max"
             else -> "spotanim.levelup_99_anim"
         }
-
-    private fun Player.isInTutorial(): Boolean = vars["varp.tutorial"] in 1 until 1000
 
     private companion object {
         const val LEVELUP_SPOTANIM = "spotanim.levelup_anim"

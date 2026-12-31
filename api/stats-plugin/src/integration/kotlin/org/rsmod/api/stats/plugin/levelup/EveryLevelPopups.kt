@@ -14,6 +14,11 @@ internal class EveryLevelPopups : AbstractModule() {
         config: ServerConfig,
     ): LevelUpScript {
         val gameplay = config.gameplay.copy(levelUpPopupInterval = 1)
-        return LevelUpScript(worldRepo, worldQueues, config.copy(gameplay = gameplay))
+        return LevelUpScript(
+            worldRepo,
+            worldQueues,
+            config.copy(gameplay = gameplay),
+            emptySet(),
+        )
     }
 }

@@ -234,10 +234,7 @@ object GameMapDecoder {
                 val entity = LocEntity(loc.id, loc.shape, loc.angle)
                 val type =
                     ServerCacheManager.getObject(loc.id)
-                        ?: run {
-                            logger.warn { "Skipping map loc with no cache definition: $loc ($square)" }
-                            continue
-                        }
+                        ?: error("Invalid loc type: $loc ($square)")
                 zone.add(zoneGridX, zoneGridZ, layer, entity)
                 collision.toggleLoc(
                     coords = coords,
@@ -260,7 +257,7 @@ object GameMapDecoder {
         spawnSink: GameMapSpawnSink,
     ) {
         val base = square.toCoords(level = 0)
-        for (packed in npcs.packedSpawns.intIterator()) {
+        for (packed in npcs.packedSpawns.longIterator()) {
             val def = MapNpcDefinition(packed)
             val coords = base.translate(def.localX, def.localZ, def.level)
             spawnSink.onNpcSpawn(def, coords)

@@ -29,7 +29,6 @@ import org.rsmod.content.skills.smithing.util.SmithingData
 import org.rsmod.content.skills.smithing.util.SmithingProductMeta
 import org.rsmod.content.skills.smithing.util.SmithingUtils
 import org.rsmod.content.skills.smithing.util.SmithingUtils.hasHammer
-import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -253,14 +252,10 @@ constructor(
             resetAnim()
             return
         }
-        val tutorialDagger = player.isInTutorial && meta.product.internalName == "obj.bronze_dagger"
-        if (!tutorialDagger) {
+        if (restrictions.none { it.suppressForgedMessage(player, meta) }) {
             spam(forgedMessage(meta))
         }
     }
-
-    private val Player.isInTutorial: Boolean
-        get() = vars["varp.tutorial"] in 1 until 1000
 
     private fun forgedMessage(meta: SmithingProductMeta): String {
         val item = meta.name.removePrefix("${meta.bar.prefix} ")
