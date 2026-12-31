@@ -1,0 +1,11 @@
+[[varp]]
+isServerOnly = true
+id = "varp.wintertodt_intro_seen"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.forsaken_tower_fluid_order"
+scope = "Perm"
+transmit = "Never"
