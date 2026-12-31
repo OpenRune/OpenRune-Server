@@ -5,7 +5,7 @@ import io.modelcontextprotocol.kotlin.sdk.server.ServerOptions
 import io.modelcontextprotocol.kotlin.sdk.server.StdioServerTransport
 import io.modelcontextprotocol.kotlin.sdk.types.Implementation
 import io.modelcontextprotocol.kotlin.sdk.types.ServerCapabilities
-import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.io.asSink
 import kotlinx.io.asSource
@@ -38,17 +38,20 @@ fun main() {
 
         server.registerOsrsMcpTools(toolService, evidence)
 
-        server.createSession(
-            transport =
-                StdioServerTransport(
-                    inputStream = System.`in`.asSource().buffered(),
-                    outputStream = System.out.asSink().buffered(),
-                ),
-        )
+        val session =
+            server.createSession(
+                transport =
+                    StdioServerTransport(
+                        inputStream = System.`in`.asSource().buffered(),
+                        outputStream = System.out.asSink().buffered(),
+                    ),
+            )
+        val clientLeft = CompletableDeferred<Unit>()
+        session.onClose { clientLeft.complete(Unit) }
 
         try {
             System.err.println("[$MCP_NAME] Server starting...")
-            awaitCancellation()
+            clientLeft.await()
         } finally {
             wiki.close()
         }
