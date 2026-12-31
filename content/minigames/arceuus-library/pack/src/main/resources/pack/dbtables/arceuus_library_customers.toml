@@ -1,0 +1,61 @@
+[[dbtable.arceuus_library_customers]]
+isServerOnly = true
+
+[columns]
+id = "INT"
+npc = "NPC"
+greeting = "STRING"
+introduction = "STRING"
+request = "STRING"
+reminder = "STRING"
+complaint = "STRING"
+busy = "STRING"
+wrong_book = "STRING"
+thanks = "STRING"
+satisfied = "STRING"
+
+# UNVERIFIED: the ids of the first two. Sam is recorded as the third.
+[[dbrow.arceuus_library_villia]]
+id = 1
+npc = "npc.arceuus_library_customer_2"
+greeting = "Traveller, will you assist me? I seek a certain book, but the Librarian seems unwilling to find it for me. The Arceuus people will be grateful for any help you provide to the customers here."
+introduction = "Just a historian. Will you find the book that I seek?"
+request = "You are very kind. Please find:"
+reminder = "Do you have the book I require, traveller?"
+complaint = "I am sure the people of Arceuus will be very grateful for any help you provide to the customers here. They will most certainly be aware of the Librarian's deficiencies."
+busy = "I believe you are currently assisting another customer of this Library. I shall not trouble you with my needs at this time."
+wrong_book = "Thank you, traveller, but I did not ask for that."
+thanks = "Thank you very much. In return, please accept a token of my thanks."
+satisfied = "Thank you for finding my book. It is most interesting."
+
+[[dbrow.arceuus_library_gracklebone]]
+id = 2
+npc = "npc.arceuus_library_customer_3"
+greeting = "Hey, human, can you do me a favour? That Librarian won't help me find a book."
+introduction = [
+    "I'm from the Stronghold. Mostly I teach magic, and stuff like that. Anyway, I heard they'd got magic here unlike anything I'd ever seen, so I came to learn what I could.",
+    "It'd really help with my learning if you'd find my book for me. Will you?",
+]
+request = "I'm looking for:"
+reminder = "Have you found my book, human?"
+complaint = "If you do, I bet the Arceuus citizens will be grateful for you helping their customers. They must know their Librarian's useless."
+busy = "Aren't you helping someone else at the moment? Don't let me interrupt."
+wrong_book = "Hey, human, I didn't ask for that."
+thanks = "Thanks, human. You can have this other book that I don't want."
+satisfied = "Thanks for finding my book. I'm learning such a lot here."
+
+[[dbrow.arceuus_library_sam]]
+id = 3
+npc = "npc.arceuus_library_customer_4"
+greeting = "Can you help me find a book I want? That snotty Arceuus Librarian won't even say hello, never mind actually helping me."
+introduction = [
+    "I'm about to join the crew of a cargo ship, trading goods with the eastern lands. I hear our voyages can last for weeks, especially if the winds are slack.",
+    "I don't want to run out of stuff to talk about with the other sailors, so I'm doing plenty of background reading before we sail. Will you find my book, please?",
+]
+request = "I think I'd like to read:"
+reminder = "Have you found my book yet?"
+complaint = "It's just typical of the Arceuus snobs that their Librarian's too good to help customers like me. They ought to be grateful to you for doing her job for her."
+busy = "I'll grab you later when you're not busy helping someone else."
+wrong_book = "Hey, human, I didn't ask for that."
+thanks = "Thanks, I'll get on with reading it. Meanwhile, you can have this other book of mine - I won't be wanting to read it again."
+satisfied = "Thanks for finding the book. I'll have to think up what I need next."
