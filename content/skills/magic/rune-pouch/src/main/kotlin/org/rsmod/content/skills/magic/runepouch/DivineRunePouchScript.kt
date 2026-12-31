@@ -60,6 +60,7 @@ class DivineRunePouchScript : PluginScript() {
 
     private suspend fun ProtectedAccess.revert(slot: Int) {
         if (inv.isFull()) {
+            // UNVERIFIED: the wording of this message.
             mes(NO_SPACE)
             return
         }

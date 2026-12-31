@@ -133,6 +133,7 @@ class ToaKerisJewelScript @Inject constructor(private val eventBus: EventBus) : 
         partisan: ItemServerType,
     ) {
         if (inv.isFull()) {
+            // UNVERIFIED: the wording of this message.
             mes("You don't have enough inventory space.")
             return
         }
