@@ -146,13 +146,16 @@ id = "varn.vardorvis_next_axes"
 id = "varn.td_damage_since_swap"
 
 [[varn]]
-id = "varn.td_first_hit_taken"
+id = "varn.td_shield_state"
 
 [[varn]]
 id = "varn.td_defenceless"
 
 [[varn]]
-id = "varn.td_defenceless_at"
+id = "varn.td_burst_at"
+
+[[varn]]
+id = "varn.td_stuck_ticks"
 
 [[varn]]
 id = "varn.dark_lure_end_clock"
