@@ -9,10 +9,10 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.content.generic.locs.doors.swingDoubleThrough
 import org.rsmod.content.quest.area.kourend.ascentofarceuus.AscentOfArceuusQuest.Companion.STAGE_FIND_LORD
 import org.rsmod.content.quest.area.kourend.ascentofarceuus.AscentOfArceuusQuest.Companion.STAGE_SOULS_FREED
 import org.rsmod.content.quest.area.kourend.ascentofarceuus.AscentOfArceuusQuest.Companion.STAGE_TOWER_OPEN
-import org.rsmod.content.quest.util.swingDoubleThrough
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid

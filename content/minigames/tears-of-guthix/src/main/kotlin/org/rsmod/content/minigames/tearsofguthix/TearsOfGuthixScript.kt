@@ -14,6 +14,7 @@ internal class TearsOfGuthixScript
 @Inject
 constructor(private val streams: TearStreams, private val run: TearsRun) : PluginScript() {
     override fun ScriptContext.startup() {
+        TearsVisits.load()
         onGameStartup { streams.start() }
         onEvent<GameLifecycle.LateCycle> { streams.advance() }
 

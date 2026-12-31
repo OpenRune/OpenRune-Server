@@ -3,6 +3,7 @@ package org.rsmod.content.quest.area.rimmington.skippy
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.ProjAnimType
 import jakarta.inject.Inject
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
@@ -12,7 +13,6 @@ import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
-import dev.openrune.types.ProjAnimType
 
 class SkippyBottles
 @Inject

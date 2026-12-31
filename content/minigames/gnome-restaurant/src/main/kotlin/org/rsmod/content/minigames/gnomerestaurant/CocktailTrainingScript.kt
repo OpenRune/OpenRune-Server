@@ -8,6 +8,9 @@ import org.rsmod.content.minigames.gnomerestaurant.TrainingTask.FRUIT_BLAST
 import org.rsmod.content.minigames.gnomerestaurant.TrainingTask.PINEAPPLE_PUNCH
 import org.rsmod.content.minigames.gnomerestaurant.TrainingTask.SHORT_GREEN_GUY
 import org.rsmod.content.minigames.gnomerestaurant.TrainingTask.WIZARD_BLIZZARD
+import org.rsmod.content.quest.area.kandarin.barcrawl.BarcrawlBar
+import org.rsmod.content.quest.area.kandarin.barcrawl.canOrderBarcrawlDrink
+import org.rsmod.content.quest.area.kandarin.barcrawl.orderBarcrawlDrink
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -17,7 +20,15 @@ const val COCKTAIL_GUIDE = "obj.cocktail_guide"
 class CocktailTrainingScript @Inject constructor(private val objRepo: ObjRepository) :
     PluginScript() {
     override fun ScriptContext.startup() {
-        onOpNpc1("npc.blurberry") { startDialogue(it.npc) { talk() } }
+        onOpNpc1("npc.blurberry") {
+            startDialogue(it.npc) {
+                if (player.canOrderBarcrawlDrink(BarcrawlBar.Blurberry)) {
+                    orderBarcrawlDrink(BarcrawlBar.Blurberry)
+                } else {
+                    talk()
+                }
+            }
+        }
     }
 
     private suspend fun Dialogue.talk() {

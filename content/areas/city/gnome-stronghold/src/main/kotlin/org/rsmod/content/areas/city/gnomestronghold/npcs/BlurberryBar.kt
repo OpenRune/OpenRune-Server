@@ -1,7 +1,6 @@
 package org.rsmod.content.areas.city.gnomestronghold.npcs
 
 import jakarta.inject.Inject
-import org.rsmod.api.config.constants
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invTakeFee
 import org.rsmod.api.player.dialogue.Dialogue
@@ -11,7 +10,6 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.shops.Shops
 import org.rsmod.content.quest.area.kandarin.barcrawl.BarcrawlBar
 import org.rsmod.content.quest.area.kandarin.barcrawl.canOrderBarcrawlDrink
-import org.rsmod.content.quest.area.kandarin.barcrawl.orderBarcrawlDrink
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
@@ -19,14 +17,6 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 class BlurberryBar @Inject constructor(private val shops: Shops) : PluginScript() {
     override fun ScriptContext.startup() {
-        // TODO: Blurberry's cocktail training, which he offers everyone who is not on the barcrawl.
-        onOpNpc1("npc.blurberry") {
-            if (player.canOrderBarcrawlDrink(BarcrawlBar.Blurberry)) {
-                startDialogue(it.npc) { orderBarcrawlDrink(BarcrawlBar.Blurberry) }
-            } else {
-                mes(constants.dm_default)
-            }
-        }
         onOpNpc1("npc.blurberrybarmen") { startDialogue(it.npc) { barman() } }
         onOpNpc3("npc.blurberrybarmen") { player.openBar() }
     }

@@ -23,8 +23,11 @@ internal object TearsVisits {
     private var Player.xpDueRest by intVarp("varp.tog_xp_before_return")
     private var Player.lastVisitDay by intVarBit("varbit.tog_last_visit_day")
 
-    private val allQuestPoints: Int by lazy {
-        QuestRow.all().filter { it.releaseType == null }.sumOf { it.questpointsOverride }
+    private var allQuestPoints: Int = 0
+
+    fun load() {
+        allQuestPoints =
+            QuestRow.all().filter { it.releaseType == null }.sumOf { it.questpointsOverride }
     }
 
     /**

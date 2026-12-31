@@ -11,7 +11,6 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
-import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.areas.wilderness.isSkulled
@@ -29,16 +28,16 @@ class AbyssItemsTest {
         player.fillInv(InvObj(SPADE))
         player.inv[ORB_SLOT] = InvObj(EMPTY_ORB)
 
-        teleportWith("npc.aubury", deps)
-        teleportWith("npc.head_wizard", deps)
-        teleportWith("npc.aubury", deps)
+        teleportWith("npc.aubury")
+        teleportWith("npc.head_wizard")
+        teleportWith("npc.aubury")
         assertTrue(player.inv[ORB_SLOT].isType(EMPTY_ORB))
 
-        teleportWith("npc.guild_wizard", deps)
+        teleportWith("npc.guild_wizard")
         assertTrue(player.inv[ORB_SLOT].isType(FULL_ORB))
         assertEquals(27, player.inv.count(SPADE))
 
-        teleportWith("npc.head_wizard", deps)
+        teleportWith("npc.head_wizard")
         assertEquals(1, player.inv.count(FULL_ORB))
         assertEquals(0, player.inv.count(EMPTY_ORB))
     }
@@ -93,10 +92,10 @@ class AbyssItemsTest {
             block(deps)
         }
 
-    private fun GameTestScope.teleportWith(wizard: String, deps: Deps) {
+    private fun GameTestScope.teleportWith(wizard: String) {
         player.placeAt(VARROCK)
         val npc = mage(wizard)
-        player.withProtectedAccess { teleportToRuneEssenceMine(npc, deps.worldRepo) }
+        player.withProtectedAccess { teleportToRuneEssenceMine(npc) }
         advance(6)
     }
 
@@ -135,7 +134,7 @@ class AbyssItemsTest {
         advance(1)
     }
 
-    class Deps @Inject constructor(val objRepo: ObjRepository, val worldRepo: WorldRepository) {
+    class Deps @Inject constructor(val objRepo: ObjRepository) {
         fun onGround(obj: String, coords: CoordGrid): Int =
             objRepo.findAll(coords).count { it.type == obj.asRSCM(RSCMType.OBJ) }
     }

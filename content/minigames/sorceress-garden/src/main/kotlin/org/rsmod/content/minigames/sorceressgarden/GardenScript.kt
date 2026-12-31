@@ -5,7 +5,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.thievingLvl
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.table.SorceressGardenRow
-import org.rsmod.content.generic.locs.lockpick.WallCrossing
+import org.rsmod.content.generic.locs.doors.DoorTranslations
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -22,7 +22,7 @@ class GardenScript : PluginScript() {
 
     private suspend fun ProtectedAccess.passGate(gate: BoundLocInfo, garden: SorceressGardenRow) {
         arriveDelay()
-        val inside = WallCrossing.across(gate.coords, gate.coords, gate.angleId)
+        val inside = DoorTranslations.translateOpen(gate.coords, gate.shape, gate.angle)
         val isLeaving = coords == inside
         if (!isLeaving && player.thievingLvl < garden.level) {
             // UNVERIFIED: wording.

@@ -12,3 +12,4 @@ valueType = "COORDGRID"
 [enum.values]
 "npc.aubury" = 53300553
 "npc.head_wizard" = 50881892
+"npc.guild_wizard" = 42503185

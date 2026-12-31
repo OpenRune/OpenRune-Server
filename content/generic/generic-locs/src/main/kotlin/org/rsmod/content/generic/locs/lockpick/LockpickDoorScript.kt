@@ -8,6 +8,9 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
+import org.rsmod.api.script.onOpLoc3
+import org.rsmod.api.script.onOpLoc4
+import org.rsmod.api.script.onOpLoc5
 import org.rsmod.api.table.LockpickDoorsRow
 import org.rsmod.content.generic.locs.doors.doorCrossing
 import org.rsmod.content.generic.locs.doors.swingThrough
@@ -24,8 +27,27 @@ constructor(private val locRepo: LocRepository, private val passes: Set<LockedDo
     PluginScript() {
     override fun ScriptContext.startup() {
         for (door in LockpickDoorsRow.all()) {
-            onOpLoc1(door.loc) { open(door, it.loc) }
-            onOpLoc2(door.loc) { pickLock(door, it.loc) }
+            for (op in 1..5) {
+                when (door.loc.actions.getOpOrNull(op - 1)?.lowercase()) {
+                    "open" -> bind(op, door) { open(door, it) }
+                    "pick-lock",
+                    "picklock" -> bind(op, door) { pickLock(door, it) }
+                }
+            }
+        }
+    }
+
+    private fun ScriptContext.bind(
+        op: Int,
+        door: LockpickDoorsRow,
+        action: suspend ProtectedAccess.(BoundLocInfo) -> Unit,
+    ) {
+        when (op) {
+            1 -> onOpLoc1(door.loc) { action(it.loc) }
+            2 -> onOpLoc2(door.loc) { action(it.loc) }
+            3 -> onOpLoc3(door.loc) { action(it.loc) }
+            4 -> onOpLoc4(door.loc) { action(it.loc) }
+            else -> onOpLoc5(door.loc) { action(it.loc) }
         }
     }
 

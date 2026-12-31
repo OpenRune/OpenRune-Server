@@ -25,7 +25,7 @@ internal object TearsReward {
         val quest = row.quest
         return when {
             row.statGameval == "stat.construction" -> vars["varbit.poh_house_location"] != 0
-            quest != null -> QuestRequirements.hasCompleted(this, quest)
+            quest.isNotEmpty() -> QuestRequirements.hasCompleted(this, quest)
             else -> true
         }
     }
