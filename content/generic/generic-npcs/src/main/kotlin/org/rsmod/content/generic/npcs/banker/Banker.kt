@@ -2,6 +2,7 @@ package org.rsmod.content.generic.npcs.banker
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.MoveRestrict
@@ -69,19 +70,27 @@ private constructor(
     }
 
     private fun alignStationaryBankers() {
+        val geClerkIds =
+            setOf(
+                "npc.ge_clerk_1".asRSCM(RSCMType.NPC),
+                "npc.ge_clerk_2".asRSCM(RSCMType.NPC),
+                "npc.ge_clerk_3".asRSCM(RSCMType.NPC),
+                "npc.ge_clerk_4".asRSCM(RSCMType.NPC),
+            )
+        val geBoothId = "loc.exchange_bank_wall_exchange".asRSCM(RSCMType.LOC)
         for (npc in npcList) {
             val isBankerOrClerk =
                 npc.type.isContentType("content.banker") ||
                     npc.type.isContentType("content.banker_tutor") ||
-                    npc.type.name.equals("Grand Exchange Clerk", ignoreCase = true)
+                    npc.type.id in geClerkIds
             if (!isBankerOrClerk) continue
             val boothDir =
                 CARDINAL_DIRECTIONS.firstOrNull { dir ->
                     val tile = npc.coords.translate(dir.xOff, dir.zOff)
                     locRepo.findAll(tile).any { loc ->
+                        if (loc.id == geBoothId) return@any true
                         val locType = ServerCacheManager.getObject(loc.id) ?: return@any false
-                        locType.isContentType("content.bank_booth") ||
-                            locType.name.contains("Grand Exchange booth", ignoreCase = true)
+                        locType.isContentType("content.bank_booth")
                     }
                 } ?: continue
             npc.moveRestrict = MoveRestrict.NoMove
