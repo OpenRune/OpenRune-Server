@@ -49,7 +49,7 @@ class PhileasRimor @Inject constructor(private val quest: TaleOfTheRighteousQues
 
     private suspend fun Dialogue.greetVisitor() {
         chatNpc(
-            quiz,
+            neutral,
             "Hello there. Not very often I get visitors. What brings you here?",
         )
         when (choice3(WHO_ARE_YOU, 1, NEED_HELP, 2, "Nothing.", 3)) {
@@ -99,7 +99,7 @@ class PhileasRimor @Inject constructor(private val quest: TaleOfTheRighteousQues
     private suspend fun Dialogue.tellStory() {
         chatNpc(neutral, "Well let me think...")
         chatNpc(neutral, "You know, there is something I wouldn't mind some help with.")
-        chatPlayer(happy, "Great! What is it?")
+        chatPlayer(quiz, "Great! What is it?")
         chatNpc(
             neutral,
             "When I was a boy, my grandfather would tell me the story of my ancestor, Magnus " +
@@ -129,11 +129,11 @@ class PhileasRimor @Inject constructor(private val quest: TaleOfTheRighteousQues
                 "stolen from the Tower of Magic during the uprising against Xeric.",
         )
         chatNpc(
-            happy,
+            neutral,
             "But that's not all. Apparently the journal was written by King Shayzien VII himself!",
         )
         chatPlayer(
-            quiz,
+            confused,
             "Again, really great and all but I still don't see where I come into this.",
         )
         chatNpc(
@@ -217,8 +217,9 @@ class PhileasRimor @Inject constructor(private val quest: TaleOfTheRighteousQues
             neutral,
             "First things first, you'll need to talk to Lord Shayzien. He's ordered that any " +
                 "research work done on the mountain be approved by him first. You'll find him in " +
-                "the War Tent in the Shayzien Encampment to the north.",
+                "the War Tent in the Shayzien Encampment to the",
         )
+        chatNpc(neutral, "north.")
         chatPlayer(neutral, "I guess I'll be on my way then.")
     }
 

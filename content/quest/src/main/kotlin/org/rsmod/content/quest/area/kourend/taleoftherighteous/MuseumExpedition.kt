@@ -261,6 +261,7 @@ class MuseumExpedition @Inject constructor(private val quest: TaleOfTheRighteous
             chatNpc(neutral, "You should speak to Duffy first.")
             return
         }
+        // UNVERIFIED: that she repeats all of it once she has explained the altar.
         explainAltar()
     }
 

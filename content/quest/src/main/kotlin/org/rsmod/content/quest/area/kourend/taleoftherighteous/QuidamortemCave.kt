@@ -38,6 +38,7 @@ import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.routefinder.collision.CollisionFlagMap
 
 class QuidamortemCave
 @Inject
@@ -50,6 +51,7 @@ constructor(
     private val npcDeath: NpcDeath,
     private val interactions: AiPlayerInteractions,
     private val playerList: PlayerList,
+    private val collision: CollisionFlagMap,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1("loc.shayzienquest_cave_norope") { attachRope() }
@@ -167,7 +169,7 @@ constructor(
         repeat(BOULDER_ROLL) {
             delay(1)
             worldRepo.soundArea(rolling.coords.translateX(1), "synth.rumbling", radius = 6)
-            rolling.walk(rolling.coords.translateZ(-1))
+            rolling.teleport(collision, rolling.coords.translateZ(-1))
         }
         delay(2)
         npcRepo.del(rolling, Int.MAX_VALUE)
@@ -179,15 +181,15 @@ constructor(
         if (quest.stage(player) != STAGE_ROPE_ATTACHED) return
         if (instances.npcsForInstance(session.id).any { it.isType(LIZARDMAN) }) return
         val landing = instances.resolveCoord(session, LANDING) ?: return
-        val lizardman = Npc(LIZARDMAN, landing)
-        npcRepo.add(lizardman, Int.MAX_VALUE)
-        instances.registerSessionNpc(player, lizardman)
-        lizardman.noneMode()
         fadeOverlay(BLACK, CLEAR, BLACK, OPAQUE, clientDuration = 15)
         delay(2)
         telejump(landing.translateZ(5))
         faceSquare(landing)
         delay(1)
+        val lizardman = Npc(LIZARDMAN, landing)
+        npcRepo.add(lizardman, Int.MAX_VALUE)
+        instances.registerSessionNpc(player, lizardman)
+        lizardman.noneMode()
         lizardman.faceSquare(coords)
         camMoveToV3(landing.translateZ(8), height = 300, rate = 232, rate2 = 232)
         camLookAtV3(landing.translateZ(-1), height = 50, rate = 232, rate2 = 232)

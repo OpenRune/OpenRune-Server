@@ -51,6 +51,7 @@ class LordShayzien @Inject constructor(private val quest: TaleOfTheRighteousQues
                 }
                 answerQuestions()
             }
+            // UNVERIFIED: that he also says this between the start and Phileas' request.
             else -> chatNpc(neutral, "Can't talk right now citizen. I'm very busy.")
         }
     }
@@ -177,7 +178,7 @@ class LordShayzien @Inject constructor(private val quest: TaleOfTheRighteousQues
     private suspend fun Dialogue.reportRansackedHouse() {
         chatNpc(quiz, ASK_FOR_PARCEL)
         chatPlayer(
-            sad,
+            neutral,
             "I'm afraid not. I went to see Phileas but his home was trashed and he was gone.",
         )
         chatNpc(quiz, "Gone? That's not good.")

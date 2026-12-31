@@ -5,6 +5,8 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
+import org.rsmod.api.death.NpcAttackValidateHook
+import org.rsmod.api.death.NpcAttackValidateResult
 import org.rsmod.api.instances.InstanceAccess
 import org.rsmod.api.instances.InstanceArea
 import org.rsmod.api.instances.InstanceManager
@@ -40,6 +42,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
+private const val DEVICE = "npc.shayzienquest_puzzle_piece"
+private const val NO_REASON = "You have no reason to do that anymore."
+
 class TowerPrison
 @Inject
 constructor(
@@ -55,6 +60,8 @@ constructor(
         onPlayerDamageRoll { if (target.isDevice()) damage = 0 }
         val device = checkNotNull(ServerCacheManager.getNpc(DEVICE))
         onNpcQueue(device, "queue.com_retaliate_player") {}
+        // The attack only powers the device, so no hit is shown on it.
+        onNpcQueue(device, "queue.hit") {}
         onPlayerAttackResult { strikeDevice(this) }
         onOpLoc1("loc.shayzienquest_prison_skeleton_main") { investigateSkeleton() }
         onOpLoc1("loc.shayzienquest_prison_skeleton_hint") { searchSkeleton() }
@@ -234,6 +241,7 @@ constructor(
         if (!allCleansed) return
         quest.advance(player, STAGE_CELLS_OPEN)
         player.mes("The cell gates spring open.")
+        player.mes(NO_REASON)
         openCells(session)
         player.soundSynth("synth.iron_door_open")
     }
@@ -242,8 +250,8 @@ constructor(
         arriveDelay()
         quest.advance(player, STAGE_MESSAGE_FOUND)
         mesbox(
-            "You notice some writing carved into the floor beside the skeleton: 'Lizards on the " +
-                "mountain. Do not trust the King. The Altar is a lie.'"
+            "You notice some writing carved into the floor beside the skeleton:<br>" +
+                PhileasRimor.LIZARD_MESSAGE
         )
         if (quest.stage(player) == STAGE_MESSAGE_FOUND) {
             startDialogue { chatPlayer(neutral, "Hmm. I should tell Phileas about this.") }
@@ -312,7 +320,6 @@ constructor(
 
     private companion object {
         const val KEY = "tale_of_the_righteous_prison"
-        const val DEVICE = "npc.shayzienquest_puzzle_piece"
         const val BLOCKER = "loc.invisible_type8_blocking"
         const val CLEANSED = "loc.shayzienquest_crystal_complete"
         const val GATE_RIGHT_LOC = "loc.shayzienquest_prisondoor_r"
@@ -384,4 +391,14 @@ constructor(
                 settingsRowId = -1,
             )
     }
+}
+
+class StrangeDeviceAttackHook @Inject constructor(private val quest: TaleOfTheRighteousQuest) :
+    NpcAttackValidateHook {
+    override fun validate(player: Player, npc: Npc): NpcAttackValidateResult =
+        if (npc.isType(DEVICE) && quest.stage(player) >= STAGE_CELLS_OPEN) {
+            NpcAttackValidateResult.Deny(NO_REASON)
+        } else {
+            NpcAttackValidateResult.Pass
+        }
 }

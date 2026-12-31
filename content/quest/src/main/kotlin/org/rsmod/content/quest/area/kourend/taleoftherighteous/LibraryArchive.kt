@@ -268,7 +268,7 @@ constructor(
     }
 
     private suspend fun Dialogue.pagida(): Boolean {
-        chatNpc(quiz, "Hello there, what can I do for you?")
+        chatNpc(neutral, "Hello there, what can I do for you?")
         if (quest.stage(player) in STAGE_STARTED until STAGE_MESSAGE_FOUND) {
             val asksForKing = choice2(WHAT_CAN_YOU_DO, false, KING_QUESTION, true)
             if (asksForKing) {
@@ -284,6 +284,7 @@ constructor(
         if (quest.stage(player) < STAGE_PRISON_OPEN) {
             learnAboutPrison()
         } else {
+            // UNVERIFIED: what she says to a player who has been there before.
             chatNpc(
                 quiz,
                 "I guess you're wanting me to teleport you to the prison again? Be aware that " +

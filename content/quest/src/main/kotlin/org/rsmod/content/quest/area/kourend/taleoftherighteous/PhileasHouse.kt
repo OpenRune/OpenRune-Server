@@ -15,7 +15,7 @@ class PhileasHouse @Inject constructor(private val quest: TaleOfTheRighteousQues
                 quest.advance(player, STAGE_HOUSE_RANSACKED)
                 startDialogue {
                     chatPlayer(
-                        worried,
+                        neutral,
                         "Err, this doesn't look good. I'd better tell Lord Shayzien.",
                     )
                 }

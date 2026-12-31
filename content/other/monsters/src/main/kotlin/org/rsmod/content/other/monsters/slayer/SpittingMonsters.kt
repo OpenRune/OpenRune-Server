@@ -82,6 +82,7 @@ class SpittingMonsters @Inject constructor(private val deps: BossDeps) : PluginS
             val spit =
                 ability("ranged") {
                     anim("seq.shay_lizard_warrior_attack_ranged")
+                    sound("synth.creeper_spit")
                     projectile {
                         spotanim = "spotanim.lizardman_spit"
                         travel = "projanim.lizardman_spit"
