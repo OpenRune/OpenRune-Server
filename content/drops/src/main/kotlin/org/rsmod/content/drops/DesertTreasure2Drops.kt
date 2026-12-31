@@ -51,7 +51,6 @@ public fun Npc.isDt2AwakenedEncounter(): Boolean = vars["varn.awakened_state"] =
 
 public fun Npc.isDt2PerfectKill(): Boolean = vars["varn.dt2_imperfect_kill"] == 0
 
-/** A standard drop that is half as large again when the boss dealt no avoidable damage. */
 public fun dt2Drop(obj: String, regular: Int, perfect: Int): Rollable<Player, DropRollItem> =
     singleRollable {
         selectResult { _, otherArgs ->
@@ -60,7 +59,6 @@ public fun dt2Drop(obj: String, regular: Int, perfect: Int): Rollable<Player, Dr
         }
     }
 
-/** Rolls each drop in turn and stops at the first hit; [standard] is left when all of them miss. */
 public fun dt2MainTable(
     uniqueOneIn: Int,
     unique: Rollable<Player, DropRollItem>,
