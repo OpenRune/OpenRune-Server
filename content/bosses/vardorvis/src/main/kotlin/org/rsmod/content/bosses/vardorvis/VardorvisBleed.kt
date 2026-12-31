@@ -2,8 +2,8 @@ package org.rsmod.content.bosses.vardorvis
 
 import org.rsmod.map.CoordGrid
 
-// Damage shows a tick after it is due: 6, 11 and 16 ticks after the axe, and two ticks after every
-// tick the player ran. Walking is free.
+// Damage shows a tick after it is due: every three ticks, and two ticks after every tick the player
+// ran. Walking is free.
 internal class VardorvisBleed(private val hitAt: Int, private var tile: CoordGrid) {
     private var bled = 0
 
@@ -20,6 +20,8 @@ internal class VardorvisBleed(private val hitAt: Int, private var tile: CoordGri
 
     companion object {
         const val DURATION: Int = 14
-        private const val INTERVAL = 5
+
+        // From the wiki. Captures of special worlds show five.
+        private const val INTERVAL = 3
     }
 }

@@ -34,10 +34,10 @@ class VardorvisPhasesTest {
     }
 
     @Test
-    fun `the bleed ticks every five ticks and two ticks after running`() {
-        assertEquals(listOf(6, 11, 16), bleedTicks(emptyMap()))
-        assertEquals(listOf(6, 11, 16), bleedTicks(mapOf(3 to 1, 12 to 1)))
-        assertEquals(listOf(2, 5, 6, 11, 12, 13, 16), bleedTicks(mapOf(0 to 2, 3 to 2, 10 to 2, 11 to 2)))
+    fun `the bleed ticks every three ticks and two ticks after running`() {
+        assertEquals(listOf(4, 7, 10, 13, 16), bleedTicks(emptyMap()))
+        assertEquals(listOf(4, 7, 10, 13, 16), bleedTicks(mapOf(3 to 1, 12 to 1)))
+        assertEquals(listOf(2, 4, 5, 7, 10, 12, 13, 16), bleedTicks(mapOf(0 to 2, 3 to 2, 10 to 2, 11 to 2)))
     }
 
     // The ticks after the axe hit that show damage, one after it is due. Players move after their
