@@ -308,11 +308,6 @@ constructor(
 
         private val chumActive = HashMap<Player, Chum>()
 
-        private val CHUM_STATION_IDS: Set<Int> by lazy { CHUM_STATION_LOCS.map { it.asRSCM(RSCMType.LOC) }.toSet() }
-        private val ADVANCED_CHUM_IDS: Set<Int> by lazy {
-            CHUM_STATION_LOCS.filter { "advanced" in it || "spreader" in it }.map { it.asRSCM(RSCMType.LOC) }.toSet()
-        }
-
         /** Whether [boat] has a chum station built, and whether it's advanced; null without one. */
         private fun stationTier(boat: Boat): Boolean? {
             val built = BoatFacilities.built(boat.owner, boat.slot, boat.type).values.flatMap { it.locs }
@@ -406,6 +401,9 @@ constructor(
                 "loc.chum_spreader_3x8a",
                 "loc.chum_spreader_3x8b",
             )
+        private val CHUM_STATION_IDS: Set<Int> = CHUM_STATION_LOCS.map { it.asRSCM(RSCMType.LOC) }.toSet()
+        private val ADVANCED_CHUM_IDS: Set<Int> =
+            CHUM_STATION_LOCS.filter { "advanced" in it || "spreader" in it }.map { it.asRSCM(RSCMType.LOC) }.toSet()
 
         private const val LOCATE_RANGE = 128
         private const val FATHOM_STONE = "loc.sailing_fathom_stone"

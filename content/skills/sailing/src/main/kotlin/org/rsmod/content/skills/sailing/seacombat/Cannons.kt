@@ -31,7 +31,7 @@ public object Cannons {
      */
     public const val DEFAULT_RANGE: Int = 15
 
-    private val byLoc: Map<Int, CannonStats> by lazy {
+    private val byLoc: Map<Int, CannonStats> = run {
         val stats = HashMap<Int, CannonStats>()
         for (row in DbHelper.table("dbtable.sailing_boat_facility")) {
             val data = int(row, "dbcol.sailing_boat_facility:combat_facility_data") ?: continue

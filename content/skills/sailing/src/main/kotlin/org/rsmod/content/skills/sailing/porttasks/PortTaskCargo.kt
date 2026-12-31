@@ -21,7 +21,7 @@ import org.rsmod.game.inv.InvObj
  */
 public object PortTaskCargo {
     /** The only human crate-carrying set in the cache (`dttd_carrying_crate_*`). */
-    private val CARRYING: BasType by lazy {
+    private val CARRYING: BasType = run {
         val ready = "seq.dttd_carrying_crate_ready".asRSCM(RSCMType.SEQ)
         val walk = "seq.dttd_carrying_crate_walk".asRSCM(RSCMType.SEQ)
         val run = "seq.dttd_carrying_crate_walk_fast".asRSCM(RSCMType.SEQ)

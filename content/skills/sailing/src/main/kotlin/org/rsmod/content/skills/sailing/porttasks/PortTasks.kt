@@ -97,22 +97,21 @@ public object PortTasks {
     /** The day `port_tasks_completed_today` counts (days since the epoch, UTC; persisted). */
     public val COMPLETED_DAY_ATTR: AttributeKey<Int> = AttributeKey("sailing_port_task_completed_day")
 
-    public val all: List<PortTask> by lazy { DbHelper.table("dbtable.port_task").map(::load) }
-
-    private val courierXp: EnumTypeMap<Int, Int> by lazy { intEnum("enum.sailing_port_task_courier_xp") }
+    private val courierXp: EnumTypeMap<Int, Int> = intEnum("enum.sailing_port_task_courier_xp")
 
     /** The rows of the bounties that never leave their board. */
-    private val guaranteedRows: Set<Int> by lazy {
+    private val guaranteedRows: Set<Int> =
         intEnum("enum.sailing_port_task_guaranteed_bounties").values.filterNotNull().map { it and 0xFFFF }.toSet()
-    }
 
-    private val byId: Map<Int, PortTask> by lazy { all.associateBy { it.id } }
+    private val portsByDock: Map<Int, SailingPort> = SailingPorts.all.associateBy { it.portId }
 
-    private val byRow: Map<Int, PortTask> by lazy { all.associateBy { it.row } }
+    public val all: List<PortTask> = DbHelper.table("dbtable.port_task").map(::load)
 
-    public val crates: Set<Int> by lazy { all.mapNotNull { it.crate.takeIf { c -> c > 0 } }.toSet() }
+    private val byId: Map<Int, PortTask> = all.associateBy { it.id }
 
-    private val portsByDock: Map<Int, SailingPort> by lazy { SailingPorts.all.associateBy { it.portId } }
+    private val byRow: Map<Int, PortTask> = all.associateBy { it.row }
+
+    public val crates: Set<Int> = all.mapNotNull { it.crate.takeIf { c -> c > 0 } }.toSet()
 
     /** The boards, in a fixed order, for [BOARDS_ATTR]. */
     public val boardKeys: List<String> = PortTaskData.boards.keys.toList()

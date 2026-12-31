@@ -38,6 +38,7 @@ import org.rsmod.content.skills.sailing.BoatSidepanel
 import org.rsmod.content.skills.sailing.BoatType
 import org.rsmod.content.skills.sailing.CargoHold
 import org.rsmod.content.skills.sailing.KegBonuses
+import org.rsmod.content.skills.sailing.LostSchematics
 import org.rsmod.content.skills.sailing.OwnedBoat
 import org.rsmod.content.skills.sailing.PlayerBoats
 import org.rsmod.content.skills.sailing.SailButtons
@@ -74,7 +75,7 @@ constructor(
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         // Reads their cache data now, so that missing data stops the boot.
-        listOf(BoatDeck, BoatNames, BoatSidepanel, CargoHold, KegBonuses, Tool)
+        listOf(BoatDeck, BoatFacilities, BoatNames, BoatSidepanel, CargoHold, KegBonuses, LostSchematics, Tool)
 
         onEvent<GameLifecycle.StartCycle> { leftByTeleport() }
         // boat this tick, rather than a tick later.

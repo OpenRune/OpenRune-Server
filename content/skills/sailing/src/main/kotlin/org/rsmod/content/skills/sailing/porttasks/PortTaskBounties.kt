@@ -25,17 +25,15 @@ public object PortTaskBounties {
     /** Wiki: armoured and vampyre krakens' tentacles come before their ink sacs. */
     private val TENTACLE_FIRST = setOf(SeaCreature.ArmouredKraken, SeaCreature.VampyreKraken)
 
-    private val creatureById: Map<Int, SeaCreature> by lazy {
+    private val creatureById: Map<Int, SeaCreature> =
         SeaCreature.entries.associateBy { it.npcName.asRSCM(RSCMType.NPC) }
-    }
 
     /** Each creature's bounty parts, from every bounty task. */
-    private val partsByCreature: Map<Int, Set<Int>> by lazy {
+    private val partsByCreature: Map<Int, Set<Int>> =
         PortTasks.all
             .filter { it.type == PortTaskType.Bounty && it.bountyPart > 0 }
             .groupBy({ it.bountyCreature }, { it.bountyPart })
             .mapValues { it.value.toSet() }
-    }
 
     public fun creatureOf(task: PortTask): SeaCreature? = creatureById[task.bountyCreature]
 
