@@ -1,0 +1,100 @@
+# The Gwenith Glide's portals: a clan's pair by its crystal (or the pair that's no clan's), its return portal far out, and
+# the way out beside each, in fine units (128 a tile) and then the heading. A return portal sends a boat back beside the
+# portal of the pair it last left through, or its default one.
+[[dbtable.sailing_trial_portal]]
+isServerOnly = true
+
+[columns]
+clan = "STRING"
+pair = "LOC"
+pair_at = "COORDGRID"
+pair_exits = "INT"
+back = "LOC"
+back_at = "COORDGRID"
+back_default = "INT"
+back_exits = "INT"
+
+[[dbrow.sailing_trial_portal_ithell]]
+clan = "ithell"
+pair = "loc.sailing_crystal_flecked_portal_ithell"
+pair_at = [[2258, 3495, 0], [2258, 3502, 0]]
+pair_exits = [267712, 413888, 1536, 267712, 413888, 1536]
+back = "loc.sailing_crystal_flecked_portal_ithell_2"
+back_at = [2156, 3291, 0]
+back_default = 0
+back_exits = [289344, 448960, 1024, 289344, 447296, 0]
+
+[[dbrow.sailing_trial_portal_amlodd]]
+clan = "amlodd"
+pair = "loc.sailing_crystal_flecked_portal_amlodd"
+pair_at = [[2206, 3572, 0], [2239, 3572, 0]]
+pair_exits = [266560, 411584, 1536, 266560, 411584, 1536]
+back = "loc.sailing_crystal_flecked_portal_amlodd"
+back_at = [2153, 3245, 0]
+back_default = 0
+back_exits = [287296, 457536, 1536, 282304, 457536, 512]
+
+[[dbrow.sailing_trial_portal_cadarn]]
+clan = "cadarn"
+pair = "loc.sailing_crystal_flecked_portal_cadarn"
+pair_at = [[2195, 3500, 0], [2195, 3510, 0]]
+pair_exits = [269760, 401984, 512, 269760, 401984, 512]
+back = "loc.sailing_crystal_flecked_portal_cadarn"
+back_at = [2125, 3169, 0]
+back_default = 0
+back_exits = [281408, 449984, 1024, 281408, 447936, 0]
+
+[[dbrow.sailing_trial_portal_crwys]]
+clan = "crwys"
+pair = "loc.sailing_crystal_flecked_portal_crwys_parent"
+pair_at = [[2146, 3462, 0], [2155, 3462, 0]]
+pair_exits = [271040, 431808, 512, 271040, 431808, 512]
+back = "loc.sailing_crystal_flecked_portal_crwys_parent"
+back_at = [2116, 3437, 0]
+back_default = 0
+back_exits = [276032, 443456, 1536, 274624, 443456, 512]
+
+[[dbrow.sailing_trial_portal_hefin]]
+clan = "hefin"
+pair = "loc.sailing_crystal_flecked_portal_hefin_parent"
+pair_at = [[2160, 3506, 0], [2169, 3506, 0]]
+pair_exits = [288064, 465216, 512, 288064, 465216, 512]
+back = "loc.sailing_crystal_flecked_portal_hefin_parent"
+back_at = [2104, 3572, 0]
+back_default = 0
+back_exits = [278336, 449088, 1536, 276416, 449088, 512]
+
+[[dbrow.sailing_trial_portal_iorwerth]]
+clan = "iorwerth"
+pair = "loc.sailing_crystal_flecked_portal_iorwerth_parent"
+pair_at = [[2196, 3582, 0], [2205, 3582, 0]]
+pair_exits = [269888, 455744, 512, 269888, 455744, 512]
+back = "loc.sailing_crystal_flecked_portal_iorwerth_2_parent"
+back_at = [2103, 3421, 0]
+back_default = 1
+back_exits = [282944, 458816, 1536, 281024, 458816, 512]
+
+[[dbrow.sailing_trial_portal_meilyr]]
+clan = "meilyr"
+pair = "loc.sailing_crystal_flecked_portal_meilyr_parent"
+pair_at = [[2131, 3580, 0], [2140, 3580, 0]]
+pair_exits = [273600, 416704, 1024, 273600, 416704, 1024]
+back = "loc.sailing_crystal_flecked_portal_meilyr_2_parent"
+back_at = [2124, 3354, 0]
+back_default = 0
+back_exits = [274624, 458560, 1536, 272704, 458560, 512]
+
+[[dbrow.sailing_trial_portal_trahaearn]]
+clan = "trahaearn"
+pair = "loc.sailing_crystal_flecked_portal_trahaearn_parent"
+pair_at = [[2170, 3521, 0], [2179, 3521, 0]]
+pair_exits = [269504, 436928, 512, 269504, 436928, 512]
+back = "loc.sailing_crystal_flecked_portal_trahaearn_parent"
+back_at = [2105, 3541, 0]
+back_default = 0
+back_exits = [279616, 451008, 1536, 277696, 451008, 512]
+
+[[dbrow.sailing_trial_portal_no_clan]]
+pair = "loc.sailing_crystal_flecked_portal_cadarn_2_parent"
+pair_at = [[2188, 3506, 0], [2203, 3506, 0]]
+pair_exits = [282688, 449088, 1536, 280000, 449088, 512]
