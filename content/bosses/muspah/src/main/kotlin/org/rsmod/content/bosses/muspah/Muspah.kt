@@ -36,6 +36,9 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcHit
+import org.rsmod.api.table.MuspahStartSpikesRow
+import org.rsmod.api.table.MuspahTeleportStopsRow
+import org.rsmod.content.bosses.muspah.MuspahInstance.Companion.SPAWN_TEMPLATE_COORD
 import org.rsmod.content.skills.magic.arceuus.afflictCorruption
 import org.rsmod.content.skills.magic.arceuus.rollCorruption
 import org.rsmod.game.entity.Npc
@@ -139,7 +142,9 @@ constructor(
     private fun beginFight(npc: Npc) {
         fights.remove(npc.slotId)?.let(::clearSpikes)
         val encounter = deps.encounterRegistry.of(npc)
-        if (deps.random.of(2) == 0) encounter.transitionTo(PHASE_MELEE, deps.mapClock.cycle)
+        val opensInMelee = deps.random.of(2) == 0
+        npc.vars["varn.muspah_opened_in_melee"] = if (opensInMelee) 1 else 0
+        if (opensInMelee) encounter.transitionTo(PHASE_MELEE, deps.mapClock.cycle)
         encounter.nextAttackTick = deps.mapClock.cycle + FIRST_ATTACK_DELAY
         npc.moveRestrict = MoveRestrict.BlockedNormal // Walks through its spikes, but not walls.
         npc.anim(SPAWN_SEQ)
@@ -148,7 +153,7 @@ constructor(
                 player.soundSynth(SPAWN_SYNTH, 1, SPAWN_SYNTH_DELAY)
             }
         }
-        val tiles = pickRandom(START_SPIKES, START_SPIKE_COUNT).map { (dx, dz) -> npc.spawnCoords.translate(dx, dz) }
+        val tiles = pickRandom(START_SPIKES, START_SPIKE_COUNT).map { npc.arenaTile(it) }
         deps.worldQueues.add(SPIKE_PRE_DELAY) { raiseSpikes(npc, tiles) }
     }
 
@@ -287,7 +292,7 @@ constructor(
                         *List(TELEPORT_COUNT) { teleportStrike(TELEPORT_ROUTE[it % TELEPORT_ROUTE.size]) }
                             .toTypedArray(),
                         wait(TELEPORT_STEP_TICKS),
-                        teleport(spawnTile(TELEPORT_RETURN.x, TELEPORT_RETURN.z)),
+                        teleport(arenaTile(TELEPORT_RETURN.tile)),
                         anim(TELEPORT_APPEAR_SEQ),
                         spotanim(TELEPORT_APPEAR_SPOTANIM),
                         whenever(InPhase(PHASE_RANGED), transitionTo(PHASE_RANGED), transitionTo(PHASE_MELEE)),
@@ -365,15 +370,15 @@ constructor(
                     varnExpired("varn.muspah_special_cooldown_end")
             val specialReady =
                 inRangedOrMelee and Condition.Not(finalTriggered) and specialOffCooldown
-            val meleeAtPrimary = InPhase(PHASE_MELEE) and HpBelow(SPECIAL_HP_PRIMARY)
-            val rangedAtPrimary = InPhase(PHASE_RANGED) and HpBelow(SPECIAL_HP_PRIMARY)
+            val openedInMelee = varnIs("varn.muspah_opened_in_melee", 1)
+            val atPrimary = HpBelow(SPECIAL_HP_PRIMARY)
             val atFallback = HpBelow(SPECIAL_HP_FALLBACK)
 
             val spikeReady =
-                specialReady and ((meleeAtPrimary and Condition.Not(cloudUsed)) or atFallback)
+                specialReady and ((openedInMelee and atPrimary) or (cloudUsed and atFallback))
             val cloudReady =
                 specialReady and
-                    ((rangedAtPrimary and Condition.Not(spikeUsed)) or (atFallback and spikeUsed))
+                    ((Condition.Not(openedInMelee) and atPrimary) or (spikeUsed and atFallback))
 
             val rangedSwitchReady = switchReady(PHASE_RANGED, RANGED_SWITCH_DAMAGE)
             val meleeSwitchReady = switchReady(PHASE_MELEE, MELEE_SWITCH_DAMAGE)
@@ -416,10 +421,16 @@ constructor(
 
     private fun notAfter(ability: AbilityRef) = Condition.Not(lastAbility(ability))
 
-    private fun teleportStrike(stop: TeleportStop): Effect =
+    private fun arenaTile(tile: CoordGrid) =
+        spawnTile(tile.x - SPAWN_TEMPLATE_COORD.x, tile.z - SPAWN_TEMPLATE_COORD.z)
+
+    private fun Npc.arenaTile(tile: CoordGrid): CoordGrid =
+        spawnCoords.translate(tile.x - SPAWN_TEMPLATE_COORD.x, tile.z - SPAWN_TEMPLATE_COORD.z)
+
+    private fun teleportStrike(stop: MuspahTeleportStopsRow): Effect =
         sequence(
             wait(TELEPORT_STEP_TICKS),
-            teleport(spawnTile(stop.x, stop.z)),
+            teleport(arenaTile(stop.tile)),
             faceTile(spawnTile(1, 0)),
             anim("seq.npc_muspah_teleport_attack_01"),
             spotanim("spotanim.vfx_muspah_teleport_attack_01"),
@@ -494,7 +505,7 @@ constructor(
             if (npc.isValidTarget() && target.isValidTarget()) beginHomingSpikes(npc, target)
         }
         handlers.register("muspah_lightning_clouds") { _, npc, _, params ->
-            if (npc.isValidTarget()) spawnClouds(npc.spawnCoords, params as TeleportStop)
+            if (npc.isValidTarget()) spawnClouds(npc, params as MuspahTeleportStopsRow)
         }
         handlers.register("muspah_shield_self_drain") { _, npc, _, _ ->
             if (npc.visType.id == soulsplitId) {
@@ -782,14 +793,15 @@ constructor(
     private fun isShockwaveBlocked(coord: CoordGrid): Boolean =
         deps.collision.isWalkBlocked(coord)
 
-    private fun spawnClouds(anchor: CoordGrid, stop: TeleportStop) {
+    private fun spawnClouds(npc: Npc, stop: MuspahTeleportStopsRow) {
         val type = ServerCacheManager.getNpc(projectileHazardId) ?: return
-        for (start in pickRandom(stop.starts, deps.random.of(stop.clouds))) {
-            val cloud = Npc(type, anchor.translate(start.x, start.z))
+        val count = deps.random.of(stop.minClouds..stop.maxClouds)
+        for ((tile, driftX, driftZ) in pickRandom(stop.clouds, count)) {
+            val cloud = Npc(type, npc.arenaTile(tile))
             cloud.mode = NpcMode.None
             deps.npcRepo.add(cloud, CLOUD_DRIFT_TICKS + 2)
             hitCloudOccupant(cloud)
-            driftCloud(cloud, start, CLOUD_DRIFT_TICKS)
+            driftCloud(cloud, driftX, driftZ, CLOUD_DRIFT_TICKS)
         }
     }
 
@@ -799,17 +811,17 @@ constructor(
         occupant.finishNpcHit(cloud, 1, HitType.Typeless, damage, deps.playerHitModifier)
     }
 
-    private fun driftCloud(cloud: Npc, start: CloudStart, ticksLeft: Int) {
+    private fun driftCloud(cloud: Npc, driftX: Int, driftZ: Int, ticksLeft: Int) {
         deps.worldQueues.add(1) {
             if (!cloud.isSlotAssigned) return@add
-            val dest = cloud.coords.translate(start.driftX, start.driftZ)
+            val dest = cloud.coords.translate(driftX, driftZ)
             if (ticksLeft == 0 || dest == cloud.coords || isCloudBlocked(dest)) {
                 burstCloud(cloud)
                 return@add
             }
             PathingEntityCommon.teleport(cloud, deps.collision, dest)
             hitCloudOccupant(cloud)
-            driftCloud(cloud, start, ticksLeft - 1)
+            driftCloud(cloud, driftX, driftZ, ticksLeft - 1)
         }
     }
 
@@ -824,7 +836,6 @@ constructor(
         }
     }
 
-    /** Raises a spike under [target], and up to [limit] that grow out of the standing ones. */
     private fun growSpikes(npc: Npc, target: Player, limit: Int) {
         val standing = fightFor(npc).activeSpikes
         val grown =
@@ -917,7 +928,6 @@ constructor(
         return safeTile
     }
 
-    /** Standing spikes leave their tile one after another to chase [target]. */
     private fun beginHomingSpikes(npc: Npc, target: Player) {
         val candidates =
             fightFor(npc).activeSpikes.filter {
@@ -976,7 +986,6 @@ constructor(
         spawnSpike(npc, loc.coords)
     }
 
-    /** One tile straight towards [to], along the longer way first; stays put behind standing spikes. */
     private fun stepToward(from: CoordGrid, to: CoordGrid): CoordGrid {
         val dx = to.x - from.x
         val dz = to.z - from.z
@@ -1082,6 +1091,7 @@ constructor(
         private const val TELEPORT_WINDUP_TICKS = 3
         private const val TELEPORT_STEP_TICKS = 1
         private const val TELEPORT_COUNT = 19
+        private val TELEPORT_ROUTE = MuspahTeleportStopsRow.all().sortedBy { it.step }
         private val TELEPORT_RETURN = TELEPORT_ROUTE[TELEPORT_COUNT % TELEPORT_ROUTE.size]
         private const val TELEPORT_DISAPPEAR_SEQ = "seq.npc_muspah_teleport_disappear_01"
         private const val TELEPORT_DISAPPEAR_SPOTANIM = "spotanim.vfx_muspah_teleport_disappear_01"
@@ -1101,7 +1111,7 @@ constructor(
         private const val SHOCKWAVE_RADIUS = 20
         private const val SHOCKWAVE_DELAY_PER_TILE = 3
         private const val SHOCKWAVE_ECHO_OFFSET = 15
-        private val SHOCKWAVE_DAMAGE = 55..65
+        private val SHOCKWAVE_DAMAGE = 0..80
 
         private const val SPIKE_LOC = "loc.muspah_spike"
         private const val SPIKE_TELEGRAPH_LOC = "loc.muspah_spike_pre"
@@ -1195,12 +1205,6 @@ constructor(
         private const val RANGED_HIT_DELAY = 3
 
         private const val START_SPIKE_COUNT = 2
-
-        private val START_SPIKES =
-            listOf(
-                -6 to 10, -7 to 9, 8 to 10, 8 to -11, 10 to 8, 13 to 9, 12 to 10,
-                -8 to -9, 13 to -4, 10 to -10, 14 to 7, -9 to -8, 12 to -9, -8 to 7,
-                12 to -8, -3 to -10, -6 to -11, -8 to 4, -4 to 9, -8 to -5, -9 to -6,
-            )
+        private val START_SPIKES = MuspahStartSpikesRow.getRow("dbrow.muspah_start_spikes").tiles
     }
 }
