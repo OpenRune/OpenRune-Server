@@ -581,7 +581,7 @@ constructor(
         private const val BOMB_FLIGHT = 70
         private const val BOMB_SHADOW_DELAY = 30
 
-        // UNVERIFIED: recordings show hits from 22 to 36, the wiki gives 45 as the highest.
+        // UNVERIFIED: recordings show hits from 23 to 40, the wiki gives 45 as the highest.
         private const val BOMB_MIN_DAMAGE = 20
         private const val BOMB_MAX_DAMAGE = 45
 
