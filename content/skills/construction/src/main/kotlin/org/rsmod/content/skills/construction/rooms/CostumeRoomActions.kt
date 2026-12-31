@@ -131,7 +131,7 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
         )
     }
 
-    /** The window counts what is stored in the copy of `poh_costumes` it gets as another player's. */
+    /** The window counts what is in the copy of `poh_costumes` it gets as another player's. */
     private fun ProtectedAccess.showStored(row: ConstructionCostumeUnitRow) {
         val stored = pohInstance.hostOf(player)?.costumeStorage(row) ?: return
         val display = player.invMap.getOrPut("inv.poh_costumes")
@@ -264,7 +264,8 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
 
     internal fun ProtectedAccess.moveOne(from: Inventory, into: Inventory, objId: Int): Boolean {
         val slot = from.indices.firstOrNull { from[it]?.id == objId } ?: return false
-        return player.invTransfer(from = from, fromSlot = slot, count = 1, into = into, strict = true)
+        return player
+            .invTransfer(from = from, fromSlot = slot, count = 1, into = into, strict = true)
             .success
     }
 

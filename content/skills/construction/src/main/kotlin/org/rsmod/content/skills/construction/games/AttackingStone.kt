@@ -75,7 +75,10 @@ constructor(
         pohInstance.addCloseListener { session -> rounds.removeAll { it.session === session } }
     }
 
-    private suspend fun ProtectedAccess.activate(coords: CoordGrid, stone: ConstructionAttackStoneRow) {
+    private suspend fun ProtectedAccess.activate(
+        coords: CoordGrid,
+        stone: ConstructionAttackStoneRow,
+    ) {
         val session = pohInstance.sessionOf(player) ?: return
         if (rounds.any { it.coords == coords }) {
             mes("The attack stone is already active.")

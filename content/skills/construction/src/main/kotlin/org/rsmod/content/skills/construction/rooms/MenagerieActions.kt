@@ -118,8 +118,8 @@ constructor(
         val form = storableForm(obj) ?: return
         if (player.pohBuildingMode) {
             mes(
-                "You can't spawn pets unless they're permitted to roam the house, which they can't " +
-                    "do in building mode.",
+                "You can't spawn pets unless they're permitted to roam the house, which they " +
+                    "can't do in building mode.",
             )
             return
         }
@@ -128,7 +128,8 @@ constructor(
             return
         }
         val house = findPetHouse(player)
-        val limit = house?.let { at -> locRepo.findAll(at).firstNotNullOf { PetHouseLimits.byLoc[it.id] } }
+        val limit =
+            house?.let { at -> locRepo.findAll(at).firstNotNullOf { PetHouseLimits.byLoc[it.id] } }
         if (limit == null) {
             // UNVERIFIED: wording
             mes("You need a pet house for your pets to live in.")

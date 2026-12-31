@@ -84,7 +84,9 @@ constructor(
             onApLoc1(target.row.struck) { shoot(target, it.loc) }
         }
         pohInstance.addLeaveListener(::leave)
-        pohInstance.addCloseListener { closed -> matches.values.removeAll { it.session === closed } }
+        pohInstance.addCloseListener { closed ->
+            matches.values.removeAll { it.session === closed }
+        }
     }
 
     private fun row(dbrow: String) = ConstructionRangingGameRow.getRow(dbrow)

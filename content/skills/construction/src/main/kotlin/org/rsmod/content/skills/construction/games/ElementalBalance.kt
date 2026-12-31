@@ -95,7 +95,10 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.startOrJoin(look: ConstructionElementalOrbRow, locCoords: CoordGrid) {
+    private suspend fun ProtectedAccess.startOrJoin(
+        look: ConstructionElementalOrbRow,
+        locCoords: CoordGrid,
+    ) {
         val session = pohInstance.sessionOf(player)
         if (session == null) {
             mes("You can only play elemental balance inside a house.")
