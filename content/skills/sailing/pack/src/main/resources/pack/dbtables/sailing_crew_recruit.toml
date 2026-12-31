@@ -1,0 +1,178 @@
+# What the cache's sailing_crew rows leave out: who can be recruited, what they ask for, their NPCs and varbits.
+[[dbtable.sailing_crew_recruit]]
+isServerOnly = true
+
+[columns]
+crew = "DBROW"
+key = "STRING"
+name = "STRING"
+pronoun = "STRING"
+level = "INT"
+quests = "STRING"
+diaries = "STRING"
+tempoross = "INT"
+requirements = "STRING"
+recruit_npc = "NPC"
+pandemonium_npc = "NPC"
+world_npc = "NPC"
+dock_npc = "NPC"
+met = "STRING"
+unlocked = "STRING"
+visibility = "STRING"
+
+[[dbrow.sailing_crew_recruit_generic_1]]
+crew = "dbrow.sailing_crew_generic_1"
+key = "generic_1"
+name = "Jobless Jim"
+pronoun = "He"
+level = 40
+requirements = "Level 40 Sailing."
+recruit_npc = "npc.sailing_crew_generic_1_unrecruited"
+pandemonium_npc = "npc.sailing_crew_generic_1_recruited"
+world_npc = "npc.sailing_crew_generic_1_world"
+dock_npc = "npc.sailing_crew_generic_1_dock"
+met = "varbit.sailing_crew_generic_1_met"
+unlocked = "varbit.sailing_crew_generic_1_unlocked"
+visibility = "varbit.sailing_crew_generic_1_visibility"
+
+[[dbrow.sailing_crew_recruit_generic_2]]
+crew = "dbrow.sailing_crew_generic_2"
+key = "generic_2"
+name = "Adventurer Ada"
+pronoun = "She"
+level = 55
+requirements = "Level 55 Sailing."
+pandemonium_npc = "npc.sailing_crew_generic_2"
+world_npc = "npc.sailing_crew_generic_2_world"
+dock_npc = "npc.sailing_crew_generic_2_dock"
+met = "varbit.sailing_crew_generic_2_met"
+unlocked = "varbit.sailing_crew_generic_2_unlocked"
+visibility = "varbit.sailing_crew_generic_2_visibility"
+
+[[dbrow.sailing_crew_recruit_generic_3]]
+crew = "dbrow.sailing_crew_generic_3"
+key = "generic_3"
+name = "Jittery Jim"
+pronoun = "He"
+level = 70
+requirements = "Level 70 Sailing."
+recruit_npc = "npc.sailing_crew_generic_3_unrecruited"
+pandemonium_npc = "npc.sailing_crew_generic_3_recruited"
+world_npc = "npc.sailing_crew_generic_3_world"
+dock_npc = "npc.sailing_crew_generic_3_dock"
+met = "varbit.sailing_crew_generic_3_met"
+unlocked = "varbit.sailing_crew_generic_3_unlocked"
+visibility = "varbit.sailing_crew_generic_3_visibility"
+
+[[dbrow.sailing_crew_recruit_generic_4]]
+crew = "dbrow.sailing_crew_generic_4"
+key = "generic_4"
+name = "Jolly Jim"
+pronoun = "He"
+level = 85
+requirements = "Level 85 Sailing."
+recruit_npc = "npc.sailing_crew_generic_4_unrecruited"
+pandemonium_npc = "npc.sailing_crew_generic_4_recruited"
+world_npc = "npc.sailing_crew_generic_4_world"
+dock_npc = "npc.sailing_crew_generic_4_dock"
+met = "varbit.sailing_crew_generic_4_met"
+unlocked = "varbit.sailing_crew_generic_4_unlocked"
+visibility = "varbit.sailing_crew_generic_4_visibility"
+
+[[dbrow.sailing_crew_recruit_generic_5]]
+crew = "dbrow.sailing_crew_generic_5"
+key = "generic_5"
+name = "Sailor Jakob"
+pronoun = "He"
+level = 95
+requirements = "Level 95 Sailing."
+recruit_npc = "npc.sailing_crew_generic_5_unrecruited"
+pandemonium_npc = "npc.sailing_crew_generic_5_recruited"
+world_npc = "npc.sailing_crew_generic_5_world"
+dock_npc = "npc.sailing_crew_generic_5_dock"
+met = "varbit.sailing_crew_generic_5_met"
+unlocked = "varbit.sailing_crew_generic_5_unlocked"
+visibility = "varbit.sailing_crew_generic_5_visibility"
+
+[[dbrow.sailing_crew_recruit_werewolf]]
+crew = "dbrow.sailing_crew_werewolf"
+key = "werewolf"
+name = "Oarswoman Olga"
+pronoun = "She"
+level = 65
+quests = "quest_inaidofthemyreque"
+requirements = "Level 65 Sailing. Gained access to Burgh de Rott."
+recruit_npc = "npc.sailing_crew_werewolf_unrecruited"
+pandemonium_npc = "npc.sailing_crew_werewolf_recruited"
+world_npc = "npc.sailing_crew_werewolf_world"
+dock_npc = "npc.sailing_crew_werewolf_dock"
+met = "varbit.sailing_crew_werewolf_met"
+unlocked = "varbit.sailing_crew_werewolf_unlocked"
+visibility = "varbit.sailing_crew_werewolf_visibility"
+
+[[dbrow.sailing_crew_recruit_fremennik]]
+crew = "dbrow.sailing_crew_fremennik"
+key = "fremennik"
+name = "Bosun Zarah"
+pronoun = "She"
+level = 80
+quests = "quest_royaltrouble"
+diaries = [
+    "varbit.fremennik_diary_easy_complete",
+    "varbit.fremennik_diary_medium_complete",
+    "varbit.fremennik_diary_hard_complete",
+]
+requirements = "Level 80 Sailing. Completion of Royal Trouble. Completion of the Easy, Medium and Hard Fremennik Achievement Diaries."
+recruit_npc = "npc.sailing_crew_fremennik_unrecruited"
+pandemonium_npc = "npc.sailing_crew_fremennik_recruited"
+world_npc = "npc.sailing_crew_fremennik_world"
+dock_npc = "npc.sailing_crew_fremennik_dock"
+met = "varbit.sailing_crew_fremennik_met"
+unlocked = "varbit.sailing_crew_fremennik_unlocked"
+visibility = "varbit.sailing_crew_fremennik_visibility"
+
+[[dbrow.sailing_crew_recruit_spirit_angler]]
+crew = "dbrow.sailing_crew_spirit_angler"
+key = "spirit_angler"
+name = "Spotter Virginia"
+pronoun = "She"
+level = 90
+tempoross = 100
+requirements = "Level 90 Sailing. Have subdued the Tempoross 100 times."
+recruit_npc = "npc.sailing_crew_spirit_angler_unrecruited"
+pandemonium_npc = "npc.sailing_crew_spirit_angler_recruited"
+world_npc = "npc.sailing_crew_spirit_angler_world"
+dock_npc = "npc.sailing_crew_spirit_angler_dock"
+met = "varbit.sailing_crew_spirit_angler_met"
+unlocked = "varbit.sailing_crew_spirit_angler_unlocked"
+visibility = "varbit.sailing_crew_spirit_angler_visibility"
+
+[[dbrow.sailing_crew_recruit_captain_siad]]
+crew = "dbrow.sailing_crew_captain_siad"
+key = "captain_siad"
+name = "Ex-Captain Siad"
+pronoun = "He"
+level = 50
+quests = "quest_touristtrap"
+requirements = "Level 50 Sailing. Completion of The Tourist Trap."
+pandemonium_npc = "npc.sailing_crew_captain_siad_recruited"
+world_npc = "npc.sailing_crew_captain_siad_world"
+dock_npc = "npc.sailing_crew_captain_siad_dock"
+unlocked = "varbit.sailing_crew_captain_siad_unlocked"
+visibility = "varbit.sailing_crew_captain_siad_visibility"
+
+[[dbrow.sailing_crew_recruit_ghost_jenkins]]
+crew = "dbrow.sailing_crew_ghost_jenkins"
+key = "ghost_jenkins"
+name = "Cabin Boy Jenkins"
+pronoun = "He"
+level = 60
+quests = ["quest_dragonslayer1", "quest_restlessghost"]
+requirements = "Level 60 Sailing. Completion of Dragon Slayer I. Completion of The Restless Ghost."
+recruit_npc = "npc.sailing_crew_ghost_jenkins_unrecruited"
+pandemonium_npc = "npc.sailing_crew_ghost_jenkins_recruited"
+world_npc = "npc.sailing_crew_ghost_jenkins_world"
+dock_npc = "npc.sailing_crew_ghost_jenkins_dock"
+met = "varbit.sailing_crew_ghost_jenkins_met"
+unlocked = "varbit.sailing_crew_ghost_jenkins_unlocked"
+visibility = "varbit.sailing_crew_ghost_jenkins_visibility_control"
