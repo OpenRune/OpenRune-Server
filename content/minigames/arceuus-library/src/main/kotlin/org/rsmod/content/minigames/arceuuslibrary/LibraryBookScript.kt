@@ -38,11 +38,11 @@ class LibraryBookScript @Inject constructor(private val books: LibraryBooks) : P
     // UNVERIFIED: that the player does not hold up the letters and the poems like a book.
     private fun ProtectedAccess.readLetter(book: BooksRow) {
         val lines = book.pages.single().split(LINE_BREAK)
-        ifOpenMainModal("interface.letterscroll")
         ifSetText("component.letterscroll:lj_title", "<col=3f3f3f>${book.title}</col>")
         for ((index, component) in LETTER_LINES.withIndex()) {
             ifSetText(component, lines.getOrElse(index) { "" })
         }
+        ifOpenMainModal("interface.letterscroll")
     }
 
     private fun ProtectedAccess.readPoem(book: BooksRow) {

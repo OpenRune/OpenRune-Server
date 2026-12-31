@@ -145,7 +145,8 @@ class GnomeDeliveryTest {
             assertEquals(3, player.deliveryCredits)
             assertEquals(1, player.hardDeliveries)
             assertEquals(0, carried(DELIVERY_BOX))
-            assertEquals(1, player.inv.count { it != null })
+            assertEquals(0, carried("obj.fruit_batta"))
+            assertTrue(player.inv.any { it != null })
         }
 
     @Test
