@@ -64,7 +64,7 @@ constructor(
     private companion object {
         private val MUSPAH_NPC_ID = "npc.muspah".asRSCM(RSCMType.NPC)
 
-        private val SPAWN_TEMPLATE_COORD = CoordGrid(2846, 4258, 0)
+        private val SPAWN_TEMPLATE_COORD = CoordGrid(2844, 4258, 0)
 
         private val INSTANCE = InstanceArea.copyRegions(centerRegionId = 11330)
     }
