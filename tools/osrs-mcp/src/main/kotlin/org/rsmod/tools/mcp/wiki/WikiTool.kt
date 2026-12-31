@@ -1,5 +1,20 @@
 package org.rsmod.tools.mcp.wiki
 
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.cio.CIO
+import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.defaultRequest
+
+class WikiSession(
+    val tool: WikiTool,
+    private val client: HttpClient,
+) : AutoCloseable {
+    override fun close() {
+        client.close()
+    }
+}
+
 class WikiTool(
     private val wikiProvider: () -> WikiClient,
     private val gameValToolProvider: () -> GameValTool = { GameValTool.load() },
@@ -23,20 +38,37 @@ class WikiTool(
         synchronized(gameValsLock) {
             gameValsTool = fresh
         }
-        return "Reloaded gamevals from disk (${fresh.totalMappingEntries()} mapping rows). " +
-            "Use after editing .rscm, content gamevals.toml, or binary dats; no OpenRune cache build required for those files."
+        return "gamevals ${fresh.totalMappingEntries()}"
     }
 
     fun reloadCacheSnapshotsFromDisk(): String {
         cacheTool.clearSnapshots()
-        return "Cleared in-memory cache snapshots. Next cache_search will re-index from disk."
+        return "cache cleared"
     }
 
     fun reloadAllLocalData(): String =
         reloadGamevalsFromDisk() + "\n" + reloadCacheSnapshotsFromDisk()
 
+    fun gameValDefined(fullKey: String): Boolean = gameVals().defined(fullKey)
+
+    fun gameValId(fullKey: String): Int? = gameVals().idOf(fullKey)
+
     companion object {
         private const val DATA_TRUNCATE_CHARS = 800
+
+        fun connect(): WikiSession {
+            val mapper = jacksonObjectMapper()
+            val client =
+                HttpClient(CIO) {
+                    install(HttpTimeout) {
+                        requestTimeoutMillis = 20_000
+                        connectTimeoutMillis = 10_000
+                        socketTimeoutMillis = 20_000
+                    }
+                    defaultRequest { headers.append("User-Agent", "OpenRune-osrs-mcp/0.2.0") }
+                }
+            return WikiSession(WikiTool(wikiProvider = { WikiClient(client, mapper) }), client)
+        }
     }
 
     private data class SpawnCoord(val x: Int, val y: Int)
@@ -58,13 +90,14 @@ class WikiTool(
         }
 
         return buildString {
-            appendLine("Found ${hits.size} results for '$query':")
-            hits.forEachIndexed { index, hit ->
-                appendLine("${index + 1}. ${hit.title}")
-                appendLine("   URL: ${wiki.wikiUrlForTitle(hit.title)}")
+            appendLine("wiki-only")
+            hits.forEach { hit ->
+                append(hit.title)
                 if (hit.snippet.isNotBlank()) {
-                    appendLine("   Snippet: ${hit.snippet}")
+                    append(" — ")
+                    append(hit.snippet.take(120))
                 }
+                appendLine()
             }
         }.trimEnd()
     }
@@ -72,11 +105,33 @@ class WikiTool(
     suspend fun wikiPage(title: String, maxChars: Int): String {
         val page = wiki.page(title, maxChars)
         return buildString {
-            appendLine("Title: ${page.title}")
-            appendLine("URL: ${page.url}")
+            append("wiki-only ${page.title}")
+            page.revisionId?.let { append(" rev $it") }
             appendLine()
             append(page.text)
         }.trimEnd()
+    }
+
+    suspend fun wikiHistory(title: String, limit: Int): String {
+        val revisions = wiki.history(title, limit)
+        if (revisions.isEmpty()) {
+            return "No wiki revisions found for '$title'."
+        }
+        return buildString {
+            appendLine("wiki-only $title")
+            revisions.forEach { revision ->
+                append("${revision.timestamp} rev ${revision.id} ${revision.user}")
+                if (revision.comment.isNotBlank()) {
+                    append(" ${revision.comment.take(80)}")
+                }
+                appendLine()
+            }
+        }.trimEnd()
+    }
+
+    suspend fun wikiTranscript(title: String): String {
+        val page = wiki.transcript(title)
+        return WikiTranscript.format(page.title, page.text, page.lastEdited, page.revisionId)
     }
 
     suspend fun wikiNpcSpawns(title: String, npcName: String?, location: String?): String {
@@ -85,7 +140,7 @@ class WikiTool(
         val allEntries = parseLocEntries(source)
         if (allEntries.isEmpty()) {
             return buildString {
-                append("No {{LocLine}} entries found on '$title'.")
+                append("wiki-only no LocLine on '$title'")
                 if (infoboxSection.isNotBlank()) {
                     appendLine()
                     append(infoboxSection)
@@ -121,21 +176,15 @@ class WikiTool(
         }
 
         return buildString {
-            appendLine("Found ${filtered.size} spawn entries on '$title':")
-            filtered.forEachIndexed { index, entry ->
-                appendLine("${index + 1}. ${entry.name}")
-                appendLine("   Location: ${entry.location}")
-                entry.levels?.let { appendLine("   Levels: $it") }
-                entry.members?.let { appendLine("   Members: $it") }
-                entry.mapId?.let { appendLine("   Map ID: $it") }
-                entry.plane?.let { appendLine("   Plane: $it") }
-                appendLine("   Spawn count: ${entry.coords.size}")
-                appendLine(
-                    "   Coordinates: ${entry.coords.joinToString("|") { "x:${it.x},y:${it.y}" }}",
-                )
+            appendLine("wiki-only ${filtered.size} spawns on '$title'")
+            filtered.forEach { entry ->
+                append("${entry.name} @ ${entry.location}")
+                entry.levels?.let { append(" lvl=$it") }
+                entry.plane?.let { append(" plane=$it") }
+                append(" n=${entry.coords.size} ")
+                appendLine(entry.coords.joinToString("|") { "${it.x},${it.y}" })
             }
             if (infoboxSection.isNotBlank()) {
-                appendLine()
                 append(infoboxSection)
             }
         }.trimEnd()
@@ -147,16 +196,16 @@ class WikiTool(
             return ""
         }
         return buildString {
-            appendLine("== Infobox NPC IDs (resolved via loaded gamevals) ==")
             for (line in lines) {
-                appendLine("${line.label}:")
                 for (id in line.npcIds) {
                     val keys = gameVals().reverseLookupNpc(id)
-                    if (keys.isEmpty()) {
-                        appendLine("  - id $id -> (no npc.* mapping in loaded gamevals)")
-                    } else {
-                        appendLine("  - id $id -> ${keys.joinToString(" | ")}")
-                    }
+                    appendLine(
+                        if (keys.isEmpty()) {
+                            "${line.label} $id"
+                        } else {
+                            "${line.label} $id ${keys.joinToString(",")}"
+                        },
+                    )
                 }
             }
         }.trimEnd()
@@ -176,29 +225,13 @@ class WikiTool(
             }
         }
 
-        if (result.totalMatches == 1) {
-            val match = result.matches.first()
-            return buildString {
-                appendLine("Found 1 gameval entry:")
-                appendLine("Key: ${match.fullKey}")
-                appendLine("ID: ${match.id}")
-                append("Source: ${match.source}")
-            }
-        }
-
         return buildString {
-            appendLine(
-                "Found ${result.totalMatches} gameval matches; showing ${result.matches.size}.",
-            )
-            result.matches.forEachIndexed { index, match ->
-                appendLine("${index + 1}. ${match.fullKey} = ${match.id} (${match.source})")
+            if (result.totalMatches > result.matches.size) {
+                appendLine("${result.matches.size}/${result.totalMatches}")
             }
-            if (result.truncated) {
-                appendLine("Results truncated. Increase 'limit' to see more.")
+            result.matches.forEach { match ->
+                appendLine("${match.fullKey}=${match.id}")
             }
-            append(
-                "If you want one specific entry, rerun with an exact key (for example query=\"${result.matches.first().fullKey}\") or with id=<number>.",
-            )
         }.trimEnd()
     }
 
@@ -217,23 +250,20 @@ class WikiTool(
         }
 
         return buildString {
-            appendLine("Cache: ${result.cache.name}")
-            appendLine("Found ${result.totalMatches} cache matches; showing ${result.matches.size}.")
-            result.matches.forEachIndexed { index, hit ->
-                appendLine("${index + 1}. [${hit.type}] ${hit.id} - ${hit.name}")
-                appendLine("   ${hit.summary}")
-                val data = if (hit.data.length <= DATA_TRUNCATE_CHARS) {
-                    hit.data
-                } else {
-                    hit.data.take(DATA_TRUNCATE_CHARS) + "... (truncated; search by id for full data)"
+            appendLine("${result.cache.name} ${result.matches.size}/${result.totalMatches}")
+            result.matches.forEach { hit ->
+                append("${hit.type} ${hit.id} ${hit.name} ${hit.summary}")
+                if (id != null) {
+                    val data =
+                        if (hit.data.length <= DATA_TRUNCATE_CHARS) {
+                            hit.data
+                        } else {
+                            hit.data.take(DATA_TRUNCATE_CHARS) + "..."
+                        }
+                    append(" ")
+                    append(data)
                 }
-                appendLine("   data: $data")
-            }
-            if (result.truncated) {
-                appendLine("Results truncated. Increase 'limit' to see more.")
-            }
-            if (normalizedQuery != null || id != null) {
-                append("Rerun with narrower filters for a smaller result set.")
+                appendLine()
             }
         }.trimEnd()
     }

@@ -1,0 +1,190 @@
+[[dbtable.runecrafting_altars]]
+isServerOnly = true
+
+[columns]
+altar_object = "LOC"
+exit_portal = "LOC"
+talisman = "OBJ"
+tiara = "DBROW"
+varbit = "VARBIT"
+rune = "DBROW"
+entrance = "COORDGRID"
+exit = "COORDGRID"
+ruins = "LOC"
+combo = "DBROW"
+
+[[dbrow.runecrafting_altar_air]]
+altar_object = "loc.air_altar"
+exit_portal = "loc.airtemple_exit_portal"
+talisman = "obj.air_talisman"
+tiara = "dbrow.runecrafting_tiara_air"
+varbit = "varbit.rc_no_tally_required_air"
+rune = "dbrow.runecrafting_rune_air"
+entrance = [2841, 4830, 0]
+exit = [2983, 3288, 0]
+ruins = ["loc.airtemple_ruined_old", "loc.airtemple_ruined_new"]
+combo = [
+    "dbrow.mist_from_wateraltar",
+    "dbrow.smoke_from_firealtar",
+    "dbrow.dust_from_earthaltar",
+]
+
+[[dbrow.runecrafting_altar_mind]]
+altar_object = "loc.mind_altar"
+exit_portal = "loc.mindtemple_exit_portal"
+talisman = "obj.mind_talisman"
+tiara = "dbrow.runecrafting_tiara_mind"
+varbit = "varbit.rc_no_tally_required_mind"
+rune = "dbrow.runecrafting_rune_mind"
+entrance = [2793, 4829, 0]
+exit = [2980, 3511, 0]
+ruins = ["loc.mindtemple_ruined_old", "loc.mindtemple_ruined_new"]
+
+[[dbrow.runecrafting_altar_water]]
+altar_object = "loc.water_altar"
+exit_portal = "loc.watertemple_exit_portal"
+talisman = "obj.water_talisman"
+tiara = "dbrow.runecrafting_tiara_water"
+varbit = "varbit.rc_no_tally_required_water"
+rune = "dbrow.runecrafting_rune_water"
+entrance = [2725, 4832, 0]
+exit = [3182, 3162, 0]
+ruins = ["loc.watertemple_ruined_old", "loc.watertemple_ruined_new"]
+combo = [
+    "dbrow.mud_from_earthaltar",
+    "dbrow.mist_from_airaltar",
+    "dbrow.steam_from_firealtar",
+]
+
+[[dbrow.runecrafting_altar_earth]]
+altar_object = "loc.earth_altar"
+exit_portal = "loc.earthtemple_exit_portal"
+talisman = "obj.earth_talisman"
+tiara = "dbrow.runecrafting_tiara_earth"
+varbit = "varbit.rc_no_tally_required_earth"
+rune = "dbrow.runecrafting_rune_earth"
+entrance = [2657, 4830, 0]
+exit = [3302, 3477, 0]
+ruins = ["loc.earthtemple_ruined_old", "loc.earthtemple_ruined_new"]
+combo = [
+    "dbrow.dust_from_airaltar",
+    "dbrow.mud_from_wateraltar",
+    "dbrow.lava_from_firealtar",
+]
+
+[[dbrow.runecrafting_altar_fire]]
+altar_object = "loc.fire_altar"
+exit_portal = "loc.firetemple_exit_portal"
+talisman = "obj.fire_talisman"
+tiara = "dbrow.runecrafting_tiara_fire"
+varbit = "varbit.rc_no_tally_required_fire"
+rune = "dbrow.runecrafting_rune_fire"
+entrance = [2576, 4848, 0]
+exit = [3310, 3252, 0]
+ruins = ["loc.firetemple_ruined_old", "loc.firetemple_ruined_new"]
+combo = [
+    "dbrow.lava_from_earthaltar",
+    "dbrow.smoke_from_airaltar",
+    "dbrow.steam_from_wateraltar",
+]
+
+[[dbrow.runecrafting_altar_body]]
+altar_object = "loc.body_altar"
+exit_portal = "loc.bodytemple_exit_portal"
+talisman = "obj.body_talisman"
+tiara = "dbrow.runecrafting_tiara_body"
+varbit = "varbit.rc_no_tally_required_body"
+rune = "dbrow.runecrafting_rune_body"
+entrance = [2519, 4847, 0]
+exit = [3050, 3442, 0]
+ruins = ["loc.bodytemple_ruined_old", "loc.bodytemple_ruined_new"]
+
+[[dbrow.runecrafting_altar_cosmic]]
+altar_object = "loc.cosmic_altar"
+exit_portal = "loc.cosmictemple_exit_portal"
+talisman = "obj.cosmic_talisman"
+tiara = "dbrow.runecrafting_tiara_cosmic"
+varbit = "varbit.rc_no_tally_required_cosmic"
+rune = "dbrow.runecrafting_rune_cosmic"
+entrance = [2142, 4813, 0]
+exit = [2405, 4381, 0]
+ruins = ["loc.cosmictemple_ruined_old", "loc.cosmictemple_ruined_new"]
+
+[[dbrow.runecrafting_altar_chaos]]
+altar_object = "loc.chaos_altar"
+exit_portal = "loc.chaostemple_exit_portal"
+talisman = "obj.chaos_talisman"
+tiara = "dbrow.runecrafting_tiara_chaos"
+varbit = "varbit.rc_no_tally_required_chaos"
+rune = "dbrow.runecrafting_rune_chaos"
+entrance = [2280, 4837, 0]
+exit = [3060, 3585, 0]
+ruins = ["loc.chaostemple_ruined_old", "loc.chaostemple_ruined_new"]
+
+[[dbrow.runecrafting_altar_astral]]
+altar_object = "loc.astral_altar"
+rune = "dbrow.runecrafting_rune_astral"
+
+[[dbrow.runecrafting_altar_nature]]
+altar_object = "loc.nature_altar"
+exit_portal = "loc.naturetemple_exit_portal"
+talisman = "obj.nature_talisman"
+tiara = "dbrow.runecrafting_tiara_nature"
+varbit = "varbit.rc_no_tally_required_nature"
+rune = "dbrow.runecrafting_rune_nature"
+entrance = [2400, 4835, 0]
+exit = [2865, 3022, 0]
+ruins = ["loc.naturetemple_ruined_old", "loc.naturetemple_ruined_new"]
+
+[[dbrow.runecrafting_altar_law]]
+altar_object = "loc.law_altar"
+exit_portal = "loc.lawtemple_exit_portal"
+talisman = "obj.law_talisman"
+tiara = "dbrow.runecrafting_tiara_law"
+varbit = "varbit.rc_no_tally_required_law"
+rune = "dbrow.runecrafting_rune_law"
+entrance = [2464, 4819, 0]
+exit = [2858, 3378, 0]
+ruins = ["loc.lawtemple_ruined_old", "loc.lawtemple_ruined_new"]
+
+[[dbrow.runecrafting_altar_death]]
+altar_object = "loc.death_altar"
+exit_portal = "loc.deathtemple_exit_portal"
+talisman = "obj.death_talisman"
+tiara = "dbrow.runecrafting_tiara_death"
+varbit = "varbit.rc_no_tally_required_death"
+rune = "dbrow.runecrafting_rune_death"
+entrance = [2208, 4830, 0]
+exit = [1863, 4639, 0]
+ruins = ["loc.deathtemple_ruined_old", "loc.deathtemple_ruined_new"]
+
+[[dbrow.runecrafting_altar_sunfire]]
+altar_object = "loc.ralos_shrine"
+rune = "dbrow.runecrafting_rune_sunfire"
+
+[[dbrow.runecrafting_altar_blood]]
+altar_object = "loc.blood_altar"
+rune = "dbrow.runecrafting_rune_blood"
+
+[[dbrow.runecrafting_altar_blood_kourend]]
+altar_object = "loc.archeus_altar_blood"
+rune = "dbrow.runecrafting_rune_blood_dark"
+
+[[dbrow.runecrafting_altar_soul]]
+altar_object = "loc.archeus_altar_soul"
+rune = "dbrow.runecrafting_rune_soul"
+
+[[dbrow.runecrafting_altar_ourania]]
+altar_object = "loc.rc_zmi_dungeon_cracked_center_altar"
+rune = "dbrow.runecrafting_rune_air"
+
+[[dbrow.runecrafting_altar_wrath]]
+altar_object = "loc.wrath_altar"
+exit_portal = "loc.wrathtemple_exit_portal"
+talisman = "obj.wrath_talisman"
+tiara = "dbrow.runecrafting_tiara_wrath"
+varbit = "varbit.rc_no_tally_required_wrath"
+rune = "dbrow.runecrafting_rune_wrath"
+entrance = [2335, 4826, 0]
+exit = [2447, 2822, 0]
+ruins = ["loc.wrathtemple_ruined_0op", "loc.wrathtemple_ruined_1op"]

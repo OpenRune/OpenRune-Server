@@ -72,12 +72,14 @@ class WitchsPotion : QuestScript(
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line(
-                "I brought Hetty an eye of newt, a rat's tail, an onion and some burnt meat. I " +
-                    "drank the potion she brewed from them and felt imbued with power."
-            )
-        }
+        finishedJournal(
+            """
+            I brought her an onion, a rat's tail, a piece of burnt meat and
+            an eye of newt which she used to make a potion.
+
+            I drank from the cauldron and my magic power increased!
+            """,
+        )
 
     private fun stage(player: Player): Int = quest.getQuestStage(player)
 

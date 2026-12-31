@@ -59,10 +59,11 @@ class SheepShearer @Inject constructor(private val objRepo: ObjRepository) :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line("I brought Fred the Farmer 20 balls of wool, which I sheared from his sheep and spun on a spinning wheel.")
-            line("He paid me for my trouble.")
-        }
+        finishedJournal(
+            """
+            I brought Farmer Fred 20 balls of wool, and he paid me for it!
+            """,
+        )
 
     private fun stage(player: Player): Int = quest.getQuestStage(player)
 

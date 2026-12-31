@@ -1,0 +1,32 @@
+[[dbtable.witchs_house_boxes]]
+isServerOnly = true
+
+[columns]
+obj = "OBJ"
+weight = "INT"
+message = "STRING"
+
+[[dbrow.witchs_house_boxes_cabbage]]
+obj = "obj.cabbage"
+weight = 150
+message = "You find an old cabbage in the bottom of one of the boxes!"
+
+[[dbrow.witchs_house_boxes_needle]]
+obj = "obj.needle"
+weight = 143
+message = "You find a sewing needle in the bottom of one of the boxes!"
+
+[[dbrow.witchs_house_boxes_boots]]
+obj = "obj.leather_boots"
+weight = 100
+message = "You find a pair of leather boots in the bottom of one of the boxes!"
+
+[[dbrow.witchs_house_boxes_thread]]
+obj = "obj.thread"
+weight = 83
+message = "You find some sewing thread in the bottom of one of the boxes!"
+
+[[dbrow.witchs_house_boxes_gloves]]
+obj = "obj.leather_gloves"
+weight = 38
+message = "You find a pair of leather gloves in the bottom of one of the boxes!"

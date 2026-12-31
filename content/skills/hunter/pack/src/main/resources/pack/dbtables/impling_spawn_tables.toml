@@ -1,0 +1,49 @@
+[[dbtable.impling_spawn_tables]]
+isServerOnly = true
+
+[columns]
+implings = ["NPC", "INT"]
+precursor = "NPC"
+
+[[dbrow.impling_spawn_low]]
+implings = [
+    ["npc.ii_impling_type_1", 20],
+    ["npc.ii_impling_type_2", 20],
+    ["npc.ii_impling_type_3", 20],
+    ["npc.ii_impling_type_4", 20],
+    ["npc.ii_impling_type_5", 10],
+    ["npc.ii_impling_type_6", 10],
+]
+precursor = "npc.ii_common_impling_precursor"
+
+[[dbrow.impling_spawn_mid]]
+implings = [
+    ["npc.ii_impling_type_3", 10],
+    ["npc.ii_impling_type_4", 10],
+    ["npc.ii_impling_type_5", 20],
+    ["npc.ii_impling_type_6", 37],
+    ["npc.ii_impling_type_7", 20],
+    ["npc.ii_impling_type_8", 2],
+    ["npc.ii_impling_type_9", 1],
+]
+precursor = "npc.ii_uncommon_impling_precursor"
+
+[[dbrow.impling_spawn_high]]
+implings = [
+    ["npc.ii_impling_type_7", 10],
+    ["npc.ii_impling_type_8", 50],
+    ["npc.ii_impling_type_9", 30],
+    ["npc.ii_impling_type_10", 10],
+    ["npc.ii_impling_type_11", 1],
+]
+precursor = "npc.ii_rare_impling_precursor"
+
+[[dbrow.impling_spawn_high_puro_puro]]
+implings = [
+    ["npc.ii_impling_type_7_maze", 150],
+    ["npc.ii_impling_type_8_maze", 114],
+    ["npc.ii_impling_type_9_maze", 27],
+    ["npc.ii_impling_type_10_maze", 9],
+    ["npc.ii_impling_type_11_maze", 1],
+]
+precursor = "npc.ii_rare_impling_precursor_maze"

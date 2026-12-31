@@ -1,0 +1,105 @@
+[[dbtable.arceuus_library_orders]]
+isServerOnly = true
+
+[columns]
+books = "OBJ"
+
+[[dbrow.arceuus_library_order_first]]
+books = [
+    "obj.arceuus_library_killingking",
+    "obj.arceuus_library_ideologydarkness",
+    "obj.arceuus_library_radajourney",
+    "obj.arceuus_library_transvergencetheory",
+    "obj.arceuus_library_tristessatragedy",
+    "obj.arceuus_library_censusrada",
+    "obj.arceuus_library_treacheryroyalty",
+    "obj.arceuus_library_hosidiusletter",
+    "obj.arceuus_library_diaryricktor7",
+    "obj.arceuus_library_eathramrada",
+    "obj.hosidiusquest_book",
+    "obj.arceuus_library_wintertodtparable",
+    "obj.arceuus_library_twillaccord",
+    "obj.arceuus_library_byrnespeech",
+    "obj.arceuus_library_soulbearerbook",
+    "obj.arceuus_library_teleportunlock",
+]
+
+[[dbrow.arceuus_library_order_second]]
+books = [
+    "obj.arceuus_library_killingking",
+    "obj.arceuus_library_ideologydarkness",
+    "obj.arceuus_library_radajourney",
+    "obj.arceuus_library_transvergencetheory",
+    "obj.arceuus_library_tristessatragedy",
+    "obj.arceuus_library_censusrada",
+    "obj.arceuus_library_treacheryroyalty",
+    "obj.arceuus_library_hosidiusletter",
+    "obj.hosidiusquest_book",
+    "obj.arceuus_library_diaryricktor7",
+    "obj.arceuus_library_eathramrada",
+    "obj.arceuus_library_soulbearerbook",
+    "obj.arceuus_library_wintertodtparable",
+    "obj.arceuus_library_twillaccord",
+    "obj.arceuus_library_byrnespeech",
+    "obj.arceuus_library_teleportunlock",
+]
+
+[[dbrow.arceuus_library_order_third]]
+books = [
+    "obj.arceuus_library_diaryricktor7",
+    "obj.hosidiusquest_book",
+    "obj.arceuus_library_eathramrada",
+    "obj.arceuus_library_ideologydarkness",
+    "obj.arceuus_library_censusrada",
+    "obj.arceuus_library_killingking",
+    "obj.arceuus_library_treacheryroyalty",
+    "obj.arceuus_library_hosidiusletter",
+    "obj.arceuus_library_byrnespeech",
+    "obj.arceuus_library_soulbearerbook",
+    "obj.arceuus_library_wintertodtparable",
+    "obj.arceuus_library_twillaccord",
+    "obj.arceuus_library_radajourney",
+    "obj.arceuus_library_transvergencetheory",
+    "obj.arceuus_library_tristessatragedy",
+    "obj.arceuus_library_teleportunlock",
+]
+
+[[dbrow.arceuus_library_order_fourth]]
+books = [
+    "obj.arceuus_library_censusrada",
+    "obj.arceuus_library_diaryricktor7",
+    "obj.arceuus_library_eathramrada",
+    "obj.arceuus_library_killingking",
+    "obj.arceuus_library_hosidiusletter",
+    "obj.arceuus_library_wintertodtparable",
+    "obj.arceuus_library_twillaccord",
+    "obj.arceuus_library_byrnespeech",
+    "obj.arceuus_library_ideologydarkness",
+    "obj.arceuus_library_radajourney",
+    "obj.arceuus_library_transvergencetheory",
+    "obj.arceuus_library_tristessatragedy",
+    "obj.arceuus_library_treacheryroyalty",
+    "obj.arceuus_library_teleportunlock",
+    "obj.arceuus_library_soulbearerbook",
+    "obj.hosidiusquest_book",
+]
+
+[[dbrow.arceuus_library_order_fifth]]
+books = [
+    "obj.arceuus_library_censusrada",
+    "obj.arceuus_library_transvergencetheory",
+    "obj.arceuus_library_treacheryroyalty",
+    "obj.arceuus_library_radajourney",
+    "obj.arceuus_library_killingking",
+    "obj.hosidiusquest_book",
+    "obj.arceuus_library_byrnespeech",
+    "obj.arceuus_library_hosidiusletter",
+    "obj.arceuus_library_tristessatragedy",
+    "obj.arceuus_library_diaryricktor7",
+    "obj.arceuus_library_ideologydarkness",
+    "obj.arceuus_library_wintertodtparable",
+    "obj.arceuus_library_twillaccord",
+    "obj.arceuus_library_soulbearerbook",
+    "obj.arceuus_library_eathramrada",
+    "obj.arceuus_library_teleportunlock",
+]

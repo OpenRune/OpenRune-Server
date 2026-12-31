@@ -65,7 +65,7 @@ tasks.register<JavaExec>("dumpShops") {
 tasks.register<JavaExec>("dumpNpcCombatStats") {
     group = "application"
     description =
-        "Writes the npc combat stats and respawn times the client cache lacks to " +
+        "Writes the npc combat stats, respawn times and aggression the client cache lacks to " +
             ".data/raw-cache/server/npc_combat_stats.toml, from the wiki's monster infoboxes"
     classpath = sourceSets["main"].runtimeClasspath
     mainClass.set("org.rsmod.tools.wiki.dumping.NpcCombatStatsDumperKt")

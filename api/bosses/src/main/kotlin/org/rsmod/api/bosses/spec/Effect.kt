@@ -387,9 +387,11 @@ sealed interface Effect {
     /**
      * Slides the target up to [tiles] tiles away from the caster's centre tile, diagonally unless
      * they share a row or column with it. Even-sized casters use the north-east of their middle four
-     * tiles. Stops at the first blocked step and holds the target for [stunTicks]. [anim] plays even
-     * when they cannot move.
+     * tiles. Stops at the first blocked step, or takes the free part of it when [alongWalls], and
+     * holds the target for [stunTicks]. [anim] plays even when they cannot move.
      * The slide runs between client cycles [startCycle] and [endCycle].
+     *
+     * Without [stunTicks] the target lands at once and carries on with what they were doing.
      */
     data class PushBack(
         val anim: String,
@@ -397,10 +399,11 @@ sealed interface Effect {
         val stunTicks: Int,
         val startCycle: Int = 0,
         val endCycle: Int = 30,
+        val alongWalls: Boolean = false,
     ) : Effect {
         init {
             require(tiles > 0) { "PushBack tiles must be greater than 0." }
-            require(stunTicks > 0) { "PushBack stunTicks must be greater than 0." }
+            require(stunTicks >= 0) { "PushBack stunTicks must not be negative." }
             require(startCycle < endCycle) { "PushBack startCycle must be before endCycle." }
         }
     }
@@ -408,10 +411,14 @@ sealed interface Effect {
     /** Plays [seq] on the resolved players. */
     data class PlayerAnim(val seq: String, val delay: Int, val target: TargetExpr) : Effect
 
-    /** Makes the caster walk up to its target for the next [ticks] ticks instead of holding range. */
-    data class Approach(val ticks: Int) : Effect {
+    /**
+     * Makes the caster walk up to within [range] tiles of its target for the next [ticks] ticks
+     * instead of holding range.
+     */
+    data class Approach(val ticks: Int, val range: Int = 0) : Effect {
         init {
             require(ticks > 0) { "Approach ticks must be greater than 0." }
+            require(range >= 0) { "Approach range must not be negative." }
         }
     }
 }

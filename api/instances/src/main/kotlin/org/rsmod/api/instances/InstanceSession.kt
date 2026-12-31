@@ -31,6 +31,8 @@ class InstanceSession(
 
     var bossFightStartTick: Int? = null
 
+    var bestTimeKey: String = key
+
     var state: SessionState = SessionState.Active
         private set
 

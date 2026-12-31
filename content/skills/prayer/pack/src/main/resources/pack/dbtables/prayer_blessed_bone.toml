@@ -1,0 +1,149 @@
+[[dbtable.prayer_blessed_bone]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Bless"
+
+[columns]
+shard_count = "INT"
+
+[[dbrow.prayer_bb_blessed_bones]]
+input = "obj.bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_bones"
+shard_count = 4
+
+[[dbrow.prayer_bb_blessed_bat_bones]]
+input = "obj.bat_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_bat_bones"
+shard_count = 5
+
+[[dbrow.prayer_bb_blessed_big_bones]]
+input = "obj.big_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_big_bones"
+shard_count = 12
+
+[[dbrow.prayer_bb_blessed_zogre_bones]]
+input = "obj.zogre_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_zogre_bones"
+shard_count = 18
+
+[[dbrow.prayer_bb_blessed_babywyrm_bones]]
+input = "obj.babywyrm_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_babywyrm_bones"
+shard_count = 21
+
+[[dbrow.prayer_bb_blessed_babydragon_bones]]
+input = "obj.babydragon_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_babydragon_bones"
+shard_count = 24
+
+[[dbrow.prayer_bb_blessed_strykewyrm_bones]]
+input = "obj.strykewyrm_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_strykewyrm_bones"
+shard_count = 37
+
+[[dbrow.prayer_bb_blessed_wyrm_bones]]
+input = "obj.wyrm_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_wyrm_bones"
+shard_count = 42
+
+[[dbrow.prayer_bb_sun_kissed_bones]]
+input = "obj.sun_kissed_bone"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.sun_kissed_bone"
+shard_count = 45
+
+[[dbrow.prayer_bb_blessed_wyvern_bones]]
+input = "obj.wyvern_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_wyvern_bones"
+shard_count = 58
+
+[[dbrow.prayer_bb_blessed_dragon_bones]]
+input = "obj.dragon_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_dragon_bones"
+shard_count = 58
+
+[[dbrow.prayer_bb_blessed_drake_bones]]
+input = "obj.drake_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_drake_bones"
+shard_count = 67
+
+[[dbrow.prayer_bb_blessed_fayrg_bones]]
+input = "obj.zogre_ancestral_bones_fayg"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_fayrg_bones"
+shard_count = 67
+
+[[dbrow.prayer_bb_blessed_lava_dragon_bones]]
+input = "obj.lava_dragon_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_lava_dragon_bones"
+shard_count = 68
+
+[[dbrow.prayer_bb_blessed_raurg_bones]]
+input = "obj.zogre_ancestral_bones_raurg"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_raurg_bones"
+shard_count = 77
+
+[[dbrow.prayer_bb_blessed_frost_dragon_bones]]
+input = "obj.frost_dragon_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_frost_dragon_bones"
+shard_count = 84
+
+[[dbrow.prayer_bb_blessed_hydra_bones]]
+input = "obj.hydra_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_hydra_bones"
+shard_count = 93
+
+[[dbrow.prayer_bb_blessed_dagannoth_bones]]
+input = "obj.dagannoth_king_bones"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_dagannoth_bones"
+shard_count = 100
+
+[[dbrow.prayer_bb_blessed_ourg_bones]]
+input = "obj.zogre_ancestral_bones_ourg"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_ourg_bones"
+shard_count = 112
+
+[[dbrow.prayer_bb_blessed_superior_dragon_bones]]
+input = "obj.dragon_bones_superior"
+statReq = ["stat.prayer", 1]
+xp = 0
+output = "obj.blessed_dragon_bones_superior"
+shard_count = 121

@@ -665,10 +665,6 @@ npc = "npc.horror_rockcrab_small_inactive"
 coords = "0_42_58_6_12"
 
 [[spawn]]
-npc = "npc.ii_common_impling_precursor"
-coords = "0_41_56_30_25"
-
-[[spawn]]
 npc = "npc.mdaughter_eagle"
 coords = "0_43_57_10_23"
 

@@ -104,16 +104,22 @@ class XMarksTheSpotQuest @Inject constructor(private val objRepo: ObjRepository)
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line(
-                "I helped Veos, a treasure hunter from Great Kourend, follow a treasure scroll " +
-                    "from Lumbridge to Draynor Village."
-            )
-            line(
-                "At the end of the trail I dug up an ancient casket and took it to Veos in Port " +
-                    "Sarim, who rewarded me for my help."
-            )
-        }
+        finishedJournal(
+            """
+            I spoke to Veos in the Sheared Ram Pub in Lumbridge. He told
+            me that he had come to Lumbridge in search of treasure. He
+            asked me to help him find this treasure.
+            Veos gave me a Treasure Scroll which I used to help me find a
+            second Treasure Scroll.
+            Using the second Treasure Scroll, I managed to find a
+            Mysterious Orb.
+            The Mysterious Orb led me to a third Treasure Scroll.
+            By using the third Treasure Scroll, I managed to find an
+            Ancient Casket.
+            I took the Ancient Casket to Veos at his ship in Port Sarim. He
+            thanked me for my help and rewarded me.
+            """,
+        )
 
     private fun QuestJournalBuilder.step(from: Int, text: String) =
         objective(text) {

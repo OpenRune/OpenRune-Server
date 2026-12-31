@@ -1,0 +1,50 @@
+[[dbtable.teleport_lever]]
+isServerOnly = true
+
+[columns]
+lever = "LOC"
+arrival_message = "STRING"
+down_loc = "LOC"
+
+[[dbrow.teleport_lever_ardougne]]
+lever = "loc.wildinlever"
+arrival_message = "... and teleport into the Wilderness."
+down_loc = "loc.ikov_leverdown"
+
+[[dbrow.teleport_lever_edgeville]]
+lever = "loc.edgeville_wildy_lever"
+arrival_message = "... and teleport into the Wilderness."
+down_loc = "loc.ikov_leverdown"
+
+[[dbrow.teleport_lever_deserted_keep]]
+lever = "loc.wildoutlever"
+arrival_message = "... and teleport out of the Wilderness."
+down_loc = "loc.ikov_leverdown"
+
+[[dbrow.teleport_lever_dragon_lair_in]]
+lever = "loc.dragonkinginlever"
+arrival_message = "... and teleport into the Dragon's lair."
+down_loc = "loc.ikov_leverdown"
+
+[[dbrow.teleport_lever_dragon_lair_out]]
+lever = "loc.dragonkingoutlever"
+arrival_message = "... and teleport out of the Dragon's lair."
+down_loc = "loc.ikov_leverdown"
+
+[[dbrow.teleport_lever_mage_cave_in]]
+lever = "loc.magearena_lever_to_cellar"
+arrival_message = "... and teleport into the mage's cave."
+down_loc = "loc.magearena_lever_down"
+
+[[dbrow.teleport_lever_mage_cave_out]]
+lever = "loc.magearena_lever_from_cellar"
+arrival_message = "... and teleport out of the mage's cave."
+down_loc = "loc.magearena_lever_down"
+
+[[dbrow.teleport_lever_mage_arena_in]]
+lever = "loc.magearena_lever_in"
+arrival_message = "... and get teleported into the arena!"
+
+[[dbrow.teleport_lever_mage_arena_out]]
+lever = "loc.magearena_lever_out"
+arrival_message = "... and get teleported out of the arena!"

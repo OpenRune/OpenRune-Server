@@ -327,7 +327,7 @@ class EffectInterpreter internal constructor(
             is Effect.PushBack -> pushBack(effect)
             is Effect.PlayerAnim ->
                 resolvePlayers(effect.target).forEach { it.anim(effect.seq, effect.delay) }
-            is Effect.Approach -> approach(effect.ticks)
+            is Effect.Approach -> approach(effect)
             is Effect.HitNpcs -> hitNpcs(effect)
         }
         onComplete()
@@ -1018,10 +1018,14 @@ class EffectInterpreter internal constructor(
         val dx = (start.x - npc.centreTile.x).sign
         val dz = (start.z - npc.centreTile.z).sign
         val steps = StepValidator(deps.collision)
-        var end = start
-        for (step in 1..effect.tiles) {
-            if (!steps.canTravel(end.level, end.x, end.z, dx, dz)) break
-            end = end.translate(dx, dz)
+        val end =
+            pushBackTile(start, dx, dz, effect.tiles, effect.alongWalls) { from, x, z ->
+                steps.canTravel(from.level, from.x, from.z, x, z)
+            }
+        if (effect.stunTicks == 0) {
+            player.anim(effect.anim, effect.startCycle)
+            if (end != start) moveUninterrupted(player, end)
+            return
         }
         player.clearInteraction()
         player.abortRoute()
@@ -1045,9 +1049,15 @@ class EffectInterpreter internal constructor(
         }
     }
 
-    private fun approach(ticks: Int) {
-        npc.apRangeOverride = 0
-        deps.worldQueues.add(ticks + 1) { npc.apRangeOverride = null }
+    private fun moveUninterrupted(player: Player, dest: CoordGrid) {
+        val interaction = player.interaction
+        PathingEntityCommon.teleport(player, deps.collision, dest)
+        player.interaction = interaction
+    }
+
+    private fun approach(effect: Effect.Approach) {
+        npc.apRangeOverride = effect.range
+        deps.worldQueues.add(effect.ticks + 1) { npc.apRangeOverride = null }
     }
 
     private fun resolveSingle(expr: TargetExpr.Single): Player? {
@@ -1227,6 +1237,8 @@ class EffectInterpreter internal constructor(
                 deps.accuracy.rollMagicalRangedAccuracy(npc, t, deps.random)
             AccuracyKind.Magic -> deps.accuracy.rollMagicAccuracy(npc, t, deps.random)
             AccuracyKind.Ranged -> deps.accuracy.rollRangedAccuracy(npc, t, deps.random)
+            AccuracyKind.RangedMagic ->
+                deps.accuracy.rollRangedMagicAccuracy(npc, t, deps.random)
             AccuracyKind.RangedMelee ->
                 deps.accuracy.rollRangedMeleeAccuracy(npc, t, deps.random)
             AccuracyKind.MagicalMelee ->

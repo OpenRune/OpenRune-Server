@@ -79,10 +79,7 @@ class CookingEvents @Inject constructor(
     }
 
     private suspend fun ProtectedAccess.canUseRange(surface: CookingSurface.Range): Boolean {
-        if (surface.rangeType != RangeType.LUMBRIDGE) return true
-        if (QuestRequirements.hasCompleted(player, "quest_cooksassistant")) return true
-        startDialogue { chatNpcSpecific("Cook", "npc.cook", angry, "Hey, who said you could use that?") }
-        return false
+        return surface.rangeType != RangeType.LUMBRIDGE || canUseLumbridgeRange()
     }
 
     private fun ProtectedAccess.burnReduction(surface: CookingSurface, food: CookingFoodsRow): Int {
@@ -115,11 +112,6 @@ class CookingEvents @Inject constructor(
             player.cookingLvl,
             food.input.internalName,
         )
-    }
-
-    private fun ProtectedAccess.hasCookingCape(): Boolean {
-        return "obj.skillcape_cooking" in player.worn ||
-            "obj.skillcape_cooking_trimmed" in player.worn
     }
 
     private fun cookAnim(surface: CookingSurface) =
@@ -265,4 +257,15 @@ class CookingEvents @Inject constructor(
 
         const val COOK_QUANTITY_VARP = "varp.cooking_skillmulti_quantity"
     }
+}
+
+internal suspend fun ProtectedAccess.canUseLumbridgeRange(): Boolean {
+    if (QuestRequirements.hasCompleted(player, "quest_cooksassistant")) return true
+    startDialogue { chatNpcSpecific("Cook", "npc.cook", angry, "Hey, who said you could use that?") }
+    return false
+}
+
+internal fun ProtectedAccess.hasCookingCape(): Boolean {
+    return "obj.skillcape_cooking" in player.worn ||
+        "obj.skillcape_cooking_trimmed" in player.worn
 }

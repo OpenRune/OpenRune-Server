@@ -75,6 +75,20 @@ world-types: ["main"]
     #cert-path: "/path/to/fullchain.pem"
     #key-path: "/path/to/privkey.pem"
 
+# MCP server for AI agents, with a dashboard showing every call they make. For development: it
+# controls the live world without a login, so it only answers on this machine. Off by default.
+# Connect Claude Code with: claude mcp add --transport http openrune-server http://127.0.0.1:7770/mcp
+# Tool catalog, dashboards and typical flows: docs/mcp.md
+# Enable with: ./gradlew enableMcp
+mcp:
+  enabled: false
+  port: 7770
+  # Port of OpenRune-DeveloperTools in a client on this machine, shown on the same dashboard.
+  client-port: 7780
+  # Download every RSProx recording bin on MCP start. Off by default; recordings are fetched
+  # from the API and cached on disk by recording id. Rechecked weekly.
+  download-recordings: false
+
 gameplay:
   # Farming growth speed: integer 1-100. 1 is normal, 5 is five times faster.
   # Applies to patches, weeds and saplings, including offline growth.
