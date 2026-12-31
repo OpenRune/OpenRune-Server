@@ -18,6 +18,7 @@ import org.rsmod.content.quest.area.falador.knightssword.KnightsSwordQuest
 import org.rsmod.content.quest.area.kourend.ascentofarceuus.AscentOfArceuusQuest
 import org.rsmod.content.quest.area.kourend.ascentofarceuus.TrappedSoulAttackHook
 import org.rsmod.content.quest.area.kourend.queenofthieves.QueenOfThievesQuest
+import org.rsmod.content.quest.area.kourend.taleoftherighteous.TaleOfTheRighteousQuest
 import org.rsmod.content.quest.area.lumbridge.RuneMysteriesQuest
 import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest
 import org.rsmod.content.quest.area.lumbridge.xmarksthespot.XMarksTheSpotQuest
@@ -60,6 +61,7 @@ public class QuestModule : PluginModule() {
         bindInstance<DisguiseMakers>()
         bindInstance<AscentOfArceuusQuest>()
         bindInstance<QueenOfThievesQuest>()
+        bindInstance<TaleOfTheRighteousQuest>()
         addSetBinding<SpellQuestRequirement>(PolicySpellQuestRequirement::class.java)
         addSetBinding<BookcaseSearchHook>(TouristCentreBookcases::class.java)
         addSetBinding<SpadeDigHook>(XMarksTheSpotQuest::class.java)
