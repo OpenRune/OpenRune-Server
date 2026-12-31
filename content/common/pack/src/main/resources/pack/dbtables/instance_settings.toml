@@ -247,6 +247,22 @@ enter_coord = [2067, 6370, 0]
 enter_object = "loc.dt2_scar_boat_camp"
 exit_object = ["loc.dt2_scar_boat_island_escape", "loc.dt2_scar_boat_island_leave"]
 
+[[dbrow.instance_sarachnis]]
+key = "sarachnis"
+exit_coord = [1842, 9913, 0]
+fee = 25000
+max_players = 1
+grace_minutes = 10
+boss_name = "Sarachnis"
+recommended_combat = [70, 100]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "Mother of the temple spiders."
+enter_coord = [1842, 9913, 0]
+enter_object = "loc.hosdun_sarachnis_entrance"
+exit_object = "loc.hosdun_sarachnis_exit"
+fee_from_bank = true
+
 [[dbrow.instance_amoxliatl]]
 key = "amoxliatl"
 exit_coord = [1602, 9631, 0]

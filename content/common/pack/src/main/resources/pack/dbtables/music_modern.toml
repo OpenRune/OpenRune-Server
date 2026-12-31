@@ -37,3 +37,13 @@ auto_script = true
 area = "corsair_cove"
 tracks = "dbrow.music_ontheshore"
 auto_script = true
+
+[[dbrow.music_modern_forthos_dungeon]]
+area = "forthos_dungeon"
+tracks = "dbrow.music_forthos_dungeon"
+auto_script = true
+
+[[dbrow.music_modern_sarachnis_lair]]
+area = "sarachnis_lair"
+tracks = "dbrow.music_sarachnis_lair"
+auto_script = true
