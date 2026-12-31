@@ -65,7 +65,7 @@ class BrewingEventsTest {
                 if (brewer.inv[slot] == null) brewer.inv[slot] = InvObj(WATER)
             }
             val full = brewer.vars[BARREL]
-            assertNotEquals(0, full)
+            assertTrue(full == 32 || full == 160)
             val before = brewer.statMap.getFineXP(COOKING)
             use(brewer, site.barrel, GLASS, deps.locUses)
             val xp = brewer.statMap.getFineXP(COOKING)
@@ -221,6 +221,29 @@ class BrewingEventsTest {
             assertNotEquals(0, brewer.vars[BARREL])
         }
 
+    @Test
+    fun GameTestState.`an old finished barrel shows and gives its original ale`() =
+        runInjectedGameTest(Dependencies::class, null, BrewingEvents::class) { deps ->
+            val site = brewery()
+            for (barrel in FINISHED_BARRELS) {
+                val saved = Player().apply {
+                    setVarBit(BARREL, barrel.oldState)
+                    setVarp(PINTS_DRAWN, 6)
+                }
+                val brewer = registerPlayer(player = saved)
+                repeat(3) { brewer.inv[it] = InvObj(GLASS) }
+                val type = checkNotNull(ServerCacheManager.getObject(site.barrel.id))
+                val visible = deps.locUses.multiLoc(site.barrel, type, brewer.vars)
+                assertEquals(barrel.loc.asRSCM(RSCMType.LOC), visible?.id)
+
+                repeat(3) { use(brewer, site.barrel, GLASS, deps.locUses) }
+                assertEquals(2, brewer.inv.count(barrel.ale))
+                assertEquals(1, brewer.inv.count(GLASS))
+                assertEquals(0, brewer.vars[BARREL])
+                unregisterPlayer(brewer)
+            }
+        }
+
     private fun GameTestScope.brewery(): Site {
         val origin = CoordGrid(0, 50, 50, 32, 32)
         return Site(
@@ -297,6 +320,8 @@ class BrewingEventsTest {
 
     private data class Site(val vat: BoundLocInfo, val valve: BoundLocInfo, val barrel: BoundLocInfo)
 
+    private data class FinishedBarrel(val oldState: Int, val loc: String, val ale: String)
+
     class Dependencies @Inject constructor(
         val accounts: CharacterAccountRepository,
         val locUses: LocUInteractions,
@@ -310,8 +335,32 @@ class BrewingEventsTest {
         const val KEG = "obj.calquat_fruit_keg_empty"
         const val HOPS = "obj.yanillian_hops"
         const val MALT = "obj.barley_malt"
+        const val PINTS_DRAWN = "varp.brewing_pints_drawn_1"
         const val VAT = "varbit.brewing_vat_varbit_1"
         const val WATER = "obj.bucket_water"
         const val YEAST = "obj.ale_yeast"
+
+        val FINISHED_BARRELS = listOf(
+            FinishedBarrel(4, "loc.barrel_dwarven_stout", "obj.dwarven_stout"),
+            FinishedBarrel(5, "loc.barrel_dwarven_stout_mature", "obj.mature_dwarven_stout"),
+            FinishedBarrel(6, "loc.barrel_asgarnian_ale", "obj.asgarnian_ale"),
+            FinishedBarrel(7, "loc.barrel_asgarnian_ale_mature", "obj.mature_asgarnian_ale"),
+            FinishedBarrel(8, "loc.barrel_greenmans_ale", "obj.greenmans_ale"),
+            FinishedBarrel(9, "loc.barrel_greenmans_ale_mature", "obj.mature_greenmans_ale"),
+            FinishedBarrel(10, "loc.barrel_wizards_mind_bomb", "obj.wizards_mind_bomb"),
+            FinishedBarrel(11, "loc.barrel_wizards_mind_bomb_mature", "obj.mature_wizards_mind_bomb"),
+            FinishedBarrel(12, "loc.barrel_dragon_bitter", "obj.dragon_bitter"),
+            FinishedBarrel(13, "loc.barrel_dragon_bitter_mature", "obj.mature_dragon_bitter"),
+            FinishedBarrel(14, "loc.barrel_moonlight_mead", "obj.moonlight_mead"),
+            FinishedBarrel(15, "loc.barrel_moonlight_mead_mature", "obj.mature_moonlight_mead"),
+            FinishedBarrel(16, "loc.barrel_axemans_folly", "obj.axemans_folly"),
+            FinishedBarrel(17, "loc.barrel_axemans_folly_mature", "obj.mature_axemans_folly"),
+            FinishedBarrel(18, "loc.barrel_chefs_delight", "obj.chefs_delight"),
+            FinishedBarrel(19, "loc.barrel_chefs_delight_mature", "obj.mature_chefs_delight"),
+            FinishedBarrel(20, "loc.barrel_slayers_respite", "obj.slayers_respite"),
+            FinishedBarrel(21, "loc.barrel_slayers_respite_mature", "obj.mature_slayers_respite"),
+            FinishedBarrel(22, "loc.barrel_cider", "obj.cider"),
+            FinishedBarrel(23, "loc.barrel_cider_mature", "obj.mature_cider"),
+        )
     }
 }

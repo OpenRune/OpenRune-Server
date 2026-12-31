@@ -336,8 +336,14 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         val now = epochTickOffset + clock.cycle
         var next = Int.MAX_VALUE
         for (brewery in breweries) {
+            val barrel = player.vars[brewery.barrelVarbit]
             val normal = player.vars[brewery.pendingBatch]
-            if (normal == 0) continue
+            if (normal == 0) {
+                // Old saves kept the finished batch key in the barrel varbit.
+                storeFinishedBatch(player, brewery, barrel)
+                continue
+            }
+            if (barrel != FERMENTING) continue
 
             val remaining = player.vars[brewery.readyTick] - now
             if (remaining > FERMENT_TICKS) {
@@ -351,8 +357,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
             }
 
             val result = if (Random.nextInt(100) < 5) normal + 1 else normal
-            VarPlayerIntMapSetter.set(player, brewery.barrelVarbit, result)
-            VarPlayerIntMapSetter.set(player, brewery.pendingBatch, 0)
+            storeFinishedBatch(player, brewery, result)
             VarPlayerIntMapSetter.set(player, brewery.readyTick, 0)
         }
         if (next == Int.MAX_VALUE) {
@@ -361,6 +366,16 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
             player.softTimer(FERMENT_TIMER, next)
         }
     }
+
+    private fun storeFinishedBatch(player: Player, brewery: Brewery, batch: Int) {
+        val recipe = findRecipeByBatch(batch) ?: return
+        val display = recipe.barrelDisplay[batch - recipe.barrelOffset]
+        VarPlayerIntMapSetter.set(player, brewery.barrelVarbit, display)
+        VarPlayerIntMapSetter.set(player, brewery.pendingBatch, batch)
+    }
+
+    private fun findRecipeByBatch(batch: Int): CookingAlesRow? =
+        ales.firstOrNull { batch == it.barrelOffset || batch == it.barrelOffset + 1 }
 
     private fun ProtectedAccess.barrelState(brewery: Brewery): Int {
         val state = vars[brewery.barrelVarbit]
@@ -385,10 +400,8 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
             return
         }
 
-        val normal = ales.firstOrNull { it.barrelOffset == state }
-        val mature = ales.firstOrNull { it.barrelOffset + 1 == state }
-        val recipe = normal ?: mature
-
+        val batch = vars[brewery.pendingBatch]
+        val recipe = findRecipeByBatch(batch)
         if (recipe == null) {
             mes("The barrel is empty.")
             return
@@ -398,7 +411,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
             return
         }
 
-        val isMature = mature != null
+        val isMature = batch == recipe.barrelOffset + 1
         val isKeg = container == CALQUAT_KEG
         val drawn = vars[brewery.pintsDrawn]
         val pints = if (isKeg) KEG_PINTS else 1
@@ -431,6 +444,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         }
         if (totalDrawn == BARREL_PINTS) {
             vars[brewery.barrelVarbit] = 0
+            vars[brewery.pendingBatch] = 0
             vars[brewery.pintsDrawn] = 0
         } else {
             vars[brewery.pintsDrawn] = totalDrawn
