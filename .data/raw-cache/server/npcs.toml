@@ -2484,9 +2484,6 @@ huntMode = "hunt.aggressive_ranged"
 "param.proj_impact"="spotanim.windwave_impact"
 "param.proj_impact_sound"="synth.windwave_hit"
 "param.deathanim_delay"=2
-"param.attackrate"=3
-"param.attack_anim"="seq.godwars_spiritual_armadyl_warrior_magic"
-"param.defend_anim"="seq.godwars_armadyl_defend"
 "param.attack_anim_npc"="seq.godwars_armadyl_spear_attack"
 "param.defend_sound"="synth.godwars_armadyl_hit"
 
@@ -2838,11 +2835,6 @@ timer = 1
 "param.proj_impact_height"=128
 "param.proj_impact_sound"="synth.saradomin_strike"
 "param.proj_miss_sound"="synth.saradomin_strike_fail"
-"param.elemental_weakness_type"=0
-"param.elemental_weakness_percent"=30
-"param.killcount_varp"="varp.kc_spiritual_mage"
-"param.killcount_notify"=false
-"param.defend_anim"="seq.human_unarmed_def"
 "param.defend_sound"="synth.godwars_spirit_hit"
 "param.attack_anim_npc"="seq.human_unarmedpunch"
 
