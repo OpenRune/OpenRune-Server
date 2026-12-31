@@ -33,7 +33,7 @@ class PlayerEngineQueueObserversTest {
         val seen = mutableListOf<PlayerLevelEvents.Advanced>()
         bus.subscribeUnbound(PlayerLevelEvents.Advanced::class.java) { seen += this }
 
-        observe(EngineQueueType.AdvanceStat, StatAdvance(attack, 0), attack.id)
+        observe(EngineQueueType.AdvanceStat, StatAdvance(attack, 0, 1, 1), attack.id)
 
         val event = seen.single()
         assertSame(player, event.player)
@@ -89,7 +89,7 @@ class PlayerEngineQueueObserversTest {
 
     @Test
     fun `no subscribers is not an error`() {
-        observe(EngineQueueType.AdvanceStat, StatAdvance(attack, 0), attack.id)
+        observe(EngineQueueType.AdvanceStat, StatAdvance(attack, 0, 1, 1), attack.id)
         observe(EngineQueueType.Area, null, 7)
     }
 

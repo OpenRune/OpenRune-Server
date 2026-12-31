@@ -35,9 +35,6 @@ id = "varn.gorilla_protect_hits"
 id = "varn.gorilla_miss_streak"
 
 [[varn]]
-id = "varn.gorilla_protect_switching"
-
-[[varn]]
 id = "varn.td_shield_up"
 
 [[varn]]
@@ -75,6 +72,15 @@ id = "varn.duke_after_gaze"
 
 [[varn]]
 id = "varn.callisto_roars"
+
+[[varn]]
+id = "varn.callisto_magic_at"
+
+[[varn]]
+id = "varn.callisto_traps_at"
+
+[[varn]]
+id = "varn.callisto_roar_at"
 
 [[varn]]
 id = "varn.poison_severity"
@@ -149,13 +155,16 @@ id = "varn.vardorvis_next_axes"
 id = "varn.td_damage_since_swap"
 
 [[varn]]
-id = "varn.td_first_hit_taken"
+id = "varn.td_shield_state"
 
 [[varn]]
 id = "varn.td_defenceless"
 
 [[varn]]
-id = "varn.td_defenceless_at"
+id = "varn.td_burst_at"
+
+[[varn]]
+id = "varn.td_stuck_ticks"
 
 [[varn]]
 id = "varn.dark_lure_end_clock"

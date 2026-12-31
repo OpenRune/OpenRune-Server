@@ -2,6 +2,7 @@ package org.rsmod.content.skills.runecrafting.essencepouch
 
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
+import org.rsmod.content.skills.runecrafting.essencepouch.CordeliaDialogue.repairWithoutTalking
 import org.rsmod.content.skills.runecrafting.essencepouch.CordeliaDialogue.talkToCordelia
 import org.rsmod.content.skills.runecrafting.essencepouch.DarkMageDialogue.repairPouchesDirectly
 import org.rsmod.content.skills.runecrafting.essencepouch.DarkMageDialogue.talkToDarkMage
@@ -23,6 +24,8 @@ class PouchRepairEvents : PluginScript() {
                 talkToCordelia(it.npc)
             }
         }
-
+        onOpNpc3("npc.gotr_cordelia_2ops") {
+            repairWithoutTalking(it.npc)
+        }
     }
 }

@@ -1458,3 +1458,82 @@ coords = "0_25_149_48_41"
 
 ## Varlamore Temple Crypt End
 
+[[spawn]]
+obj = "obj.ashes"
+coords = "0_23_49_25_37"
+
+[[spawn]]
+obj = "obj.beer_glass"
+coords = "0_19_48_6_43"
+
+[[spawn]]
+obj = "obj.beer_glass"
+coords = "0_21_45_36_52"
+
+[[spawn]]
+obj = "obj.beer_glass"
+coords = "0_21_45_37_45"
+
+[[spawn]]
+obj = "obj.beer_glass"
+coords = "0_23_50_30_28"
+
+[[spawn]]
+obj = "obj.bowl_empty"
+coords = "0_19_48_13_47"
+
+[[spawn]]
+obj = "obj.chisel"
+coords = "0_25_49_56_6"
+
+[[spawn]]
+obj = "obj.grain"
+coords = "1_23_46_39_51"
+
+[[spawn]]
+obj = "obj.knife"
+coords = "0_24_51_51_12"
+
+[[spawn]]
+obj = "obj.orange"
+coords = "0_22_47_10_57"
+
+[[spawn]]
+obj = "obj.orange"
+coords = "0_22_47_11_45"
+
+[[spawn]]
+obj = "obj.orange"
+coords = "0_22_47_13_48"
+
+[[spawn]]
+obj = "obj.rope"
+coords = "1_23_46_45_52"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_20_45_3_29"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_20_45_3_42"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_20_45_5_45"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_20_45_7_49"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_20_45_10_20"
+
+[[spawn]]
+obj = "obj.tinderbox"
+coords = "1_23_46_48_37"
+
+[[spawn]]
+obj = "obj.torch_unlit"
+coords = "1_23_46_36_39"

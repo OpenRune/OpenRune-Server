@@ -2,4 +2,9 @@
 gorilla_protect_damage = 9
 gorilla_protect_hits = 10
 gorilla_miss_streak = 11
-gorilla_protect_switching = 12
+
+[gamevals.varp]
+crash_site_state = 59200
+
+[gamevals.varbit]
+crash_site_skip_fence_prompt = 59200

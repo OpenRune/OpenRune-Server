@@ -416,16 +416,37 @@ class HerbloreProductionTest {
         inv[0] = InvObj("obj.2dose1attack")
         inv[1] = InvObj("obj.brut_roe")
 
-        f.use(0, 1) {
-            assertTrue(f.player.ui.containsModal("interface.skillmulti"))
-            ResumePauseButtonInput("component.skillmulti:a", 1)
-        }
+        f.use(0, 1)
+        f.use(0, 1)
+        f.processQueue()
         f.processQueue()
 
         assertEquals(1, inv.physicalCount("obj.brutal_2dose1attack"))
         assertEquals(0, inv.physicalCount("obj.2dose1attack"))
         assertEquals(0, inv.physicalCount("obj.brut_roe"))
         assertEquals(26, inv.physicalCount("obj.spade"))
+        assertEquals(80, f.xp())
+    }
+
+    @Test
+    fun `goggles save the caviar and the setting offers an amount`() {
+        val f = Fixture()
+        val inv = f.player.inv
+        VarPlayerIntMapSetter.set(f.player, "varbit.settings_barbarian_potion_makex", 1)
+        f.player.worn[Wearpos.Hat.slot] = InvObj("obj.mm_alchemist_hat")
+        inv[0] = InvObj("obj.2dosestatrestore")
+        inv[1] = InvObj("obj.brut_caviar")
+
+        f.use(0, 1) {
+            assertTrue(f.player.ui.containsModal("interface.skillmulti"))
+            ResumePauseButtonInput("component.skillmulti:a", 1)
+        }
+        f.processQueue()
+
+        assertEquals(1, inv.physicalCount("obj.brutal_2dosestatrestore"))
+        assertEquals(0, inv.physicalCount("obj.2dosestatrestore"))
+        assertEquals(1, inv.physicalCount("obj.brut_caviar"))
+        assertEquals(210, f.xp())
     }
 
     @Test

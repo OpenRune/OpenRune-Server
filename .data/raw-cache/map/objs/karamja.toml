@@ -307,3 +307,10 @@ coords = "0_44_149_16_50"
 
 ## Karamja Volcano Dungeon End
 
+[[spawn]]
+obj = "obj.gold_ore"
+coords = "0_42_50_44_24"
+
+[[spawn]]
+obj = "obj.iron_axe"
+coords = "0_44_48_6_7"

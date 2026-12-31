@@ -38,6 +38,9 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import skillSuccess
 
+internal val FiremakingLogsRow.experience: Double
+    get() = xp / 10.0
+
 public class BurnLogEvents @Inject constructor(
     private val objRepo: ObjRepository,
     private val objRegistry: ObjRegistry,
@@ -266,7 +269,7 @@ public class BurnLogEvents @Inject constructor(
         soundSynth("synth.fire_lit")
 
         val xpModifier = xpMods.get(player, "stat.firemaking")
-        val xp = task.log.xp * task.method.xpMultiplier(task.log.input.internalName) * xpModifier
+        val xp = task.log.experience * task.method.xpMultiplier(task.log.input.internalName) * xpModifier
         statAdvance("stat.firemaking", xp)
         val context =
             SkillingActionContext.Firemaking(

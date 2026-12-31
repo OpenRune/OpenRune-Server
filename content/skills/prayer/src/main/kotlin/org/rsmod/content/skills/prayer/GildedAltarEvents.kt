@@ -81,7 +81,7 @@ class GildedAltarEvents @Inject constructor(
         }
 
         // TODO: Lit incense burners raise this to 3.0 (one) or 3.5 (two).
-        val xp = task.row.exp * if (task.chaos) 3.5 else 2.5
+        val xp = task.row.experience * if (task.chaos) 3.5 else 2.5
         statAdvance("stat.prayer", xp)
         val offered = PrayerSkillAction.Offered(task.row.item.internalName, 1, xp)
         publish(SkillingActionCompleteEvent(player, SkillingActionContext.Prayer(offered)))

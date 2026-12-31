@@ -232,3 +232,42 @@ coords = "1_50_50_11_47"
 
 ## Lumbridge General Store End
 
+[[spawn]]
+obj = "obj.egg"
+coords = "0_49_51_37_42"
+
+[[spawn]]
+obj = "obj.egg"
+coords = "0_49_51_41_43"
+
+[[spawn]]
+obj = "obj.egg"
+coords = "0_49_51_43_41"
+
+[[spawn]]
+obj = "obj.egg"
+coords = "0_49_51_44_38"
+
+[[spawn]]
+obj = "obj.egg"
+coords = "0_49_51_49_14"
+
+[[spawn]]
+obj = "obj.egg"
+coords = "0_50_51_27_31"
+
+[[spawn]]
+obj = "obj.egg"
+coords = "0_50_51_31_37"
+
+[[spawn]]
+obj = "obj.egg"
+coords = "0_50_51_33_36"
+
+[[spawn]]
+obj = "obj.hammer"
+coords = "0_50_50_23_52"
+
+[[spawn]]
+obj = "obj.jug_empty"
+coords = "0_50_50_11_17"

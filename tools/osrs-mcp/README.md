@@ -172,7 +172,7 @@ On start, MCP reads `revision:` from `game.yml` (or `game.example.yml`) and down
 | `EvidenceCatalog.kt` | Recording and dump tools |
 | `EvidenceRuntime.kt` | App-data sync for dumps and recordings |
 | `dumps/DumpStore.kt` | Pin and cache Joshua-F/osrs-dumps by game.yml revision |
-| `recordings/RecordingStore.kt` | RSProx API plus disk cache by recording id |
+| `recordings/RecordingStore.kt` | RSProx API cache, plus local decode when the full archive is present |
 | `wiki/McpServerTools.kt` | Wiki, gameval and cache tool registration |
 | `wiki/WikiTool.kt` | Wiki / gameval / cache formatting |
 | `wiki/WikiClient.kt` | MediaWiki HTTP |

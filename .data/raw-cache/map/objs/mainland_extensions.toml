@@ -136,3 +136,22 @@ coords = "0_31_87_42_53"
 
 ## Tree Gnome Stronghold End
 
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_39_71_16_47"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_39_71_33_39"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_39_71_46_38"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_39_71_59_1"
+
+[[spawn]]
+obj = "obj.seaweed"
+coords = "0_39_71_60_30"

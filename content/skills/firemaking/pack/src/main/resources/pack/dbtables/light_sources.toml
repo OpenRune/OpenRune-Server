@@ -5,48 +5,74 @@ isServerOnly = true
 unlit = "OBJ"
 lit = "OBJ"
 level = "INT"
+empty = "OBJ"
+noun = "STRING"
 
 [[dbrow.light_source_candle]]
 unlit = "obj.unlit_candle"
 lit = "obj.lit_candle"
 level = 1
+noun = "candle"
 
 [[dbrow.light_source_black_candle]]
 unlit = "obj.unlit_black_candle"
 lit = "obj.lit_black_candle"
 level = 1
+noun = "candle"
 
 [[dbrow.light_source_torch]]
 unlit = "obj.torch_unlit"
 lit = "obj.torch_lit"
 level = 1
+noun = "torch"
 
 [[dbrow.light_source_candle_lantern]]
 unlit = "obj.candle_lantern_unlit"
 lit = "obj.candle_lantern_lit"
 level = 4
+noun = "lantern"
 
 [[dbrow.light_source_candle_lantern_black]]
 unlit = "obj.candle_lantern_black_unlit"
 lit = "obj.candle_lantern_black_lit"
 level = 4
+noun = "lantern"
 
 [[dbrow.light_source_oil_lamp]]
 unlit = "obj.oil_lamp_unlit"
 lit = "obj.oil_lamp_lit"
 level = 12
+empty = "obj.oil_lamp_empty"
+noun = "lamp"
 
 [[dbrow.light_source_oil_lantern]]
 unlit = "obj.oil_lantern_unlit"
 lit = "obj.oil_lantern_lit"
 level = 26
+empty = "obj.oil_lantern_empty"
+noun = "lantern"
 
 [[dbrow.light_source_bullseye_lantern]]
 unlit = "obj.bullseye_lantern_unlit"
 lit = "obj.bullseye_lantern_lit"
 level = 49
+empty = "obj.bullseye_lantern_empty"
+noun = "lantern"
 
 [[dbrow.light_source_mining_helmet]]
 unlit = "obj.cave_goblin_mining_helmet_unlit"
 lit = "obj.cave_goblin_mining_helmet_lit"
 level = 65
+noun = "helmet"
+
+[[dbrow.light_source_sapphire_lantern]]
+unlit = "obj.tog_sapphire_lantern_unlit"
+lit = "obj.tog_sapphire_lantern_lit"
+level = 49
+empty = "obj.tog_sapphire_lantern_empty"
+noun = "lantern"
+
+[[dbrow.light_source_bug_lantern]]
+unlit = "obj.slayer_buglan_off"
+lit = "obj.slayer_buglan_on"
+level = 33

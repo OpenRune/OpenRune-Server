@@ -209,6 +209,10 @@ constructor(
                             DelayedFoodEffect.CURE_POISON,
                     )
 
+                NETTLE_TEA -> teaHeal(defaultHeal, NETTLE_RUN_ENERGY)
+
+                DAMIANA_TEA -> teaHeal(defaultHeal, DAMIANA_RUN_ENERGY)
+
                 KEBAB -> {
                     val kebabOutcome =
                         kebab.prepare(
@@ -280,6 +284,12 @@ constructor(
                             outcome.spicyStewState
                                 ?: SpicyStewState.EMPTY,
                     )
+
+                NETTLE_TEA,
+                DAMIANA_TEA ->
+                    if (outcome.runEnergyPercent > 0) {
+                        restoreRunEnergy(outcome.runEnergyPercent)
+                    }
 
                 ARAXYTE_VENOM_SAC ->
                     eatVenomSac()
@@ -366,6 +376,16 @@ constructor(
             healAmount = amount,
             maximumHitpoints =
                 player.baseHitpointsLvl,
+        )
+    }
+
+    private fun ProtectedAccess.teaHeal(
+        amount: Int,
+        runEnergyPercent: Int,
+    ): FoodSpecialOutcome {
+        val hurt = player.hitpoints < player.baseHitpointsLvl
+        return normalHeal(amount).copy(
+            runEnergyPercent = if (hurt) runEnergyPercent else 0,
         )
     }
 
@@ -496,12 +516,20 @@ constructor(
 
         private const val DELAYED_HEAL_DELAY: Int = 7
         private const val DASHING_RUN_ENERGY: Int = 10
+        private const val NETTLE_RUN_ENERGY: Int = 5
+        private const val DAMIANA_RUN_ENERGY: Int = 6
         private const val VENOM_SAC_POISON_IMMUNITY: Int = 1170
         private const val VENOM_SAC_VENOM_IMMUNITY: Int = 30
         private const val VENOM_SAC_DAMAGE: Int = 4
 
         private const val ARAXYTE_VENOM_SAC: String =
             "araxyte_venom_sac"
+
+        private const val NETTLE_TEA: String =
+            "nettle_tea"
+
+        private const val DAMIANA_TEA: String =
+            "damiana_tea"
 
         private const val HADDOCK: String =
             "haddock"
@@ -580,6 +608,8 @@ constructor(
 
         private val SPECIAL_EFFECTS: Set<String> =
             setOf(
+                NETTLE_TEA,
+                DAMIANA_TEA,
                 HADDOCK,
                 STRAWBERRY,
                 WATERMELON_SLICE,
@@ -621,4 +651,5 @@ internal data class FoodSpecialOutcome(
         DelayedFoodEffect.NONE,
     val spicyStewState: SpicyStewState? = null,
     val kebabOutcome: KebabOutcome? = null,
+    val runEnergyPercent: Int = 0,
 )

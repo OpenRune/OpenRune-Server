@@ -1294,3 +1294,74 @@ coords = "0_28_56_2_29"
 
 ## Zeah Woodland Areas End
 
+[[spawn]]
+obj = "obj.big_bones"
+coords = "0_22_56_38_25"
+
+[[spawn]]
+obj = "obj.big_bones"
+coords = "0_22_56_40_23"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_22_56_32_25"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_22_56_34_22"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_22_56_36_26"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_22_56_39_29"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_22_56_41_27"
+
+[[spawn]]
+obj = "obj.bones_burnt"
+coords = "0_23_58_31_2"
+
+[[spawn]]
+obj = "obj.bones_burnt"
+coords = "0_23_58_32_6"
+
+[[spawn]]
+obj = "obj.bronze_axe"
+coords = "0_29_53_26_35"
+
+[[spawn]]
+obj = "obj.bucket_empty"
+coords = "0_19_57_27_52"
+
+[[spawn]]
+obj = "obj.bucket_empty"
+coords = "0_19_57_28_34"
+
+[[spawn]]
+obj = "obj.iron_pickaxe"
+coords = "0_23_60_10_28"
+
+[[spawn]]
+obj = "obj.leather_boots"
+coords = "0_23_55_59_59"
+
+[[spawn]]
+obj = "obj.pot_empty"
+coords = "0_23_60_10_30"
+
+[[spawn]]
+obj = "obj.pot_empty"
+coords = "0_23_60_25_21"
+
+[[spawn]]
+obj = "obj.skull"
+coords = "0_22_55_58_50"
+
+[[spawn]]
+obj = "obj.tinderbox"
+coords = "0_19_57_24_55"

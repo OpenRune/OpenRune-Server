@@ -1,30 +1,17 @@
 package org.rsmod.content.areas.city.varrock.npcs
 
-import dev.openrune.ServerCacheManager
-import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
-import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
-import org.rsmod.annotations.InternalApi
-import org.rsmod.api.inv.storage.PlayerItemStorage
-import org.rsmod.api.invtx.InvTransactionsScript
-import org.rsmod.events.EventBus
-import org.rsmod.game.cheat.CheatCommandMap
-import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
-import org.rsmod.game.inv.InvVirtualStorageHolder
-import org.rsmod.game.inv.Inventory
-import org.rsmod.game.queue.EngineQueueCache
-import org.rsmod.plugin.scripts.ScriptContext
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
-class BaraekFurTradeTest {
+class BaraekFurTradeTest : VarrockTradeTest() {
     @Test
     fun `buying a fur swaps the coins for one fur`() {
         val player = player()
@@ -90,54 +77,11 @@ class BaraekFurTradeTest {
         assertEquals(1, player.inv.count(GREY_WOLF_FUR))
     }
 
-    @OptIn(InternalApi::class)
-    private fun player(): Player =
-        Player().apply {
-            uuid = 4_242L
-            slotId = 1
-            assignUid()
-            inv = Inventory(inventoryType("inv.inv"), arrayOfNulls(INV_SIZE))
-            worn = Inventory(inventoryType("inv.worn"), arrayOfNulls(WORN_SIZE))
-        }
-
-    private fun inventoryType(name: String) =
-        checkNotNull(ServerCacheManager.getInventory(name))
-
-    companion object {
-        private const val INV_SIZE = 28
-        private const val COINS = "obj.coins"
-        private const val BEAR_FUR = "obj.fur"
-        private const val WEREWOLF_FUR = "obj.werewolve_fur"
-        private const val GREY_WOLF_FUR = "obj.grey_wolf_fur"
-        private const val WORN_SIZE = 14
-        private val restored = mutableListOf<() -> Unit>()
-
-        @OptIn(InternalApi::class)
-        @JvmStatic
-        @BeforeAll
-        fun cache() {
-            ServerCacheManager.init(240).close()
-            for ((owner, name) in
-                listOf(
-                    "org.rsmod.api.invtx.InvTransactionsScriptKt" to "cachedInventoryTransactions",
-                    "org.rsmod.api.invtx.VirtualInvTransactionsKt" to "cachedPlayerItemStorage",
-                )) {
-                val field = Class.forName(owner).getDeclaredField(name).apply { isAccessible = true }
-                val old = field.get(null)
-                restored += { field.set(null, old) }
-            }
-            val oldStorage = InvVirtualStorageHolder.instance
-            restored += { InvVirtualStorageHolder.instance = oldStorage }
-            with(InvTransactionsScript(PlayerItemStorage(emptySet()))) {
-                ScriptContext(EventBus(), CheatCommandMap(), EngineQueueCache()).startup()
-            }
-        }
-
-        @JvmStatic
-        @AfterAll
-        fun restore() {
-            restored.asReversed().forEach { it() }
-            restored.clear()
-        }
+    private companion object {
+        const val INV_SIZE = 28
+        const val COINS = "obj.coins"
+        const val BEAR_FUR = "obj.fur"
+        const val WEREWOLF_FUR = "obj.werewolve_fur"
+        const val GREY_WOLF_FUR = "obj.grey_wolf_fur"
     }
 }

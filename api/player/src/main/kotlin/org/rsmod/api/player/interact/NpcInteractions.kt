@@ -48,16 +48,17 @@ constructor(
         npc: Npc,
         op: InteractionOp,
         type: NpcServerType = npc.visType,
+        subop: Int = 0,
     ): OpEvent? {
         val multiNpcType = multiNpc(type, player.vars)
         if (multiNpcType != null) {
-            val multiNpcTrigger = opTrigger(player, npc, op, multiNpcType)
+            val multiNpcTrigger = opTrigger(player, npc, op, multiNpcType, subop)
             if (multiNpcTrigger != null) {
                 return multiNpcTrigger
             }
         }
 
-        val typeEvent = npc.toOp(op, type)
+        val typeEvent = npc.toOp(op, type, subop)
         if (eventBus.contains(typeEvent::class.java, type.id)) {
             return typeEvent
         }
@@ -139,13 +140,13 @@ constructor(
         }
     }
 
-    private fun Npc.toOp(op: InteractionOp, type: NpcServerType): NpcEvents.Op =
+    private fun Npc.toOp(op: InteractionOp, type: NpcServerType, subop: Int): NpcEvents.Op =
         when (op) {
-            InteractionOp.Op1 -> NpcEvents.Op1(this, type)
-            InteractionOp.Op2 -> NpcEvents.Op2(this, type)
-            InteractionOp.Op3 -> NpcEvents.Op3(this, type)
-            InteractionOp.Op4 -> NpcEvents.Op4(this, type)
-            InteractionOp.Op5 -> NpcEvents.Op5(this, type)
+            InteractionOp.Op1 -> NpcEvents.Op1(this, type, subop)
+            InteractionOp.Op2 -> NpcEvents.Op2(this, type, subop)
+            InteractionOp.Op3 -> NpcEvents.Op3(this, type, subop)
+            InteractionOp.Op4 -> NpcEvents.Op4(this, type, subop)
+            InteractionOp.Op5 -> NpcEvents.Op5(this, type, subop)
         }
 
     private fun Npc.toContentOp(contentGroup: Int, op: InteractionOp): NpcContentEvents.Op =

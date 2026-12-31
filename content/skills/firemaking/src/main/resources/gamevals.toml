@@ -15,6 +15,8 @@ firemaking_campfire_tend = 41
 [gamevals.dbrow]
 firemaking_ironwood_logs       =55525
 firemaking_rosewood_logs       =55526
+firemaking_jatoba_logs = 63234
+firemaking_camphor_logs = 63233
 light_source_candle= 55527
 light_source_black_candle= 55528
 light_source_torch= 55529
@@ -24,6 +26,8 @@ light_source_oil_lamp= 55532
 light_source_oil_lantern= 55533
 light_source_bullseye_lantern= 55534
 light_source_mining_helmet= 55535
+light_source_sapphire_lantern = 62865
+light_source_bug_lantern = 62864
 firemaking_normal_logs        = 55536
 firemaking_achey_tree_logs    = 55537
 firemaking_oak_logs           = 55538

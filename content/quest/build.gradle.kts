@@ -37,6 +37,7 @@ dependencies {
     implementation(projects.api.registry)
     implementation(projects.api.shops)
     implementation(projects.api.spells)
+    implementation(projects.engine.utilsBits)
     implementation(libs.rsprot.api)
     integrationImplementation(projects.api.combat.combatWeapon)
     integrationImplementation(projects.api.death)

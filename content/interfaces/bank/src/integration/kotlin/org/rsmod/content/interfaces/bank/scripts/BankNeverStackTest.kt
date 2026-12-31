@@ -173,7 +173,40 @@ class BankNeverStackTest {
             assertEquals(1, player.bankTabSize2)
         }
 
+    @Test
+    fun GameTestState.`an old group beside a charged copy is withdrawn without losing any`() =
+        runBankTest {
+            val charged = InvObj(AMULET, vars = 7)
+            val bank = openBank(player)
+            bank[0] = InvObj(AMULET, 6)
+            bank[1] = charged
+            player.bankTabSizeMain = 2
+            for (slot in 2 until player.inv.size) {
+                player.inv[slot] = InvObj("obj.bronze_sword")
+            }
+
+            val main = ServerCacheManager.fromComponent("component.bankmain:items")
+            player.ifButton(main, comsub = 0, op = MAIN_INV_WITHDRAW_5)
+            advance()
+
+            assertEquals(2, player.inv.count { it == InvObj(AMULET) })
+            assertEquals(listOf(InvObj(AMULET, 4), charged), bank.toList().take(2))
+
+            for (slot in 2 until player.inv.size) {
+                player.inv[slot] = null
+            }
+            player.ifButton(main, comsub = 0, op = MAIN_INV_WITHDRAW_5)
+            advance()
+
+            assertEquals(6, player.inv.count { it == InvObj(AMULET) })
+            assertEquals(1, player.inv.count { it == charged })
+            assertEquals(7, player.inv.occupiedSpace())
+            assertEquals(0, bank.occupiedSpace())
+            assertEquals(0, player.bankTabSizeMain)
+        }
+
     private companion object {
+        const val AMULET = "obj.cowbell_amulet"
         const val BASE = "obj.mm_potion_aaa_unfinished"
     }
 }

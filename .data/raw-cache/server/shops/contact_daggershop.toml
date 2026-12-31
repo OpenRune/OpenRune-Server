@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.contact_daggershop"
-name = "Blades by Urbi."
+name = "Blades by Urbi"
 
 scope = "Shared"
 stack = "Always"
