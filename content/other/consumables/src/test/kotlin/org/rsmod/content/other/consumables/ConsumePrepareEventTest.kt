@@ -34,6 +34,7 @@ import org.rsmod.content.other.consumables.food.FoodSpecialEffectService
 import org.rsmod.content.other.consumables.food.kebab.KebabEffect
 import org.rsmod.content.other.consumables.food.stew.SpicyStewEffect
 import org.rsmod.content.other.consumables.potion.ConsumePotionScript
+import org.rsmod.content.other.consumables.potion.PotionDrinking
 import org.rsmod.content.other.consumables.potion.PotionEffectService
 import org.rsmod.content.other.consumables.potion.PotionSpecialEffectService
 import org.rsmod.coroutine.GameCoroutine
@@ -265,11 +266,11 @@ class ConsumePrepareEventTest {
             ) {
                 script.startup()
             }
+            val potionEffects = PotionEffectService(special, MapClock())
             with(
                 ConsumePotionScript(
-                    areas,
-                    PotionEffectService(special, MapClock()),
-                    access,
+                    potionEffects,
+                    PotionDrinking(areas, potionEffects, access),
                 )
             ) {
                 script.startup()

@@ -15,6 +15,8 @@ import org.rsmod.content.quest.area.draynor.vampyreslayer.CountDraynorAttackHook
 import org.rsmod.content.quest.area.draynor.vampyreslayer.VampyreSlayerQuest
 import org.rsmod.content.quest.area.falador.doricsquest.DoricsQuest
 import org.rsmod.content.quest.area.falador.knightssword.KnightsSwordQuest
+import org.rsmod.content.quest.area.kourend.ascentofarceuus.AscentOfArceuusQuest
+import org.rsmod.content.quest.area.kourend.ascentofarceuus.TrappedSoulAttackHook
 import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest
 import org.rsmod.content.quest.area.kourend.queenofthieves.QueenOfThievesQuest
 import org.rsmod.content.quest.area.lumbridge.RuneMysteriesQuest
@@ -57,6 +59,7 @@ public class QuestModule : PluginModule() {
         bindInstance<DruidicRitualQuest>()
         bindInstance<PrinceAliRescueQuest>()
         bindInstance<DisguiseMakers>()
+        bindInstance<AscentOfArceuusQuest>()
         bindInstance<ForsakenTowerQuest>()
         bindInstance<QueenOfThievesQuest>()
         addSetBinding<SpellQuestRequirement>(PolicySpellQuestRequirement::class.java)
@@ -70,6 +73,7 @@ public class QuestModule : PluginModule() {
         addSetBinding<NpcHitpointsFloorHook>(DelrithHitpointsFloor::class.java)
         addSetBinding<NpcAttackValidateHook>(PiratesTreasureGardenerAttackHook::class.java)
         addSetBinding<NpcAttackValidateHook>(SuitOfArmourAttackHook::class.java)
+        addSetBinding<NpcAttackValidateHook>(TrappedSoulAttackHook::class.java)
         addSetBinding<NpcDeathKillHook>(PerilousMoonsNaguaKill::class.java)
         addSetBinding<NeypotzliHook>(PerilousMoonsRuins::class.java)
     }

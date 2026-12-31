@@ -189,6 +189,8 @@ corsair_cove = 32741
 [gamevals.mesanim]
 priest_peril_concerned = 64790
 corsair_curse_chant = 65525
+arcquest_lord = 65523
+arcquest_tasakaal = 65524
 
 [gamevals.npc]
 notarrav = 64630
