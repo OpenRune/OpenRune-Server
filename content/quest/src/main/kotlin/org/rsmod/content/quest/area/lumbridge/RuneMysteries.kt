@@ -84,27 +84,25 @@ class RuneMysteriesQuest : QuestScript(
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line(
-                "I spoke to Duke Horacio in Lumbridge Castle. He told me that he'd found a " +
-                    "Strange Talisman in the Castle which might be of use to the Order of the " +
-                    "Wizards at the Wizards' Tower. He asked me to take it there and give it to a " +
-                    "wizard called Sedridor.",
-            )
-            line(
-                "I delivered the Strange Talisman to Sedridor in the Wizards' Tower. He believed " +
-                    "it might be key to discovering a Teleportation Incantation to the lost Rune " +
-                    "Essence Mine. He asked me to help confirm this by delivering a Package to " +
-                    "Aubury, an expert on Runecrafting.",
-            )
-            line(
-                "I delivered the Package to Aubury in Varrock. He confirmed Sedridor's suspicions " +
-                    "and asked me to take some Research Notes back to him. I did so, and Sedridor " +
-                    "used them to discover the Teleportation Incantation to the lost Rune Essence " +
-                    "Mine. As a thank you for my help, he granted me permission to use the Rune " +
-                    "Essence Mine whenever I please.",
-            )
-        }
+        finishedJournal(
+            """
+            I spoke to Duke Horacio in Lumbridge Castle. He told me that
+            he'd found a Strange Talisman in the Castle which might be of
+            use to the Order of Wizards at the Wizards' Tower. He asked
+            me to take it there and give it to a wizard called Sedridor.
+            I delivered the Strange Talisman to Sedridor in the Wizards'
+            Tower. He believed it might be key to discovering a
+            Teleportation Incantation to the lost Rune Essence Mine. He
+            asked me to help confirm this by delivering a Package to
+            Aubury, an expert on Runecrafting.
+            I delivered the Package to Aubury in Varrock. He confirmed
+            Sedridor's suspicions and asked me to take some Research
+            Notes back to him. I did so, and Sedridor used them to
+            discover the Teleportation Incantation to the lost Rune
+            Essence Mine. As a thank you for my help, he granted me
+            permission to use the Rune Essence Mine whenever I please.
+            """,
+        )
 
     companion object {
 

@@ -52,13 +52,15 @@ class WitchsHouseQuest @Inject constructor() :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            strike("A small boy kicked his ball over the fence into the nearby")
-            strike("garden, and I have agreed to retrieve it for him.")
-            strike("After puzzling through the strangely elaborate security")
-            strike("system, and defeating a very strange monster, I returned")
-            strike("the child's ball to him, and he thanked me for my help.")
-        }
+        finishedJournal(
+            """
+            A small boy kicked his ball over the fence into the nearby
+            garden, and I agreed to retrieve it for him.
+            After puzzling through the strangely elaborate security
+            system, and defeating a very strange monster, I returned
+            the child's ball to him, and he thanked me for my help.
+            """,
+        )
 
     fun stage(player: Player): Int = quest.getQuestStage(player)
 
