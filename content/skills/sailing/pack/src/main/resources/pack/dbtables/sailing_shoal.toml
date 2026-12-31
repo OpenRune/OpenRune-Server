@@ -1,0 +1,140 @@
+# Each kind of shoal, from the OSRS Wiki's shoal pages: its clickbox loc, the Fishing level, the depths it swims at (1
+# shallow to 3 deep), how long it stops, its bait (0 plain offcuts, 1 either, 2 fine), the catch chance out of 256 from
+# each level it steps up at, its fish and their weights, one in how many catches is a rare fish and angler's paint, and
+# the mixed shoal that can stand in for it.
+[[dbtable.sailing_shoal]]
+isServerOnly = true
+
+[columns]
+key = "STRING"
+clickbox = "LOC"
+level = "INT"
+depths = "INT"
+stop_ticks = { type = "INT", default = 0 }
+bait = "INT"
+chart = "INT"
+fish = "OBJ"
+fish_weights = "INT"
+rare_chance = "INT"
+paint_chance = "INT"
+mixed = "LOC"
+
+[[dbrow.sailing_shoal_giant_krill]]
+key = "giant_krill"
+clickbox = "loc.sailing_shoal_clickbox_giant_krill"
+level = 69
+depths = 1
+stop_ticks = 150
+bait = 0
+chart = [69, 26, 70, 27, 77, 28, 83, 29, 90, 30, 96, 31]
+fish = "obj.raw_giant_krill"
+fish_weights = 1
+rare_chance = 2000
+paint_chance = 18000
+mixed = "loc.sailing_shoal_clickbox_shimmering"
+
+[[dbrow.sailing_shoal_haddock]]
+key = "haddock"
+clickbox = "loc.sailing_shoal_clickbox_haddock"
+level = 73
+depths = 1
+stop_ticks = 120
+bait = 0
+chart = [73, 25, 78, 26, 84, 27, 90, 28, 96, 29]
+fish = "obj.raw_haddock"
+fish_weights = 1
+rare_chance = 2000
+paint_chance = 18000
+mixed = "loc.sailing_shoal_clickbox_shimmering"
+
+[[dbrow.sailing_shoal_yellowfin]]
+key = "yellowfin"
+clickbox = "loc.sailing_shoal_clickbox_yellowfin"
+level = 79
+depths = [1, 2]
+stop_ticks = 100
+bait = 1
+chart = [79, 24, 81, 25, 87, 26, 92, 27, 97, 28]
+fish = "obj.raw_yellowfin"
+fish_weights = 1
+rare_chance = 4000
+paint_chance = 18000
+mixed = "loc.sailing_shoal_clickbox_glistening"
+
+[[dbrow.sailing_shoal_halibut]]
+key = "halibut"
+clickbox = "loc.sailing_shoal_clickbox_halibut"
+level = 83
+depths = [1, 2]
+stop_ticks = 80
+bait = 2
+chart = [83, 23, 87, 24, 92, 25, 97, 26]
+fish = "obj.raw_halibut"
+fish_weights = 1
+rare_chance = 4000
+paint_chance = 18000
+mixed = "loc.sailing_shoal_clickbox_glistening"
+
+[[dbrow.sailing_shoal_bluefin]]
+key = "bluefin"
+clickbox = "loc.sailing_shoal_clickbox_bluefin"
+level = 87
+depths = [1, 2, 3]
+stop_ticks = 70
+bait = 2
+chart = [87, 22, 91, 23, 97, 24]
+fish = "obj.raw_bluefin"
+fish_weights = 1
+rare_chance = 6000
+paint_chance = 18000
+mixed = "loc.sailing_shoal_clickbox_vibrant"
+
+[[dbrow.sailing_shoal_marlin]]
+key = "marlin"
+clickbox = "loc.sailing_shoal_clickbox_marlin"
+level = 91
+depths = [1, 2, 3]
+stop_ticks = 50
+bait = 2
+chart = [91, 20, 96, 21]
+fish = "obj.raw_marlin"
+fish_weights = 1
+rare_chance = 6000
+paint_chance = 18000
+mixed = "loc.sailing_shoal_clickbox_vibrant"
+
+[[dbrow.sailing_shoal_shimmering]]
+key = "shimmering"
+clickbox = "loc.sailing_shoal_clickbox_shimmering"
+level = 69
+depths = 1
+bait = 0
+chart = [69, 30, 73, 31, 77, 32, 82, 33, 87, 34, 92, 35, 97, 36]
+fish = ["obj.raw_giant_krill", "obj.raw_haddock", "obj.raw_yellowfin", "obj.raw_halibut"]
+fish_weights = [45, 40, 10, 5]
+rare_chance = 1000
+paint_chance = 16200
+
+[[dbrow.sailing_shoal_glistening]]
+key = "glistening"
+clickbox = "loc.sailing_shoal_clickbox_glistening"
+level = 76
+depths = [1, 2]
+bait = 2
+chart = [76, 27, 77, 28, 81, 29, 85, 30, 89, 31, 93, 32, 97, 33]
+fish = ["obj.raw_yellowfin", "obj.raw_halibut", "obj.raw_bluefin", "obj.raw_marlin"]
+fish_weights = [45, 40, 10, 5]
+rare_chance = 2000
+paint_chance = 16200
+
+[[dbrow.sailing_shoal_vibrant]]
+key = "vibrant"
+clickbox = "loc.sailing_shoal_clickbox_vibrant"
+level = 86
+depths = [1, 2, 3]
+bait = 2
+chart = [86, 26, 89, 27, 93, 28, 97, 29]
+fish = ["obj.raw_bluefin", "obj.raw_marlin"]
+fish_weights = [50, 50]
+rare_chance = 3000
+paint_chance = 16200
