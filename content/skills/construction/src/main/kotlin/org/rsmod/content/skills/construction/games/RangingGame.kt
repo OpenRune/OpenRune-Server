@@ -72,6 +72,9 @@ constructor(
     /** Counts up with everything shown on the board of a player. */
     private val boards = HashMap<PlayerUid, Int>()
 
+    /** Counts up with every hit on a target, until it has its normal look back. */
+    private val hits = HashMap<CoordGrid, Int>()
+
     override fun ScriptContext.startup() {
         val targets =
             listOf(
@@ -204,12 +207,28 @@ constructor(
         val hit = if (isHoop) "synth.poh_stick_on_hoop" else "synth.poh_dart_land"
         soundArea(worldRepo, player, hit)
         statAdvance("stat.ranged", target.row.xpTenths / 10.0)
-        swap(loc.coords, target.row.target, target.row.struck)
-        worldQueues.add(STRUCK_TICKS) { swap(loc.coords, target.row.struck, target.row.target) }
+        strike(loc.coords, target.row)
     }
 
-    private fun swap(coords: CoordGrid, from: ObjectServerType, into: ObjectServerType) {
-        val standing = locRepo.findAll(coords).firstOrNull { it.id == from.id } ?: return
+    private fun strike(coords: CoordGrid, row: ConstructionRangingGameRow) {
+        val hit = (hits[coords] ?: 0) + 1
+        hits[coords] = hit
+        change(coords, row, row.struck)
+        worldQueues.add(STRUCK_TICKS) {
+            if (hits[coords] == hit) {
+                hits -= coords
+                change(coords, row, row.target)
+            }
+        }
+    }
+
+    private fun change(
+        coords: CoordGrid,
+        row: ConstructionRangingGameRow,
+        into: ObjectServerType,
+    ) {
+        val looks = listOf(row.target.id, row.struck.id)
+        val standing = locRepo.findAll(coords).firstOrNull { it.id in looks } ?: return
         locRepo.change(standing, into, Int.MAX_VALUE)
     }
 
@@ -228,11 +247,15 @@ constructor(
         shooter.shots++
         shooter.score += points
         val lastShot = if (points == 0) "You missed" else "You scored $points"
-        player.ifSetText("component.poh_ranging:poh_ranging_lastshot", lastShot)
-        update(coords, match)
+        update(coords, match, shooter, lastShot)
     }
 
-    private fun update(coords: CoordGrid, match: Match) {
+    private fun update(
+        coords: CoordGrid,
+        match: Match,
+        latest: Shooter? = null,
+        lastShot: String? = null,
+    ) {
         if (match.isOver) {
             matches -= coords
             // UNVERIFIED: that only the first of several winners gets the prize
@@ -240,19 +263,26 @@ constructor(
             winner?.let { prizeChest.award(it, match.game) }
         }
         for (shooter in match.shooters) {
-            shooter.uid.resolve(playerList)?.let { showBoard(it, match) }
+            val viewer = shooter.uid.resolve(playerList) ?: continue
+            showBoard(viewer, match, lastShot.takeIf { shooter === latest })
         }
     }
 
-    private fun showBoard(player: Player, match: Match) {
+    private fun showBoard(player: Player, match: Match, lastShot: String?) {
         for (line in PLAYERS.indices) {
             val shooter = match.shooters.getOrNull(line)
             val name = shooter?.uid?.resolve(playerList)?.displayName
             player.ifSetText(PLAYERS[line], name.orEmpty())
             player.ifSetText(SHOTS[line], shooter?.shots?.toString().orEmpty())
             player.ifSetText(SCORES[line], shooter?.score?.toString().orEmpty())
-            val isWinner = shooter != null && match.isWinner(shooter)
-            player.ifSetText(WINNERS[line], if (isWinner) "Winner!" else "")
+            if (shooter == null) {
+                player.ifSetText(WINNERS[line], "")
+            } else if (lastShot != null) {
+                player.ifSetText(LAST_SHOT, lastShot)
+            }
+        }
+        for ((shooter, component) in match.shooters.zip(WINNERS)) {
+            if (match.isWinner(shooter)) player.ifSetText(component, "Winner!")
         }
         player.ifOpenOverlay(BOARD, "component.toplevel_osrs_stretch:overlay_hud", eventBus)
         val shown = (boards[player.uid] ?: 0) + 1
@@ -285,6 +315,7 @@ constructor(
         const val BOARD_TICKS = 21
         const val ARCHERY_END_HEIGHT = 69
         const val BOARD = "interface.poh_ranging"
+        const val LAST_SHOT = "component.poh_ranging:poh_ranging_lastshot"
 
         val BOWS = listOf("category.bow", "category.crossbow")
 

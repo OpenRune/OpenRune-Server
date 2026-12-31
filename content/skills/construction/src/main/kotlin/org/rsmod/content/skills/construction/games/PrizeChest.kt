@@ -55,8 +55,7 @@ constructor(private val pohInstance: PohInstance, private val objRepo: ObjReposi
         // UNVERIFIED: that a key only works in the house where it was won
         if (player.uid in session.prizeWinners && PRIZE_KEY in inv && host.pohPrizeCoins > 0) {
             if (!drawPrize(player, inv, host)) {
-                // UNVERIFIED: wording
-                mes("You don't have enough inventory space to take the prize.")
+                mes(NO_SPACE)
                 return
             }
             session.prizeWinners -= player.uid
@@ -79,7 +78,7 @@ constructor(private val pohInstance: PohInstance, private val objRepo: ObjReposi
             val adds = choice2("Yes", true, "No", false, title = "Add coins to the prize chest?")
             if (adds) addCoins(session, limit)
         } else if (choice2("Take prize", true, "Add coins", false)) {
-            if (withdrawPrize(player, inv)) showPrizeTaken()
+            if (withdrawPrize(player, inv)) showPrizeTaken() else mes(NO_SPACE)
         } else {
             addCoins(session, limit)
         }
@@ -115,6 +114,9 @@ constructor(private val pohInstance: PohInstance, private val objRepo: ObjReposi
         const val PRIZE_KEY = "obj.poh_prize_key"
         const val COINS = "obj.coins"
         const val OPEN_ANIM = "seq.human_openheavychest"
+
+        // UNVERIFIED: wording
+        const val NO_SPACE = "You don't have enough inventory space to take the prize."
 
         // UNVERIFIED: recordings show a refusal after 216 ticks and none after 521
         const val DEPOSIT_COOLDOWN = 500

@@ -152,11 +152,12 @@ constructor(
         }
 
         for (location in PohHouseLocations.all) {
-            onProtectedEvent<LocEvents.Op1>(location.portal.id) { enterFromPortal(location) }
-            onProtectedEvent<LocEvents.Op2>(location.portal.id) { visitFromPortal(location) }
+            onProtectedEvent<LocEvents.Op1>(location.portal.id) { homePortal(location) }
+            onProtectedEvent<LocEvents.Op2>(location.portal.id) { enterFromPortal(location) }
             onProtectedEvent<LocEvents.Op3>(location.portal.id) {
                 enterFromPortalBuildMode(location)
             }
+            onProtectedEvent<LocEvents.Op4>(location.portal.id) { visitFromPortal(location) }
         }
 
         onPlayerQueueWithArgs<HouseSession>(EXPEL_QUEUE) {
@@ -262,14 +263,15 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.setBuildMode(enabled: Boolean) {
-        ifClose()
         val refusal = if (enabled) pohInstance.buildingModeRefusal(player) else null
         if (refusal != null) {
             mes(refusal)
+            ifClose()
             return
         }
         player.pohBuildingMode = enabled
         mes("Building mode is now ${if (enabled) "on" else "off"}.")
+        ifClose()
         if (pohInstance.isOwner(player) && pohInstance.isInHouse(player)) {
             with(pohInstance) { enterHouse(buildingMode = enabled) }
         }
@@ -301,7 +303,7 @@ constructor(
         }
     }
 
-    private suspend fun ProtectedAccess.homePortal() {
+    private suspend fun ProtectedAccess.homePortal(portal: ConstructionHouseLocationRow? = null) {
         when (
             choice4(
                 "Go to your house",
@@ -314,9 +316,9 @@ constructor(
                 4,
             )
         ) {
-            1 -> enterFromPortal()
-            2 -> enterFromPortalBuildMode()
-            3 -> visitFromPortal()
+            1 -> enterFromPortal(portal)
+            2 -> enterFromPortalBuildMode(portal)
+            3 -> visitFromPortal(portal)
         }
     }
 
