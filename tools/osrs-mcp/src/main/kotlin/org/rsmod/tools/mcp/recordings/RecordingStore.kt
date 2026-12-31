@@ -7,6 +7,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import java.nio.file.Files
 import java.nio.file.Path
@@ -80,53 +81,19 @@ class RecordingStore(
         return formatConditions(getJson(url), type, query)
     }
 
-    suspend fun get(id: String, from: Int?, to: Int?): String {
-        require(ID.matches(id)) { "recording id must be the RSProx hex id." }
-        val dir = recordingDir(id)
-        Files.createDirectories(dir)
-        val rangeKey =
-            if (from != null && to != null) {
-                "range-$from-$to.json"
-            } else {
-                "summary.json"
-            }
-        val cached = dir.resolve(rangeKey)
-        if (Files.isRegularFile(cached) && !stale(cached)) {
-            return formatRecording(Files.readString(cached), from, to)
-        }
-        val url = buildString {
-            append("https://rsprox.com/recordings/$id/?format=json")
-            if (from != null && to != null) {
-                append("&from=$from&to=$to")
-            }
-        }
-        val text = http.get(url) { header("User-Agent", USER_AGENT) }.bodyAsText()
-        Files.writeString(cached, text)
-        Files.writeString(dir.resolve("meta.json"), """{"id":"$id","fetchedAt":"${Instant.now()}"}""")
-        return formatRecording(text, from, to)
-    }
+    suspend fun get(id: String, from: Int?, to: Int?): String =
+        formatRecording(recording(id, from, to), from, to)
 
     suspend fun dialogue(id: String, from: Int?, to: Int?): String {
-        require(ID.matches(id)) { "recording id must be the RSProx hex id." }
-        if (from != null && to != null) {
-            val body = mapper.readTree(rawRange(id, from, to))
-            return formatDialogue(body, ranged = true)
-        }
-        val summary = get(id, from = null, to = null)
-        val dir = recordingDir(id)
-        val cached = dir.resolve("summary.json")
-        val raw = if (Files.isRegularFile(cached)) Files.readString(cached) else summary
-        val body = runCatching { mapper.readTree(raw) }.getOrNull() ?: return summary
-        return formatDialogue(body, ranged = false)
+        val ranged = from != null && to != null
+        return formatDialogue(recording(id, from, to), ranged)
     }
 
-    suspend fun packets(id: String, from: Int, to: Int): String {
-        val body = mapper.readTree(rawRange(id, from, to))
-        return formatPackets(body)
-    }
+    suspend fun packets(id: String, from: Int, to: Int): String =
+        formatPackets(recording(id, from, to))
 
     suspend fun timing(id: String, from: Int, to: Int, start: String, end: String): String {
-        val body = mapper.readTree(rawRange(id, from, to))
+        val body = recording(id, from, to)
         val startTick = RecordingPackets.findTick(body, start)
         val endTick = RecordingPackets.findTick(body, end)
         val world = body.path("recording").path("world_type").asText("unknown")
@@ -154,6 +121,7 @@ class RecordingStore(
         val recordings = manifest.path("recordings")
         var downloaded = 0
         var skipped = 0
+        var failed = 0
         recordings.forEach { entry ->
             val id = entry.path("id").asText()
             val url = entry.path("url").asText()
@@ -166,12 +134,20 @@ class RecordingStore(
                 skipped++
                 return@forEach
             }
-            val bytes = http.get(url) { header("User-Agent", USER_AGENT) }.bodyAsBytes()
-            Files.write(dest, bytes)
+            val response = http.get(url) { header("User-Agent", USER_AGENT) }
+            check(response.status != HttpStatusCode.TooManyRequests) {
+                "$TOO_MANY_REQUESTS Downloaded $downloaded recording bins before that."
+            }
+            if (!response.status.isSuccess()) {
+                failed++
+                return@forEach
+            }
+            writeAtomically(dest, response.bodyAsBytes())
             downloaded++
         }
-        writeState(downloadedAll = true)
-        return "Downloaded $downloaded recording bins, skipped $skipped already cached. Stored under $recordingsDir by recording id."
+        writeState(downloadedAll = failed == 0)
+        return "Downloaded $downloaded recording bins, skipped $skipped already cached, $failed failed. " +
+            "Stored under $recordingsDir by recording id."
     }
 
     fun status(): String {
@@ -206,6 +182,7 @@ class RecordingStore(
 
     private suspend fun getJson(url: String): JsonNode {
         val response = http.get(url) { header("User-Agent", USER_AGENT) }
+        check(response.status != HttpStatusCode.TooManyRequests) { TOO_MANY_REQUESTS }
         val text = response.bodyAsText()
         if (!response.status.isSuccess()) {
             error("RSProx request failed (${response.status}): $text")
@@ -215,13 +192,13 @@ class RecordingStore(
 
     private fun cacheIndex(body: JsonNode) {
         Files.createDirectories(dataDir)
-        mapper.writerWithDefaultPrettyPrinter().writeValue(indexFile.toFile(), body)
+        writeJson(indexFile, body)
         body.path("recordings").forEach { rec ->
             val id = rec.path("name").asText(rec.path("id").asText())
             if (id.isNotBlank()) {
                 val dir = recordingDir(id)
                 Files.createDirectories(dir)
-                mapper.writerWithDefaultPrettyPrinter().writeValue(dir.resolve("list.json").toFile(), rec)
+                writeJson(dir.resolve("list.json"), rec)
             }
         }
     }
@@ -265,46 +242,50 @@ class RecordingStore(
         }
     }.trimEnd()
 
-    private suspend fun rawRange(id: String, from: Int, to: Int): String {
+    private suspend fun recording(id: String, from: Int?, to: Int?): JsonNode {
         require(ID.matches(id)) { "recording id must be the RSProx hex id." }
+        val range = if (from != null && to != null) "&from=$from&to=$to" else ""
         val dir = recordingDir(id)
-        Files.createDirectories(dir)
-        val cached = dir.resolve("range-$from-$to.json")
+        val cached = dir.resolve(if (range.isEmpty()) "summary.json" else "range-$from-$to.json")
         if (Files.isRegularFile(cached) && !stale(cached)) {
-            return Files.readString(cached)
+            val body = runCatching { mapper.readTree(cached.toFile()) }.getOrNull()
+            if (body != null && body.has("recording")) {
+                return body
+            }
         }
-        val url = "https://rsprox.com/recordings/$id/?format=json&from=$from&to=$to"
-        val text = http.get(url) { header("User-Agent", USER_AGENT) }.bodyAsText()
-        Files.writeString(cached, text)
-        return text
+        val body = getJson("https://rsprox.com/recordings/$id/?format=json$range")
+        check(body.has("recording")) { "RSProx answered without a recording for $id." }
+        Files.createDirectories(dir)
+        writeAtomically(cached, mapper.writeValueAsBytes(body))
+        return body
     }
 
-    private fun formatRecording(raw: String, from: Int?, to: Int?): String {
-        val body = runCatching { mapper.readTree(raw) }.getOrNull() ?: return raw
-        return buildString {
-            appendLine(header(body))
-            val highlights = body.path("highlights").path("conversations")
-            if (from == null || to == null) {
-                if (!highlights.isArray || highlights.size() == 0) {
-                    append("no conversations")
-                } else {
-                    highlights.forEach { conv ->
-                        appendLine(
-                            "t${conv.path("from").asInt()}-${conv.path("to").asInt()} " +
-                                conv.path("text").asText(),
-                        )
-                    }
-                }
+    private fun writeJson(target: Path, node: JsonNode) =
+        writeAtomically(target, mapper.writerWithDefaultPrettyPrinter().writeValueAsBytes(node))
+
+    private fun formatRecording(body: JsonNode, from: Int?, to: Int?): String = buildString {
+        appendLine(header(body))
+        val highlights = body.path("highlights").path("conversations")
+        if (from == null || to == null) {
+            if (!highlights.isArray || highlights.size() == 0) {
+                append("no conversations")
             } else {
-                body.path("events").forEach { event ->
+                highlights.forEach { conv ->
                     appendLine(
-                        "t${event.path("tick").asInt()} ${event.path("kind").asText()} " +
-                            event.path("text").asText(),
+                        "t${conv.path("from").asInt()}-${conv.path("to").asInt()} " +
+                            conv.path("text").asText(),
                     )
                 }
             }
-        }.trimEnd()
-    }
+        } else {
+            body.path("events").forEach { event ->
+                appendLine(
+                    "t${event.path("tick").asInt()} ${event.path("kind").asText()} " +
+                        event.path("text").asText(),
+                )
+            }
+        }
+    }.trimEnd()
 
     private fun formatDialogue(body: JsonNode, ranged: Boolean): String = buildString {
         appendLine(header(body))
@@ -424,7 +405,7 @@ class RecordingStore(
                 .put("checkedAt", Instant.now().toString())
                 .put("checkedDate", LocalDate.now(ZoneOffset.UTC).toString())
                 .put("downloadedAll", downloadedAll)
-        mapper.writerWithDefaultPrettyPrinter().writeValue(stateFile.toFile(), node)
+        writeJson(stateFile, node)
     }
 
     private fun encode(value: String): String =
@@ -433,6 +414,8 @@ class RecordingStore(
     private companion object {
         private val ID = Regex("^[0-9a-fA-F]{16,64}$")
         private const val USER_AGENT = "OpenRune-osrs-mcp/0.2.0"
+        private const val TOO_MANY_REQUESTS =
+            "rsprox.com is limiting requests (429), try again later."
         private const val WEEK_MS = 7L * 24 * 60 * 60 * 1000
     }
 }

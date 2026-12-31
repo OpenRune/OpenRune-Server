@@ -10,6 +10,7 @@ import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlinx.coroutines.runBlocking
 
 class RecordingStoreTest {
@@ -42,6 +43,28 @@ class RecordingStoreTest {
                     dataDir.resolve("recordings").resolve("abcdabcdabcdabcdabcdabcdabcdabcd").resolve("summary.json"),
                 ),
             )
+        }
+    }
+
+    @Test
+    fun `a refused request is reported and not cached`() = runBlocking {
+        val dataDir = Files.createTempDirectory("rsprox-limit")
+        val root = Files.createTempDirectory("rsprox-limit-root")
+        val id = "abcdabcdabcdabcdabcdabcdabcdabcd"
+        val status = ArrayDeque(listOf(HttpStatusCode.TooManyRequests, HttpStatusCode.OK))
+        val engine =
+            MockEngine {
+                respond(
+                    content = """{"recording":{"name":"$id","revision":243}}""",
+                    status = status.removeFirst(),
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        HttpClient(engine).use { client ->
+            val store = RecordingStore(client, dataDir, root)
+            val refused = assertFailsWith<IllegalStateException> { store.packets(id, 1, 2) }
+            assertContains(refused.message.orEmpty(), "429")
+            assertContains(store.packets(id, 1, 2), "rev 243")
         }
     }
 
