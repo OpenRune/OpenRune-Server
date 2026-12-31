@@ -47,9 +47,7 @@ constructor(
 ) : PluginScript() {
     private val logger = InlineLogger()
 
-    private val worldEntitySync by lazy {
-        RspWorldEntitySync(service.worldEntityAvatarFactory, worldEntities)
-    }
+    private val worldEntitySync = RspWorldEntitySync(service.worldEntityAvatarFactory, worldEntities)
 
     private companion object {
         private const val DB_ONLINE_SESSION_TIMING_INFO_MS = 100L
