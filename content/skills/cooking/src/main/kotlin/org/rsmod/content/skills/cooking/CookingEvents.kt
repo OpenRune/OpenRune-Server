@@ -86,7 +86,7 @@ class CookingEvents @Inject constructor(
     }
 
     private suspend fun ProtectedAccess.canUseRange(surface: CookingSurface.Range): Boolean {
-        return surface.rangeType != RangeType.LUMBRIDGE || canUseLumbridgeRange()
+        return surface.type != RangeType.LUMBRIDGE || canUseLumbridgeRange()
     }
 
     private fun ProtectedAccess.isBurned(food: CookingFoodsRow, surface: CookingSurface): Boolean {
