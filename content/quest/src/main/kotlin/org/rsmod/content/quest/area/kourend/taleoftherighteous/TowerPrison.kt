@@ -241,7 +241,6 @@ constructor(
         if (!allCleansed) return
         quest.advance(player, STAGE_CELLS_OPEN)
         player.mes("The cell gates spring open.")
-        player.mes(NO_REASON)
         openCells(session)
         player.soundSynth("synth.iron_door_open")
     }
