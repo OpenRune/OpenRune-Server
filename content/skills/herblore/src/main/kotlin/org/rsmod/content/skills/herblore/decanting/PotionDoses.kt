@@ -14,11 +14,10 @@ class PotionDoses(private val vials: List<ItemServerType>, val vessel: ItemServe
 
     companion object {
         // UNVERIFIED: obj id order, from one recording that poured ancient brew before remedy.
-        val ALL: List<PotionDoses> by lazy {
+        val ALL: List<PotionDoses> =
             PotionRow.all()
                 .filter { it.raidOnly.isEmpty() && it.minigameOnly.isEmpty() }
                 .map { PotionDoses(it.items.reversed(), it.empty) }
                 .sortedBy { it.ofDose(1).id }
-        }
     }
 }
