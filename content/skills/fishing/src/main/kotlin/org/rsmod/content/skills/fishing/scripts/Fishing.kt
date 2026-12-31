@@ -58,7 +58,7 @@ constructor(
     private val rawAnglerfishId = "obj.raw_anglerfish"
     private var cachedRows: List<FishRow>? = null
     private var typeById: Map<Int, ItemServerType>? = null
-    private var cachedCookingXp: Map<String, Int>? = null
+    private var cachedCookingXp: Map<String, Double>? = null
     private var methodsById: Map<Int, FishingMethodRow>? = null
     private val extraFishChances: Map<String, Int> =
         fishing_extra_fish_chances.filterValuesNotNull().associate { it.key.internalName to it.value }
@@ -483,10 +483,10 @@ constructor(
         return SkillingAwardResult.Success
     }
 
-    private fun cookingXpByRaw(): Map<String, Int> =
+    private fun cookingXpByRaw(): Map<String, Double> =
         cachedCookingXp
             ?: CookingFoodsRow.all()
-                .associate { it.input.internalName to it.xp }
+                .associate { it.input.internalName to it.xp / 10.0 }
                 .also { cachedCookingXp = it }
 
     private companion object {

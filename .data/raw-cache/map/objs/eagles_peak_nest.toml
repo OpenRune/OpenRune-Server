@@ -10,3 +10,10 @@ coords = "0_31_77_36_20"
 obj = "obj.ep_transport_book01"
 coords = "0_31_77_20_55"
 
+[[spawn]]
+obj = "obj.coins"
+coords = "3_31_77_33_21"
+
+[[spawn]]
+obj = "obj.coins"
+coords = "3_31_77_36_20"

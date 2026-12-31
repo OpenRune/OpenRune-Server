@@ -11,3 +11,12 @@ aggression_tolerance_older_centre = 64497
 
 [gamevals.varobj]
 bottomless_milk_type = 64400
+
+[gamevals.dbtable]
+skillcape_shop = 65468
+
+[gamevals.dbrow]
+skillcape_shop_fletching = 63378
+skillcape_shop_magic = 63377
+skillcape_shop_ranged = 63376
+skillcape_shop_runecraft = 63375

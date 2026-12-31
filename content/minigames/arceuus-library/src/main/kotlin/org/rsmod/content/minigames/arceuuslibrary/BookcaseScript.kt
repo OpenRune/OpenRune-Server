@@ -55,7 +55,6 @@ constructor(
             mes("You don't find anything useful here.")
             return
         }
-        // UNVERIFIED: the last line when the player has the book already, or no room for it.
         val outcome =
             when {
                 book.bookGameval in inv -> "You already have a copy."

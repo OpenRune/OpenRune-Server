@@ -34,7 +34,7 @@ count = 25
 restockCycles = 50
 
 [[inventory.stock]]
-obj = "obj.roguetrader_carpetsller_top"
+obj = "obj.roguetrader_carpetsller_top2"
 count = 25
 restockCycles = 50
 

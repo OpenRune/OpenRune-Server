@@ -163,17 +163,13 @@ constructor(
                 IfButtonOp.Op10 -> obj.count
                 else -> throw IllegalStateException("Invalid main inv op: $op")
             }
-        val transaction =
-            invMoveFromSlot(
-                from = bank,
-                into = inv,
-                fromSlot = slot,
-                count = count,
-                strict = false,
-                cert = withdrawCert,
-                placehold = alwaysPlacehold || op == IfButtonOp.Op10,
-            )
-        val result = transaction[0]
+        val placehold = alwaysPlacehold || op == IfButtonOp.Op10
+        val result =
+            if (count > 1 && objType.stacks == ObjStackability.Never && isGrouped(obj)) {
+                withdrawGrouped(slot, count, placehold)
+            } else {
+                withdraw(slot, count, placehold)
+            }
 
         if (result == TransactionResult.NotEnoughSpace) {
             mes("You don't have enough inventory space.")
@@ -195,6 +191,47 @@ constructor(
         bankCloseGaps()
 
         setBanksideExtraOps()
+    }
+
+    private fun ProtectedAccess.withdraw(
+        slot: Int,
+        count: Int,
+        placehold: Boolean,
+    ): TransactionResult? =
+        invMoveFromSlot(
+            from = bank,
+            into = inv,
+            fromSlot = slot,
+            count = count,
+            strict = false,
+            cert = withdrawCert,
+            placehold = placehold,
+        )[0]
+
+    private fun ProtectedAccess.isGrouped(obj: InvObj): Boolean =
+        bank.any { it?.id == obj.id && it.count > 1 }
+
+    /**
+     * Older saves can hold several objs that never stack in one bank slot. A transaction moves such
+     * objs slot by slot and can only take one from each, so these are withdrawn one at a time.
+     */
+    private fun ProtectedAccess.withdrawGrouped(
+        slot: Int,
+        count: Int,
+        placehold: Boolean,
+    ): TransactionResult? {
+        val id = checkNotNull(bank[slot]).id
+        val order = (slot until bank.size) + (0 until slot)
+        val held = bank.sumOf { if (it?.id == id) it.count.toLong() else 0L }
+        val requested = min(held, count.toLong()).toInt()
+        for (moved in 0 until requested) {
+            val from = order.first { bank[it]?.id == id }
+            val result = withdraw(from, 1, placehold && moved + 1L == held)
+            if (!result.isOk()) {
+                return if (moved == 0) result else TransactionResult.Ok(requested, moved)
+            }
+        }
+        return TransactionResult.Ok(requested, requested)
     }
 
     private suspend fun ProtectedAccess.sideInvOp(slot: Int, op: IfButtonOp) {

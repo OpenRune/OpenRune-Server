@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.feud_alispub"
-name = "The Asp & Snake Bar."
+name = "The Asp and Snake Bar."
 
 scope = "Shared"
 stack = "Always"

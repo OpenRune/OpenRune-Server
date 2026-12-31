@@ -30,23 +30,20 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
     public fun open(
         player: Player,
         activeNpc: Npc,
-        currency: String = "currency.standard_gp"
+        currency: String = "currency.standard_gp",
     ) {
-        val buyPercentage = activeNpc.type.param(ShopParams.shop_buy_percentage) / 10.0
-        val sellPercentage = activeNpc.type.param(ShopParams.shop_sell_percentage) / 10.0
-        val changePercentage = activeNpc.type.param(ShopParams.shop_change_percentage) / 10.0
-
-        val inventoryID = activeNpc.paramOrNull(ShopParams.shop_invetnory) ?: return
-        val title = activeNpc.paramOrNull(ShopParams.shop_name) ?: "${activeNpc.name} Shop"
+        val inventoryID = activeNpc.type.paramOrNull(ShopParams.shop_invetnory) ?: return
+        val title =
+            activeNpc.type.paramOrNull(ShopParams.shop_name)
+                ?: ServerCacheManager.getInventory(inventoryID)?.name?.ifEmpty { null }
+                ?: "${activeNpc.name} Shop"
 
         open(
             player = player,
+            activeNpc = activeNpc,
             title = title,
             shopInv = RSCM.getReverseMapping(RSCMType.INV, inventoryID),
-            buyPercentage = buyPercentage,
-            sellPercentage = sellPercentage,
-            changePercentage = changePercentage,
-            currency = currency
+            currency = currency,
         )
     }
 
@@ -57,16 +54,19 @@ public class Shops @Inject constructor(private val eventBus: EventBus) {
         shopInv: String,
         currency: String = "currency.standard_gp",
     ) {
-        val buyPercentage = activeNpc.type.param(ShopParams.shop_buy_percentage) / 10.0
-        val sellPercentage = activeNpc.type.param(ShopParams.shop_sell_percentage) / 10.0
-        val changePercentage = activeNpc.type.param(ShopParams.shop_change_percentage) / 10.0
+        val type = activeNpc.type
+        val stock = SkillcapeShops.stockFor(player, shopInv)
+        val inv = ServerCacheManager.getInventory(stock)?.takeIf { it.sellMultiplier > 0 }
+        val buy = type.paramOrNull(ShopParams.shop_buy_percentage) ?: inv?.buyMultiplier
+        val sell = type.paramOrNull(ShopParams.shop_sell_percentage) ?: inv?.sellMultiplier
+        val change = type.paramOrNull(ShopParams.shop_change_percentage) ?: inv?.delta
         open(
             player = player,
             title = title,
-            shopInv = shopInv,
-            buyPercentage = buyPercentage,
-            sellPercentage = sellPercentage,
-            changePercentage = changePercentage,
+            shopInv = stock,
+            buyPercentage = (buy ?: type.param(ShopParams.shop_buy_percentage)) / 10.0,
+            sellPercentage = (sell ?: type.param(ShopParams.shop_sell_percentage)) / 10.0,
+            changePercentage = (change ?: type.param(ShopParams.shop_change_percentage)) / 10.0,
             currency = currency,
         )
     }

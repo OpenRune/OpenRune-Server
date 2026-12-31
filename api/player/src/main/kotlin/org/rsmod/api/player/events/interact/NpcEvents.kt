@@ -7,18 +7,27 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 
 public sealed class NpcEvents {
-    public sealed class Op(public val npc: Npc, public val type: NpcServerType) :
-        OpEvent(type.id.toLong())
+    /** [subop] is the option's sub-menu index from the cache, or `0` when the option has none. */
+    public sealed class Op(
+        public val npc: Npc,
+        public val type: NpcServerType,
+        public val subop: Int,
+    ) : OpEvent(type.id.toLong())
 
-    public class Op1(npc: Npc, type: NpcServerType = npc.visType) : Op(npc, type)
+    public class Op1(npc: Npc, type: NpcServerType = npc.visType, subop: Int = 0) :
+        Op(npc, type, subop)
 
-    public class Op2(npc: Npc, type: NpcServerType = npc.visType) : Op(npc, type)
+    public class Op2(npc: Npc, type: NpcServerType = npc.visType, subop: Int = 0) :
+        Op(npc, type, subop)
 
-    public class Op3(npc: Npc, type: NpcServerType = npc.visType) : Op(npc, type)
+    public class Op3(npc: Npc, type: NpcServerType = npc.visType, subop: Int = 0) :
+        Op(npc, type, subop)
 
-    public class Op4(npc: Npc, type: NpcServerType = npc.visType) : Op(npc, type)
+    public class Op4(npc: Npc, type: NpcServerType = npc.visType, subop: Int = 0) :
+        Op(npc, type, subop)
 
-    public class Op5(npc: Npc, type: NpcServerType = npc.visType) : Op(npc, type)
+    public class Op5(npc: Npc, type: NpcServerType = npc.visType, subop: Int = 0) :
+        Op(npc, type, subop)
 
     public sealed class Ap(public val npc: Npc, public val type: NpcServerType) :
         ApEvent(type.id.toLong())

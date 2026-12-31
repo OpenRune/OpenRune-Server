@@ -60,6 +60,19 @@ that client is up, the server MCP lists those tools with a `client_` prefix
 unless you want the full local archive; recordings are otherwise fetched from the API
 and cached by id.
 
+When the local archive is incomplete, listing, search, conditions and get still use
+rsprox.com and reuse those answers from disk. Downloaded recordings are decoded
+in-process against `.data/cache/LIVE`, the OSRS client cache the recordings come from.
+Every answer names its source. When local recording bins and the full archive are both
+present, listing, search, conditions, get, sync and download stay on disk and do not
+contact rsprox.com.
+`recording_search` finds dialogue and messages in the downloaded recordings of any
+revision, without asking the API. It reads them as plain text, so those hits have no tick
+until `recording_get` or `recording_dialogue`. If a downloaded file has the text, a search
+without `kind` does not ask the API; name the `kind` for anything else. Hits from special
+worlds name their world type. Of the downloaded files, `evidence_compare` only counts
+normal worlds of the `game.yml` revision.
+
 ---
 
 ## Dashboard

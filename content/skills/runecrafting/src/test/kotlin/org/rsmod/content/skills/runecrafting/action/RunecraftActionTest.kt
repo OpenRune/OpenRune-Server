@@ -68,6 +68,20 @@ class RunecraftActionTest {
     }
 
     @Test
+    fun `essence inside a pouch stays there when runes are crafted`() {
+        val f = Fixture()
+        f.give(Tier.Small.intactItem)
+        f.give(EssencePouch.PURE_ESSENCE)
+        EssencePouch.depositUpTo(f.player, Tier.Small, 3)
+        EssencePouch.setStoredEssenceType(f.player, Tier.Small, EssencePouch.PURE_ESSENCE)
+        f.air()
+        assertEquals(10, f.count(AIR))
+        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(3, EssencePouch.storedAmount(f.player, Tier.Small))
+        assertEquals(50, f.fineXp())
+    }
+
+    @Test
     fun `one extract is consumed once and cannot boost the next craft`() {
         val f = Fixture()
         repeat(2) { f.give(EssencePouch.PURE_ESSENCE) }

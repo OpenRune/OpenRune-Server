@@ -80,6 +80,7 @@ object ToaRaidManager {
         val raid = encounter.raid
         val room = encounter.room
         val firstEntry = !raid.isInside(player)
+        if (firstEntry) ToaRewardChest.clear(player)
 
         player.currentRaid = raid
         raid.place(player, encounter)

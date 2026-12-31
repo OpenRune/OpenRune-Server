@@ -372,6 +372,29 @@ class ToaRetrievalTest {
     }
 
     @Test
+    fun `a group that never stacks is taken piece by piece without losing any`() {
+        val f = Fixture()
+        val inv = f.player.inv
+        val plain = InvObj(AMULET, 1)
+        val charged = plain.copy(vars = 1_000)
+        for (slot in 0 until inv.size - 2) inv[slot] = InvObj(MONKFISH, 1)
+        f.chest[0] = plain.copy(count = 3)
+        f.chest[1] = charged
+
+        f.itemOp(slot = 0, IfButtonOp.Op2)
+
+        assertEquals(2, inv.count(AMULET))
+        assertEquals(listOf(plain, charged), f.chest.filterNotNull { true })
+
+        inv[0] = null
+        inv[1] = null
+        repeat(2) { f.itemOp(slot = 0, IfButtonOp.Op2) }
+
+        assertTrue(f.chest.isEmpty())
+        assertEquals(listOf(plain, charged, plain, plain), inv.filterNotNull { it.id == plain.id })
+    }
+
+    @Test
     fun `an old save's locked chest is migrated and reclaimed once for one fee`() {
         val f = Fixture(prices = mapOf(SHARK to 100_000))
         f.loadOldSave(SHARK to 1, CANNONBALL to 500)
@@ -612,6 +635,7 @@ class ToaRetrievalTest {
 
     companion object {
         private const val SHARK = "obj.shark"
+        private const val AMULET = "obj.cowbell_amulet"
         private const val LOBSTER = "obj.lobster"
         private const val MONKFISH = "obj.monkfish"
         private const val MANTA = "obj.mantaray"

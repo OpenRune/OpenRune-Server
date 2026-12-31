@@ -180,12 +180,16 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.consume(
+    private suspend fun ProtectedAccess.consume(
         food: FoodRow,
         slot: Int,
         type: ItemServerType,
         inventory: Inventory,
     ) {
+        if (food.late) {
+            delay(1)
+        }
+
         val consumableType =
             food.consumableType()
 
@@ -290,7 +294,7 @@ constructor(
             player.hitpoints
 
         anim(eatAnimation())
-        soundSynth(EAT_FOOD_SOUND)
+        playConsumeSound(food, type)
 
         heal(
             amount = prepare.heal,
@@ -306,19 +310,17 @@ constructor(
 
         player.resetFaceEntity()
 
-        sendConsumeMessage(
-            type = type,
-            sweets = sweets,
-        )
-
-        outcome.message?.let(::mes)
-
-        if (
-            outcome.showGenericHealMessage &&
-            player.hitpoints > oldHitpoints
-        ) {
-            mes("It heals some health.")
+        if (sweets) {
+            restoreRunEnergy(SWEETS_RUN_ENERGY_PERCENT)
         }
+
+        sendConsumeMessages(
+            food = food,
+            stage = stage,
+            type = type,
+            outcome = outcome,
+            healed = player.hitpoints > oldHitpoints,
+        )
 
         applySecondaryEffect(
             food = food,
@@ -408,24 +410,48 @@ constructor(
         )
     }
 
-    private fun ProtectedAccess.sendConsumeMessage(
+    private fun ProtectedAccess.playConsumeSound(
+        food: FoodRow,
         type: ItemServerType,
-        sweets: Boolean,
     ) {
-        if (sweets) {
-            restoreRunEnergy(SWEETS_RUN_ENERGY_PERCENT)
-
-            mes(
-                "You eat the sweets. " +
-                    "The sugary goodness restores some energy.",
-            )
+        if (type.consumeVerb() != "drink") {
+            soundSynth(EAT_FOOD_SOUND)
             return
         }
 
-        mes(
-            "You ${type.consumeVerb()} " +
-                "the ${type.name.lowercase()}.",
-        )
+        soundSynth(DRINK_SOUND)
+        if (food.late) {
+            soundSynth(DRINK_SOUND)
+        }
+    }
+
+    private fun ProtectedAccess.sendConsumeMessages(
+        food: FoodRow,
+        stage: Int,
+        type: ItemServerType,
+        outcome: FoodSpecialOutcome,
+        healed: Boolean,
+    ) {
+        val consumed =
+            food.messages.getOrNull(stage)
+                ?: "You ${type.consumeVerb()} the ${type.name.lowercase()}."
+
+        if (food.late) {
+            mes(consumed)
+        } else {
+            spam(consumed)
+        }
+
+        outcome.message?.let { spam(it) }
+
+        val healMessage =
+            food.healMessage.takeIf {
+                healed && outcome.showGenericHealMessage
+            }
+
+        listOf(healMessage, food.afterMessage)
+            .firstOrNull { !it.isNullOrEmpty() }
+            ?.let { spam(it) }
     }
 
     private fun ProtectedAccess.applySecondaryEffect(
@@ -584,6 +610,7 @@ constructor(
 
     private companion object {
         const val EAT_FOOD_SOUND: String = "synth.eat"
+        const val DRINK_SOUND: String = "synth.liquid"
         const val DEFAULT_EAT_DELAY: Int = 3
         const val DEFAULT_COMBAT_DELAY: Int = 3
         const val SWEETS_RUN_ENERGY_PERCENT: Int = 10

@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.cooking
 
+import dev.openrune.ServerCacheManager
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.skilling.SkillingInput
 import org.rsmod.api.player.events.skilling.SkillingProduct
@@ -9,10 +10,13 @@ import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
 import org.rsmod.api.player.stat.cookingLvl
 import org.rsmod.api.player.stat.skillCycles
+import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onOpContentLoc1
+import org.rsmod.api.script.onOpContentLocU
 import org.rsmod.api.script.onOpContentMixedLocU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocCategoryU
+import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.cooking.CookingFoodsRow
@@ -22,21 +26,22 @@ import org.rsmod.content.skills.SkillMultiConfig
 import org.rsmod.content.skills.SkillMultiEntry
 import org.rsmod.content.skills.SkillingActionType
 import org.rsmod.content.skills.openSkillMulti
+import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.isType
+import org.rsmod.game.type.getInvObj
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import skillSuccess
+
+private val Player.kourendElite by boolVarBit("varbit.kourend_diary_elite_complete")
 
 class CookingEvents @Inject constructor(
     private val xpMods: XpModifiers,
 ) : PluginScript() {
 
-    private val foods = CookingFoodsRow.all()
-
-    enum class RangeType(val burnReduction: Int) {
-        STANDARD(0),
-        LUMBRIDGE(5),
-        HOSIDIUS(5),
-    }
+    // Live lists sinew ahead of the meat it is dried from.
+    private val foods = CookingFoodsRow.all().sortedBy { it.outputGameval != SINEW }
+    private val foodsByRaw = foods.groupBy { it.raw.internalName }
 
     private val rangeTypeByContent = mapOf(
         "content.cooking_range_standard" to RangeType.STANDARD,
@@ -44,73 +49,60 @@ class CookingEvents @Inject constructor(
         "content.cooking_range_hosidius" to RangeType.HOSIDIUS
     )
 
-    private sealed class CookingSurface {
-        data class Fire(val locInternal: String) : CookingSurface()
-
-        data class Range(val rangeType: RangeType, val locInternal: String) : CookingSurface()
-    }
-
     override fun ScriptContext.startup() {
-        foods.forEach { food ->
-            onOpLocCategoryU("category.cooking_fire", food.raw.internalName) {
-                cookUsedFood(food, CookingSurface.Fire(it.type.internalName))
+        for ((raw, options) in foodsByRaw) {
+            if (options.any { it.canCookOn(CookingSurface.Fire) }) {
+                onOpLocCategoryU("category.cooking_fire", raw) {
+                    cookUsedFood(options, CookingSurface.Fire)
+                }
+                onOpLocU(TEMPOROSS_FIRE, raw) { cookUsedFood(options, CookingSurface.Fire) }
             }
         }
-        rangeTypeByContent.forEach { (content, rangeType) ->
-            foods.forEach { food ->
-                onOpContentMixedLocU(content, food.raw.internalName) {
-                    val surface = CookingSurface.Range(rangeType, it.type.internalName)
-                    if (canUseRange(surface)) cookUsedFood(food, surface)
+        for ((cooked, burnt) in BURNABLE_MEAT) {
+            onOpLocCategoryU("category.cooking_fire", cooked) {
+                burnCookedMeat(it.invSlot, cooked, burnt, CookingSurface.Fire)
+            }
+        }
+        onOpLoc1("loc.fire_cook") { openCookingMenu(CookingSurface.Fire) }
+        onOpLoc1(TEMPOROSS_FIRE) { openCookingMenu(CookingSurface.Fire) }
+
+        for ((content, rangeType) in rangeTypeByContent) {
+            val surface = CookingSurface.Range(rangeType)
+            for ((raw, options) in foodsByRaw) {
+                onOpContentMixedLocU(content, raw) {
+                    if (canUseRange(surface)) cookUsedFood(options, surface)
                 }
             }
-        }
-
-        onOpLoc1("loc.fire_cook") {
-            openCookingMenu(CookingSurface.Fire(it.type.internalName))
-        }
-        rangeTypeByContent.forEach { (content, rangeType) ->
-            onOpContentLoc1(content) {
-                val surface = CookingSurface.Range(rangeType, it.type.internalName)
-                if (canUseRange(surface)) openCookingMenu(surface)
+            for ((cooked, burnt) in BURNABLE_MEAT) {
+                onOpContentMixedLocU(content, cooked) {
+                    if (canUseRange(surface)) burnCookedMeat(it.invSlot, cooked, burnt, surface)
+                }
             }
+            onOpContentLocU(content) { mesbox("You can't cook that.") }
+            onOpContentLoc1(content) { if (canUseRange(surface)) openCookingMenu(surface) }
         }
 
         onPlayerQueueWithArgs<CookTask>("queue.cooking_cook") { processCookTick(it.args) }
     }
 
     private suspend fun ProtectedAccess.canUseRange(surface: CookingSurface.Range): Boolean {
-        return surface.rangeType != RangeType.LUMBRIDGE || canUseLumbridgeRange()
-    }
-
-    private fun ProtectedAccess.burnReduction(surface: CookingSurface, food: CookingFoodsRow): Int {
-        var reduction =
-            when (surface) {
-                is CookingSurface.Range -> surface.rangeType.burnReduction
-                is CookingSurface.Fire -> 0
-            }
-
-        if (food.supportsGauntlet == true && "obj.gauntlets_of_cooking" in player.worn) {
-            reduction += 6
-        }
-
-        return reduction
+        return surface.type != RangeType.LUMBRIDGE || canUseLumbridgeRange()
     }
 
     private fun ProtectedAccess.isBurned(food: CookingFoodsRow, surface: CookingSurface): Boolean {
         if (hasCookingCape()) return false
-
-        val isRange = surface is CookingSurface.Range
-        val baseStop = if (isRange) food.stopBurnRange else food.stopBurnFire
-        val stopBurn = baseStop - burnReduction(surface, food)
-
-        if (player.cookingLvl >= stopBurn) return false
-        val (low, high) = food.low to food.high
+        val (low, high) =
+            food.cookingChance(
+                surface,
+                gauntlets = "obj.gauntlets_of_cooking" in player.worn,
+                kourendElite = player.kourendElite,
+            )
         return !player.skillSuccess(
             "stat.cooking",
             low,
             high,
             player.cookingLvl,
-            food.input.internalName,
+            food.raw.internalName,
         )
     }
 
@@ -120,26 +112,42 @@ class CookingEvents @Inject constructor(
             is CookingSurface.Fire -> "seq.human_firecooking"
         }
 
-    private suspend fun ProtectedAccess.cookUsedFood(food: CookingFoodsRow, surface: CookingSurface) {
+    private suspend fun ProtectedAccess.cookUsedFood(
+        options: List<CookingFoodsRow>,
+        surface: CookingSurface,
+    ) {
+        val food = options.first()
         if (player.cookingLvl < food.level) {
             mes("You need a Cooking level of ${food.level} to cook ${food.raw.name}.")
             return
         }
-        openCookingMenu(surface, listOf(food))
+        openCookingMenu(surface, options.filter { it.canCookOn(surface) })
+    }
+
+    private fun ProtectedAccess.burnCookedMeat(
+        slot: Int,
+        cooked: String,
+        burnt: String,
+        surface: CookingSurface,
+    ) {
+        val meat = inv[slot]?.takeIf { it.isType(cooked) } ?: return
+        val replacement = checkNotNull(ServerCacheManager.getItem(burnt))
+        if (!invReplaceSlot(inv, slot, 1, replacement).success) return
+        anim(cookAnim(surface))
+        soundSynth("synth.fry")
+        spam("You deliberately burn the nicely ${getInvObj(meat).name.lowercase()}.")
     }
 
     private suspend fun ProtectedAccess.openCookingMenu(
         surface: CookingSurface,
         cookable: List<CookingFoodsRow> = foods.filter {
-            inv.contains(it.raw.internalName) && player.cookingLvl >= it.level
+            it.canCookOn(surface) &&
+                inv.contains(it.raw.internalName) &&
+                player.cookingLvl >= it.level
         },
     ) {
         if (cookable.isEmpty()) {
-            if (surface is CookingSurface.Range) {
-                mesbox("You haven't got anything to cook.")
-            } else {
-                mes("You have nothing to cook on this fire.")
-            }
+            mesbox("You haven't got anything to cook.")
             return
         }
 
@@ -163,22 +171,18 @@ class CookingEvents @Inject constructor(
             return
         }
 
+        val options = cookable.associateBy { food ->
+            SkillMultiEntry(food.cooked.internalName, listOf(Material(food.raw.internalName)))
+        }
         openSkillMulti(SkillMultiConfig(
             actionType = SkillingActionType.COOK,
             verb = "cook",
-            entries = cookable.map { food ->
-                SkillMultiEntry(food.cooked.internalName, listOf(
-                    Material(food.raw.internalName),
-                ))
-            },
+            entries = options.keys.take(MAX_MENU_FOODS),
             padLabels = true,
             eventsEndAtMaxCount = true,
             quantityVarp = COOK_QUANTITY_VARP,
         )) { selection ->
-            val food = cookable.firstOrNull {
-                it.cooked.internalName == selection.entry.internal
-            } ?: return@openSkillMulti
-            cookFood(food, surface, selection.amount)
+            cookFood(options.getValue(selection.entry), surface, selection.amount)
         }
     }
 
@@ -226,19 +230,22 @@ class CookingEvents @Inject constructor(
                 player = player,
                 skill = "stat.cooking",
                 item = if (burned) food.burnt.internalName else food.cooked.internalName,
-                experience = if (burned) 0.0 else food.xp * xpMods.get(player, "stat.cooking"),
-                grantsExperience = !burned,
+                count = if (burned) 1 else food.outputAmount,
+                experience = if (burned) 0.0 else food.experience * xpMods.get(player, "stat.cooking"),
+                grantsExperience = !burned && food.xp > 0,
                 source = SkillingProductSource.Cooking(food, burned),
                 inputs = listOf(SkillingInput(food.raw.internalName)),
             )
         if (awardSkillingProduct(product) != SkillingAwardResult.Success) {
             return
         }
-        if (burned) {
-            spam("You accidentally burn the ${food.cooked.name.lowercase()}.")
-        } else {
-            val article = food.successArticle ?: "the"
-            spam("You successfully cook $article ${food.cooked.name.lowercase()}.")
+        soundSynth("synth.fry")
+        val name = food.cooked.name.lowercase().removePrefix("cooked ")
+        when {
+            burned -> spam(food.burnMessage ?: "You accidentally burn the $name.")
+            // UNVERIFIED: live's line for drying sinew, so none is shown.
+            food.outputGameval == SINEW -> Unit
+            else -> spam(food.successMessage ?: "You successfully cook the $name.")
         }
     }
 
@@ -251,6 +258,15 @@ class CookingEvents @Inject constructor(
 
     private companion object {
         const val DEFAULT_COOK_TICKS = 4
+        const val MAX_MENU_FOODS = 18
+        const val SINEW = "obj.xbows_sinew"
+        const val TEMPOROSS_FIRE = "loc.tempoross_lobby_fire"
+
+        val BURNABLE_MEAT =
+            mapOf(
+                "obj.cooked_meat" to "obj.burnt_meat",
+                "obj.cooked_chicken" to "obj.burnt_chicken",
+            )
 
         // A queue added mid-processing is decremented on the same tick, so delay 1 re-fires instantly.
         const val MIN_REQUEUE_TICKS = 2

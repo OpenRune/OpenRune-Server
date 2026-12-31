@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.kourendgemstall"
-name = "Kourend Castle Gem Stall."
+name = "Kourend Castle Gem Stall"
 
 scope = "Shared"
 stack = "Always"

@@ -17,7 +17,12 @@ import org.rsmod.content.quest.area.falador.doricsquest.DoricsQuest
 import org.rsmod.content.quest.area.falador.knightssword.KnightsSwordQuest
 import org.rsmod.content.quest.area.kourend.ascentofarceuus.AscentOfArceuusQuest
 import org.rsmod.content.quest.area.kourend.ascentofarceuus.TrappedSoulAttackHook
+import org.rsmod.content.quest.area.kourend.depthsofdespair.DepthsOfDespairQuest
+import org.rsmod.content.quest.area.kourend.depthsofdespair.SandSnakeKillHook
+import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest
 import org.rsmod.content.quest.area.kourend.queenofthieves.QueenOfThievesQuest
+import org.rsmod.content.quest.area.kourend.taleoftherighteous.StrangeDeviceAttackHook
+import org.rsmod.content.quest.area.kourend.taleoftherighteous.TaleOfTheRighteousQuest
 import org.rsmod.content.quest.area.lumbridge.RuneMysteriesQuest
 import org.rsmod.content.quest.area.lumbridge.idesofmilk.IdesOfMilkQuest
 import org.rsmod.content.quest.area.lumbridge.xmarksthespot.XMarksTheSpotQuest
@@ -59,7 +64,10 @@ public class QuestModule : PluginModule() {
         bindInstance<PrinceAliRescueQuest>()
         bindInstance<DisguiseMakers>()
         bindInstance<AscentOfArceuusQuest>()
+        bindInstance<DepthsOfDespairQuest>()
+        bindInstance<ForsakenTowerQuest>()
         bindInstance<QueenOfThievesQuest>()
+        bindInstance<TaleOfTheRighteousQuest>()
         addSetBinding<SpellQuestRequirement>(PolicySpellQuestRequirement::class.java)
         addSetBinding<BookcaseSearchHook>(TouristCentreBookcases::class.java)
         addSetBinding<SpadeDigHook>(XMarksTheSpotQuest::class.java)
@@ -72,7 +80,9 @@ public class QuestModule : PluginModule() {
         addSetBinding<NpcAttackValidateHook>(PiratesTreasureGardenerAttackHook::class.java)
         addSetBinding<NpcAttackValidateHook>(SuitOfArmourAttackHook::class.java)
         addSetBinding<NpcAttackValidateHook>(TrappedSoulAttackHook::class.java)
+        addSetBinding<NpcAttackValidateHook>(StrangeDeviceAttackHook::class.java)
         addSetBinding<NpcDeathKillHook>(PerilousMoonsNaguaKill::class.java)
+        addSetBinding<NpcDeathKillHook>(SandSnakeKillHook::class.java)
         addSetBinding<NeypotzliHook>(PerilousMoonsRuins::class.java)
     }
 }

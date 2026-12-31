@@ -3,7 +3,6 @@ package dev.openrune.types.dbcol
 import dev.openrune.cache.filestore.definition.InterfaceType
 import dev.openrune.definition.type.DBRowType
 import dev.openrune.definition.type.EnumType
-import dev.openrune.types.aconverted.SpotanimType
 import dev.openrune.definition.type.widget.ComponentType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.NpcServerType
@@ -15,6 +14,7 @@ import dev.openrune.types.aconverted.AreaType
 import dev.openrune.types.aconverted.EnumHelper
 import dev.openrune.types.aconverted.EnumPair
 import dev.openrune.types.aconverted.MidiType
+import dev.openrune.types.aconverted.SpotanimType
 import dev.openrune.types.dbcol.DbColumnCodec.AreaTypeCodec
 import dev.openrune.types.dbcol.DbColumnCodec.ComponentTypeCodec
 import dev.openrune.types.dbcol.DbColumnCodec.CoordGridCodec

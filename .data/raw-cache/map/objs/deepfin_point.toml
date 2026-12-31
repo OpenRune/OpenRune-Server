@@ -14,3 +14,6 @@ coords = "0_30_43_18_6"
 obj = "obj.iron_pickaxe"
 coords = "0_30_43_25_6"
 
+[[spawn]]
+obj = "obj.dwarven_stout"
+coords = "0_30_43_20_5"

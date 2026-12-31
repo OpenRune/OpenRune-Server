@@ -5,6 +5,7 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.api.market)
     implementation(projects.api.objCharges)
     implementation(projects.api.player)
     implementation(projects.api.registry)

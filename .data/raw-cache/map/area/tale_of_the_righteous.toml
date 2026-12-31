@@ -1,0 +1,25 @@
+[[area]]
+name = "Phileas Rimor's House"
+area_id = "area.phileas_rimor_house"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [1541, 3568],
+    [1546, 3568],
+    [1546, 3574],
+    [1541, 3574],
+]
+
+[[area]]
+name = "Quidamortem Cave Ambush"
+area_id = "area.quidamortem_cave_ambush"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [1166, 9947],
+    [1175, 9947],
+    [1175, 9960],
+    [1166, 9960],
+]

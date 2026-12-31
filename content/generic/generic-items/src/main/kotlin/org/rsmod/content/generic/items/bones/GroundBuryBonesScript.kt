@@ -19,7 +19,7 @@ class GroundBuryBonesScript @Inject constructor(private val objRepo: ObjReposito
     override fun ScriptContext.startup() {
         for (dbrow in GROUND_BONES) {
             val row = SkillPrayerRow.getRow(dbrow)
-            onOpObj3(row.item) { bury(it.obj, row.exp.toDouble()) }
+            onOpObj3(row.item) { bury(it.obj, row.exp / 10.0) }
         }
     }
 
