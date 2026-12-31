@@ -149,10 +149,10 @@ internal fun ProtectedAccess.take(obj: String): Boolean {
 }
 
 internal fun ProtectedAccess.showNote(text: List<String>, firstLine: Int) {
-    ifOpenMainModal("interface.note")
     for (line in 1..NOTE_LINES) {
         ifSetText("component.note:line$line", text.getOrElse(line - firstLine) { "" })
     }
+    ifOpenMainModal("interface.note")
 }
 
 private const val NOTE_LINES = 12
