@@ -22,8 +22,10 @@ import org.rsmod.api.table.MusicRow
 import org.rsmod.api.table.hunter.HunterCropCirclesRow
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcUid
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
@@ -50,6 +52,7 @@ constructor(
     private var tick = 0
     private var first = 0
     private var drawer = NpcUid.NULL
+    private val songAfterAreas = mutableSetOf<PlayerUid>()
 
     // UNVERIFIED: that the gate is asleep between a circle's end and the next one's first corner (the wiki has only the words)
     val current: CoordGrid?
@@ -64,15 +67,16 @@ constructor(
         onEvent<GameLifecycle.LateCycle> {
             process(tick % STAY_TICKS)
             tick++
+            playSongAfterAreas()
         }
         // UNVERIFIED: the bounds of 12 fields no recording walks through, and the uncrossed sides of the others (guess)
         // UNVERIFIED: that the song plays on for one who is still there when the circle goes (guess)
         for (field in ROW.fields) {
-            onArea(field.t2) { if (field.t0 == current) music.enterPlace(player, SONG) }
-            onAreaExit(field.t2) { music.exitPlace(player, SONG) }
+            onArea(field.t2) { if (field.t0 == current) songAfterAreas += player.uid }
+            onAreaExit(field.t2) { leave(player) }
         }
-        onArea(ZANARIS_FIELD) { music.enterPlace(player, SONG) }
-        onAreaExit(ZANARIS_FIELD) { music.exitPlace(player, SONG) }
+        onArea(ZANARIS_FIELD) { songAfterAreas += player.uid }
+        onAreaExit(ZANARIS_FIELD) { leave(player) }
         onCommand("cropcircle") {
             requiredRights = Rights.ADMINISTRATOR
             desc = "Move the crop circle to the nearest field, drawn"
@@ -115,6 +119,18 @@ constructor(
         for (player in playerList) {
             if (areas.inArea(area, player.coords)) music.enterPlace(player, SONG)
         }
+    }
+
+    private fun playSongAfterAreas() {
+        for (uid in songAfterAreas) {
+            uid.resolve(playerList)?.let { music.enterPlace(it, SONG) }
+        }
+        songAfterAreas.clear()
+    }
+
+    private fun leave(player: Player) {
+        songAfterAreas -= player.uid
+        music.exitPlace(player, SONG)
     }
 
     private fun step(side: Int, step: Int) {
