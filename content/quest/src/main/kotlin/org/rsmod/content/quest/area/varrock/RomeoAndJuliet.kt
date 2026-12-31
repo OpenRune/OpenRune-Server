@@ -178,9 +178,28 @@ constructor(
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line("I helped Romeo and Juliet fool Juliet's father with a cadava potion, but when Romeo reached the crypt he fell for her cousin Phillipa instead.")
-        }
+        finishedJournal(
+            """
+            I have agreed to find Juliet for Romeo and tell her how he
+            feels. For some reason he can't just do this himself.
+            I found Juliet on the Western edge of Varrock, and told her
+            about Romeo. She gave me a message to take back.
+            I delivered the message to Romeo, and he was sad to hear
+            that Juliet's father opposed their marriage. However, he said
+            that Father Lawrence might be able to overcome this.
+            I found Father Lawrence and he suggested the use of a
+            potion to fool Juliet's father that she is dead so that Romeo
+            and Juliet can be together in peace.
+            I went to the Apothecary regarding making this cadava potion,
+            and he told me to bring him some cadava berries.
+            After the Apothecary made me the potion, I delivered it to
+            Juliet. She asked me to tell Romeo the plan.
+            I told Romeo what was going to happen, but I'm not exactly
+            sure he understood what was happening. Ah well, I was
+            rewarded for all of my help regardless.
+            """,
+            spaced = false,
+        )
 
     private fun stage(player: Player): Int = quest.getQuestStage(player)
 

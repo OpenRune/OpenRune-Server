@@ -1,0 +1,30 @@
+[[varp]]
+id = "varp.gnome_restaurant_cooking_training"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.gnome_restaurant_cocktail_training"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.aluft_minigame"
+scope = "Perm"
+
+[[varp]]
+id = "varp.aluft_minigame_2"
+scope = "Perm"
+
+[[varp]]
+id = "varp.aluft_minigame_start_time"
+scope = "Perm"
+
+[[varp]]
+id = "varp.gnome_cuisine_var"
+scope = "Perm"
+
+[[varp]]
+id = "varp.gnome_recipe_book_open"
+scope = "Temp"
+transmit = "Never"

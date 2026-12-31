@@ -1,0 +1,588 @@
+[[dbtable.collection_log_categories]]
+isServerOnly = true
+
+[columns]
+struct_id = "INT"
+completed_varbit = "VARBIT"
+count_varp_1 = "VARP"
+count_varp_2 = "VARP"
+count_varp_3 = "VARP"
+pb_varp_1 = "VARP"
+pb_varp_2 = "VARP"
+
+[[dbrow.collection_log_category_abyssal_sire]]
+struct_id = 476
+completed_varbit = "varbit.collection_bosses_sire_completed"
+count_varp_1 = "varp.total_abyssalsire_kills"
+
+[[dbrow.collection_log_category_alchemical_hydra]]
+struct_id = 539
+completed_varbit = "varbit.collection_bosses_hydra_boss_completed"
+count_varp_1 = "varp.total_hydraboss_kills"
+
+[[dbrow.collection_log_category_amoxliatl]]
+struct_id = 1016
+completed_varbit = "varbit.collection_bosses_amoxliatl_completed"
+count_varp_1 = "varp.total_amoxliatl_kills"
+
+[[dbrow.collection_log_category_araxxor]]
+struct_id = 995
+completed_varbit = "varbit.collection_bosses_araxxor_completed"
+count_varp_1 = "varp.total_araxxor_kills"
+
+[[dbrow.collection_log_category_barrows_chests]]
+struct_id = 477
+completed_varbit = "varbit.collection_bosses_barrows_completed"
+count_varp_1 = "varp.total_barrows_chests"
+
+[[dbrow.collection_log_category_brutus]]
+struct_id = 6413
+completed_varbit = "varbit.collection_bosses_cowboss_completed"
+count_varp_1 = "varp.total_cowboss_kills"
+
+[[dbrow.collection_log_category_bryophyta]]
+struct_id = 478
+completed_varbit = "varbit.collection_bosses_bryophyta_completed"
+count_varp_1 = "varp.total_bryophyta_kills"
+
+[[dbrow.collection_log_category_callisto_and_artio]]
+struct_id = 479
+completed_varbit = "varbit.collection_bosses_callisto_completed"
+count_varp_1 = "varp.total_artio_kills"
+count_varp_2 = "varp.total_callisto_kills"
+
+[[dbrow.collection_log_category_cerberus]]
+struct_id = 480
+completed_varbit = "varbit.collection_bosses_cerberus_completed"
+count_varp_1 = "varp.total_cerberus_kills"
+
+[[dbrow.collection_log_category_chaos_elemental]]
+struct_id = 481
+completed_varbit = "varbit.collection_bosses_elemental_completed"
+count_varp_1 = "varp.total_chaosele_kills"
+
+[[dbrow.collection_log_category_chaos_fanatic]]
+struct_id = 482
+completed_varbit = "varbit.collection_bosses_fanatic_completed"
+count_varp_1 = "varp.total_chaosfanatic_kills"
+
+[[dbrow.collection_log_category_commander_zilyana]]
+struct_id = 483
+completed_varbit = "varbit.collection_bosses_saradomin_completed"
+count_varp_1 = "varp.total_saradomin_kills"
+
+[[dbrow.collection_log_category_corporeal_beast]]
+struct_id = 484
+completed_varbit = "varbit.collection_bosses_corp_completed"
+count_varp_1 = "varp.total_corp_kills"
+
+[[dbrow.collection_log_category_crazy_archaeologist]]
+struct_id = 485
+completed_varbit = "varbit.collection_bosses_arch_completed"
+count_varp_1 = "varp.total_crazyarchaeologist_kills"
+
+[[dbrow.collection_log_category_dagannoth_kings]]
+struct_id = 486
+completed_varbit = "varbit.collection_bosses_dagannoth_completed"
+count_varp_1 = "varp.total_supreme_kills"
+count_varp_2 = "varp.total_prime_kills"
+count_varp_3 = "varp.total_rex_kills"
+
+[[dbrow.collection_log_category_deranged_archaeologist]]
+struct_id = 4867
+completed_varbit = "varbit.collection_bosses_deranged_archaeologist_completed"
+count_varp_1 = "varp.total_derangedarchaeologist_kills"
+
+[[dbrow.collection_log_category_doom_of_mokhaiotl]]
+struct_id = 5029
+completed_varbit = "varbit.collection_bosses_dom_completed"
+count_varp_1 = "varp.total_dom_levels"
+count_varp_2 = "varp.dom_level_8_plus_completions"
+count_varp_3 = "varp.dom_deepest_level"
+
+[[dbrow.collection_log_category_duke_sucellus]]
+struct_id = 4652
+completed_varbit = "varbit.collection_bosses_duke_completed"
+count_varp_1 = "varp.total_duke_sucellus_kills"
+
+[[dbrow.collection_log_category_the_fight_caves]]
+struct_id = 500
+completed_varbit = "varbit.collection_bosses_fight_completed"
+count_varp_1 = "varp.total_jad_kills"
+
+[[dbrow.collection_log_category_fortis_colosseum]]
+struct_id = 909
+completed_varbit = "varbit.collection_bosses_colosseum_completed"
+count_varp_1 = "varp.total_sol_kills"
+
+[[dbrow.collection_log_category_the_gauntlet]]
+struct_id = 605
+completed_varbit = "varbit.collection_bosses_gauntlet_completed"
+count_varp_1 = "varp.total_completed_gauntlet_hm"
+count_varp_2 = "varp.total_completed_gauntlet"
+
+[[dbrow.collection_log_category_general_graardor]]
+struct_id = 487
+completed_varbit = "varbit.collection_bosses_bandos_completed"
+count_varp_1 = "varp.total_bandos_kills"
+
+[[dbrow.collection_log_category_giant_mole]]
+struct_id = 488
+completed_varbit = "varbit.collection_bosses_mole_completed"
+count_varp_1 = "varp.total_mole_kills"
+
+[[dbrow.collection_log_category_grotesque_guardians]]
+struct_id = 489
+completed_varbit = "varbit.collection_bosses_gargoyle_completed"
+count_varp_1 = "varp.total_gargboss_kills"
+
+[[dbrow.collection_log_category_hespori]]
+struct_id = 541
+completed_varbit = "varbit.collection_bosses_hespori_completed"
+count_varp_1 = "varp.total_hespori_kills"
+
+[[dbrow.collection_log_category_the_hueycoatl]]
+struct_id = 1015
+completed_varbit = "varbit.collection_bosses_hueycoatl_completed"
+count_varp_1 = "varp.total_huey_kills"
+
+[[dbrow.collection_log_category_the_inferno]]
+struct_id = 499
+completed_varbit = "varbit.collection_bosses_inferno_completed"
+count_varp_1 = "varp.total_zuk_kills"
+
+[[dbrow.collection_log_category_kalphite_queen]]
+struct_id = 490
+completed_varbit = "varbit.collection_bosses_kalphite_completed"
+count_varp_1 = "varp.total_kalphite_kills"
+
+[[dbrow.collection_log_category_king_black_dragon]]
+struct_id = 491
+completed_varbit = "varbit.collection_bosses_dragon_completed"
+count_varp_1 = "varp.total_kbd_kills"
+
+[[dbrow.collection_log_category_kraken]]
+struct_id = 492
+completed_varbit = "varbit.collection_bosses_kraken_completed"
+count_varp_1 = "varp.total_kraken_boss_kills"
+
+[[dbrow.collection_log_category_kree_arra]]
+struct_id = 493
+completed_varbit = "varbit.collection_bosses_armadyl_completed"
+count_varp_1 = "varp.total_armadyl_kills"
+
+[[dbrow.collection_log_category_k_ril_tsutsaroth]]
+struct_id = 494
+completed_varbit = "varbit.collection_bosses_zamorak_completed"
+count_varp_1 = "varp.total_zamorak_kills"
+
+[[dbrow.collection_log_category_the_leviathan]]
+struct_id = 4655
+completed_varbit = "varbit.collection_bosses_leviathan_completed"
+count_varp_1 = "varp.total_leviathan_kills"
+
+[[dbrow.collection_log_category_the_mad_angel]]
+struct_id = 1203
+completed_varbit = "varbit.collection_bosses_mad_angel_completed"
+count_varp_1 = "varp.total_mad_angel_kills"
+
+[[dbrow.collection_log_category_maggot_king]]
+struct_id = 1189
+completed_varbit = "varbit.collection_bosses_maggotking_completed"
+count_varp_1 = "varp.total_maggot_king_kills"
+
+[[dbrow.collection_log_category_moons_of_peril]]
+struct_id = 910
+completed_varbit = "varbit.collection_bosses_perilous_moons_completed"
+
+[[dbrow.collection_log_category_nex]]
+struct_id = 3769
+completed_varbit = "varbit.collection_bosses_nex_completed"
+count_varp_1 = "varp.total_nex_kills"
+
+[[dbrow.collection_log_category_the_nightmare]]
+struct_id = 1263
+completed_varbit = "varbit.collection_bosses_nightmare_completed"
+count_varp_1 = "varp.total_nightmare_kills"
+count_varp_2 = "varp.total_nightmare_challenge_kills"
+
+[[dbrow.collection_log_category_obor]]
+struct_id = 495
+completed_varbit = "varbit.collection_bosses_obor_completed"
+count_varp_1 = "varp.total_hillgiant_boss_kills"
+
+[[dbrow.collection_log_category_phantom_muspah]]
+struct_id = 4455
+completed_varbit = "varbit.collection_bosses_muspah_completed"
+count_varp_1 = "varp.total_muspah_kills"
+
+[[dbrow.collection_log_category_royal_titans]]
+struct_id = 1743
+completed_varbit = "varbit.collection_bosses_royal_titans_completed"
+count_varp_1 = "varp.total_royal_titan_kills"
+
+[[dbrow.collection_log_category_sarachnis]]
+struct_id = 601
+completed_varbit = "varbit.collection_bosses_sarachnis_completed"
+count_varp_1 = "varp.total_sarachnis_kills"
+
+[[dbrow.collection_log_category_scorpia]]
+struct_id = 496
+completed_varbit = "varbit.collection_bosses_scorpia_completed"
+count_varp_1 = "varp.total_scorpia_kills"
+
+[[dbrow.collection_log_category_scurrius]]
+struct_id = 777
+completed_varbit = "varbit.collection_bosses_rat_boss_completed"
+count_varp_1 = "varp.total_rat_boss_kills"
+
+[[dbrow.collection_log_category_shellbane_gryphon]]
+struct_id = 6337
+completed_varbit = "varbit.collection_bosses_gryphon_boss_completed"
+count_varp_1 = "varp.total_gryphon_boss_kills"
+
+[[dbrow.collection_log_category_skotizo]]
+struct_id = 497
+completed_varbit = "varbit.collection_bosses_skotizo_completed"
+count_varp_1 = "varp.total_cata_boss_kills"
+
+[[dbrow.collection_log_category_tempoross]]
+struct_id = 2867
+completed_varbit = "varbit.collection_bosses_tempoross_completed"
+count_varp_1 = "varp.total_tempoross_kills"
+
+[[dbrow.collection_log_category_thermonuclear_smoke_devil]]
+struct_id = 498
+completed_varbit = "varbit.collection_bosses_smoke_completed"
+count_varp_1 = "varp.total_thermy_kills"
+
+[[dbrow.collection_log_category_vardorvis]]
+struct_id = 4653
+completed_varbit = "varbit.collection_bosses_vardorvis_completed"
+count_varp_1 = "varp.total_vardorvis_kills"
+
+[[dbrow.collection_log_category_venenatis_and_spindel]]
+struct_id = 501
+completed_varbit = "varbit.collection_bosses_venenatis_completed"
+count_varp_1 = "varp.total_spindel_kills"
+count_varp_2 = "varp.total_venenatis_kills"
+
+[[dbrow.collection_log_category_vet_ion_and_calvar_ion]]
+struct_id = 502
+completed_varbit = "varbit.collection_bosses_vetion_completed"
+count_varp_1 = "varp.total_calvarion_kills"
+count_varp_2 = "varp.total_vetion_kills"
+
+[[dbrow.collection_log_category_vorkath]]
+struct_id = 503
+completed_varbit = "varbit.collection_bosses_vorkath_completed"
+count_varp_1 = "varp.total_vorkath_kills"
+
+[[dbrow.collection_log_category_the_whisperer]]
+struct_id = 4654
+completed_varbit = "varbit.collection_bosses_whisperer_completed"
+count_varp_1 = "varp.total_whisperer_kills"
+
+[[dbrow.collection_log_category_wintertodt]]
+struct_id = 504
+completed_varbit = "varbit.collection_bosses_wintertodt_completed"
+count_varp_1 = "varp.total_wintertodt_kills"
+
+[[dbrow.collection_log_category_yama]]
+struct_id = 4736
+completed_varbit = "varbit.collection_bosses_yama_completed"
+count_varp_1 = "varp.total_yama_kills"
+
+[[dbrow.collection_log_category_zalcano]]
+struct_id = 604
+completed_varbit = "varbit.collection_bosses_zalcano_completed"
+count_varp_1 = "varp.total_zalcano_kills"
+
+[[dbrow.collection_log_category_zulrah]]
+struct_id = 505
+completed_varbit = "varbit.collection_bosses_zulrah_completed"
+count_varp_1 = "varp.total_snakeboss_kills"
+
+[[dbrow.collection_log_category_chambers_of_xeric]]
+struct_id = 507
+completed_varbit = "varbit.collection_raids_cox_completed"
+count_varp_1 = "varp.total_completed_xericchambers_challenge"
+count_varp_2 = "varp.total_completed_xericchambers"
+
+[[dbrow.collection_log_category_theatre_of_blood]]
+struct_id = 506
+completed_varbit = "varbit.collection_raids_tob_completed"
+count_varp_1 = "varp.total_completed_theatreofblood"
+count_varp_2 = "varp.total_completed_theatreofblood_story"
+count_varp_3 = "varp.total_completed_theatreofblood_hard"
+
+[[dbrow.collection_log_category_tombs_of_amascut]]
+struct_id = 4378
+completed_varbit = "varbit.collection_raids_toa_completed"
+count_varp_1 = "varp.total_completed_tombsofamascut"
+count_varp_2 = "varp.total_completed_tombsofamascut_entry"
+count_varp_3 = "varp.total_completed_tombsofamascut_expert"
+
+[[dbrow.collection_log_category_beginner_treasure_trails]]
+struct_id = 593
+completed_varbit = "varbit.collection_clues_beginner_completed"
+count_varp_1 = "varp.trail_completed_beginner"
+
+[[dbrow.collection_log_category_easy_treasure_trails]]
+struct_id = 508
+completed_varbit = "varbit.collection_clues_easy_completed"
+count_varp_1 = "varp.trail_completed_easy"
+
+[[dbrow.collection_log_category_medium_treasure_trails]]
+struct_id = 509
+completed_varbit = "varbit.collection_clues_medium_completed"
+count_varp_1 = "varp.trail_completed_medium"
+
+[[dbrow.collection_log_category_hard_treasure_trails]]
+struct_id = 510
+completed_varbit = "varbit.collection_clues_hard_completed"
+count_varp_1 = "varp.trail_completed_hard"
+
+[[dbrow.collection_log_category_elite_treasure_trails]]
+struct_id = 511
+completed_varbit = "varbit.collection_clues_elite_completed"
+count_varp_1 = "varp.trail_completed_elite"
+
+[[dbrow.collection_log_category_master_treasure_trails]]
+struct_id = 512
+completed_varbit = "varbit.collection_clues_master_completed"
+count_varp_1 = "varp.trail_completed_master"
+
+[[dbrow.collection_log_category_hard_treasure_trails_rare]]
+struct_id = 2869
+completed_varbit = "varbit.collection_clues_hard_megarare_completed"
+
+[[dbrow.collection_log_category_elite_treasure_trails_rare]]
+struct_id = 2870
+completed_varbit = "varbit.collection_clues_elite_megarare_completed"
+
+[[dbrow.collection_log_category_master_treasure_trails_rare]]
+struct_id = 2871
+completed_varbit = "varbit.collection_clues_master_megarare_completed"
+
+[[dbrow.collection_log_category_shared_treasure_trail_rewards]]
+struct_id = 513
+completed_varbit = "varbit.collection_clues_shared_completed"
+
+[[dbrow.collection_log_category_scroll_cases]]
+struct_id = 4874
+completed_varbit = "varbit.collection_clues_scroll_cases_completed"
+
+[[dbrow.collection_log_category_barbarian_assault]]
+struct_id = 516
+completed_varbit = "varbit.collection_minigames_ba_completed"
+
+[[dbrow.collection_log_category_barracuda_trials]]
+struct_id = 6338
+completed_varbit = "varbit.collection_minigames_barracuda_trials_completed"
+
+[[dbrow.collection_log_category_brimhaven_agility_arena]]
+struct_id = 2873
+completed_varbit = "varbit.collection_other_brimhaven_agility_completed"
+
+[[dbrow.collection_log_category_castle_wars]]
+struct_id = 514
+completed_varbit = "varbit.collection_minigames_castle_completed"
+
+[[dbrow.collection_log_category_fishing_trawler]]
+struct_id = 520
+completed_varbit = "varbit.collection_minigames_trawler_completed"
+
+[[dbrow.collection_log_category_giants_foundry]]
+struct_id = 4359
+completed_varbit = "varbit.collection_minigames_giantsfoundry_completed"
+
+[[dbrow.collection_log_category_gnome_restaurant]]
+struct_id = 521
+completed_varbit = "varbit.collection_minigames_gnome_completed"
+
+[[dbrow.collection_log_category_guardians_of_the_rift]]
+struct_id = 4274
+completed_varbit = "varbit.collection_minigames_gotr_completed"
+count_varp_1 = "varp.total_gotr_kills"
+
+[[dbrow.collection_log_category_hallowed_sepulchre]]
+struct_id = 1279
+completed_varbit = "varbit.collection_minigames_hallowed_sepulchre_completed"
+
+[[dbrow.collection_log_category_last_man_standing]]
+struct_id = 1720
+completed_varbit = "varbit.collection_minigames_lms_completed"
+
+[[dbrow.collection_log_category_magic_training_arena]]
+struct_id = 515
+completed_varbit = "varbit.collection_minigames_mta_completed"
+
+[[dbrow.collection_log_category_mahogany_homes]]
+struct_id = 1689
+completed_varbit = "varbit.collection_minigames_constructioncontracts_completed"
+
+[[dbrow.collection_log_category_mastering_mixology]]
+struct_id = 1017
+completed_varbit = "varbit.collection_minigames_mastering_mixology_completed"
+
+[[dbrow.collection_log_category_pest_control]]
+struct_id = 518
+completed_varbit = "varbit.collection_minigames_pest_completed"
+
+[[dbrow.collection_log_category_rogues_den]]
+struct_id = 522
+completed_varbit = "varbit.collection_minigames_rogues_completed"
+
+[[dbrow.collection_log_category_shades_of_mort_ton]]
+struct_id = 517
+completed_varbit = "varbit.collection_minigames_shades_completed"
+
+[[dbrow.collection_log_category_soul_wars]]
+struct_id = 2825
+completed_varbit = "varbit.collection_minigames_soul_wars_completed"
+
+[[dbrow.collection_log_category_temple_trekking]]
+struct_id = 519
+completed_varbit = "varbit.collection_minigames_temple_completed"
+
+[[dbrow.collection_log_category_tithe_farm]]
+struct_id = 524
+completed_varbit = "varbit.collection_minigames_tithe_completed"
+
+[[dbrow.collection_log_category_trouble_brewing]]
+struct_id = 523
+completed_varbit = "varbit.collection_minigames_brewing_completed"
+
+[[dbrow.collection_log_category_vale_totems]]
+struct_id = 5055
+completed_varbit = "varbit.collection_other_vale_totems_completed"
+
+[[dbrow.collection_log_category_volcanic_mine]]
+struct_id = 2872
+completed_varbit = "varbit.collection_other_volcanic_mine_completed"
+
+[[dbrow.collection_log_category_aerial_fishing]]
+struct_id = 540
+completed_varbit = "varbit.collection_other_aerial_fishing_completed"
+
+[[dbrow.collection_log_category_all_pets]]
+struct_id = 535
+completed_varbit = "varbit.collection_other_pets_completed"
+
+[[dbrow.collection_log_category_boat_paints]]
+struct_id = 6342
+completed_varbit = "varbit.collection_other_sailing_paint_completed"
+
+[[dbrow.collection_log_category_camdozaal]]
+struct_id = 2885
+completed_varbit = "varbit.collection_other_camdozaal_completed"
+
+[[dbrow.collection_log_category_champion_s_challenge]]
+struct_id = 528
+completed_varbit = "varbit.collection_other_champions_completed"
+
+[[dbrow.collection_log_category_chompy_bird_hunting]]
+struct_id = 537
+completed_varbit = "varbit.collection_other_chompy_completed"
+
+[[dbrow.collection_log_category_colossal_wyrm_agility]]
+struct_id = 1018
+completed_varbit = "varbit.collection_other_colossal_wyrm_agility_completed"
+
+[[dbrow.collection_log_category_creature_creation]]
+struct_id = 546
+completed_varbit = "varbit.collection_other_creature_creation_completed"
+
+[[dbrow.collection_log_category_cyclopes]]
+struct_id = 532
+completed_varbit = "varbit.collection_other_cyclopes_completed"
+
+[[dbrow.collection_log_category_elder_chaos_druids]]
+struct_id = 533
+completed_varbit = "varbit.collection_other_chaos_completed"
+
+[[dbrow.collection_log_category_forestry]]
+struct_id = 4553
+completed_varbit = "varbit.collection_other_forestry_completed"
+
+[[dbrow.collection_log_category_fossil_island_notes]]
+struct_id = 548
+completed_varbit = "varbit.collection_other_fossil_notes_completed"
+
+[[dbrow.collection_log_category_glough_s_experiments]]
+struct_id = 526
+completed_varbit = "varbit.collection_other_gorillas_completed"
+count_varp_1 = "varp.kc_demonic_gorilla"
+
+[[dbrow.collection_log_category_hunter_guild]]
+struct_id = 911
+completed_varbit = "varbit.collection_other_hunter_guild_completed"
+
+[[dbrow.collection_log_category_lost_schematics]]
+struct_id = 6339
+completed_varbit = "varbit.collection_other_lost_schematics_completed"
+
+[[dbrow.collection_log_category_monkey_backpacks]]
+struct_id = 1397
+completed_varbit = "varbit.collection_other_monkey_backpack_completed"
+
+[[dbrow.collection_log_category_motherlode_mine]]
+struct_id = 530
+completed_varbit = "varbit.collection_other_motherlode_completed"
+
+[[dbrow.collection_log_category_my_notes]]
+struct_id = 549
+completed_varbit = "varbit.collection_other_barbarian_notes_completed"
+
+[[dbrow.collection_log_category_ocean_encounters]]
+struct_id = 6340
+completed_varbit = "varbit.collection_other_ocean_encounters_completed"
+
+[[dbrow.collection_log_category_random_events]]
+struct_id = 538
+completed_varbit = "varbit.collection_other_random_completed"
+
+[[dbrow.collection_log_category_revenants]]
+struct_id = 525
+completed_varbit = "varbit.collection_other_revenants_completed"
+
+[[dbrow.collection_log_category_rooftop_agility]]
+struct_id = 547
+completed_varbit = "varbit.collection_other_rooftop_completed"
+
+[[dbrow.collection_log_category_sailing_miscellaneous]]
+struct_id = 6343
+completed_varbit = "varbit.collection_other_sailing_misc_completed"
+
+[[dbrow.collection_log_category_sea_treasures]]
+struct_id = 6341
+completed_varbit = "varbit.collection_other_sea_treasures_completed"
+
+[[dbrow.collection_log_category_shayzien_armour]]
+struct_id = 531
+completed_varbit = "varbit.collection_other_shayzien_completed"
+
+[[dbrow.collection_log_category_shooting_stars]]
+struct_id = 2858
+completed_varbit = "varbit.collection_other_star_completed"
+
+[[dbrow.collection_log_category_skilling_pets]]
+struct_id = 529
+completed_varbit = "varbit.collection_other_skilling_completed"
+
+[[dbrow.collection_log_category_slayer]]
+struct_id = 527
+completed_varbit = "varbit.collection_other_slayer_completed"
+
+[[dbrow.collection_log_category_tormented_demons]]
+struct_id = 969
+completed_varbit = "varbit.collection_other_tormented_demons_completed"
+
+[[dbrow.collection_log_category_tzhaar]]
+struct_id = 536
+completed_varbit = "varbit.collection_other_tzhaar_completed"
+
+[[dbrow.collection_log_category_miscellaneous]]
+struct_id = 534
+completed_varbit = "varbit.collection_other_misc_completed"

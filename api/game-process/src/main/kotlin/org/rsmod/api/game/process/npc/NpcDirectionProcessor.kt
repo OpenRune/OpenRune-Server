@@ -18,6 +18,7 @@ public class NpcDirectionProcessor
 constructor(private val playerList: PlayerList, private val npcList: NpcList) {
     public fun process(npc: Npc) {
         val direction = npc.facedDirection() ?: npc.stepDirection() ?: return
+        npc.facingDirection = direction
         npc.infoProtocol.setDirection(direction.id)
     }
 

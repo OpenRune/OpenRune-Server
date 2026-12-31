@@ -1,0 +1,8 @@
+[[npc]]
+id = "npc.hunting_weapon_designer"
+inherit = "npc.hunting_weapon_designer"
+
+[npc.params]
+"param.shop_sell_percentage" = 1000
+"param.shop_buy_percentage" = 200
+"param.shop_change_percentage" = 20

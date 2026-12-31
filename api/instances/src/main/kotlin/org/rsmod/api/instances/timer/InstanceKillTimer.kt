@@ -49,14 +49,14 @@ internal object InstanceKillTimer {
         val varp = session.spec.bestTimeVarp
         val improved =
             if (varp == null) {
-                player.recordInstanceKillBest(session.key, elapsedTicks)
+                player.recordInstanceKillBest(session.bestTimeKey, elapsedTicks)
             } else {
                 val previous = player.vars[varp]
                 (previous == 0 || elapsedTicks < previous).also {
                     if (it) VarPlayerIntMapSetter.set(player, varp, elapsedTicks)
                 }
             }
-        val bestTicks = if (varp == null) player.instanceKillBest(session.key) else player.vars[varp]
+        val bestTicks = if (varp == null) player.instanceKillBest(session.bestTimeKey) else player.vars[varp]
         val best = bestTicks?.let { formatDuration(it, precise) }
 
         val message =

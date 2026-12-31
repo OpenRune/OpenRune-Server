@@ -1,0 +1,358 @@
+[[dbtable.hunter_trap_creatures]]
+isServerOnly = true
+
+[columns]
+trap = "DBROW"
+name = "STRING"
+npc = "NPC"
+level = "INT"
+xp_tenths = "INT"
+trapping_locs = "LOC"
+full_loc = "LOC"
+loot = [
+    "OBJ",
+    "INT",
+    "INT",
+]
+low = "INT"
+high = "INT"
+respawn_ticks = "INT"
+approach_seq = "SEQ"
+bait = "OBJ"
+pet = "OBJ"
+pet_base = { type = "INT", default = 0 }
+bait_leftover = "OBJ"
+quest = { type = "STRING", default = "" }
+caught_text = "STRING"
+backoff_seq = "SEQ"
+
+[[dbrow.hunter_trap_creature_crimson_swift]]
+trap = "dbrow.hunter_trap_bird_snare"
+name = "crimson swift"
+npc = "npc.hunting_bird_jungle"
+level = 1
+xp_tenths = 340
+trapping_locs = "loc.hunting_ojibway_trap_trapping_jungle"
+full_loc = "loc.hunting_ojibway_trap_full_jungle"
+loot = [
+    ["obj.bones", 1, 1],
+    ["obj.hunting_jungle_feather", 5, 10],
+    ["obj.spit_raw_bird_meat", 1, 1],
+]
+low = 100
+high = 420
+respawn_ticks = 6
+approach_seq = "seq.bird_landontrap"
+caught_text = "You've caught a crimson swift."
+
+[[dbrow.hunter_trap_creature_golden_warbler]]
+trap = "dbrow.hunter_trap_bird_snare"
+name = "golden warbler"
+npc = "npc.hunting_bird_desert"
+level = 5
+xp_tenths = 470
+trapping_locs = "loc.hunting_ojibway_trap_trapping_desert"
+full_loc = "loc.hunting_ojibway_trap_full_desert"
+loot = [
+    ["obj.bones", 1, 1],
+    ["obj.hunting_desert_feather", 5, 10],
+    ["obj.spit_raw_bird_meat", 1, 1],
+]
+low = 92
+high = 400
+respawn_ticks = 6
+approach_seq = "seq.bird_landontrap"
+caught_text = "You've caught a golden warbler."
+
+[[dbrow.hunter_trap_creature_copper_longtail]]
+trap = "dbrow.hunter_trap_bird_snare"
+name = "copper longtail"
+npc = "npc.hunting_bird_woodland"
+level = 9
+xp_tenths = 612
+trapping_locs = "loc.hunting_ojibway_trap_trapping_woodland"
+full_loc = "loc.hunting_ojibway_trap_full_woodland"
+loot = [
+    ["obj.bones", 1, 1],
+    ["obj.hunting_woodland_feather", 5, 10],
+    ["obj.spit_raw_bird_meat", 1, 1],
+]
+low = 85
+high = 390
+respawn_ticks = 6
+approach_seq = "seq.bird_landontrap"
+caught_text = "You've caught a copper longtail."
+
+[[dbrow.hunter_trap_creature_cerulean_twitch]]
+trap = "dbrow.hunter_trap_bird_snare"
+name = "cerulean twitch"
+npc = "npc.hunting_bird_polar"
+level = 11
+xp_tenths = 645
+trapping_locs = "loc.hunting_ojibway_trap_trapping_polar"
+full_loc = "loc.hunting_ojibway_trap_full_polar"
+loot = [
+    ["obj.bones", 1, 1],
+    ["obj.hunting_polar_feather", 5, 10],
+    ["obj.spit_raw_bird_meat", 1, 1],
+]
+low = 82
+high = 380
+respawn_ticks = 6
+approach_seq = "seq.bird_landontrap"
+caught_text = "You've caught a cerulean twitch."
+
+[[dbrow.hunter_trap_creature_tropical_wagtail]]
+trap = "dbrow.hunter_trap_bird_snare"
+name = "tropical wagtail"
+npc = "npc.multicoloured_bird"
+level = 19
+xp_tenths = 952
+trapping_locs = "loc.hunting_ojibway_trap_trapping_coloured"
+full_loc = "loc.hunting_ojibway_trap_full_coloured"
+loot = [
+    ["obj.bones", 1, 1],
+    ["obj.hunting_stripy_bird_feather", 5, 10],
+    ["obj.spit_raw_bird_meat", 1, 1],
+]
+low = 75
+high = 370
+respawn_ticks = 6
+approach_seq = "seq.bird_landontrap"
+caught_text = "You've caught a tropical wagtail."
+
+[[dbrow.hunter_trap_creature_ferret]]
+trap = "dbrow.hunter_trap_box_trap"
+name = "ferret"
+npc = "npc.hunting_ferret"
+level = 27
+xp_tenths = 1152
+trapping_locs = [
+    "loc.hunting_boxtrap_trapping_ferret_n",
+    "loc.hunting_boxtrap_trapping_ferret_e",
+    "loc.hunting_boxtrap_trapping_ferret_s",
+    "loc.hunting_boxtrap_trapping_ferret_w",
+]
+full_loc = "loc.hunting_boxtrap_full_ferret"
+loot = [
+    "obj.hunting_ferret",
+    1,
+    1,
+]
+low = 15
+high = 335
+respawn_ticks = 6
+approach_seq = "seq.hunting_ferret_approaching"
+caught_text = "You've caught a ferret."
+backoff_seq = "seq.hunting_ferret_backoff"
+
+[[dbrow.hunter_trap_creature_jerboa]]
+trap = "dbrow.hunter_trap_box_trap"
+name = "embertailed jerboa"
+npc = "npc.varlamore_hunterjerboa01"
+level = 39
+xp_tenths = 1370
+trapping_locs = [
+    "loc.hunting_boxtrap_trapping_jerboa_n",
+    "loc.hunting_boxtrap_trapping_jerboa_e",
+    "loc.hunting_boxtrap_trapping_jerboa_s",
+    "loc.hunting_boxtrap_trapping_jerboa_w",
+]
+full_loc = "loc.hunting_boxtrap_full_jerboa"
+loot = [
+    "obj.hunting_jerboa_tail",
+    1,
+    1,
+]
+low = 120
+high = 290
+respawn_ticks = 49
+approach_seq = "seq.jerboa_approach"
+caught_text = "You've caught an embertailed jerboa... or maybe not."
+backoff_seq = "seq.jerboa_backoff"
+
+[[dbrow.hunter_trap_creature_chinchompa]]
+trap = "dbrow.hunter_trap_box_trap"
+name = "chinchompa"
+npc = "npc.hunting_chinchompa"
+level = 53
+xp_tenths = 1984
+trapping_locs = [
+    "loc.hunting_boxtrap_trapping_chinchompa_n",
+    "loc.hunting_boxtrap_trapping_chinchompa_e",
+    "loc.hunting_boxtrap_trapping_chinchompa_s",
+    "loc.hunting_boxtrap_trapping_chinchompa_w",
+]
+full_loc = "loc.hunting_boxtrap_full_chinchompa"
+loot = [
+    "obj.chinchompa_captured",
+    1,
+    1,
+]
+low = 6
+high = 268
+respawn_ticks = 6
+approach_seq = "seq.hunting_chinchompa_approaching"
+bait = "obj.bowl_spicytomato"
+pet = "obj.skillpethunter_grey"
+pet_base = 131395
+bait_leftover = "obj.bowl_empty"
+caught_text = "You've caught a chinchompa."
+backoff_seq = "seq.hunting_chinchompa_backoff"
+
+[[dbrow.hunter_trap_creature_chinchompa_big]]
+trap = "dbrow.hunter_trap_box_trap"
+name = "carnivorous chinchompa"
+npc = "npc.hunting_chinchompa_big"
+level = 63
+xp_tenths = 2650
+trapping_locs = [
+    "loc.hunting_boxtrap_trapping_chinchompa_big_n",
+    "loc.hunting_boxtrap_trapping_chinchompa_big_e",
+    "loc.hunting_boxtrap_trapping_chinchompa_big_s",
+    "loc.hunting_boxtrap_trapping_chinchompa_big_w",
+]
+full_loc = "loc.hunting_boxtrap_full_chinchompa_big"
+loot = [
+    "obj.chinchompa_big_captured",
+    1,
+    1,
+]
+low = -78
+high = 228
+respawn_ticks = 6
+approach_seq = "seq.hunting_chinchompa_approaching"
+bait = "obj.bowl_spicymeat"
+pet = "obj.skillpethunter_red"
+pet_base = 98373
+bait_leftover = "obj.bowl_empty"
+caught_text = "You've caught a carnivorous chinchompa."
+backoff_seq = "seq.hunting_chinchompa_backoff"
+
+[[dbrow.hunter_trap_creature_chinchompa_black]]
+trap = "dbrow.hunter_trap_box_trap"
+name = "black chinchompa"
+npc = "npc.hunting_chinchompa_black"
+level = 73
+xp_tenths = 3150
+trapping_locs = [
+    "loc.hunting_boxtrap_trapping_chinchompa_black_n",
+    "loc.hunting_boxtrap_trapping_chinchompa_black_e",
+    "loc.hunting_boxtrap_trapping_chinchompa_black_s",
+    "loc.hunting_boxtrap_trapping_chinchompa_black_w",
+]
+full_loc = "loc.hunting_boxtrap_full_chinchompa_black"
+loot = [
+    "obj.chinchompa_black",
+    1,
+    1,
+]
+low = -78
+high = 228
+respawn_ticks = 6
+approach_seq = "seq.hunting_chinchompa_approaching"
+bait = "obj.bowl_spicymeat"
+pet = "obj.skillpethunter_black"
+pet_base = 82758
+bait_leftover = "obj.bowl_empty"
+caught_text = "You've caught a black chinchompa."
+backoff_seq = "seq.hunting_chinchompa_backoff"
+
+[[dbrow.hunter_trap_creature_letvek]]
+trap = "dbrow.hunter_trap_box_trap"
+name = "letvek"
+npc = "npc.hunting_letvek"
+level = 76
+xp_tenths = 2085
+trapping_locs = [
+    "loc.hunting_boxtrap_trapping_letvek_n",
+    "loc.hunting_boxtrap_trapping_letvek_e",
+    "loc.hunting_boxtrap_trapping_letvek_s",
+    "loc.hunting_boxtrap_trapping_letvek_w",
+]
+full_loc = "loc.hunting_boxtrap_full_letvek"
+loot = [
+    "obj.letvek",
+    1,
+    1,
+]
+low = -78
+high = 228
+respawn_ticks = 6
+approach_seq = "seq.npc_letvek_approach"
+quest = "quest_bloodmoonrises"
+caught_text = "You've caught a letvek."
+backoff_seq = "seq.npc_letvek_backoff"
+
+[[dbrow.hunter_trap_creature_imp]]
+trap = "dbrow.hunter_trap_magic_box"
+name = "imp"
+npc = "npc.imp"
+level = 71
+xp_tenths = 4500
+trapping_locs = "loc.hunting_imptrap_trapping"
+full_loc = "loc.hunting_imptrap_full"
+loot = [
+    "obj.magic_imp_box_full",
+    1,
+    1,
+]
+low = 0
+high = 197
+respawn_ticks = 50
+# UNVERIFIED: the animation (guess by name)
+approach_seq = "seq.hunting_imp_caught"
+bait = [
+    "obj.red_bead",
+    "obj.yellow_bead",
+    "obj.black_bead",
+    "obj.white_bead",
+]
+# UNVERIFIED: the words (guess: the box trap's)
+caught_text = "You've caught an imp."
+
+[[dbrow.hunter_trap_creature_godwars_imp]]
+trap = "dbrow.hunter_trap_magic_box"
+name = "imp"
+npc = "npc.godwars_ancient_imp"
+level = 71
+xp_tenths = 4500
+trapping_locs = "loc.hunting_imptrap_trapping"
+full_loc = "loc.hunting_imptrap_full"
+loot = [
+    "obj.magic_imp_box_full",
+    1,
+    1,
+]
+low = 0
+high = 197
+respawn_ticks = 60
+# UNVERIFIED: the animation (guess by name)
+approach_seq = "seq.hunting_imp_caught"
+bait = [
+    "obj.red_bead",
+    "obj.yellow_bead",
+    "obj.black_bead",
+    "obj.white_bead",
+]
+# UNVERIFIED: the words (guess: the box trap's)
+caught_text = "You've caught an imp."
+
+[[dbrow.hunter_trap_creature_white_rabbit]]
+trap = "dbrow.hunter_trap_rabbit_snare"
+name = "white rabbit"
+npc = "npc.hunting_snare_trap_npc"
+level = 27
+xp_tenths = 1440
+trapping_locs = ["loc.hunting_snare_rabbit", "loc.hunting_snare_rabbit_m"]
+full_loc = "loc.hunting_snare_rabbit"
+loot = [
+    ["obj.bones", 1, 1],
+    ["obj.raw_rabbit", 1, 1],
+    ["obj.hunting_rabbit_foot", 1, 1],
+]
+low = 256
+high = 256
+respawn_ticks = 0
+approach_seq = "seq.hunting_snare_capture_rabbit0"
+caught_text = "You've caught a white rabbit."

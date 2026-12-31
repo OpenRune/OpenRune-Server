@@ -15,6 +15,7 @@ public val vegStallDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         locs(
             "loc.misc_veg_market",
             "loc.etc_veg_market",
+            "loc.port_roberts_market_stall_veg",
         ),
     mainTable = rsPlayerWeightedTable(total = 10) {
         name("Veg Stall (Thieving)")

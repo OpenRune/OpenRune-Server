@@ -1,0 +1,100 @@
+[[dbtable.herblore_unfinished]]
+isServerOnly = true
+serializer = "production"
+
+[rules]
+defaultCategory = "Unfinished Potions"
+
+[columns]
+brew_ticks = "INT"
+
+[[dbrow.herblore_guam_unfinished]]
+input = "obj.guam_leaf"
+statReq = ["stat.herblore", 3]
+xp = 2
+output = "obj.guamvial"
+
+[[dbrow.herblore_marrentill_unfinished]]
+input = "obj.marentill"
+statReq = ["stat.herblore", 5]
+xp = 3
+output = "obj.marrentillvial"
+
+[[dbrow.herblore_tarromin_unfinished]]
+input = "obj.tarromin"
+statReq = ["stat.herblore", 11]
+xp = 5
+output = "obj.tarrominvial"
+
+[[dbrow.herblore_harralander_unfinished]]
+input = "obj.harralander"
+statReq = ["stat.herblore", 20]
+xp = 6
+output = "obj.harralandervial"
+
+[[dbrow.herblore_ranarr_unfinished]]
+input = "obj.ranarr_weed"
+statReq = ["stat.herblore", 25]
+xp = 8
+output = "obj.ranarrvial"
+
+[[dbrow.herblore_toadflax_unfinished]]
+input = "obj.toadflax"
+statReq = ["stat.herblore", 30]
+xp = 8
+output = "obj.toadflaxvial"
+
+[[dbrow.herblore_irit_unfinished]]
+input = "obj.irit_leaf"
+statReq = ["stat.herblore", 40]
+xp = 9
+output = "obj.iritvial"
+
+[[dbrow.herblore_avantoe_unfinished]]
+input = "obj.avantoe"
+statReq = ["stat.herblore", 48]
+xp = 10
+output = "obj.avantoevial"
+
+[[dbrow.herblore_kwuarm_unfinished]]
+input = "obj.kwuarm"
+statReq = ["stat.herblore", 54]
+xp = 11
+output = "obj.kwuarmvial"
+
+[[dbrow.herblore_snapdragon_unfinished]]
+input = "obj.snapdragon"
+statReq = ["stat.herblore", 59]
+xp = 12
+output = "obj.snapdragonvial"
+
+[[dbrow.herblore_cadantine_unfinished]]
+input = "obj.cadantine"
+statReq = ["stat.herblore", 65]
+xp = 13
+output = "obj.cadantinevial"
+
+[[dbrow.herblore_lantadyme_unfinished]]
+input = "obj.lantadyme"
+statReq = ["stat.herblore", 67]
+xp = 13
+output = "obj.lantadymevial"
+
+[[dbrow.herblore_dwarf_weed_unfinished]]
+input = "obj.dwarf_weed"
+statReq = ["stat.herblore", 70]
+xp = 13
+output = "obj.dwarfweedvial"
+
+[[dbrow.herblore_torstol_unfinished]]
+input = "obj.torstol"
+statReq = ["stat.herblore", 75]
+xp = 14
+output = "obj.torstolvial"
+
+[[dbrow.herblore_huasca_unfinished]]
+input = "obj.huasca"
+statReq = ["stat.herblore", 58]
+xp = 0
+output = "obj.huascavial"
+brew_ticks = [1, 1]

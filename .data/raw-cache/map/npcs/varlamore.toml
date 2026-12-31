@@ -1538,15 +1538,15 @@ coords = "0_27_47_0_20"
 
 [[spawn]]
 npc = "npc.varlamore_thieving_house_owner_1"
-coords = "0_26_48_10_31"
+coords = "0_26_48_7_19"
 
 [[spawn]]
 npc = "npc.varlamore_thieving_house_owner_2"
-coords = "0_25_48_41_36"
+coords = "0_25_48_37_29"
 
 [[spawn]]
 npc = "npc.varlamore_thieving_house_owner_3"
-coords = "0_25_48_27_40"
+coords = "0_25_48_34_49"
 
 [[spawn]]
 npc = "npc.varlamore_thieving_house_urchin_a"
@@ -1554,7 +1554,7 @@ coords = "0_25_48_32_24"
 
 [[spawn]]
 npc = "npc.varlamore_thieving_house_urchin_b"
-coords = "0_25_48_31_56"
+coords = "0_25_48_31_54"
 
 [[spawn]]
 npc = "npc.varlamore_thieving_house_urchin_c"
