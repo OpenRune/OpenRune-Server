@@ -37,6 +37,27 @@ internal const val NORMAL_WORLD = "normal"
 internal class LocalRecordings(private val dir: Path) {
     fun bin(id: String): Path? = dir.resolve(id).resolve(BIN).takeIf { Files.isRegularFile(it) }
 
+    fun ids(): List<String> =
+        if (!Files.isDirectory(dir)) {
+            emptyList()
+        } else {
+            Files.list(dir).use { files ->
+                files.map { it.fileName.toString() }.filter { bin(it) != null }.toList()
+            }
+        }
+
+    fun binCount(): Int = ids().size
+
+    fun hasLocalRecordings(): Boolean = binCount() > 0
+
+    fun hasFullArchive(): Boolean = binCount() >= FULL_ARCHIVE_BINS
+
+    fun headers(): List<Pair<String, RecordingHeader>> =
+        ids().mapNotNull { id ->
+            val path = bin(id) ?: return@mapNotNull null
+            runCatching { id to header(path) }.getOrNull()
+        }
+
     fun header(bin: Path): RecordingHeader =
         DataInputStream(Files.newInputStream(bin).buffered()).use { input ->
             input.readInt() // header version
@@ -182,6 +203,7 @@ internal class LocalRecordings(private val dir: Path) {
 
     private companion object {
         private const val BIN = "recording.bin"
+        internal const val FULL_ARCHIVE_BINS = 1000
         private const val SUB_REVISION_TO_WORLD = 4L + 1 + 1 + 8 + 2
         private const val SEARCH_THREADS = 4
         private const val MAX_TEXTS = 2000

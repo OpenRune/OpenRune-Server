@@ -1,6 +1,7 @@
 package org.rsmod.tools.mcp.recordings
 
 import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.node.ObjectNode
 import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -11,9 +12,11 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import java.nio.file.Files
 import java.nio.file.Path
+import java.security.MessageDigest
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
+import kotlinx.coroutines.CancellationException
 import org.rsmod.tools.mcp.RepoPaths
 
 class RecordingStore(
@@ -24,18 +27,23 @@ class RecordingStore(
     private val mapper = jacksonObjectMapper()
     private val recordingsDir = dataDir.resolve("recordings")
     private val local = LocalRecordings(recordingsDir)
+    private val transcriber = RecordingTranscriber(dataDir)
     private val indexFile = dataDir.resolve("recordings-index.json")
     private val stateFile = dataDir.resolve("recordings-state.json")
 
     suspend fun sync(downloadAll: Boolean = false, force: Boolean = false) {
         Files.createDirectories(recordingsDir)
+        if (localOnly()) {
+            writeState(downloadedAll = true)
+            return
+        }
         if (force || stale()) {
             refreshIndex()
         }
         if (downloadAll || RepoPaths.downloadRecordingsRequested(root)) {
             downloadAllBins()
         }
-        writeState()
+        writeState(downloadedAll = downloadedAll())
     }
 
     suspend fun list(
@@ -47,6 +55,9 @@ class RecordingStore(
     ): String {
         val revision = RepoPaths.revision(root)
         val world = worldType?.trim()?.ifBlank { null } ?: "normal"
+        if (localOnly()) {
+            return formatLocalList(revision, world, text, page, size)
+        }
         val cached = readIndex()
         if (cached != null && world == "normal" && page == 1 && tag.isNullOrBlank()) {
             return formatList(filterIndex(cached, text), "cache")
@@ -99,14 +110,23 @@ class RecordingStore(
                     " Local files have it only from other revisions or special worlds."
                 }
         }
+        if (localOnly()) {
+            return if (localResult.isBlank()) {
+                "No local recordings matched."
+            } else {
+                "source: local archive.$localResult"
+            }
+        }
         val url = buildString {
             append("https://rsprox.com/search?format=json&revision=$revision")
             append("&q=${encode(query)}&page=$page")
             if (!kind.isNullOrBlank()) append("&kind=${encode(kind)}")
         }
+        val cacheKey = "$revision|$query|${kind.orEmpty()}|$page"
         val body =
             try {
-                getJson(url)
+                readApiCache("search", cacheKey)
+                    ?: getJson(url).also { writeApiCache("search", cacheKey, it) }
             } catch (e: IllegalStateException) {
                 error(e.message + localResult)
             }
@@ -118,10 +138,17 @@ class RecordingStore(
 
     suspend fun conditions(type: String, query: String, page: Int): String {
         val revision = RepoPaths.revision(root)
+        if (localOnly()) {
+            return localConditions(type, query, page, revision)
+        }
         val url =
             "https://rsprox.com/database?format=json&type=${encode(type)}&query=${encode(query)}" +
                 "&revision=$revision&page=$page"
-        return formatConditions(getJson(url), type, query)
+        val key = "$revision|$type|$query|$page"
+        val body =
+            readApiCache("conditions", key)
+                ?: getJson(url).also { writeApiCache("conditions", key, it) }
+        return formatConditions(body, type, query)
     }
 
     suspend fun get(id: String, from: Int?, to: Int?): String =
@@ -166,6 +193,10 @@ class RecordingStore(
     }
 
     suspend fun downloadAllBins(): String {
+        if (localOnly()) {
+            return "Local archive already has ${local.binCount()} recording bins " +
+                "under $recordingsDir."
+        }
         val manifest = getJson("https://rsprox.com/updates")
         val recordings = manifest.path("recordings")
         var downloaded = 0
@@ -216,11 +247,13 @@ class RecordingStore(
             } else {
                 0
             }
-        return "recordings cached=$cachedDirs bins=$bins index=$total checked=${lastCheck() ?: "never"}"
+        val decoder = RecordingTranscriber.VERSION
+        return "recordings cached=$cachedDirs bins=$bins decoder=$decoder index=$total " +
+            "checked=${lastCheck() ?: "never"}"
     }
 
     private suspend fun refreshIndex() {
-        if (RepoPaths.offline()) {
+        if (RepoPaths.offline() || localOnly()) {
             return
         }
         val revision = RepoPaths.revision(root)
@@ -293,6 +326,56 @@ class RecordingStore(
 
     private suspend fun recording(id: String, from: Int?, to: Int?): JsonNode {
         require(ID.matches(id)) { "recording id must be the RSProx hex id." }
+        if (from != null && to != null) {
+            require(to - from in 0..MAX_RANGE) { "The range must be 0 to $MAX_RANGE ticks." }
+        }
+        if (localOnly()) {
+            val bin = local.bin(id) ?: error("Recording $id is not in the local archive.")
+            return when (val result = transcriber.transcribe(id, bin)) {
+                is Transcription.Ready -> transcribed(id, bin, result, from, to)
+                is Transcription.Failed ->
+                    error("Could not decode local recording $id: ${result.reason}")
+            }
+        }
+        return try {
+            online(id, from, to, "rsprox.com")
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val bin = local.bin(id) ?: throw e
+            when (val result = transcriber.transcribe(id, bin)) {
+                is Transcription.Ready -> transcribed(id, bin, result, from, to)
+                is Transcription.Failed -> throw e
+            }
+        }
+    }
+
+    private fun transcribed(
+        id: String,
+        bin: Path,
+        transcript: Transcription.Ready,
+        from: Int?,
+        to: Int?,
+    ): JsonNode {
+        val header = local.header(bin)
+        val recording =
+            mapper.createObjectNode()
+                .put("name", id)
+                .put("revision", header.revision)
+                .put("world_type", header.worldType)
+        val body =
+            if (from != null && to != null) {
+                RecordingTranscript.range(recording, transcript.file, from, to)
+            } else {
+                RecordingTranscript.summary(recording, transcript.file)
+            }
+        return body.put("source", "local file")
+    }
+
+    private suspend fun online(id: String, from: Int?, to: Int?, source: String): JsonNode =
+        onlineRecording(id, from, to).deepCopy<ObjectNode>().put("source", source)
+
+    private suspend fun onlineRecording(id: String, from: Int?, to: Int?): JsonNode {
         val range = if (from != null && to != null) "&from=$from&to=$to" else ""
         val dir = recordingDir(id)
         val cached = dir.resolve(if (range.isEmpty()) "summary.json" else "range-$from-$to.json")
@@ -333,6 +416,10 @@ class RecordingStore(
                         event.path("text").asText(),
                 )
             }
+            val leftOut = body.path("left_out").asInt()
+            if (leftOut > 0) {
+                appendLine("left out: $leftOut lines, like movement, clicks, sequences and sounds")
+            }
         }
     }.trimEnd()
 
@@ -358,6 +445,7 @@ class RecordingStore(
                 kind.contains("dialogue") ||
                     kind.contains("conversation") ||
                     kind == "message" ||
+                    kind == "mesbox" ||
                     kind.contains("chat")
             }
         if (lines.isEmpty()) {
@@ -409,6 +497,26 @@ class RecordingStore(
             }
         }
 
+    private fun readApiCache(kind: String, key: String): JsonNode? {
+        val file = apiCacheFile(kind, key)
+        if (!Files.isRegularFile(file) || stale(file)) {
+            return null
+        }
+        return runCatching { mapper.readTree(file.toFile()) }.getOrNull()
+    }
+
+    private fun writeApiCache(kind: String, key: String, body: JsonNode) {
+        val file = apiCacheFile(kind, key)
+        Files.createDirectories(file.parent)
+        writeAtomically(file, mapper.writeValueAsBytes(body))
+    }
+
+    private fun apiCacheFile(kind: String, key: String): Path {
+        val digest = MessageDigest.getInstance("SHA-256").digest(key.toByteArray())
+        val name = digest.joinToString("") { "%02x".format(it) }
+        return dataDir.resolve("api-cache").resolve("$kind-$name.json")
+    }
+
     private fun formatSearch(body: JsonNode): String = buildString {
         appendLine("source: rsprox.com")
         body.path("results").forEach { hit ->
@@ -458,7 +566,9 @@ class RecordingStore(
             } else {
                 ""
             }
-        return "${rec.path("name").asText()} rev ${rec.path("revision").asInt()} $world$extra"
+        val source = body.path("source").asText()
+        val named = "${rec.path("name").asText()} rev ${rec.path("revision").asInt()} $world$extra"
+        return if (source.isBlank()) named else "$named ($source)"
     }
 
     private fun recordingDir(id: String): Path = recordingsDir.resolve(id)
@@ -478,7 +588,70 @@ class RecordingStore(
         return mapper.readTree(stateFile.toFile()).path("checkedAt").asText(null)
     }
 
-    private fun writeState(downloadedAll: Boolean = false) {
+    private fun localOnly(): Boolean =
+        local.hasLocalRecordings() && (downloadedAll() || local.hasFullArchive())
+
+    private fun downloadedAll(): Boolean {
+        if (!Files.isRegularFile(stateFile)) {
+            return local.hasFullArchive()
+        }
+        return mapper.readTree(stateFile.toFile()).path("downloadedAll").asBoolean(false) ||
+            local.hasFullArchive()
+    }
+
+    private fun formatLocalList(
+        revision: Int,
+        world: String,
+        text: String?,
+        page: Int,
+        size: Int,
+    ): String {
+        val needle = text?.trim()?.lowercase().orEmpty()
+        val matches =
+            local.headers().filter { (id, header) ->
+                header.revision == revision &&
+                    header.worldType == world &&
+                    (needle.isEmpty() || id.contains(needle))
+            }
+        val pageSize = size.coerceIn(25, 100)
+        val from = ((page - 1).coerceAtLeast(0)) * pageSize
+        val slice = matches.drop(from).take(pageSize)
+        return buildString {
+            appendLine("local archive total=${matches.size}")
+            slice.forEach { (id, header) ->
+                append(id)
+                append(" ${header.worldType}")
+                appendLine()
+            }
+        }.trimEnd()
+    }
+
+    private suspend fun localConditions(
+        type: String,
+        query: String,
+        page: Int,
+        revision: Int,
+    ): String {
+        val found = local.search(query, revision)
+        val hits = found.hits
+        val pageHits = hits.drop((page - 1).coerceAtLeast(0) * TEXTS_PER_PAGE).take(TEXTS_PER_PAGE)
+        return buildString {
+            appendLine("source: local archive, $type $query")
+            if (pageHits.isEmpty()) {
+                append("No local recordings matched.")
+            } else {
+                pageHits.forEach { hit ->
+                    val ids =
+                        hit.recordings.take(RECORDINGS_PER_TEXT).joinToString("; ") {
+                            "${it.id} rev ${it.revision}"
+                        }
+                    appendLine("${hit.kind} ${hit.text} [${hit.recordings.size}x] $ids")
+                }
+            }
+        }.trimEnd()
+    }
+
+    private fun writeState(downloadedAll: Boolean = downloadedAll()) {
         Files.createDirectories(dataDir)
         val node =
             mapper.createObjectNode()
@@ -499,6 +672,7 @@ class RecordingStore(
         private const val MIN_TEXT_QUERY = 3
         private const val TEXTS_PER_PAGE = 25
         private const val RECORDINGS_PER_TEXT = 3
+        private const val MAX_RANGE = 200
         private const val USER_AGENT = "OpenRune-osrs-mcp/0.2.0"
         private const val TOO_MANY_REQUESTS =
             "rsprox.com is limiting requests (429), try again later."

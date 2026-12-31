@@ -156,6 +156,115 @@ class RecordingStoreTest {
     }
 
     @Test
+    fun `incomplete archive still caches and reuses the recording api`() = runBlocking {
+        val dataDir = Files.createTempDirectory("rsprox-partial")
+        val root = Files.createTempDirectory("rsprox-partial-root")
+        Files.writeString(root.resolve("game.yml"), "revision: 243\n")
+        val id = "abcdabcdabcdabcdabcdabcdabcdabcd"
+        val recordings = dataDir.resolve("recordings")
+        Files.createDirectories(recordings.resolve(id))
+        Files.write(
+            recordings.resolve(id).resolve("recording.bin"),
+            RecordingDecoderTest().sample243(),
+        )
+        var hits = 0
+        val engine =
+            MockEngine {
+                hits++
+                respond(
+                    content =
+                        """{"recording":{"name":"$id","revision":243,"world_type":"normal"},""" +
+                            """"highlights":{"conversations":[""" +
+                            """{"from":10,"to":18,"text":"Hans: Hello there."}]}}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        HttpClient(engine).use { client ->
+            val store = RecordingStore(client, dataDir, root)
+            val first = store.get(id, from = null, to = null)
+            val second = store.get(id, from = null, to = null)
+            assertContains(first, "Hans: Hello there.")
+            assertContains(first, "rsprox.com")
+            assertEquals(first, second)
+            assertEquals(1, hits)
+            assertEquals(true, Files.isRegularFile(recordings.resolve(id).resolve("summary.json")))
+        }
+    }
+
+    @Test
+    fun `incomplete archive caches search and conditions`() = runBlocking {
+        val dataDir = Files.createTempDirectory("rsprox-api-cache")
+        val root = Files.createTempDirectory("rsprox-api-cache-root")
+        Files.writeString(root.resolve("game.yml"), "revision: 243\n")
+        val id = "abcdabcdabcdabcdabcdabcdabcdabcd"
+        var hits = 0
+        val engine =
+            MockEngine { request ->
+                hits++
+                val path = request.url.encodedPath
+                val body =
+                    if (path.contains("/search")) {
+                        """{"results":[{"recording":"$id","tick":12,"kind":"quest_var",""" +
+                            """"text":"Hans"}],"count_capped":false}"""
+                    } else {
+                        """
+                        {"results":[{"name":"$id","revision":243,
+                        "world":301,"world_type":"normal","duration_ticks":100,"matches":4,
+                        "first_tick":12,"auto_description":"Talked to Hans."}],
+                        "total":1,"has_next":false}
+                        """.trimIndent()
+                    }
+                respond(
+                    content = body,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        HttpClient(engine).use { client ->
+            val store = RecordingStore(client, dataDir, root)
+            val search = store.search("hans", kind = "quest_var", page = 1)
+            val conditions = store.conditions("npc", "hans", 1)
+            assertEquals(search, store.search("hans", kind = "quest_var", page = 1))
+            assertEquals(conditions, store.conditions("npc", "hans", 1))
+            assertEquals(2, hits)
+        }
+    }
+
+    @Test
+    fun `full local archive never asks rsprox`() = runBlocking {
+        val dataDir = Files.createTempDirectory("rsprox-local-only")
+        val root = Files.createTempDirectory("rsprox-local-only-root")
+        Files.writeString(root.resolve("game.yml"), "revision: 243\n")
+        val recordings = dataDir.resolve("recordings")
+        writeRecording(recordings, "abcdabcdabcdabcdabcdabcdabcdabcd", 243, "Hans|Hello.")
+        Files.createDirectories(dataDir)
+        Files.writeString(
+            dataDir.resolve("recordings-state.json"),
+            """{"checkedAt":"2026-01-01T00:00:00Z","downloadedAll":true}""",
+        )
+        var hits = 0
+        val engine =
+            MockEngine {
+                hits++
+                respond(
+                    content = """{"results":[]}""",
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
+        HttpClient(engine).use { client ->
+            val store = RecordingStore(client, dataDir, root)
+            store.sync(force = true)
+            assertContains(store.list(null, null, 1, 25), "local archive")
+            assertContains(store.search("hello", kind = null, page = 1), "Hans: Hello.")
+            store.conditions("npc", "hans", 1)
+            store.downloadAllBins()
+            assertEquals(0, hits)
+        }
+    }
+
+    @Test
     fun `conditions are formatted like a recording list`() = runBlocking {
         val dataDir = Files.createTempDirectory("rsprox-cond")
         val root = Files.createTempDirectory("rsprox-cond-root")
