@@ -65,20 +65,10 @@ object CordeliaDialogue {
         }
         access.player.cordeliaPouchRepairUnlocked = true
         chatNpc(happy, "OK. The contact has been set up.")
-        chatNpc(
-            neutral,
-            "It will cost you ${1} abyssal pearl to repair the pouches.",
-        )
-        when (
-            choice2(
-                "Yes, that sounds fair.",
-                1,
-                "No thanks.",
-                2,
-            )
-        ) {
-            1 -> performPearlRepair()
-            2 -> Unit
+        // UNVERIFIED: what follows without a damaged pouch or a pearl left to pay with.
+        if (canRepair()) {
+            castContact()
+            contactDarkMage()
         }
     }
 
@@ -119,6 +109,8 @@ object CordeliaDialogue {
     private suspend fun Dialogue.castContact(text: String? = null) {
         if (text != null) {
             chatNpcSpecificNp("Apprentice Cordelia", "npc.gotr_cordelia", neutral, text)
+        } else {
+            access.ifCloseChat()
         }
         npc?.anim("seq.lunar_human_magic_summon2")
         npc?.spotanim("spotanim.quest_lunar_magic_flax_strim", height = 92)
