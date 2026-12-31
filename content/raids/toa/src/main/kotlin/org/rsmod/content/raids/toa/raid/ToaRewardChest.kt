@@ -38,7 +38,7 @@ internal object ToaRewardChest {
         refreshNiche(player)
     }
 
-    fun refreshNiche(player: Player) {
+    private fun refreshNiche(player: Player) {
         player.nicheOpen = player.rewardChest.isNotEmpty()
     }
 

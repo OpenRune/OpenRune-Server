@@ -12,7 +12,6 @@ import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
-import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.content.raids.toa.raid.ToaRaidManager.currentRaid
 import org.rsmod.content.raids.toa.raid.ToaRewardChest.rewardChest
 import org.rsmod.content.raids.toa.raid.encounter.ToaRewardEncounter
@@ -26,7 +25,6 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 class ToaRewardScript @Inject constructor(private val deps: ToaRaidDeps) : PluginScript() {
     override fun ScriptContext.startup() {
-        onPlayerLogin { ToaRewardChest.refreshNiche(player) }
         onOpLoc1(LOBBY_NICHE) { showLoot(vault = null) }
         for (chest in CHESTS) onOpLoc1(chest) { openChest() }
         onOpLoc1(SARCOPHAGUS_PARENT) { revealSarcophagus() }
@@ -65,7 +63,7 @@ class ToaRewardScript @Inject constructor(private val deps: ToaRaidDeps) : Plugi
         if (vault?.isSarcophagusWinner(player) == false) {
             soundSynth(CHEST_SOUND, delay = CHEST_SOUND_DELAY)
         }
-        soundSynth(INTERFACE_SOUND)
+        if (vault != null) soundSynth(INTERFACE_SOUND)
         invTransmit(chest)
         ifOpenMainModal(INTERFACE)
         player.runClientScript(

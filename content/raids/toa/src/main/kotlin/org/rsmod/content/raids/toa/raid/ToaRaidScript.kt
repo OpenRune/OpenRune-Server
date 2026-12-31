@@ -133,13 +133,14 @@ constructor(
 
     private suspend fun ProtectedAccess.acceptsLosingRewards(): Boolean {
         if (player.rewardChest.isEmpty()) return true
-        // UNVERIFIED: the wording of this warning.
+        // UNVERIFIED: this text is from a Leagues world, and no recording shows what follows it.
+        mesbox(UNCOLLECTED_REWARDS)
         return choice2(
             "Enter and lose my rewards.",
             true,
             "Stay and claim them first.",
             false,
-            title = "You have unclaimed rewards in the niche.",
+            title = "Enter the Tombs of Amascut?",
         )
     }
 
@@ -351,6 +352,10 @@ constructor(
         const val BARRIER_STEP = 2
 
         const val CRYSTAL_AP_RANGE = 3
+        const val UNCOLLECTED_REWARDS =
+            "A nearby chest contains some uncollected rewards. You should retrieve them before " +
+                "re-entering the Tombs of Amascut. If you enter without retrieving them, they " +
+                "will be destroyed."
 
         val TELEPORT_CRYSTALS =
             listOf(
