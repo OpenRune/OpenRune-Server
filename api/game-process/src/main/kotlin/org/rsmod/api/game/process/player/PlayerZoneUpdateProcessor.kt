@@ -48,12 +48,15 @@ constructor(
         if (regionRebuildPending) {
             regionRebuildPending = false
             visibleZoneKeys.clear()
-            lastProcessedZone = ZoneKey.NULL
+            lastVisibleRootZone = ZoneKey.NULL
         }
 
-        val currZone = ZoneKey.from(coords)
+        // Aboard a world entity, the zones the client sees follow the entity in the root world,
+        // while the player registry keeps the player in their deck zone.
+        val currZone = ZoneKey.from(rootCoords)
         val visibleZones = visibleZoneKeys
-        val prevZone = lastProcessedZone
+        // A cleared registry zone (as on login) also means nothing has been sent yet.
+        val prevZone = if (lastProcessedZone == ZoneKey.NULL) ZoneKey.NULL else lastVisibleRootZone
         val buildArea = buildArea
 
         if (currZone != prevZone) {
@@ -82,7 +85,8 @@ constructor(
             processVisibleZoneUpdates(buildArea, visibleZones)
         }
 
-        lastProcessedZone = currZone
+        lastVisibleRootZone = currZone
+        lastProcessedZone = ZoneKey.from(coords)
     }
 
     private fun Player.processNewVisibleZones(buildArea: CoordGrid, zones: IntList) {

@@ -80,6 +80,7 @@ import org.rsmod.game.region.RegionListLarge
 import org.rsmod.game.region.RegionListSmall
 import org.rsmod.game.region.RegionListWorldEntity
 import org.rsmod.game.seq.EntitySeq
+import org.rsmod.game.worldentity.WorldEntityList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
@@ -560,10 +561,10 @@ class DelrithFightTest {
 
         fun clickMap(minimap: Boolean, dest: CoordGrid = CoordGrid(3210, 3210)) {
             if (minimap) {
-                MoveMinimapClickHandler(mockk(), events, collision).handle(player,
+                MoveMinimapClickHandler(mockk(), events, collision, WorldEntityList()).handle(player,
                     MoveMinimapClick(dest.x, dest.z, 0, 0, 0, 0, 0, 0))
             } else {
-                MoveGameClickHandler(mockk(), events, collision).handle(player, MoveGameClick(dest.x, dest.z, 0))
+                MoveGameClickHandler(mockk(), events, collision, WorldEntityList()).handle(player, MoveGameClick(dest.x, dest.z, 0))
             }
         }
     }

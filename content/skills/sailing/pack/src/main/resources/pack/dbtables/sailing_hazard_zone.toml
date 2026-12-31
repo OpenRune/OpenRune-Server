@@ -1,0 +1,2885 @@
+# The hazardous waters by 8x8 zone, from each hazard's decor locs in the cache map (level 0), closed over one-zone gaps.
+# The Barracuda Trials' courses are left out, but not the Storm Tempor storm. A row's zone_x is the first and last zone x
+# of each run at that zone z.
+[[dbtable.sailing_hazard_zone]]
+isServerOnly = true
+
+[columns]
+hazard = "STRING"
+zone_z = "INT"
+zone_x = "INT"
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_382]]
+hazard = "crystal_flecked"
+zone_z = 382
+zone_x = [267, 268]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_383]]
+hazard = "crystal_flecked"
+zone_z = 383
+zone_x = [266, 270]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_384]]
+hazard = "crystal_flecked"
+zone_z = 384
+zone_x = [266, 269]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_385]]
+hazard = "crystal_flecked"
+zone_z = 385
+zone_x = [266, 268]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_386]]
+hazard = "crystal_flecked"
+zone_z = 386
+zone_x = [265, 268]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_387]]
+hazard = "crystal_flecked"
+zone_z = 387
+zone_x = [265, 268]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_388]]
+hazard = "crystal_flecked"
+zone_z = 388
+zone_x = [265, 268]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_389]]
+hazard = "crystal_flecked"
+zone_z = 389
+zone_x = [264, 268]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_390]]
+hazard = "crystal_flecked"
+zone_z = 390
+zone_x = [263, 268]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_399]]
+hazard = "crystal_flecked"
+zone_z = 399
+zone_x = [255, 255]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_400]]
+hazard = "crystal_flecked"
+zone_z = 400
+zone_x = [255, 255]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_401]]
+hazard = "crystal_flecked"
+zone_z = 401
+zone_x = [255, 255]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_402]]
+hazard = "crystal_flecked"
+zone_z = 402
+zone_x = [245, 246, 255, 255]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_403]]
+hazard = "crystal_flecked"
+zone_z = 403
+zone_x = [246, 247, 255, 255]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_404]]
+hazard = "crystal_flecked"
+zone_z = 404
+zone_x = [246, 247, 255, 255]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_432]]
+hazard = "crystal_flecked"
+zone_z = 432
+zone_x = [286, 287]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_433]]
+hazard = "crystal_flecked"
+zone_z = 433
+zone_x = [286, 286]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_434]]
+hazard = "crystal_flecked"
+zone_z = 434
+zone_x = [286, 286]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_435]]
+hazard = "crystal_flecked"
+zone_z = 435
+zone_x = [286, 286]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_436]]
+hazard = "crystal_flecked"
+zone_z = 436
+zone_x = [286, 286]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_437]]
+hazard = "crystal_flecked"
+zone_z = 437
+zone_x = [286, 286]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_438]]
+hazard = "crystal_flecked"
+zone_z = 438
+zone_x = [286, 286]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_439]]
+hazard = "crystal_flecked"
+zone_z = 439
+zone_x = [286, 286]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_440]]
+hazard = "crystal_flecked"
+zone_z = 440
+zone_x = [286, 286]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_691]]
+hazard = "crystal_flecked"
+zone_z = 691
+zone_x = [514, 514]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_692]]
+hazard = "crystal_flecked"
+zone_z = 692
+zone_x = [513, 514]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_744]]
+hazard = "crystal_flecked"
+zone_z = 744
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_745]]
+hazard = "crystal_flecked"
+zone_z = 745
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_746]]
+hazard = "crystal_flecked"
+zone_z = 746
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_747]]
+hazard = "crystal_flecked"
+zone_z = 747
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_748]]
+hazard = "crystal_flecked"
+zone_z = 748
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_749]]
+hazard = "crystal_flecked"
+zone_z = 749
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_750]]
+hazard = "crystal_flecked"
+zone_z = 750
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_751]]
+hazard = "crystal_flecked"
+zone_z = 751
+zone_x = [392, 399]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_752]]
+hazard = "crystal_flecked"
+zone_z = 752
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_753]]
+hazard = "crystal_flecked"
+zone_z = 753
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_754]]
+hazard = "crystal_flecked"
+zone_z = 754
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_755]]
+hazard = "crystal_flecked"
+zone_z = 755
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_756]]
+hazard = "crystal_flecked"
+zone_z = 756
+zone_x = [392, 399]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_757]]
+hazard = "crystal_flecked"
+zone_z = 757
+zone_x = [392, 399]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_758]]
+hazard = "crystal_flecked"
+zone_z = 758
+zone_x = [392, 399]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_759]]
+hazard = "crystal_flecked"
+zone_z = 759
+zone_x = [392, 399]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_760]]
+hazard = "crystal_flecked"
+zone_z = 760
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_761]]
+hazard = "crystal_flecked"
+zone_z = 761
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_762]]
+hazard = "crystal_flecked"
+zone_z = 762
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_763]]
+hazard = "crystal_flecked"
+zone_z = 763
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_764]]
+hazard = "crystal_flecked"
+zone_z = 764
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_765]]
+hazard = "crystal_flecked"
+zone_z = 765
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_766]]
+hazard = "crystal_flecked"
+zone_z = 766
+zone_x = [392, 398]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_767]]
+hazard = "crystal_flecked"
+zone_z = 767
+zone_x = [392, 396]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_768]]
+hazard = "crystal_flecked"
+zone_z = 768
+zone_x = [392, 395]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_769]]
+hazard = "crystal_flecked"
+zone_z = 769
+zone_x = [392, 393]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_770]]
+hazard = "crystal_flecked"
+zone_z = 770
+zone_x = [392, 393]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_771]]
+hazard = "crystal_flecked"
+zone_z = 771
+zone_x = [392, 393, 403, 406]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_772]]
+hazard = "crystal_flecked"
+zone_z = 772
+zone_x = [392, 393, 401, 407]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_773]]
+hazard = "crystal_flecked"
+zone_z = 773
+zone_x = [392, 395, 401, 407]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_774]]
+hazard = "crystal_flecked"
+zone_z = 774
+zone_x = [392, 395, 401, 407]
+
+[[dbrow.sailing_hazard_zone_crystal_flecked_775]]
+hazard = "crystal_flecked"
+zone_z = 775
+zone_x = [392, 413]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_485]]
+hazard = "eternal_cold"
+zone_z = 485
+zone_x = [169, 172]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_486]]
+hazard = "eternal_cold"
+zone_z = 486
+zone_x = [154, 156, 161, 161, 166, 173]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_487]]
+hazard = "eternal_cold"
+zone_z = 487
+zone_x = [151, 175]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_488]]
+hazard = "eternal_cold"
+zone_z = 488
+zone_x = [145, 177]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_489]]
+hazard = "eternal_cold"
+zone_z = 489
+zone_x = [145, 177]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_490]]
+hazard = "eternal_cold"
+zone_z = 490
+zone_x = [139, 178]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_491]]
+hazard = "eternal_cold"
+zone_z = 491
+zone_x = [135, 178]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_492]]
+hazard = "eternal_cold"
+zone_z = 492
+zone_x = [134, 178, 183, 184]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_493]]
+hazard = "eternal_cold"
+zone_z = 493
+zone_x = [131, 185]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_494]]
+hazard = "eternal_cold"
+zone_z = 494
+zone_x = [128, 186]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_495]]
+hazard = "eternal_cold"
+zone_z = 495
+zone_x = [128, 187]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_496]]
+hazard = "eternal_cold"
+zone_z = 496
+zone_x = [128, 187, 191, 191, 213, 213]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_497]]
+hazard = "eternal_cold"
+zone_z = 497
+zone_x = [128, 187, 191, 191, 213, 215]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_498]]
+hazard = "eternal_cold"
+zone_z = 498
+zone_x = [128, 192, 213, 215]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_499]]
+hazard = "eternal_cold"
+zone_z = 499
+zone_x = [128, 192, 213, 217]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_500]]
+hazard = "eternal_cold"
+zone_z = 500
+zone_x = [128, 193, 213, 217]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_501]]
+hazard = "eternal_cold"
+zone_z = 501
+zone_x = [128, 194, 212, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_502]]
+hazard = "eternal_cold"
+zone_z = 502
+zone_x = [128, 194, 212, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_503]]
+hazard = "eternal_cold"
+zone_z = 503
+zone_x = [128, 194, 212, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_504]]
+hazard = "eternal_cold"
+zone_z = 504
+zone_x = [128, 197, 211, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_505]]
+hazard = "eternal_cold"
+zone_z = 505
+zone_x = [128, 197, 208, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_506]]
+hazard = "eternal_cold"
+zone_z = 506
+zone_x = [128, 197, 202, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_507]]
+hazard = "eternal_cold"
+zone_z = 507
+zone_x = [128, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_508]]
+hazard = "eternal_cold"
+zone_z = 508
+zone_x = [128, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_509]]
+hazard = "eternal_cold"
+zone_z = 509
+zone_x = [128, 215, 219, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_510]]
+hazard = "eternal_cold"
+zone_z = 510
+zone_x = [128, 215, 219, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_511]]
+hazard = "eternal_cold"
+zone_z = 511
+zone_x = [128, 215, 219, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_512]]
+hazard = "eternal_cold"
+zone_z = 512
+zone_x = [128, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_513]]
+hazard = "eternal_cold"
+zone_z = 513
+zone_x = [128, 219]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_514]]
+hazard = "eternal_cold"
+zone_z = 514
+zone_x = [128, 218]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_515]]
+hazard = "eternal_cold"
+zone_z = 515
+zone_x = [128, 218]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_516]]
+hazard = "eternal_cold"
+zone_z = 516
+zone_x = [128, 218]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_517]]
+hazard = "eternal_cold"
+zone_z = 517
+zone_x = [128, 217]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_518]]
+hazard = "eternal_cold"
+zone_z = 518
+zone_x = [128, 217]
+
+[[dbrow.sailing_hazard_zone_eternal_cold_519]]
+hazard = "eternal_cold"
+zone_z = 519
+zone_x = [129, 217]
+
+[[dbrow.sailing_hazard_zone_fetid_336]]
+hazard = "fetid"
+zone_z = 336
+zone_x = [307, 313]
+
+[[dbrow.sailing_hazard_zone_fetid_337]]
+hazard = "fetid"
+zone_z = 337
+zone_x = [306, 313]
+
+[[dbrow.sailing_hazard_zone_fetid_338]]
+hazard = "fetid"
+zone_z = 338
+zone_x = [306, 313]
+
+[[dbrow.sailing_hazard_zone_fetid_339]]
+hazard = "fetid"
+zone_z = 339
+zone_x = [306, 313]
+
+[[dbrow.sailing_hazard_zone_fetid_340]]
+hazard = "fetid"
+zone_z = 340
+zone_x = [305, 313]
+
+[[dbrow.sailing_hazard_zone_fetid_341]]
+hazard = "fetid"
+zone_z = 341
+zone_x = [302, 313]
+
+[[dbrow.sailing_hazard_zone_fetid_342]]
+hazard = "fetid"
+zone_z = 342
+zone_x = [300, 314]
+
+[[dbrow.sailing_hazard_zone_fetid_343]]
+hazard = "fetid"
+zone_z = 343
+zone_x = [299, 315]
+
+[[dbrow.sailing_hazard_zone_fetid_344]]
+hazard = "fetid"
+zone_z = 344
+zone_x = [289, 316]
+
+[[dbrow.sailing_hazard_zone_fetid_345]]
+hazard = "fetid"
+zone_z = 345
+zone_x = [289, 316]
+
+[[dbrow.sailing_hazard_zone_fetid_346]]
+hazard = "fetid"
+zone_z = 346
+zone_x = [288, 316]
+
+[[dbrow.sailing_hazard_zone_fetid_347]]
+hazard = "fetid"
+zone_z = 347
+zone_x = [287, 316]
+
+[[dbrow.sailing_hazard_zone_fetid_348]]
+hazard = "fetid"
+zone_z = 348
+zone_x = [286, 317]
+
+[[dbrow.sailing_hazard_zone_fetid_349]]
+hazard = "fetid"
+zone_z = 349
+zone_x = [286, 318]
+
+[[dbrow.sailing_hazard_zone_fetid_350]]
+hazard = "fetid"
+zone_z = 350
+zone_x = [286, 319]
+
+[[dbrow.sailing_hazard_zone_fetid_351]]
+hazard = "fetid"
+zone_z = 351
+zone_x = [285, 320]
+
+[[dbrow.sailing_hazard_zone_fetid_352]]
+hazard = "fetid"
+zone_z = 352
+zone_x = [285, 319]
+
+[[dbrow.sailing_hazard_zone_fetid_353]]
+hazard = "fetid"
+zone_z = 353
+zone_x = [285, 319]
+
+[[dbrow.sailing_hazard_zone_fetid_354]]
+hazard = "fetid"
+zone_z = 354
+zone_x = [285, 319]
+
+[[dbrow.sailing_hazard_zone_fetid_355]]
+hazard = "fetid"
+zone_z = 355
+zone_x = [285, 304, 308, 309, 318, 318]
+
+[[dbrow.sailing_hazard_zone_fetid_356]]
+hazard = "fetid"
+zone_z = 356
+zone_x = [286, 304, 308, 309]
+
+[[dbrow.sailing_hazard_zone_fetid_357]]
+hazard = "fetid"
+zone_z = 357
+zone_x = [289, 304, 308, 308]
+
+[[dbrow.sailing_hazard_zone_fetid_358]]
+hazard = "fetid"
+zone_z = 358
+zone_x = [291, 308]
+
+[[dbrow.sailing_hazard_zone_fetid_359]]
+hazard = "fetid"
+zone_z = 359
+zone_x = [291, 308]
+
+[[dbrow.sailing_hazard_zone_fetid_360]]
+hazard = "fetid"
+zone_z = 360
+zone_x = [291, 307]
+
+[[dbrow.sailing_hazard_zone_fetid_361]]
+hazard = "fetid"
+zone_z = 361
+zone_x = [292, 307]
+
+[[dbrow.sailing_hazard_zone_fetid_362]]
+hazard = "fetid"
+zone_z = 362
+zone_x = [292, 307]
+
+[[dbrow.sailing_hazard_zone_fetid_363]]
+hazard = "fetid"
+zone_z = 363
+zone_x = [292, 308]
+
+[[dbrow.sailing_hazard_zone_fetid_369]]
+hazard = "fetid"
+zone_z = 369
+zone_x = [310, 310]
+
+[[dbrow.sailing_hazard_zone_fetid_370]]
+hazard = "fetid"
+zone_z = 370
+zone_x = [310, 310]
+
+[[dbrow.sailing_hazard_zone_fetid_371]]
+hazard = "fetid"
+zone_z = 371
+zone_x = [310, 310]
+
+[[dbrow.sailing_hazard_zone_fetid_372]]
+hazard = "fetid"
+zone_z = 372
+zone_x = [310, 310]
+
+[[dbrow.sailing_hazard_zone_fetid_373]]
+hazard = "fetid"
+zone_z = 373
+zone_x = [310, 310]
+
+[[dbrow.sailing_hazard_zone_fetid_374]]
+hazard = "fetid"
+zone_z = 374
+zone_x = [277, 277, 310, 310]
+
+[[dbrow.sailing_hazard_zone_fetid_375]]
+hazard = "fetid"
+zone_z = 375
+zone_x = [272, 277, 310, 310]
+
+[[dbrow.sailing_hazard_zone_fetid_376]]
+hazard = "fetid"
+zone_z = 376
+zone_x = [271, 277]
+
+[[dbrow.sailing_hazard_zone_fetid_377]]
+hazard = "fetid"
+zone_z = 377
+zone_x = [270, 277]
+
+[[dbrow.sailing_hazard_zone_fetid_378]]
+hazard = "fetid"
+zone_z = 378
+zone_x = [270, 277]
+
+[[dbrow.sailing_hazard_zone_fetid_379]]
+hazard = "fetid"
+zone_z = 379
+zone_x = [270, 275]
+
+[[dbrow.sailing_hazard_zone_fetid_380]]
+hazard = "fetid"
+zone_z = 380
+zone_x = [270, 274]
+
+[[dbrow.sailing_hazard_zone_fetid_381]]
+hazard = "fetid"
+zone_z = 381
+zone_x = [271, 272]
+
+[[dbrow.sailing_hazard_zone_fetid_382]]
+hazard = "fetid"
+zone_z = 382
+zone_x = [288, 290]
+
+[[dbrow.sailing_hazard_zone_icy_481]]
+hazard = "icy"
+zone_z = 481
+zone_x = [341, 341]
+
+[[dbrow.sailing_hazard_zone_icy_482]]
+hazard = "icy"
+zone_z = 482
+zone_x = [321, 321, 339, 341]
+
+[[dbrow.sailing_hazard_zone_icy_483]]
+hazard = "icy"
+zone_z = 483
+zone_x = [321, 321, 339, 341]
+
+[[dbrow.sailing_hazard_zone_icy_484]]
+hazard = "icy"
+zone_z = 484
+zone_x = [321, 322, 339, 341]
+
+[[dbrow.sailing_hazard_zone_icy_485]]
+hazard = "icy"
+zone_z = 485
+zone_x = [168, 172, 286, 287, 312, 312, 321, 322, 335, 349]
+
+[[dbrow.sailing_hazard_zone_icy_486]]
+hazard = "icy"
+zone_z = 486
+zone_x = [153, 161, 166, 174, 284, 288, 299, 299, 303, 314, 320, 323, 333, 350]
+
+[[dbrow.sailing_hazard_zone_icy_487]]
+hazard = "icy"
+zone_z = 487
+zone_x = [150, 175, 283, 316, 320, 324, 329, 350]
+
+[[dbrow.sailing_hazard_zone_icy_488]]
+hazard = "icy"
+zone_z = 488
+zone_x = [145, 177, 281, 350]
+
+[[dbrow.sailing_hazard_zone_icy_489]]
+hazard = "icy"
+zone_z = 489
+zone_x = [142, 177, 280, 351]
+
+[[dbrow.sailing_hazard_zone_icy_490]]
+hazard = "icy"
+zone_z = 490
+zone_x = [138, 178, 239, 245, 252, 256, 277, 352]
+
+[[dbrow.sailing_hazard_zone_icy_491]]
+hazard = "icy"
+zone_z = 491
+zone_x = [136, 178, 185, 185, 236, 257, 273, 353]
+
+[[dbrow.sailing_hazard_zone_icy_492]]
+hazard = "icy"
+zone_z = 492
+zone_x = [132, 178, 183, 186, 233, 257, 271, 353]
+
+[[dbrow.sailing_hazard_zone_icy_493]]
+hazard = "icy"
+zone_z = 493
+zone_x = [129, 186, 232, 259, 270, 354, 367, 368]
+
+[[dbrow.sailing_hazard_zone_icy_494]]
+hazard = "icy"
+zone_z = 494
+zone_x = [128, 186, 229, 263, 269, 354, 367, 369]
+
+[[dbrow.sailing_hazard_zone_icy_495]]
+hazard = "icy"
+zone_z = 495
+zone_x = [128, 187, 222, 355, 360, 371]
+
+[[dbrow.sailing_hazard_zone_icy_496]]
+hazard = "icy"
+zone_z = 496
+zone_x = [128, 188, 213, 214, 222, 373]
+
+[[dbrow.sailing_hazard_zone_icy_497]]
+hazard = "icy"
+zone_z = 497
+zone_x = [128, 191, 213, 215, 222, 373]
+
+[[dbrow.sailing_hazard_zone_icy_498]]
+hazard = "icy"
+zone_z = 498
+zone_x = [128, 193, 212, 216, 222, 372]
+
+[[dbrow.sailing_hazard_zone_icy_499]]
+hazard = "icy"
+zone_z = 499
+zone_x = [128, 194, 212, 218, 222, 305, 311, 329, 334, 372]
+
+[[dbrow.sailing_hazard_zone_icy_500]]
+hazard = "icy"
+zone_z = 500
+zone_x = [128, 194, 212, 305, 311, 327, 334, 371]
+
+[[dbrow.sailing_hazard_zone_icy_501]]
+hazard = "icy"
+zone_z = 501
+zone_x = [128, 195, 212, 305, 311, 327, 335, 371]
+
+[[dbrow.sailing_hazard_zone_icy_502]]
+hazard = "icy"
+zone_z = 502
+zone_x = [128, 195, 212, 306, 310, 327, 335, 371]
+
+[[dbrow.sailing_hazard_zone_icy_503]]
+hazard = "icy"
+zone_z = 503
+zone_x = [128, 195, 211, 306, 310, 327, 335, 370]
+
+[[dbrow.sailing_hazard_zone_icy_504]]
+hazard = "icy"
+zone_z = 504
+zone_x = [128, 197, 211, 279, 288, 327, 333, 369]
+
+[[dbrow.sailing_hazard_zone_icy_505]]
+hazard = "icy"
+zone_z = 505
+zone_x = [128, 200, 207, 207, 211, 279, 288, 328, 333, 369]
+
+[[dbrow.sailing_hazard_zone_icy_506]]
+hazard = "icy"
+zone_z = 506
+zone_x = [128, 279, 288, 328, 333, 368]
+
+[[dbrow.sailing_hazard_zone_icy_507]]
+hazard = "icy"
+zone_z = 507
+zone_x = [128, 241, 245, 279, 288, 368]
+
+[[dbrow.sailing_hazard_zone_icy_508]]
+hazard = "icy"
+zone_z = 508
+zone_x = [128, 241, 245, 279, 288, 328, 333, 368]
+
+[[dbrow.sailing_hazard_zone_icy_509]]
+hazard = "icy"
+zone_z = 509
+zone_x = [128, 241, 245, 279, 288, 328, 333, 367]
+
+[[dbrow.sailing_hazard_zone_icy_510]]
+hazard = "icy"
+zone_z = 510
+zone_x = [128, 279, 288, 328, 333, 367]
+
+[[dbrow.sailing_hazard_zone_icy_511]]
+hazard = "icy"
+zone_z = 511
+zone_x = [128, 279, 288, 367]
+
+[[dbrow.sailing_hazard_zone_icy_512]]
+hazard = "icy"
+zone_z = 512
+zone_x = [128, 366]
+
+[[dbrow.sailing_hazard_zone_icy_513]]
+hazard = "icy"
+zone_z = 513
+zone_x = [128, 366]
+
+[[dbrow.sailing_hazard_zone_icy_514]]
+hazard = "icy"
+zone_z = 514
+zone_x = [128, 366]
+
+[[dbrow.sailing_hazard_zone_icy_515]]
+hazard = "icy"
+zone_z = 515
+zone_x = [128, 366]
+
+[[dbrow.sailing_hazard_zone_icy_516]]
+hazard = "icy"
+zone_z = 516
+zone_x = [128, 366]
+
+[[dbrow.sailing_hazard_zone_icy_517]]
+hazard = "icy"
+zone_z = 517
+zone_x = [128, 364]
+
+[[dbrow.sailing_hazard_zone_icy_518]]
+hazard = "icy"
+zone_z = 518
+zone_x = [128, 364]
+
+[[dbrow.sailing_hazard_zone_icy_519]]
+hazard = "icy"
+zone_z = 519
+zone_x = [128, 364]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_373]]
+hazard = "jagged_reefs"
+zone_z = 373
+zone_x = [131, 132, 136, 136]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_374]]
+hazard = "jagged_reefs"
+zone_z = 374
+zone_x = [129, 137]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_375]]
+hazard = "jagged_reefs"
+zone_z = 375
+zone_x = [129, 142]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_376]]
+hazard = "jagged_reefs"
+zone_z = 376
+zone_x = [128, 147, 152, 153]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_377]]
+hazard = "jagged_reefs"
+zone_z = 377
+zone_x = [128, 152]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_378]]
+hazard = "jagged_reefs"
+zone_z = 378
+zone_x = [128, 150]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_379]]
+hazard = "jagged_reefs"
+zone_z = 379
+zone_x = [128, 150]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_380]]
+hazard = "jagged_reefs"
+zone_z = 380
+zone_x = [128, 150]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_381]]
+hazard = "jagged_reefs"
+zone_z = 381
+zone_x = [128, 150]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_382]]
+hazard = "jagged_reefs"
+zone_z = 382
+zone_x = [128, 150]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_383]]
+hazard = "jagged_reefs"
+zone_z = 383
+zone_x = [128, 152]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_384]]
+hazard = "jagged_reefs"
+zone_z = 384
+zone_x = [128, 151]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_385]]
+hazard = "jagged_reefs"
+zone_z = 385
+zone_x = [129, 148]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_386]]
+hazard = "jagged_reefs"
+zone_z = 386
+zone_x = [129, 148]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_387]]
+hazard = "jagged_reefs"
+zone_z = 387
+zone_x = [129, 147]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_388]]
+hazard = "jagged_reefs"
+zone_z = 388
+zone_x = [128, 146]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_389]]
+hazard = "jagged_reefs"
+zone_z = 389
+zone_x = [128, 146]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_390]]
+hazard = "jagged_reefs"
+zone_z = 390
+zone_x = [129, 146]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_391]]
+hazard = "jagged_reefs"
+zone_z = 391
+zone_x = [129, 148]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_392]]
+hazard = "jagged_reefs"
+zone_z = 392
+zone_x = [129, 150]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_393]]
+hazard = "jagged_reefs"
+zone_z = 393
+zone_x = [129, 150]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_394]]
+hazard = "jagged_reefs"
+zone_z = 394
+zone_x = [128, 150]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_395]]
+hazard = "jagged_reefs"
+zone_z = 395
+zone_x = [128, 150]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_396]]
+hazard = "jagged_reefs"
+zone_z = 396
+zone_x = [128, 140, 144, 144]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_397]]
+hazard = "jagged_reefs"
+zone_z = 397
+zone_x = [129, 137]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_398]]
+hazard = "jagged_reefs"
+zone_z = 398
+zone_x = [130, 130, 134, 134]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_403]]
+hazard = "jagged_reefs"
+zone_z = 403
+zone_x = [352, 357]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_404]]
+hazard = "jagged_reefs"
+zone_z = 404
+zone_x = [351, 357]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_405]]
+hazard = "jagged_reefs"
+zone_z = 405
+zone_x = [351, 352, 356, 358]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_406]]
+hazard = "jagged_reefs"
+zone_z = 406
+zone_x = [351, 352, 356, 358]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_407]]
+hazard = "jagged_reefs"
+zone_z = 407
+zone_x = [351, 351, 356, 359]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_408]]
+hazard = "jagged_reefs"
+zone_z = 408
+zone_x = [350, 351, 357, 357]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_409]]
+hazard = "jagged_reefs"
+zone_z = 409
+zone_x = [350, 351, 357, 357]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_410]]
+hazard = "jagged_reefs"
+zone_z = 410
+zone_x = [350, 351, 357, 357]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_411]]
+hazard = "jagged_reefs"
+zone_z = 411
+zone_x = [350, 351, 357, 358]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_412]]
+hazard = "jagged_reefs"
+zone_z = 412
+zone_x = [351, 352, 357, 358]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_413]]
+hazard = "jagged_reefs"
+zone_z = 413
+zone_x = [353, 357]
+
+[[dbrow.sailing_hazard_zone_jagged_reefs_414]]
+hazard = "jagged_reefs"
+zone_z = 414
+zone_x = [355, 356]
+
+[[dbrow.sailing_hazard_zone_profane_264]]
+hazard = "profane"
+zone_z = 264
+zone_x = [430, 495]
+
+[[dbrow.sailing_hazard_zone_profane_265]]
+hazard = "profane"
+zone_z = 265
+zone_x = [430, 495]
+
+[[dbrow.sailing_hazard_zone_profane_266]]
+hazard = "profane"
+zone_z = 266
+zone_x = [430, 495]
+
+[[dbrow.sailing_hazard_zone_profane_267]]
+hazard = "profane"
+zone_z = 267
+zone_x = [430, 495]
+
+[[dbrow.sailing_hazard_zone_profane_268]]
+hazard = "profane"
+zone_z = 268
+zone_x = [430, 495]
+
+[[dbrow.sailing_hazard_zone_profane_269]]
+hazard = "profane"
+zone_z = 269
+zone_x = [430, 495]
+
+[[dbrow.sailing_hazard_zone_profane_270]]
+hazard = "profane"
+zone_z = 270
+zone_x = [430, 495]
+
+[[dbrow.sailing_hazard_zone_profane_271]]
+hazard = "profane"
+zone_z = 271
+zone_x = [430, 495]
+
+[[dbrow.sailing_hazard_zone_profane_272]]
+hazard = "profane"
+zone_z = 272
+zone_x = [430, 495]
+
+[[dbrow.sailing_hazard_zone_profane_273]]
+hazard = "profane"
+zone_z = 273
+zone_x = [430, 495]
+
+[[dbrow.sailing_hazard_zone_profane_274]]
+hazard = "profane"
+zone_z = 274
+zone_x = [430, 495]
+
+[[dbrow.sailing_hazard_zone_profane_275]]
+hazard = "profane"
+zone_z = 275
+zone_x = [430, 495]
+
+[[dbrow.sailing_hazard_zone_profane_276]]
+hazard = "profane"
+zone_z = 276
+zone_x = [429, 495]
+
+[[dbrow.sailing_hazard_zone_profane_277]]
+hazard = "profane"
+zone_z = 277
+zone_x = [429, 495]
+
+[[dbrow.sailing_hazard_zone_profane_278]]
+hazard = "profane"
+zone_z = 278
+zone_x = [429, 495]
+
+[[dbrow.sailing_hazard_zone_profane_279]]
+hazard = "profane"
+zone_z = 279
+zone_x = [429, 495]
+
+[[dbrow.sailing_hazard_zone_profane_280]]
+hazard = "profane"
+zone_z = 280
+zone_x = [428, 495]
+
+[[dbrow.sailing_hazard_zone_profane_281]]
+hazard = "profane"
+zone_z = 281
+zone_x = [427, 495]
+
+[[dbrow.sailing_hazard_zone_profane_282]]
+hazard = "profane"
+zone_z = 282
+zone_x = [427, 495]
+
+[[dbrow.sailing_hazard_zone_profane_283]]
+hazard = "profane"
+zone_z = 283
+zone_x = [427, 495]
+
+[[dbrow.sailing_hazard_zone_profane_284]]
+hazard = "profane"
+zone_z = 284
+zone_x = [426, 495]
+
+[[dbrow.sailing_hazard_zone_profane_285]]
+hazard = "profane"
+zone_z = 285
+zone_x = [426, 495]
+
+[[dbrow.sailing_hazard_zone_profane_286]]
+hazard = "profane"
+zone_z = 286
+zone_x = [426, 495]
+
+[[dbrow.sailing_hazard_zone_profane_287]]
+hazard = "profane"
+zone_z = 287
+zone_x = [426, 495]
+
+[[dbrow.sailing_hazard_zone_profane_288]]
+hazard = "profane"
+zone_z = 288
+zone_x = [426, 495]
+
+[[dbrow.sailing_hazard_zone_profane_289]]
+hazard = "profane"
+zone_z = 289
+zone_x = [425, 495]
+
+[[dbrow.sailing_hazard_zone_profane_290]]
+hazard = "profane"
+zone_z = 290
+zone_x = [426, 495]
+
+[[dbrow.sailing_hazard_zone_profane_291]]
+hazard = "profane"
+zone_z = 291
+zone_x = [426, 495]
+
+[[dbrow.sailing_hazard_zone_profane_292]]
+hazard = "profane"
+zone_z = 292
+zone_x = [426, 495]
+
+[[dbrow.sailing_hazard_zone_profane_293]]
+hazard = "profane"
+zone_z = 293
+zone_x = [427, 495]
+
+[[dbrow.sailing_hazard_zone_profane_294]]
+hazard = "profane"
+zone_z = 294
+zone_x = [427, 495]
+
+[[dbrow.sailing_hazard_zone_profane_295]]
+hazard = "profane"
+zone_z = 295
+zone_x = [427, 495]
+
+[[dbrow.sailing_hazard_zone_profane_296]]
+hazard = "profane"
+zone_z = 296
+zone_x = [428, 495]
+
+[[dbrow.sailing_hazard_zone_profane_297]]
+hazard = "profane"
+zone_z = 297
+zone_x = [428, 495]
+
+[[dbrow.sailing_hazard_zone_profane_298]]
+hazard = "profane"
+zone_z = 298
+zone_x = [429, 495]
+
+[[dbrow.sailing_hazard_zone_profane_299]]
+hazard = "profane"
+zone_z = 299
+zone_x = [429, 495]
+
+[[dbrow.sailing_hazard_zone_profane_300]]
+hazard = "profane"
+zone_z = 300
+zone_x = [429, 495]
+
+[[dbrow.sailing_hazard_zone_profane_301]]
+hazard = "profane"
+zone_z = 301
+zone_x = [429, 495]
+
+[[dbrow.sailing_hazard_zone_profane_302]]
+hazard = "profane"
+zone_z = 302
+zone_x = [429, 495]
+
+[[dbrow.sailing_hazard_zone_profane_303]]
+hazard = "profane"
+zone_z = 303
+zone_x = [429, 495]
+
+[[dbrow.sailing_hazard_zone_profane_304]]
+hazard = "profane"
+zone_z = 304
+zone_x = [429, 495]
+
+[[dbrow.sailing_hazard_zone_profane_305]]
+hazard = "profane"
+zone_z = 305
+zone_x = [429, 495]
+
+[[dbrow.sailing_hazard_zone_profane_306]]
+hazard = "profane"
+zone_z = 306
+zone_x = [429, 457, 462, 495]
+
+[[dbrow.sailing_hazard_zone_profane_307]]
+hazard = "profane"
+zone_z = 307
+zone_x = [428, 442, 446, 457, 462, 495]
+
+[[dbrow.sailing_hazard_zone_profane_308]]
+hazard = "profane"
+zone_z = 308
+zone_x = [428, 442, 446, 457, 462, 495]
+
+[[dbrow.sailing_hazard_zone_profane_309]]
+hazard = "profane"
+zone_z = 309
+zone_x = [427, 442, 446, 495]
+
+[[dbrow.sailing_hazard_zone_profane_310]]
+hazard = "profane"
+zone_z = 310
+zone_x = [427, 495]
+
+[[dbrow.sailing_hazard_zone_profane_311]]
+hazard = "profane"
+zone_z = 311
+zone_x = [427, 495]
+
+[[dbrow.sailing_hazard_zone_profane_312]]
+hazard = "profane"
+zone_z = 312
+zone_x = [427, 464, 469, 495]
+
+[[dbrow.sailing_hazard_zone_profane_313]]
+hazard = "profane"
+zone_z = 313
+zone_x = [426, 458, 463, 463, 469, 495]
+
+[[dbrow.sailing_hazard_zone_profane_314]]
+hazard = "profane"
+zone_z = 314
+zone_x = [426, 458, 463, 463, 469, 495]
+
+[[dbrow.sailing_hazard_zone_profane_315]]
+hazard = "profane"
+zone_z = 315
+zone_x = [427, 458, 463, 463, 468, 495]
+
+[[dbrow.sailing_hazard_zone_profane_316]]
+hazard = "profane"
+zone_z = 316
+zone_x = [428, 458, 463, 463, 468, 495]
+
+[[dbrow.sailing_hazard_zone_profane_317]]
+hazard = "profane"
+zone_z = 317
+zone_x = [428, 458, 462, 495]
+
+[[dbrow.sailing_hazard_zone_profane_318]]
+hazard = "profane"
+zone_z = 318
+zone_x = [429, 471, 475, 495]
+
+[[dbrow.sailing_hazard_zone_profane_319]]
+hazard = "profane"
+zone_z = 319
+zone_x = [429, 470, 476, 495]
+
+[[dbrow.sailing_hazard_zone_profane_320]]
+hazard = "profane"
+zone_z = 320
+zone_x = [430, 458, 462, 465, 476, 495]
+
+[[dbrow.sailing_hazard_zone_profane_321]]
+hazard = "profane"
+zone_z = 321
+zone_x = [430, 458, 462, 465, 476, 495]
+
+[[dbrow.sailing_hazard_zone_profane_322]]
+hazard = "profane"
+zone_z = 322
+zone_x = [432, 458, 462, 465, 478, 495]
+
+[[dbrow.sailing_hazard_zone_profane_323]]
+hazard = "profane"
+zone_z = 323
+zone_x = [433, 458, 462, 465, 478, 495]
+
+[[dbrow.sailing_hazard_zone_profane_324]]
+hazard = "profane"
+zone_z = 324
+zone_x = [434, 458, 462, 465, 470, 470, 478, 495]
+
+[[dbrow.sailing_hazard_zone_profane_325]]
+hazard = "profane"
+zone_z = 325
+zone_x = [434, 465, 469, 471, 477, 480, 484, 495]
+
+[[dbrow.sailing_hazard_zone_profane_326]]
+hazard = "profane"
+zone_z = 326
+zone_x = [435, 471, 477, 480, 484, 495]
+
+[[dbrow.sailing_hazard_zone_profane_327]]
+hazard = "profane"
+zone_z = 327
+zone_x = [436, 480, 484, 495]
+
+[[dbrow.sailing_hazard_zone_profane_328]]
+hazard = "profane"
+zone_z = 328
+zone_x = [437, 480, 484, 495]
+
+[[dbrow.sailing_hazard_zone_profane_329]]
+hazard = "profane"
+zone_z = 329
+zone_x = [439, 495]
+
+[[dbrow.sailing_hazard_zone_profane_330]]
+hazard = "profane"
+zone_z = 330
+zone_x = [439, 495]
+
+[[dbrow.sailing_hazard_zone_profane_331]]
+hazard = "profane"
+zone_z = 331
+zone_x = [440, 465, 472, 495]
+
+[[dbrow.sailing_hazard_zone_profane_332]]
+hazard = "profane"
+zone_z = 332
+zone_x = [441, 465, 472, 495]
+
+[[dbrow.sailing_hazard_zone_profane_333]]
+hazard = "profane"
+zone_z = 333
+zone_x = [441, 465, 472, 495]
+
+[[dbrow.sailing_hazard_zone_profane_334]]
+hazard = "profane"
+zone_z = 334
+zone_x = [442, 495]
+
+[[dbrow.sailing_hazard_zone_profane_335]]
+hazard = "profane"
+zone_z = 335
+zone_x = [443, 495]
+
+[[dbrow.sailing_hazard_zone_profane_336]]
+hazard = "profane"
+zone_z = 336
+zone_x = [444, 495]
+
+[[dbrow.sailing_hazard_zone_profane_337]]
+hazard = "profane"
+zone_z = 337
+zone_x = [444, 495]
+
+[[dbrow.sailing_hazard_zone_profane_338]]
+hazard = "profane"
+zone_z = 338
+zone_x = [445, 495]
+
+[[dbrow.sailing_hazard_zone_profane_339]]
+hazard = "profane"
+zone_z = 339
+zone_x = [446, 495]
+
+[[dbrow.sailing_hazard_zone_profane_340]]
+hazard = "profane"
+zone_z = 340
+zone_x = [447, 495]
+
+[[dbrow.sailing_hazard_zone_profane_341]]
+hazard = "profane"
+zone_z = 341
+zone_x = [447, 495]
+
+[[dbrow.sailing_hazard_zone_profane_342]]
+hazard = "profane"
+zone_z = 342
+zone_x = [448, 495]
+
+[[dbrow.sailing_hazard_zone_profane_343]]
+hazard = "profane"
+zone_z = 343
+zone_x = [448, 495]
+
+[[dbrow.sailing_hazard_zone_profane_344]]
+hazard = "profane"
+zone_z = 344
+zone_x = [449, 495]
+
+[[dbrow.sailing_hazard_zone_profane_345]]
+hazard = "profane"
+zone_z = 345
+zone_x = [449, 477, 494, 495]
+
+[[dbrow.sailing_hazard_zone_profane_346]]
+hazard = "profane"
+zone_z = 346
+zone_x = [449, 472]
+
+[[dbrow.sailing_hazard_zone_profane_347]]
+hazard = "profane"
+zone_z = 347
+zone_x = [449, 467]
+
+[[dbrow.sailing_hazard_zone_profane_348]]
+hazard = "profane"
+zone_z = 348
+zone_x = [450, 463]
+
+[[dbrow.sailing_hazard_zone_profane_349]]
+hazard = "profane"
+zone_z = 349
+zone_x = [451, 461]
+
+[[dbrow.sailing_hazard_zone_profane_350]]
+hazard = "profane"
+zone_z = 350
+zone_x = [451, 457]
+
+[[dbrow.sailing_hazard_zone_profane_351]]
+hazard = "profane"
+zone_z = 351
+zone_x = [455, 455]
+
+[[dbrow.sailing_hazard_zone_scalding_453]]
+hazard = "scalding"
+zone_z = 453
+zone_x = [451, 475]
+
+[[dbrow.sailing_hazard_zone_scalding_454]]
+hazard = "scalding"
+zone_z = 454
+zone_x = [430, 480]
+
+[[dbrow.sailing_hazard_zone_scalding_455]]
+hazard = "scalding"
+zone_z = 455
+zone_x = [424, 464, 470, 482]
+
+[[dbrow.sailing_hazard_zone_scalding_456]]
+hazard = "scalding"
+zone_z = 456
+zone_x = [424, 450, 455, 464, 473, 483]
+
+[[dbrow.sailing_hazard_zone_scalding_457]]
+hazard = "scalding"
+zone_z = 457
+zone_x = [424, 449, 455, 464, 473, 479, 484, 486]
+
+[[dbrow.sailing_hazard_zone_scalding_458]]
+hazard = "scalding"
+zone_z = 458
+zone_x = [424, 435, 440, 449, 455, 464, 473, 479, 484, 488]
+
+[[dbrow.sailing_hazard_zone_scalding_459]]
+hazard = "scalding"
+zone_z = 459
+zone_x = [424, 434, 440, 447, 454, 464, 473, 479, 485, 489]
+
+[[dbrow.sailing_hazard_zone_scalding_460]]
+hazard = "scalding"
+zone_z = 460
+zone_x = [425, 434, 440, 447, 454, 467, 472, 479, 486, 490]
+
+[[dbrow.sailing_hazard_zone_scalding_461]]
+hazard = "scalding"
+zone_z = 461
+zone_x = [425, 434, 440, 447, 454, 457, 463, 479, 486, 491]
+
+[[dbrow.sailing_hazard_zone_scalding_462]]
+hazard = "scalding"
+zone_z = 462
+zone_x = [425, 434, 439, 447, 453, 457, 463, 479, 486, 492]
+
+[[dbrow.sailing_hazard_zone_scalding_463]]
+hazard = "scalding"
+zone_z = 463
+zone_x = [425, 434, 439, 455, 463, 466, 470, 480, 486, 493]
+
+[[dbrow.sailing_hazard_zone_scalding_464]]
+hazard = "scalding"
+zone_z = 464
+zone_x = [424, 455, 464, 465, 470, 480, 484, 485, 489, 494]
+
+[[dbrow.sailing_hazard_zone_scalding_465]]
+hazard = "scalding"
+zone_z = 465
+zone_x = [425, 455, 464, 465, 475, 484, 490, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_466]]
+hazard = "scalding"
+zone_z = 466
+zone_x = [425, 454, 464, 464, 477, 484, 490, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_467]]
+hazard = "scalding"
+zone_z = 467
+zone_x = [425, 453, 479, 484, 490, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_468]]
+hazard = "scalding"
+zone_z = 468
+zone_x = [425, 453, 481, 484, 490, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_469]]
+hazard = "scalding"
+zone_z = 469
+zone_x = [425, 452, 481, 484, 490, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_470]]
+hazard = "scalding"
+zone_z = 470
+zone_x = [424, 452, 481, 485, 490, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_471]]
+hazard = "scalding"
+zone_z = 471
+zone_x = [423, 452, 481, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_472]]
+hazard = "scalding"
+zone_z = 472
+zone_x = [422, 452, 481, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_473]]
+hazard = "scalding"
+zone_z = 473
+zone_x = [421, 452, 481, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_474]]
+hazard = "scalding"
+zone_z = 474
+zone_x = [422, 452, 481, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_475]]
+hazard = "scalding"
+zone_z = 475
+zone_x = [423, 452, 488, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_476]]
+hazard = "scalding"
+zone_z = 476
+zone_x = [423, 452, 488, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_477]]
+hazard = "scalding"
+zone_z = 477
+zone_x = [423, 446, 452, 455, 488, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_478]]
+hazard = "scalding"
+zone_z = 478
+zone_x = [422, 446, 452, 455, 483, 483, 488, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_479]]
+hazard = "scalding"
+zone_z = 479
+zone_x = [423, 446, 452, 455, 483, 483, 488, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_480]]
+hazard = "scalding"
+zone_z = 480
+zone_x = [423, 446, 452, 455, 480, 483, 487, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_481]]
+hazard = "scalding"
+zone_z = 481
+zone_x = [423, 455, 474, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_482]]
+hazard = "scalding"
+zone_z = 482
+zone_x = [424, 455, 475, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_483]]
+hazard = "scalding"
+zone_z = 483
+zone_x = [424, 456, 475, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_484]]
+hazard = "scalding"
+zone_z = 484
+zone_x = [425, 455, 475, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_485]]
+hazard = "scalding"
+zone_z = 485
+zone_x = [425, 455, 475, 476, 480, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_486]]
+hazard = "scalding"
+zone_z = 486
+zone_x = [425, 455, 475, 476, 480, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_487]]
+hazard = "scalding"
+zone_z = 487
+zone_x = [425, 457, 473, 476, 480, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_488]]
+hazard = "scalding"
+zone_z = 488
+zone_x = [425, 459, 473, 476, 480, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_489]]
+hazard = "scalding"
+zone_z = 489
+zone_x = [425, 467, 473, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_490]]
+hazard = "scalding"
+zone_z = 490
+zone_x = [425, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_491]]
+hazard = "scalding"
+zone_z = 491
+zone_x = [425, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_492]]
+hazard = "scalding"
+zone_z = 492
+zone_x = [425, 461, 467, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_493]]
+hazard = "scalding"
+zone_z = 493
+zone_x = [425, 461, 470, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_494]]
+hazard = "scalding"
+zone_z = 494
+zone_x = [425, 461, 472, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_495]]
+hazard = "scalding"
+zone_z = 495
+zone_x = [425, 461, 473, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_496]]
+hazard = "scalding"
+zone_z = 496
+zone_x = [378, 378, 414, 415, 423, 442, 450, 461, 473, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_497]]
+hazard = "scalding"
+zone_z = 497
+zone_x = [376, 384, 390, 395, 400, 408, 412, 418, 423, 440, 451, 461, 473, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_498]]
+hazard = "scalding"
+zone_z = 498
+zone_x = [374, 386, 390, 419, 424, 424, 433, 440, 451, 463, 470, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_499]]
+hazard = "scalding"
+zone_z = 499
+zone_x = [374, 418, 434, 440, 451, 464, 469, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_500]]
+hazard = "scalding"
+zone_z = 500
+zone_x = [373, 418, 451, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_501]]
+hazard = "scalding"
+zone_z = 501
+zone_x = [373, 418, 451, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_502]]
+hazard = "scalding"
+zone_z = 502
+zone_x = [372, 418, 451, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_503]]
+hazard = "scalding"
+zone_z = 503
+zone_x = [371, 417, 450, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_504]]
+hazard = "scalding"
+zone_z = 504
+zone_x = [371, 417, 450, 479, 483, 484, 488, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_505]]
+hazard = "scalding"
+zone_z = 505
+zone_x = [371, 416, 440, 479, 488, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_506]]
+hazard = "scalding"
+zone_z = 506
+zone_x = [370, 415, 440, 450, 454, 479, 488, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_507]]
+hazard = "scalding"
+zone_z = 507
+zone_x = [370, 415, 440, 448, 454, 479, 488, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_508]]
+hazard = "scalding"
+zone_z = 508
+zone_x = [370, 415, 440, 447, 454, 479, 487, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_509]]
+hazard = "scalding"
+zone_z = 509
+zone_x = [370, 417, 440, 447, 454, 479, 487, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_510]]
+hazard = "scalding"
+zone_z = 510
+zone_x = [369, 416, 440, 447, 453, 479, 487, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_511]]
+hazard = "scalding"
+zone_z = 511
+zone_x = [369, 416, 440, 447, 452, 479, 487, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_512]]
+hazard = "scalding"
+zone_z = 512
+zone_x = [369, 416, 438, 481, 486, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_513]]
+hazard = "scalding"
+zone_z = 513
+zone_x = [368, 417, 437, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_514]]
+hazard = "scalding"
+zone_z = 514
+zone_x = [368, 418, 437, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_515]]
+hazard = "scalding"
+zone_z = 515
+zone_x = [367, 418, 436, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_516]]
+hazard = "scalding"
+zone_z = 516
+zone_x = [367, 418, 436, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_517]]
+hazard = "scalding"
+zone_z = 517
+zone_x = [367, 423, 433, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_518]]
+hazard = "scalding"
+zone_z = 518
+zone_x = [366, 429, 433, 495]
+
+[[dbrow.sailing_hazard_zone_scalding_519]]
+hazard = "scalding"
+zone_z = 519
+zone_x = [365, 495]
+
+[[dbrow.sailing_hazard_zone_stormy_345]]
+hazard = "stormy"
+zone_z = 345
+zone_x = [380, 380]
+
+[[dbrow.sailing_hazard_zone_stormy_346]]
+hazard = "stormy"
+zone_z = 346
+zone_x = [375, 383]
+
+[[dbrow.sailing_hazard_zone_stormy_347]]
+hazard = "stormy"
+zone_z = 347
+zone_x = [373, 384]
+
+[[dbrow.sailing_hazard_zone_stormy_348]]
+hazard = "stormy"
+zone_z = 348
+zone_x = [373, 387]
+
+[[dbrow.sailing_hazard_zone_stormy_349]]
+hazard = "stormy"
+zone_z = 349
+zone_x = [372, 388]
+
+[[dbrow.sailing_hazard_zone_stormy_350]]
+hazard = "stormy"
+zone_z = 350
+zone_x = [369, 388]
+
+[[dbrow.sailing_hazard_zone_stormy_351]]
+hazard = "stormy"
+zone_z = 351
+zone_x = [370, 376, 386, 389]
+
+[[dbrow.sailing_hazard_zone_stormy_352]]
+hazard = "stormy"
+zone_z = 352
+zone_x = [370, 375, 386, 390]
+
+[[dbrow.sailing_hazard_zone_stormy_353]]
+hazard = "stormy"
+zone_z = 353
+zone_x = [370, 375, 386, 387]
+
+[[dbrow.sailing_hazard_zone_stormy_354]]
+hazard = "stormy"
+zone_z = 354
+zone_x = [370, 374, 386, 387]
+
+[[dbrow.sailing_hazard_zone_stormy_355]]
+hazard = "stormy"
+zone_z = 355
+zone_x = [368, 374, 384, 387]
+
+[[dbrow.sailing_hazard_zone_stormy_356]]
+hazard = "stormy"
+zone_z = 356
+zone_x = [369, 374, 385, 390]
+
+[[dbrow.sailing_hazard_zone_stormy_357]]
+hazard = "stormy"
+zone_z = 357
+zone_x = [370, 375, 385, 389]
+
+[[dbrow.sailing_hazard_zone_stormy_358]]
+hazard = "stormy"
+zone_z = 358
+zone_x = [370, 375, 385, 388]
+
+[[dbrow.sailing_hazard_zone_stormy_359]]
+hazard = "stormy"
+zone_z = 359
+zone_x = [373, 375, 385, 388]
+
+[[dbrow.sailing_hazard_zone_stormy_360]]
+hazard = "stormy"
+zone_z = 360
+zone_x = [373, 376, 385, 388]
+
+[[dbrow.sailing_hazard_zone_stormy_361]]
+hazard = "stormy"
+zone_z = 361
+zone_x = [373, 389]
+
+[[dbrow.sailing_hazard_zone_stormy_362]]
+hazard = "stormy"
+zone_z = 362
+zone_x = [374, 389]
+
+[[dbrow.sailing_hazard_zone_stormy_363]]
+hazard = "stormy"
+zone_z = 363
+zone_x = [379, 386]
+
+[[dbrow.sailing_hazard_zone_stormy_364]]
+hazard = "stormy"
+zone_z = 364
+zone_x = [379, 386]
+
+[[dbrow.sailing_hazard_zone_sunbaked_264]]
+hazard = "sunbaked"
+zone_z = 264
+zone_x = [128, 201]
+
+[[dbrow.sailing_hazard_zone_sunbaked_265]]
+hazard = "sunbaked"
+zone_z = 265
+zone_x = [128, 202]
+
+[[dbrow.sailing_hazard_zone_sunbaked_266]]
+hazard = "sunbaked"
+zone_z = 266
+zone_x = [128, 202]
+
+[[dbrow.sailing_hazard_zone_sunbaked_267]]
+hazard = "sunbaked"
+zone_z = 267
+zone_x = [128, 202]
+
+[[dbrow.sailing_hazard_zone_sunbaked_268]]
+hazard = "sunbaked"
+zone_z = 268
+zone_x = [128, 203]
+
+[[dbrow.sailing_hazard_zone_sunbaked_269]]
+hazard = "sunbaked"
+zone_z = 269
+zone_x = [128, 203]
+
+[[dbrow.sailing_hazard_zone_sunbaked_270]]
+hazard = "sunbaked"
+zone_z = 270
+zone_x = [128, 203]
+
+[[dbrow.sailing_hazard_zone_sunbaked_271]]
+hazard = "sunbaked"
+zone_z = 271
+zone_x = [128, 203]
+
+[[dbrow.sailing_hazard_zone_sunbaked_272]]
+hazard = "sunbaked"
+zone_z = 272
+zone_x = [128, 204]
+
+[[dbrow.sailing_hazard_zone_sunbaked_273]]
+hazard = "sunbaked"
+zone_z = 273
+zone_x = [128, 204]
+
+[[dbrow.sailing_hazard_zone_sunbaked_274]]
+hazard = "sunbaked"
+zone_z = 274
+zone_x = [128, 204]
+
+[[dbrow.sailing_hazard_zone_sunbaked_275]]
+hazard = "sunbaked"
+zone_z = 275
+zone_x = [128, 204]
+
+[[dbrow.sailing_hazard_zone_sunbaked_276]]
+hazard = "sunbaked"
+zone_z = 276
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_277]]
+hazard = "sunbaked"
+zone_z = 277
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_278]]
+hazard = "sunbaked"
+zone_z = 278
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_279]]
+hazard = "sunbaked"
+zone_z = 279
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_280]]
+hazard = "sunbaked"
+zone_z = 280
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_281]]
+hazard = "sunbaked"
+zone_z = 281
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_282]]
+hazard = "sunbaked"
+zone_z = 282
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_283]]
+hazard = "sunbaked"
+zone_z = 283
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_284]]
+hazard = "sunbaked"
+zone_z = 284
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_285]]
+hazard = "sunbaked"
+zone_z = 285
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_286]]
+hazard = "sunbaked"
+zone_z = 286
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_287]]
+hazard = "sunbaked"
+zone_z = 287
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_288]]
+hazard = "sunbaked"
+zone_z = 288
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_289]]
+hazard = "sunbaked"
+zone_z = 289
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_290]]
+hazard = "sunbaked"
+zone_z = 290
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_291]]
+hazard = "sunbaked"
+zone_z = 291
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_292]]
+hazard = "sunbaked"
+zone_z = 292
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_293]]
+hazard = "sunbaked"
+zone_z = 293
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_294]]
+hazard = "sunbaked"
+zone_z = 294
+zone_x = [128, 204]
+
+[[dbrow.sailing_hazard_zone_sunbaked_295]]
+hazard = "sunbaked"
+zone_z = 295
+zone_x = [128, 204]
+
+[[dbrow.sailing_hazard_zone_sunbaked_296]]
+hazard = "sunbaked"
+zone_z = 296
+zone_x = [128, 204]
+
+[[dbrow.sailing_hazard_zone_sunbaked_297]]
+hazard = "sunbaked"
+zone_z = 297
+zone_x = [128, 204]
+
+[[dbrow.sailing_hazard_zone_sunbaked_298]]
+hazard = "sunbaked"
+zone_z = 298
+zone_x = [128, 204]
+
+[[dbrow.sailing_hazard_zone_sunbaked_299]]
+hazard = "sunbaked"
+zone_z = 299
+zone_x = [128, 204]
+
+[[dbrow.sailing_hazard_zone_sunbaked_300]]
+hazard = "sunbaked"
+zone_z = 300
+zone_x = [128, 204]
+
+[[dbrow.sailing_hazard_zone_sunbaked_301]]
+hazard = "sunbaked"
+zone_z = 301
+zone_x = [128, 204]
+
+[[dbrow.sailing_hazard_zone_sunbaked_302]]
+hazard = "sunbaked"
+zone_z = 302
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_303]]
+hazard = "sunbaked"
+zone_z = 303
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_304]]
+hazard = "sunbaked"
+zone_z = 304
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_305]]
+hazard = "sunbaked"
+zone_z = 305
+zone_x = [128, 205]
+
+[[dbrow.sailing_hazard_zone_sunbaked_306]]
+hazard = "sunbaked"
+zone_z = 306
+zone_x = [128, 206]
+
+[[dbrow.sailing_hazard_zone_sunbaked_307]]
+hazard = "sunbaked"
+zone_z = 307
+zone_x = [128, 206]
+
+[[dbrow.sailing_hazard_zone_sunbaked_308]]
+hazard = "sunbaked"
+zone_z = 308
+zone_x = [128, 208]
+
+[[dbrow.sailing_hazard_zone_sunbaked_309]]
+hazard = "sunbaked"
+zone_z = 309
+zone_x = [128, 208]
+
+[[dbrow.sailing_hazard_zone_sunbaked_310]]
+hazard = "sunbaked"
+zone_z = 310
+zone_x = [128, 202]
+
+[[dbrow.sailing_hazard_zone_sunbaked_311]]
+hazard = "sunbaked"
+zone_z = 311
+zone_x = [128, 198]
+
+[[dbrow.sailing_hazard_zone_sunbaked_312]]
+hazard = "sunbaked"
+zone_z = 312
+zone_x = [128, 191]
+
+[[dbrow.sailing_hazard_zone_sunbaked_313]]
+hazard = "sunbaked"
+zone_z = 313
+zone_x = [128, 191]
+
+[[dbrow.sailing_hazard_zone_sunbaked_314]]
+hazard = "sunbaked"
+zone_z = 314
+zone_x = [128, 188, 425, 426]
+
+[[dbrow.sailing_hazard_zone_sunbaked_315]]
+hazard = "sunbaked"
+zone_z = 315
+zone_x = [128, 183, 423, 427]
+
+[[dbrow.sailing_hazard_zone_sunbaked_316]]
+hazard = "sunbaked"
+zone_z = 316
+zone_x = [128, 170, 422, 427]
+
+[[dbrow.sailing_hazard_zone_sunbaked_317]]
+hazard = "sunbaked"
+zone_z = 317
+zone_x = [128, 165, 422, 428]
+
+[[dbrow.sailing_hazard_zone_sunbaked_318]]
+hazard = "sunbaked"
+zone_z = 318
+zone_x = [128, 162, 421, 428]
+
+[[dbrow.sailing_hazard_zone_sunbaked_319]]
+hazard = "sunbaked"
+zone_z = 319
+zone_x = [128, 159, 420, 429]
+
+[[dbrow.sailing_hazard_zone_sunbaked_320]]
+hazard = "sunbaked"
+zone_z = 320
+zone_x = [128, 157, 420, 429]
+
+[[dbrow.sailing_hazard_zone_sunbaked_321]]
+hazard = "sunbaked"
+zone_z = 321
+zone_x = [128, 155, 420, 430]
+
+[[dbrow.sailing_hazard_zone_sunbaked_322]]
+hazard = "sunbaked"
+zone_z = 322
+zone_x = [128, 153, 419, 432]
+
+[[dbrow.sailing_hazard_zone_sunbaked_323]]
+hazard = "sunbaked"
+zone_z = 323
+zone_x = [128, 151, 419, 433]
+
+[[dbrow.sailing_hazard_zone_sunbaked_324]]
+hazard = "sunbaked"
+zone_z = 324
+zone_x = [128, 149, 419, 433]
+
+[[dbrow.sailing_hazard_zone_sunbaked_325]]
+hazard = "sunbaked"
+zone_z = 325
+zone_x = [128, 147, 419, 434]
+
+[[dbrow.sailing_hazard_zone_sunbaked_326]]
+hazard = "sunbaked"
+zone_z = 326
+zone_x = [128, 146, 419, 435]
+
+[[dbrow.sailing_hazard_zone_sunbaked_327]]
+hazard = "sunbaked"
+zone_z = 327
+zone_x = [128, 145, 418, 436]
+
+[[dbrow.sailing_hazard_zone_sunbaked_328]]
+hazard = "sunbaked"
+zone_z = 328
+zone_x = [128, 143, 418, 437]
+
+[[dbrow.sailing_hazard_zone_sunbaked_329]]
+hazard = "sunbaked"
+zone_z = 329
+zone_x = [128, 143, 416, 438]
+
+[[dbrow.sailing_hazard_zone_sunbaked_330]]
+hazard = "sunbaked"
+zone_z = 330
+zone_x = [128, 141, 416, 439]
+
+[[dbrow.sailing_hazard_zone_sunbaked_331]]
+hazard = "sunbaked"
+zone_z = 331
+zone_x = [128, 140, 415, 440]
+
+[[dbrow.sailing_hazard_zone_sunbaked_332]]
+hazard = "sunbaked"
+zone_z = 332
+zone_x = [128, 139, 414, 440]
+
+[[dbrow.sailing_hazard_zone_sunbaked_333]]
+hazard = "sunbaked"
+zone_z = 333
+zone_x = [128, 138, 414, 441]
+
+[[dbrow.sailing_hazard_zone_sunbaked_334]]
+hazard = "sunbaked"
+zone_z = 334
+zone_x = [128, 137, 413, 442]
+
+[[dbrow.sailing_hazard_zone_sunbaked_335]]
+hazard = "sunbaked"
+zone_z = 335
+zone_x = [128, 136, 413, 417, 424, 442]
+
+[[dbrow.sailing_hazard_zone_sunbaked_336]]
+hazard = "sunbaked"
+zone_z = 336
+zone_x = [128, 135, 413, 415, 424, 443]
+
+[[dbrow.sailing_hazard_zone_sunbaked_337]]
+hazard = "sunbaked"
+zone_z = 337
+zone_x = [128, 135, 413, 413, 424, 444]
+
+[[dbrow.sailing_hazard_zone_sunbaked_338]]
+hazard = "sunbaked"
+zone_z = 338
+zone_x = [128, 134, 424, 445]
+
+[[dbrow.sailing_hazard_zone_sunbaked_339]]
+hazard = "sunbaked"
+zone_z = 339
+zone_x = [128, 133, 424, 445]
+
+[[dbrow.sailing_hazard_zone_sunbaked_340]]
+hazard = "sunbaked"
+zone_z = 340
+zone_x = [128, 133, 423, 446]
+
+[[dbrow.sailing_hazard_zone_sunbaked_341]]
+hazard = "sunbaked"
+zone_z = 341
+zone_x = [128, 132, 422, 447]
+
+[[dbrow.sailing_hazard_zone_sunbaked_342]]
+hazard = "sunbaked"
+zone_z = 342
+zone_x = [128, 132, 422, 447]
+
+[[dbrow.sailing_hazard_zone_sunbaked_343]]
+hazard = "sunbaked"
+zone_z = 343
+zone_x = [128, 131, 421, 447]
+
+[[dbrow.sailing_hazard_zone_sunbaked_344]]
+hazard = "sunbaked"
+zone_z = 344
+zone_x = [128, 130, 420, 448]
+
+[[dbrow.sailing_hazard_zone_sunbaked_345]]
+hazard = "sunbaked"
+zone_z = 345
+zone_x = [128, 130, 429, 449]
+
+[[dbrow.sailing_hazard_zone_sunbaked_346]]
+hazard = "sunbaked"
+zone_z = 346
+zone_x = [128, 130, 429, 449]
+
+[[dbrow.sailing_hazard_zone_sunbaked_347]]
+hazard = "sunbaked"
+zone_z = 347
+zone_x = [128, 129, 429, 449]
+
+[[dbrow.sailing_hazard_zone_sunbaked_348]]
+hazard = "sunbaked"
+zone_z = 348
+zone_x = [128, 128, 429, 449]
+
+[[dbrow.sailing_hazard_zone_sunbaked_349]]
+hazard = "sunbaked"
+zone_z = 349
+zone_x = [128, 128, 429, 450]
+
+[[dbrow.sailing_hazard_zone_sunbaked_350]]
+hazard = "sunbaked"
+zone_z = 350
+zone_x = [430, 450]
+
+[[dbrow.sailing_hazard_zone_sunbaked_351]]
+hazard = "sunbaked"
+zone_z = 351
+zone_x = [431, 455]
+
+[[dbrow.sailing_hazard_zone_sunbaked_352]]
+hazard = "sunbaked"
+zone_z = 352
+zone_x = [432, 455]
+
+[[dbrow.sailing_hazard_zone_sunbaked_353]]
+hazard = "sunbaked"
+zone_z = 353
+zone_x = [432, 454]
+
+[[dbrow.sailing_hazard_zone_sunbaked_354]]
+hazard = "sunbaked"
+zone_z = 354
+zone_x = [432, 454]
+
+[[dbrow.sailing_hazard_zone_sunbaked_355]]
+hazard = "sunbaked"
+zone_z = 355
+zone_x = [432, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_356]]
+hazard = "sunbaked"
+zone_z = 356
+zone_x = [432, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_357]]
+hazard = "sunbaked"
+zone_z = 357
+zone_x = [432, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_358]]
+hazard = "sunbaked"
+zone_z = 358
+zone_x = [432, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_359]]
+hazard = "sunbaked"
+zone_z = 359
+zone_x = [432, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_360]]
+hazard = "sunbaked"
+zone_z = 360
+zone_x = [432, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_361]]
+hazard = "sunbaked"
+zone_z = 361
+zone_x = [433, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_362]]
+hazard = "sunbaked"
+zone_z = 362
+zone_x = [433, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_363]]
+hazard = "sunbaked"
+zone_z = 363
+zone_x = [434, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_364]]
+hazard = "sunbaked"
+zone_z = 364
+zone_x = [434, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_365]]
+hazard = "sunbaked"
+zone_z = 365
+zone_x = [434, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_366]]
+hazard = "sunbaked"
+zone_z = 366
+zone_x = [434, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_367]]
+hazard = "sunbaked"
+zone_z = 367
+zone_x = [434, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_368]]
+hazard = "sunbaked"
+zone_z = 368
+zone_x = [434, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_369]]
+hazard = "sunbaked"
+zone_z = 369
+zone_x = [434, 436, 440, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_370]]
+hazard = "sunbaked"
+zone_z = 370
+zone_x = [434, 436, 441, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_371]]
+hazard = "sunbaked"
+zone_z = 371
+zone_x = [434, 436, 441, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_372]]
+hazard = "sunbaked"
+zone_z = 372
+zone_x = [434, 436, 441, 452]
+
+[[dbrow.sailing_hazard_zone_sunbaked_373]]
+hazard = "sunbaked"
+zone_z = 373
+zone_x = [434, 436, 440, 452]
+
+[[dbrow.sailing_hazard_zone_sunbaked_374]]
+hazard = "sunbaked"
+zone_z = 374
+zone_x = [434, 452]
+
+[[dbrow.sailing_hazard_zone_sunbaked_375]]
+hazard = "sunbaked"
+zone_z = 375
+zone_x = [434, 452]
+
+[[dbrow.sailing_hazard_zone_sunbaked_376]]
+hazard = "sunbaked"
+zone_z = 376
+zone_x = [436, 452]
+
+[[dbrow.sailing_hazard_zone_sunbaked_377]]
+hazard = "sunbaked"
+zone_z = 377
+zone_x = [439, 452]
+
+[[dbrow.sailing_hazard_zone_sunbaked_378]]
+hazard = "sunbaked"
+zone_z = 378
+zone_x = [439, 452]
+
+[[dbrow.sailing_hazard_zone_sunbaked_379]]
+hazard = "sunbaked"
+zone_z = 379
+zone_x = [439, 452]
+
+[[dbrow.sailing_hazard_zone_sunbaked_380]]
+hazard = "sunbaked"
+zone_z = 380
+zone_x = [439, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_381]]
+hazard = "sunbaked"
+zone_z = 381
+zone_x = [439, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_382]]
+hazard = "sunbaked"
+zone_z = 382
+zone_x = [439, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_383]]
+hazard = "sunbaked"
+zone_z = 383
+zone_x = [439, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_384]]
+hazard = "sunbaked"
+zone_z = 384
+zone_x = [439, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_385]]
+hazard = "sunbaked"
+zone_z = 385
+zone_x = [439, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_386]]
+hazard = "sunbaked"
+zone_z = 386
+zone_x = [439, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_387]]
+hazard = "sunbaked"
+zone_z = 387
+zone_x = [439, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_388]]
+hazard = "sunbaked"
+zone_z = 388
+zone_x = [439, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_389]]
+hazard = "sunbaked"
+zone_z = 389
+zone_x = [437, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_390]]
+hazard = "sunbaked"
+zone_z = 390
+zone_x = [436, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_391]]
+hazard = "sunbaked"
+zone_z = 391
+zone_x = [435, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_392]]
+hazard = "sunbaked"
+zone_z = 392
+zone_x = [434, 453]
+
+[[dbrow.sailing_hazard_zone_sunbaked_393]]
+hazard = "sunbaked"
+zone_z = 393
+zone_x = [431, 452]
+
+[[dbrow.sailing_hazard_zone_sunbaked_394]]
+hazard = "sunbaked"
+zone_z = 394
+zone_x = [430, 439, 448, 448]
+
+[[dbrow.sailing_hazard_zone_sunbaked_395]]
+hazard = "sunbaked"
+zone_z = 395
+zone_x = [429, 438]
+
+[[dbrow.sailing_hazard_zone_sunbaked_396]]
+hazard = "sunbaked"
+zone_z = 396
+zone_x = [428, 436]
+
+[[dbrow.sailing_hazard_zone_sunbaked_397]]
+hazard = "sunbaked"
+zone_z = 397
+zone_x = [428, 434]
+
+[[dbrow.sailing_hazard_zone_sunbaked_398]]
+hazard = "sunbaked"
+zone_z = 398
+zone_x = [428, 433]
+
+[[dbrow.sailing_hazard_zone_sunbaked_399]]
+hazard = "sunbaked"
+zone_z = 399
+zone_x = [427, 432]
+
+[[dbrow.sailing_hazard_zone_sunbaked_400]]
+hazard = "sunbaked"
+zone_z = 400
+zone_x = [428, 432]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_264]]
+hazard = "tangled_kelp"
+zone_z = 264
+zone_x = [201, 300]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_265]]
+hazard = "tangled_kelp"
+zone_z = 265
+zone_x = [202, 300]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_266]]
+hazard = "tangled_kelp"
+zone_z = 266
+zone_x = [203, 300]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_267]]
+hazard = "tangled_kelp"
+zone_z = 267
+zone_x = [203, 300]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_268]]
+hazard = "tangled_kelp"
+zone_z = 268
+zone_x = [203, 301]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_269]]
+hazard = "tangled_kelp"
+zone_z = 269
+zone_x = [204, 301]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_270]]
+hazard = "tangled_kelp"
+zone_z = 270
+zone_x = [204, 301]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_271]]
+hazard = "tangled_kelp"
+zone_z = 271
+zone_x = [204, 302]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_272]]
+hazard = "tangled_kelp"
+zone_z = 272
+zone_x = [204, 302]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_273]]
+hazard = "tangled_kelp"
+zone_z = 273
+zone_x = [205, 302]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_274]]
+hazard = "tangled_kelp"
+zone_z = 274
+zone_x = [205, 302]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_275]]
+hazard = "tangled_kelp"
+zone_z = 275
+zone_x = [205, 301]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_276]]
+hazard = "tangled_kelp"
+zone_z = 276
+zone_x = [205, 301]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_277]]
+hazard = "tangled_kelp"
+zone_z = 277
+zone_x = [205, 301]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_278]]
+hazard = "tangled_kelp"
+zone_z = 278
+zone_x = [205, 301]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_279]]
+hazard = "tangled_kelp"
+zone_z = 279
+zone_x = [205, 301]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_280]]
+hazard = "tangled_kelp"
+zone_z = 280
+zone_x = [205, 300]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_281]]
+hazard = "tangled_kelp"
+zone_z = 281
+zone_x = [205, 299]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_282]]
+hazard = "tangled_kelp"
+zone_z = 282
+zone_x = [205, 299]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_283]]
+hazard = "tangled_kelp"
+zone_z = 283
+zone_x = [205, 299]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_284]]
+hazard = "tangled_kelp"
+zone_z = 284
+zone_x = [205, 298]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_285]]
+hazard = "tangled_kelp"
+zone_z = 285
+zone_x = [205, 298]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_286]]
+hazard = "tangled_kelp"
+zone_z = 286
+zone_x = [205, 296]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_287]]
+hazard = "tangled_kelp"
+zone_z = 287
+zone_x = [205, 296]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_288]]
+hazard = "tangled_kelp"
+zone_z = 288
+zone_x = [205, 274, 278, 295]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_289]]
+hazard = "tangled_kelp"
+zone_z = 289
+zone_x = [205, 273, 278, 294]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_290]]
+hazard = "tangled_kelp"
+zone_z = 290
+zone_x = [205, 273, 279, 292]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_291]]
+hazard = "tangled_kelp"
+zone_z = 291
+zone_x = [205, 273, 279, 291]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_292]]
+hazard = "tangled_kelp"
+zone_z = 292
+zone_x = [205, 275, 280, 290]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_293]]
+hazard = "tangled_kelp"
+zone_z = 293
+zone_x = [205, 276, 280, 288]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_294]]
+hazard = "tangled_kelp"
+zone_z = 294
+zone_x = [205, 276, 280, 287]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_295]]
+hazard = "tangled_kelp"
+zone_z = 295
+zone_x = [204, 285]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_296]]
+hazard = "tangled_kelp"
+zone_z = 296
+zone_x = [205, 284]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_297]]
+hazard = "tangled_kelp"
+zone_z = 297
+zone_x = [205, 231, 235, 283]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_298]]
+hazard = "tangled_kelp"
+zone_z = 298
+zone_x = [205, 229, 237, 282]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_299]]
+hazard = "tangled_kelp"
+zone_z = 299
+zone_x = [204, 225, 237, 281]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_300]]
+hazard = "tangled_kelp"
+zone_z = 300
+zone_x = [205, 225, 237, 270, 275, 280]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_301]]
+hazard = "tangled_kelp"
+zone_z = 301
+zone_x = [205, 225, 237, 268]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_302]]
+hazard = "tangled_kelp"
+zone_z = 302
+zone_x = [205, 226, 236, 267]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_303]]
+hazard = "tangled_kelp"
+zone_z = 303
+zone_x = [205, 228, 235, 265]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_304]]
+hazard = "tangled_kelp"
+zone_z = 304
+zone_x = [206, 229, 234, 262]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_305]]
+hazard = "tangled_kelp"
+zone_z = 305
+zone_x = [206, 260]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_306]]
+hazard = "tangled_kelp"
+zone_z = 306
+zone_x = [207, 257]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_307]]
+hazard = "tangled_kelp"
+zone_z = 307
+zone_x = [207, 254]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_308]]
+hazard = "tangled_kelp"
+zone_z = 308
+zone_x = [208, 253]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_309]]
+hazard = "tangled_kelp"
+zone_z = 309
+zone_x = [209, 251]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_310]]
+hazard = "tangled_kelp"
+zone_z = 310
+zone_x = [210, 247]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_311]]
+hazard = "tangled_kelp"
+zone_z = 311
+zone_x = [212, 245]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_312]]
+hazard = "tangled_kelp"
+zone_z = 312
+zone_x = [214, 243]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_313]]
+hazard = "tangled_kelp"
+zone_z = 313
+zone_x = [218, 239]
+
+[[dbrow.sailing_hazard_zone_tangled_kelp_314]]
+hazard = "tangled_kelp"
+zone_z = 314
+zone_x = [223, 233]

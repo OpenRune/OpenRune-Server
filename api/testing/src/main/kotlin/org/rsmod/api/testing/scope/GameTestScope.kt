@@ -150,6 +150,7 @@ import org.rsmod.game.stat.PlayerSkillXPTable
 import org.rsmod.game.stat.PlayerStatMap
 import org.rsmod.game.ui.UserInterface
 import org.rsmod.game.world.WorldType
+import org.rsmod.game.worldentity.WorldEntityList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneGrid
 import org.rsmod.map.zone.ZoneKey
@@ -479,6 +480,15 @@ constructor(
         protectedAccess.launch(this) { action() }
     }
 
+    /**
+     * Runs [action] beside whatever the player has open, as the server runs a client's interface
+     * script trigger: unlike [withProtectedAccess], an open modal doesn't stop it.
+     */
+    @OptIn(InternalApi::class)
+    public fun Player.withProtectedAccessBeside(action: suspend ProtectedAccess.() -> Unit) {
+        protectedAccess.launchBeside(this) { action() }
+    }
+
     public fun Npc.telejump(dest: CoordGrid) {
         allocZoneCollision(dest)
         PathingEntityCommon.telejump(this, collision, dest)
@@ -801,9 +811,12 @@ constructor(
             return injector.getInstance(GameTestScope::class.java)
         }
 
-        internal fun buildInjector(optionalChildModule: AbstractModule?): Injector {
+        internal fun buildInjector(
+            optionalChildModule: AbstractModule?,
+            optionalRootModule: AbstractModule? = null,
+        ): Injector {
             val module = TestModule(collisionMap)
-            val parentInjector = Guice.createInjector(module)
+            val parentInjector = Guice.createInjector(listOfNotNull(module, optionalRootModule))
             val injector =
                 if (optionalChildModule != null) {
                     parentInjector.createChildInjector(optionalChildModule)
@@ -885,6 +898,7 @@ constructor(
             bind(LocRepository::class.java).`in`(Scopes.SINGLETON)
             bind(RegionListSmall::class.java).`in`(Scopes.SINGLETON)
             bind(RegionListLarge::class.java).`in`(Scopes.SINGLETON)
+            bind(WorldEntityList::class.java).`in`(Scopes.SINGLETON)
             bind(RegionRegistry::class.java).`in`(Scopes.SINGLETON)
             bind(RegionRepository::class.java).`in`(Scopes.SINGLETON)
             bind(ObjRegistry::class.java).`in`(Scopes.SINGLETON)

@@ -29,6 +29,7 @@ constructor(tomlResolver: DropTableTomlResolver) {
     private val tablesByLoc: MutableMap<String, RSDropTable<Player, DropRollItem>> = hashMapOf()
     private val tablesByPickpocket: MutableMap<String, RSDropTable<Player, DropRollItem>> =
         hashMapOf()
+    private val tablesByObj: MutableMap<String, RSDropTable<Player, DropRollItem>> = hashMapOf()
     private val tomlTablesByNpc: MutableMap<String, MutableSet<String>> = hashMapOf()
 
     private val logger = InlineLogger()
@@ -82,6 +83,9 @@ constructor(tomlResolver: DropTableTomlResolver) {
 
     public fun forPickpocket(key: String): RSDropTable<Player, DropRollItem>? =
         tablesByPickpocket[key]
+
+    /** The table for what opening or sorting the item [obj] gives. */
+    public fun forObj(obj: String): RSDropTable<Player, DropRollItem>? = tablesByObj[obj]
 
     /**
      * Parsing (file I/O + Jackson decode) runs in parallel since each resource is independent;
@@ -147,8 +151,13 @@ constructor(tomlResolver: DropTableTomlResolver) {
     }
 
     private fun register(table: RSDropTable<Player, DropRollItem>, source: DropTableSource) {
-        check(table.npcs.isNotEmpty() || table.locs.isNotEmpty() || table.pickpockets.isNotEmpty()) {
-            "Drop table '${table.tableIdentifier}' must define at least one npc, loc or pickpocket."
+        check(
+            table.npcs.isNotEmpty() ||
+                table.locs.isNotEmpty() ||
+                table.pickpockets.isNotEmpty() ||
+                table.objs.isNotEmpty()
+        ) {
+            "Drop table '${table.tableIdentifier}' must define at least one npc, loc, pickpocket or obj."
         }
 
         table.npcs.forEach { npc ->
@@ -173,6 +182,13 @@ constructor(tomlResolver: DropTableTomlResolver) {
                     "'${tablesByPickpocket[key]?.tableIdentifier}' and '${table.tableIdentifier}'."
             }
             tablesByPickpocket[key] = table
+        }
+
+        table.objs.forEach { obj ->
+            check(!tablesByObj.containsKey(obj)) {
+                "Duplicate drop table for obj '$obj': '${tablesByObj[obj]?.tableIdentifier}' and '${table.tableIdentifier}'."
+            }
+            tablesByObj[obj] = table
         }
     }
 

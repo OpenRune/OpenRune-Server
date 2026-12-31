@@ -1,0 +1,53 @@
+# The Wiki's Sailing XP for a charting task, by its kind (the cache's `charting_type` table ids).
+[[enum]]
+isServerOnly = true
+id = "enum.sailing_charting_xp"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+155 = 35
+156 = 50
+157 = 125
+158 = 75
+159 = 250
+160 = 175
+
+# The Wiki's bonus XP for a fully charted sea or group, from each XP level up.
+[[enum]]
+isServerOnly = true
+id = "enum.sailing_charting_sea_bonus_xp"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+5 = 190
+12 = 270
+22 = 510
+24 = 590
+38 = 1710
+40 = 1990
+45 = 2880
+51 = 4430
+57 = 6710
+61 = 8750
+66 = 12030
+72 = 17230
+78 = 23910
+
+# Chartin' Charles McAtless's training XP for a fully charted ocean, by its sea id: the Ardent,
+# Unquiet, Shrouded, Sunset, Western and Northern Oceans, and the Miscellaneous groups.
+[[enum]]
+isServerOnly = true
+id = "enum.sailing_charting_ocean_bonus_xp"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+0 = 5000
+17 = 6000
+26 = 30000
+43 = 2000
+47 = 20000
+61 = 35000
+76 = 15000

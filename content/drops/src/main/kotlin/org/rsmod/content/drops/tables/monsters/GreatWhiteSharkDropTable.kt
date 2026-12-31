@@ -10,6 +10,8 @@ import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.tables.shared.SharedDropTables
+import org.rsmod.content.drops.tables.shared.dragonMaterials
+import org.rsmod.content.drops.tables.shared.seaCreaturePreRoll
 import org.rsmod.game.entity.Player
 
 @field:RegisterDropTable
@@ -18,10 +20,8 @@ public val greatWhiteSharkDropTable: RSDropTable<Player, DropRollItem> = RSDropT
     tableIdentifier = "Great white shark Drops",
     npcs = npcs("npc.sailing_great_white_shark"),
     preRoll = rsPlayerPrerollTable {
-        1 outOf 720 weight "obj.sailing_boat_large_keel_part_dragon" count 1
-        1 outOf 720 weight "obj.sailing_boat_keel_part_dragon" count 1
-        1 outOf 500 weight "obj.broken_dragon_hook" count 1
-        4 outOf 720 weight "obj.dragon_sheet" count 1..2
+        seaCreaturePreRoll(500, "obj.broken_dragon_hook", bountyDenominator = 250)
+        dragonMaterials(120, sheetWeight = 4)
     },
     mainTable = rsPlayerWeightedTable(total = 100) {
         name("Great white shark Drops")
