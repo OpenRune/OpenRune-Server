@@ -50,6 +50,9 @@ id = "varn.venenatis_attacks"
 id = "varn.awakened_state"
 
 [[varn]]
+id = "varn.dt2_imperfect_kill"
+
+[[varn]]
 id = "varn.muspah_damage_since_switch"
 
 [[varn]]

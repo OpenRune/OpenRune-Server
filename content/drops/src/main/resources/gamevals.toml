@@ -1,2 +1,5 @@
 [gamevals.area]
 gem_drop_table_chaos_talisman = 32600
+
+[gamevals.varn]
+dt2_imperfect_kill = 65521
