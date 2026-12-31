@@ -39,17 +39,15 @@ public data class WreckSite(val type: WreckType, val raised: Int, val spots: Lis
 /** The shipwrecks and their sites, from the sailing pack. What sorting salvage gives is in the drop tables. */
 public object Salvages {
     /** Each kind of wreck by its key, the lowest level first. */
-    val wrecks: Map<String, WreckType> by lazy {
+    val wrecks: Map<String, WreckType> =
         SailingShipwreckRow.all().map { it.toWreck() }.sortedBy { it.level }.associateBy { it.key }
-    }
 
-    val wrecksByActive: Map<String, WreckType> by lazy { wrecks.values.associateBy { it.active } }
+    val wrecksByActive: Map<String, WreckType> = wrecks.values.associateBy { it.active }
 
-    val sites: List<WreckSite> by lazy {
+    val sites: List<WreckSite> =
         SailingShipwreckSiteRow.all().map { row ->
             WreckSite(wrecksByActive.getValue(row.wreck.internalName), row.raised, row.spots.zip(row.rotations, ::WreckSpot))
         }
-    }
 
     /** Hook tiers, as the hooks' loc names spell them. */
     val hookTiers: List<String> = listOf("bronze", "iron", "steel", "mithril", "adamant", "rune", "dragon")

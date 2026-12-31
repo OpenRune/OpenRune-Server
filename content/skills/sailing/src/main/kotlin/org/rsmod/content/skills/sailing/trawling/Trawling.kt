@@ -90,7 +90,7 @@ public enum class NetTier(
 
     public companion object {
         /** Every net loc, with its tier and hull size. */
-        private val BY_LOC: Map<String, Pair<NetTier, NetSize>> by lazy {
+        private val BY_LOC: Map<String, Pair<NetTier, NetSize>> =
             mapOf(
                 "loc.sailing_rope_trawling_net" to (Rope to NetSize.Small),
                 "loc.sailing_rope_trawling_net_3x8_starboard" to (Rope to NetSize.LargeStarboard),
@@ -105,7 +105,6 @@ public enum class NetTier(
                 "loc.sailing_cotton_trawling_net_3x8_starboard" to (Cotton to NetSize.LargeStarboard),
                 "loc.sailing_cotton_trawling_net_3x8_port" to (Cotton to NetSize.LargePort),
             )
-        }
 
         /** The tier and hull size of the net loc [name] (with or without its `loc.`). */
         public fun of(name: String): Pair<NetTier, NetSize>? = BY_LOC["loc." + name.removePrefix("loc.")]
@@ -194,15 +193,13 @@ public class ShoalRoute(public val name: String, public val kind: ShoalKind, pub
 
 /** The fish, shoals and routes from the sailing pack, and trawling's rules. */
 public object Trawling {
-    public val FISH: List<Fish> by lazy {
+    public val FISH: List<Fish> =
         SailingTrawlingFishRow.all().map { Fish(it.raw.internalName, it.xp / XP_SCALE, it.rare.internalName, it.crate.internalName) }
-    }
 
-    public val KINDS: List<ShoalKind> by lazy { SailingShoalRow.all().map { it.toKind() } }
+    public val KINDS: List<ShoalKind> = SailingShoalRow.all().map { it.toKind() }
 
-    public val ROUTES: List<ShoalRoute> by lazy {
+    public val ROUTES: List<ShoalRoute> =
         SailingShoalRouteRow.all().map { ShoalRoute(it.name, kindOfLoc(it.shoal.internalName), it.lapTicks, it.stops) }
-    }
 
     public fun kind(key: String): ShoalKind = KINDS.first { it.key == key }
 
