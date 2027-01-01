@@ -165,6 +165,8 @@ public data class InstanceSettings(
     val description: String = "",
     val timeLimitTicks: Int? = null,
     val spawnOnFirstJoin: Boolean = false,
+    val bestTimeVarp: String? = null,
+    val awakenedBestTimeVarp: String? = null,
 ) {
     init {
         require((recommendedCombat?.first ?: 0) <= (recommendedCombat?.last ?: 0)) {
@@ -190,6 +192,8 @@ public data class InstanceSettings(
             description = description,
             timeLimitTicks = timeLimitTicks,
             spawnOnFirstJoin = spawnOnFirstJoin,
+            bestTimeVarp = bestTimeVarp,
+            awakenedBestTimeVarp = awakenedBestTimeVarp,
         )
 }
 
@@ -213,6 +217,7 @@ public data class InstanceSpec(
     val recordsKillTime: (Player) -> Boolean = { true },
     /** A varp that keeps each player's best kill time in ticks; null keeps it for the session. */
     val bestTimeVarp: String? = null,
+    val awakenedBestTimeVarp: String? = null,
 )
 
 public sealed interface InstanceAccess {

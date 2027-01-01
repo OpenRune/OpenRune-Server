@@ -42,6 +42,8 @@ class KephriEncounter(
 
     internal val swarms = KephriSwarms(this)
     private var wokeCycle = NEVER
+    private var auraGeneration = 0
+    private var autosUntilSpecial = FIRST_SPECIAL_AUTOS
     internal val dung = KephriDung(this)
     internal val eggs = KephriEggs(this)
     internal val agile = KephriAgile(this)
@@ -55,6 +57,20 @@ class KephriEncounter(
 
     private val isFinal: Boolean
         get() = phaseName == KephriPhases.FINAL
+
+    internal val shieldShare: Double
+        get() = kephri?.let { it.hitpoints.toDouble() / it.baseHitpointsLvl } ?: 0.0
+
+    internal val specialDue: Boolean
+        get() = autosUntilSpecial <= 0
+
+    internal fun autoUsed() {
+        autosUntilSpecial--
+    }
+
+    internal fun specialUsed() {
+        autosUntilSpecial = if (isFinal) FINAL_SPECIAL_AUTOS else SPECIAL_AUTOS
+    }
 
     internal fun bombWindow(): Boolean {
         if (stage != ToaStage.STARTED || isFinal) return false
@@ -186,10 +202,9 @@ class KephriEncounter(
         deps.bossDeps.encounter(boss).invulnerable = true
         hpBar?.update()
         dung.cancel()
-        val ticks = STUN_TICKS.getValue(phase)
-        swarms.begin(stun, ticks)
-        guardians.spawnFor(stun)
-        schedule(ticks) { wake(boss) }
+        startAura(boss, KephriSpots.SHIELD_WEAK)
+        val spawned = guardians.spawnFor(stun)
+        swarms.begin(stun, spawned) { wake(boss) }
     }
 
     private fun wake(boss: Npc) {
@@ -200,11 +215,27 @@ class KephriEncounter(
         boss.spotanim(KephriSpots.SHIELD_REFORM)
         deps.bossDeps.encounter(boss).invulnerable = false
         wokeCycle = deps.mapClock.cycle
+        autosUntilSpecial = SPECIAL_AUTOS
+        startAura(boss, KephriSpots.SHIELD_ALIVE)
         deps.bossDeps.suppressAttacks(boss, WAKE_ATTACK_DELAY)
+    }
+
+    private fun startAura(boss: Npc, spot: String) {
+        val generation = ++auraGeneration
+        fun pulse() {
+            schedule(AURA_TICKS) {
+                if (generation != auraGeneration || !boss.isSlotAssigned) return@schedule
+                boss.spotanim(spot)
+                pulse()
+            }
+        }
+        pulse()
     }
 
     private fun enterFinal(boss: Npc) {
         transitionTo(boss, KephriPhases.FINAL)
+        auraGeneration++
+        autosUntilSpecial = SPECIAL_AUTOS
         boss.spotanim(KephriSpots.SHIELD_DEATH)
         combatantOf(boss)?.scale(teamSize, npcType(KephriNpcs.ENRAGE).hitpoints)
         boss.statHeal(DEFENCE, 0, FULL_RESTORE)
@@ -222,10 +253,12 @@ class KephriEncounter(
         boss.apRequiresLineOfSight = false
         kephri = boss
         resetState()
+        startAura(boss, KephriSpots.SHIELD_ALIVE)
     }
 
     private fun resetState() {
         wokeCycle = NEVER
+        autosUntilSpecial = FIRST_SPECIAL_AUTOS
         swarms.clear()
         dung.clear()
         eggs.clear()
@@ -288,7 +321,12 @@ class KephriEncounter(
 
         const val WAKE_ATTACK_DELAY = 7
         const val FINAL_ATTACK_DELAY = 8
-        val STUN_TICKS = mapOf(KephriPhases.STUN_1 to 54, KephriPhases.STUN_2 to 51)
+
+        const val AURA_TICKS = 3
+        const val FIRST_SPECIAL_AUTOS = 3
+        const val SPECIAL_AUTOS = 5
+        const val FINAL_SPECIAL_AUTOS = 2
+
         const val DEFENCE = "stat.defence"
         const val FULL_RESTORE = 100
         const val NOT_STARTED = "The fight isn't running."

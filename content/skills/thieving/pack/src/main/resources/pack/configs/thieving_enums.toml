@@ -1,0 +1,19 @@
+[[enum]]
+isServerOnly = true
+id = "enum.thieving_seed_nouns"
+keyType = "OBJ"
+valueType = "STRING"
+
+[enum.values]
+"obj.hammerstone_hop_seed" = "Hammerstone hop seed"
+"obj.asgarnian_hop_seed" = "Asgarnian hop seed"
+"obj.yanillian_hop_seed" = "Yanillian hop seed"
+"obj.krandorian_hop_seed" = "Krandorian hop seed"
+"obj.wildblood_hop_seed" = "Wildblood hop seed"
+"obj.redberry_bush_seed" = "redberry bush seed"
+"obj.cadavaberry_bush_seed" = "cadavaberry bush seed"
+"obj.dwellberry_bush_seed" = "dwellberry bush seed"
+"obj.jangerberry_bush_seed" = "jangerberry bush seed"
+"obj.whiteberry_bush_seed" = "whiteberry bush seed"
+"obj.poisonivy_bush_seed" = "poison ivy bush seed"
+"obj.mushroom_seed" = "Bittercap mushroom spore"

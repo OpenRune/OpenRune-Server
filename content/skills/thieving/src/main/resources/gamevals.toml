@@ -45,6 +45,9 @@ dodgy_necklace_uses = 63251
 [gamevals.timer]
 thieving_stall_theft = 64920
 
+[gamevals.enum]
+thieving_seed_nouns = 64450
+
 [gamevals.dbtable]
 port_roberts_stall = 54801
 thieving_pickpocket = 64000

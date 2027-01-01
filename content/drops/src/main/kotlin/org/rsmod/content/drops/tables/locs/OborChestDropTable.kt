@@ -20,7 +20,7 @@ public val oborChestDropTable: RSDropTable<Player, DropRollItem> =
         guaranteed =
             rsPlayerGuaranteedTable {
                 add(clue(ClueTier.Beginner))
-                "obj.arceuus_corpse_giant" count 1 condition { player -> player.members }
+                "obj.arceuus_corpse_giant" count 1
             },
         mainTable =
             rsPlayerWeightedTable(total = 118) {

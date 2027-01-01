@@ -62,15 +62,24 @@ constructor(
             cast(target, attack)
         }
 
-        override suspend fun ProtectedAccess.attack(target: Player, attack: CombatAttack.Spell) {
-            cast(target, attack)
+        override suspend fun ProtectedAccess.attack(
+            target: Player,
+            attack: CombatAttack.Spell,
+            onCastAccepted: () -> Unit,
+        ) {
+            cast(target, attack, onCastAccepted)
         }
 
-        private fun ProtectedAccess.cast(target: PathingEntity, attack: CombatAttack.Spell) {
+        private fun ProtectedAccess.cast(
+            target: PathingEntity,
+            attack: CombatAttack.Spell,
+            onCastAccepted: (() -> Unit)? = null,
+        ) {
             val castResult = manager.attemptCast(this, attack)
             if (castResult.isFailure()) {
                 return
             }
+            onCastAccepted?.invoke()
 
             player.anim(spell.tier.anim, priority = 6)
             spell.launch?.let { spotanim(it, height = 92) }

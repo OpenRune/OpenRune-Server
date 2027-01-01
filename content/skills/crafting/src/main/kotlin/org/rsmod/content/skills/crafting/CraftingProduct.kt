@@ -44,6 +44,7 @@ data class CraftingProduct(
     val questReqs: List<CraftingQuestReq> = emptyList(),
     val varbitReqs: List<CraftingVarbitReq> = emptyList(),
     val lockedMessage: String? = null,
+    val missingInputs: Map<String, String> = emptyMap(),
     val missingInputMessage: String? = null,
     val alreadyProcessedMessage: String? = null,
     val requiresMaterialsToShow: Boolean = false,
@@ -56,6 +57,8 @@ data class CraftingProduct(
     fun spotanimAt(cycle: Int): String? = spotanims.getOrNull(cycle % spotanims.size.coerceAtLeast(1))
 
     fun maxCraftable(counts: (String) -> Int): Int = inputs.minOfOrNull { counts(it.internal) / it.count } ?: 0
+
+    fun missingInputText(counts: (String) -> Int): String? = deficientInput(counts)?.let { missingInputs[it.internal] }
 
     fun deficientInput(counts: (String) -> Int): Material? = inputs.firstOrNull { counts(it.internal) < it.count }
 }
@@ -105,6 +108,7 @@ fun craftingProduct(
     questReqs: List<CraftingQuestReq> = emptyList(),
     varbitReqs: List<CraftingVarbitReq> = emptyList(),
     lockedMessage: String? = null,
+    missingInputs: Map<String, String> = emptyMap(),
 ): CraftingProduct {
     val names = CraftingNames(
         input = input.firstOrNull()?.name?.lowercase().orEmpty(),
@@ -151,6 +155,7 @@ fun craftingProduct(
                 message.isBlank() -> null
                 else -> message.render(names)
             },
+        missingInputs = missingInputs,
         missingInputMessage = section.missingInputMessage(names),
         alreadyProcessedMessage = section.alreadyProcessedMessage(names),
         requiresMaterialsToShow = requiresMaterialsToShow,
@@ -237,6 +242,7 @@ fun CraftingHandRow.toCraftingProduct(): CraftingProduct {
         questReqs = questReqs(questReq),
         varbitReqs = varbitReqs(unlockVarbit),
         lockedMessage = lockedMessage,
+        missingInputs = missingInput.associate { (input, message) -> input.internalName to message },
         byproducts = extraOutputs,
     )
 }

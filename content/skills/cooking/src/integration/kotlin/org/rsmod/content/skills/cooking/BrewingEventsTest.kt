@@ -140,6 +140,60 @@ class BrewingEventsTest {
         }
 
     @Test
+    fun GameTestState.`one dose matures the saved batch without affecting the next batch`() =
+        runInjectedGameTest(Dependencies::class, null, BrewingEvents::class) { deps ->
+            val site = brewery()
+            val brewer = player
+            stockIngredients(brewer, glasses = 0, kegs = 0)
+            val appleMush = "obj.apple_mush"
+            for (item in listOf(STUFF, STUFF) + List(4) { appleMush }) {
+                brewer.inv[brewer.inv.indices.first { brewer.inv[it] == null }] = InvObj(item)
+            }
+
+            use(brewer, site.vat, STUFF, deps.locUses)
+            assertEquals(2, brewer.inv.count(STUFF))
+            addWithItemBox(brewer, site, WATER, vatState = 1, deps.locUses)
+            addWithItemBox(brewer, site, MALT, vatState = 2, deps.locUses)
+            use(brewer, site.vat, STUFF, deps.locUses)
+            assertEquals(1, brewer.inv.count(STUFF))
+            use(brewer, site.vat, STUFF, deps.locUses)
+            assertEquals(1, brewer.inv.count(STUFF))
+            use(brewer, site.vat, appleMush, deps.locUses)
+            assertEquals(4, brewer.inv.count(appleMush))
+            use(brewer, site.vat, HOPS, deps.locUses)
+            use(brewer, site.vat, YEAST, deps.locUses)
+            transfer(brewer, site)
+
+            val saved = deps.accounts.capture(brewer)
+            unregisterPlayer(brewer)
+            val restored = registerPlayer(
+                player = Player().apply { vars.backing.putAll(saved.varps) },
+                uuid = brewer.uuid,
+            )
+            repeat(8) { restored.inv[it] = InvObj(GLASS) }
+            advance(49)
+            random.next = 20
+            advance()
+            repeat(8) { use(restored, site.barrel, GLASS, deps.locUses) }
+            assertEquals(8, restored.inv.count("obj.mature_wizards_mind_bomb"))
+
+            stockIngredients(restored, glasses = 1, kegs = 0)
+            restored.inv[restored.inv.indices.first { restored.inv[it] == null }] = InvObj(STUFF)
+            addWithItemBox(restored, site, WATER, vatState = 1, deps.locUses)
+            addWithItemBox(restored, site, MALT, vatState = 2, deps.locUses)
+            use(restored, site.vat, HOPS, deps.locUses)
+            use(restored, site.vat, STUFF, deps.locUses)
+            assertEquals(1, restored.inv.count(STUFF))
+            use(restored, site.vat, YEAST, deps.locUses)
+            transfer(restored, site)
+            advance(49)
+            random.next = 20
+            advance()
+            use(restored, site.barrel, GLASS, deps.locUses)
+            assertEquals(1, restored.inv.count("obj.wizards_mind_bomb"))
+        }
+
+    @Test
     fun GameTestState.`a pending brew resumes with its remaining time after load`() =
         runInjectedGameTest(Dependencies::class, null, BrewingEvents::class) { deps ->
             val site = brewery()
@@ -253,13 +307,7 @@ class BrewingEventsTest {
         glasses: Int = 2,
         kegs: Int = 0,
     ) {
-        brewer.setBaseLevel(COOKING, 34)
-        brewer.setCurrentLevel(COOKING, 34)
-        val ingredients = listOf(WATER, WATER, MALT, MALT, HOPS, HOPS, HOPS, HOPS, YEAST) +
-            List(glasses) { GLASS } + List(kegs) { KEG }
-        for (item in ingredients) {
-            brewer.inv[brewer.inv.indices.first { brewer.inv[it] == null }] = InvObj(item)
-        }
+        stockIngredients(brewer, glasses, kegs)
         val emptyBuckets = brewer.inv.count(EMPTY_BUCKET)
         addWithItemBox(brewer, site, WATER, vatState = 1, locUses)
         assertEquals(emptyBuckets + 2, brewer.inv.count(EMPTY_BUCKET))
@@ -267,6 +315,16 @@ class BrewingEventsTest {
         for (item in listOf(HOPS, YEAST)) {
             use(brewer, site.vat, item, locUses)
             assertEquals(0, brewer.inv.count(item))
+        }
+    }
+
+    private fun GameTestScope.stockIngredients(brewer: Player, glasses: Int, kegs: Int) {
+        brewer.setBaseLevel(COOKING, 34)
+        brewer.setCurrentLevel(COOKING, 34)
+        val ingredients = listOf(WATER, WATER, MALT, MALT, HOPS, HOPS, HOPS, HOPS, YEAST) +
+            List(glasses) { GLASS } + List(kegs) { KEG }
+        for (item in ingredients) {
+            brewer.inv[brewer.inv.indices.first { brewer.inv[it] == null }] = InvObj(item)
         }
     }
 
@@ -331,6 +389,7 @@ class BrewingEventsTest {
         const val VAT = "varbit.brewing_vat_varbit_1"
         const val WATER = "obj.bucket_water"
         const val YEAST = "obj.ale_yeast"
+        const val STUFF = "obj.brew_hyper_yeast"
 
         val FINISHED_BARRELS = listOf(
             FinishedBarrel(8, "loc.barrel_dwarven_stout", "obj.dwarven_stout"),

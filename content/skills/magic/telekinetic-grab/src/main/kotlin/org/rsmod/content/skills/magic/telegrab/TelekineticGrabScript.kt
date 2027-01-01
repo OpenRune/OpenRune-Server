@@ -20,6 +20,18 @@ import org.rsmod.game.obj.Obj
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+object TelekineticGrab {
+    const val SPELL_OBJ = "obj.33_tele_grab"
+    const val CAST_SEQ = "seq.human_casttelegrab"
+    const val CAST_SPOTANIM = "spotanim.telegrab_casting"
+    const val CAST_SPOTANIM_HEIGHT = 92
+    const val CAST_SOUND = "synth.telegrab_cast_and_fire"
+    const val TRAVEL_SPOTANIM = "spotanim.telegrab_travel"
+    const val IMPACT_SPOTANIM = "spotanim.telegrab_impact"
+    const val IMPACT_SOUND = "synth.telegrab_hit"
+    const val IMPACT_SOUND_RADIUS = 10
+}
+
 class TelekineticGrabScript
 @Inject
 constructor(
@@ -42,8 +54,8 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.grab(obj: Obj) {
-        val spellObj = ServerCacheManager.getItem(SPELL_OBJ) ?: return
-        val spell = spells.getObjSpell(spellObj) ?: return
+        val spellObj = checkNotNull(ServerCacheManager.getItem(TelekineticGrab.SPELL_OBJ)) { "No item for spell: ${TelekineticGrab.SPELL_OBJ}" }
+        val spell = checkNotNull(spells.getObjSpell(spellObj)) { "No spell for item: ${TelekineticGrab.SPELL_OBJ}" }
         val type = ServerCacheManager.getItem(obj.type) ?: return
         if (objInteractions.hasScriptedTake(obj, type)) {
             mes(Constants.dm_default)
@@ -65,20 +77,20 @@ constructor(
             return
         }
         faceSquare(obj.coords)
-        anim(CAST_SEQ)
-        spotanim(CAST_SPOTANIM, height = CAST_SPOTANIM_HEIGHT)
-        soundSynth(CAST_SOUND)
+        anim(TelekineticGrab.CAST_SEQ)
+        spotanim(TelekineticGrab.CAST_SPOTANIM, height = TelekineticGrab.CAST_SPOTANIM_HEIGHT)
+        soundSynth(TelekineticGrab.CAST_SOUND)
         statAdvance(MAGIC, spell.castXp)
-        val travel = SpotanimType(TRAVEL_SPOTANIM.asRSCM(RSCMType.SPOTANIM))
+        val travel = SpotanimType(TelekineticGrab.TRAVEL_SPOTANIM.asRSCM(RSCMType.SPOTANIM))
         val proj = worldRepo.projAnim(player, obj.coords, travel, TRAVEL_TYPE)
         spotanimMap(
             worldRepo,
-            IMPACT_SPOTANIM,
+            TelekineticGrab.IMPACT_SPOTANIM,
             obj.coords,
             height = IMPACT_HEIGHT,
             delay = proj.clientCycles,
         )
-        soundArea(worldRepo, obj.coords, IMPACT_SOUND, delay = IMPACT_SOUND_DELAY, radius = 10)
+        soundArea(worldRepo, obj.coords, TelekineticGrab.IMPACT_SOUND, delay = IMPACT_SOUND_DELAY, radius = TelekineticGrab.IMPACT_SOUND_RADIUS)
         delay(proj.clientCycles / CLIENT_CYCLES_PER_TICK)
         take(obj)
     }
@@ -93,17 +105,9 @@ constructor(
 
     private companion object {
         const val TELEGRAB = "component.magic_spellbook:telegrab"
-        const val SPELL_OBJ = "obj.33_tele_grab"
         const val MAGIC = "stat.magic"
-        const val CAST_SEQ = "seq.human_casttelegrab"
-        const val CAST_SPOTANIM = "spotanim.telegrab_casting"
-        const val CAST_SPOTANIM_HEIGHT = 92
-        const val CAST_SOUND = "synth.telegrab_cast_and_fire"
-        const val TRAVEL_SPOTANIM = "spotanim.telegrab_travel"
         const val TRAVEL_TYPE = "projanim.telegrab"
-        const val IMPACT_SPOTANIM = "spotanim.telegrab_impact"
         const val IMPACT_HEIGHT = 20
-        const val IMPACT_SOUND = "synth.telegrab_hit"
         const val IMPACT_SOUND_DELAY = 3
         const val CAST_RANGE = 10
         const val CLIENT_CYCLES_PER_TICK = 30

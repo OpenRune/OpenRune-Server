@@ -32,7 +32,6 @@ object ShootingStarStages {
 
     val LOC_NAMES: List<String> = ALL.map { it.loc }
 
-    const val XP_MEMBERS = 32.0
-    const val XP_F2P = 16.0
+    const val STARDUST_XP = 32.0
     const val LAYER_DURATION_CYCLES = 700
 }

@@ -54,7 +54,6 @@ constructor(
 
     private suspend fun ProtectedAccess.openGate() {
         if (!player.lairUnlocked && invTotal(inv, GIANT_KEY) == 0) {
-            // UNVERIFIED: the wording (no source shows the gate without a key).
             mes("The gate is locked shut.")
             return
         }
@@ -64,7 +63,7 @@ constructor(
         ifClose()
         if (!player.lairUnlocked) {
             player.lairUnlocked = true
-            mes("You use your key to unlock the gate.")
+            mes("Your key fits the gate, causing it to swing open.")
         }
         defaultInstanceEntry()
     }

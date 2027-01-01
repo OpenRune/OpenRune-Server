@@ -204,6 +204,9 @@ notarrav_blackarm_museum = 64633
 [gamevals.loc]
 phoenixdoor_open = 64630
 
+[gamevals.projanim]
+witchs_house_nora_curse = 65513
+
 [gamevals.queue]
 witchs_house_caught = 64760
 witchs_house_experiment_dead = 64761

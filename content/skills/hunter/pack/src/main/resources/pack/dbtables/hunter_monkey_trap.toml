@@ -1,0 +1,23 @@
+[[dbtable.hunter_monkey_trap]]
+isServerOnly = true
+
+[columns]
+level = "INT"
+xp_tenths = "INT"
+low = "INT"
+high = "INT"
+regrow_ticks = "INT"
+shed_tails = "NPC"
+
+[[dbrow.hunter_monkey_trap]]
+level = 60
+xp_tenths = 10000
+low = -79
+high = 227
+# UNVERIFIED: how long each stage of the tail takes to grow (guess)
+regrow_ticks = 50
+shed_tails = [
+    "npc.hunting_monkey_sans_tail_1",
+    "npc.hunting_monkey_sans_tail_2",
+    "npc.hunting_monkey_sans_tail_3",
+]

@@ -1,0 +1,10 @@
+[[projectile]]
+isServerOnly = true
+id = "projanim.witchs_house_nora_curse"
+startHeight = 124
+endHeight = 124
+delay = 61
+angle = 16
+lengthAdjustment = 39
+progress = 128
+stepMultiplier = 0

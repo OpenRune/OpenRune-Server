@@ -202,7 +202,7 @@ suspend fun ProtectedAccess.canCraft(product: CraftingProduct, verbose: Boolean)
     val deficient = product.deficientInput { inv.count(it) }
     if (deficient != null) {
         if (verbose) {
-            val dialogue = product.missingInputMessage
+            val dialogue = product.missingInputs[deficient.internal] ?: product.missingInputMessage
             if (dialogue != null) {
                 mesbox(dialogue)
             } else {

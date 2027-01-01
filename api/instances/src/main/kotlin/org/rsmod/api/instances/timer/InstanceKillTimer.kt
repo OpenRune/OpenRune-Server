@@ -46,7 +46,7 @@ internal object InstanceKillTimer {
             return false
         }
 
-        val varp = session.spec.bestTimeVarp
+        val varp = session.bestTimeVarp
         val improved =
             if (varp == null) {
                 player.recordInstanceKillBest(session.bestTimeKey, elapsedTicks)

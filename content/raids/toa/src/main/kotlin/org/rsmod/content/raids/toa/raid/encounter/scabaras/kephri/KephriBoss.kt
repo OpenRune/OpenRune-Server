@@ -71,6 +71,8 @@ class KephriBoss @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
             room.dung.throwBack(ext.npc, ext.target)
         }
         deps.onRoomExternal<KephriEncounter>(EGGS_START) { room, ext -> room.startEggs(ext.npc) }
+        deps.onRoomExternal<KephriEncounter>(AUTO_USED) { room, _ -> room.autoUsed() }
+        deps.onRoomExternal<KephriEncounter>(SPECIAL_USED) { room, _ -> room.specialUsed() }
         deps.onRoomExternal<KephriEncounter>(SHADOW) { room, ext ->
             ext.tile?.let { room.shadow(it, ext.params as String) }
         }
@@ -79,7 +81,10 @@ class KephriBoss @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
     override val spec: BossSpec =
         boss(KephriNpcs.SHIELDED, KephriNpcs.WEAK, KephriNpcs.ENRAGE) {
             ability(AUTO, whenever(fighting, auto()))
-            ability(SPECIAL, whenever(eggsDue, run(EGGS), run(DUNG)))
+            ability(
+                SPECIAL,
+                sequence(external(SPECIAL_USED), whenever(eggsDue, run(EGGS), run(DUNG))),
+            )
             ability(
                 EGGS,
                 sequence(
@@ -94,17 +99,17 @@ class KephriBoss @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
 
             every(BOMB_INTERVAL, whenever(bombWindow, run(BOMBS)))
 
-            shielded(OPENING, OPENING_AUTOS)
+            attacking(OPENING)
             stunned(STUN_1)
-            shielded(SHIELD_2, SHIELDED_AUTOS, KephriNpcs.SHIELDED)
+            attacking(SHIELD_2, KephriNpcs.SHIELDED)
             stunned(STUN_2)
-            shielded(SHIELD_3, SHIELDED_AUTOS, KephriNpcs.SHIELDED)
-            shielded(FINAL, FINAL_AUTOS, KephriNpcs.ENRAGE)
+            attacking(SHIELD_3, KephriNpcs.SHIELDED)
+            attacking(FINAL, KephriNpcs.ENRAGE)
         }
 
-    private fun BossSpecBuilder.shielded(name: String, autos: IntRange, transmog: String? = null) {
+    private fun BossSpecBuilder.attacking(name: String, transmog: String? = null) {
         phase(name, transmog = transmog) {
-            forceEveryAttacks(autos.first, autos.last, SPECIAL)
+            forceWhen(specialDue, SPECIAL)
             rotationSelector { +then(AUTO) }
         }
     }
@@ -115,6 +120,7 @@ class KephriBoss @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
 
     private fun auto(): Effect =
         sequence(
+            external(AUTO_USED),
             anim(KephriSeqs.AUTO),
             onEach(challengePlayers, soundTo(KephriSynths.APEX)),
             withTile(
@@ -262,10 +268,9 @@ class KephriBoss @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
         const val PICK_DUNG = "kephri.pick_dung"
         const val DUNG_PUSH = "kephri.dung_push"
         const val EGGS_START = "kephri.eggs_start"
+        const val AUTO_USED = "kephri.auto_used"
+        const val SPECIAL_USED = "kephri.special_used"
 
-        val OPENING_AUTOS = 3..3
-        val SHIELDED_AUTOS = 4..5
-        val FINAL_AUTOS = 2..2
         const val THROWN_TEXT = "<col=ff289d>Kephri throws you back!</col>"
         const val INDICATOR_DELAY = 5
         const val DUNG_ATTACK_GAP = 13
@@ -306,6 +311,7 @@ class KephriBoss @Inject constructor(deps: BossDeps) : BossPluginScript(deps) {
         val APEX_CONFIG = ProjectileConfig.fixed(700, 1000, 39, 51, 50)
 
         val fighting = roomCondition<KephriEncounter> { room, npc -> room.fighting(npc) }
+        val specialDue = roomCondition<KephriEncounter> { room, _ -> room.specialDue }
         val eggsDue = roomCondition<KephriEncounter> { room, npc -> room.eggsDue(npc) }
         val dungPending = roomCondition<KephriEncounter> { room, _ -> room.dung.pending }
         val dungTarget = targetCondition<KephriEncounter> { room, player -> player in room.dung.targets }

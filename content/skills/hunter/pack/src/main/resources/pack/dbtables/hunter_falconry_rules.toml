@@ -1,0 +1,22 @@
+[[dbtable.hunter_falconry_rules]]
+isServerOnly = true
+
+[columns]
+leave_prey_ticks = "INT"
+kebbit_respawn_ticks = "INT"
+falcon_ticks = "INT"
+perch_range = "INT"
+perch_ticks = "INT"
+perch_spotanims = ["INT", "STRING", "STRING"]
+
+[[dbrow.hunter_falconry_rules]]
+leave_prey_ticks = 101
+kebbit_respawn_ticks = 7
+falcon_ticks = 110
+# UNVERIFIED: perches at most 4 tiles away (guess; none farther is recorded)
+perch_range = 4
+perch_ticks = 17
+perch_spotanims = [
+    [1, "spotanim.falcon_hit_post1", "spotanim.falcon_launch_anim1"],
+    [3, "spotanim.falcon_hit_post3", "spotanim.falcon_launch_anim3"],
+]

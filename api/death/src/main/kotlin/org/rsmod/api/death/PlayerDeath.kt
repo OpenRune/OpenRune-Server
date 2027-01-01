@@ -52,9 +52,7 @@ constructor(
 
     private suspend fun ProtectedAccess.deathSequence() {
         val hooked = respawnPoint.hooked(player)
-        val respawn = hooked ?: PlayerRespawnPoint.DEFAULT
-        val randomRespawn =
-            if (hooked != null) null else mapFindSquareLineOfWalk(respawn, minRadius = 0, maxRadius = 2)
+        val respawn = hooked ?: respawnPoint.landing(this)
 
         player.deaths++
         stopAction()
@@ -72,7 +70,7 @@ constructor(
             mes("Oh dear, you are dead!")
             player.midiJingle("jingle.death2", lengthMillis = 4_718)
         }
-        telejump(randomRespawn ?: respawn, TeleportType.Exempt)
+        telejump(respawn, TeleportType.Exempt)
         resetAnim()
         resetPlayerState()
         restoreToplevelTabs(

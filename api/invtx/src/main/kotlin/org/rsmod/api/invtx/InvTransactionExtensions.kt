@@ -23,13 +23,14 @@ public fun Player.invAddOrDrop(
     duration: Int = this.lootDropDuration ?: constants.lootdrop_duration,
     coords: CoordGrid = this.coords,
     inv: Inventory = this.inv,
+    reveal: Int? = null,
 ): Boolean {
     val transaction = invAdd(inv, type, count = count)
     if (transaction.success) {
         return true
     }
     val obj = Obj.fromOwner(this, coords, type, count)
-    val result = repo.add(obj, duration)
+    val result = repo.add(obj, duration, reveal)
     check(result) { "Obj could not be dropped: coords=$coords, obj=$obj, type=$type, inv=$inv" }
     return false
 }
@@ -212,7 +213,7 @@ public fun Player.invDel(
 /**
  * @param slot When set, the delete uses only physical inventory, not virtual storage.
  * @param ignoreVirtualStorage When `true`, items are removed only from [inv] slots and are not
- *   taken from virtual storage hooks (e.g. essence pouches).
+ *   taken from virtual storage hooks.
  */
 public fun Player.invDel(
     inv: Inventory,

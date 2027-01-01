@@ -23,6 +23,10 @@ proper_name = { type = "BOOLEAN", default = false }
 op = "INT"
 pocket_name = "STRING"
 rogue_bonus_coins = "INT"
+announce_loot = { type = "BOOLEAN", default = false }
+attack_on_catch = { type = "BOOLEAN", default = false }
+reset_anim_on_catch = { type = "BOOLEAN", default = false }
+attack_on_catch_categories = "CATEGORY"
 
 [[dbrow.thieving_pickpocket_citizen]]
 loot_table = "citizen"
@@ -61,6 +65,7 @@ pouch_coins_max = 3
 rocky_chance = 257211
 lowercase_name = true
 op = 3
+attack_on_catch_categories = ["category.man", "category.woman"]
 
 [[dbrow.thieving_pickpocket_farmer]]
 loot_table = "farmer"
@@ -258,10 +263,13 @@ stun_damage_min = 3
 stun_damage_max = 3
 stun_ticks = 8
 caught_shout = "Cor blimey mate, what are ye doing in me pockets?"
+announce_loot = true
+reset_anim_on_catch = true
 rocky_chance = 257211
 op = 3
 
 [[dbrow.thieving_pickpocket_guard]]
+attack_on_catch = true
 loot_table = "guard"
 npcs = [
     "npc.jail_guard_1",
@@ -559,6 +567,7 @@ lowercase_name = true
 op = 3
 
 [[dbrow.thieving_pickpocket_wealthy_citizen]]
+attack_on_catch = true
 loot_table = "wealthy_citizen"
 npcs = [
     "npc.varlamore_wealthy_citizen_a",

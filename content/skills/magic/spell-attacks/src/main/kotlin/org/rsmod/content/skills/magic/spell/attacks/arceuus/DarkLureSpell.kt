@@ -18,7 +18,7 @@ import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-internal object DarkLure {
+object DarkLure {
     const val SPELL_OBJ = "obj.placeholder_snakepet_orange"
     const val CAST_ANIM = "seq.human_cast_vicious_strike"
     const val CAST_SPOTANIM = "spotanim.dark_lure_cast_spotanim"
@@ -30,9 +30,16 @@ internal object DarkLure {
     const val COOLDOWN_TICKS = 17
     const val LURE_TICKS = 102
     const val HIT_SPOTANIM_HEIGHT = 124
+    const val COOLDOWN_MESSAGE = "You can only cast Dark Lure every 10 seconds."
 }
 
-internal var Player.darkLureCooldown by boolVarBit("varbit.arceuus_dark_lure_cooldown")
+var Player.darkLureCooldown by boolVarBit("varbit.arceuus_dark_lure_cooldown")
+
+fun ProtectedAccess.startDarkLureCooldown() {
+    player.darkLureCooldown = true
+    clearQueue(DarkLure.COOLDOWN_QUEUE)
+    queue(DarkLure.COOLDOWN_QUEUE, DarkLure.COOLDOWN_TICKS)
+}
 
 class DarkLureScript : PluginScript() {
     override fun ScriptContext.startup() {
@@ -48,7 +55,7 @@ class DarkLureSpell @Inject constructor(private val worldQueues: WorldQueueList)
     private inner class DarkLureAttack(private val manager: SpellAttackManager) : SpellAttack {
         override suspend fun ProtectedAccess.attack(target: Npc, attack: CombatAttack.Spell) {
             if (player.darkLureCooldown) {
-                reject("You can only cast Dark Lure every 10 seconds.")
+                reject(DarkLure.COOLDOWN_MESSAGE)
                 return
             }
             if (target.isDarkLured()) {
@@ -64,9 +71,7 @@ class DarkLureSpell @Inject constructor(private val worldQueues: WorldQueueList)
             player.anim(DarkLure.CAST_ANIM, priority = 6)
             spotanim(DarkLure.CAST_SPOTANIM)
 
-            player.darkLureCooldown = true
-            clearQueue(DarkLure.COOLDOWN_QUEUE)
-            queue(DarkLure.COOLDOWN_QUEUE, DarkLure.COOLDOWN_TICKS)
+            startDarkLureCooldown()
 
             val proj = manager.spawnProjectile(this, target, DarkLure.TRAVEL_SPOTANIM, DarkLure.PROJANIM)
             val (serverDelay, clientDelay) = proj.durations
@@ -99,7 +104,11 @@ class DarkLureSpell @Inject constructor(private val worldQueues: WorldQueueList)
             manager.continueCombatIfAutocast(this, target)
         }
 
-        override suspend fun ProtectedAccess.attack(target: Player, attack: CombatAttack.Spell) {
+        override suspend fun ProtectedAccess.attack(
+            target: Player,
+            attack: CombatAttack.Spell,
+            onCastAccepted: () -> Unit,
+        ) {
             reject("This spell can only be cast on monsters.")
         }
 
