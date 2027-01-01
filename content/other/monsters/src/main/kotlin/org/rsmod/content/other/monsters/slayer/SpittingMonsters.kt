@@ -33,7 +33,9 @@ import org.rsmod.plugin.scripts.ScriptContext
 class SpittingMonsters @Inject constructor(private val deps: BossDeps) : PluginScript() {
     override fun ScriptContext.startup() {
         deps.extensionRegistry.register(BURN_EYES) { _, _, target, _ -> burnEyes(target) }
-        for (spec in listOf(lizardmen(), sourhogs(), zygomites(), terrorbirds())) {
+        val specs =
+            listOf(lizardmen(), corruptLizardman(), sourhogs(), zygomites(), terrorbirds())
+        for (spec in specs) {
             BossCombat.register(this, spec, deps)
         }
     }
@@ -61,6 +63,33 @@ class SpittingMonsters @Inject constructor(private val deps: BossDeps) : PluginS
                         hit {
                             damage(Accuracy(on = npcMaxHit(stats = Melee), kind = RangedMelee))
                             type(Ranged)
+                        }
+                    }
+                }
+            phase("combat") {
+                weightedSelectorRandom {
+                    +random(claw, weight = 1, requires = WithinMeleeRange)
+                    +random(spit, weight = 2)
+                }
+            }
+        }
+
+    // UNVERIFIED: how often its spit poisons.
+    private fun corruptLizardman(): BossSpec =
+        boss("npc.shayzienquest_lizardman_boss") {
+            stats(attackRate = 4)
+            val claw = ability("melee") { strike("seq.shay_lizard_warrior_attack_melee") }
+            val spit =
+                ability("ranged") {
+                    anim("seq.shay_lizard_warrior_attack_ranged")
+                    sound("synth.creeper_spit")
+                    projectile {
+                        spotanim = "spotanim.lizardman_spit"
+                        travel = "projanim.lizardman_spit"
+                        hit {
+                            damage(Accuracy(on = npcMaxHit()))
+                            type(Ranged)
+                            onHit(Effect.Poison(damage = 3, chance = 1, outOf = 4))
                         }
                     }
                 }

@@ -1,0 +1,13 @@
+[[npc]]
+isServerOnly = true
+id = "npc.piscquest_target"
+inherit = "npc.piscquest_target"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+isServerOnly = true
+id = "npc.piscquest_queen"
+inherit = "npc.piscquest_queen"
+wanderRange = 0
+respawnDir = "South"

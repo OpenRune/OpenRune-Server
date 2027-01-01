@@ -1357,6 +1357,7 @@ respawnRate = 30
 [npc.params]
 "param.rat"=1
 "param.killcount_varp"="varp.total_rat_boss_kills"
+"param.headbar"="headbar.health_120"
 "param.boss_hp_bar_mode"=2
 "param.death_anim"="seq.npc_rat_boss_death_01"
 
@@ -1371,6 +1372,7 @@ respawnRate = 30
 [npc.params]
 "param.rat"=1
 "param.killcount_varp"="varp.total_rat_boss_kills"
+"param.headbar"="headbar.health_120"
 "param.boss_hp_bar_mode"=2
 "param.death_anim"="seq.npc_rat_boss_death_01"
 
@@ -1776,7 +1778,7 @@ maxRange = 20
 [npc.params]
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=30
-"param.killcount_varp"="varp.kc_amoxliatl"
+"param.killcount_varp"="varp.total_amoxliatl_kills"
 "param.death_anim"="seq.amoxliatl_death"
 "param.boss_hp_bar_mode"=2
 "param.boss_hp_bar_colour_back"=1581345
@@ -2155,6 +2157,7 @@ defaultMode = "Wander"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.death_anim"="seq.godwars_armadyl_avatar_death"
+"param.killcount_varp"="varp.total_armadyl_kills"
 
 [[npc]]
 id = "npc.godwars_armadyl_bodyguard_geerin"
@@ -5522,6 +5525,9 @@ inherit = "npc.mm2_demon_gorilla_1_melee"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5533,6 +5539,9 @@ inherit = "npc.mm2_demon_gorilla_1_ranged"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5544,6 +5553,9 @@ inherit = "npc.mm2_demon_gorilla_1_magic"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5555,6 +5567,9 @@ inherit = "npc.mm2_demon_gorilla_2_melee"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5566,6 +5581,9 @@ inherit = "npc.mm2_demon_gorilla_2_ranged"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -5577,6 +5595,9 @@ inherit = "npc.mm2_demon_gorilla_2_magic"
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.demonic_gorilla_death"
+"param.death_sound"="synth.skeletal_gorilla_death"
+"param.defend_anim"="seq.demonic_gorilla_defend"
+"param.defend_sound"="synth.skeletal_gorilla_hit"
 "param.killcount_varp"="varp.kc_demonic_gorilla"
 "param.killcount_notify"=false
 
@@ -6347,9 +6368,9 @@ wanderRange = 0
 [[npc]]
 id = "npc.tormented_demon_1"
 inherit = "npc.tormented_demon_1"
-huntMode = 6
-huntRange = 30
+huntRange = 0
 maxRange = 30
+wanderRange = 3
 defaultMode = "Wander"
 [npc.params]
 "param.demon"=1
@@ -6360,8 +6381,8 @@ defaultMode = "Wander"
 "param.attack_anim_stance1"="seq.luc2_undead_demon_melee"
 "param.attack_anim_stance2"="seq.luc2_undead_demon_firey_balls"
 "param.attack_anim_stance3"="seq.luc2_undead_demon_spare_ribs"
-"param.defend_anim"="seq.luc2_undead_demon_defend"
 "param.death_anim"="seq.luc2_undead_demon_death"
+"param.headbar"="headbar.health_60"
 "param.bas_readyanim"="seq.luc2_undead_demon_ready"
 "param.attack_sound_stance1"=9219
 "param.attack_sound_stance2"=9229
@@ -6371,9 +6392,9 @@ defaultMode = "Wander"
 [[npc]]
 id = "npc.tormented_demon_2"
 inherit = "npc.tormented_demon_2"
-huntMode = 6
-huntRange = 30
+huntRange = 0
 maxRange = 30
+wanderRange = 3
 defaultMode = "Wander"
 [npc.params]
 "param.demon"=1
@@ -6384,8 +6405,8 @@ defaultMode = "Wander"
 "param.attack_anim_stance1"="seq.luc2_undead_demon_melee"
 "param.attack_anim_stance2"="seq.luc2_undead_demon_firey_balls"
 "param.attack_anim_stance3"="seq.luc2_undead_demon_spare_ribs"
-"param.defend_anim"="seq.luc2_undead_demon_defend"
 "param.death_anim"="seq.luc2_undead_demon_death"
+"param.headbar"="headbar.health_60"
 "param.bas_readyanim"="seq.luc2_undead_demon_ready"
 "param.attack_sound_stance1"=9219
 "param.attack_sound_stance2"=9229
@@ -6398,7 +6419,7 @@ inherit = "npc.venenatis_singles"
 huntMode = 2
 huntRange = 30
 maxRange = 30
-attackRange = 10
+attackRange = 20
 defaultMode = "Wander"
 [npc.params]
 "param.elemental_weakness_type"=3
@@ -6425,7 +6446,7 @@ inherit = "npc.venenatis"
 huntMode = 2
 huntRange = 30
 maxRange = 30
-attackRange = 10
+attackRange = 20
 defaultMode = "Wander"
 [npc.params]
 "param.elemental_weakness_type"=3
@@ -6819,8 +6840,10 @@ respawnRate = 30
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=60
 "param.killcount_varp"="varp.total_whisperer_kills"
+"param.killcount_varp_awakened"="varp.total_whisperer_awakened_kills"
 "param.boss_hp_bar_mode"=1
 "param.death_anim"="seq.npc_whisperer_01_death_01"
+"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.whisperer_tentacle"
@@ -6847,11 +6870,13 @@ inherit = "npc.whisperer_spawn"
 maxRange = 15
 attackRange = 10
 defaultMode = "None"
-respawnRate = 30
+respawnRate = 16
 [npc.params]
 "param.killcount_varp"="varp.total_whisperer_kills"
+"param.killcount_varp_awakened"="varp.total_whisperer_awakened_kills"
 "param.boss_hp_bar_mode"=1
 "param.death_anim"="seq.npc_whisperer_01_death_01"
+"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.gemstone_crab"
@@ -7661,7 +7686,9 @@ respawnRate = 90
 "param.attack_anim"="seq.dog_update_small_dog_attack"
 "param.attack_sound"="synth.dog_attack"
 "param.defend_anim"="seq.dog_update_jackal_defend"
+"param.defend_sound"="synth.dog_hit"
 "param.death_anim"="seq.dog_update_hellhound_godwars_death"
+"param.death_sound"="synth.dog_death"
 "param.npc_attack_type"="category.attacktype_stab"
 
 [[npc]]
@@ -7675,7 +7702,9 @@ respawnRate = 16
 "param.attack_anim"="seq.dog_update_small_dog_attack"
 "param.attack_sound"="synth.dog_attack"
 "param.defend_anim"="seq.dog_update_jackal_defend"
+"param.defend_sound"="synth.dog_hit"
 "param.death_anim"="seq.dog_update_hellhound_godwars_death"
+"param.death_sound"="synth.dog_death"
 "param.npc_attack_type"="category.attacktype_stab"
 
 [[npc]]
@@ -10498,6 +10527,7 @@ defaultMode = "Wander"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.venom_immunity"=1
+"param.killcount_varp"="varp.total_chaosele_kills"
 "param.death_anim"="seq.chaoselemental_death"
 "param.boss_hp_bar_mode"=1
 
@@ -10696,7 +10726,9 @@ respawnRate = 30
 "param.attack_sound"="synth.moss_giant_attack"
 "param.attackrate"=6
 "param.defend_anim"="seq.giant_update_moss_defend"
+"param.defend_sound"="synth.giant_hit"
 "param.death_anim"="seq.giant_update_moss_death"
+"param.death_sound"="synth.giant_death"
 
 [[npc]]
 id = "npc.mossgiant2"
@@ -10709,7 +10741,9 @@ respawnRate = 30
 "param.attack_sound"="synth.moss_giant_attack"
 "param.attackrate"=6
 "param.defend_anim"="seq.giant_update_moss_defend"
+"param.defend_sound"="synth.giant_hit"
 "param.death_anim"="seq.giant_update_moss_death"
+"param.death_sound"="synth.giant_death"
 
 [[npc]]
 id = "npc.mossgiant3"
@@ -10722,7 +10756,9 @@ respawnRate = 30
 "param.attack_sound"="synth.moss_giant_attack"
 "param.attackrate"=6
 "param.defend_anim"="seq.giant_update_moss_defend"
+"param.defend_sound"="synth.giant_hit"
 "param.death_anim"="seq.giant_update_moss_death"
+"param.death_sound"="synth.giant_death"
 
 [[npc]]
 id = "npc.mossgiant4"
@@ -10735,7 +10771,9 @@ respawnRate = 30
 "param.attack_sound"="synth.moss_giant_attack"
 "param.attackrate"=6
 "param.defend_anim"="seq.giant_update_moss_defend"
+"param.defend_sound"="synth.giant_hit"
 "param.death_anim"="seq.giant_update_moss_death"
+"param.death_sound"="synth.giant_death"
 
 [[npc]]
 id = "npc.jogre"
@@ -15418,7 +15456,9 @@ inherit = "npc.kourend_hellhound"
 "param.attack_anim"="seq.dog_update_small_dog_attack"
 "param.attack_sound"="synth.dog_attack"
 "param.defend_anim"="seq.dog_update_jackal_defend"
+"param.defend_sound"="synth.dog_hit"
 "param.death_anim"="seq.dog_update_hellhound_godwars_death"
+"param.death_sound"="synth.dog_death"
 "param.npc_attack_type"="category.attacktype_stab"
 
 [[npc]]
@@ -15489,7 +15529,9 @@ respawnRate = 30
 "param.attack_sound"="synth.moss_giant_attack"
 "param.attackrate"=6
 "param.defend_anim"="seq.giant_update_moss_defend"
+"param.defend_sound"="synth.giant_hit"
 "param.death_anim"="seq.giant_update_moss_death"
+"param.death_sound"="synth.giant_death"
 
 [[npc]]
 id = "npc.kourend_ghost1"
@@ -18378,6 +18420,9 @@ inherit = "npc.osb10_toa_warden_elidinis_cutscene"
 [[npc]]
 id = "npc.whisperer_melee"
 inherit = "npc.whisperer_melee"
+maxRange = 15
+attackRange = 10
+defaultMode = "None"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=60
@@ -20693,6 +20738,8 @@ wanderRange = 0
 [npc.params]
 "param.demon"=1
 "param.demonbane_resistant"=1
+"param.killcount_varp"="varp.total_duke_sucellus_kills"
+"param.killcount_varp_awakened"="varp.total_duke_sucellus_awakened_kills"
 "param.boss_hp_bar_mode"=2
 
 

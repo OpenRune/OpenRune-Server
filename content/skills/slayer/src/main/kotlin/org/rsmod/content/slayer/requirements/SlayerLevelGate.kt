@@ -16,7 +16,7 @@ import org.rsmod.game.entity.Player
 internal object SlayerLevelGate {
     const val MESSAGE = "You need a higher Slayer level to know how to wound this monster."
 
-    private const val NO_REQUIREMENT = 1
+    private const val NO_REQUIREMENT = 0
     private const val SLAYER_STAT = "stat.slayer"
 
     private val levelByKey: Map<Int, Int> = buildMap {

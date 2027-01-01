@@ -5286,3 +5286,29 @@ vertices = [
     [3328, 10240],
     [3264, 10240],
 ]
+
+[[area]]
+name = "Ancient Guthixian Temple Multiway"
+area_id = "area.multiway"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[4060, 4412], [4092, 4412], [4092, 4444], [4060, 4444]]
+
+[[area.polygons]]
+vertices = [[4030, 4370], [4054, 4370], [4054, 4400], [4030, 4400]]
+
+[[area.polygons]]
+vertices = [[4076, 4360], [4098, 4360], [4098, 4388], [4076, 4388]]
+
+[[area.polygons]]
+vertices = [[4096, 4456], [4123, 4456], [4123, 4479], [4096, 4479]]
+
+[[area.polygons]]
+vertices = [[4126, 4458], [4152, 4458], [4152, 4479], [4126, 4479]]
+
+[[area.polygons]]
+vertices = [[4132, 4443], [4159, 4443], [4159, 4457], [4132, 4457]]
+
+[[area.polygons]]
+vertices = [[4142, 4415], [4159, 4415], [4159, 4437], [4142, 4437]]

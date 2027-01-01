@@ -29,11 +29,32 @@ class ToaLootRollerTest {
     }
 
     @Test
+    fun `fang and lightbearer weights change every five raid levels`() {
+        val levels = listOf(0, 300, 305, 350, 375, 400, 425, 450, 460, 500, 600)
+        assertEquals(
+            listOf(70, 70, 69, 60, 50, 40, 40, 40, 38, 30, 30),
+            levels.map(ToaLootMath::fangWeight),
+        )
+        assertEquals(
+            listOf(70, 70, 69, 60, 55, 50, 45, 40, 39, 35, 35),
+            levels.map(ToaLootMath::lightbearerWeight),
+        )
+    }
+
+    @Test
     fun `common quantity scales by points and raid level boost`() {
         assertEquals(10_000, ToaLootMath.commonQuantity(10_000, 1, 150))
         assertEquals(13_500, ToaLootMath.commonQuantity(10_000, 1, 400))
         assertEquals(1, ToaLootMath.commonQuantity(10_000, 0, 500))
         assertEquals(1, ToaLootMath.commonQuantity(10, 7_500, 150))
+    }
+
+    @Test
+    fun `entry mode gives three quarters of the rounded quantity`() {
+        assertEquals(91, ToaLootMath.commonQuantity(12_289, 100, 0))
+        assertEquals(8, ToaLootMath.commonQuantity(12_289, 1_100, 0))
+        assertEquals(2, ToaLootMath.commonQuantity(12_289, 3_200, 145))
+        assertEquals(122, ToaLootMath.commonQuantity(12_289, 100, 150))
     }
 
     @Test
@@ -46,8 +67,9 @@ class ToaLootRollerTest {
 
     @Test
     fun `jewel chance is four fiftieths scaling to triple at seventy five kills`() {
-        assertEquals(0.08, ToaLootMath.jewelChance(0), 1e-9)
-        assertEquals(0.24, ToaLootMath.jewelChance(75), 1e-9)
+        assertEquals(0.08, ToaLootMath.jewelChance(0, false), 1e-9)
+        assertEquals(0.24, ToaLootMath.jewelChance(75, false), 1e-9)
+        assertEquals(0.08, ToaLootMath.jewelChance(75, true), 1e-9)
     }
 
     @Test
@@ -149,7 +171,7 @@ class ToaLootRollerTest {
             ScriptedRandom(doubles, ints),
             pickCommon = { CommonDrop("coins", 1) },
             pickUnique = { _, _ -> "fang" },
-            uniqueBoost = { boost },
+            rateBoost = { boost },
         )
 
     private class ScriptedRandom(doubles: List<Double>, ints: List<Int>) : GameRandom {

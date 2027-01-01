@@ -18,10 +18,12 @@ dependencies {
     implementation(projects.api.specials)
     implementation(projects.api.mechanics.toxins)
     implementation(libs.rsprot.api)
+    implementation(projects.content.drops)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.interfaces.collectionLog)
     implementation(projects.content.other.consumables)
     implementation(projects.content.other.gravestones)
+    implementation(projects.content.other.pets)
 }
 
 dependencies {
@@ -32,7 +34,11 @@ dependencies {
 }
 
 dependencies {
+    integrationImplementation(projects.api.combat.combatWeapon)
+    integrationImplementation(projects.api.dropTablePlugin)
     integrationImplementation(projects.api.pluginCommons)
+    integrationImplementation(projects.content.interfaces.collectionLog)
+    integrationImplementation(projects.content.other.pets)
     integrationImplementation(projects.content.other.consumables)
     integrationImplementation(libs.mockk)
     integrationImplementation(libs.rsprot.api)

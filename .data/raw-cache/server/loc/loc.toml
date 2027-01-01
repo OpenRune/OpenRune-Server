@@ -1454,6 +1454,141 @@ inherit = "loc.ds2_guild_cooking_range"
 contentGroup = "content.cooking_range_standard"
 
 [[object]]
+id = "loc.100_dave_stove"
+inherit = "loc.100_dave_stove"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.ahoy_range"
+inherit = "loc.ahoy_range"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.aluft_gnome_cooker"
+inherit = "loc.aluft_gnome_cooker"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.cam_torum_stove"
+inherit = "loc.cam_torum_stove"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.con_contract_falador_south_range_fixed"
+inherit = "loc.con_contract_falador_south_range_fixed"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.darkm_middle_range"
+inherit = "loc.darkm_middle_range"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.darkm_poor_range"
+inherit = "loc.darkm_poor_range"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.darkm_rich_range"
+inherit = "loc.darkm_rich_range"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.elf_village_range"
+inherit = "loc.elf_village_range"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.elid_clay_oven"
+inherit = "loc.elid_clay_oven"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.fairy_range"
+inherit = "loc.fairy_range"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.fortis_stove"
+inherit = "loc.fortis_stove"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.fossil_range_built"
+inherit = "loc.fossil_range_built"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.furnace_clay01_twilight"
+inherit = "loc.furnace_clay01_twilight"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.iznot_clay_range"
+inherit = "loc.iznot_clay_range"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.kr_sin_range"
+inherit = "loc.kr_sin_range"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.lunar_moonclan_cooker_small"
+inherit = "loc.lunar_moonclan_cooker_small"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.mah3_base_range"
+inherit = "loc.mah3_base_range"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.piscarilius_range"
+inherit = "loc.piscarilius_range"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.range_lassar01_default01"
+inherit = "loc.range_lassar01_default01"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.range_lassar01_default01_shadow"
+inherit = "loc.range_lassar01_default01_shadow"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.slp_poor_stove"
+inherit = "loc.slp_poor_stove"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.slp_stove"
+inherit = "loc.slp_stove"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.sorceress_range"
+inherit = "loc.sorceress_range"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.stove_clay01_talkasti01"
+inherit = "loc.stove_clay01_talkasti01"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.stove_clay01_talkasti01_noop"
+inherit = "loc.stove_clay01_talkasti01_noop"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
+id = "loc.swan_stove"
+inherit = "loc.swan_stove"
+contentGroup = "content.cooking_range_standard"
+
+[[object]]
 id = "loc.cooksquestrange"
 inherit = "loc.cooksquestrange"
 contentGroup = "content.cooking_range_lumbridge"

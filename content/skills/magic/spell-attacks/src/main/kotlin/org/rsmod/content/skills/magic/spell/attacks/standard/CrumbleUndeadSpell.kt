@@ -27,7 +27,11 @@ class CrumbleUndeadSpell : SpellAttackMap {
             cast(target, attack)
         }
 
-        override suspend fun ProtectedAccess.attack(target: Player, attack: CombatAttack.Spell) {
+        override suspend fun ProtectedAccess.attack(
+            target: Player,
+            attack: CombatAttack.Spell,
+            onCastAccepted: () -> Unit,
+        ) {
             refuse()
         }
 

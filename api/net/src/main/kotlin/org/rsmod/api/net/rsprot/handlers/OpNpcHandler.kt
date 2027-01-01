@@ -56,6 +56,7 @@ constructor(
                 op = message.interactionOp,
                 hasOpTrigger = opTrigger,
                 hasApTrigger = apTrigger,
+                subop = message.subop,
             )
         val routeRequest = RouteRequestPathingEntity(npc.avatar, clientRequest = true)
 

@@ -29,7 +29,7 @@ level = 22
 xp = 270
 restock_ticks = 8
 guards = "npc.farming_market_guard"
-attempt_message = "You attempt to steal something from the wine merchant's stall."
+attempt_message = "You attempt to steal some wine from the wine merchant's stall."
 owners = "npc.rag_wine_merchant"
 rocky_chance = 36490
 

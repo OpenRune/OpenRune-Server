@@ -18,9 +18,9 @@ internal val ECTO_RECIPES: List<EctoRecipe> by lazy { PrayerEctofuntusBonemealRo
         id = index + 1, bones = row.input.internalName,
         bonemeal = row.output.internalName,
         bonesName = row.input.name,
-        xp = row.xp.toDouble(),
+        xp = row.xp / 10.0,
         prayerLevel = row.statReq.first().t1
-    )}
+    ) }
 }
 
 internal fun findEctoRecipe(id: Int): EctoRecipe? = ECTO_RECIPES.firstOrNull { it.id == id }

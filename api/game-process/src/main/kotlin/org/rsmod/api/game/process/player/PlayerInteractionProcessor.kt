@@ -606,7 +606,13 @@ constructor(
             protectedAccess.launch(player) { with(hook) { op(interaction.target, interaction.op) } }
             return
         }
-        val op = npcInteractions.opTrigger(player, interaction.target, interaction.op)
+        val op =
+            npcInteractions.opTrigger(
+                player,
+                interaction.target,
+                interaction.op,
+                subop = interaction.subop,
+            )
         if (op != null) {
             launchOp(player, interaction, op)
         }

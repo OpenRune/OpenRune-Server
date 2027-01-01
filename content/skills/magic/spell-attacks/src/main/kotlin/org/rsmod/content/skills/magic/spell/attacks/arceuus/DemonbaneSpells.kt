@@ -91,7 +91,11 @@ class DemonbaneSpells : SpellAttackMap {
             manager.continueCombatIfAutocast(this, target)
         }
 
-        override suspend fun ProtectedAccess.attack(target: Player, attack: CombatAttack.Spell) {
+        override suspend fun ProtectedAccess.attack(
+            target: Player,
+            attack: CombatAttack.Spell,
+            onCastAccepted: () -> Unit,
+        ) {
             rejectTarget()
         }
 

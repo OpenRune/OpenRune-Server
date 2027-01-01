@@ -48,7 +48,14 @@ constructor(
             mes("I can't dig up anything with him attacking me!")
             return false
         }
-        if (player.gardenerAppeared == 0 || !inv.hasFreeSpace()) {
+        if (player.gardenerAppeared == 0) {
+            player.gardenerAppeared = 1
+            anim("seq.human_dig")
+            soundSynth("synth.digspade")
+            spawnGardener(player)
+            return false
+        }
+        if (!inv.hasFreeSpace()) {
             return true
         }
         mes("You dig a hole in the ground...")
@@ -62,11 +69,6 @@ constructor(
     }
 
     override suspend fun ProtectedAccess.dig() {
-        if (player.gardenerAppeared == 0) {
-            player.gardenerAppeared = 1
-            spawnGardener(player)
-            return
-        }
         mes(NO_SPACE_MESSAGE)
     }
 

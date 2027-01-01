@@ -7,10 +7,12 @@ import org.rsmod.content.skills.runecrafting.cordeliaPouchRepairUnlocked
 import org.rsmod.game.entity.Npc
 
 object CordeliaDialogue {
+    private const val CONTACT_CYCLES = 6
+
     suspend fun ProtectedAccess.talkToCordelia(npc: Npc) {
         startDialogue(npc) {
             chatPlayer(neutral, "I was wondering if you could repair my pouches.")
-            if (player.cordeliaPouchRepairUnlocked == 1) {
+            if (player.cordeliaPouchRepairUnlocked) {
                 unlockedRepairMenu()
             } else {
                 unlockRepairContact()
@@ -34,10 +36,11 @@ object CordeliaDialogue {
 
         when (
             choice2(
-                "Pay ${25} abyssal pearls to unlock the pouch repair?",
+                "Yes",
                 1,
                 "Cancel",
                 2,
+                title = "Pay 25 abyssal pearls to unlock the pouch repair?",
             )
         ) {
             1 -> confirmUnlock()
@@ -47,6 +50,9 @@ object CordeliaDialogue {
 
     private suspend fun Dialogue.confirmUnlock() {
         chatPlayer(neutral, "Yes, please.")
+        castContact("Now bear with me whilst I contact the mage.")
+        chatNpc(neutral, "Hello, can you hear me?")
+        chatDarkMage(angry, "Quiet! Why do you all try to break my concentration?")
         if (
             access.invDel(
                 access.inv,
@@ -57,27 +63,12 @@ object CordeliaDialogue {
             chatPlayer(neutral, "I don't have enough abyssal pearls for that, I'm afraid.")
             return
         }
-
-        chatNpc(neutral, "Now bear with me whilst I contact the mage.")
-        access.anim("seq.human_casting")
-        chatNpc(neutral, "Hello, can you hear me?")
-        chatDarkMage(angry, "Quiet! Why do you all try to break my concentration?")
+        access.player.cordeliaPouchRepairUnlocked = true
         chatNpc(happy, "OK. The contact has been set up.")
-        access.player.cordeliaPouchRepairUnlocked = 1
-        chatNpc(
-            neutral,
-            "It will cost you ${1} abyssal pearl to repair the pouches.",
-        )
-        when (
-            choice2(
-                "Yes, that sounds fair.",
-                1,
-                "No thanks.",
-                2,
-            )
-        ) {
-            1 -> performPearlRepair()
-            2 -> Unit
+        // UNVERIFIED: what follows without a damaged pouch or a pearl left to pay with.
+        if (canRepair()) {
+            castContact()
+            contactDarkMage()
         }
     }
 
@@ -105,35 +96,63 @@ object CordeliaDialogue {
         }
     }
 
+    suspend fun ProtectedAccess.repairWithoutTalking(npc: Npc) {
+        startDialogue(npc) {
+            if (!canRepair()) {
+                return@startDialogue
+            }
+            castContact()
+            contactDarkMage()
+        }
+    }
+
+    private suspend fun Dialogue.castContact(text: String? = null) {
+        if (text != null) {
+            chatNpcSpecificNp("Apprentice Cordelia", "npc.gotr_cordelia", neutral, text)
+        } else {
+            access.ifCloseChat()
+        }
+        npc?.anim("seq.lunar_human_magic_summon2")
+        npc?.spotanim("spotanim.quest_lunar_magic_flax_strim", height = 92)
+        access.soundSynth("synth.lunar_npc_contact")
+        access.delay(CONTACT_CYCLES)
+    }
+
     private suspend fun Dialogue.performPearlRepair() {
         chatPlayer(neutral, "Yes, that sounds fair.")
+        if (!canRepair()) {
+            return
+        }
+        castContact("Bear with me whilst I make the contact for repairing the pouches.")
+        contactDarkMage()
+    }
+
+    private suspend fun Dialogue.canRepair(): Boolean {
         if (!EssencePouch.hasPouchesNeedingRepair(access, includeColossal = true)) {
             chatNpc(neutral, "You don't seem to have any pouches in need of repair.")
-            return
+            return false
         }
-
-        if (
-            access.invDel(
-                access.inv,
-                "obj.abyssal_pearl",
-                1,
-            ).failure
-        ) {
+        if (access.inv.count("obj.abyssal_pearl") < 1) {
             chatPlayer(neutral, "I don't have enough abyssal pearls for that, I'm afraid.")
-            return
+            return false
         }
+        return true
+    }
 
-        chatNpc(neutral, "Bear with me whilst I make the contact for repairing the pouches.")
-        access.anim("seq.human_casting")
+    /** The pearl is only paid once the repair is done, so walking away before that is free. */
+    private suspend fun Dialogue.contactDarkMage() {
         chatNpc(neutral, "Hi, it's me again.")
         chatDarkMage(silent, "...")
         chatNpc(neutral, "Hello, I know you can hear me.")
         chatDarkMage(silent, "...")
         chatNpc(neutral, "Ding Dong, Ding Dong. You can't keep me waiting.")
-        chatDarkMage(angry, "Fine. What do you want?")
+        chatDarkMage(neutral, "Fine. What do you want?")
         chatNpc(neutral, "I got someone here in need of a pouch repair.")
-        chatDarkMage(neutral, "OK...It's done.")
+        if (access.invDel(access.inv, "obj.abyssal_pearl", 1).failure) {
+            return
+        }
         EssencePouch.repairPouches(access, includeColossal = true)
+        chatDarkMage(neutral, "OK...It's done.")
         chatNpc(happy, "Your pouches have been repaired.")
     }
 

@@ -1,0 +1,37 @@
+[gamevals.area]
+stealing_valuables_house_lavinia = 32301
+stealing_valuables_house_victor = 32302
+stealing_valuables_house_caius = 32303
+
+[gamevals.enum]
+colosseum_glory_titles = 5316
+colosseum_glory_ranks = 54800
+
+[gamevals.dbtable]
+stealing_valuables_house = 54800
+
+[gamevals.dbrow]
+stealing_valuables_house_lavinia = 54800
+stealing_valuables_house_victor = 54801
+stealing_valuables_house_caius = 54802
+
+[gamevals.varp]
+stealing_valuables_progress = 54800
+stealing_valuables_visit = 54801
+
+[gamevals.varbit]
+stealing_valuables_lookouts_met = 54800
+stealing_valuables_free_tip_used = 54801
+stealing_valuables_always_pay = 54802
+stealing_valuables_price_agreed = 54803
+stealing_valuables_searched_spot = 54804
+stealing_valuables_shining_spot = 54805
+stealing_valuables_haul = 54806
+
+[gamevals.queue]
+stealing_valuables_escort = 60250
+stealing_valuables_caught = 60251
+
+[gamevals.timer]
+stealing_valuables_shine = 60250
+stealing_valuables_directions = 60251

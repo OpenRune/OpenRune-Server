@@ -65,7 +65,7 @@ class BrewingEventsTest {
                 if (brewer.inv[slot] == null) brewer.inv[slot] = InvObj(WATER)
             }
             val full = brewer.vars[BARREL]
-            assertNotEquals(0, full)
+            assertTrue(full == 32 || full == 160)
             val before = brewer.statMap.getFineXP(COOKING)
             use(brewer, site.barrel, GLASS, deps.locUses)
             val xp = brewer.statMap.getFineXP(COOKING)
@@ -137,6 +137,60 @@ class BrewingEventsTest {
             assertEquals(3, restored.ales())
             assertEquals(1, restored.inv.count(GLASS))
             assertEquals(0, restored.vars[BARREL])
+        }
+
+    @Test
+    fun GameTestState.`one dose matures the saved batch without affecting the next batch`() =
+        runInjectedGameTest(Dependencies::class, null, BrewingEvents::class) { deps ->
+            val site = brewery()
+            val brewer = player
+            stockIngredients(brewer, glasses = 0, kegs = 0)
+            val appleMush = "obj.apple_mush"
+            for (item in listOf(STUFF, STUFF) + List(4) { appleMush }) {
+                brewer.inv[brewer.inv.indices.first { brewer.inv[it] == null }] = InvObj(item)
+            }
+
+            use(brewer, site.vat, STUFF, deps.locUses)
+            assertEquals(2, brewer.inv.count(STUFF))
+            addWithItemBox(brewer, site, WATER, vatState = 1, deps.locUses)
+            addWithItemBox(brewer, site, MALT, vatState = 2, deps.locUses)
+            use(brewer, site.vat, STUFF, deps.locUses)
+            assertEquals(1, brewer.inv.count(STUFF))
+            use(brewer, site.vat, STUFF, deps.locUses)
+            assertEquals(1, brewer.inv.count(STUFF))
+            use(brewer, site.vat, appleMush, deps.locUses)
+            assertEquals(4, brewer.inv.count(appleMush))
+            use(brewer, site.vat, HOPS, deps.locUses)
+            use(brewer, site.vat, YEAST, deps.locUses)
+            transfer(brewer, site)
+
+            val saved = deps.accounts.capture(brewer)
+            unregisterPlayer(brewer)
+            val restored = registerPlayer(
+                player = Player().apply { vars.backing.putAll(saved.varps) },
+                uuid = brewer.uuid,
+            )
+            repeat(8) { restored.inv[it] = InvObj(GLASS) }
+            advance(49)
+            random.next = 20
+            advance()
+            repeat(8) { use(restored, site.barrel, GLASS, deps.locUses) }
+            assertEquals(8, restored.inv.count("obj.mature_wizards_mind_bomb"))
+
+            stockIngredients(restored, glasses = 1, kegs = 0)
+            restored.inv[restored.inv.indices.first { restored.inv[it] == null }] = InvObj(STUFF)
+            addWithItemBox(restored, site, WATER, vatState = 1, deps.locUses)
+            addWithItemBox(restored, site, MALT, vatState = 2, deps.locUses)
+            use(restored, site.vat, HOPS, deps.locUses)
+            use(restored, site.vat, STUFF, deps.locUses)
+            assertEquals(1, restored.inv.count(STUFF))
+            use(restored, site.vat, YEAST, deps.locUses)
+            transfer(restored, site)
+            advance(49)
+            random.next = 20
+            advance()
+            use(restored, site.barrel, GLASS, deps.locUses)
+            assertEquals(1, restored.inv.count("obj.wizards_mind_bomb"))
         }
 
     @Test
@@ -221,6 +275,22 @@ class BrewingEventsTest {
             assertNotEquals(0, brewer.vars[BARREL])
         }
 
+    @Test
+    fun GameTestState.`every finished barrel shows and gives its ale`() =
+        runInjectedGameTest(Dependencies::class, null, BrewingEvents::class) { deps ->
+            val site = brewery()
+            val type = checkNotNull(ServerCacheManager.getObject(site.barrel.id))
+            for (barrel in FINISHED_BARRELS) {
+                player.setVarBit(BARREL, barrel.state)
+                val visible = deps.locUses.multiLoc(site.barrel, type, player.vars)
+                assertEquals(barrel.loc.asRSCM(RSCMType.LOC), visible?.id)
+
+                player.inv[0] = InvObj(GLASS)
+                use(player, site.barrel, GLASS, deps.locUses)
+                assertEquals(1, player.inv.count(barrel.ale))
+            }
+        }
+
     private fun GameTestScope.brewery(): Site {
         val origin = CoordGrid(0, 50, 50, 32, 32)
         return Site(
@@ -237,13 +307,7 @@ class BrewingEventsTest {
         glasses: Int = 2,
         kegs: Int = 0,
     ) {
-        brewer.setBaseLevel(COOKING, 34)
-        brewer.setCurrentLevel(COOKING, 34)
-        val ingredients = listOf(WATER, WATER, MALT, MALT, HOPS, HOPS, HOPS, HOPS, YEAST) +
-            List(glasses) { GLASS } + List(kegs) { KEG }
-        for (item in ingredients) {
-            brewer.inv[brewer.inv.indices.first { brewer.inv[it] == null }] = InvObj(item)
-        }
+        stockIngredients(brewer, glasses, kegs)
         val emptyBuckets = brewer.inv.count(EMPTY_BUCKET)
         addWithItemBox(brewer, site, WATER, vatState = 1, locUses)
         assertEquals(emptyBuckets + 2, brewer.inv.count(EMPTY_BUCKET))
@@ -251,6 +315,16 @@ class BrewingEventsTest {
         for (item in listOf(HOPS, YEAST)) {
             use(brewer, site.vat, item, locUses)
             assertEquals(0, brewer.inv.count(item))
+        }
+    }
+
+    private fun GameTestScope.stockIngredients(brewer: Player, glasses: Int, kegs: Int) {
+        brewer.setBaseLevel(COOKING, 34)
+        brewer.setCurrentLevel(COOKING, 34)
+        val ingredients = listOf(WATER, WATER, MALT, MALT, HOPS, HOPS, HOPS, HOPS, YEAST) +
+            List(glasses) { GLASS } + List(kegs) { KEG }
+        for (item in ingredients) {
+            brewer.inv[brewer.inv.indices.first { brewer.inv[it] == null }] = InvObj(item)
         }
     }
 
@@ -297,6 +371,8 @@ class BrewingEventsTest {
 
     private data class Site(val vat: BoundLocInfo, val valve: BoundLocInfo, val barrel: BoundLocInfo)
 
+    private data class FinishedBarrel(val state: Int, val loc: String, val ale: String)
+
     class Dependencies @Inject constructor(
         val accounts: CharacterAccountRepository,
         val locUses: LocUInteractions,
@@ -313,5 +389,29 @@ class BrewingEventsTest {
         const val VAT = "varbit.brewing_vat_varbit_1"
         const val WATER = "obj.bucket_water"
         const val YEAST = "obj.ale_yeast"
+        const val STUFF = "obj.brew_hyper_yeast"
+
+        val FINISHED_BARRELS = listOf(
+            FinishedBarrel(8, "loc.barrel_dwarven_stout", "obj.dwarven_stout"),
+            FinishedBarrel(136, "loc.barrel_dwarven_stout_mature", "obj.mature_dwarven_stout"),
+            FinishedBarrel(16, "loc.barrel_asgarnian_ale", "obj.asgarnian_ale"),
+            FinishedBarrel(144, "loc.barrel_asgarnian_ale_mature", "obj.mature_asgarnian_ale"),
+            FinishedBarrel(24, "loc.barrel_greenmans_ale", "obj.greenmans_ale"),
+            FinishedBarrel(152, "loc.barrel_greenmans_ale_mature", "obj.mature_greenmans_ale"),
+            FinishedBarrel(32, "loc.barrel_wizards_mind_bomb", "obj.wizards_mind_bomb"),
+            FinishedBarrel(160, "loc.barrel_wizards_mind_bomb_mature", "obj.mature_wizards_mind_bomb"),
+            FinishedBarrel(40, "loc.barrel_dragon_bitter", "obj.dragon_bitter"),
+            FinishedBarrel(168, "loc.barrel_dragon_bitter_mature", "obj.mature_dragon_bitter"),
+            FinishedBarrel(48, "loc.barrel_moonlight_mead", "obj.moonlight_mead"),
+            FinishedBarrel(176, "loc.barrel_moonlight_mead_mature", "obj.mature_moonlight_mead"),
+            FinishedBarrel(56, "loc.barrel_axemans_folly", "obj.axemans_folly"),
+            FinishedBarrel(184, "loc.barrel_axemans_folly_mature", "obj.mature_axemans_folly"),
+            FinishedBarrel(64, "loc.barrel_chefs_delight", "obj.chefs_delight"),
+            FinishedBarrel(192, "loc.barrel_chefs_delight_mature", "obj.mature_chefs_delight"),
+            FinishedBarrel(72, "loc.barrel_slayers_respite", "obj.slayers_respite"),
+            FinishedBarrel(200, "loc.barrel_slayers_respite_mature", "obj.mature_slayers_respite"),
+            FinishedBarrel(80, "loc.barrel_cider", "obj.cider"),
+            FinishedBarrel(208, "loc.barrel_cider_mature", "obj.mature_cider"),
+        )
     }
 }

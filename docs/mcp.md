@@ -60,6 +60,19 @@ that client is up, the server MCP lists those tools with a `client_` prefix
 unless you want the full local archive; recordings are otherwise fetched from the API
 and cached by id.
 
+When the local archive is incomplete, listing, search, conditions and get still use
+rsprox.com and reuse those answers from disk. Downloaded recordings are decoded
+in-process against `.data/cache/LIVE`, the OSRS client cache the recordings come from.
+Every answer names its source. When local recording bins and the full archive are both
+present, listing, search, conditions, get, sync and download stay on disk and do not
+contact rsprox.com.
+`recording_search` finds dialogue and messages in the downloaded recordings of any
+revision, without asking the API. It reads them as plain text, so those hits have no tick
+until `recording_get` or `recording_dialogue`. If a downloaded file has the text, a search
+without `kind` does not ask the API; name the `kind` for anything else. Hits from special
+worlds name their world type. Of the downloaded files, `evidence_compare` only counts
+normal worlds of the `game.yml` revision.
+
 ---
 
 ## Dashboard
@@ -86,6 +99,14 @@ Apply this order separately to each OSRS claim:
 
 Call `evidence_status` before citing a dump or recording. If sources disagree, report
 **Not compared**. Do not let the wiki overrule a recording or cache value.
+
+Quest journals follow the same order. If recordings and the OSRS wiki have no journal
+text, the RS3 wiki sometimes does — e.g.
+[Transcript:Monk's Friend/Journal](https://runescape.wiki/w/Transcript:Monk%27s_Friend/Journal).
+Before using it, open the quest's **Update history** on the RS3 wiki. OSRS launched
+in August 2007: for a quest that was already in at launch, use the RS3 journal only
+if RS3 has had no major rework since then. For a quest RS3 added later and OSRS
+ported afterwards, use the RS3 journal if that quest never had a major rework.
 
 One tick is 0.6 seconds. Special worlds are supplementary only.
 
@@ -192,6 +213,9 @@ Run `gradlew travelReport` before `travel_coverage`.
 | `wiki_transcript` | Transcript page with line breaks kept |
 | `wiki_npc_spawns` | `{{LocLine}}` spawns and infobox NPC ids resolved to `npc.*` |
 
+These tools query the OSRS wiki. For a missing quest journal, see the RS3 wiki fallback
+under Evidence order.
+
 ---
 
 ## Client tools
@@ -254,7 +278,8 @@ evidence and content tool above. It does not have `server_status`, player tools,
 **Write new content**
 
 1. `evidence_status`
-2. Recordings, then dumps, then wiki for the claim
+2. Recordings, then dumps, then wiki for the claim. Missing quest journals may come
+   from the RS3 wiki after the Update history / major-rework check
 3. `check_gamevals` before inventing a symbol
 4. After the plugin is in, set the test up with teleport / give / spawn, then verify
    in the client

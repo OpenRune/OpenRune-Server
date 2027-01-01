@@ -1,0 +1,16 @@
+[[npc]]
+isServerOnly = true
+id = "npc.hosidiusquest_snake"
+inherit = "npc.hosidiusquest_snake"
+huntMode = 6
+huntRange = 10
+[npc.params]
+"param.attack_anim"="seq.templetrek_swamp_snake_attack"
+"param.attack_sound"="synth.big_seasnake_attack"
+"param.defend_anim"="seq.royal_sea_snake_defend"
+"param.defend_sound"="synth.big_seasnake_hit"
+"param.death_anim"="seq.templetrek_swamp_snake_death"
+"param.death_sound"="synth.big_seasnake_death"
+"param.deathanim_delay"=2
+"param.attackrate"=4
+"param.dropped_remains"=-1

@@ -1,0 +1,64 @@
+[[varp]]
+id = "varp.amoxliatl_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.araxxor_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.duke_sucellus_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.leviathan_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.mad_angel_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.muspah_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.vardorvis_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.vorkath_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.whisperer_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.duke_sucellus_awakened_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.leviathan_awakened_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.vardorvis_awakened_best_time"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.whisperer_awakened_best_time"
+scope = "Perm"
+transmit = "Never"

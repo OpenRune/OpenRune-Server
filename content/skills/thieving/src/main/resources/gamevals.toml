@@ -45,12 +45,25 @@ dodgy_necklace_uses = 63251
 [gamevals.timer]
 thieving_stall_theft = 64920
 
+[gamevals.enum]
+thieving_seed_nouns = 64450
+
 [gamevals.dbtable]
+port_roberts_stall = 54801
 thieving_pickpocket = 64000
 thieving_stall = 64001
 thieving_chest_config = 64002
 
 [gamevals.dbrow]
+port_roberts_stall_fish = 54803
+port_roberts_stall_ore = 54804
+port_roberts_stall_veg = 54805
+port_roberts_stall_cannonball = 54806
+port_roberts_stall_silk = 54807
+port_roberts_stall_fur = 54808
+port_roberts_stall_gem = 54809
+port_roberts_stall_silver = 54810
+port_roberts_stall_spice = 54811
 thieving_pickpocket_citizen = 62700
 thieving_pickpocket_farmer = 62701
 thieving_pickpocket_ham_member = 62702
@@ -142,3 +155,9 @@ thieving_stall_mor_ul_rek_ore = 62788
 thieving_stall_sophanem_tea = 62798
 thieving_stall_contact_tea = 62799
 thieving_pickpocket_tol_builder = 62780
+
+[gamevals.area]
+port_roberts_cell = 32300
+
+[gamevals.queue]
+port_roberts_arrest = 60252

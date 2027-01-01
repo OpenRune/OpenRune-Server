@@ -9,59 +9,59 @@ xp = "INT"
 [[dbrow.runecrafting_tiara_air]]
 item = "obj.tiara_air"
 alter = "loc.air_altar"
-xp = 25
+xp = 250
 
 [[dbrow.runecrafting_tiara_mind]]
 item = "obj.tiara_mind"
 alter = "loc.mind_altar"
-xp = 27
+xp = 275
 
 [[dbrow.runecrafting_tiara_water]]
 item = "obj.tiara_water"
 alter = "loc.water_altar"
-xp = 30
+xp = 300
 
 [[dbrow.runecrafting_tiara_earth]]
 item = "obj.tiara_earth"
 alter = "loc.earth_altar"
-xp = 32
+xp = 325
 
 [[dbrow.runecrafting_tiara_fire]]
 item = "obj.tiara_fire"
 alter = "loc.fire_altar"
-xp = 35
+xp = 350
 
 [[dbrow.runecrafting_tiara_body]]
 item = "obj.tiara_body"
 alter = "loc.body_altar"
-xp = 37
+xp = 375
 
 [[dbrow.runecrafting_tiara_cosmic]]
 item = "obj.tiara_cosmic"
 alter = "loc.cosmic_altar"
-xp = 40
+xp = 400
 
 [[dbrow.runecrafting_tiara_chaos]]
 item = "obj.tiara_chaos"
 alter = "loc.chaos_altar"
-xp = 42
+xp = 425
 
 [[dbrow.runecrafting_tiara_nature]]
 item = "obj.tiara_nature"
 alter = "loc.nature_altar"
-xp = 45
+xp = 450
 
 [[dbrow.runecrafting_tiara_law]]
 item = "obj.tiara_law"
 alter = "loc.law_altar"
-xp = 47
+xp = 475
 
 [[dbrow.runecrafting_tiara_death]]
 item = "obj.tiara_death"
 alter = "loc.death_altar"
-xp = 50
+xp = 500
 
 [[dbrow.runecrafting_tiara_wrath]]
 item = "obj.tiara_wrath"
 alter = "loc.wrath_altar"
-xp = 52
+xp = 525

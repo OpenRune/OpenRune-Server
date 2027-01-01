@@ -487,7 +487,7 @@ class ChildrenOfTheSunInteractionTest {
         VarPlayerIntMapSetter.set(f.player, "varbit.vmq1", CotsStage.Complete)
         val done = f.script.completedLog(f.access())
         assertTrue(done.contains("QUEST COMPLETE"), done)
-        assertTrue(done.contains("Servius"), done)
+        assertTrue(done.contains("Teokan of Ralos"), done)
     }
 
     @Test fun `the scene scripts run to completion`() {

@@ -2,6 +2,7 @@ package org.rsmod.content.skills.herblore
 
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.util.Wearpos
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.coroutines.Continuation
@@ -27,6 +28,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.events.PlayerQueueEvents
 import org.rsmod.api.player.events.interact.HeldObjEvents
@@ -50,6 +52,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.isType
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.game.stat.PlayerSkillXPTable
 import org.rsmod.plugin.scripts.ScriptContext
@@ -148,6 +151,38 @@ class HerbloreProductionTest {
             }
             varp == privateVarp || varp == oldVarp
         }) { "Unexpected charge packet in ${f.messages}" }
+    }
+
+    @Test
+    fun `alchemists amulet adds a dose and spends one charge until it empties`() {
+        val f = Fixture()
+        val potion = prayerPotion()
+        f.player.front = InvObj(AlchemistsAmulet.CHARGED)
+        ObjChargeManager().setValue(f.player.worn, Wearpos.Front.slot, AlchemistsAmulet.CHARGES, 2)
+        val first = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
+        assertTrue(first.extraDoseApplied)
+        assertTrue(first.alchemists)
+        assertFalse(first.crumbled)
+        AmuletOfChemistry.applyBrewOutput(f.player, first)
+        assertEquals(1, AlchemistsAmulet.wornCharges(f.player))
+        val second = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
+        AmuletOfChemistry.applyBrewOutput(f.player, second)
+        assertEquals(0, AlchemistsAmulet.wornCharges(f.player))
+        assertTrue(f.player.front.isType(AlchemistsAmulet.UNCHARGED))
+        val none = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
+        assertFalse(none.extraDoseApplied)
+    }
+
+    @Test
+    fun `alchemists amulet spends nothing when the roll misses`() {
+        val f = Fixture()
+        val potion = prayerPotion()
+        f.player.front = InvObj(AlchemistsAmulet.CHARGED)
+        ObjChargeManager().setValue(f.player.worn, Wearpos.Front.slot, AlchemistsAmulet.CHARGES, 5)
+        val result = AmuletOfChemistry.rollBrewOutput(f.player, NeverProc, potion)
+        assertFalse(result.extraDoseApplied)
+        AmuletOfChemistry.applyBrewOutput(f.player, result)
+        assertEquals(5, AlchemistsAmulet.wornCharges(f.player))
     }
 
     @Test
@@ -381,16 +416,37 @@ class HerbloreProductionTest {
         inv[0] = InvObj("obj.2dose1attack")
         inv[1] = InvObj("obj.brut_roe")
 
-        f.use(0, 1) {
-            assertTrue(f.player.ui.containsModal("interface.skillmulti"))
-            ResumePauseButtonInput("component.skillmulti:a", 1)
-        }
+        f.use(0, 1)
+        f.use(0, 1)
+        f.processQueue()
         f.processQueue()
 
         assertEquals(1, inv.physicalCount("obj.brutal_2dose1attack"))
         assertEquals(0, inv.physicalCount("obj.2dose1attack"))
         assertEquals(0, inv.physicalCount("obj.brut_roe"))
         assertEquals(26, inv.physicalCount("obj.spade"))
+        assertEquals(80, f.xp())
+    }
+
+    @Test
+    fun `goggles save the caviar and the setting offers an amount`() {
+        val f = Fixture()
+        val inv = f.player.inv
+        VarPlayerIntMapSetter.set(f.player, "varbit.settings_barbarian_potion_makex", 1)
+        f.player.worn[Wearpos.Hat.slot] = InvObj("obj.mm_alchemist_hat")
+        inv[0] = InvObj("obj.2dosestatrestore")
+        inv[1] = InvObj("obj.brut_caviar")
+
+        f.use(0, 1) {
+            assertTrue(f.player.ui.containsModal("interface.skillmulti"))
+            ResumePauseButtonInput("component.skillmulti:a", 1)
+        }
+        f.processQueue()
+
+        assertEquals(1, inv.physicalCount("obj.brutal_2dosestatrestore"))
+        assertEquals(0, inv.physicalCount("obj.2dosestatrestore"))
+        assertEquals(1, inv.physicalCount("obj.brut_caviar"))
+        assertEquals(210, f.xp())
     }
 
     @Test
@@ -560,6 +616,12 @@ class HerbloreProductionTest {
         override fun of(maxExclusive: Int): Int = 0
         override fun of(minInclusive: Int, maxInclusive: Int): Int = minInclusive
         override fun randomDouble(): Double = 0.0
+    }
+
+    private object NeverProc : GameRandom {
+        override fun of(maxExclusive: Int): Int = maxExclusive - 1
+        override fun of(minInclusive: Int, maxInclusive: Int): Int = maxInclusive
+        override fun randomDouble(): Double = 0.999
     }
 
     companion object {

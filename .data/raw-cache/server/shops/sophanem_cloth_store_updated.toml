@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.sophanem_cloth_store_updated"
-name = "Raetul and Co's Cloth Store."
+name = "Raetul and Co's Cloth Store"
 
 scope = "Shared"
 stack = "Always"
@@ -20,35 +20,35 @@ placeholders = false
 
 [[inventory.stock]]
 obj = "obj.ics_little_linen"
-count = 14
-restockCycles = 20
+count = 20
+restockCycles = 30
 
 [[inventory.stock]]
 obj = "obj.desert_shirt"
-count = 12
-restockCycles = 12
+count = 20
+restockCycles = 50
 
 [[inventory.stock]]
 obj = "obj.desert_robe"
-count = 9
-restockCycles = 20
+count = 20
+restockCycles = 50
 
 [[inventory.stock]]
 obj = "obj.desert_boots"
 count = 20
-restockCycles = 100
+restockCycles = 50
 
 [[inventory.stock]]
 obj = "obj.silk"
-count = 7
-restockCycles = 22
+count = 10
+restockCycles = 40
 
 [[inventory.stock]]
 obj = "obj.thread"
-count = 10
-restockCycles = 30
+count = 50
+restockCycles = 70
 
 [[inventory.stock]]
 obj = "obj.needle"
-count = 15
-restockCycles = 28
+count = 20
+restockCycles = 50

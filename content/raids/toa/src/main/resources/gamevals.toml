@@ -1,7 +1,12 @@
 [gamevals.inv]
 toa_retrieval = 64000
 
+[gamevals.enum]
+toa_reward_raid_levels = 4677
+toa_keris_jewels = 54100
+
 [gamevals.varp]
+toa_reward_chest_seal = 54100
 toa_personal_invocations_a = 64000
 toa_personal_invocations_b = 64001
 toa_personal_invocations_c = 64002

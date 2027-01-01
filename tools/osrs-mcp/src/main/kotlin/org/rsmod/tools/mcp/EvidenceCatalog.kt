@@ -73,7 +73,11 @@ fun evidenceTools(runtime: EvidenceRuntime): List<EvidenceTool> =
         },
         EvidenceTool(
             name = "recording_search",
-            description = "Search RSProx events for this revision.",
+            description =
+                "Search RSProx. Dialogue, messages and searches without a kind are answered from " +
+                    "the downloaded recordings of any revision if one has the text. " +
+                    "With the full local archive the tools stay on disk; otherwise other kinds " +
+                    "come from rsprox.com for this revision, so name the kind to get it.",
             fields =
                 listOf(
                     EvidenceField("query", "string", "Words to search.", true),

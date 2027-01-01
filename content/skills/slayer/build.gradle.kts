@@ -28,6 +28,10 @@ dependencies {
     testImplementation(projects.api.invStorage)
     testImplementation(libs.rsprot.api)
 
+    integrationImplementation(projects.api.death)
+    integrationImplementation(projects.api.deathPlugin)
     integrationImplementation(projects.api.generated)
+    integrationImplementation(projects.api.music)
+    integrationImplementation(projects.api.net)
     integrationImplementation(projects.engine.game)
 }

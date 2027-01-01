@@ -31,6 +31,11 @@ class InstanceSession(
 
     var bossFightStartTick: Int? = null
 
+    var bestTimeKey: String = key
+
+    internal val bestTimeVarp: String?
+        get() = if (bestTimeKey == key) spec.bestTimeVarp else spec.awakenedBestTimeVarp
+
     var state: SessionState = SessionState.Active
         private set
 

@@ -2,3 +2,11 @@
 vardorvis_next_head_gaze = 44
 vardorvis_strangle_ready_at = 45
 vardorvis_next_axes = 46
+vardorvis_last_axes = 65522
+vardorvis_next_dash = 65523
+vardorvis_strangles = 65524
+vardorvis_strangle_end = 65525
+
+[gamevals.queue]
+vardorvis_head_impact = 65503
+vardorvis_strangle_end = 65504

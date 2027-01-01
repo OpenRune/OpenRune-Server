@@ -130,3 +130,6 @@ coords = "0_41_57_34_28"
 
 ## Rellekka End
 
+[[spawn]]
+obj = "obj.spade"
+coords = "0_42_57_41_47"

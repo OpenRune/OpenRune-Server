@@ -1,6 +1,7 @@
 package org.rsmod.content.interfaces.bank.scripts
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.definition.type.ObjStackability
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
@@ -31,22 +32,26 @@ import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfModalDrag
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerQueue
+import org.rsmod.content.interfaces.bank.BankHook
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.content.interfaces.bank.QuantityMode
 import org.rsmod.content.interfaces.bank.alwaysPlacehold
 import org.rsmod.content.interfaces.bank.bankCapacity
+import org.rsmod.content.interfaces.bank.bankCloseGaps
+import org.rsmod.content.interfaces.bank.compactEmptyTabs
 import org.rsmod.content.interfaces.bank.configs.bank_comsubs
 import org.rsmod.content.interfaces.bank.configs.bank_constants
 import org.rsmod.content.interfaces.bank.insertMode
 import org.rsmod.content.interfaces.bank.lastQtyInput
 import org.rsmod.content.interfaces.bank.leftClickQtyMode
 import org.rsmod.content.interfaces.bank.lockedInvSlots
+import org.rsmod.content.interfaces.bank.notifySlotUpdate
 import org.rsmod.content.interfaces.bank.selectedTab
 import org.rsmod.content.interfaces.bank.setBankWornBonuses
 import org.rsmod.content.interfaces.bank.setBanksideExtraOps
 import org.rsmod.content.interfaces.bank.slotLockOpReplacesExamine
 import org.rsmod.content.interfaces.bank.toggleSlotLock
-import org.rsmod.content.interfaces.bank.util.BankSlots
+import org.rsmod.content.interfaces.bank.trimGapsAndReturnTrailingGaps
 import org.rsmod.content.interfaces.bank.util.bulkShift
 import org.rsmod.content.interfaces.bank.util.leftShift
 import org.rsmod.content.interfaces.bank.util.offset
@@ -86,6 +91,7 @@ constructor(
     private val eventBus: EventBus,
     private val wornBonuses: WornBonuses,
     private val weaponSpeeds: WeaponSpeeds,
+    private val hooks: Set<@JvmSuppressWildcards BankHook>,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onPlayerLogin { player.setDefaultCapacity() }
@@ -157,17 +163,13 @@ constructor(
                 IfButtonOp.Op10 -> obj.count
                 else -> throw IllegalStateException("Invalid main inv op: $op")
             }
-        val transaction =
-            invMoveFromSlot(
-                from = bank,
-                into = inv,
-                fromSlot = slot,
-                count = count,
-                strict = false,
-                cert = withdrawCert,
-                placehold = alwaysPlacehold || op == IfButtonOp.Op10,
-            )
-        val result = transaction[0]
+        val placehold = alwaysPlacehold || op == IfButtonOp.Op10
+        val result =
+            if (count > 1 && objType.stacks == ObjStackability.Never && isGrouped(obj)) {
+                withdrawGrouped(slot, count, placehold)
+            } else {
+                withdraw(slot, count, placehold)
+            }
 
         if (result == TransactionResult.NotEnoughSpace) {
             mes("You don't have enough inventory space.")
@@ -186,11 +188,50 @@ constructor(
             mes("You don't have enough inventory space to withdraw that many.")
         }
 
-        if (bank[slot] == null) {
-            notifySlotUpdate(slot)
-        }
+        bankCloseGaps()
 
         setBanksideExtraOps()
+    }
+
+    private fun ProtectedAccess.withdraw(
+        slot: Int,
+        count: Int,
+        placehold: Boolean,
+    ): TransactionResult? =
+        invMoveFromSlot(
+            from = bank,
+            into = inv,
+            fromSlot = slot,
+            count = count,
+            strict = false,
+            cert = withdrawCert,
+            placehold = placehold,
+        )[0]
+
+    private fun ProtectedAccess.isGrouped(obj: InvObj): Boolean =
+        bank.any { it?.id == obj.id && it.count > 1 }
+
+    /**
+     * Older saves can hold several objs that never stack in one bank slot. A transaction moves such
+     * objs slot by slot and can only take one from each, so these are withdrawn one at a time.
+     */
+    private fun ProtectedAccess.withdrawGrouped(
+        slot: Int,
+        count: Int,
+        placehold: Boolean,
+    ): TransactionResult? {
+        val id = checkNotNull(bank[slot]).id
+        val order = (slot until bank.size) + (0 until slot)
+        val held = bank.sumOf { if (it?.id == id) it.count.toLong() else 0L }
+        val requested = min(held, count.toLong()).toInt()
+        for (moved in 0 until requested) {
+            val from = order.first { bank[it]?.id == id }
+            val result = withdraw(from, 1, placehold && moved + 1L == held)
+            if (!result.isOk()) {
+                return if (moved == 0) result else TransactionResult.Ok(requested, moved)
+            }
+        }
+        return TransactionResult.Ok(requested, requested)
     }
 
     private suspend fun ProtectedAccess.sideInvOp(slot: Int, op: IfButtonOp) {
@@ -202,8 +243,8 @@ constructor(
             }
             return
         }
-        // The client switches the container view for this op.
         if (op == IfButtonOp.Op1) {
+            hooks.any { it.banksideView(this, slot) }
             return
         }
         val count =
@@ -245,22 +286,39 @@ constructor(
         val lockedSlots = if (inventory === inv) lockedInvSlots() else emptySet()
         val fromSlot =
             resolveUnlockedSlot(slot, obj, objType, inventory, lockedSlots) ?: return false
+        if (hooks.any { it.deposit(this, inventory, fromSlot, count, lockedSlots) }) {
+            setBanksideExtraOps()
+            return true
+        }
 
         val tab = selectedTab
 
         val bankType = untransform(uncert(objType))
         val placeholder = placeholder(bankType)
-        val containedObjSlot = bank.indexOfFirst { it?.id == bankType.id || it?.id == placeholder.id }
-        val prioritySlot =
-            if (containedObjSlot != -1) {
-                containedObjSlot
+        val individual =
+            checkNotNull(inventory[fromSlot]).vars != 0 ||
+                bankType.stacks == ObjStackability.Never
+        val placeholderSlot =
+            if (placeholder.id != bankType.id) bank.indexOfFirst { it?.id == placeholder.id }
+            else -1
+        val stackSlot = if (individual) -1 else bank.indexOfFirst { it?.id == bankType.id }
+        val newSlots =
+            if (individual) {
+                val held =
+                    inventory.indices.count { it !in lockedSlots && inventory[it]?.id == obj.id }
+                val moving = min(count, held)
+                moving - if (placeholderSlot != -1) 1 else 0
+            } else if (stackSlot != -1 || placeholderSlot != -1) {
+                0
             } else {
-                tab.slotRange(this).firstOrNull { bank[it] == null }
+                1
             }
+        val emptyTabSlots = tab.slotRange(this).count { bank[it] == null }
+        val shiftSlots = if (tab.isMainTab) 0 else (newSlots - emptyTabSlots).coerceAtLeast(0)
 
         // Mainly done for emulation purposes - compress all other bank tabs. This is not done
         // for main bank tab.
-        if (prioritySlot == null && !tab.isMainTab) {
+        if (shiftSlots > 0) {
             val others = BankTab.entries - tab
             for (other in others) {
                 val slots = other.slotRange(this)
@@ -270,15 +328,16 @@ constructor(
         }
 
         val tabSlots = tab.slotRange(this)
+        var insertedSlots = 0
         val insertQuery =
             player.invTransaction(inventory, bank) {
                 val fromInv = select(inventory)
                 val bankInv = select(bank)
-                if (prioritySlot == null && !tab.isMainTab) {
+                if (shiftSlots > 0) {
                     rightShift {
                         this.from = bankInv
                         this.startSlot = tabSlots.last + 1
-                        this.shiftCount = 1
+                        this.shiftCount = shiftSlots
                     }
                 }
                 // `transfer` also takes matching objs from other slots, so locked ones are hidden.
@@ -288,7 +347,12 @@ constructor(
                     this.from = fromInv
                     this.into = bankInv
                     this.fromSlot = fromSlot
-                    this.intoSlot = prioritySlot ?: tabSlots.first
+                    this.intoSlot =
+                        when {
+                            stackSlot != -1 -> stackSlot
+                            placeholderSlot != -1 -> placeholderSlot
+                            else -> tabSlots.first
+                        }
                     this.intoCapacity = bankCapacity
                     this.count = count
                     this.uncert = true
@@ -296,8 +360,21 @@ constructor(
                     this.strict = false
                 }
                 lockedObjs.forEach { (lockedSlot, locked) -> fromInv.image[lockedSlot] = locked }
+                if (shiftSlots > 0) {
+                    val insertedRange = tabSlots.last + 1 until tabSlots.last + 1 + shiftSlots
+                    insertedSlots = insertedRange.count { bankInv.image[it] != null }
+                    val unusedSlots = shiftSlots - insertedSlots
+                    val nextTabStart = tabSlots.last + 1 + shiftSlots
+                    if (unusedSlots > 0 && nextTabStart < bank.size) {
+                        leftShift {
+                            this.from = bankInv
+                            this.startSlot = nextTabStart
+                            this.toSlot = nextTabStart - unusedSlots
+                        }
+                    }
+                }
             }
-        val result = insertQuery.results.last()
+        val result = insertQuery.results.getOrNull(if (shiftSlots > 0) 1 else 0)
 
         // TODO(content): This message may be incorrect.
         if (result == TransactionResult.NotEnoughSpace && bank.occupiedSpace() >= bankCapacity) {
@@ -314,12 +391,16 @@ constructor(
             return false
         }
 
-        val expectedSlot = tabSlots.last + 1
-        if (prioritySlot == null && bank[expectedSlot]?.id == bankType.id) {
-            tab.increaseSize(this)
+        if (tab.isMainTab) {
+            insertedSlots = (tabSlots.last + 1 until bank.size).count { bank[it] != null }
+        }
+        if (insertedSlots > 0) {
+            tab.increaseSize(this, insertedSlots)
         }
 
-        if (!result.fullSuccess) {
+        if (!result.fullSuccess && individual) {
+            mes("You don't have enough space in your bank account.")
+        } else if (!result.fullSuccess) {
             mes("You already have a full stack of that item in the bank.")
         }
 
@@ -401,6 +482,20 @@ constructor(
         from: Inventory,
         lockedSlots: Set<Int> = emptySet(),
     ) {
+        if (hooks.isNotEmpty()) {
+            for (slot in from.indices) {
+                if (slot in lockedSlots) {
+                    continue
+                }
+                val obj = from[slot] ?: continue
+                hooks.any { it.deposit(this, from, slot, obj.count, lockedSlots) }
+            }
+            if (from.indices.all { from[it] == null || it in lockedSlots }) {
+                setBanksideExtraOps()
+                return
+            }
+        }
+
         val unbankableSlots =
             from.indices
                 .filter {
@@ -461,16 +556,22 @@ constructor(
         val containedBankObjs = bank.mapNotNull { it?.id }.toHashSet()
 
         val uniqueInvObjs = mutableSetOf<Int>()
+        val individualInvObjs = mutableMapOf<Int, Int>()
         for (slot in from.indices) {
             if (slot in lockedSlots) {
                 continue
             }
-            val type = getOrNull(from[slot]) ?: continue
+            val invObj = from[slot] ?: continue
+            val type = getOrNull(invObj) ?: continue
             val uncert = uncert(type)
             if (uncert.param(params.no_bank) != 0) {
                 continue
             }
-            uniqueInvObjs += uncert.id
+            if (invObj.vars != 0 || uncert.stacks == ObjStackability.Never) {
+                individualInvObjs.merge(uncert.id, 1, Int::plus)
+            } else {
+                uniqueInvObjs += uncert.id
+            }
         }
 
         val containedObjMatches =
@@ -480,8 +581,12 @@ constructor(
                 val containsPlaceholder =
                     type.hasPlaceholder && placeholder(type).id in containedBankObjs
                 containsType || containsPlaceholder
-            }
-        val requiredSlots = uniqueInvObjs.count()
+            } +
+                individualInvObjs.keys.count { obj ->
+                    val type = untransform(ServerCacheManager.getItem(obj)!!)
+                    type.hasPlaceholder && placeholder(type).id in containedBankObjs
+                }
+        val requiredSlots = uniqueInvObjs.size + individualInvObjs.values.sum()
         val emptySlotCount = tab.slotRange(this).count { bank[it] == null }
         val requiredInsertSlots = (requiredSlots - containedObjMatches - emptySlotCount).coerceAtLeast(0)
 
@@ -997,73 +1102,6 @@ constructor(
         }
 
         compactEmptyTabs(tab.index)
-        if (selectedTab == tab) {
-            selectedTab = BankTab.Main
-        }
-    }
-
-    private fun ProtectedAccess.notifySlotUpdate(slot: Int) {
-        val tab = BankTab.forSlot(this, slot)
-        checkNotNull(tab) { "`slot` was not associated with a valid bank tab: $slot" }
-        notifySlotUpdate(tab)
-    }
-
-    private fun ProtectedAccess.notifySlotUpdate(tab: BankTab) {
-        val trailingNullCount = trimGapsAndReturnTrailingGaps(tab)
-        if (trailingNullCount == 0) {
-            return
-        }
-
-        tab.decreaseSize(this, trailingNullCount)
-
-        if (tab.isEmpty(this) && !tab.isMainTab) {
-            compactEmptyTabs(tab.index)
-
-            if (selectedTab == tab) {
-                selectedTab = BankTab.Main
-            }
-        }
-    }
-
-    private fun ProtectedAccess.trimGapsAndReturnTrailingGaps(slotRange: IntRange): Int {
-        // Note: `shiftLeadingGapsToTail` directly modifies `bank` obj array.
-        val result = BankSlots.shiftLeadingGapsToTail(bank, slotRange)
-
-        val trailingNullCount = result.trailingGaps
-        if (trailingNullCount == 0) {
-            return 0
-        }
-
-        val shiftStartSlot = min(bank.size - 1, slotRange.last + 1)
-        val occupiedEnd = bank.lastOccupiedSlot()
-        if (occupiedEnd <= shiftStartSlot) {
-            return trailingNullCount
-        }
-        val shiftToSlot = min(bank.size - 1, slotRange.last + 1 - trailingNullCount)
-        val maxShiftSlot = min(bank.size, occupiedEnd + trailingNullCount)
-
-        val shiftQuery =
-            player.invTransaction(bank) {
-                val bankInv = select(bank)
-                leftShift {
-                    this.from = bankInv
-                    this.startSlot = shiftStartSlot
-                    this.toSlot = shiftToSlot
-                    this.maxSlot = maxShiftSlot
-                }
-            }
-
-        check(shiftQuery.success) {
-            "Could not shift bank inventory: " +
-                "startSlot=$shiftStartSlot, toSlot=$shiftToSlot, err=${shiftQuery.err}"
-        }
-
-        return trailingNullCount
-    }
-
-    private fun ProtectedAccess.trimGapsAndReturnTrailingGaps(tab: BankTab): Int {
-        val slots = tab.slotRange(this)
-        return trimGapsAndReturnTrailingGaps(slots)
     }
 
     private fun ProtectedAccess.compressTabObjs(tab: BankTab) {
@@ -1080,15 +1118,6 @@ constructor(
         val trailingNullCount = tabSlots.count { bank[it] == null }
         if (trailingNullCount > 0) {
             tab.decreaseSize(this, trailingNullCount)
-        }
-    }
-
-    private fun ProtectedAccess.compactEmptyTabs(startTabIndex: Int) {
-        for (index in startTabIndex until BankTab.tabs.size) {
-            val curr = BankTab.tabs[index]
-            val next = BankTab.tabs.getOrNull(index + 1)
-            val nextSize = next?.occupiedSpace(this) ?: 0
-            vars[curr.sizeVarBit] = nextSize
         }
     }
 

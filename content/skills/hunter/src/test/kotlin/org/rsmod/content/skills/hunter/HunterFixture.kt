@@ -38,6 +38,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class HunterFixture(coords: CoordGrid = CoordGrid(3222, 3222, 0), val random: GameRandom = DefaultGameRandom(408L)) {
     private val client = RecordingClient()
     val coroutine = GameCoroutine("hunter-test")
+    val events = EventBus()
     private var result: Result<Any?>? = null
 
     val player =
@@ -59,7 +60,7 @@ class HunterFixture(coords: CoordGrid = CoordGrid(3222, 3222, 0), val random: Ga
         wornAccess(
             player,
             coroutine,
-            ProtectedAccessContextFactory.empty().copy(getEventBus = { EventBus() }, getAlignment = { TextAlignment() }, getRandom = { random }),
+            ProtectedAccessContextFactory.empty().copy(getEventBus = { events }, getAlignment = { TextAlignment() }, getRandom = { random }),
         )
 
     val bank: Inventory

@@ -1,0 +1,123 @@
+[[dbtable.mm_potion]]
+isServerOnly = true
+
+[columns]
+unfinished = "OBJ"
+index = "INT"
+mox = "INT"
+aga = "INT"
+lye = "INT"
+xp = "INT"
+resin_mox = "INT"
+resin_aga = "INT"
+resin_lye = "INT"
+
+[[dbrow.mm_potion_mmm]]
+unfinished = "obj.mm_potion_mmm_unfinished"
+index = 1
+mox = 3
+aga = 0
+lye = 0
+xp = 190
+resin_mox = 20
+resin_aga = 0
+resin_lye = 0
+
+[[dbrow.mm_potion_mma]]
+unfinished = "obj.mm_potion_mma_unfinished"
+index = 2
+mox = 2
+aga = 1
+lye = 0
+xp = 215
+resin_mox = 20
+resin_aga = 10
+resin_lye = 0
+
+[[dbrow.mm_potion_mml]]
+unfinished = "obj.mm_potion_mml_unfinished"
+index = 3
+mox = 2
+aga = 0
+lye = 1
+xp = 240
+resin_mox = 20
+resin_aga = 0
+resin_lye = 10
+
+[[dbrow.mm_potion_aaa]]
+unfinished = "obj.mm_potion_aaa_unfinished"
+index = 4
+mox = 0
+aga = 3
+lye = 0
+xp = 190
+resin_mox = 0
+resin_aga = 20
+resin_lye = 0
+
+[[dbrow.mm_potion_aam]]
+unfinished = "obj.mm_potion_aam_unfinished"
+index = 5
+mox = 1
+aga = 2
+lye = 0
+xp = 265
+resin_mox = 10
+resin_aga = 20
+resin_lye = 0
+
+[[dbrow.mm_potion_aal]]
+unfinished = "obj.mm_potion_aal_unfinished"
+index = 6
+mox = 0
+aga = 2
+lye = 1
+xp = 290
+resin_mox = 0
+resin_aga = 20
+resin_lye = 10
+
+[[dbrow.mm_potion_lll]]
+unfinished = "obj.mm_potion_lll_unfinished"
+index = 7
+mox = 0
+aga = 0
+lye = 3
+xp = 190
+resin_mox = 0
+resin_aga = 0
+resin_lye = 20
+
+[[dbrow.mm_potion_llm]]
+unfinished = "obj.mm_potion_llm_unfinished"
+index = 8
+mox = 1
+aga = 0
+lye = 2
+xp = 315
+resin_mox = 10
+resin_aga = 0
+resin_lye = 20
+
+[[dbrow.mm_potion_lla]]
+unfinished = "obj.mm_potion_lla_unfinished"
+index = 9
+mox = 0
+aga = 1
+lye = 2
+xp = 340
+resin_mox = 0
+resin_aga = 10
+resin_lye = 20
+
+[[dbrow.mm_potion_mal]]
+unfinished = "obj.mm_potion_mal_unfinished"
+index = 10
+mox = 1
+aga = 1
+lye = 1
+xp = 365
+resin_mox = 20
+resin_aga = 20
+resin_lye = 20

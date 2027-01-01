@@ -1,6 +1,6 @@
 # OSRS MCP Server
 
-Stdio [MCP](https://modelcontextprotocol.io/) server for OSRS evidence: RSProx recordings, pinned Joshua-F/osrs-dumps, decoded cache, gamevals, and the wiki last. The game server MCP on port 7770 exposes the same evidence tools next to live-world tools. Full catalog, dashboards and typical flows: [docs/mcp.md](../../docs/mcp.md).
+Stdio [MCP](https://modelcontextprotocol.io/) server for OSRS evidence: RSProx recordings, pinned Joshua-F/osrs-dumps, decoded cache, gamevals, and the wiki last. The game server MCP on port 7770 exposes the same evidence tools next to live-world tools. Full catalog, dashboards and typical flows: [docs/mcp.md](../../docs/mcp.md). Quest journals follow that order; if recordings and the OSRS wiki have none, the RS3 wiki sometimes does (e.g. [Transcript:Monk's Friend/Journal](https://runescape.wiki/w/Transcript:Monk%27s_Friend/Journal)). Before using it, check the quest's Update history on the RS3 wiki. OSRS launched in August 2007: for a quest already in at launch, use the RS3 journal only if RS3 has had no major rework since then. For a quest RS3 added later and OSRS ported afterwards, use the RS3 journal if that quest never had a major rework.
 
 | | |
 | --- | --- |
@@ -172,7 +172,7 @@ On start, MCP reads `revision:` from `game.yml` (or `game.example.yml`) and down
 | `EvidenceCatalog.kt` | Recording and dump tools |
 | `EvidenceRuntime.kt` | App-data sync for dumps and recordings |
 | `dumps/DumpStore.kt` | Pin and cache Joshua-F/osrs-dumps by game.yml revision |
-| `recordings/RecordingStore.kt` | RSProx API plus disk cache by recording id |
+| `recordings/RecordingStore.kt` | RSProx API cache, plus local decode when the full archive is present |
 | `wiki/McpServerTools.kt` | Wiki, gameval and cache tool registration |
 | `wiki/WikiTool.kt` | Wiki / gameval / cache formatting |
 | `wiki/WikiClient.kt` | MediaWiki HTTP |

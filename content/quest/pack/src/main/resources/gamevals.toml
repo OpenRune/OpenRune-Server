@@ -22,6 +22,9 @@ witchs_house_state = 64760
 bim_return_tile = 64770
 corsair_curse_return_tile = 65466
 corsair_curse_first_report = 65467
+wintertodt_intro_seen = 53411
+forsaken_tower_fluid_order = 53412
+fishing_contest_catches = 65413
 
 [gamevals.varbit]
 romeo_juliet_progress = 64720
@@ -70,6 +73,7 @@ witchs_house_shed_unlocked = 64760
 witchs_house_progress = 64761
 dwarf_cannon_progress = 64810
 dwarf_cannon_repairs = 64811
+fishing_contest_progress = 65381
 
 [gamevals.bas]
 waterfall_wading = 1
@@ -181,10 +185,14 @@ pmoon_ruins_vault = 32452
 camdozaal_ruins = 32739
 camdozaal_vault = 32740
 corsair_cove = 32741
+phileas_rimor_house = 32100
+quidamortem_cave_ambush = 32101
 
 [gamevals.mesanim]
 priest_peril_concerned = 64790
 corsair_curse_chant = 65525
+arcquest_lord = 65523
+arcquest_tasakaal = 65524
 
 [gamevals.npc]
 notarrav = 64630
@@ -195,6 +203,9 @@ notarrav_blackarm_museum = 64633
 [gamevals.loc]
 phoenixdoor_open = 64630
 
+[gamevals.projanim]
+witchs_house_nora_curse = 65513
+
 [gamevals.queue]
 witchs_house_caught = 64760
 witchs_house_experiment_dead = 64761
@@ -202,3 +213,4 @@ bim_flex = 64770
 bim_aftermath = 64771
 bim_pillar_settle = 64772
 corsair_curse_ithoi_slain = 65512
+fishing_contest_catch = 65499

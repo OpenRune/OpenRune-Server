@@ -134,7 +134,7 @@ class CampfireEvents @Inject constructor(
         extendCampfire(camp, task.log.foresterLogTicks)
 
         val xpModifier = xpMods.get(player, "stat.firemaking")
-        val xp = task.log.xp * xpModifier
+        val xp = task.log.experience * xpModifier
         statAdvance("stat.firemaking", xp)
         val context =
             SkillingActionContext.Firemaking(

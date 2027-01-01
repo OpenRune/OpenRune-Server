@@ -11,125 +11,125 @@ extract = "OBJ"
 [[dbrow.runecrafting_rune_air]]
 input = ["obj.blankrune", "obj.blankrune_high"]
 statReq = ["stat.runecrafting", 1]
-xp = 5
+xp = 50
 output = "obj.airrune"
 extract = "obj.scar_extract_warped"
 
 [[dbrow.runecrafting_rune_mind]]
 input = ["obj.blankrune", "obj.blankrune_high"]
 statReq = ["stat.runecrafting", 2]
-xp = 5
+xp = 55
 output = "obj.mindrune"
 extract = "obj.scar_extract_warped"
 
 [[dbrow.runecrafting_rune_water]]
 input = ["obj.blankrune", "obj.blankrune_high"]
 statReq = ["stat.runecrafting", 5]
-xp = 6
+xp = 60
 output = "obj.waterrune"
 extract = "obj.scar_extract_warped"
 
 [[dbrow.runecrafting_rune_earth]]
 input = ["obj.blankrune", "obj.blankrune_high"]
 statReq = ["stat.runecrafting", 9]
-xp = 6
+xp = 65
 output = "obj.earthrune"
 extract = "obj.scar_extract_warped"
 
 [[dbrow.runecrafting_rune_fire]]
 input = ["obj.blankrune", "obj.blankrune_high"]
 statReq = ["stat.runecrafting", 14]
-xp = 7
+xp = 70
 output = "obj.firerune"
 extract = "obj.scar_extract_warped"
 
 [[dbrow.runecrafting_rune_body]]
 input = ["obj.blankrune", "obj.blankrune_high"]
 statReq = ["stat.runecrafting", 20]
-xp = 7
+xp = 75
 output = "obj.bodyrune"
 extract = "obj.scar_extract_warped"
 
 [[dbrow.runecrafting_rune_cosmic]]
 input = "obj.blankrune_high"
 statReq = ["stat.runecrafting", 27]
-xp = 8
+xp = 80
 output = "obj.cosmicrune"
 extract = "obj.scar_extract_twisted"
 
 [[dbrow.runecrafting_rune_chaos]]
 input = "obj.blankrune_high"
 statReq = ["stat.runecrafting", 35]
-xp = 8
+xp = 85
 output = "obj.chaosrune"
 extract = "obj.scar_extract_twisted"
 
 [[dbrow.runecrafting_rune_sunfire]]
 input = "obj.blankrune_high"
 statReq = ["stat.runecrafting", 33]
-xp = 9
+xp = 90
 output = "obj.sunfirerune"
 extract = "obj.scar_extract_twisted"
 
 [[dbrow.runecrafting_rune_astral]]
 input = "obj.blankrune_high"
 statReq = ["stat.runecrafting", 40]
-xp = 9
+xp = 87
 output = "obj.astralrune"
 extract = "obj.scar_extract_mangled"
 
 [[dbrow.runecrafting_rune_nature]]
 input = "obj.blankrune_high"
 statReq = ["stat.runecrafting", 44]
-xp = 9
+xp = 90
 output = "obj.naturerune"
 extract = "obj.scar_extract_mangled"
 
 [[dbrow.runecrafting_rune_law]]
 input = "obj.blankrune_high"
 statReq = ["stat.runecrafting", 54]
-xp = 9
+xp = 95
 output = "obj.lawrune"
 extract = "obj.scar_extract_mangled"
 
 [[dbrow.runecrafting_rune_death]]
 input = "obj.blankrune_high"
 statReq = ["stat.runecrafting", 65]
-xp = 10
+xp = 100
 output = "obj.deathrune"
 extract = "obj.scar_extract_mangled"
 
 [[dbrow.runecrafting_rune_blood]]
 input = "obj.blankrune_high"
 statReq = ["stat.runecrafting", 77]
-xp = 10
+xp = 105
 output = "obj.bloodrune"
 extract = "obj.scar_extract_scarred"
 
 [[dbrow.runecrafting_rune_blood_dark]]
 input = "obj.bigblankrune"
 statReq = ["stat.runecrafting", 77]
-xp = 24
+xp = 238
 output = "obj.bloodrune"
 extract = "obj.scar_extract_scarred"
 
 [[dbrow.runecrafting_rune_soul]]
 input = "obj.bigblankrune"
 statReq = ["stat.runecrafting", 90]
-xp = 30
+xp = 297
 output = "obj.soulrune"
 extract = "obj.scar_extract_scarred"
 
 [[dbrow.runecrafting_rune_aether]]
 input = "obj.gotr_guardian_essence"
 statReq = ["stat.runecrafting", 90]
-xp = 20
+xp = 200
 output = "obj.aetherrune"
 extract = "obj.scar_extract_scarred"
 
 [[dbrow.runecrafting_rune_wrath]]
 input = "obj.blankrune_high"
 statReq = ["stat.runecrafting", 95]
-xp = 8
+xp = 80
 output = "obj.wrathrune"
 extract = "obj.scar_extract_scarred"

@@ -20,3 +20,14 @@ coords = "0_46_149_32_19"
 
 ## Asgarnia Ice Dungeon Snowy End
 
+[[spawn]]
+obj = "obj.beer"
+coords = "0_46_149_49_45"
+
+[[spawn]]
+obj = "obj.bronze_arrow"
+coords = "0_46_149_47_43"
+
+[[spawn]]
+obj = "obj.coins"
+coords = "0_46_149_49_14"

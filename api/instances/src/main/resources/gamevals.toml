@@ -3,12 +3,26 @@ instance_settings=65513
 
 [gamevals.varp]
 instance_state=65490
+amoxliatl_best_time=51900
+araxxor_best_time=51901
+duke_sucellus_best_time=51902
+leviathan_best_time=51903
+mad_angel_best_time=51904
+muspah_best_time=51905
+vardorvis_best_time=51906
+vorkath_best_time=51907
+whisperer_best_time=51908
+duke_sucellus_awakened_best_time=51909
+leviathan_awakened_best_time=51910
+vardorvis_awakened_best_time=51911
+whisperer_awakened_best_time=51912
 
 [gamevals.varbit]
 pending_instance_row=65526
 
 [gamevals.dbrow]
 instance_amoxliatl=58000
+instance_sarachnis=58001
 instance_scurrius=64681
 instance_obor=63417
 instance_kbd=64680

@@ -2,6 +2,7 @@ package org.rsmod.content.interfaces.bank.scripts
 
 import com.google.inject.AbstractModule
 import com.google.inject.Scopes
+import com.google.inject.multibindings.Multibinder
 import dev.openrune.ServerCacheManager
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.util.UncheckedType
@@ -15,6 +16,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.factory.itemType
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.interfaces.bank.BankHook
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.content.interfaces.bank.bankCapacity
 import org.rsmod.game.entity.Player
@@ -331,6 +333,7 @@ class BankSlotLocksIntegrationTest {
             object : AbstractModule() {
                 override fun configure() {
                     bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
+                    Multibinder.newSetBinder(binder(), BankHook::class.java)
                 }
             },
             BankInvScript::class,

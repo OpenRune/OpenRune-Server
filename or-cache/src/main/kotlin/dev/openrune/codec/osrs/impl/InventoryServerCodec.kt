@@ -47,6 +47,10 @@ class InventoryServerCodec(
             )
             add(DefinitionOpcode(6, OpcodeType.USHORT, InventoryServerType::overstockThreshold))
             add(DefinitionOpcode(7, OpcodeType.USHORT, InventoryServerType::overstockPercent))
+            add(DefinitionOpcode(8, OpcodeType.STRING, InventoryServerType::name))
+            add(DefinitionOpcode(9, OpcodeType.USHORT, InventoryServerType::sellMultiplier))
+            add(DefinitionOpcode(10, OpcodeType.USHORT, InventoryServerType::buyMultiplier))
+            add(DefinitionOpcode(11, OpcodeType.USHORT, InventoryServerType::delta))
         }
 
     override fun InventoryServerType.createData() {
@@ -62,6 +66,10 @@ class InventoryServerCodec(
             stock = customData.stock
             overstockThreshold = customData.overstockThreshold
             overstockPercent = customData.overstockPercent
+            name = customData.name
+            sellMultiplier = customData.sellMultiplier
+            buyMultiplier = customData.buyMultiplier
+            delta = customData.delta
         }
     }
 

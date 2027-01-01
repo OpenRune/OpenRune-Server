@@ -1,8 +1,11 @@
 package org.rsmod.content.raids.toa.raid.encounter.scabaras.kephri
 
-import kotlin.math.sign
+import dev.openrune.types.MoveRestrict
+import kotlin.math.abs
+import kotlin.math.min
 import org.rsmod.content.raids.toa.raid.encounter.ToaStage
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
 
 internal class KephriSwarms(private val room: KephriEncounter) {
@@ -16,19 +19,38 @@ internal class KephriSwarms(private val room: KephriEncounter) {
         val npc: Npc,
         val spawnedCycle: Int,
         val medic: Boolean = false,
-        var arrived: Boolean = false,
+        var spent: Boolean = false,
     )
 
-    fun begin(stun: Int, stunTicks: Int) {
-        val offsets = if (stun == 1) FIRST_STUN else SECOND_STUN
+    fun begin(stun: Int, guardians: Int, onEnd: () -> Unit) {
         spawning = true
         anchor = deps.random.of(0, ANCHORS.lastIndex)
-        val triple = tripleEvery()
-        for ((index, offset) in offsets.withIndex()) {
-            val triples = triple > 0 && (index + 1) % triple == 0
-            room.schedule(offset) { if (spawning) spawn(triples) }
+        val overlords = room.raid.isActive("dbrow.toa_invocation_more_overlords")
+        val count =
+            when {
+                stun == 1 -> if (overlords) FIRST_STUN_OVERLORDS else FIRST_STUN
+                else -> if (overlords) SECOND_STUN_OVERLORDS else SECOND_STUN
+            }
+        room.schedule(FIRST_SWARM_DELAY + guardians) {
+            next(index = 0, count, mayExtend = stun == 2, onEnd)
         }
-        room.schedule(stunTicks - FADE_BEFORE_WAKE) { fade() }
+    }
+
+    private fun next(index: Int, count: Int, mayExtend: Boolean, onEnd: () -> Unit) {
+        if (!spawning) return
+        if (index == count) {
+            if (mayExtend && room.shieldShare < EXTENSION_SHIELD) {
+                next(index, count + EXTENSION, mayExtend = false, onEnd)
+                return
+            }
+            spawning = false
+            fade()
+            onEnd()
+            return
+        }
+        val triple = tripleEvery()
+        spawn(triple = triple > 0 && (index + 1) % triple == 0)
+        room.schedule(gapAfter(index)) { next(index + 1, count, mayExtend, onEnd) }
     }
 
     fun startMedic() {
@@ -39,36 +61,14 @@ internal class KephriSwarms(private val room: KephriEncounter) {
     fun tick() {
         if (room.stage != ToaStage.STARTED) return
         medicTick()
-        val boss = room.kephri ?: return
-        val centre = boss.kephriCentre
-        for (swarm in swarms.toList()) {
-            val npc = swarm.npc
-            if (!npc.isSlotAssigned || npc.hitpoints <= 0) {
-                swarms.remove(swarm)
-                continue
-            }
-            if (swarm.arrived || deps.mapClock.cycle - swarm.spawnedCycle < UNTARGETABLE_TICKS) {
-                continue
-            }
-            npc.ignoreCombatInteractions = false
-            if (npc.coords.chebyshevDistance(centre) <= ARRIVAL_DISTANCE) {
-                arrive(swarm, boss)
-            } else {
-                step(npc, centre)
-            }
-        }
-    }
-
-    fun remove(npc: Npc) {
-        swarms.removeIf { it.npc === npc }
-        room.despawn(npc)
+        swarms.removeIf { !it.npc.isSlotAssigned || it.npc.hitpoints <= 0 }
     }
 
     private fun medicTick() {
         val cycle = deps.mapClock.cycle
         if (nextMedic == NEVER || cycle < nextMedic) return
         nextMedic += MEDIC_INTERVAL
-        if (!room.isStunned) spawn(false, medic = true)
+        if (!room.isStunned) spawnMedic()
     }
 
     fun clear() {
@@ -78,10 +78,10 @@ internal class KephriSwarms(private val room: KephriEncounter) {
         swarms.clear()
     }
 
-    fun spawnMedic() = spawn(false, medic = true)
+    fun spawnMedic() = spawn(triple = false, medic = true)
 
     private fun spawn(triple: Boolean, medic: Boolean = false) {
-        if (!medic && !room.isStunned) return
+        val boss = room.kephri ?: return
         val span = ANCHORS[anchor]
         anchor = (anchor + deps.random.of(1, 2)) % ANCHORS.size
         val tiles =
@@ -89,37 +89,66 @@ internal class KephriSwarms(private val room: KephriEncounter) {
         for (tile in tiles) {
             val npc = room.spawn(KephriNpcs.SHIELD_SCARAB, room.coords(tile))
             npc.ignoreCombatInteractions = true
+            // UNVERIFIED: no recording has Medic! on; the wiki has its swarms 50% slower.
+            npc.defaultMoveSpeed = if (medic) MoveSpeed.Crawl else MoveSpeed.Walk
             npc.anim(KephriSeqs.SWARM_SPAWN)
-            swarms += Swarm(npc, deps.mapClock.cycle, medic)
+            val swarm = Swarm(npc, deps.mapClock.cycle, medic)
+            swarms += swarm
+            room.schedule(WALK_DELAY) { approach(swarm, boss.kephriCentre) }
         }
     }
 
-    private fun step(npc: Npc, centre: CoordGrid) {
-        var next = npc.coords
-        repeat(STEPS_PER_TICK) {
-            if (next.chebyshevDistance(centre) <= ARRIVAL_DISTANCE) return@repeat
-            next = next.translate(sign((centre.x - next.x).toDouble()).toInt(), sign((centre.z - next.z).toDouble()).toInt())
+    private fun approach(swarm: Swarm, centre: CoordGrid) {
+        val npc = swarm.npc
+        if (swarm.spent || !npc.isSlotAssigned) return
+        npc.walk(listOf(besideKephri(npc.coords, centre)), MoveRestrict.NoClip) {
+            room.schedule(MERGE_DELAY) { merge(swarm) }
         }
-        npc.teleport(deps.collision, next)
     }
 
-    private fun arrive(swarm: Swarm, boss: Npc) {
-        swarm.arrived = true
-        swarm.npc.anim(KephriSeqs.SWARM_INTEGRATE)
-        deps.worldRepo.soundArea(swarm.npc.coords, KephriSynths.SWARM_ABSORB, radius = ABSORB_SOUND_RADIUS)
+    private fun besideKephri(from: CoordGrid, centre: CoordGrid): CoordGrid {
+        val sideways = abs(from.x - centre.x) > abs(from.z - centre.z)
+        val reachX = if (sideways) ARRIVAL_DISTANCE else KephriCoords.CENTRE_OFFSET
+        val reachZ = if (sideways) KephriCoords.CENTRE_OFFSET else ARRIVAL_DISTANCE
+        return CoordGrid(
+            from.x.coerceIn(centre.x - reachX, centre.x + reachX),
+            from.z.coerceIn(centre.z - reachZ, centre.z + reachZ),
+            from.level,
+        )
+    }
+
+    private fun merge(swarm: Swarm) {
+        val boss = room.kephri ?: return
+        val npc = swarm.npc
+        if (swarm.spent || !npc.isSlotAssigned || npc.hitpoints <= 0) return
+        swarm.spent = true
+        npc.anim(KephriSeqs.SWARM_INTEGRATE)
+        deps.worldRepo.soundArea(npc.coords, KephriSynths.SWARM_ABSORB, radius = ABSORB_SOUND_RADIUS)
         val range = if (swarm.medic) MEDIC_RANGE else SHIELD_RANGE
         room.healKephri(boss.baseHitpointsLvl * deps.random.of(range.first, range.last) / PER_MILLE)
-        room.schedule(REMOVE_DELAY) { remove(swarm.npc) }
+        room.schedule(MERGED_REMOVE_DELAY) { remove(npc) }
     }
 
     private fun fade() {
-        spawning = false
         for (swarm in swarms.toList()) {
-            if (swarm.arrived || swarm.medic) continue
-            swarm.arrived = true
-            swarm.npc.anim(KephriSeqs.SWARM_DEATH)
-            room.schedule(REMOVE_DELAY) { remove(swarm.npc) }
+            if (swarm.spent || swarm.medic) continue
+            swarm.spent = true
+            val age = deps.mapClock.cycle - swarm.spawnedCycle
+            // One that has set out dies two ticks later, or when it would have merged.
+            val delay = if (age <= WALK_DELAY) 0 else min(DEATH_DELAY, MERGE_AGE - age)
+            if (delay <= 0) die(swarm.npc) else room.schedule(delay) { die(swarm.npc) }
         }
+    }
+
+    private fun die(npc: Npc) {
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
+        npc.anim(KephriSeqs.SWARM_DEATH)
+        room.schedule(DEAD_REMOVE_DELAY) { remove(npc) }
+    }
+
+    private fun remove(npc: Npc) {
+        swarms.removeIf { it.npc === npc }
+        room.despawn(npc)
     }
 
     private fun tripleEvery(): Int =
@@ -130,18 +159,24 @@ internal class KephriSwarms(private val room: KephriEncounter) {
             else -> 4
         }
 
-    private companion object {
-        val FIRST_STUN =
-            listOf(5, 9, 13, 17, 20, 23, 26, 29, 31, 33, 35, 37) + (38..53).toList()
-        val SECOND_STUN =
-            listOf(6, 10, 14, 18, 21, 24, 27, 30, 32, 34, 36, 38) + (39..50).toList()
+    internal companion object {
+        const val FIRST_STUN = 28
+        const val FIRST_STUN_OVERLORDS = 24
+        const val SECOND_STUN = 12
+        const val SECOND_STUN_OVERLORDS = 20
 
-        const val FADE_BEFORE_WAKE = 3
+        const val EXTENSION = 12
+        const val EXTENSION_SHIELD = 0.9
+
+        const val FIRST_SWARM_DELAY = 4
+        const val WALK_DELAY = 3
+        const val MERGE_DELAY = 3
+        const val MERGE_AGE = 10
+        const val DEATH_DELAY = 2
         const val ABSORB_SOUND_RADIUS = 8
-        const val UNTARGETABLE_TICKS = 4
-        const val STEPS_PER_TICK = 2
         const val ARRIVAL_DISTANCE = 3
-        const val REMOVE_DELAY = 2
+        const val MERGED_REMOVE_DELAY = 3
+        const val DEAD_REMOVE_DELAY = 2
         const val NEVER = Int.MIN_VALUE
         const val MEDIC_INTERVAL = 12
         val SHIELD_RANGE = 95..105
@@ -160,5 +195,13 @@ internal class KephriSwarms(private val room: KephriEncounter) {
 
         fun span(minX: Int, maxX: Int, minZ: Int, maxZ: Int): List<CoordGrid> =
             (minX..maxX).flatMap { x -> (minZ..maxZ).map { z -> CoordGrid(x, z, 0) } }
+
+        fun gapAfter(index: Int): Int =
+            when {
+                index < 3 -> 4
+                index < 7 -> 3
+                index < 11 -> 2
+                else -> 1
+            }
     }
 }

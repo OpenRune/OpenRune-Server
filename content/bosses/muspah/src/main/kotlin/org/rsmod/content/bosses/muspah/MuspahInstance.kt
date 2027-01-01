@@ -61,10 +61,10 @@ constructor(
         npc.apPlayer2(player, aiPlayerInteractions)
     }
 
-    private companion object {
+    internal companion object {
         private val MUSPAH_NPC_ID = "npc.muspah".asRSCM(RSCMType.NPC)
 
-        private val SPAWN_TEMPLATE_COORD = CoordGrid(2846, 4258, 0)
+        internal val SPAWN_TEMPLATE_COORD = CoordGrid(2844, 4258, 0)
 
         private val INSTANCE = InstanceArea.copyRegions(centerRegionId = 11330)
     }

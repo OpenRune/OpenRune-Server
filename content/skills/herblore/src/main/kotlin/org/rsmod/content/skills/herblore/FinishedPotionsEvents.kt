@@ -48,13 +48,11 @@ constructor(
         }
 
         val validCandidates = candidates.filter { potion ->
-            potion.statReq.all { statBase(it.t0.internalName) >= it.t1 } && potion.hasRequiredMaterials(inv)
+            hasStatReqs(potion.statReq) && potion.hasRequiredMaterials(inv)
         }
 
         if (validCandidates.isEmpty()) {
-            val belowLevel = candidates.filter { potion ->
-                potion.statReq.any { statBase(it.t0.internalName) < it.t1 }
-            }
+            val belowLevel = candidates.filter { potion -> !hasStatReqs(potion.statReq) }
             if (belowLevel.isNotEmpty()) {
                 val required = belowLevel.minOf { it.levelRequired }
                 mesbox("You need a Herblore level of $required to make this potion.")
@@ -161,7 +159,7 @@ constructor(
 
         bonus?.let { mes(it.message) }
 
-        if (brewResult.extraDoseApplied) {
+        if (brewResult.extraDoseApplied && !brewResult.alchemists) {
             showChemistryProc(brewResult)
         }
 

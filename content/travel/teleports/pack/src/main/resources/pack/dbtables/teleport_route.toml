@@ -11,6 +11,8 @@ destination = "COORDGRID"
 quests = "STRING"
 fare = { type = "INT", default = 0 }
 karamja_gloves_discount = { type = "BOOLEAN", default = false }
+lands_on_deck = { type = "BOOLEAN", default = false }
+payee = "STRING"
 
 [[dbrow.teleport_route_0]]
 npc = "npc.captain_tobias_2op"
@@ -69,42 +71,66 @@ npc = "npc.captain_barnaby_ardougne_model"
 op = 3
 origin = [2683, 3271, 0]
 name = "Brimhaven"
-destination = [2772, 3234, 0]
+destination = [2775, 3233, 1]
+lands_on_deck = true
+fare = 30
+karamja_gloves_discount = true
+payee = "Captain Barnaby"
 
 [[dbrow.teleport_route_7]]
 npc = "npc.captain_barnaby_ardougne_model"
 op = 4
 origin = [2683, 3271, 0]
 name = "Rimmington"
-destination = [2915, 3225, 0]
+destination = [2915, 3221, 1]
+lands_on_deck = true
+fare = 30
+karamja_gloves_discount = true
+payee = "Captain Barnaby"
 
 [[dbrow.teleport_route_8]]
 npc = "npc.captain_barnaby_karamja"
 op = 3
 origin = [2772, 3234, 0]
 name = "Ardougne"
-destination = [2683, 3271, 0]
+destination = [2683, 3263, 1]
+lands_on_deck = true
+fare = 30
+karamja_gloves_discount = true
+payee = "Captain Barnaby"
 
 [[dbrow.teleport_route_9]]
 npc = "npc.captain_barnaby_karamja"
 op = 4
 origin = [2772, 3234, 0]
 name = "Rimmington"
-destination = [2915, 3225, 0]
+destination = [2915, 3221, 1]
+lands_on_deck = true
+fare = 30
+karamja_gloves_discount = true
+payee = "Captain Barnaby"
 
 [[dbrow.teleport_route_10]]
 npc = "npc.captain_barnaby_rimmington"
 op = 3
 origin = [2915, 3225, 0]
 name = "Ardougne"
-destination = [2683, 3271, 0]
+destination = [2683, 3263, 1]
+lands_on_deck = true
+fare = 30
+karamja_gloves_discount = true
+payee = "Captain Barnaby"
 
 [[dbrow.teleport_route_11]]
 npc = "npc.captain_barnaby_rimmington"
 op = 4
 origin = [2915, 3225, 0]
 name = "Brimhaven"
-destination = [2772, 3234, 0]
+destination = [2775, 3233, 1]
+lands_on_deck = true
+fare = 30
+karamja_gloves_discount = true
+payee = "Captain Barnaby"
 
 [[dbrow.teleport_route_12]]
 npc = "npc.fossilquest_barge_guard_port_postquest"

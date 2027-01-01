@@ -1,0 +1,9 @@
+[[npc]]
+id = "npc.shayzienquest_puzzle_piece"
+inherit = "npc.shayzienquest_puzzle_piece"
+defaultMode = "None"
+
+[[npc]]
+id = "npc.shayzienquest_boulder"
+inherit = "npc.shayzienquest_boulder"
+defaultMode = "None"

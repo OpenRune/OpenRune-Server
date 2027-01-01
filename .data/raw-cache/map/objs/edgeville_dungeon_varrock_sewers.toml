@@ -216,3 +216,14 @@ coords = "0_49_154_43_25"
 
 ## Varrock Sewers End
 
+[[spawn]]
+obj = "obj.bones"
+coords = "0_48_153_12_7"
+
+[[spawn]]
+obj = "obj.bones"
+coords = "0_48_153_23_11"
+
+[[spawn]]
+obj = "obj.brass_necklace"
+coords = "0_48_154_51_25"

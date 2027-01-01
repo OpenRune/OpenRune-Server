@@ -1,0 +1,92 @@
+[[varp]]
+id = "varp.varlamore_thieving_house_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.stealing_valuables_progress"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.stealing_valuables_visit"
+scope = "Temp"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.stealing_valuables_lookouts_met"
+varp = "varp.stealing_valuables_progress"
+startBit = 0
+endBit = 0
+
+[[varbit]]
+id = "varbit.stealing_valuables_free_tip_used"
+varp = "varp.stealing_valuables_progress"
+startBit = 1
+endBit = 1
+
+[[varbit]]
+id = "varbit.stealing_valuables_always_pay"
+varp = "varp.stealing_valuables_progress"
+startBit = 2
+endBit = 2
+
+[[varbit]]
+id = "varbit.stealing_valuables_price_agreed"
+varp = "varp.stealing_valuables_progress"
+startBit = 3
+endBit = 3
+
+[[varbit]]
+id = "varbit.stealing_valuables_searched_spot"
+varp = "varp.stealing_valuables_visit"
+startBit = 0
+endBit = 2
+
+[[varbit]]
+id = "varbit.stealing_valuables_shining_spot"
+varp = "varp.stealing_valuables_visit"
+startBit = 3
+endBit = 5
+
+[[varbit]]
+id = "varbit.stealing_valuables_haul"
+varp = "varp.stealing_valuables_visit"
+startBit = 6
+endBit = 17
+
+[[npc]]
+id = "npc.varlamore_thieving_house_owner_2"
+inherit = "npc.varlamore_thieving_house_owner_2"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_thieving_house_owner_3"
+inherit = "npc.varlamore_thieving_house_owner_3"
+wanderRange = 2
+
+[[npc]]
+id = "npc.varlamore_thieving_house_urchin_a"
+inherit = "npc.varlamore_thieving_house_urchin_a"
+wanderRange = 3
+
+[[npc]]
+id = "npc.varlamore_thieving_house_urchin_b"
+inherit = "npc.varlamore_thieving_house_urchin_b"
+wanderRange = 3
+
+[[npc]]
+id = "npc.varlamore_thieving_house_urchin_c"
+inherit = "npc.varlamore_thieving_house_urchin_c"
+wanderRange = 3
+
+[[enum]]
+isServerOnly = true
+id = "enum.colosseum_glory_ranks"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+8000 = 3
+12000 = 4
+16000 = 5
+20000 = 6

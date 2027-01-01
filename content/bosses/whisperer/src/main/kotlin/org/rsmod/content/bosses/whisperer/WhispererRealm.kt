@@ -8,6 +8,7 @@ import org.rsmod.api.instances.InstanceSession
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.output.runClientScript
+import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
@@ -17,13 +18,11 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
 internal const val SANITY_TIMER = "timer.whisperer_sanity"
-internal const val INSANITY_TIMER = "timer.whisperer_insanity"
 internal const val FADE_TIMER = "timer.whisperer_fade"
 internal const val SANITY_MAX = 100
 internal const val FRAGMENT_OBJ = "obj.blackstone_fragment"
 internal const val FRAGMENT_ACTIVE_OBJ = "obj.blackstone_fragment_active"
 
-private const val INSANITY_DEATH_DELAY = 10
 private const val SHADOW_SPLIT_OFFSET_X = 128
 private val SHADOW_PROBE = CoordGrid(2400, 6384, 0)
 
@@ -32,12 +31,7 @@ internal const val REALM_OFFSET_X = 256
 internal var Player.sanity by intVarBit("varbit.sanity")
 internal var Player.inShadowRealm by boolVarBit("varbit.whisperer_shadow_realm_visited")
 internal var Player.canSwitchRealms by boolVarBit("varbit.whisperer_allowed_to_switch_realms")
-
-internal fun Player.changeSanity(delta: Int) {
-    val before = sanity
-    sanity = (before + delta).coerceIn(0, SANITY_MAX)
-    if (before > 0 && sanity == 0 && inShadowRealm) softTimer(INSANITY_TIMER, INSANITY_DEATH_DELAY)
-}
+internal var Player.perfectSeeds by boolVarBit("varbit.whisperer_seed_perfect")
 
 internal fun InstanceManager.isShadowRealm(session: InstanceSession, coords: CoordGrid): Boolean {
     val shadowBase = resolveCoord(session, SHADOW_PROBE) ?: return false
@@ -66,15 +60,27 @@ private const val REALM_FADE_DURATION = 20
 private const val DISABLE_FADE_DELAY = 3
 private const val SANITY_FADE_SCRIPT = "clientscript.[clientscript,sanity_fade]"
 private const val SANITY_DISABLE_FADE_SCRIPT = "clientscript.[clientscript,sanity_disable_fade]"
+private const val REALM_SYNTH = "synth.tob_sotetseg_teleport_shadowrealm"
 
-internal fun ProtectedAccess.sanityFade(a: Int, b: Int, c: Int, d: Int) {
-    runClientScript(SANITY_FADE_SCRIPT.asRSCM(RSCMType.CLIENTSCRIPT), a, b, c, d, REALM_FADE_DURATION)
+internal fun ProtectedAccess.sanityFade(
+    a: Int,
+    b: Int,
+    c: Int,
+    d: Int,
+    duration: Int = REALM_FADE_DURATION,
+) {
+    runClientScript(SANITY_FADE_SCRIPT.asRSCM(RSCMType.CLIENTSCRIPT), a, b, c, d, duration)
 }
 
-internal suspend fun ProtectedAccess.fadeTeleport(dest: CoordGrid, whileBlack: () -> Unit = {}) {
+internal suspend fun ProtectedAccess.fadeTeleport(
+    dest: CoordGrid,
+    fadeTicks: Int = 1,
+    whileBlack: () -> Unit = {},
+) {
     player.clearSoftTimer(FADE_TIMER)
     sanityFade(0, 255, 0, 0)
-    delay(1)
+    player.soundSynth(REALM_SYNTH)
+    delay(fadeTicks)
     telejump(dest)
     whileBlack()
     sanityFade(0, 0, 0, 255)

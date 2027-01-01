@@ -8,7 +8,9 @@ import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.IdentityHashMap
+import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.sign
 import org.rsmod.api.bossbar.plugin.BossHpBarScript
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.Angles
@@ -24,6 +26,7 @@ import org.rsmod.api.bosses.runtime.spawnOwnedNpc
 import org.rsmod.api.bosses.runtime.suppressAttacks
 import org.rsmod.api.bosses.spec.BossSpec
 import org.rsmod.api.bosses.spec.Condition
+import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.death.NpcDeath
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceSession
@@ -57,16 +60,15 @@ internal constructor(
 
     override val spec: BossSpec =
         boss(LeviathanFights.BOSS_NPC) {
+            val awakened = varnIs(LeviathanVarns.AWAKENED, 1)
+
             val bite =
                 ability("bite") {
                     include(biteAnim)
-                    hit {
-                        damage(0..BITE_MAX_HIT).roll()
-                        type(Melee)
-                    }
+                    include(whenever(awakened, biteHit(BITE_MAX_HIT_AWAKENED), biteHit(BITE_MAX_HIT)))
                 }
 
-            val volleyRockfall = LeviathanRockfall.rockfall(animated = true, withHints = true)
+            val volleyRockfall = LeviathanRockfall.rockfall(withHints = true)
             val volleyStages =
                 LeviathanOrbs.VOLLEY_STAGES.map {
                     LeviathanOrbs.volleyStage(it, volleyRockfall, LeviathanRockfall.RECOVERY)
@@ -78,6 +80,7 @@ internal constructor(
             val enrageAnnouncement =
                 sequence(message(ENRAGE_MESSAGE, arenaPlayers), soundTo(PATHFINDER_SPAWN_SYNTH, arenaPlayers))
 
+            val stunPause = whenever(awakened, wait(STUN_TICKS_AWAKENED), wait(STUN_TICKS))
             val stun =
                 ability("stun") {
                     interrupt()
@@ -93,7 +96,7 @@ internal constructor(
                     idleAnim(STUN_IDLE_SEQ)
                     include(tailsFlinch)
                     message(STUN_MESSAGE, arenaPlayers)
-                    wait(STUN_TICKS)
+                    include(stunPause)
                     setVarn(LeviathanVarns.STUNNED, 0)
                     clearIdleAnim()
                     resetAnim()
@@ -150,6 +153,7 @@ internal constructor(
                 }
             }
 
+            val entryRockfall = LeviathanRockfall.rockfall(withHints = false)
             val enrageEntry =
                 ability("enrage_entry") {
                     interrupt()
@@ -158,12 +162,27 @@ internal constructor(
                     clearIdleAnim()
                     include(external(LeviathanFights.SUMMON_PATHFINDER_EXT))
                     include(after(PATHFINDER_SPAWN_DELAY, enrageAnnouncement))
-                    include(LeviathanRockfall.rockfall(animated = true, withHints = false))
+                    include(
+                        whenever(
+                            varnAtLeast(LeviathanVarns.VOLLEY_STAGE, LeviathanOrbs.CHAINED_STAGE + 1),
+                            LeviathanRockfall.chained(entryRockfall),
+                            LeviathanRockfall.roaring(entryRockfall),
+                        )
+                    )
                     wait(LeviathanRockfall.RECOVERY)
+                    include(whenever(awakened, LeviathanOrbs.awakenedEnragedOrb(first = true, outsideAura)))
                 }
             val enragedRockfall =
-                ability("enraged_rockfall", LeviathanRockfall.rockfall(animated = false, withHints = false))
-            val enragedOrb = ability("enraged_orb", LeviathanOrbs.enragedOrb(penetrationWhen = outsideAura))
+                ability("enraged_rockfall", LeviathanRockfall.rockfall(withHints = false))
+            val enragedOrb =
+                ability(
+                    "enraged_orb",
+                    whenever(
+                        awakened,
+                        LeviathanOrbs.awakenedEnragedOrb(first = false, outsideAura),
+                        LeviathanOrbs.enragedOrb(outsideAura),
+                    ),
+                )
 
             phase(
                 ENRAGED_PHASE,
@@ -189,13 +208,21 @@ internal constructor(
 
         onNpcQueue(type, "queue.death") {
             val session = fights.sessionOf(npc)
+            val awakened = npc.vars[LeviathanVarns.AWAKENED] == 1
             val dropCoords = fights.dropCoords(npc)
             fights.onDeath(npc)
             npcDeath.deathWithDrops(this, dropCoords)
-            session?.let(fights::afterKill)
+            // Not earlier: the kill time is recorded with the loot and needs the boss's slot.
+            fights.discard(npc)
+            session?.let { fights.afterKill(it, respawn = !awakened) }
         }
 
         onEvent<NpcStateEvents.Delete> { fights.onDeleted(npc) }
+    }
+
+    private fun biteHit(maxHit: Int): Effect = hit {
+        damage(0..maxHit).roll()
+        type(Melee)
     }
 
     private companion object {
@@ -204,6 +231,7 @@ internal constructor(
         private const val HIT_SYNTH = "synth.dt2_levboss_hit_impact_01"
         private const val HIT_SYNTH_RADIUS = 15
         private const val BITE_MAX_HIT = 50
+        private const val BITE_MAX_HIT_AWAKENED = 86
         private const val BITE_RANGE = 5
         private const val BITE_ANIM_1 = "seq.npc_leviathan_01_melee_01"
         private const val BITE_ANIM_2 = "seq.npc_leviathan_01_melee_02"
@@ -211,6 +239,7 @@ internal constructor(
         private const val STUN_SEQ = "seq.npc_leviathan_01_projectile_end_01"
         private const val STUN_IDLE_SEQ = "seq.npc_leviathan_01_stun_idle"
         private const val STUN_TICKS = 15
+        private const val STUN_TICKS_AWAKENED = 7
         private const val STUNNED_DAMAGE_CAP = 10
         private const val WEAK_SPOT_ARC = 650
         private const val WEAK_SPOT_MIN_PERCENT = 65
@@ -267,17 +296,17 @@ constructor(
     fun bossOf(session: InstanceSession): Npc? =
         fights.keys.firstOrNull { it.isSlotAssigned && instances.instanceForNpc(it) == session.id }
 
-    fun scheduleSpawn(session: InstanceSession, player: Player, delay: Int) {
+    private fun scheduleSpawn(session: InstanceSession, player: Player, delay: Int, awakened: Boolean) {
         if (!pendingSpawns.add(session.id.value)) return
         deps.worldQueues.add(delay) {
             pendingSpawns.remove(session.id.value)
             if (instances.sessionForPlayer(player)?.id != session.id) return@add
             if (bossOf(session) != null) return@add
-            spawn(session, player)
+            spawn(session, player, awakened)
         }
     }
 
-    private fun spawn(session: InstanceSession, player: Player) {
+    private fun spawn(session: InstanceSession, player: Player, awakened: Boolean) {
         val coords = instances.resolveCoord(session, LeviathanArena.BOSS_SPAWN) ?: return
         val arena = Arena.forBoss(coords)
         if (!arena.inSearchBox(player.coords) || arenaLocs.isOnIsland(arena, player.coords)) return
@@ -286,10 +315,12 @@ constructor(
         val npc = Npc(type, coords)
         npc.movementLocked = true
         npc.apRequiresLineOfSight = false
+        if (awakened) awaken(npc)
         deps.npcRepo.add(npc, Int.MAX_VALUE)
         instances.registerSessionNpc(player, npc)
+        session.bestTimeKey = if (awakened) AWAKENED_TIME_KEY else session.key
 
-        val fight = LeviathanFight(npc, arena)
+        val fight = LeviathanFight(npc, arena, awakened)
         fights[npc] = fight
 
         npc.faceSquare(arena.at(RISE_FACE))
@@ -300,6 +331,82 @@ constructor(
         deps.worldQueues.add(1) { if (npc.isSlotAssigned) refacePlayer(npc, player) }
         npc.apPlayer2(player, aiPlayerInteractions)
         watchAbandonment(fight)
+        if (awakened) watchAwakened(fight)
+    }
+
+    private fun awaken(npc: Npc) {
+        npc.vars[LeviathanVarns.AWAKENED] = 1
+        npc.vars[LeviathanVarns.SKIP_KILLCOUNT] = 1
+        npc.vars[LeviathanVarns.VOLLEY_STAGE] = LeviathanOrbs.AWAKENED_FIRST_STAGE
+        npc.baseHitpointsLvl = AWAKENED_HITPOINTS
+        npc.hitpoints = AWAKENED_HITPOINTS
+        setAwakenedStats(npc)
+    }
+
+    private fun setAwakenedStats(npc: Npc) {
+        npc.attackLvl = AWAKENED_ATTACK
+        npc.strengthLvl = AWAKENED_STRENGTH
+        npc.defenceLvl = AWAKENED_DEFENCE
+        npc.magicLvl = AWAKENED_MAGIC
+        npc.rangedLvl = AWAKENED_RANGED
+    }
+
+    private fun watchAwakened(fight: LeviathanFight) {
+        deps.repeatTick(
+            ticks = Int.MAX_VALUE,
+            onTick = { _ ->
+                if (fight.ended || !fight.npc.isSlotAssigned) return@repeatTick false
+                // The awakened boss is immune to stat drains.
+                setAwakenedStats(fight.npc)
+                val tornado = fight.tornado
+                when {
+                    tornado == null -> if (fight.npc.hitpoints <= AWAKENED_HITPOINTS / 2) spawnTornado(fight)
+                    fight.tornadoRest > 0 -> fight.tornadoRest--
+                    else -> moveTornado(fight, tornado)
+                }
+                true
+            },
+        )
+    }
+
+    private fun spawnTornado(fight: LeviathanFight) {
+        val player = arenaLocs.arenaPlayers(fight).firstOrNull() ?: return
+        // UNVERIFIED: where it appears. The one recorded tornado rose 8 tiles from the player.
+        val tile =
+            deps.random.pickOrNull(
+                arenaLocs.freeArenaTiles(fight).filter {
+                    it.chebyshevDistance(player.coords) >= TORNADO_SPAWN_DISTANCE
+                }
+            ) ?: return
+        val tornado = deps.spawnOwnedNpc(fight.npc, TORNADO_NPC, tile) ?: return
+        tornado.mode = NpcMode.None
+        fight.tornado = tornado
+    }
+
+    private fun moveTornado(fight: LeviathanFight, tornado: Npc) {
+        val player = arenaLocs.arenaPlayers(fight).firstOrNull() ?: return
+        if (tornado.coords != player.coords) {
+            tornado.resetBodyModel()
+            tornado.teleport(deps.collision, stepTowards(tornado.coords, player.coords))
+            return
+        }
+        tornado.setBodyModel(NO_MODEL)
+        player.spotanim(TORNADO_HIT_SPOTANIM, slot = TORNADO_HIT_SLOT)
+        // UNVERIFIED: the exact range. The wiki says "around 40-50". The one recorded hit of 39 came
+        // from a world that lowers damage taken by 15%, so it was 45 before.
+        val damage = deps.random.of(TORNADO_DAMAGE)
+        player.queueHit(fight.npc, 1, HitType.Typeless, damage, deps.playerHitModifier)
+        fight.tornadoRest = TORNADO_REST_TICKS
+    }
+
+    private fun stepTowards(from: CoordGrid, to: CoordGrid): CoordGrid {
+        val dx = to.x - from.x
+        val dz = to.z - from.z
+        val distance = max(abs(dx), abs(dz))
+        return from.translate(
+            if (2 * abs(dx) >= distance) dx.sign else 0,
+            if (2 * abs(dz) >= distance) dz.sign else 0,
+        )
     }
 
     private fun watchAbandonment(fight: LeviathanFight) {
@@ -389,7 +496,8 @@ constructor(
             val arrival = LeviathanArena.smokeDelay(centre, player.coords) / CYCLES_PER_TICK
             deps.worldQueues.add(max(0, arrival)) {
                 if (fight.ended || !player.isValidTarget() || !hasLineOfSight(fight, player.coords)) return@add
-                player.queueHit(npc, 1, HitType.Typeless, deps.random.of(0, SMOKE_MAX_HIT), deps.playerHitModifier)
+                val maxHit = if (fight.awakened) SMOKE_MAX_HIT_AWAKENED else SMOKE_MAX_HIT
+                player.queueHit(npc, 1, HitType.Typeless, deps.random.of(0, maxHit), deps.playerHitModifier)
             }
         }
     }
@@ -404,6 +512,7 @@ constructor(
 
     private fun summonPathfinder(npc: Npc) {
         val fight = fights[npc] ?: return
+        if (fight.awakened) deps.encounter(npc).attackRateOverride = AWAKENED_ENRAGED_INTERVAL
         val corner = pathfinderStartCorner(fight)
         fight.pathfinderCorner = corner
         val sw = fight.arena.at(LeviathanArena.PATHFINDER_CORNERS[corner])
@@ -466,7 +575,7 @@ constructor(
     private fun insideAura(fight: LeviathanFight, player: Player): Boolean {
         val pathfinder = fight.pathfinder ?: return false
         if (!pathfinder.isSlotAssigned) return false
-        val border = AURA_BORDER
+        val border = if (fight.awakened) AURA_BORDER_AWAKENED else AURA_BORDER
         val sw = pathfinder.coords
         val size = LeviathanArena.PATHFINDER_SIZE
         return player.coords.x in (sw.x - border)..(sw.x + size - 1 + border) &&
@@ -484,7 +593,12 @@ constructor(
     private fun abandon(fight: LeviathanFight) {
         end(fight)
         deps.clearOwnedLocs(fight.npc, RUBBLE_BREAK_SPOTANIM)
-        if (fight.npc.isSlotAssigned) deps.npcRepo.del(fight.npc, Int.MAX_VALUE)
+        discard(fight.npc)
+    }
+
+    fun discard(npc: Npc) {
+        instances.detachNpc(npc)
+        if (npc.isSlotAssigned) deps.npcRepo.del(npc, Int.MAX_VALUE)
     }
 
     fun onDeleted(npc: Npc) {
@@ -494,6 +608,7 @@ constructor(
     private fun end(fight: LeviathanFight) {
         fight.ended = true
         fight.pathfinder = null
+        fight.tornado = null
         deps.clearOwnedNpcs(fight.npc)
     }
 
@@ -504,9 +619,9 @@ constructor(
         return arenaLocs.arenaPlayers(fight).firstOrNull()?.coords ?: npc.coords
     }
 
-    fun afterKill(session: InstanceSession) {
+    fun afterKill(session: InstanceSession, respawn: Boolean) {
         arenaLocs.setBoat(session, escape = false)
-        arenaLocs.setHandholds(session, LeviathanArenaLocs.HANDHOLDS_EXIT_LOC)
+        if (!respawn) return
         deps.worldQueues.add(RESPAWN_TICKS) {
             if (bossOf(session) != null || session.id.value in pendingSpawns) return@add
             val coords = instances.resolveCoord(session, LeviathanArena.BOSS_SPAWN) ?: return@add
@@ -518,21 +633,18 @@ constructor(
                         arena.inSearchBox(it.coords) &&
                         !arenaLocs.isOnIsland(arena, it.coords)
                 } ?: return@add
-            beginEncounter(session, player, delay = 0)
+            beginEncounter(session, player, delay = 0, awakened = false)
         }
     }
 
-    fun beginEncounter(session: InstanceSession, player: Player, delay: Int) {
+    fun beginEncounter(session: InstanceSession, player: Player, delay: Int, awakened: Boolean) {
         arenaLocs.setHandholds(session, LeviathanArenaLocs.HANDHOLDS_SEALED_LOC)
-        arenaLocs.setBoat(session, escape = true)
         if (delay <= 0) {
-            if (bossOf(session) == null) spawn(session, player)
+            if (bossOf(session) == null) spawn(session, player, awakened)
         } else {
-            scheduleSpawn(session, player, delay)
+            scheduleSpawn(session, player, delay, awakened)
         }
     }
-
-    fun setHandholds(session: InstanceSession, loc: String) = arenaLocs.setHandholds(session, loc)
 
     fun placeArenaLocs(session: InstanceSession) = arenaLocs.placeArenaLocs(session, hasBoss(session))
 
@@ -578,11 +690,30 @@ constructor(
         private val LIGHTNING_DAMAGE = 20..30
 
         private const val SMOKE_MAX_HIT = 60
+        private const val SMOKE_MAX_HIT_AWAKENED = 75
+
+        private const val AWAKENED_TIME_KEY = "leviathan_awakened"
+        private const val AWAKENED_HITPOINTS = 2_700
+        private const val AWAKENED_ATTACK = 525
+        private const val AWAKENED_STRENGTH = 630
+        private const val AWAKENED_DEFENCE = 287
+        private const val AWAKENED_MAGIC = 280
+        private const val AWAKENED_RANGED = 280
+
+        private const val TORNADO_NPC = "npc.leviathan_tornado"
+        private const val TORNADO_HIT_SPOTANIM = "spotanim.leviathan_tornado_spotanim"
+        private const val TORNADO_HIT_SLOT = 4
+        private const val NO_MODEL = -1
+        private const val TORNADO_SPAWN_DISTANCE = 8
+        private const val TORNADO_REST_TICKS = 6
+        private val TORNADO_DAMAGE = 40..50
 
         const val ENRAGE_HP_FRACTION = 0.2
         const val ENRAGED_ROCKFALL_INTERVAL = 8
         const val ENRAGED_INTERVAL = 2
+        private const val AWAKENED_ENRAGED_INTERVAL = 1
         private const val AURA_BORDER = 1
+        private const val AURA_BORDER_AWAKENED = 2
         private val AURA_TINT =
             EntityTinting(startCycle = 0, endCycle = 30, hue = 9, saturation = 7, lightness = 70, weight = 70)
 

@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.contact_craftingshop"
-name = "Jamila's Craft Stall."
+name = "Jamila's Craft Stall"
 
 scope = "Shared"
 stack = "Always"

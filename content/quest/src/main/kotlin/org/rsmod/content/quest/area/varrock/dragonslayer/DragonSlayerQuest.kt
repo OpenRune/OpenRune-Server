@@ -152,23 +152,39 @@ class DragonSlayerQuest :
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            strike("The Guildmaster of the Champions' Guild said I could earn")
-            strike("the right to wear rune armour if I went on a quest for")
-            strike("Oziach, who makes the armour.")
-            strike("I spoke to Oziach in Edgeville. He told me to slay the")
-            strike("dragon of Crandor island.")
-            strike("The Champions' Guild Guildmaster told me I had to find")
-            strike("three pieces of a map to Crandor, a ship, a captain to take")
-            strike("me there and a shield to protect me from the dragon's")
-            strike("breath.")
-            strike("I found the three pieces of the map, a ship and a captain,")
-            strike("and the Duke of Lumbridge gave me an anti-dragonbreath")
-            strike("shield.")
-            strike("I sailed to Crandor and killed the dragon. I am a true")
-            strike("champion and have proved myself worthy to wear rune")
-            strike("platemail!")
-        }
+        finishedJournal(
+            buildString {
+                appendLine("The Guildmaster of the Champions' Guild said I could earn the")
+                appendLine("right to wear rune armour if I went on a quest for Oziach, who")
+                appendLine("makes the armour.")
+                appendLine("I spoke to Oziach in Edgeville. He told me to slay the dragon of")
+                appendLine("Crandor island.")
+                appendLine("The Champions' Guild Guildmaster told me I had to find three")
+                appendLine("pieces of a map to Crandor, a ship, a captain to take me there")
+                appendLine("and a shield to protect me from the dragon's breath.")
+                appendLine("I found the piece of the map that was hidden in Melzar's")
+                appendLine("Maze.")
+                appendLine("I found the piece of the map that was hidden beneath Ice")
+                appendLine("Mountain.")
+                appendLine("I found the piece of the map that the goblin, Wormbrain, stole.")
+                appendLine("The Duke of Lumbridge gave me an anti-dragonbreath shield.")
+                if (player.player.foundSecretDoor == 1) {
+                    appendLine("I have found a secret passage leading from Karamja to")
+                    appendLine("Crandor, so I no longer need to worry about finding a")
+                    appendLine("seaworthy ship and captain to take me there.")
+                }
+                appendLine("I sailed to Crandor and killed the dragon. I am now a true")
+                appendLine("champion and have proved myself worthy to wear rune")
+                append("platemail!")
+            },
+            spaced = false,
+            after =
+                listOf(
+                    "<blue>I gained <red>2 Quest Points</red>, <red>18,650 Strength XP</red>, " +
+                        "<red>18,650 Defence XP</red> and the right to wear " +
+                        "<red>rune platebodies</red>.</blue>",
+                ),
+        )
 
     fun stage(player: Player): Int = quest.getQuestStage(player)
 
@@ -660,13 +676,13 @@ class DragonSlayerQuest :
         player.secretTold = 1
         chatNpc(
             neutral,
-            "The map's behind a door below, but entering is rather tough. This is what you need " +
-                "to know: You must use the following stuff.",
+            "The map's behind a door below,<br>but entering is rather tough.<br>" +
+                "This is what you need to know:<br>You must use the following stuff.",
         )
         chatNpc(
             neutral,
-            "First, a drink used by a mage. Next, some worm string, changed to sheet. Then, a " +
-                "small crustacean cage. Last, a bowl that's not seen heat.",
+            "First, a drink used by a mage.<br>Next, some worm string, changed to sheet.<br>" +
+                "Then, a small crustacean cage.<br>Last, a bowl that's not seen heat.",
         )
     }
 

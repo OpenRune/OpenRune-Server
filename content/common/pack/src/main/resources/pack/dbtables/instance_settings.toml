@@ -18,6 +18,8 @@ enter_coord = "COORDGRID"
 enter_object = "LOC"
 exit_object = "LOC"
 fee_from_bank = { type = "BOOLEAN", default = false }
+best_time_varp = "VARP"
+awakened_best_time_varp = "VARP"
 
 [[dbrow.instance_obor]]
 key = "obor"
@@ -91,7 +93,7 @@ recommended_combat = [80, 90]
 team_size = 20
 loot_multiplier = "x1.0"
 description = "Armadyl's aerial commander in the God Wars Dungeon."
-enter_coord = [2839, 5295, 2]
+enter_coord = [2839, 5296, 2]
 enter_object = "loc.godwars_dungeon_door_armadyl"
 exit_object = "loc.godwars_dungeon_armadyl_altar01"
 
@@ -106,7 +108,7 @@ recommended_combat = [80, 90]
 team_size = 20
 loot_multiplier = "x1.0"
 description = "Leader of Saradomin's forces in the God Wars Dungeon."
-enter_coord = [2908, 5265, 0]
+enter_coord = [2907, 5265, 0]
 enter_object = "loc.godwars_dungeon_door_saradomin"
 exit_object = "loc.godwars_dungeon_saradomin_altar01"
 
@@ -121,7 +123,7 @@ recommended_combat = [80, 90]
 team_size = 20
 loot_multiplier = "x1.0"
 description = "Leader of Zamorak's forces in the God Wars Dungeon."
-enter_coord = [2925, 5332, 2]
+enter_coord = [2925, 5331, 2]
 enter_object = "loc.godwars_dungeon_door_zamorak"
 exit_object = "loc.godwars_dungeon_zamorak_altar01"
 
@@ -154,6 +156,8 @@ description = "The axe-bound horror at the heart of the Stranglewood ritual site
 enter_coord = [1119, 3428, 0]
 enter_object = ["loc.dt2_stranglewood_boss_entry", "loc.dt2_stranglewood_boss_entry_op"]
 exit_object = "loc.vardorvis_exit"
+best_time_varp = "varp.vardorvis_best_time"
+awakened_best_time_varp = "varp.vardorvis_awakened_best_time"
 
 [[dbrow.instance_muspah]]
 key = "muspah"
@@ -169,6 +173,7 @@ description = "A phantom creature bound between the mortal and abyssal planes."
 enter_coord = [2859, 4259, 0]
 enter_object = "loc.ghorrock_dungeon_cave_entry"
 exit_object = "loc.ghorrock_dungeon_cave_exit"
+best_time_varp = "varp.muspah_best_time"
 
 [[dbrow.instance_whisperer]]
 key = "whisperer"
@@ -184,6 +189,8 @@ description = "A siren corrupted by the blackstone, submerged in the sunken cath
 enter_coord = [2656, 6382, 0]
 enter_object = "loc.dt2_vault_whisperer_statue_normal"
 exit_object = "loc.whisperer_exit"
+best_time_varp = "varp.whisperer_best_time"
+awakened_best_time_varp = "varp.whisperer_awakened_best_time"
 
 [[dbrow.instance_duke_sucellus]]
 key = "duke_sucellus"
@@ -199,6 +206,8 @@ description = "The frozen, slumbering duke of the Ghorrock asylum."
 enter_coord = [3039, 6435, 0]
 enter_object = "loc.dt2_ghorrock_gate_boss"
 exit_object = "loc.duke_sucellus_escape"
+best_time_varp = "varp.duke_sucellus_best_time"
+awakened_best_time_varp = "varp.duke_sucellus_awakened_best_time"
 
 [[dbrow.instance_doom_of_mokhaiotl]]
 key = "doom_of_mokhaiotl"
@@ -246,6 +255,24 @@ description = "A colossal sea serpent lurking beneath the waters of the Scar."
 enter_coord = [2067, 6370, 0]
 enter_object = "loc.dt2_scar_boat_camp"
 exit_object = ["loc.dt2_scar_boat_island_escape", "loc.dt2_scar_boat_island_leave"]
+best_time_varp = "varp.leviathan_best_time"
+awakened_best_time_varp = "varp.leviathan_awakened_best_time"
+
+[[dbrow.instance_sarachnis]]
+key = "sarachnis"
+exit_coord = [1842, 9913, 0]
+fee = 25000
+max_players = 1
+grace_minutes = 10
+boss_name = "Sarachnis"
+recommended_combat = [70, 100]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "Mother of the temple spiders."
+enter_coord = [1842, 9913, 0]
+enter_object = "loc.hosdun_sarachnis_entrance"
+exit_object = "loc.hosdun_sarachnis_exit"
+fee_from_bank = true
 
 [[dbrow.instance_amoxliatl]]
 key = "amoxliatl"
@@ -261,6 +288,7 @@ description = "A powerful frost nagua dwelling beneath the ruins of Cam Torum."
 enter_coord = [1371, 4511, 0]
 enter_object = "loc.vmq3_ruins_door_multi"
 exit_object = "loc.amoxliatl_exit"
+best_time_varp = "varp.amoxliatl_best_time"
 
 [[dbrow.instance_araxxor]]
 key = "araxxor"
@@ -276,6 +304,7 @@ description = "The venomous matriarch of the Araxyte caves."
 enter_coord = [3647, 9816, 0]
 enter_object = "loc.araxxor_boss_tunnel_multi"
 exit_object = "loc.araxxor_cave_outer_tunnel_op_4"
+best_time_varp = "varp.araxxor_best_time"
 
 [[dbrow.instance_mad_angel]]
 key = "mad_angel"
@@ -291,6 +320,7 @@ description = "A shattered angel bound to the Wyrmscraig cathedral, roused from 
 enter_coord = [2537, 2215, 0]
 enter_object = "loc.wyrmscraig_cathedral_pew_broken_climb"
 exit_object = "loc.wyrmscraig_cathedral_pew_broken_exit"
+best_time_varp = "varp.mad_angel_best_time"
 
 [[dbrow.instance_nex]]
 key = "nex"
@@ -340,3 +370,4 @@ exit_object = [
     "loc.ungael_crater_exit_op_instance",
     "loc.ungael_crater_exit_op",
 ]
+best_time_varp = "varp.vorkath_best_time"
