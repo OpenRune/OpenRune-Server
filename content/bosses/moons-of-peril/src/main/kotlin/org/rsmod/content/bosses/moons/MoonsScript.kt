@@ -238,6 +238,7 @@ constructor(
         for (timer in listOf(MoonsFight.BURN_TIMER, MoonsFight.PARRY_TIMER)) {
             onPlayerSoftTimer(timer) { player.clearSoftTimer(timer) }
         }
+        onPlayerSoftTimer(BlueStorms.CHILL_TIMER) { storms.endChill(player) }
 
         onCommand("moon") {
             desc = "Teleport outside a Moon's statue"

@@ -12,8 +12,8 @@ import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.output.spam
+import org.rsmod.api.player.vars.runLocked
 import org.rsmod.api.player.vars.setActiveMoveSpeed
-import org.rsmod.api.player.vars.varMoveSpeed
 import org.rsmod.api.player.vars.walkOnly
 import org.rsmod.content.bosses.moons.Moon
 import org.rsmod.content.bosses.moons.MoonsFight
@@ -42,7 +42,6 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
     private class Lane(val path: List<CoordGrid>, val launches: IntArray)
 
     private val storms = mutableListOf<Storm>()
-    private val chilledUntil = IdentityHashMap<Player, Int>()
     private val fire = mutableListOf<LocInfo>()
     private var lanes = emptyList<Lane>()
 
@@ -150,20 +149,18 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
     private fun chill(player: Player) {
         player.setActiveMoveSpeed(MoveSpeed.Walk)
         player.walkOnly = true
-        val end = deps.mapClock.cycle + CHILL_TICKS
-        chilledUntil[player] = end
-        deps.worldQueues.add(CHILL_TICKS) {
-            if (chilledUntil[player] != end) return@add
-            chilledUntil.remove(player)
-            player.walkOnly = false
-        }
+        player.runLocked = true
+        player.softTimer(CHILL_TIMER, CHILL_TICKS, afterInteractions = true)
     }
 
-    /** Runs before the button toggles run, so switching it on here leaves it off. */
+    fun endChill(player: Player) {
+        player.clearSoftTimer(CHILL_TIMER)
+        player.walkOnly = false
+        player.runLocked = false
+    }
+
     fun runButton(player: Player) {
-        if (player !in chilledUntil) return
-        player.mes(CHILL_MESSAGE)
-        if (player.varMoveSpeed == MoveSpeed.Walk) player.varMoveSpeed = MoveSpeed.Run
+        if (player.runLocked && fights.of(player) != null) player.mes(CHILL_MESSAGE)
     }
 
     fun heal(player: Player) {
@@ -206,6 +203,7 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
         const val LEFT = 0
         const val RIGHT = 1
         const val STORM_COLD = 6
+        const val CHILL_TIMER = "timer.pmoon_chill"
 
         // UNVERIFIED: fitted to the storms in three recordings; the rule behind the launches is unknown.
         private const val LANE_PERCENT = 55
@@ -237,7 +235,7 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
         private const val STRIKE_SPOTANIM = "spotanim.wyvern_skeleton_impact_breath"
         private const val STRIKE_HEIGHT = 60
         private const val STRIKE_SLOT = 2
-        private const val CHILL_TICKS = 3
+        private const val CHILL_TICKS = 2
         private const val CAST_SEQ = "seq.npc_djinn_03_magic"
         private const val CAST_SPOTANIM = "spotanim.vfx_djinn_blue_moon_spotanim_magic"
         private const val CAST_SPOTANIM_DELAY = 30
