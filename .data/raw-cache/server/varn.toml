@@ -152,6 +152,18 @@ id = "varn.vardorvis_strangle_ready_at"
 id = "varn.vardorvis_next_axes"
 
 [[varn]]
+id = "varn.vardorvis_last_axes"
+
+[[varn]]
+id = "varn.vardorvis_next_dash"
+
+[[varn]]
+id = "varn.vardorvis_strangles"
+
+[[varn]]
+id = "varn.vardorvis_strangle_end"
+
+[[varn]]
 id = "varn.td_damage_since_swap"
 
 [[varn]]

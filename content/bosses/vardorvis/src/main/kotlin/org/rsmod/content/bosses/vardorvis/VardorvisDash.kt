@@ -6,10 +6,10 @@ import kotlin.math.atan2
 internal object VardorvisDash {
     data class Mark(val dx: Int, val dz: Int, val delayCc: Int)
 
-    fun count(hitpoints: Int): Int =
+    fun count(hp: Double): Int =
         when {
-            hitpoints > TWO_DART_HP -> 1
-            hitpoints > THREE_DART_HP -> 2
+            hp > TWO_DART_HP -> 1
+            hp > THREE_DART_HP -> 2
             else -> 3
         }
 
@@ -54,8 +54,8 @@ internal object VardorvisDash {
         }
     }
 
-    const val TWO_DART_HP: Int = 500
-    const val THREE_DART_HP: Int = 130
+    private const val TWO_DART_HP = 500.0 / 700
+    private const val THREE_DART_HP = 130.0 / 700
 
     val FLANKS: List<Pair<Int, Int>> =
         buildList {
