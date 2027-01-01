@@ -30,6 +30,7 @@ import net.rsprot.protocol.game.incoming.misc.user.CloseModal
 import net.rsprot.protocol.game.incoming.misc.user.MoveGameClick
 import net.rsprot.protocol.game.incoming.misc.user.MoveMinimapClick
 import net.rsprot.protocol.game.incoming.misc.user.SetChatFilterSettings
+import net.rsprot.protocol.game.incoming.misc.user.SetHeading
 import net.rsprot.protocol.game.incoming.npcs.ExamineNpc
 import net.rsprot.protocol.game.incoming.npcs.OpNpcTV2
 import net.rsprot.protocol.game.incoming.npcs.OpNpcV2
@@ -88,6 +89,7 @@ import org.rsmod.api.net.rsprot.handlers.ResumePObjDialogHandler
 import org.rsmod.api.net.rsprot.handlers.ResumePStringDialogHandler
 import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.net.rsprot.handlers.SetChatFilterSettingsHandler
+import org.rsmod.api.net.rsprot.handlers.SetHeadingHandler
 import org.rsmod.api.net.rsprot.handlers.WindowStatusHandler
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
@@ -98,6 +100,7 @@ class MessageConsumerProvider
 constructor(
     private val windowStatus: WindowStatusHandler,
     private val moveGameClick: MoveGameClickHandler,
+    private val setHeading: SetHeadingHandler,
     private val moveMinimapClick: MoveMinimapClickHandler,
     private val clickWorldMap: ClickWorldMapHandler,
     private val opLoc: OpLocHandler,
@@ -140,6 +143,7 @@ constructor(
         val builder = GameMessageConsumerRepositoryBuilder<Player>()
         builder.addListener(WindowStatus::class.java, windowStatus)
         builder.addListener(MoveGameClick::class.java, moveGameClick)
+        builder.addListener(SetHeading::class.java, setHeading)
         builder.addListener(MoveMinimapClick::class.java, moveMinimapClick)
         builder.addListener(OpLocV2::class.java, opLoc)
         builder.addListener(OpLocV3::class.java, opLoc.v3)
