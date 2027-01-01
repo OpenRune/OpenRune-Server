@@ -16,6 +16,7 @@ import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.util.PathingEntityCommon
@@ -50,6 +51,7 @@ constructor(
     private val active = mutableSetOf<Int>()
     private val Player.hasHardDiary by boolVarBit("varbit.wilderness_hard_reward")
     private var Player.savedDestination by intVarBit("varbit.wilderness_portal_choice")
+    private var Player.busy by boolVarBit("varbit.busy")
     private val pillarIds: Set<Int> by lazy { PILLARS.map { it.asRSCM(RSCMType.LOC) }.toSet() }
     private val glowing: ObjectServerType by lazy {
         ServerCacheManager.getObject(GLOWING) ?: error("Missing $GLOWING")
@@ -62,6 +64,11 @@ constructor(
             onOpLoc1(pillar) { activate(it.loc, destination = null) }
             onOpLoc2(pillar) { teleportToDestination(it.loc) }
             onOpLoc3(pillar) { setDestination(it.loc) }
+        }
+        onPlayerLogout {
+            if (player.busy) {
+                player.busy = false
+            }
         }
     }
 
@@ -117,16 +124,22 @@ constructor(
         }
         worldQueues.add(CHARGE_TICKS) {
             val riders = playersOnPad(centre)
-            riders.forEach { it.anim(TELEPORT_ANIM) }
+            for (rider in riders) {
+                rider.busy = true
+                rider.anim(TELEPORT_ANIM)
+            }
             for (tile in padTiles(centre)) {
                 worldRepo.spotanimMap(teleportSpotanim, tile, height = TELEPORT_SPOTANIM_HEIGHT)
             }
             worldQueues.add(TRAVEL_TICKS) {
                 val arrivals = padTiles(obelisks[to].coords)
-                for (rider in riders.filter { it.isOnPad(centre) }) {
-                    rider.spam("Ancient magic teleports you to a place within the wilderness!")
-                    PathingEntityCommon.telejump(rider, collision, random.pick(arrivals))
-                    rider.resetAnim()
+                for (rider in riders.filter { it.isSlotAssigned }) {
+                    if (rider.isOnPad(centre)) {
+                        rider.spam("Ancient magic teleports you to a place within the wilderness!")
+                        PathingEntityCommon.telejump(rider, collision, random.pick(arrivals))
+                        rider.resetAnim()
+                    }
+                    rider.busy = false
                 }
                 active -= from
             }
