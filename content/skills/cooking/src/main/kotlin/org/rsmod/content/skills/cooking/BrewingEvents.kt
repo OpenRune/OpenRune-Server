@@ -350,7 +350,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
                 continue
             }
 
-            val result = if (Random.nextInt(100) < 5) normal + 1 else normal
+            val result = if (Random.nextInt(100) < 5) normal + MATURE_OFFSET else normal
             VarPlayerIntMapSetter.set(player, brewery.barrelVarbit, result)
             VarPlayerIntMapSetter.set(player, brewery.pendingBatch, 0)
             VarPlayerIntMapSetter.set(player, brewery.readyTick, 0)
@@ -386,7 +386,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         }
 
         val normal = ales.firstOrNull { it.barrelOffset == state }
-        val mature = ales.firstOrNull { it.barrelOffset + 1 == state }
+        val mature = ales.firstOrNull { it.barrelOffset + MATURE_OFFSET == state }
         val recipe = normal ?: mature
 
         if (recipe == null) {
@@ -444,6 +444,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         const val BARREL_PINTS = 8
         const val KEG_PINTS = 4
         const val FERMENTING = 2
+        const val MATURE_OFFSET = 128
         const val FERMENT_TIMER = "timer.brewing_ferment"
         const val FERMENT_TICKS = 50
         const val GAME_TICK_MILLIS = 600L

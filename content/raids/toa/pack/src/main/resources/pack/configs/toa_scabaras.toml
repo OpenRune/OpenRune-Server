@@ -100,18 +100,9 @@ inherit = "npc.toa_kephri_scarab_rangekite"
 defaultMode = "None"
 respawnDir = "West"
 regenRate = 0
-maxRange = 40
-attackRange = 6
-huntMode = 8
-huntRange = 25
 [npc.params]
 "param.death_anim" = "seq.npc_scarab_flying_death02"
 "param.defend_anim" = "seq.npc_scarab_flying_idle"
-"param.attack_anim" = "seq.npc_scarab_flying_attack"
-"param.npc_attack_type" = "category.attacktype_standard"
-"param.attackrate" = 4
-"param.proj_travel" = "spotanim.toa_scarab_ranged_projectile01"
-"param.proj_type" = "projanim.toa_scarab_ranged"
 
 [[projectile]]
 isServerOnly = true
@@ -147,7 +138,6 @@ huntRange = 25
 id = "npc.toa_kephri_guardian_ranged"
 inherit = "npc.toa_kephri_guardian_ranged"
 defaultMode = "None"
-moveRestrict = "NoMove"
 respawnDir = "West"
 regenRate = 0
 [npc.params]

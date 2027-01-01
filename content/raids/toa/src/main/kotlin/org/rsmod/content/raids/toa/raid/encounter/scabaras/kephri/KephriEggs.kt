@@ -79,12 +79,8 @@ internal class KephriEggs(private val room: KephriEncounter) {
             return
         }
         deps.worldRepo.soundArea(egg.tile, KephriSynths.EGG_BURST, radius = BURST_SOUND_RADIUS)
-        for (dx in -1..1) {
-            for (dz in -1..1) {
-                val explosion = KephriSpots.EXPLOSIONS[deps.random.of(0, KephriSpots.EXPLOSIONS.lastIndex)]
-                deps.worldRepo.spotanimMap(spotanim(explosion), egg.tile.translate(dx, dz), height = IMPACT_HEIGHT)
-            }
-        }
+        val explosion = KephriSpots.EXPLOSIONS[deps.random.of(0, KephriSpots.EXPLOSIONS.lastIndex)]
+        deps.worldRepo.spotanimMap(spotanim(explosion), egg.tile)
         for (player in room.targets()) {
             if (player.coords.chebyshevDistance(egg.tile) > 1) continue
             player.hitTypeless(deps.random.of(0, room.maxHit(EXPLOSION_DAMAGE)))
@@ -110,7 +106,6 @@ internal class KephriEggs(private val room: KephriEncounter) {
         const val PROGRESS = 96
         const val PLACED_DAMAGE = 2
         const val EXPLOSION_DAMAGE = 24
-        const val IMPACT_HEIGHT = 38
         const val LAND_SOUND_RADIUS = 7
         const val BURST_SOUND_RADIUS = 5
 

@@ -1,6 +1,7 @@
 package org.rsmod.content.raids.toa.integration
 
 import com.google.inject.AbstractModule
+import com.google.inject.Scopes
 import com.google.inject.TypeLiteral
 import com.google.inject.multibindings.Multibinder
 import dev.openrune.rscm.RSCM.asRSCM
@@ -10,11 +11,14 @@ import io.mockk.verify
 import jakarta.inject.Inject
 import net.rsprot.protocol.api.NetworkService
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
+import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.npc.hit.processor.StandardNpcHitProcessor
 import org.rsmod.api.npc.hit.queueHit
@@ -42,6 +46,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.npc.NpcInfoProtocol
 import org.rsmod.game.hit.HitType
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -100,6 +105,55 @@ class KephriEncounterTest {
             assertEquals(ToaStage.STARTED, room.stage)
         }
 
+    @Test
+    fun GameTestState.`a shield healed to ninety percent ends the second stun early`() =
+        withKephri { _, boss ->
+            stun(boss)
+            advance(ticks = FIRST_STUN)
+            stun(boss)
+            advance(ticks = HEALED_SECOND_STUN - 1)
+            boss.hitpoints = boss.baseHitpointsLvl * 95 / 100
+            assertEquals(KephriNpcs.WEAK, boss.visType.gameval)
+
+            advance(ticks = 1)
+            assertEquals(KephriNpcs.SHIELDED, boss.visType.gameval)
+        }
+
+    @Test
+    fun GameTestState.`an agile scarab shoots from range and flees from a close player`() =
+        withKephri { room, boss ->
+            player.coords = boss.coords.translate(7, -4)
+            room.raid.place(player, room)
+            val scarab = hatch(room, player.coords.translate(-3, 0))
+            val start = scarab.coords
+            val info = mockk<NpcInfoProtocol>(relaxed = true)
+            scarab.infoProtocol = info
+            val shotSeq = KephriSeqs.SCARAB_ATTACK.asRSCM(RSCMType.SEQ)
+
+            advance(ticks = AGILE_HATCH)
+            assertEquals(start, scarab.coords)
+            verify(exactly = 0) { info.setSequence(shotSeq, any()) }
+
+            advance(ticks = 1)
+            assertEquals(5, scarab.coords.chebyshevDistance(player.coords))
+
+            advance(ticks = 11)
+            assertTrue(scarab.coords.chebyshevDistance(player.coords) in 5..6)
+            verify(exactly = 3) { info.setSequence(shotSeq, any()) }
+        }
+
+    private fun GameTestScope.stun(boss: Npc) {
+        boss.hitpoints = 30
+        boss.queueHit(player, delay = 1, HitType.Ranged, damage = 40)
+        advance(ticks = 2)
+        assertEquals(KephriNpcs.WEAK, boss.visType.gameval)
+    }
+
+    private fun GameTestScope.hatch(room: KephriEncounter, tile: CoordGrid): Npc {
+        room.agile.hatch(tile)
+        return npcRepo.findAll(tile).first { it.visType.gameval == KephriNpcs.AGILE_SCARAB }
+    }
+
     private fun GameTestState.withKephri(test: GameTestScope.(KephriEncounter, Npc) -> Unit) =
         runInjectedGameTest(
             ToaRaidDeps::class,
@@ -108,6 +162,7 @@ class KephriEncounterTest {
             KephriBoss::class,
             KephriScript::class,
             HitScript::class,
+            WeaponAttackStylesScript::class,
         ) { deps ->
             val raid = ToaRaid(ToaLobbyParty(player, mapClock.cycle), ToaPartySettings(), deps)
             try {
@@ -124,6 +179,7 @@ class KephriEncounterTest {
     private class FixtureModule : AbstractModule() {
         override fun configure() {
             bind(object : TypeLiteral<NetworkService<Player>>() {}).toInstance(mockk())
+            bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)
             bind(PlayerDeathDrops::class.java).toInstance(mockk())
             bind(ToaPotionEffect::class.java).toInstance(mockk())
             Multibinder.newSetBinder(binder(), RetrievalService::class.java)
@@ -143,5 +199,7 @@ class KephriEncounterTest {
     private companion object {
         const val FIRST_STUN = 54
         const val SECOND_STUN = 51
+        const val HEALED_SECOND_STUN = 39
+        const val AGILE_HATCH = 4
     }
 }

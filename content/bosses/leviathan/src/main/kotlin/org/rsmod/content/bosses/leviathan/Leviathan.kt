@@ -392,7 +392,8 @@ constructor(
         }
         tornado.setBodyModel(NO_MODEL)
         player.spotanim(TORNADO_HIT_SPOTANIM, slot = TORNADO_HIT_SLOT)
-        // UNVERIFIED: the exact range. The wiki says "around 40-50", the recorded hit was 39.
+        // UNVERIFIED: the exact range. The wiki says "around 40-50". The one recorded hit of 39 came
+        // from a world that lowers damage taken by 15%, so it was 45 before.
         val damage = deps.random.of(TORNADO_DAMAGE)
         player.queueHit(fight.npc, 1, HitType.Typeless, damage, deps.playerHitModifier)
         fight.tornadoRest = TORNADO_REST_TICKS
@@ -705,7 +706,7 @@ constructor(
         private const val NO_MODEL = -1
         private const val TORNADO_SPAWN_DISTANCE = 8
         private const val TORNADO_REST_TICKS = 6
-        private val TORNADO_DAMAGE = 39..50
+        private val TORNADO_DAMAGE = 40..50
 
         const val ENRAGE_HP_FRACTION = 0.2
         const val ENRAGED_ROCKFALL_INTERVAL = 8

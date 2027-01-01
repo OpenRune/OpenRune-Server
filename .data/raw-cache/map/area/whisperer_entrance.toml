@@ -1,0 +1,12 @@
+[[area]]
+name = "The Whisperer entrance"
+area_id = "area.whisperer_entrance"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [2652, 6382],
+    [2652, 6384],
+    [2660, 6384],
+    [2660, 6382],
+]
