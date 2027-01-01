@@ -33,6 +33,7 @@ import org.rsmod.api.player.output.Camera
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.player.PlayerRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.table.MuspahStartSpikesRow
@@ -66,6 +67,7 @@ class Muspah
 constructor(
     deps: BossDeps,
     private val locRepo: LocRepository,
+    private val playerRepo: PlayerRepository,
     private val npcList: NpcList,
     private val bossHpBar: BossHpBarScript,
 ) : BossPluginScript(deps) {
@@ -850,6 +852,7 @@ constructor(
         deps.worldQueues.add(SPIKE_SOLIDIFY_DELAY) {
             if (npc.isValidTarget()) {
                 tiles.forEach { spawnSpike(npc, it) }
+                hitSpikeOccupants(npc, tiles)
             } else {
                 rising.forEach { locRepo.del(it, Int.MAX_VALUE) }
             }
@@ -881,29 +884,26 @@ constructor(
         val fight = fightFor(npc)
         val loc = locRepo.add(coord, SPIKE_LOC, Int.MAX_VALUE, LocAngle.West, LocShape.CentrepieceStraight)
         fight.activeSpikes += loc
-        hitSpikeOccupants(npc, setOf(coord))
     }
 
     private fun watchSpikes(npc: Npc, fight: MuspahFight) {
         deps.worldQueues.add(1) {
             if (!npc.isValidTarget() || fights[npc.slotId] !== fight) return@add
-            hitSpikeOccupants(npc, fight.activeSpikes.mapTo(HashSet()) { it.coords })
+            hitSpikeOccupants(npc, fight.activeSpikes.map { it.coords })
             watchSpikes(npc, fight)
         }
     }
 
-    private fun hitSpikeOccupants(npc: Npc, spikes: Set<CoordGrid>) {
-        for (player in deps.playerList) {
-            if (player.coords in spikes && player.hitpoints > 0) triggerSpikeHit(npc, player)
-        }
+    private fun hitSpikeOccupants(npc: Npc, spikes: Collection<CoordGrid>) {
+        val occupants = spikes.flatMap { playerRepo.findAll(it) }.filter { it.hitpoints > 0 }
+        occupants.forEach { triggerSpikeHit(npc, it) }
     }
 
     private fun triggerSpikeHit(npc: Npc, player: Player) {
-        val clearTile = randomAdjacentClearTile(player.coords) ?: return
         val damage = deps.random.of(SPIKE_DAMAGE)
         player.finishNpcHit(npc, SPIKE_HIT_DELAY, HitType.Typeless, damage, deps.playerHitModifier)
         npc.heal((damage * SPIKE_HEAL_FRACTION).toInt(), showHitsplat = true)
-        knockbackPlayer(player, clearTile)
+        knockbackPlayer(player, randomAdjacentClearTile(player.coords) ?: player.coords)
     }
 
     private fun knockbackPlayer(player: Player, dest: CoordGrid) {
@@ -968,7 +968,7 @@ constructor(
             deps.worldRepo.spotanimMap(riseSpot, next)
             deps.worldRepo.soundArea(next, "synth.sotn_muspah_spike_spawn_02", radius = 3)
             deps.worldRepo.soundArea(next, "synth.sotn_muspah_spike_despawn_02", delay = 30, radius = 3)
-            hitSpikeOccupants(npc, setOf(next))
+            hitSpikeOccupants(npc, listOf(next))
             advanceHomingSpike(npc, targetUid, nextLoc, expiryTick)
         }
     }
@@ -976,6 +976,7 @@ constructor(
     private fun solidifyHomingSpike(npc: Npc, loc: LocInfo) {
         locRepo.del(loc, Int.MAX_VALUE)
         spawnSpike(npc, loc.coords)
+        hitSpikeOccupants(npc, listOf(loc.coords))
     }
 
     private fun stepToward(from: CoordGrid, to: CoordGrid): CoordGrid {
