@@ -166,6 +166,8 @@ constructor(
             val from = player.worldType
             val before = snapshot(player)
 
+            // The player kept playing since the first save; anything newer is cleared below.
+            accountManager.saveNow(player)
             player.persistenceSuspended = true
 
             clearWorldTypeScopedState(player)
@@ -211,7 +213,7 @@ constructor(
                     "state[$before -> $after]"
             }
         } catch (e: Exception) {
-            // A half-swapped player holds a mix of two saves; the outgoing one is already written.
+            // A half-swapped player holds a mix of two saves; the outgoing one is already captured.
             player.forceDisconnect = true
             logger.error(e) {
                 "Could not switch world type, disconnecting: player=${player.username} " +
