@@ -99,7 +99,11 @@ class DarkLureSpell @Inject constructor(private val worldQueues: WorldQueueList)
             manager.continueCombatIfAutocast(this, target)
         }
 
-        override suspend fun ProtectedAccess.attack(target: Player, attack: CombatAttack.Spell) {
+        override suspend fun ProtectedAccess.attack(
+            target: Player,
+            attack: CombatAttack.Spell,
+            onCastAccepted: () -> Unit,
+        ) {
             reject("This spell can only be cast on monsters.")
         }
 

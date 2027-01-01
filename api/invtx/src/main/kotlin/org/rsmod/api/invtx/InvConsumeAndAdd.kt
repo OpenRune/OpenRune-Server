@@ -11,8 +11,8 @@ import org.rsmod.objtx.TransactionResultList
 
 /**
  * [count] of [obj] taken as the cost of a crafted product. With [internal] set, virtual storage
- * holding the item (a coal bag, essence pouches) can pay some or all of the cost. With [slot] set,
- * the inventory pays only with the item in that slot.
+ * holding the item (a coal bag) can pay some or all of the cost. With [slot] set, the inventory
+ * pays only with the item in that slot.
  */
 public data class InvCost(
     val obj: Int,

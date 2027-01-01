@@ -21,4 +21,5 @@ dependencies {
     implementation(projects.api.shops)
     implementation(projects.content.generic.genericLocs)
     testImplementation(projects.api.invStorage)
+    testImplementation(projects.api.registry)
 }

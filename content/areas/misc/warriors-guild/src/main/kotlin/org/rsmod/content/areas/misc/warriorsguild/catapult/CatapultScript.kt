@@ -6,14 +6,19 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import org.rsmod.api.config.Constants
+import org.rsmod.api.config.constants
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.lefthand
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
+import org.rsmod.api.player.worn.WornUnequipOp
+import org.rsmod.api.player.worn.WornUnequipResult
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.controller.ControllerRepository
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onAiConTimer
 import org.rsmod.api.script.onGameStartup
@@ -28,13 +33,17 @@ import org.rsmod.api.table.WarguildCatapultShotsRow
 import org.rsmod.content.areas.misc.warriorsguild.TokenLedger
 import org.rsmod.content.areas.misc.warriorsguild.catapultStance
 import org.rsmod.content.areas.misc.warriorsguild.scripts.TokenClaimScript.Companion.claimTokens
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Controller
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.obj.Obj
 import org.rsmod.game.proj.ProjAnim
+import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -51,6 +60,8 @@ constructor(
     private val worldRepo: WorldRepository,
     private val players: PlayerList,
     private val random: GameRandom,
+    private val objRepo: ObjRepository,
+    private val eventBus: EventBus,
 ) : PluginScript() {
     private var cycleTick = 0
     private var loaded: WarguildCatapultShotsRow? = null
@@ -150,20 +161,32 @@ constructor(
     }
 
     private fun ProtectedAccess.watchShield() {
-        if (!player.holdsShield()) {
-            restoreTabs()
-            return
+        val shield = player.lefthand
+        if (shield != null && shield.isType(SHIELD)) {
+            if (coords == TARGET) return
+            when (wornUnequip(Wearpos.LeftHand.slot)) {
+                WornUnequipResult.Success -> Unit
+                WornUnequipResult.Fail.InvalidObj -> return
+                is WornUnequipResult.Fail.NotEnoughInvSpace -> if (!dropShield(shield)) return
+            }
         }
-        if (coords == TARGET) {
-            timer(SHIELD_TIMER, 1)
-            return
-        }
-        wornUnequip(Wearpos.LeftHand.slot)
-        if (player.holdsShield()) {
-            timer(SHIELD_TIMER, 1)
-            return
-        }
+        clearTimer(SHIELD_TIMER)
         restoreTabs()
+    }
+
+    private fun ProtectedAccess.dropShield(shield: InvObj): Boolean {
+        val slot = Wearpos.LeftHand
+        val removal = player.invDel(player.worn, shield.id, shield.count, slot.slot, autoCommit = false)
+        if (!removal.success) return false
+
+        // UNVERIFIED: Ground delivery on full inventory (existing owned-drop policy).
+        val drop = Obj.fromOwner(player, coords, shield)
+        val duration = player.lootDropDuration ?: constants.lootdrop_duration
+        if (!objRepo.add(drop, duration, reveal = Obj.NO_TIMER)) return false
+
+        removal.commitAll()
+        WornUnequipOp.notifyWornUnequip(player, slot, getInvObj(shield), eventBus)
+        return true
     }
 
     private fun ProtectedAccess.showDefenceTab() {

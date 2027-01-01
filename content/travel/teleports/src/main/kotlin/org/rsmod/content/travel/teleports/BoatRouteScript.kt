@@ -68,8 +68,16 @@ class BoatRouteScript : PluginScript() {
             if (!invDel(inv, "obj.coins", fare, ignoreVirtualStorage = true).success) {
                 return
             }
+            val payee = route.payee
+            // A named payee's message must reach the client before the tracking varp.
+            if (payee != null) {
+                // UNVERIFIED: payment wording at the discounted fare (wiki description)
+                mes("You pay $payee $fare coins.")
+            }
             vars["varp.tracking_coins_lost"] += fare
-            mes("You pay the boarding charge of $fare coins.")
+            if (payee == null) {
+                mes("You pay the boarding charge of $fare coins.")
+            }
         }
         if (route.landsOnDeck) {
             sailToDeck(route)
@@ -81,9 +89,11 @@ class BoatRouteScript : PluginScript() {
     private suspend fun ProtectedAccess.sailToDeck(route: TeleportRouteRow) {
         ifClose()
         actionDelay = mapClock + VOYAGE_TICKS + DECK_TICKS
-        midiJingle(VOYAGE_JINGLE)
-        fadeOverlay(0, 255, 0, 0, FADE_CYCLES)
-        clearHealthHud()
+        player.afterInventoryUpdates {
+            midiJingle(VOYAGE_JINGLE)
+            fadeOverlay(0, 255, 0, 0, FADE_CYCLES)
+             clearHealthHud()
+        }
         delay(VOYAGE_TICKS)
         mes("You board the ship and sail to ${route.name}.")
         telejump(route.destination)

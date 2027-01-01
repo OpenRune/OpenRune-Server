@@ -1,8 +1,16 @@
 package org.rsmod.content.areas.misc.miningguild.npcs
 
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseMiningLvl
+import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.game.entity.Npc
 import org.rsmod.plugin.scripts.PluginScript
@@ -95,7 +103,7 @@ class GadrinScript : PluginScript() {
     private suspend fun Dialogue.completePurchase() {
         chatPlayer(happy, "Okay then.")
         val inv = access.inv
-        if (inv.count("obj.coins") < CAPE_PRICE) {
+        if (inv.count(COINS) < CAPE_PRICE) {
             chatPlayer(sad, "But, unfortunately, I don't have enough money with me.")
             chatNpc(neutral, "Well, come back and see me when you do.")
             return
@@ -109,12 +117,18 @@ class GadrinScript : PluginScript() {
             )
             return
         }
-        if (access.invDel(inv, "obj.coins", count = CAPE_PRICE).failure) {
-            return
+        val maxedStats = ServerCacheManager.getStats().values.count { player.statBase(it.gameval) >= MAX_LEVEL }
+        val cape = if (maxedStats > 1) "obj.skillcape_mining_trimmed" else "obj.skillcape_mining"
+        val result =
+            player.invTransaction(inv) {
+                val inventory = select(inv)
+                delete(inventory, COINS.asRSCM(RSCMType.OBJ), CAPE_PRICE)
+                add(inventory, cape.asRSCM(RSCMType.OBJ), 1)
+                add(inventory, "obj.skillcape_mining_hood".asRSCM(RSCMType.OBJ), 1)
+            }
+        if (result.success) {
+            chatNpc(happy, "Thanks very much, master miner.")
         }
-        access.invAdd(inv, "obj.skillcape_mining")
-        access.invAdd(inv, "obj.skillcape_mining_hood")
-        chatNpc(happy, "Thanks very much, master miner.")
     }
 
     private enum class Topic {
@@ -127,5 +141,6 @@ class GadrinScript : PluginScript() {
     private companion object {
         const val MAX_LEVEL = 99
         const val CAPE_PRICE = 99_000
+        const val COINS = "obj.coins"
     }
 }
