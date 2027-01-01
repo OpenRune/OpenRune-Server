@@ -8,9 +8,9 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.content.generic.locs.doors.doorCrossing
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestItems.SPADE
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestItems.WORM
-import org.rsmod.content.generic.locs.doors.doorCrossing
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript

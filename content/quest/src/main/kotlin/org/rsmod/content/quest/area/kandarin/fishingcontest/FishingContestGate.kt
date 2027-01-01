@@ -7,11 +7,11 @@ import org.rsmod.api.player.protect.forcedWalk
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
+import org.rsmod.content.generic.locs.doors.doorCrossing
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestBonzo.Companion.BONZO
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestItems.PASS
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestQuest.Companion.ITEM_ZOOM
 import org.rsmod.content.quest.manager.menu
-import org.rsmod.content.generic.locs.doors.doorCrossing
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle

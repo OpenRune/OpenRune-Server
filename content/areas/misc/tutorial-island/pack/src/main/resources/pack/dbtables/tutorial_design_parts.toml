@@ -1,0 +1,119 @@
+[[dbtable.tutorial_design_parts]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+slot = "INT"
+max = "INT"
+colour = "BOOLEAN"
+male_default = "INT"
+female_default = "INT"
+default_colour = "INT"
+
+[[dbrow.tutorial_design_head]]
+name = "head"
+slot = 0
+max = 0
+colour = false
+male_default = 9
+female_default = 45
+default_colour = 0
+
+[[dbrow.tutorial_design_jaw]]
+name = "jaw"
+slot = 1
+max = 0
+colour = false
+male_default = 14
+female_default = 292
+default_colour = 0
+
+[[dbrow.tutorial_design_torso]]
+name = "torso"
+slot = 2
+max = 0
+colour = false
+male_default = 109
+female_default = 56
+default_colour = 0
+
+[[dbrow.tutorial_design_arms]]
+name = "arms"
+slot = 3
+max = 0
+colour = false
+male_default = 26
+female_default = 61
+default_colour = 0
+
+[[dbrow.tutorial_design_hands]]
+name = "hands"
+slot = 4
+max = 0
+colour = false
+male_default = 33
+female_default = 67
+default_colour = 0
+
+[[dbrow.tutorial_design_legs]]
+name = "legs"
+slot = 5
+max = 0
+colour = false
+male_default = 36
+female_default = 70
+default_colour = 0
+
+[[dbrow.tutorial_design_feet]]
+name = "feet"
+slot = 6
+max = 0
+colour = false
+male_default = 42
+female_default = 79
+default_colour = 0
+
+[[dbrow.tutorial_design_hair]]
+name = "hair"
+slot = 0
+max = 11
+colour = true
+male_default = 0
+female_default = 0
+default_colour = 0
+
+[[dbrow.tutorial_design_torso_col]]
+name = "torso_col"
+slot = 1
+max = 15
+colour = true
+male_default = 0
+female_default = 0
+default_colour = 3
+
+[[dbrow.tutorial_design_legs_col]]
+name = "legs_col"
+slot = 2
+max = 15
+colour = true
+male_default = 0
+female_default = 0
+default_colour = 2
+
+[[dbrow.tutorial_design_feet_col]]
+name = "feet_col"
+slot = 3
+max = 5
+colour = true
+male_default = 0
+female_default = 0
+default_colour = 0
+
+[[dbrow.tutorial_design_skin]]
+name = "skin"
+slot = 4
+max = 7
+colour = true
+male_default = 0
+female_default = 0
+default_colour = 0

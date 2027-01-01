@@ -7,12 +7,12 @@ import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpLoc1
+import org.rsmod.content.generic.locs.doors.swingThrough
 import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest.Companion.HAMMER
 import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest.Companion.STAGE_FIND_TOWER
 import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest.Companion.STAGE_HAMMER_TAKEN
 import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest.Companion.STAGE_IN_TOWER
 import org.rsmod.content.quest.area.lumbridge.xmarksthespot.owns
-import org.rsmod.content.generic.locs.doors.swingThrough
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
