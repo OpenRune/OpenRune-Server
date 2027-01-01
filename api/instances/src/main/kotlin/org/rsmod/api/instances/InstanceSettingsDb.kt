@@ -1,5 +1,6 @@
 package org.rsmod.api.instances
 
+import dev.openrune.ServerCacheManager
 import org.rsmod.api.table.InstanceSettingsRow
 import org.rsmod.map.CoordGrid
 
@@ -17,7 +18,11 @@ internal fun InstanceSettingsRow.toInstanceSettings(): InstanceSettings =
         teamSize = teamSize,
         lootMultiplier = lootMultiplier,
         description = description,
+        bestTimeVarp = bestTimeVarp?.varpGameval(),
+        awakenedBestTimeVarp = awakenedBestTimeVarp?.varpGameval(),
     )
+
+private fun Int.varpGameval(): String? = ServerCacheManager.getVarp(this)?.gameval
 
 internal fun InstanceArea.withDbCoords(row: InstanceSettingsRow): InstanceArea {
     val enter = row.resolveEnterCoord(when (this) {
