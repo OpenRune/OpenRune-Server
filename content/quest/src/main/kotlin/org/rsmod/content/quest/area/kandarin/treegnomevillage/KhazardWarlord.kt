@@ -128,6 +128,7 @@ constructor(
     }
 
     /** He gives up on an owner who neither hits him nor stands within his reach. */
+    // UNVERIFIED: how long he waits before giving up (guess).
     private fun checkInterest(fighter: Npc) {
         if (fighter.hitpoints <= 0) return
         val owner = fighter.spawnOwner.resolve(players)
