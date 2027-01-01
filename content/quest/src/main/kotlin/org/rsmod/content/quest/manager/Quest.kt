@@ -207,7 +207,7 @@ data class Quest(
         onCompleted: ProtectedAccess.() -> Unit = {},
     ): Boolean = setQuestStage(access, maxSteps, additionalRewards, onCompleted)
 
-    internal fun commitCompletion(access: ProtectedAccess): Boolean =
+    fun commitCompletion(access: ProtectedAccess): Boolean =
         !isQuestCompleted(access.player) &&
             setQuestStage(access, maxSteps, emptyList(), present = false, onCompleted = {})
 

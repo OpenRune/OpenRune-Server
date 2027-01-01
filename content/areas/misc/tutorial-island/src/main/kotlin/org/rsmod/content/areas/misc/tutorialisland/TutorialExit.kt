@@ -4,6 +4,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.BaseMesAnims
+import org.rsmod.api.player.output.Camera
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.UpdateRun
 import org.rsmod.api.player.output.clearMapFlag
@@ -31,44 +32,12 @@ constructor(
         if (player.tutorialStage != TutorialStage.READY_TO_LEAVE) {
             return
         }
-        val kit = completionKit()
-        if (!player.canFitTutorialExitKit(kit)) {
-            player.mes("You don't have enough inventory space to hold that item.")
-            return
-        }
-        val bank = player.invMap.getOrPut("inv.bank")
-        if (!player.clearTutorialExitInventory(bank)) {
-            player.mes("You don't have enough inventory space to hold that item.")
-            return
-        }
+        val kit = prepareExitKit() ?: return
         val quest = Quest.get("quest_learningtheropes")
         if (quest != null && !quest.isQuestCompleted(player)) {
             quest.completeQuest(this)
         }
-        player.tutorialSanity = 100
-        player.tutorialStage = TutorialStage.LEFT_ISLAND
-        player.tutorialHotkey0 = 22
-        player.tutorialMobileMinimenuIcon = 1
-        player.tutorialMagicFilterBlockLackLevel = 0
-        player.tutorialBankShowIncinerator = 1
-        player.tutorialLevelUpChatboxList = 1
-        player.chatoverlayAllowMesOverlap = 0
-        player.combatWeaponCategory = 0
-        player.comStance = 1
-        TutorialTabs.unlockAll(player, eventBus)
-        player.hasDisplayNameTransmitter = true
-        player.runEnergy = 10_000
-        UpdateRun.energy(player, 10_000)
-        player.mes("Welcome to Old School RuneScape.", ChatType.Welcome)
-        player.usedHomeTeleport = 1
-        player.ifClose(eventBus)
-        player.ifCloseSub("interface.tutorial_overlay", eventBus)
-        player.ifCloseSub("interface.mesoverlay", eventBus)
-        TutorialHighlights.clearAll(player)
-        camReset()
-        player.flashSide = 0
-        player.ifSetHide("component.tutorial_overlay:hint_layer", true)
-        player.runClientScript(TUTORIAL_END)
+        player.applyCompletedState()
         val calloutJon = player.canCalloutJon()
         val wasBound = player.bound
         if (calloutJon) {
@@ -79,7 +48,7 @@ constructor(
         try {
             delay(KIT_DELAY_TICKS)
             var granted = player.grantTutorialExitKit(kit)
-            if (!granted && player.clearTutorialExitInventory(bank)) {
+            if (!granted && player.clearTutorialExitInventory(player.invMap.getOrPut("inv.bank"))) {
                 granted = player.grantTutorialExitKit(kit)
             }
             if (granted) {
@@ -97,6 +66,65 @@ constructor(
                 player.bound = wasBound
             }
         }
+    }
+
+    suspend fun ProtectedAccess.completeOnCreation() {
+        if (player.tutorialStage != 0) {
+            return
+        }
+        val kit = prepareExitKit() ?: return
+        val quest = Quest.get("quest_learningtheropes")
+        if (quest != null && !quest.isQuestCompleted(player)) {
+            player.tutorialStage = TutorialStage.COMPLETE - 1
+            quest.commitCompletion(this)
+        }
+        player.applyCompletedState()
+        if (player.grantTutorialExitKit(kit)) {
+            player.tutorialFreeStuffCheck = 1
+        } else {
+            player.mes("You don't have enough inventory space to hold that item.")
+        }
+    }
+
+    private fun ProtectedAccess.prepareExitKit(): List<Pair<Int, Int>>? {
+        val kit = completionKit()
+        if (!player.canFitTutorialExitKit(kit)) {
+            player.mes("You don't have enough inventory space to hold that item.")
+            return null
+        }
+        val bank = player.invMap.getOrPut("inv.bank")
+        if (!player.clearTutorialExitInventory(bank)) {
+            player.mes("You don't have enough inventory space to hold that item.")
+            return null
+        }
+        return kit
+    }
+
+    private fun Player.applyCompletedState() {
+        tutorialSanity = 100
+        tutorialStage = TutorialStage.LEFT_ISLAND
+        tutorialHotkey0 = 22
+        tutorialMobileMinimenuIcon = 1
+        tutorialMagicFilterBlockLackLevel = 0
+        tutorialBankShowIncinerator = 1
+        tutorialLevelUpChatboxList = 1
+        chatoverlayAllowMesOverlap = 0
+        combatWeaponCategory = 0
+        comStance = 1
+        TutorialTabs.unlockAll(this, eventBus)
+        hasDisplayNameTransmitter = true
+        runEnergy = 10_000
+        UpdateRun.energy(this, 10_000)
+        mes("Welcome to Old School RuneScape.", ChatType.Welcome)
+        usedHomeTeleport = 1
+        ifClose(eventBus)
+        ifCloseSub("interface.tutorial_overlay", eventBus)
+        ifCloseSub("interface.mesoverlay", eventBus)
+        TutorialHighlights.clearAll(this)
+        Camera.camReset(this)
+        flashSide = 0
+        ifSetHide("component.tutorial_overlay:hint_layer", true)
+        runClientScript(TUTORIAL_END)
     }
 
     suspend fun ProtectedAccess.calloutJon() {

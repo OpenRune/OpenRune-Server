@@ -167,6 +167,26 @@ class TutorialRulesTest {
         }
 
     @Test
+    fun GameTestState.`account creation with tutorial disabled completes the tutorial`() =
+        runInjectedGameTest(TutorialExit::class, null, TutorialQuest::class) { exit ->
+            player.tutorialStage = 0
+            player.withProtectedAccess { with(exit) { completeOnCreation() } }
+
+            assertEquals(TutorialStage.LEFT_ISLAND, player.tutorialStage)
+            assertEquals(100, player.tutorialSanity)
+            assertEquals(22, player.tutorialHotkey0)
+            assertEquals(1, player.tutorialFreeStuffCheck)
+            assertEquals(1, player.usedHomeTeleport)
+            assertEquals(1, player.comStance)
+            assertEquals(10_000, player.runEnergy)
+            assertEquals(1, player.vars["varbit.quests_completed_count"])
+            assertEquals(25, player.invMap.getOrPut("inv.bank").count(TutorialObj.COINS))
+            assertEquals(1, player.inv.count(TutorialObj.BRONZE_SWORD))
+            assertEquals(25, player.inv.count(TutorialObj.BRONZE_ARROW))
+            assertFalse(player.ui.containsModal("interface.questscroll"))
+        }
+
+    @Test
     fun GameTestState.`exit grants the completion kit and clears the bank`() =
         runInjectedGameTest(TutorialExit::class) { exit ->
             player.tutorialStage = TutorialStage.READY_TO_LEAVE

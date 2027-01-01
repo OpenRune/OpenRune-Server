@@ -215,6 +215,13 @@ constructor(
     }
 
     private fun SessionStateEvent.Login.login() {
+        if (player.newAccount &&
+            player.tutorialStage == 0 &&
+            !config.gameplay.tutorialIslandStart
+        ) {
+            protectedAccess.launch(player) { with(exit) { completeOnCreation() } }
+            return
+        }
         if (player.inTutorial) {
             player.musicUnlockTextSuppressed = true
             musicPlayer.initializeSession(player)
