@@ -212,7 +212,7 @@ public fun Player.invDel(
 /**
  * @param slot When set, the delete uses only physical inventory, not virtual storage.
  * @param ignoreVirtualStorage When `true`, items are removed only from [inv] slots and are not
- *   taken from virtual storage hooks (e.g. essence pouches).
+ *   taken from virtual storage hooks.
  */
 public fun Player.invDel(
     inv: Inventory,
