@@ -223,7 +223,13 @@ constructor(
             "The gnomes begin to chant. Meanwhile, King Bolren holds the orbs of protection " +
                 "out in front of him."
         )
-        access.holdCeremony(checkNotNull(npc))
+        val king = checkNotNull(npc)
+        king.noneMode()
+        try {
+            access.holdCeremony(king)
+        } finally {
+            king.defaultMode()
+        }
         mesbox(
             "The orbs of protection come to rest gently in the branches of the ancient " +
                 "spirit tree."
@@ -238,11 +244,9 @@ constructor(
                 .filter { it.isType("npc.chantergnome") }
                 .partition { it.coords.z > PLAYER_SPOT.z }
         north.chant("Su tana.")
-        king.resetMode()
         if (king.coords != KING_SPOT) king.walkTo(routeFactory, KING_SPOT)
         walk(PLAYER_SPOT)
         delay(1)
-        king.delay(KING_BUSY_TICKS)
         king.faceSquare(KING_SPOT.translateX(1))
         delay(1)
         faceSquare(PLAYER_SPOT.translateX(1))
@@ -318,7 +322,6 @@ constructor(
         const val RECOMMENDED_COMBAT = 45
         const val ORBS_WITH_KING = 1
         const val ORBS_IN_TREE = 2
-        const val KING_BUSY_TICKS = 14
 
         val KING_SPOT = CoordGrid(2542, 3169, 0)
         val PLAYER_SPOT = CoordGrid(2542, 3170, 0)

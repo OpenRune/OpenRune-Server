@@ -7,6 +7,7 @@ import org.rsmod.api.config.constants
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.world.WorldRepository
+import org.rsmod.api.script.onApNpc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.area.kandarin.treegnomevillage.TreeGnomeVillageItems.LOGS
@@ -18,6 +19,7 @@ import org.rsmod.content.quest.area.kandarin.treegnomevillage.TreeGnomeVillageQu
 import org.rsmod.content.quest.area.kandarin.treegnomevillage.TreeGnomeVillageQuest.Companion.STAGE_ORB_FOUND
 import org.rsmod.content.quest.area.kandarin.treegnomevillage.TreeGnomeVillageQuest.Companion.STAGE_STARTED
 import org.rsmod.content.quest.manager.menu
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.proj.ProjAnim
@@ -35,6 +37,7 @@ constructor(private val quest: TreeGnomeVillageQuest, private val worldRepo: Wor
         onOpNpc1("npc.commander_montai") { startDialogue(it.npc) { montai() } }
         onOpNpc1("npc.tracker1") { startDialogue(it.npc) { firstTracker() } }
         onOpNpc1("npc.tracker2") { startDialogue(it.npc) { secondTracker() } }
+        onApNpc1("npc.tracker2") { talkThroughBars(it.npc) }
         onOpNpc1("npc.tracker3") { startDialogue(it.npc) { thirdTracker() } }
         onOpLoc2("loc.catabow") { useBallista(it.loc) }
     }
@@ -253,6 +256,14 @@ constructor(private val quest: TreeGnomeVillageQuest, private val worldRepo: Wor
         }
     }
 
+    private suspend fun ProtectedAccess.talkThroughBars(tracker: Npc) {
+        if (!isWithinDistance(tracker, BARS_RANGE)) {
+            apRange(BARS_RANGE)
+            return
+        }
+        startDialogue(tracker) { secondTracker() }
+    }
+
     private suspend fun Dialogue.secondTracker() {
         when (quest.stage(player)) {
             0 -> {
@@ -437,6 +448,7 @@ constructor(private val quest: TreeGnomeVillageQuest, private val worldRepo: Wor
     }
 
     private companion object {
+        const val BARS_RANGE = 2
         val COORDINATES = listOf("0001", "0002", "0003", "0004")
         val SPEAR_START = CoordGrid(2509, 3213, 0)
         val SPEAR_END = CoordGrid(2509, 3254, 0)

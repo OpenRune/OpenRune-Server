@@ -158,7 +158,7 @@ constructor(private val quest: TreeGnomeVillageQuest, private val shops: Shops) 
                 chatPlayer(quiz, "Are you alright?")
                 chatNpc(
                     happy,
-                    "Hee hee, lardi da, lardi dee. <col=ffffff>(The gnome appears to be " +
+                    "Hee hee, lardi da, lardi dee.<br><col=ffffff>(The gnome appears to be " +
                         "singing.)",
                 )
             }

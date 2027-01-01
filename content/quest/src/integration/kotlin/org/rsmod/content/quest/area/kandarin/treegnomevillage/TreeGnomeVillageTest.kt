@@ -157,6 +157,8 @@ class TreeGnomeVillageTest {
             player.opNpc1(king)
             playUntil { player.treeOrbs == 1 }
             assertEquals(0, player.inv.count(ORBS))
+            playUntil { player.treeOrbs == 2 }
+            assertEquals(KING_SPOT, king.coords)
             playUntil { player.stage == STAGE_COMPLETE }
             assertEquals(2, player.treeOrbs)
             assertEquals(1, player.inv.count(AMULET))
@@ -271,6 +273,7 @@ class TreeGnomeVillageTest {
     private companion object {
         const val PROGRESS = "varbit.tree_gnome_village_progress"
         val NEAR_KING = CoordGrid(2541, 3170, 0)
+        val KING_SPOT = CoordGrid(2542, 3169, 0)
         val MAZE_ENTRANCE = CoordGrid(2504, 3191, 0)
         val CONTINUE_BUTTONS =
             mapOf(

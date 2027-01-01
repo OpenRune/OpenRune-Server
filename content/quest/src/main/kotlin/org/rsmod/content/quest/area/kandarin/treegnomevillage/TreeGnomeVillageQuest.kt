@@ -32,49 +32,87 @@ class TreeGnomeVillageQuest :
         "speaking to <col=800000>King Bolren<col=000080> in the centre of the <col=800000>Tree " +
             "Gnome Village<col=000080> maze."
 
-    // UNVERIFIED: the journal wording during the quest (guess).
+    // UNVERIFIED: the journal wording during the quest follows the RuneScape wiki (RS3 text).
     override fun questLog(player: ProtectedAccess): String =
         questJournal(player) {
             val stage = stage(player.player)
-            strike("King Bolren told me that Khazard troops have stolen one of")
-            strike("the orbs that protect his village.")
-            line("")
-            if (stage > STAGE_STARTED) strike("I spoke to Commander Montai on the battlefield.")
-            if (stage > STAGE_FETCH_LOGS) strike("I brought him six loads of logs.")
-            if (stage > STAGE_FIND_TRACKERS) strike("I breached the stronghold with the ballista.")
-            if (stage > STAGE_ORB_FOUND) strike("I returned the orb, but the other two were taken.")
-            when (stage) {
-                STAGE_STARTED -> {
-                    line("I should speak to <red>Commander Montai</red> on the battlefield")
-                    line("north of the maze.")
-                }
-                STAGE_FETCH_LOGS ->
-                    line("<red>Montai</red> needs <red>six loads of normal logs</red>.")
-                STAGE_LOGS_GIVEN -> line("I should ask <red>Montai</red> what to do next.")
-                STAGE_FIND_TRACKERS -> trackerLines(player.player)
-                STAGE_BREACHED -> {
-                    line("I should climb into the <red>Khazard stronghold</red> through the")
-                    line("broken wall and find the <red>orb of protection</red>.")
-                }
-                STAGE_ORB_FOUND ->
-                    line("I should take the <red>orb</red> to <red>King Bolren</red>.")
-                STAGE_FIND_WARLORD -> {
-                    line("I should find the <red>Khazard warlord</red>, who headed north of the")
-                    line("stronghold with the <red>orbs of protection</red>.")
-                }
-                else -> {
-                    strike("I defeated the Khazard warlord.")
-                    line("I should take the <red>orbs</red> to <red>King Bolren</red>.")
-                }
+            strike("I spoke to King Bolren who told me that one of their orbs of")
+            strike("protection has been stolen by Khazard troops.")
+            if (stage >= STAGE_FETCH_LOGS) {
+                strike("I spoke to Montai. The orb was in the Khazard stronghold")
+                strike("North of the battlefield, but it was secure in there.")
             }
+            if (stage >= STAGE_LOGS_GIVEN) {
+                strike("I brought Montai logs to help fortify their defences.")
+            }
+            if (stage >= STAGE_FIND_TRACKERS) {
+                strike("Now their defences were secure, they were ready to use the")
+                strike("Gnome Ballista to break through the enemy defences.")
+            }
+            if (stage >= STAGE_BREACHED) {
+                strike("I found the three trackers and used their coordinates to fire")
+                strike("the ballista straight into the Khazard stronghold.")
+            }
+            if (stage >= STAGE_ORB_FOUND) {
+                strike("With the stronghold breached by ballista fire, I was able to")
+                strike("make my way inside and recover the orb of protection.")
+            }
+            if (stage >= STAGE_FIND_WARLORD) {
+                strike("I returned the orb to King Bolren, but while I was busy getting")
+                strike("it the Khazard troops invaded the village and stole the")
+                strike("remaining two orbs before heading north.")
+            }
+            if (stage >= STAGE_WARLORD_DEAD) {
+                strike("After a fierce battle I defeated the warlord who'd stolen the")
+                strike("orbs, and reclaimed them for the gnome people.")
+            }
+            line("")
+            nextStep(player.player, stage)
         }
 
+    private fun QuestJournalBuilder.nextStep(player: Player, stage: Int) {
+        when (stage) {
+            STAGE_STARTED -> {
+                line("<red>Commander Montai</red>, <red>north</red> of the maze, can help me")
+                line("get it")
+            }
+            STAGE_FETCH_LOGS ->
+                line("I need to bring Montai <red>logs</red> to fortify their defences")
+            STAGE_LOGS_GIVEN ->
+                line("I should speak to <red>Montai</red> again and see what to do next")
+            STAGE_FIND_TRACKERS -> trackerLines(player)
+            STAGE_BREACHED -> {
+                line("With the <red>Khazard stronghold</red> exposed I should get inside")
+                line("and retrieve the gnomes' <red>orb of protection</red>")
+            }
+            STAGE_ORB_FOUND ->
+                line("I should return the <red>orb</red> to <red>King Bolren</red> immediately")
+            STAGE_FIND_WARLORD -> {
+                line("I should retrieve the <red>two remaining orbs</red> from the")
+                line("<red>warlord</red>")
+            }
+            else -> {
+                if (player.treeOrbs == 0) {
+                    line("I should return them now to <red>King Bolren</red> where they")
+                    line("belong")
+                    return
+                }
+                line("I should speak to King Bolren now - hopefully he will reward")
+                line("me")
+            }
+        }
+    }
+
     private fun QuestJournalBuilder.trackerLines(player: Player) {
-        line("I need the <red>coordinates</red> of the stronghold from the three")
-        line("<red>tracker gnomes</red>, and can then fire the <red>ballista</red>.")
-        if (player.knowsHeight) strike("The first tracker gave me the height.")
-        if (player.knowsY) strike("The second tracker gave me the y coordinate.")
-        if (player.knowsX) strike("The third tracker hinted at the x coordinate.")
+        line("I need to head into the <red>battlefield</red> and find the <red>three</red>")
+        line("<red>gnome trackers</red> who have the <red>firing coordinates</red> and")
+        line("then fire their <red>ballista!</red>")
+        if (player.knowsHeight) line("I know the <red>height</red> coordinate")
+        if (player.knowsY) line("I know the <red>y</red> coordinate")
+        if (player.knowsX) {
+            line("Unfortunately the tracker who knew the <red>x</red> coordinate has")
+            line("gone insane, so I'll have to guess that coordinate myself")
+        }
     }
 
     override fun completedLog(player: ProtectedAccess): String =
