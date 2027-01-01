@@ -1,8 +1,10 @@
 package org.rsmod.api.player.music
 
 import dev.openrune.ServerCacheManager
+import net.rsprot.protocol.game.outgoing.misc.player.MessageGame
 import net.rsprot.protocol.game.outgoing.sound.MidiSongV2
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -71,6 +73,37 @@ class MusicPlayerTest {
             assertEquals(f.idOf(current), f.player.currMusicId, "$mode")
             assertTrue(f.client.hasNone<MidiSongV2>(), "$mode")
         }
+    }
+
+    @Test
+    fun `unlock messages respect the disabled toggle and tutorial suppression`() {
+        val f = Fixture(MusicPlayMode.Random)
+        val (first, second) = f.unlockable.take(2)
+
+        f.set("varbit.music_unlock_text_toggle", 0)
+        f.client.clearOutgoing()
+        f.musicPlayer.unlock(f.player, first)
+        val sent = f.client.mapOf<MessageGame, String> { it.message }
+        assertTrue(sent.any { it.contains(first.displayname) })
+
+        f.set("varbit.music_unlock_text_suppressed", 1)
+        f.client.clearOutgoing()
+        f.musicPlayer.unlock(f.player, second)
+        val suppressed = f.client.mapOf<MessageGame, String> { it.message }
+        assertFalse(suppressed.any { it.contains(second.displayname) })
+    }
+
+    @Test
+    fun `playing the same track again does not restart the midi`() {
+        val f = Fixture(MusicPlayMode.Random)
+        val current = f.unlockable.first()
+        f.unlock(current)
+        f.musicPlayer.play(f.player, current)
+        f.client.clearOutgoing()
+
+        f.musicPlayer.unlockAndPlay(f.player, current)
+
+        assertTrue(f.client.hasNone<MidiSongV2>())
     }
 
     @Test

@@ -3,7 +3,6 @@ package org.rsmod.content.areas.misc.tutorialisland
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
-import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.output.HintArrowPosition
 import org.rsmod.api.player.output.MiscOutput
@@ -56,6 +55,7 @@ constructor(
         player.chatoverlayAllowMesOverlap = 1
         player.runClientScript(MESOVERLAY, COMPLETED_TUTORIAL_TEXT)
         player.ifOpenFullOverlay("interface.tutorial_overlay", eventBus)
+        player.tutorialLastHintId = 0
         TutorialTabs.sync(player, eventBus)
         player.flashSide = 0
         player.ifSetHide("component.tutorial_overlay:noclick", true)
@@ -124,12 +124,12 @@ constructor(
             player.runClientScript(MESOVERLAY, hint.text)
         }
         if (hint.hintId != null) {
-            if (player.attr[LAST_HINT_ID] != hint.hintId) {
+            if (player.tutorialLastHintId != hint.hintId) {
                 player.runClientScript(OVERLAY_HINT, hint.hintId)
-                player.attr[LAST_HINT_ID] = hint.hintId
+                player.tutorialLastHintId = hint.hintId
             }
         } else {
-            player.attr.remove(LAST_HINT_ID)
+            player.tutorialLastHintId = 0
             player.ifSetHide("component.tutorial_overlay:hint_layer", true)
         }
         clearArrow(player)
@@ -163,18 +163,18 @@ constructor(
     }
 
     fun showOverlayHint(player: Player, hintId: Int) {
-        if (player.attr[LAST_HINT_ID] == hintId) {
+        if (player.tutorialLastHintId == hintId) {
             return
         }
         player.runClientScript(OVERLAY_HINT, hintId)
-        player.attr[LAST_HINT_ID] = hintId
+        player.tutorialLastHintId = hintId
     }
 
     fun showCustomHint(player: Player, text: String) {
         player.openMesOverlay()
         player.chatoverlayAllowMesOverlap = 1
         player.runClientScript(MESOVERLAY, text)
-        player.attr.remove(LAST_HINT_ID)
+        player.tutorialLastHintId = 0
         player.ifSetHide("component.tutorial_overlay:hint_layer", true)
         clearArrow(player)
     }
@@ -211,7 +211,7 @@ constructor(
 
     fun clear(player: Player) {
         clearArrow(player)
-        player.attr.remove(LAST_HINT_ID)
+        player.tutorialLastHintId = 0
         player.chatoverlayAllowMesOverlap = 0
         player.flashSide = 0
         player.ifSetHide("component.tutorial_overlay:hint_layer", true)
@@ -263,7 +263,6 @@ constructor(
     )
 
     internal companion object {
-        private val LAST_HINT_ID = AttributeKey<Int>(temp = true)
         private const val ARROW_NPC_ZONE_RADIUS = 2
         private val MESOVERLAY = "clientscript.[clientscript,mesoverlay]".asRSCM(RSCMType.CLIENTSCRIPT)
         private val OVERLAY_HINT =
@@ -365,7 +364,6 @@ constructor(
                             "<col=0000ff>Getting started</col><br>When you're ready to get " +
                                 "started, click on the Gielinor Guide. He is indicated by a " +
                                 "flashing yellow arrow.",
-                        hintId = 4,
                         arrow = Arrow.Npc(TutorialNpc.GIELINOR_GUIDE, CoordGrid(3096, 3107, 0)),
                     ),
                 TutorialStage.SETTINGS_REQUESTED to

@@ -8,6 +8,23 @@ id = "varp.tutorial_island_temp"
 scope = "Temp"
 transmit = "Never"
 
+[[varp]]
+id = "varp.tutorial_island_temp2"
+scope = "Temp"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.tutorial_last_hint_id"
+varp = "varp.tutorial_island_temp2"
+startBit = 0
+endBit = 7
+
+[[varbit]]
+id = "varbit.music_unlock_text_suppressed"
+varp = "varp.tutorial_island_temp2"
+startBit = 8
+endBit = 8
+
 [[varbit]]
 id = "varbit.tutorial_interface_stage"
 varp = "varp.tutorial_island_temp"

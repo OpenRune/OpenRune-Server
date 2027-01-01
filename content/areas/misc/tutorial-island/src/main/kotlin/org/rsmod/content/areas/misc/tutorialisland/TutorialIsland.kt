@@ -562,7 +562,7 @@ constructor(
             "Your character is now attempting to cut down the tree. Sit back for a moment " +
                 "while ${player.actionPronoun()} all the hard work.",
         )
-        delay(4)
+        delay(5)
         resetAnim()
         if (invAdd(inv, TutorialObj.LOGS, 1).failure) {
             return

@@ -212,6 +212,7 @@ constructor(
 
     private fun SessionStateEvent.Login.login() {
         if (player.inTutorial) {
+            player.musicUnlockTextSuppressed = true
             musicPlayer.initializeSession(player)
             val inDungeon =
                 player.tutorialStage >= TutorialStage.LADDER_DOWN &&

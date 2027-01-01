@@ -48,6 +48,9 @@ internal var Player.tutorialPollBuildPhase by intVarBit("varbit.tutorial_poll_bu
 internal var Player.tutorialRatDenialOpen by boolVarBit("varbit.tutorial_rat_denial_open")
 internal var Player.tutorialJonCalloutShown by boolVarBit("varbit.tutorial_jon_callout_shown")
 internal var Player.tutorialShrimpHint by intVarBit("varbit.tutorial_shrimp_hint")
+internal var Player.tutorialLastHintId by intVarBit("varbit.tutorial_last_hint_id")
+internal var Player.musicUnlockTextSuppressed by
+    boolVarBit("varbit.music_unlock_text_suppressed")
 internal var Player.displayNameChangedThisSession by
     boolVarBit("varbit.displayname_changedthissession")
 internal var Player.tutorialExperience by intVarp("varp.tutorial_island_experience")

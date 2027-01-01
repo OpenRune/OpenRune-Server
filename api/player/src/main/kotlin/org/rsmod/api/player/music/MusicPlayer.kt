@@ -40,7 +40,10 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
 
     private var Player.currentTrack by intVarp("varp.music_current_track")
     private var Player.musicPlaylist by intVarp("varp.music_playlist")
-    private var Player.unlockMessagesEnabled by boolVarBit("varbit.music_unlock_text_toggle")
+    private var Player.unlockMessageDisabled by boolVarBit("varbit.music_unlock_text_toggle")
+    private var Player.unlockMessagesSuppressed by
+        boolVarBit("varbit.music_unlock_text_suppressed")
+    private var Player.tutorialStage by intVarp("varp.tutorial")
 
     private var Player.currentTrackRow by intVarp("varp.music_current_track")
     private var Player.lastTrackRow by intVarp("varp.music_last_track")
@@ -93,13 +96,13 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         val currMusicId = player.currMusicId
 
         // Attempting to play music that is already playing does not restart the midi.
-        val alreadyPlaying = currMusicId == music.id
-        if (!alreadyPlaying) {
-            player.musicClocks = 0
-            player.musicDuration = music.duration
-            player.currentTrackRow = music.rowId
-            player.overrideTrackRow = NO_TRACK_ROW
+        if (currMusicId == music.id) {
+            return
         }
+        player.musicClocks = 0
+        player.musicDuration = music.duration
+        player.currentTrackRow = music.rowId
+        player.overrideTrackRow = NO_TRACK_ROW
         player.currMusicId = music.id
         player.currentTrack = music.rowId
 
@@ -168,7 +171,10 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     private fun Player.sendUnlockMessage(music: Music) {
-        if (!unlockMessagesEnabled) {
+        if (unlockMessageDisabled ||
+            unlockMessagesSuppressed ||
+            tutorialStage in TUTORIAL_START until TUTORIAL_LEFT_ISLAND
+        ) {
             return
         }
         val color = chatMesColorTag(opaque = "e00a19", transparent = "ff3045")
@@ -304,11 +310,20 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         if (player.currMusicArea != area.asRSCM(RSCMType.AREA) + 1) {
             return
         }
+        val playingAreaTrack = isPlayingAreaTrack(player, area)
         player.currMusicArea = 0
         player.musicPlaylist = 0
-        if (player.playMode == MusicPlayMode.Area) {
+        if (player.playMode == MusicPlayMode.Area && playingAreaTrack) {
             stop(player)
             refreshNowPlaying(player)
+        }
+    }
+
+    private fun isPlayingAreaTrack(player: Player, area: String): Boolean {
+        val current = repo.forId(player.currMusicId) ?: return false
+        return when (player.areaMode) {
+            MusicAreaMode.Modern -> repo.getModernArea(area)?.any { it.id == current.id } == true
+            MusicAreaMode.Classic -> repo.getClassicArea(area)?.id == current.id
         }
     }
 
@@ -319,5 +334,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         private const val NOW_PLAYING_SCRIPT =
             "clientscript.[clientscript,music_now_playing_text]"
         private const val NO_TRACK_ROW: Int = -1
+        private const val TUTORIAL_START: Int = 1
+        private const val TUTORIAL_LEFT_ISLAND: Int = 1000
     }
 }

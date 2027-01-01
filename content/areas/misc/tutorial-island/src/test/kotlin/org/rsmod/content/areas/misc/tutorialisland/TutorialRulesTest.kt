@@ -422,6 +422,17 @@ class TutorialRulesTest {
         }
 
     @Test
+    fun GameTestState.`transient tutorial state uses the temp varp varbits`() =
+        runInjectedGameTest(TutorialRules::class) {
+            player.tutorialLastHintId = 12
+            player.musicUnlockTextSuppressed = true
+
+            assertEquals(12, player.vars["varbit.tutorial_last_hint_id"])
+            assertEquals(1, player.vars["varbit.music_unlock_text_suppressed"])
+            assertTrue(player.vars["varp.tutorial_island_temp2"] != 0)
+        }
+
+    @Test
     fun GameTestState.`tutorial npc wander ranges come from npc types`() {
         assertEquals(
             2,

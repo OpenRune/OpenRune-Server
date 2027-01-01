@@ -49,9 +49,12 @@ tutorial_design_parts = 65451
 [gamevals.varp]
 tutorial_island_experience = 65408
 tutorial_island_temp = 65409
+tutorial_island_temp2 = 65423
 
 [gamevals.varbit]
 displayname_changedthissession = 65395
+music_unlock_text_suppressed = 65393
+tutorial_last_hint_id = 65392
 tutorial_interface_stage = 65100
 tutorial_interface_was_open = 65101
 tutorial_name_lookup_token = 65102
