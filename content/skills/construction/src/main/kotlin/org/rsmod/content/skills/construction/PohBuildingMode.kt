@@ -188,13 +188,12 @@ class PohBuildingMode @Inject constructor(
         }
         ifOpenMainModal("interface.poh_furniture_creation")
 
-        val hasCrystalSaw = inv.contains("obj.eyeglo_crystal_saw")
-        val effectiveLevel = player.constructionLvl + if (hasCrystalSaw) 3 else 0
         val shown = options.take(MAX_FURNITURE_SLOTS)
         for ((index, item) in shown.withIndex()) {
             val levelReq = item.levelRequirement.firstOrNull()?.t1 ?: 1
             val source = PohDefinitions.upgradeSource(hotspot, item)
-            val canBuild = effectiveLevel >= levelReq && source?.rowId == standing?.rowId
+            val canBuild =
+                effectiveLevel(item) >= levelReq && source?.rowId == standing?.rowId
             player.runClientScript(
                 CS2_FURNITURE_ENTRY,
                 index + 1,
@@ -254,17 +253,22 @@ class PohBuildingMode @Inject constructor(
         showParts(player, key, upgrade, hotspot, loc.coords)
         saveFurniture(player, cell.level, cell.cellX, cell.cellZ, built.hotspotIndex, upgrade.rowId)
         awardBuildXp(upgrade)
+        rebuildIfLarge(upgrade)
+    }
+
+    private fun ProtectedAccess.effectiveLevel(furniture: FurnitureRow): Int {
+        val sawBoost = CRYSTAL_SAW in inv && !skipsCrystalSaw(furniture)
+        return player.constructionLvl + if (sawBoost) 3 else 0
     }
 
     private fun ProtectedAccess.meetsBuildRequirements(furniture: FurnitureRow): Boolean {
         if (player.modLevel.isAtLeast(Rights.ADMINISTRATOR)) return true
-        val effectiveLevel = player.constructionLvl + if (CRYSTAL_SAW in inv) 3 else 0
         val levelReq = furniture.levelRequirement.firstOrNull()?.t1 ?: 1
         val problem =
-            if (effectiveLevel < levelReq) {
+            if (effectiveLevel(furniture) < levelReq) {
                 "You need a Construction level of $levelReq to build that."
             } else {
-                shortfall(inv, furniture) ?: return true
+                shortfall(inv, furniture) ?: wateringCanShortfall(inv, furniture) ?: return true
             }
         mes(problem)
         return false
@@ -287,9 +291,18 @@ class PohBuildingMode @Inject constructor(
         }
 
         if (!isAdmin) {
+            val taken = mutableListOf<Pair<String, Int>>()
             for (material in furniture.materialCost) {
                 if (material === nailMaterial) continue
-                invDel(inv, material.t0.internalName, material.t1)
+                val name = material.t0.internalName
+                if (invDel(inv, name, material.t1).failure) {
+                    for ((takenName, takenCount) in taken) {
+                        invAdd(inv, takenName, takenCount)
+                    }
+                    mes("You don't have all the required materials.")
+                    return false
+                }
+                taken += name to material.t1
             }
         }
 
@@ -326,9 +339,13 @@ class PohBuildingMode @Inject constructor(
         if (PohStyledFurniture.isIcon(furniture)) refreshRoom(player, markerLoc.coords)
 
         awardBuildXp(furniture)
+        rebuildIfLarge(furniture)
+    }
 
+    private suspend fun ProtectedAccess.rebuildIfLarge(furniture: FurnitureRow) {
         val built = PohDefinitions.resolveBuiltLoc(furniture)
-        if (built != null && maxOf(built.width, built.length) > 1) {
+        val large = built != null && maxOf(built.width, built.length) > 1
+        if (large || PohDefinitions.getMultiTileDef(furniture) != null) {
             with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
         }
     }
@@ -442,14 +459,27 @@ class PohBuildingMode @Inject constructor(
         upgradeSource: FurnitureRow?,
     ): String {
         val materials =
-            listOfNotNull(upgradeSource?.let { "1 x ${it.name}" }) +
-                furniture.materialCost.map { "${it.t1} x ${it.t0.name}" }
+            listOfNotNull(upgradeSource?.let { "${it.name}: 1" }) +
+                furniture.materialCost.map { "${it.t0.name}: ${it.t1}" }
         if (materials.isEmpty()) return furniture.name
-        return "${furniture.name}|${materials.joinToString("<br>")}"
+        val padded = materials + List((MATERIAL_LINES - materials.size).coerceAtLeast(0)) { "" }
+        return "${furniture.name}|${padded.joinToString("<br>")}"
     }
 
     private fun isPlanting(furniture: FurnitureRow): Boolean =
         furniture.materialCost.any { it.t0.internalName in SAPLINGS }
+
+    private fun skipsCrystalSaw(furniture: FurnitureRow): Boolean =
+        isPlanting(furniture) || furniture.modelObj.internalName in HABITATS
+
+    private fun needsWateringCan(furniture: FurnitureRow): Boolean =
+        isPlanting(furniture) || furniture.modelObj.internalName in WATERED_HABITATS
+
+    private fun wateringCanShortfall(inv: Inventory, furniture: FurnitureRow): String? {
+        if (!needsWateringCan(furniture)) return null
+        if (WATERING_CANS.any(inv::contains)) return null
+        return "You need a watering can with some water in it to do that."
+    }
 
     private suspend fun ProtectedAccess.driveNails(material: String, needed: Int): Boolean {
         var driven = 0
@@ -480,6 +510,7 @@ class PohBuildingMode @Inject constructor(
 
         private val MAX_FURNITURE_SLOTS =
             PohFurnitureEnums.poh_furniture_creation_slots.keys.count { it > 0 }
+        private const val MATERIAL_LINES = 4
 
         private val CS2_FURNITURE_ENTRY: Int =
             "clientscript.[clientscript,poh_furniture_creation_entry]".asRSCM(RSCMType.CLIENTSCRIPT)
@@ -490,6 +521,31 @@ class PohBuildingMode @Inject constructor(
             listOf("obj.hammer", "obj.imcando_hammer", "obj.imcando_hammer_offhand")
 
         private const val CRYSTAL_SAW = "obj.eyeglo_crystal_saw"
+        private val HABITATS =
+            setOf(
+                "obj.poh_menagerie_habitat_1",
+                "obj.poh_menagerie_habitat_2",
+                "obj.poh_menagerie_habitat_3",
+                "obj.poh_menagerie_habitat_4",
+                "obj.poh_menagerie_habitat_5",
+            )
+        private val WATERED_HABITATS =
+            setOf(
+                "obj.poh_menagerie_habitat_1",
+                "obj.poh_menagerie_habitat_2",
+                "obj.poh_menagerie_habitat_3",
+            )
+        private val WATERING_CANS =
+            listOf(
+                "obj.watering_can_1",
+                "obj.watering_can_2",
+                "obj.watering_can_3",
+                "obj.watering_can_4",
+                "obj.watering_can_5",
+                "obj.watering_can_6",
+                "obj.watering_can_7",
+                "obj.watering_can_8",
+            )
         private const val BASEMENT_LEVEL = 0
         private const val UPSTAIRS_LEVEL = 2
 

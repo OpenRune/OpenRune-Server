@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.construction
 
+import org.rsmod.content.skills.construction.PohInstance.Companion.forEachRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.getRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasRoom
 import org.rsmod.content.skills.construction.PohInstance.Companion.isIndoor
@@ -39,7 +40,11 @@ internal object PohRoomMoves {
             if (below == 0 || !isIndoor(below shr 2)) return NO_SUPPORT
         }
         val leavesRoomAbove = hasRoom(player, room.cellX, room.cellZ, UPSTAIRS) && UPSTAIRS !in levels
-        return if (GROUND in levels && leavesRoomAbove) SUPPORTS_ANOTHER else null
+        if (GROUND in levels && leavesRoomAbove) return SUPPORTS_ANOTHER
+        if (!sameCell && disconnected(player, column, destX, destZ, destLevel)) {
+            return OUT_OF_REACH
+        }
+        return null
     }
 
     fun move(
@@ -75,10 +80,32 @@ internal object PohRoomMoves {
     }
 
     /** [room] with the rooms its stairs lead to, which only ever move together. */
-    private fun column(player: Player, room: RoomRef): List<RoomRef> =
+    internal fun column(player: Player, room: RoomRef): List<RoomRef> =
         generateSequence(linkedRoom(player, room, -1)) { linkedRoom(player, it, -1) }.toList() +
             room +
             generateSequence(linkedRoom(player, room, 1)) { linkedRoom(player, it, 1) }
+
+    private fun disconnected(
+        player: Player,
+        column: List<RoomRef>,
+        destX: Int,
+        destZ: Int,
+        destLevel: Int,
+    ): Boolean {
+        if (destLevel == UPSTAIRS) return false
+        val moving = column.map { Triple(it.cellX, it.cellZ, it.level) }.toSet()
+        var remaining = 0
+        var touches = false
+        forEachRoom(player) { level, cellX, cellZ, _, _ ->
+            if (level != destLevel || Triple(cellX, cellZ, level) in moving) return@forEachRoom
+            remaining++
+            val adjacent =
+                (cellX == destX && (cellZ == destZ - 1 || cellZ == destZ + 1)) ||
+                    (cellZ == destZ && (cellX == destX - 1 || cellX == destX + 1))
+            if (adjacent) touches = true
+        }
+        return remaining > 0 && !touches
+    }
 
     private fun linkedRoom(player: Player, from: RoomRef, step: Int): RoomRef? {
         val level = from.level + step

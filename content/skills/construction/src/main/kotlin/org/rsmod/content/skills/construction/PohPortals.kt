@@ -1,6 +1,5 @@
 package org.rsmod.content.skills.construction
 
-import com.github.michaelbull.logging.InlineLogger
 import jakarta.inject.Inject
 import org.rsmod.api.instances.InstanceAttributes
 import org.rsmod.api.player.events.PlayerMovementEvent
@@ -39,7 +38,6 @@ constructor(
     private val servantNpc: ServantNpc,
     private val playerList: PlayerList,
 ) : PluginScript() {
-    private val logger = InlineLogger()
     override fun ScriptContext.startup() {
         onCommand("poh") {
             desc = "Enter your POH (construction test)"

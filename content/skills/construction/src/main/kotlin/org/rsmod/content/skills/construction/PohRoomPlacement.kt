@@ -1,10 +1,11 @@
 package org.rsmod.content.skills.construction
 
-import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
+import dev.openrune.definition.type.widget.ComponentType
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.enums.enum as cacheEnum
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.interact.LocCategoryEvents
 import org.rsmod.api.player.output.mes
@@ -46,11 +47,13 @@ constructor(
     private val roomRemoval: PohRoomRemoval,
 ) : PluginScript() {
 
-    private val logger = InlineLogger()
     private val previewWall = "loc.poh_preview_wall".asRSCM(RSCMType.LOC)
-    private val viewerSetRoom = "clientscript.[clientscript,poh_viewer_setroom]".asRSCM(RSCMType.CLIENTSCRIPT)
-    private val viewerFinalise = "clientscript.[clientscript,script1382]".asRSCM(RSCMType.CLIENTSCRIPT)
-    private val addRoomInit = "clientscript.[clientscript,poh_add_room_init]".asRSCM(RSCMType.CLIENTSCRIPT)
+    private val viewerSetRoom =
+        "clientscript.[clientscript,poh_viewer_setroom]".asRSCM(RSCMType.CLIENTSCRIPT)
+    private val viewerFinalise =
+        "clientscript.[clientscript,script1382]".asRSCM(RSCMType.CLIENTSCRIPT)
+    private val addRoomInit =
+        "clientscript.[clientscript,poh_add_room_init]".asRSCM(RSCMType.CLIENTSCRIPT)
     private val buildHotspotCategory = "category.poh_build_hotspot".asRSCM(RSCMType.CATEGORY)
     private val doorHotspotCategory = "category.poh_door_hotspot".asRSCM(RSCMType.CATEGORY)
 
@@ -80,8 +83,8 @@ constructor(
             }
         }
 
-        for ((index, component) in VIEWER_SLOTS.withIndex()) {
-            onIfModalButton(component) { selectRoom(index + 1) }
+        for ((slot, component) in VIEWER_SLOTS) {
+            onIfModalButton(component) { selectRoom(slot) }
         }
 
         onIfModalButton("component.poh_options:viewer") {
@@ -97,13 +100,16 @@ constructor(
         onIfModalButton("component.poh_viewer:rotate") { startRotate() }
         onIfModalButton("component.poh_viewer:clockwise") {
             player.selectedRoomRotation = (player.selectedRoomRotation + 1) and 3
+            syncViewerVars()
         }
         onIfModalButton("component.poh_viewer:anticlockwise") {
             player.selectedRoomRotation = (player.selectedRoomRotation + 3) and 3
+            syncViewerVars()
         }
         onIfModalButton("component.poh_viewer:done") { commitOperation() }
         onIfModalButton("component.poh_viewer:cancel") { cancelOperation() }
         onIfModalButton("component.poh_viewer:map") { handleMapClick(it.comsub, it.op.slot) }
+        onIfModalButton("component.poh_viewer:portal") { goToPortal() }
 
         onCommand("delroom") {
             desc = "Delete room at grid position (::delroom x z)"
@@ -130,7 +136,10 @@ constructor(
                 var count = 0
                 forEachRoom(player) { level, cellX, cellZ, roomType, rotation ->
                     val roomRow = PohDefinitions.roomsByRoomType[roomType]
-                    player.mes("  ($cellX,$cellZ,L$level): ${roomRow?.name ?: "?"} type=$roomType rot=$rotation")
+                    player.mes(
+                        "  ($cellX,$cellZ,L$level): ${roomRow?.name ?: "?"} " +
+                            "type=$roomType rot=$rotation",
+                    )
                     count++
                 }
                 if (count == 0) player.mes("No rooms placed.")
@@ -163,38 +172,178 @@ constructor(
             return
         }
         val oppositeDirection = (direction + 2) and 3
-        openAddRoomInterface(targetCellX, targetCellZ, level, oppositeDirection)
+        openAddRoomInterface(
+            targetCellX,
+            targetCellZ,
+            level,
+            oppositeDirection,
+            fromViewer = false,
+        )
     }
 
     private suspend fun ProtectedAccess.openAddRoomInterface(
-        cellX: Int, cellZ: Int, level: Int, requiredDoorDirection: Int,
+        cellX: Int,
+        cellZ: Int,
+        level: Int,
+        requiredDoorDirection: Int,
+        fromViewer: Boolean,
     ) {
         ifOpenMainModal("interface.poh_add_room")
         player.runClientScript(
             addRoomInit,
-            dev.openrune.rscm.RSCM.getRSCM("component.poh_add_room:list"),
-            dev.openrune.rscm.RSCM.getRSCM("component.poh_add_room:scrollbar"),
+            "component.poh_add_room:list".asRSCM(RSCMType.COMPONENT),
+            "component.poh_add_room:scrollbar".asRSCM(RSCMType.COMPONENT),
         )
         ifSetEvents("component.poh_add_room:list", 1..MAX_ROOM_TYPE, IfEvent.PauseButton)
         val input = pauseButton()
         val roomId = input.subcomponent
         val roomRow = PohDefinitions.roomsByRoomType[roomId]
-        if (roomRow == null) { mes("Unknown room type."); return }
+        if (roomRow == null) {
+            mes("Unknown room type.")
+            reopenViewer(fromViewer)
+            return
+        }
 
-        buildRefusal(player, roomRow, cellX, cellZ, level)?.let { mes(it); return }
+        val existing = findUniqueRoom(player, roomRow)
+        if (existing != null) {
+            moveUniqueRoom(
+                existing,
+                roomRow,
+                cellX,
+                cellZ,
+                level,
+                requiredDoorDirection,
+                fromViewer,
+            )
+            return
+        }
+
+        buildRefusal(player, roomRow, cellX, cellZ, level)?.let {
+            mes(it)
+            reopenViewer(fromViewer)
+            return
+        }
 
         val cost = roomRow.cost
         if (cost > 0 && inv.count("obj.coins") < cost) {
-            mes("You need $cost coins to build that room."); return
+            mes("You need $cost coins to build that room.")
+            reopenViewer(fromViewer)
+            return
         }
 
         ifClose()
-        val rotations = fittingRotations(roomRow, requiredDoorDirection)
+        val rotations =
+            fittingRotations(player, roomRow, cellX, cellZ, level, requiredDoorDirection)
         val rotation =
-            chooseRotation(rotations) { previewRoom(roomRow, cellX, cellZ, level, it) } ?: return
-        if (!payForRoom(cost)) return
+            chooseRotation(rotations) { previewRoom(roomRow, cellX, cellZ, level, it) }
+        if (rotation == null) {
+            reopenViewer(fromViewer)
+            return
+        }
+        if (!payForRoom(cost)) {
+            reopenViewer(fromViewer)
+            return
+        }
         setRoomGrid(player, cellX, cellZ, level, roomRow.roomType, rotation)
         rebuildHouse()
+        reopenViewer(fromViewer)
+    }
+
+    private suspend fun ProtectedAccess.moveUniqueRoom(
+        existing: RoomRef,
+        room: PohRoomRow,
+        cellX: Int,
+        cellZ: Int,
+        level: Int,
+        requiredDoorDirection: Int,
+        fromViewer: Boolean,
+    ) {
+        val menagerie = room.roomType in PohDefinitions.MENAGERIE_ROOM_TYPES
+        val move =
+            choice2(
+                if (menagerie) "Move your menagerie here." else "Move the room here.",
+                true,
+                "Cancel.",
+                false,
+                title =
+                    if (menagerie) "You can only build one menagerie."
+                    else "You can only build one of those rooms.",
+            )
+        if (!move) {
+            ifClose()
+            reopenViewer(fromViewer)
+            return
+        }
+
+        ifClose()
+        PohRoomMoves.refusal(player, existing, cellX, cellZ, level)?.let {
+            mes(it)
+            reopenViewer(fromViewer)
+            return
+        }
+        houseSizeCheck(player, cellX, cellZ, PohRoomMoves.column(player, existing))?.let {
+            mes(it)
+            reopenViewer(fromViewer)
+            return
+        }
+        val destType = if (fromViewer) existing.roomType else room.roomType
+        val destRow = PohDefinitions.roomsByRoomType[destType] ?: room
+        floorRestrictionError(level, destRow)?.let {
+            mes(it)
+            reopenViewer(fromViewer)
+            return
+        }
+        val rotations =
+            fittingRotations(player, destRow, cellX, cellZ, level, requiredDoorDirection)
+        val rotation =
+            chooseRotation(rotations) { previewRoom(destRow, cellX, cellZ, level, it) }
+        if (rotation == null) {
+            reopenViewer(fromViewer)
+            return
+        }
+        if (!fromViewer && !payForRoom(room.cost)) {
+            reopenViewer(fromViewer)
+            return
+        }
+        PohRoomMoves.move(player, existing, cellX, cellZ, level, rotation)
+        if (existing.roomType != destType) {
+            remapFurniture(player, existing.roomType, destType, level, cellX, cellZ)
+            setRoomGrid(player, cellX, cellZ, level, destType, rotation)
+        }
+        rebuildHouse()
+        reopenViewer(fromViewer)
+    }
+
+    private fun remapFurniture(
+        player: Player,
+        fromType: Int,
+        toType: Int,
+        level: Int,
+        cellX: Int,
+        cellZ: Int,
+    ) {
+        val fromRow = PohDefinitions.roomsByRoomType[fromType] ?: return
+        val toRow = PohDefinitions.roomsByRoomType[toType] ?: return
+        val prefix = "${level}_${cellX}_${cellZ}_"
+        val saved =
+            PohBuildingMode.getSavedFurniture(player).filterKeys { it.startsWith(prefix) }
+        val used = mutableSetOf<Int>()
+        for ((key, furnitureId) in saved) {
+            val oldIndex = key.removePrefix(prefix).toIntOrNull() ?: continue
+            PohBuildingMode.removeFurniture(player, level, cellX, cellZ, oldIndex)
+            val hotspotId = fromRow.hotspot.getOrNull(oldIndex)?.rowId
+            val newIndex =
+                toRow.hotspot
+                    .withIndex()
+                    .firstOrNull { (index, hotspot) ->
+                        index !in used && hotspot.rowId == hotspotId
+                    }
+                    ?.index
+            if (newIndex != null) {
+                used += newIndex
+                PohBuildingMode.saveFurniture(player, level, cellX, cellZ, newIndex, furnitureId)
+            }
+        }
     }
 
     /** Shows the room with [preview] for each rotation tried, and clears it however this ends. */
@@ -256,11 +405,27 @@ constructor(
             .filter { locRepo.add(it, Int.MAX_VALUE) }
     }
 
-    /** The rotations that put a door on [requiredDirection], or all of them when it is negative. */
-    private fun fittingRotations(room: PohRoomRow, requiredDirection: Int): List<Int> {
-        if (requiredDirection < 0) return ALL_ROTATIONS
+    /** Rotations that put a door on [requiredDirection], or on any neighbouring room. */
+    private fun fittingRotations(
+        player: Player,
+        room: PohRoomRow,
+        cellX: Int,
+        cellZ: Int,
+        level: Int,
+        requiredDirection: Int,
+    ): List<Int> {
+        if (requiredDirection >= 0) {
+            return ALL_ROTATIONS.filter { rotation ->
+                room.doorSides.any { (it + rotation) and 3 == requiredDirection }
+            }.ifEmpty { listOf(0) }
+        }
+        val adjacent =
+            (0..3).filter { dir ->
+                hasRoom(player, cellX + dirOffsetX(dir), cellZ + dirOffsetZ(dir), level)
+            }
+        if (adjacent.isEmpty()) return ALL_ROTATIONS
         return ALL_ROTATIONS.filter { rotation ->
-            room.doorSides.any { (it + rotation) and 3 == requiredDirection }
+            room.doorSides.any { (it + rotation) and 3 in adjacent }
         }.ifEmpty { listOf(0) }
     }
 
@@ -275,18 +440,30 @@ constructor(
         if (reset) resetViewerVars()
         ifOpenMainModal("interface.poh_viewer")
         populateViewer(reset)
-        ifSetEvents("component.poh_viewer:map", 0 until (MAX_YARD * MAX_YARD * MAX_LEVELS), IfEvent.Op1, IfEvent.Op6)
+        ifSetEvents(
+            "component.poh_viewer:map",
+            0 until (MAX_YARD * MAX_YARD * MAX_LEVELS),
+            IfEvent.Op1,
+            IfEvent.Op6,
+        )
     }
 
     private fun ProtectedAccess.populateViewer(reset: Boolean) {
         var slotIndex = 0
         var minX = GRID_SIZE; var maxX = 0; var minZ = GRID_SIZE; var maxZ = 0
-        var minLevel = 2; var maxLevel = 0
+        var maxLevel = 0
         forEachRoom(player) { level, cellX, cellZ, roomType, rotation ->
             val roomRow = PohDefinitions.roomsByRoomType[roomType] ?: return@forEachRoom
             val furnitureIndices = roomFurnitureIndices(player, level, cellX, cellZ, roomRow)
             val packed =
-                PohFurniturePacking.packRoomData(cellX + 1, cellZ + 1, level, rotation, roomType, furnitureIndices)
+                PohFurniturePacking.packRoomData(
+                    cellX + 1,
+                    cellZ + 1,
+                    level,
+                    rotation,
+                    roomType,
+                    furnitureIndices,
+                )
             player.runClientScript(
                 viewerSetRoom,
                 slotIndex + 1,
@@ -301,7 +478,6 @@ constructor(
             if (cellX > maxX) maxX = cellX
             if (cellZ < minZ) minZ = cellZ
             if (cellZ > maxZ) maxZ = cellZ
-            if (level < minLevel) minLevel = level
             if (level > maxLevel) maxLevel = level
         }
         val gridLevel = if (reset) 1 else determineViewerLevel()
@@ -338,12 +514,30 @@ constructor(
             roomType = room.roomType,
             rotating = false,
             adjacentDoors = calculateExternalDoors(player, room.cellX, room.cellZ, room.level),
-            selectedDoors = buildDoorMask(roomRow, room.rotation),
+            selectedDoors = buildDoorMask(roomRow),
         )
     }
 
     private fun ProtectedAccess.resetViewerVars() =
         writeViewerVars(0, 0, 0, 0, rotating = false, adjacentDoors = 0, selectedDoors = 0)
+
+    private fun ProtectedAccess.syncViewerVars() =
+        writeViewerVars(
+            rotation = player.selectedRoomRotation,
+            destination = player.targetPosition,
+            selectedRoom = player.selectedRoomIndex,
+            roomType = player.selectedRoomId,
+            rotating = player.rotatingRoom,
+            adjacentDoors = player.externalDoorsFlag,
+            selectedDoors = player.internalDoorsFlag,
+        )
+
+    private suspend fun ProtectedAccess.goToPortal() {
+        if (!pohInstance.isOwner(player) || !pohInstance.isInHouse(player)) return
+        val region = with(pohInstance) { player.pohRegion } ?: return
+        ifClose()
+        telejump(pohInstance.portalCoords(player, region))
+    }
 
     private fun ProtectedAccess.writeViewerVars(
         rotation: Int,
@@ -366,6 +560,7 @@ constructor(
     private suspend fun ProtectedAccess.startMove() {
         if (player.selectedRoomIndex <= 0) { mes("Select a room first."); return }
         player.targetPosition = 1 + (MAX_LEVELS * MAX_YARD * MAX_YARD)
+        syncViewerVars()
     }
 
     private suspend fun ProtectedAccess.startRotate() {
@@ -374,6 +569,7 @@ constructor(
         val room = findRoomBySlot(player, slot) ?: return
         player.targetPosition = packTarget(room.cellX, room.cellZ, room.level)
         player.rotatingRoom = true
+        syncViewerVars()
     }
 
     private suspend fun ProtectedAccess.handleMapClick(comsub: Int, opId: Int) {
@@ -384,7 +580,11 @@ constructor(
 
         when (opId) {
             1 -> {
-                val sizeMsg = houseSizeCheck(player, gridX, gridZ)
+                val moving =
+                    findRoomBySlot(player, player.selectedRoomIndex)?.let {
+                        PohRoomMoves.column(player, it)
+                    } ?: emptyList()
+                val sizeMsg = houseSizeCheck(player, gridX, gridZ, moving)
                 if (sizeMsg != null) {
                     mes(sizeMsg)
                     openViewer(reset = true)
@@ -393,10 +593,14 @@ constructor(
                 player.targetPosition = comsub + 1
                 player.rotatingRoom = true
                 player.externalDoorsFlag = calculateExternalDoors(player, gridX, gridZ, level)
+                syncViewerVars()
             }
             6 -> {
-                if (!hasRoom(player, gridX, gridZ, level) && hasAdjacentRoom(player, gridX, gridZ, level)) {
-                    openAddRoomInterface(gridX, gridZ, level, -1)
+                if (
+                    !hasRoom(player, gridX, gridZ, level) &&
+                        hasAdjacentRoom(player, gridX, gridZ, level)
+                ) {
+                    openAddRoomInterface(gridX, gridZ, level, -1, fromViewer = true)
                 }
             }
         }
@@ -407,7 +611,9 @@ constructor(
         if (slot <= 0) { mes("Select a room first."); return }
         val room = findRoomBySlot(player, slot) ?: return
 
-        with(roomRemoval) { removeRoom(room.cellX, room.cellZ, room.level) }
+        if (with(roomRemoval) { removeRoom(room.cellX, room.cellZ, room.level) }) {
+            openViewer(reset = true)
+        }
     }
 
     private suspend fun ProtectedAccess.cancelOperation() {
@@ -420,6 +626,7 @@ constructor(
         } else {
             player.selectedRoomId = 0
         }
+        syncViewerVars()
     }
 
     private suspend fun ProtectedAccess.commitOperation() {
@@ -447,7 +654,7 @@ constructor(
                 mes(it); openViewer(reset = true); return
             }
 
-            val sizeMsg = houseSizeCheck(player, gridX, gridZ)
+            val sizeMsg = houseSizeCheck(player, gridX, gridZ, PohRoomMoves.column(player, room))
             if (sizeMsg != null) { mes(sizeMsg); openViewer(reset = true); return }
 
             PohRoomMoves.move(player, room, gridX, gridZ, level, newRotation)
@@ -456,6 +663,8 @@ constructor(
         }
 
         rebuildHouse()
+        openViewer(reset = false)
+        findRoomBySlot(player, slot)?.let { viewRoom(slot, it) }
     }
 
     private suspend fun ProtectedAccess.commitNewRoom() {
@@ -474,6 +683,7 @@ constructor(
         val rotation = player.selectedRoomRotation
         setRoomGrid(player, gridX, gridZ, level, roomRow.roomType, rotation)
         rebuildHouse()
+        openViewer(reset = false)
     }
 
     private fun ProtectedAccess.payForRoom(cost: Int): Boolean {
@@ -527,11 +737,10 @@ constructor(
         return result
     }
 
-    private fun buildDoorMask(room: PohRoomRow, rotation: Int = 0): Int {
+    private fun buildDoorMask(room: PohRoomRow): Int {
         var mask = 0
         for (side in room.doorSides) {
-            val rotated = (side + rotation) and 3
-            mask = mask or dirToFlag(rotated)
+            mask = mask or dirToFlag(side)
         }
         return mask
     }
@@ -541,8 +750,12 @@ constructor(
         for (dir in 0..3) {
             val nx = cellX + dirOffsetX(dir)
             val nz = cellZ + dirOffsetZ(dir)
-            if (nx !in 0 until GRID_SIZE || nz !in 0 until GRID_SIZE) continue
-            val packed = getRoom(player, nx, nz, level)
+            val packed =
+                if (nx in 0 until GRID_SIZE && nz in 0 until GRID_SIZE) {
+                    getRoom(player, nx, nz, level)
+                } else {
+                    0
+                }
             if (packed == 0) {
                 if (level < 2) mask = mask or dirToFlag(dir)
                 continue
@@ -571,18 +784,32 @@ constructor(
         with(pohInstance) { enterHouse(buildingMode = true) }
     }
 
+    private suspend fun ProtectedAccess.reopenViewer(fromViewer: Boolean) {
+        if (fromViewer) openViewer(reset = true)
+    }
+
     companion object {
 
         private const val MAX_ROOM_TYPE = 29
 
         /** Rooms a house holds only once; the two menageries count as the same room. */
-        private val SINGLE_ROOMS = listOf(setOf(24, 25), setOf(PohNexus.ROOM_TYPE))
+        private val SINGLE_ROOMS = listOf(setOf(24, 25), setOf(23), setOf(28), setOf(27))
         private val ALL_ROTATIONS = listOf(0, 1, 2, 3)
+
+        internal fun findUniqueRoom(player: Player, room: PohRoomRow): RoomRef? {
+            val group = SINGLE_ROOMS.firstOrNull { room.roomType in it } ?: return null
+            var found: RoomRef? = null
+            forEachRoom(player) { level, cellX, cellZ, roomType, rotation ->
+                if (found == null && roomType in group) {
+                    found = RoomRef(level, cellX, cellZ, roomType, rotation)
+                }
+            }
+            return found
+        }
 
         private const val UNDERGROUND_ONLY = 1
         private const val GROUND_ONLY = 2
 
-        private const val MAX_HOUSE_SIZE = 7
         private const val UNSUPPORTED =
             "You can't build a room that would have no room to support it."
 
@@ -595,11 +822,17 @@ constructor(
 
         internal fun floorRestrictionError(level: Int, roomRow: PohRoomRow): String? {
             if (level == 0) {
-                if (roomRow.floorRestriction != UNDERGROUND_ONLY) return "Only dungeon rooms can be built underground."
+                if (roomRow.floorRestriction != UNDERGROUND_ONLY) {
+                    return "Only dungeon rooms can be built underground."
+                }
                 return null
             }
-            if (roomRow.floorRestriction == UNDERGROUND_ONLY) return "That room can only be built underground."
-            if (level != 1 && roomRow.floorRestriction == GROUND_ONLY) return "That room can only be built on ground level."
+            if (roomRow.floorRestriction == UNDERGROUND_ONLY) {
+                return "That room can only be built underground."
+            }
+            if (level != 1 && roomRow.floorRestriction == GROUND_ONLY) {
+                return "That room can only be built on ground level."
+            }
             return null
         }
 
@@ -630,17 +863,34 @@ constructor(
             }
         }
 
-        private fun houseSizeCheck(player: Player, cellX: Int, cellZ: Int): String? {
+        internal fun maxHouseSize(constructionLevel: Int): Int =
+            when {
+                constructionLevel >= 60 -> 7
+                constructionLevel >= 45 -> 6
+                constructionLevel >= 30 -> 5
+                constructionLevel >= 15 -> 4
+                else -> 3
+            }
+
+        internal fun houseSizeCheck(
+            player: Player,
+            cellX: Int,
+            cellZ: Int,
+            ignore: Collection<RoomRef> = emptyList(),
+        ): String? {
+            val ignored = ignore.map { Triple(it.cellX, it.cellZ, it.level) }.toSet()
             val columns = mutableSetOf(cellX)
             val rows = mutableSetOf(cellZ)
-            forEachRoom(player) { _, x, z, _, _ ->
+            forEachRoom(player) { level, x, z, _, _ ->
+                if (Triple(x, z, level) in ignored) return@forEachRoom
                 columns += x
                 rows += z
             }
+            val maxSize = maxHouseSize(player.baseConstructionLvl)
             return when {
-                columns.max() - columns.min() >= MAX_HOUSE_SIZE ->
+                columns.max() - columns.min() >= maxSize ->
                     "Your house is already the maximum width."
-                rows.max() - rows.min() >= MAX_HOUSE_SIZE ->
+                rows.max() - rows.min() >= maxSize ->
                     "Your house is already the maximum length."
                 else -> null
             }
@@ -660,49 +910,15 @@ constructor(
         private const val MAX_YARD = 9
         private const val MAX_LEVELS = 3
 
-        private val VIEWER_SLOTS =
-            listOf(
-                "component.poh_viewer:01",
-                "component.poh_viewer:02",
-                "component.poh_viewer:03",
-                "component.poh_viewer:04",
-                "component.poh_viewer:05",
-                "component.poh_viewer:06",
-                "component.poh_viewer:07",
-                "component.poh_viewer:08",
-                "component.poh_viewer:09",
-                "component.poh_viewer:10",
-                "component.poh_viewer:11",
-                "component.poh_viewer:12",
-                "component.poh_viewer:13",
-                "component.poh_viewer:14",
-                "component.poh_viewer:15",
-                "component.poh_viewer:16",
-                "component.poh_viewer:17",
-                "component.poh_viewer:18",
-                "component.poh_viewer:19",
-                "component.poh_viewer:20",
-                "component.poh_viewer:21",
-                "component.poh_viewer:22",
-                "component.poh_viewer:23",
-                "component.poh_viewer:24",
-                "component.poh_viewer:25",
-                "component.poh_viewer:26",
-                "component.poh_viewer:27",
-                "component.poh_viewer:28",
-                "component.poh_viewer:29",
-                "component.poh_viewer:30",
-                "component.poh_viewer:31",
-                "component.poh_viewer:32",
-                "component.poh_viewer:33",
-                "component.poh_viewer:34",
-                "component.poh_viewer:35",
-                "component.poh_viewer:36",
-                "component.poh_viewer:37",
-                "component.poh_viewer:38",
-            )
+        private val VIEWER_SLOTS: Map<Int, ComponentType> by lazy {
+            cacheEnum<Int, ComponentType>("poh_viewer_room_slots")
+                .backing
+                .mapNotNull { (slot, component) ->
+                    if (slot > 0 && component != null) slot to component else null
+                }
+                .toMap()
+        }
 
-        private val MAX_ROOM_SLOTS = VIEWER_SLOTS.size
         private const val NEW_ROOM_INDEX = 39
     }
 }

@@ -68,7 +68,10 @@ gives no Construction XP.
 
 Every way to add a room (door hotspot, house viewer, stairs, dungeon entrance) goes through
 `PohRoomPlacement.buildRefusal`, which checks the level, the room limit, rooms a house holds only
-once, the floor, the room below and the size of the house.
+once, the floor, the room below and the size of the house. House size grows with Construction:
+3×3 at level 1, 4×4 at 15, 5×5 at 30, 6×6 at 45 and 7×7 at 60. Picking a unique room that is
+already built offers to move that room instead of refusing. A door-hotspot move charges the
+building fee; a viewer move is free and keeps an indoor menagerie indoor.
 
 ### Where the house is stored
 
@@ -419,6 +422,10 @@ Every viewer action rewrites all seven varbits on `varp.poh_debug`, unconditiona
 `poh_roompos_set` errors with "The menu could not draw room N" past 38, which is the hard ceiling
 on rooms and matches the 24→38 cap.
 
+`component.poh_viewer:portal` ("Go to Portal") closes the viewer and teleports the owner to the
+house spawn in the arrival garden. `poh_viewer_selecteddoors` is the room's unrotated door mask;
+`[proc,poh_viewer_sideupdate]` applies `poh_viewer_rot` itself.
+
 ## What comes from the cache
 
 Data precedence is cache → rsprox captures → wiki, and anything the cache holds is read from it
@@ -517,7 +524,9 @@ larder reads 3,840 instead of 480).
 - The jewellery box takes everyone to the Fortis Colosseum. It should need the Hero title, which can't
   be earned yet.
 - The host can send all guests out, but not a single one, and can't lock the house.
-- A second menagerie or portal nexus is refused. Live offers to move the room instead.
+- A second menagerie, costume room, portal nexus or achievement gallery offers to move the
+  existing room. Indoor and outdoor menageries count as the same room; furniture is remapped by
+  hotspot when a door hotspot swaps the type.
 - Texts nothing could confirm are marked `UNVERIFIED` in the code.
 - The trophy hall, bookcase, scrying pool and house board all have recordings in the archive (see
   `poh-search.json`) but have not been checked against our implementation yet.

@@ -30,22 +30,6 @@ object PohVars {
     private const val ENTRY_COORD_VARP = "varp.poh_entry_coord"
 }
 
-object PohRoomGrid {
-    private const val TYPE_SHIFT = 28
-    private const val POSITION_SHIFT = 14
-    private const val POSITION_MASK = (1 shl 14) - 1
-    private const val ROTATION_MASK = (1 shl 14) - 1
-
-    fun encode(gridPosition: Int, roomType: Int, rotation: Int): Int {
-        return (roomType shl TYPE_SHIFT) or (gridPosition shl POSITION_SHIFT) or rotation
-    }
-
-    fun decodeRoomType(encoded: Int): Int = encoded ushr TYPE_SHIFT
-    fun decodeGridPosition(encoded: Int): Int = (encoded ushr POSITION_SHIFT) and POSITION_MASK
-    fun decodeRotation(encoded: Int): Int = encoded and ROTATION_MASK
-    fun isEmpty(encoded: Int): Boolean = encoded == 0
-}
-
 object PohFurniturePacking {
     private const val GRID_X_BITS = 3
     private const val GRID_Z_BITS = 3
@@ -116,54 +100,6 @@ object PohFurniturePacking {
         }
 
         result[0] = int3Bits
-        return result
-    }
-
-    fun unpackGridX(int3: Int): Int = (int3 ushr GRID_X_OFFSET) and ((1 shl GRID_X_BITS) - 1)
-    fun unpackGridZ(int3: Int): Int = (int3 ushr GRID_Z_OFFSET) and ((1 shl GRID_Z_BITS) - 1)
-    fun unpackLevel(int3: Int): Int = (int3 ushr LEVEL_OFFSET) and ((1 shl LEVEL_BITS) - 1)
-    fun unpackRotation(int3: Int): Int = (int3 ushr ROTATION_OFFSET) and ((1 shl ROTATION_BITS) - 1)
-    fun unpackRoomType(int3: Int): Int = (int3 ushr ROOM_TYPE_OFFSET) and ((1 shl ROOM_TYPE_BITS) - 1)
-
-    fun unpackFurniture(int3: Int, int4: Int, int5: Int): IntArray {
-        var i3 = int3
-        var i4 = int4
-        if (i4 and (1 shl 30) != 0) {
-            i3 = i3 or (1 shl 31)
-            i4 = i4 and (1 shl 30).inv()
-        }
-
-        val result = IntArray(MAX_HOTSPOTS)
-        var bitPos3 = HEADER_BITS
-        var bitPos4 = 0
-        var bitPos5 = 0
-
-        for (i in 0 until MAX_HOTSPOTS) {
-            var value = 0
-            val bitsFromInt3 = HOTSPOT_BITS_FROM_INT3[i]
-            val bitsFromInt4 = HOTSPOT_BITS_FROM_INT4[i]
-            val bitsFromInt5 = HOTSPOT_BITS_FROM_INT5[i]
-
-            for (b in 0 until bitsFromInt3) {
-                if ((i3 ushr bitPos3) and 1 == 1) {
-                    value = value or (1 shl b)
-                }
-                bitPos3++
-            }
-            for (b in bitsFromInt3 until bitsFromInt3 + bitsFromInt4) {
-                if ((i4 ushr bitPos4) and 1 == 1) {
-                    value = value or (1 shl b)
-                }
-                bitPos4++
-            }
-            for (b in bitsFromInt3 + bitsFromInt4 until bitsFromInt3 + bitsFromInt4 + bitsFromInt5) {
-                if ((int5 ushr bitPos5) and 1 == 1) {
-                    value = value or (1 shl b)
-                }
-                bitPos5++
-            }
-            result[i] = value
-        }
         return result
     }
 

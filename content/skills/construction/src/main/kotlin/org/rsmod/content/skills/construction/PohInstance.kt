@@ -1,6 +1,5 @@
 package org.rsmod.content.skills.construction
 
-import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
@@ -42,7 +41,6 @@ constructor(
     private val playerList: PlayerList,
     private val followers: PetFollowers,
 ) {
-    private val logger = InlineLogger()
     private val enterListeners = mutableListOf<(Player) -> Unit>()
     private val sessions = HouseSessions { region ->
         regionRepo.unprotect(region)
@@ -533,6 +531,8 @@ constructor(
             player.pohEntryCoord = null
             if (coords == null || RegionRegistry.inWorkingArea(coords)) RIMMINGTON_PORTAL else coords
         }
+
+    fun portalCoords(owner: Player, region: Region): CoordGrid = houseSpawnCoords(owner, region)
 
     private fun houseSpawnCoords(owner: Player, region: Region): CoordGrid {
         val garden = arrivalGarden(owner)
