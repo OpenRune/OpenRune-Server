@@ -687,3 +687,14 @@ construction_multi_tile_poh_leaguehall_rug_trailblazer_21 = 60291
 construction_multi_tile_poh_leaguehall_rug_trailblazer_22 = 60290
 construction_multi_tile_poh_leaguehall_rug_trailblazer_23 = 60289
 construction_multi_tile_poh_leaguehall_rug_trailblazer_24 = 60288
+
+[gamevals.mesanim]
+poh_kbd_happy = 64800
+poh_kbd_sad = 64801
+poh_kbd_quizzical = 64802
+poh_kbd_idle = 64803
+poh_kq_angry = 64804
+poh_kq_laugh = 64805
+poh_kq_happy = 64806
+poh_kq_idle = 64807
+poh_hydra_talk = 64808

@@ -12,6 +12,8 @@ construction_xp = "INT"
 stat = "STAT"
 # The experience in each of the other skills.
 stat_xp = "INT"
+# Who speaks for a head, in the order of its furniture.
+chathead = "NPC"
 
 [[dbrow.construction_trophy_crawlinghand]]
 line = 0
@@ -25,6 +27,11 @@ furniture = [
 construction_xp = 31
 stat = ["stat.slayer"]
 stat_xp = 261
+chathead = [
+  "npc.poh_mounted_crawlinghand_teak",
+  "npc.poh_mounted_crawlinghand_mahogany",
+  "npc.poh_mounted_crawlinghand_gilded",
+]
 
 [[dbrow.construction_trophy_cockatrice]]
 line = 1
@@ -38,6 +45,11 @@ furniture = [
 construction_xp = 44
 stat = ["stat.slayer"]
 stat_xp = 294
+chathead = [
+  "npc.poh_mounted_cockatrice_teak",
+  "npc.poh_mounted_cockatrice_mahogany",
+  "npc.poh_mounted_cockatrice_gilded",
+]
 
 [[dbrow.construction_trophy_basilisk]]
 line = 2
@@ -51,6 +63,11 @@ furniture = [
 construction_xp = 63
 stat = ["stat.slayer"]
 stat_xp = 343
+chathead = [
+  "npc.poh_mounted_basilisk_teak",
+  "npc.poh_mounted_basilisk_mahogany",
+  "npc.poh_mounted_basilisk_gilded",
+]
 
 [[dbrow.construction_trophy_kurask]]
 line = 3
@@ -60,6 +77,7 @@ furniture = ["dbrow.poh_trophy_kurask", "dbrow.poh_trophy_kurask_gilded"]
 construction_xp = 77
 stat = ["stat.slayer"]
 stat_xp = 657
+chathead = ["npc.poh_mounted_kurask_mahogany", "npc.poh_mounted_kurask_gilded"]
 
 [[dbrow.construction_trophy_abyssal]]
 line = 4
@@ -69,6 +87,10 @@ furniture = ["dbrow.poh_trophy_abyssal", "dbrow.poh_trophy_abyssal_gilded"]
 construction_xp = 109
 stat = ["stat.slayer"]
 stat_xp = 889
+chathead = [
+  "npc.poh_mounted_abyssaldemon_mahogany",
+  "npc.poh_mounted_abyssaldemon_gilded",
+]
 
 [[dbrow.construction_trophy_kbd]]
 line = 5
@@ -78,6 +100,7 @@ furniture = ["dbrow.poh_trophy_kbd"]
 construction_xp = 223
 stat = ["stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic"]
 stat_xp = 200
+chathead = ["npc.poh_mounted_kbd_middle"]
 
 [[dbrow.construction_trophy_kalphitequeen]]
 line = 6
@@ -90,6 +113,7 @@ furniture = ["dbrow.poh_trophy_kalphitequeen"]
 construction_xp = 223
 stat = ["stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic"]
 stat_xp = 200
+chathead = ["npc.poh_mounted_kq"]
 
 [[dbrow.construction_trophy_vorkath]]
 line = 7
@@ -99,6 +123,7 @@ furniture = ["dbrow.poh_trophy_vorkath"]
 construction_xp = 223
 stat = ["stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic"]
 stat_xp = 200
+chathead = ["npc.poh_mounted_vorkath"]
 
 [[dbrow.construction_trophy_alchemical_hydra]]
 line = 8
@@ -108,6 +133,7 @@ furniture = ["dbrow.poh_trophy_alchemical_hydra_head"]
 construction_xp = 223
 stat = ["stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic"]
 stat_xp = 200
+chathead = ["npc.poh_mounted_hydra"]
 
 [[dbrow.construction_trophy_bass]]
 line = 9

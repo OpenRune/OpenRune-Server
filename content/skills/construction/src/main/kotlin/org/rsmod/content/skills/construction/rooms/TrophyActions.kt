@@ -6,15 +6,21 @@ import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.content.skills.construction.PohDefinitions
+import org.rsmod.content.skills.construction.rooms.heads.MountedHeads
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class TrophyActions @Inject constructor(private val menu: TrophyMenu) : PluginScript() {
+class TrophyActions
+@Inject
+constructor(private val menu: TrophyMenu, private val heads: MountedHeads) : PluginScript() {
 
     override fun ScriptContext.startup() {
-        for (display in Trophies.all()) {
-            val loc = checkNotNull(PohDefinitions.resolveBuiltLoc(display)) { display.name }
+        for (furniture in Trophies.all()) {
+            val loc = checkNotNull(PohDefinitions.resolveBuiltLoc(furniture)) { furniture.name }
             onProtectedEvent<LocEvents.Op2>(loc.id) { with(menu) { openTrophies(it.loc.coords) } }
+            val display = Trophies.displayOf(furniture)
+            if (display?.trophy?.chathead.isNullOrEmpty()) continue
+            onProtectedEvent<LocEvents.Op1>(loc.id) { with(heads) { talkTo(it.loc, display) } }
         }
         for (component in TrophyMenu.TIER_COMPONENTS) {
             onIfModalButton(component) {
