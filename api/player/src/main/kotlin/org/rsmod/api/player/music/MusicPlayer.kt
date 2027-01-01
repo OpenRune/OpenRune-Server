@@ -7,6 +7,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.music.Music
 import org.rsmod.api.music.MusicRepository
 import org.rsmod.api.player.chatMesColorTag
+import org.rsmod.api.player.hook.MusicUnlockMessageHook
 import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
@@ -22,7 +23,12 @@ import org.rsmod.game.entity.Player
 
 public class MusicPlayer
 @Inject
-internal constructor(private val random: GameRandom, private val repo: MusicRepository) {
+internal constructor(
+    private val random: GameRandom,
+    private val repo: MusicRepository,
+    private val unlockMessageHooks: Set<@JvmSuppressWildcards MusicUnlockMessageHook> =
+        emptySet(),
+) {
     private var Player.playMode by enumVarp<MusicPlayMode>("varp.musicplay")
     private val Player.areaMode by enumVarBit<MusicAreaMode>("varbit.music_area_mode")
     private var Player.selectedPlaylist by intVarBit("varbit.music_current_playlist")
@@ -41,9 +47,6 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     private var Player.currentTrack by intVarp("varp.music_current_track")
     private var Player.musicPlaylist by intVarp("varp.music_playlist")
     private var Player.unlockMessageDisabled by boolVarBit("varbit.music_unlock_text_toggle")
-    private var Player.unlockMessagesSuppressed by
-        boolVarBit("varbit.music_unlock_text_suppressed")
-    private var Player.tutorialStage by intVarp("varp.tutorial")
 
     private var Player.currentTrackRow by intVarp("varp.music_current_track")
     private var Player.lastTrackRow by intVarp("varp.music_last_track")
@@ -171,10 +174,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     private fun Player.sendUnlockMessage(music: Music) {
-        if (unlockMessageDisabled ||
-            unlockMessagesSuppressed ||
-            tutorialStage in TUTORIAL_START until TUTORIAL_LEFT_ISLAND
-        ) {
+        if (unlockMessageDisabled || unlockMessageHooks.any { it.suppress(this, music) }) {
             return
         }
         val color = chatMesColorTag(opaque = "e00a19", transparent = "ff3045")
@@ -334,7 +334,5 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         private const val NOW_PLAYING_SCRIPT =
             "clientscript.[clientscript,music_now_playing_text]"
         private const val NO_TRACK_ROW: Int = -1
-        private const val TUTORIAL_START: Int = 1
-        private const val TUTORIAL_LEFT_ISLAND: Int = 1000
     }
 }

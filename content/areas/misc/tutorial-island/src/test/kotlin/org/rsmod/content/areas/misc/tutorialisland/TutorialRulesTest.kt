@@ -3,6 +3,7 @@ package org.rsmod.content.areas.misc.tutorialisland
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -11,6 +12,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.invtx.invAdd
+import org.rsmod.api.music.Music
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.testing.GameTestState
@@ -450,6 +452,21 @@ class TutorialRulesTest {
             assertEquals(12, player.vars["varbit.tutorial_last_hint_id"])
             assertEquals(1, player.vars["varbit.music_unlock_text_suppressed"])
             assertTrue(player.vars["varp.tutorial_island_temp2"] != 0)
+        }
+
+    @Test
+    fun GameTestState.`tutorial music unlock hook suppresses island and marked messages`() =
+        runInjectedGameTest(TutorialMusicUnlockHook::class) { hook ->
+            val music = mockk<Music>()
+
+            player.tutorialStage = TutorialStage.START
+            assertTrue(hook.suppress(player, music))
+
+            player.tutorialStage = TutorialStage.LEFT_ISLAND
+            assertFalse(hook.suppress(player, music))
+
+            player.musicUnlockTextSuppressed = true
+            assertTrue(hook.suppress(player, music))
         }
 
     @Test

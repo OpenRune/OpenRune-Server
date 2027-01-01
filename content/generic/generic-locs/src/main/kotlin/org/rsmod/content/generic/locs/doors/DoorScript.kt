@@ -21,6 +21,7 @@ constructor(
     private val locRepo: LocRepository,
     private val hooks: Set<@JvmSuppressWildcards DoorGateHook> = emptySet(),
 ) : PluginScript() {
+    private val swingThroughParam = param<Boolean>("door_swing_through")
     private val openDuration = param<Int>("door_open_duration")
 
     override fun ScriptContext.startup() {
@@ -34,12 +35,64 @@ constructor(
                 return
             }
         }
+        if (type.param(swingThroughParam)) {
+            openSwingThrough(closed, type)
+        } else {
+            openLegacy(closed, type)
+        }
+        hooks.forEach { it.afterOpen(this, closed, type) }
+    }
+
+    private suspend fun ProtectedAccess.openSwingThrough(
+        closed: BoundLocInfo,
+        type: ObjectServerType,
+    ) {
         val duration = type.paramOrNull(openDuration) ?: DoorConstants.DURATION
         val sound = type.param(params.opensound)
         val openedLoc = type.param(params.next_loc_stage)
 
         swingThrough(locRepo, closed, openedLoc.internalName, sound, openTicks = duration)
-        hooks.forEach { it.afterOpen(this, closed, type) }
+    }
+
+    private suspend fun ProtectedAccess.openLegacy(closed: BoundLocInfo, type: ObjectServerType) {
+        val sound = type.param(params.opensound)
+        soundSynth(sound)
+
+        val openedLoc = type.param(params.next_loc_stage)
+        val openedAngle = closed.openAngle()
+        val openedCoords = closed.openCoords()
+
+        val stepAway = closed.openStepAway(openedCoords)
+        if (coords == openedCoords && stepAway != CoordGrid.NULL) {
+            teleport(stepAway)
+            delay(2)
+        }
+
+        locRepo.del(closed, DoorConstants.DURATION)
+        locRepo.add(
+            openedCoords,
+            openedLoc.internalName,
+            DoorConstants.DURATION,
+            openedAngle,
+            closed.shape,
+        )
+    }
+
+    private fun BoundLocInfo.openAngle(): LocAngle = turnAngle(rotations = 1)
+
+    private fun BoundLocInfo.openCoords(): CoordGrid =
+        DoorTranslations.translateOpen(coords, shape, angle)
+
+    private fun BoundLocInfo.openStepAway(openedCoords: CoordGrid): CoordGrid {
+        if (shape != LocShape.WallDiagonal) {
+            return CoordGrid.NULL
+        }
+        return when (angle) {
+            LocAngle.West -> openedCoords.translateX(-1)
+            LocAngle.North -> openedCoords.translateZ(1)
+            LocAngle.East -> openedCoords.translateX(1)
+            LocAngle.South -> openedCoords.translateZ(-1)
+        }
     }
 
     private suspend fun ProtectedAccess.closeDoor(closed: BoundLocInfo, type: ObjectServerType) {

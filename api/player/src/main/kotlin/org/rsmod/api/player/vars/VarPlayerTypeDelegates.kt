@@ -88,7 +88,7 @@ public fun boolVarBit(varBit: String): VariableTypeIntBitsDelegate<Boolean> =
 
 public fun typeCoordVarBit(internal: String): VariableTypeIntBitsDelegate<CoordGrid> {
 
-    val varBit: VarBitType = ServerCacheManager.getVarbit(internal) ?: error("Varbit $internal not found")
+    val varBit : VarBitType = ServerCacheManager.getVarbit(internal)?: error("Varbit $internal not found")
 
     val requiredBits = CoordGrid.LEVEL_BIT_COUNT + CoordGrid.X_BIT_COUNT + CoordGrid.Z_BIT_COUNT
     val availableBits = varBit.bits.last - varBit.bits.first
@@ -136,8 +136,8 @@ public inline fun <reified V> enumVarBitOrNull(
 /* Delegate implementations */
 public class VariableIntDelegate(private val internal: String) {
 
-    private val varp: VarpServerType
-        get() = ServerCacheManager.getVarp(internal) ?: error("Varp $internal not found")
+    private val varp : VarpServerType
+        get() = ServerCacheManager.getVarp(internal)?: error("Varp $internal not found")
 
     public operator fun getValue(thisRef: Player, property: KProperty<*>): Int {
         return thisRef.vars[varp]
@@ -162,8 +162,8 @@ public class VariableTypeIntDelegate<T>(
     public val fromType: (T) -> Int,
 ) {
 
-    private val varp: VarpServerType
-        get() = ServerCacheManager.getVarp(internal) ?: error("Varp $internal not found")
+    private val varp : VarpServerType
+        get() = ServerCacheManager.getVarp(internal)?: error("Varp $internal not found")
 
     public operator fun getValue(thisRef: Player, property: KProperty<*>): T {
         val varValue = thisRef.vars[varp]
@@ -196,8 +196,8 @@ public class VariableTypeIntDelegate<T>(
 
 public class VariableIntBitsDelegate(private val internal: String) {
 
-    private val varbit: VarBitType
-        get() = ServerCacheManager.getVarbit(internal) ?: error("Varbit $internal not found")
+    private val varbit : VarBitType
+        get() = ServerCacheManager.getVarbit(internal)?: error("Varbit $internal not found")
 
     private val baseVar: VarpServerType
         get() = varbit.baseVar
@@ -234,8 +234,9 @@ public class VariableTypeIntBitsDelegate<T>(
     public val fromType: (T) -> Int,
 ) {
 
-    private val varbit: VarBitType
-        get() = ServerCacheManager.getVarbit(internal) ?: error("Varbit $internal not found")
+    private val varbit : VarBitType
+        get() = ServerCacheManager.getVarbit(internal)?: error("Varbit $internal not found")
+
 
     private val baseVar: VarpServerType
         get() = varbit.baseVar
@@ -272,8 +273,8 @@ public class VariableTypeIntBitsDelegate<T>(
 
 public class VariableStringDelegate(private val internal: String) {
 
-    private val varp: VarpServerType
-        get() = ServerCacheManager.getVarp(internal) ?: error("Varp $internal not found")
+    private val varp : VarpServerType
+        get() = ServerCacheManager.getVarp(internal)?: error("Varp $internal not found")
 
     public operator fun getValue(thisRef: Player, property: KProperty<*>): String? {
         return thisRef.strVars[varp]
@@ -298,8 +299,9 @@ public class VariableTypeStringDelegate<T>(
     public val fromType: (T) -> String,
 ) {
 
-    private val varp: VarpServerType
-        get() = ServerCacheManager.getVarp(internal) ?: error("Varp $internal not found")
+    private val varp : VarpServerType
+        get() = ServerCacheManager.getVarp(internal)?: error("Varp $internal not found")
+
 
     public operator fun getValue(thisRef: Player, property: KProperty<*>): T {
         val varValue = thisRef.strVars[varp]

@@ -19,7 +19,7 @@ data class StatType(
     val gameval: String
         get() = RSCM.getReverseMapping(RSCMType.STAT, id)
 
-    val internalName: String
+    val internalName : String
         get() = gameval
 }
 

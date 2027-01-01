@@ -61,4 +61,5 @@ public object BaseMesAnims {
 
     public val angry: MesAnimType
         get() = mesanim("mesanim.angry")
+
 }

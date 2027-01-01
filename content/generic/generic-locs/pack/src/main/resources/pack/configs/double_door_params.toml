@@ -18,6 +18,13 @@ type = "INT"
 isMembers = true
 
 [[params]]
+id = "param.door_swing_through"
+isServerOnly = true
+type = "BOOLEAN"
+defaultInt = 0
+isMembers = true
+
+[[params]]
 id = "param.door_open_duration"
 isServerOnly = true
 type = "INT"

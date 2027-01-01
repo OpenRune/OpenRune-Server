@@ -29,6 +29,7 @@ constructor(
     private val locRepo: LocRepository,
     private val hooks: Set<@JvmSuppressWildcards DoorGateHook> = emptySet(),
 ) : PluginScript() {
+    private val swingThroughParam = param<Boolean>("door_swing_through")
     private val openDuration = param<Int>("door_open_duration")
     private val openOffsetX = param<Int>("gate_open_offset_x")
     private val openOffsetZ = param<Int>("gate_open_offset_z")
@@ -47,6 +48,20 @@ constructor(
                 return
             }
         }
+        if (type.param(swingThroughParam)) {
+            openLeftGateSwingThrough(left, type)
+        } else {
+            openLeftGateLegacy(left, type)
+        }
+        for (hook in hooks) {
+            hook.afterOpen(this, left, type)
+        }
+    }
+
+    private suspend fun ProtectedAccess.openLeftGateSwingThrough(
+        left: BoundLocInfo,
+        type: ObjectServerType,
+    ) {
         val duration = type.paramOrNull(openDuration) ?: GateConstants.DURATION
         val sound = type.param(params.opensound)
 
@@ -61,8 +76,47 @@ constructor(
             soundSynth(sound)
             openGatePair(left.toInfo(), right, duration)
         }
-        for (hook in hooks) {
-            hook.afterOpen(this, left, type)
+    }
+
+    private fun ProtectedAccess.openLeftGateLegacy(left: BoundLocInfo, type: ObjectServerType) {
+        val sound = type.param(params.opensound)
+        soundSynth(sound)
+
+        val right =
+            locRepo.findExact(
+                coords = left.coords + leftGateRightPair(left.shape, left.angle),
+                content = "content.closed_right_picketgate",
+                shape = left.shape,
+            )
+
+        left.let { locRepo.del(it, GateConstants.DURATION) }
+        right?.let { locRepo.del(it, GateConstants.DURATION) }
+
+        left.let {
+            val openedLoc = type.param(params.next_loc_stage)
+            val openedTranslation = leftGateOpen(it.shape, it.angle)
+            val openedCoords = it.coords + openedTranslation
+            val openedAngle = it.turnAngle(rotations = 3)
+            locRepo.add(
+                openedCoords,
+                openedLoc.internalName,
+                GateConstants.DURATION,
+                openedAngle,
+                it.shape,
+            )
+        }
+        right?.let {
+            val openedLoc = locParamOrNull(it, params.next_loc_stage) ?: return
+            val openedTranslation = rightGateOpen(it.shape, it.angle)
+            val openedCoords = it.coords + openedTranslation
+            val openedAngle = it.turnAngle(rotations = 3)
+            locRepo.add(
+                openedCoords,
+                openedLoc.internalName,
+                GateConstants.DURATION,
+                openedAngle,
+                it.shape,
+            )
         }
     }
 
@@ -72,6 +126,20 @@ constructor(
                 return
             }
         }
+        if (type.param(swingThroughParam)) {
+            openRightGateSwingThrough(right, type)
+        } else {
+            openRightGateLegacy(right, type)
+        }
+        for (hook in hooks) {
+            hook.afterOpen(this, right, type)
+        }
+    }
+
+    private suspend fun ProtectedAccess.openRightGateSwingThrough(
+        right: BoundLocInfo,
+        type: ObjectServerType,
+    ) {
         val duration = type.paramOrNull(openDuration) ?: GateConstants.DURATION
         val sound = type.param(params.opensound)
 
@@ -86,8 +154,47 @@ constructor(
             soundSynth(sound)
             openGatePair(left, right.toInfo(), duration)
         }
-        for (hook in hooks) {
-            hook.afterOpen(this, right, type)
+    }
+
+    private fun ProtectedAccess.openRightGateLegacy(right: BoundLocInfo, type: ObjectServerType) {
+        val sound = type.param(params.opensound)
+        soundSynth(sound)
+
+        val left =
+            locRepo.findExact(
+                coords = right.coords - leftGateRightPair(right.shape, right.angle),
+                content = "content.closed_left_picketgate",
+                shape = right.shape,
+            )
+
+        left?.let { locRepo.del(it, GateConstants.DURATION) }
+        right.let { locRepo.del(it, GateConstants.DURATION) }
+
+        left?.let {
+            val openedLoc = locParamOrNull(it, params.next_loc_stage) ?: return@let
+            val openedTranslation = leftGateOpen(it.shape, it.angle)
+            val openedCoords = it.coords + openedTranslation
+            val openedAngle = it.turnAngle(rotations = 3)
+            locRepo.add(
+                openedCoords,
+                openedLoc.internalName,
+                GateConstants.DURATION,
+                openedAngle,
+                it.shape,
+            )
+        }
+        right.let {
+            val openedLoc = type.param(params.next_loc_stage)
+            val openedTranslation = rightGateOpen(it.shape, it.angle)
+            val openedCoords = it.coords + openedTranslation
+            val openedAngle = it.turnAngle(rotations = 3)
+            locRepo.add(
+                openedCoords,
+                openedLoc.internalName,
+                GateConstants.DURATION,
+                openedAngle,
+                it.shape,
+            )
         }
     }
 
@@ -107,6 +214,17 @@ constructor(
     }
 
     private fun ProtectedAccess.closeLeftGate(left: BoundLocInfo, type: ObjectServerType) {
+        if (type.param(swingThroughParam)) {
+            closeLeftGateSwingThrough(left, type)
+        } else {
+            closeLeftGateLegacy(left, type)
+        }
+    }
+
+    private fun ProtectedAccess.closeLeftGateSwingThrough(
+        left: BoundLocInfo,
+        type: ObjectServerType,
+    ) {
         val sound = type.param(params.closesound)
         soundSynth(sound)
 
@@ -120,7 +238,60 @@ constructor(
         closeGatePair(left.toInfo(), right)
     }
 
+    private fun ProtectedAccess.closeLeftGateLegacy(left: BoundLocInfo, type: ObjectServerType) {
+        val sound = type.param(params.closesound)
+        soundSynth(sound)
+
+        val right =
+            locRepo.findExact(
+                coords = left.coords + leftGateRightPair(left.shape, left.angle),
+                content = "content.opened_right_picketgate",
+                shape = left.shape,
+            )
+
+        left.let { locRepo.del(it, GateConstants.DURATION) }
+        right?.let { locRepo.del(it, GateConstants.DURATION) }
+
+        left.let {
+            val closedLoc = type.param(params.next_loc_stage)
+            val closedTranslation = leftGateClose(it.shape, it.angle)
+            val closedCoords = it.coords + closedTranslation
+            val closedAngle = it.turnAngle(rotations = -3)
+            locRepo.add(
+                closedCoords,
+                closedLoc.internalName,
+                GateConstants.DURATION,
+                closedAngle,
+                it.shape,
+            )
+        }
+        right?.let {
+            val closedLoc = locParamOrNull(it, params.next_loc_stage) ?: return
+            val closedTranslation = rightGateClose(it.shape, it.angle)
+            val closedCoords = it.coords + closedTranslation
+            val closedAngle = it.turnAngle(rotations = -3)
+            locRepo.add(
+                closedCoords,
+                closedLoc.internalName,
+                GateConstants.DURATION,
+                closedAngle,
+                it.shape,
+            )
+        }
+    }
+
     private fun ProtectedAccess.closeRightGate(right: BoundLocInfo, type: ObjectServerType) {
+        if (type.param(swingThroughParam)) {
+            closeRightGateSwingThrough(right, type)
+        } else {
+            closeRightGateLegacy(right, type)
+        }
+    }
+
+    private fun ProtectedAccess.closeRightGateSwingThrough(
+        right: BoundLocInfo,
+        type: ObjectServerType,
+    ) {
         val sound = type.param(params.closesound)
         soundSynth(sound)
 
@@ -132,6 +303,48 @@ constructor(
             )
 
         closeGatePair(left, right.toInfo())
+    }
+
+    private fun ProtectedAccess.closeRightGateLegacy(right: BoundLocInfo, type: ObjectServerType) {
+        val sound = type.param(params.closesound)
+        soundSynth(sound)
+
+        val left =
+            locRepo.findExact(
+                coords = right.coords - leftGateRightPair(right.shape, right.angle),
+                content = "content.opened_left_picketgate",
+                shape = right.shape,
+            )
+
+        left?.let { locRepo.del(it, GateConstants.DURATION) }
+        right.let { locRepo.del(it, GateConstants.DURATION) }
+
+        left?.let {
+            val openedLoc = locParamOrNull(it, params.next_loc_stage) ?: return@let
+            val openedTranslation = leftGateClose(it.shape, it.angle)
+            val openedCoords = it.coords + openedTranslation
+            val openedAngle = it.turnAngle(rotations = -3)
+            locRepo.add(
+                openedCoords,
+                openedLoc.internalName,
+                GateConstants.DURATION,
+                openedAngle,
+                it.shape,
+            )
+        }
+        right.let {
+            val openedLoc = type.param(params.next_loc_stage)
+            val openedTranslation = rightGateClose(it.shape, it.angle)
+            val openedCoords = it.coords + openedTranslation
+            val openedAngle = it.turnAngle(rotations = -3)
+            locRepo.add(
+                openedCoords,
+                openedLoc.internalName,
+                GateConstants.DURATION,
+                openedAngle,
+                it.shape,
+            )
+        }
     }
 
     private fun ProtectedAccess.closeGatePair(left: LocInfo?, right: LocInfo?) {

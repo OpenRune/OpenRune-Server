@@ -4,6 +4,7 @@ inherit = "loc.newbie_door1"
 contentGroup = "content.closed_single_door"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
 "param.door_open_duration" = 3
@@ -14,6 +15,7 @@ inherit = "loc.newbie_door2"
 contentGroup = "content.closed_single_door"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
 "param.door_open_duration" = 3
@@ -24,6 +26,7 @@ inherit = "loc.newbie_door3"
 contentGroup = "content.closed_single_door"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
 "param.door_open_duration" = 3
@@ -34,6 +37,7 @@ inherit = "loc.newbie_door4"
 contentGroup = "content.closed_single_door"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
 "param.door_open_duration" = 3
@@ -44,6 +48,7 @@ inherit = "loc.newbie_door6"
 contentGroup = "content.closed_single_door"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
 "param.door_open_duration" = 3
@@ -54,6 +59,7 @@ inherit = "loc.newbie_door7"
 contentGroup = "content.closed_single_door"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
 "param.door_open_duration" = 2
@@ -64,6 +70,7 @@ inherit = "loc.newbie_door8"
 contentGroup = "content.closed_single_door"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inactivepoordoor"
 "param.opensound" = "synth.door_open"
 "param.door_open_duration" = 3
@@ -74,6 +81,7 @@ inherit = "loc.newbiegateclosedl2"
 contentGroup = "content.closed_left_picketgate"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inactivefencegate_l"
 "param.opensound" = "synth.gate_open"
 "param.door_open_duration" = 3
@@ -87,6 +95,7 @@ inherit = "loc.newbiegateclosedr2"
 contentGroup = "content.closed_right_picketgate"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inactivefencegate_r"
 "param.opensound" = "synth.gate_open"
 "param.door_open_duration" = 3
@@ -100,6 +109,7 @@ inherit = "loc.newbiedoor4l"
 contentGroup = "content.closed_left_picketgate"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inacmetalgateopenl"
 "param.opensound" = "synth.iron_door_open"
 "param.door_open_duration" = 3
@@ -113,6 +123,7 @@ inherit = "loc.newbiedoor4r"
 contentGroup = "content.closed_right_picketgate"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inacmetalgateopenl"
 "param.opensound" = "synth.iron_door_open"
 "param.door_open_duration" = 3
@@ -126,6 +137,7 @@ inherit = "loc.newbiedoor5_l"
 contentGroup = "content.closed_left_picketgate"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inacmetalgateopenl"
 "param.opensound" = "synth.iron_door_open"
 "param.door_open_duration" = 3
@@ -139,6 +151,7 @@ inherit = "loc.newbiedoor5_r"
 contentGroup = "content.closed_right_picketgate"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.inacmetalgateopenr"
 "param.opensound" = "synth.iron_door_open"
 "param.door_open_duration" = 3
@@ -152,6 +165,7 @@ inherit = "loc.inactivefencegate_l"
 contentGroup = "content.opened_left_picketgate"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.newbiegateclosedl2"
 "param.closesound" = "synth.door_close"
 
@@ -161,6 +175,7 @@ inherit = "loc.inactivefencegate_r"
 contentGroup = "content.opened_right_picketgate"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.newbiegateclosedr2"
 "param.closesound" = "synth.door_close"
 
@@ -170,6 +185,7 @@ inherit = "loc.inacmetalgateopenl"
 contentGroup = "content.opened_left_picketgate"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.newbiedoor4l"
 "param.closesound" = "synth.door_close"
 
@@ -179,5 +195,6 @@ inherit = "loc.inacmetalgateopenr"
 contentGroup = "content.opened_right_picketgate"
 
 [object.params]
+"param.door_swing_through" = true
 "param.next_loc_stage" = "loc.newbiedoor5_r"
 "param.closesound" = "synth.door_close"

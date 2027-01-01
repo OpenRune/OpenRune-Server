@@ -12,6 +12,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.music.MusicRepository
+import org.rsmod.api.player.hook.MusicUnlockMessageHook
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.table.MusicModernRow
@@ -76,8 +77,10 @@ class MusicPlayerTest {
     }
 
     @Test
-    fun `unlock messages respect the disabled toggle and tutorial suppression`() {
-        val f = Fixture(MusicPlayMode.Random)
+    fun `unlock messages respect the disabled toggle and suppression hooks`() {
+        var suppress = false
+        val hook = MusicUnlockMessageHook { _, _ -> suppress }
+        val f = Fixture(MusicPlayMode.Random, setOf(hook))
         val (first, second) = f.unlockable.take(2)
 
         f.set("varbit.music_unlock_text_toggle", 0)
@@ -86,7 +89,7 @@ class MusicPlayerTest {
         val sent = f.client.mapOf<MessageGame, String> { it.message }
         assertTrue(sent.any { it.contains(first.displayname) })
 
-        f.set("varbit.music_unlock_text_suppressed", 1)
+        suppress = true
         f.client.clearOutgoing()
         f.musicPlayer.unlock(f.player, second)
         val suppressed = f.client.mapOf<MessageGame, String> { it.message }
@@ -158,11 +161,14 @@ class MusicPlayerTest {
         assertTrue(muted.client.hasNone<MidiSongV2>())
     }
 
-    private class Fixture(mode: MusicPlayMode) {
+    private class Fixture(
+        mode: MusicPlayMode,
+        unlockMessageHooks: Set<MusicUnlockMessageHook> = emptySet(),
+    ) {
         val random = FixedRandom(0)
         val client = CaptureClient()
         val player = Player(client = client)
-        val musicPlayer = MusicPlayer(random, repo)
+        val musicPlayer = MusicPlayer(random, repo, unlockMessageHooks)
         val unlockable = MusicRow.all().filter { repo.forRow(it)?.canUnlock == true }
 
         init {

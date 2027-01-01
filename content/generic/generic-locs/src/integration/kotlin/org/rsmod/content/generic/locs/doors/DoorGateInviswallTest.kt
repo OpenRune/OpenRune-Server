@@ -42,6 +42,37 @@ class DoorGateInviswallTest {
         }
 
     @Test
+    fun GameTestState.`single door keeps legacy open and close behaviour by default`() =
+        runGameTest(DoorScript::class) {
+            val closed =
+                placeMapLoc(
+                    LEGACY_DOOR_TILE,
+                    "loc.poordoor",
+                    LocShape.WallStraight,
+                    LocAngle.West,
+                )
+            val invisibleWall = checkNotNull(ServerCacheManager.getObject("loc.inviswall"))
+            val start = LEGACY_DOOR_TILE.translateX(1)
+            player.teleport(start)
+            advance(1)
+            player.opLoc1(closed)
+            advanceUntil({ !locExists(closed) }, timeoutTicks = 10)
+
+            assertFalse(locExists(LEGACY_DOOR_TILE, invisibleWall))
+            assertTrue(player.coords.x >= LEGACY_DOOR_TILE.x)
+            val opened = at(LEGACY_DOOR_TILE.translateX(-1), "loc.poordooropen")
+            assertEquals(LocAngle.North, opened.angle)
+            advance(10)
+            assertTrue(locExists(opened))
+            assertTrue(player.coords.x >= LEGACY_DOOR_TILE.x)
+
+            player.opLoc1(opened)
+            advanceUntil({ locExists(closed) }, timeoutTicks = 10)
+            assertFalse(locExists(LEGACY_DOOR_TILE, invisibleWall))
+            assertFalse(locExists(opened))
+        }
+
+    @Test
     fun GameTestState.`tutorial combat gate opens both leaves and swaps closed tiles`() =
         runGameTest(PicketGate::class) {
             val combatLeft =
@@ -119,6 +150,49 @@ class DoorGateInviswallTest {
             assertFalse(locExists(RAT_LEFT_TILE, inviswall))
         }
 
+    @Test
+    fun GameTestState.`picket gate keeps legacy open and close behaviour by default`() =
+        runGameTest(PicketGate::class) {
+            val left =
+                placeMapLoc(
+                    LEGACY_GATE_LEFT_TILE,
+                    "loc.fencegate_l",
+                    LocShape.WallStraight,
+                    LocAngle.East,
+                )
+            val right =
+                placeMapLoc(
+                    LEGACY_GATE_RIGHT_TILE,
+                    "loc.fencegate_r",
+                    LocShape.WallStraight,
+                    LocAngle.East,
+                )
+            val invisibleWall = checkNotNull(ServerCacheManager.getObject("loc.inviswall"))
+            val start = LEGACY_GATE_LEFT_TILE.translateX(-1)
+            player.teleport(start)
+            advance(1)
+            player.opLoc1(left)
+            advanceUntil({ !locExists(left) && !locExists(right) }, timeoutTicks = 10)
+
+            assertFalse(locExists(LEGACY_GATE_LEFT_TILE, invisibleWall))
+            assertFalse(locExists(LEGACY_GATE_RIGHT_TILE, invisibleWall))
+            assertTrue(player.coords.x <= LEGACY_GATE_LEFT_TILE.x)
+            val openedLeft =
+                at(LEGACY_GATE_LEFT_TILE.translateX(1), "loc.openfencegate_l")
+            val openedRight =
+                at(LEGACY_GATE_RIGHT_TILE.translate(2, 1), "loc.openfencegate_r")
+            advance(10)
+            assertTrue(locExists(openedLeft))
+            assertTrue(locExists(openedRight))
+            assertTrue(player.coords.x <= LEGACY_GATE_LEFT_TILE.x)
+
+            player.opLoc1(openedLeft)
+            advanceUntil({ locExists(left) && locExists(right) }, timeoutTicks = 10)
+            assertFalse(locExists(openedLeft))
+            assertFalse(locExists(openedRight))
+            assertFalse(locExists(LEGACY_GATE_LEFT_TILE, invisibleWall))
+        }
+
     private fun GameTestScope.at(coords: CoordGrid, name: String): BoundLocInfo {
         val type = checkNotNull(ServerCacheManager.getObject(name))
         val loc = findLocs(coords).single { it.coords == coords && it.id == type.id }
@@ -127,6 +201,9 @@ class DoorGateInviswallTest {
 
     private companion object {
         val DOOR_TILE = CoordGrid(3098, 3107, 0)
+        val LEGACY_DOOR_TILE = CoordGrid(3098, 3115, 0)
+        val LEGACY_GATE_LEFT_TILE = CoordGrid(3105, 3115, 0)
+        val LEGACY_GATE_RIGHT_TILE = LEGACY_GATE_LEFT_TILE.translateZ(-1)
         val COMBAT_LEFT_TILE = CoordGrid(3094, 9503, 0)
         val COMBAT_RIGHT_TILE = CoordGrid(3094, 9502, 0)
         val RAT_LEFT_TILE = CoordGrid(3111, 9518, 0)
