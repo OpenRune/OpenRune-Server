@@ -6419,7 +6419,7 @@ inherit = "npc.venenatis_singles"
 huntMode = 2
 huntRange = 30
 maxRange = 30
-attackRange = 10
+attackRange = 20
 defaultMode = "Wander"
 [npc.params]
 "param.elemental_weakness_type"=3
@@ -6446,7 +6446,7 @@ inherit = "npc.venenatis"
 huntMode = 2
 huntRange = 30
 maxRange = 30
-attackRange = 10
+attackRange = 20
 defaultMode = "Wander"
 [npc.params]
 "param.elemental_weakness_type"=3
