@@ -140,7 +140,13 @@ internal object BlueFreeze {
                     vulnerable(),
                 ),
             ),
-            after(FOCUS_TICK, onEach(fighters, external(MoonsExternals.PLAYER_FOCUS, params = 4))),
+            after(
+                FOCUS_TICK,
+                onEach(
+                    fighters,
+                    parallel(external(MoonsExternals.PLAYER_FOCUS, params = 4), external(MoonsExternals.ALLOW_WEAR)),
+                ),
+            ),
             after(END_TICK, onEach(fighters, external(MoonsExternals.FREEZE_END))),
         )
     }

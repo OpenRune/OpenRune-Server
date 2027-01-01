@@ -13,6 +13,8 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.vars.setActiveMoveSpeed
+import org.rsmod.api.player.vars.varMoveSpeed
+import org.rsmod.api.player.vars.walkOnly
 import org.rsmod.content.bosses.moons.Moon
 import org.rsmod.content.bosses.moons.MoonsFight
 import org.rsmod.content.bosses.moons.MoonsFights
@@ -40,6 +42,7 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
     private class Lane(val path: List<CoordGrid>, val launches: IntArray)
 
     private val storms = mutableListOf<Storm>()
+    private val chilledUntil = IdentityHashMap<Player, Int>()
     private val fire = mutableListOf<LocInfo>()
     private var lanes = emptyList<Lane>()
 
@@ -140,20 +143,27 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
             player.queueHit(boss, 1, HitType.Typeless, deps.random.of(STORM_HIT.first, STORM_HIT.last), deps.playerHitModifier)
             player.spotanim(STRIKE_SPOTANIM, height = STRIKE_HEIGHT, slot = STRIKE_SLOT)
             fights.addCondition(fight, STORM_COLD)
-            if (player.moveSpeed == MoveSpeed.Run) chill(player, fight)
+            chill(player)
         }
     }
 
-    private fun chill(player: Player, fight: MoonsFight) {
+    private fun chill(player: Player) {
         player.setActiveMoveSpeed(MoveSpeed.Walk)
-        for (tick in 1..FORCED_WALK) {
-            deps.worldQueues.add(tick) {
-                if (fights.of(player) === fight && player.routeDestination.isNotEmpty()) player.mes(CHILL_MESSAGE)
-            }
+        player.walkOnly = true
+        val end = deps.mapClock.cycle + CHILL_TICKS
+        chilledUntil[player] = end
+        deps.worldQueues.add(CHILL_TICKS) {
+            if (chilledUntil[player] != end) return@add
+            chilledUntil.remove(player)
+            player.walkOnly = false
         }
-        deps.worldQueues.add(FORCED_WALK + 1) {
-            if (fights.of(player) === fight) player.setActiveMoveSpeed(MoveSpeed.Run)
-        }
+    }
+
+    /** Runs before the button toggles run, so switching it on here leaves it off. */
+    fun runButton(player: Player) {
+        if (player !in chilledUntil) return
+        player.mes(CHILL_MESSAGE)
+        if (player.varMoveSpeed == MoveSpeed.Walk) player.varMoveSpeed = MoveSpeed.Run
     }
 
     fun heal(player: Player) {
@@ -227,7 +237,7 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
         private const val STRIKE_SPOTANIM = "spotanim.wyvern_skeleton_impact_breath"
         private const val STRIKE_HEIGHT = 60
         private const val STRIKE_SLOT = 2
-        private const val FORCED_WALK = 2
+        private const val CHILL_TICKS = 3
         private const val CAST_SEQ = "seq.npc_djinn_03_magic"
         private const val CAST_SPOTANIM = "spotanim.vfx_djinn_blue_moon_spotanim_magic"
         private const val CAST_SPOTANIM_DELAY = 30

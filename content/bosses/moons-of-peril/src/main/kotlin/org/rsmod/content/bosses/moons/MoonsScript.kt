@@ -9,6 +9,7 @@ import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.ui.PlayerButtonEvent
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.script.onArea
 import org.rsmod.api.script.onAreaExit
@@ -81,6 +82,7 @@ object MoonsExternals {
     const val ICICLES_EXPLODE = "moons.icicles_explode"
     const val FREEZE_EXPLODE = "moons.freeze_explode"
     const val FREEZE_CATCH = "moons.freeze_catch"
+    const val ALLOW_WEAR = "moons.allow_wear"
     const val FREEZE_END = "moons.freeze_end"
     const val PLAYER_FOCUS = "moons.player_focus"
     const val MOON_HIDE_BLUE = "moons.moon_hide_blue"
@@ -190,6 +192,7 @@ constructor(
             register(MoonsExternals.ICICLES_EXPLODE) { blue.iciclesExplode() }
             register(MoonsExternals.FREEZE_EXPLODE) { _, _, target, _ -> blue.freezeExplode(target) }
             register(MoonsExternals.FREEZE_CATCH) { _, _, target, _ -> blue.freezeCatch(target) }
+            register(MoonsExternals.ALLOW_WEAR) { _, _, target, _ -> blue.allowWear(target) }
             register(MoonsExternals.FREEZE_END) { _, _, target, _ -> blue.freezeEnd(target) }
             register(MoonsExternals.PLAYER_FOCUS) { _, _, target, params -> fights.setPlayerFocus(target, params as Int) }
             register(MoonsExternals.MOON_HIDE_BLUE) { ctx -> blue.hideMoon(ctx.npc) }
@@ -224,12 +227,14 @@ constructor(
         }
 
         onPlayerLogin {
-            blue.loginNet(player)
+            blue.allowWear(player)
             if (player.vars["varp.pmoon_inside"] == 0) return@onPlayerLogin
             player.set("varp.pmoon_inside", 0)
             PathingEntityCommon.telejump(player, deps.collision, Moon.ANTECHAMBER)
         }
         onPlayerLogout { fights.end(player, quiet = true) }
+        val runButtons = RUN_BUTTONS.map { it.asRSCM(RSCMType.COMPONENT) }
+        onEvent<PlayerButtonEvent> { if (component.packed in runButtons) storms.runButton(player) }
         for (timer in listOf(MoonsFight.BURN_TIMER, MoonsFight.PARRY_TIMER)) {
             onPlayerSoftTimer(timer) { player.clearSoftTimer(timer) }
         }
@@ -336,6 +341,7 @@ constructor(
 
     private companion object {
         private const val CLONE_NPC = "npc.pmoon_boss_eclipse_clone"
+        private val RUN_BUTTONS = listOf("component.orbs:runbutton", "component.settings_side:runmode")
         private const val QUEST_FIGHT_STAGE = 28
         private const val QUEST_COMPLETE = 36
         private const val ATTACK_RANGE = 15

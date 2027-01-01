@@ -254,7 +254,11 @@ constructor(
                 player.mes(FAIL_MESSAGE)
             }
         }
-        if (frozenWeapons.release(player) != ReleaseResult.Kept) player.set(WEAR_PREVENT, 0)
+        frozenWeapons.release(player)
+    }
+
+    fun allowWear(player: Player) {
+        if (frozenWeapons.held(player) == null) player.set(WEAR_PREVENT, 0)
     }
 
     fun freezeEnd(player: Player) {
@@ -311,10 +315,6 @@ constructor(
         player.set(BRAZIER_RIGHT, 0)
         fights.of(player)?.freezeTarget = -1
         removeStandIn(player)
-    }
-
-    fun loginNet(player: Player) {
-        if (frozenWeapons.held(player) == null) player.set(WEAR_PREVENT, 0)
     }
 
     fun onDeathRelease(player: Player) {
