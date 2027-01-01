@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.death.PlayerDeathContext
-import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.game.entity.Player
@@ -38,12 +37,10 @@ class VardorvisDeathHookTest {
     fun `the lost items end up outside the arena`() {
         ServerCacheManager.init(242).close()
         val hook = VardorvisDeathHook(instances)
+        val outside = CoordGrid(1117, 3428)
         every { instances.sessionForPlayer(player) } returns mockk { every { key } returns "vardorvis" }
-        assertEquals(VardorvisInstance.OUTSIDE, checkNotNull(hook.handleDeath(context)?.grave).coords)
-        assertEquals(
-            PlayerDeathDrops.ultimateIronmanPile(player, VardorvisInstance.OUTSIDE),
-            hook.handleDeath(context.copy(gamemode = PlayerGamemode.ULTIMATE_IRONMAN)),
-        )
+        every { instances.exitFor(player) } returns outside
+        assertEquals(outside, checkNotNull(hook.handleDeath(context)?.grave).coords)
 
         every { instances.sessionForPlayer(player) } returns null
         assertNull(hook.handleDeath(context))

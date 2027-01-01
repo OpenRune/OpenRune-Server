@@ -97,8 +97,6 @@ class VardorvisInstance @Inject constructor(registry: BossInstanceRegistry) :
     companion object {
         const val KEY: String = "vardorvis"
 
-        val OUTSIDE: CoordGrid = CoordGrid(1117, 3428)
-
         private const val STRANGLEWOOD_VARBIT = "varbit.dt2_stranglewood"
 
         private const val STRANGLEWOOD_UNLOCKED = 37

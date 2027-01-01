@@ -6,7 +6,6 @@ import org.rsmod.api.death.PlayerDeathContext
 import org.rsmod.api.death.PlayerDeathDrops.Companion.DROP_DURATION_STANDARD
 import org.rsmod.api.death.PlayerDeathDrops.Companion.PVP_REVEAL_DELAY
 import org.rsmod.api.death.PlayerDeathDrops.Companion.standardKeepCount
-import org.rsmod.api.death.PlayerDeathDrops.Companion.ultimateIronmanPile
 import org.rsmod.api.death.PlayerDeathHandling
 import org.rsmod.api.death.PlayerDeathHook
 import org.rsmod.api.death.UntradeableHandling
@@ -17,9 +16,11 @@ public class VardorvisDeathHook @Inject constructor(private val instances: Insta
     override val priority: Int = 10
 
     override fun handleDeath(context: PlayerDeathContext): PlayerDeathHandling? {
+        // The shared hook already puts an ultimate ironman's pile at the exit.
+        if (context.isUIM) return null
         val player = context.player
         if (instances.sessionForPlayer(player)?.key != VardorvisInstance.KEY) return null
-        if (context.isUIM) return ultimateIronmanPile(player, VardorvisInstance.OUTSIDE)
+        val outside = instances.exitFor(player) ?: return null
         return PlayerDeathHandling(
             keepCount = standardKeepCount(context.hasProtectItem),
             dropReceiver = player,
@@ -27,7 +28,7 @@ public class VardorvisDeathHook @Inject constructor(private val instances: Insta
             revealDelay = PVP_REVEAL_DELAY,
             supplyPile = player.vars["varbit.gravestone_supplypiles_disabled"] == 0,
             untradeableHandling = UntradeableHandling.DROP,
-            grave = DeathGrave(coords = VardorvisInstance.OUTSIDE),
+            grave = DeathGrave(coords = outside),
         )
     }
 }
