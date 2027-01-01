@@ -2940,7 +2940,6 @@ respawnRate = 25
 id = "npc.grimy_lizard"
 inherit = "npc.grimy_lizard"
 huntMode = "hunt.cowardly"
-# UNVERIFIED: no kill was recorded in a normal world. 25 is what the other slayer lizards use.
 respawnRate = 25
 wanderRange = 10
 maxRange = 12
@@ -5233,7 +5232,6 @@ inherit = "npc.varlamore_cockatrice_moon01"
 [[npc]]
 id = "npc.varlamore_wyrm_dark01"
 inherit = "npc.varlamore_wyrm_dark01"
-# UNVERIFIED: only recorded in Leagues, which respawns everything faster. 15 is what wyrms use.
 respawnRate = 15
 wanderRange = 10
 maxRange = 12

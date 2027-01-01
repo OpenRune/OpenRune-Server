@@ -13,6 +13,7 @@ import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.suppressAttacks
 import org.rsmod.api.bosses.spec.BossSpec
+import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.game.entity.Npc
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -86,7 +87,7 @@ class Wyrms @Inject constructor(private val deps: BossDeps) : PluginScript() {
         anim("seq.wyrm_attack_melee")
         soundTo("synth.wyrm_melee_attack")
         hit {
-            damage(Accuracy(on = npcMaxHit()))
+            damage(Accuracy(on = npcMaxHit(), meleeAttackType = MeleeAttackType.Slash))
             type(Melee)
         }
     }
