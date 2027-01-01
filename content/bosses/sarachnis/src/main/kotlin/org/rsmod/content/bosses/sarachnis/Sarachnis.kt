@@ -161,7 +161,7 @@ constructor(
 
         deps.extensionRegistry.register(WEB_BIND_EXT) { _, npc, target, _ ->
             deps.worldQueues.add(webFlightTicks(npc, target)) {
-                if (!isDefeated(npc) && target.isValidTarget()) bind(target)
+                if (!isDefeated(npc) && isInArena(npc, target)) bind(target)
             }
         }
 
@@ -264,15 +264,16 @@ constructor(
         }
     }
 
-    private fun spawnMinions(npc: Npc) {
+    private fun isInArena(npc: Npc, player: Player): Boolean {
         val southWest = npc.spawnCoords.translate(ARENA_MIN_OFFSET, ARENA_MIN_OFFSET)
         val northEast = npc.spawnCoords.translate(ARENA_MAX_OFFSET, ARENA_MAX_OFFSET)
-        val players =
-            deps.playerList.filter {
-                it.isValidTarget() &&
-                    it.coords.level == npc.coords.level &&
-                    it.isWithinArea(southWest, northEast)
-            }
+        return player.isValidTarget() &&
+            player.coords.level == npc.coords.level &&
+            player.isWithinArea(southWest, northEast)
+    }
+
+    private fun spawnMinions(npc: Npc) {
+        val players = deps.playerList.filter { isInArena(npc, it) }
         val occupied = HashSet<CoordGrid>()
         addFootprint(occupied, npc.coords, npc.size)
         for (player in players) {
