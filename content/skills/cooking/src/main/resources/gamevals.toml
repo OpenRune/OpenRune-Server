@@ -15,6 +15,7 @@ brewing_pints_drawn_4 = 64477
 
 [gamevals.dbtable]
 cooking_foods =65531
+cooking_crab_cuts = 28648
 cooking_ales =65530
 gnome_cooking_bases = 55500
 gnome_cooking_dishes = 55501
@@ -29,6 +30,7 @@ brewing_ferment = 4449
 
 [gamevals.queue]
 cooking_cook =65535
+cooking_cut_crab = 41126
 wine_mix =65534
 gnome_cooking_bake = 55500
 cooking_cut_fruit = 55501
@@ -61,6 +63,14 @@ cooking_rabbit =65391
 cooking_cave_eel =65390
 cooking_lava_eel =65389
 cooking_karambwan =65388
+cooking_red_crab_meat = 33932
+cooking_blue_crab_meat = 48979
+cooking_rainbow_crab_meat = 38252
+cooking_cut_red_crab = 33925
+cooking_cut_blue_crab = 48439
+cooking_cut_rainbow_crab_a = 37357
+cooking_cut_rainbow_crab_b = 42413
+cooking_cut_rainbow_crab_c = 46286
 cooking_bread =65387
 cooking_redberry_pie =65386
 cooking_meat_pie =65385

@@ -51,7 +51,7 @@ constructor(
         // The _current_ multiloc dimensions are used for the op range condition here. However,
         // at the engine-interaction level, this is **not** the case - it uses the base loc for
         // distance checks.
-        val visLoc = multiLoc(loc, type, player.vars) ?: loc
+        val visLoc = multiLoc(loc, type, player.shownVars) ?: loc
         if (!player.isWithinOpRange(visLoc)) {
             player.walk(visLoc.coords)
         }
@@ -67,7 +67,7 @@ constructor(
         type: ObjectServerType = ServerCacheManager.getObject(loc.id)!!,
         base: BoundLocInfo = loc,
     ): OpEvent? {
-        val multiLoc = multiLoc(loc, type, player.vars)
+        val multiLoc = multiLoc(loc, type, player.shownVars)
         if (multiLoc != null) {
             val multiLocType = ServerCacheManager.getObject(multiLoc.id)!!
             val multiLocTrigger = opTrigger(player, multiLoc, op, multiLocType, base)
@@ -122,7 +122,7 @@ constructor(
         type: ObjectServerType = ServerCacheManager.getObject(loc.id)!!,
         base: BoundLocInfo = loc,
     ): ApEvent? {
-        val multiLoc = multiLoc(loc, type, player.vars)
+        val multiLoc = multiLoc(loc, type, player.shownVars)
         if (multiLoc != null) {
             val multiLocType = ServerCacheManager.getObject(multiLoc.id)!!
             val multiLocTrigger = apTrigger(player, multiLoc, op, multiLocType, base)

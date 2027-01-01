@@ -53,7 +53,7 @@ public class NpcTInteractions @Inject constructor(private val eventBus: EventBus
         objType: ItemServerType?,
         type: NpcServerType = npc.visType,
     ): OpEvent? {
-        val multiNpcType = multiNpc(type, player.vars)
+        val multiNpcType = multiNpc(type, player.shownVars)
         if (multiNpcType != null) {
             val multiNpcTrigger = opTrigger(player, npc, component, comsub, objType, multiNpcType)
             if (multiNpcTrigger != null) {
@@ -95,7 +95,7 @@ public class NpcTInteractions @Inject constructor(private val eventBus: EventBus
         objType: ItemServerType?,
         type: NpcServerType = npc.visType,
     ): ApEvent? {
-        val multiNpcType = multiNpc(type, player.vars)
+        val multiNpcType = multiNpc(type, player.shownVars)
         if (multiNpcType != null) {
             val multiNpcTrigger = apTrigger(player, npc, component, comsub, objType, multiNpcType)
             if (multiNpcTrigger != null) {

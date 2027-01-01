@@ -3676,7 +3676,7 @@ public class ProtectedAccess(
      * any transmogrification the npc may have undergone.
      */
     public fun npcVisType(npc: Npc): NpcServerType {
-        val multiNpc = context.npcInteractions.multiNpc(npc.visType, player.vars)
+        val multiNpc = context.npcInteractions.multiNpc(npc.visType, player.shownVars)
         return multiNpc ?: npc.visType
     }
 

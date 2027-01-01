@@ -53,6 +53,7 @@ import org.rsmod.game.stat.PlayerStatMap
 import org.rsmod.game.stat.StatAdvance
 import org.rsmod.game.timer.PlayerTimerMap
 import org.rsmod.game.ui.UserInterfaceMap
+import org.rsmod.game.vars.ShownVarBits
 import org.rsmod.game.vars.VarPlayerIntMap
 import org.rsmod.game.vars.VarPlayerStrMap
 import org.rsmod.game.world.WorldType
@@ -84,6 +85,9 @@ public class Player(
 
     public val vars: VarPlayerIntMap = VarPlayerIntMap()
     public val strVars: VarPlayerStrMap = VarPlayerStrMap()
+    public val shownVarBits: ShownVarBits = ShownVarBits()
+    public val shownVars: VarPlayerIntMap
+        get() = shownVarBits.over(vars)
 
     /**
      * Varp setters do not transmit before the first processed tick; these are sent on it unless a
