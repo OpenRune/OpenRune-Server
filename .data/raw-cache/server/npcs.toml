@@ -4343,6 +4343,7 @@ respawnRate = 15
 "param.attack_anim"="seq.kursk_attack"
 "param.death_anim"="seq.kursk_death"
 "param.defend_anim"="seq.kursk_parry"
+"param.leafy"=1
 
 [[npc]]
 id = "npc.slayer_kursk_2"
@@ -4354,6 +4355,7 @@ respawnRate = 15
 "param.attack_anim"="seq.kursk_attack"
 "param.death_anim"="seq.kursk_death"
 "param.defend_anim"="seq.kursk_parry"
+"param.leafy"=1
 
 [[npc]]
 id = "npc.slayer_lava_strykewyrm"
@@ -4631,6 +4633,7 @@ respawnRate = 15
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=2
+"param.leafy"=1
 
 [[npc]]
 id = "npc.slayer_turoth_child"
@@ -4644,6 +4647,7 @@ respawnRate = 15
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=2
+"param.leafy"=1
 
 [[npc]]
 id = "npc.slayer_turoth_dad"
@@ -4657,6 +4661,7 @@ respawnRate = 15
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=2
+"param.leafy"=1
 
 [[npc]]
 id = "npc.slayer_turoth_mum"
@@ -4670,6 +4675,7 @@ respawnRate = 15
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=2
+"param.leafy"=1
 
 [[npc]]
 id = "npc.smoke_devil"
@@ -5043,6 +5049,13 @@ inherit = "npc.superior_kurask"
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.deathanim_delay"=2
+"param.leafy"=1
+
+[[npc]]
+id = "npc.league_superior_kurask"
+inherit = "npc.league_superior_kurask"
+[npc.params]
+"param.leafy"=1
 
 [[npc]]
 id = "npc.superior_lava_strykewyrm"
@@ -5128,6 +5141,13 @@ inherit = "npc.superior_turoth"
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=2
+"param.leafy"=1
+
+[[npc]]
+id = "npc.league_superior_turoth"
+inherit = "npc.league_superior_turoth"
+[npc.params]
+"param.leafy"=1
 
 [[npc]]
 id = "npc.superior_warped_terrorbird"
@@ -9852,6 +9872,7 @@ inherit = "npc.shade_level1"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+"param.shade"=1
 
 [[npc]]
 id = "npc.shade_level2"
@@ -9859,6 +9880,7 @@ inherit = "npc.shade_level2"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+"param.shade"=1
 
 [[npc]]
 id = "npc.shade_level3"
@@ -9866,6 +9888,7 @@ inherit = "npc.shade_level3"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+"param.shade"=1
 
 [[npc]]
 id = "npc.shade_level4"
@@ -9873,6 +9896,7 @@ inherit = "npc.shade_level4"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+"param.shade"=1
 
 [[npc]]
 id = "npc.shade_level5"
@@ -9880,6 +9904,7 @@ inherit = "npc.shade_level5"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+"param.shade"=1
 
 [[npc]]
 id = "npc.sarim_seagull_pier"
@@ -16241,6 +16266,7 @@ inherit = "npc.wild_cave_imp"
 "param.defend_anim"="seq.imp_block"
 "param.death_anim"="seq.imp_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.gargboss_dusk_phase2_attacking"
@@ -16310,6 +16336,7 @@ inherit = "npc.wild_cave_goblin"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.deathanim_delay"=5
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_pyrefiend"
@@ -16320,6 +16347,7 @@ inherit = "npc.wild_cave_pyrefiend"
 "param.attack_anim"="seq.pyrefiend_attack"
 "param.defend_anim"="seq.pyrefiend_defend"
 "param.death_anim"="seq.pyrefiend_death"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_hobgoblin"
@@ -16331,6 +16359,7 @@ inherit = "npc.wild_cave_hobgoblin"
 "param.attack_anim"="seq.hobgoblin_attackunarmed"
 "param.defend_anim"="seq.hobgoblin_block"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_cyclops"
@@ -16341,6 +16370,7 @@ inherit = "npc.wild_cave_cyclops"
 "param.attack_anim"="seq.giant_update_basic_attack"
 "param.defend_anim"="seq.giant_update_basic_defend"
 "param.death_anim"="seq.giant_update_basic_death"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_hellhound"
@@ -16349,6 +16379,7 @@ inherit = "npc.wild_cave_hellhound"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.npc_attack_type"="category.attacktype_stab"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_demon"
@@ -16358,6 +16389,7 @@ inherit = "npc.wild_cave_demon"
 "param.elemental_weakness_percent"=30
 "param.attack_anim"="seq.demon_attack"
 "param.defend_anim"="seq.demon_block"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_ork"
@@ -16369,6 +16401,7 @@ inherit = "npc.wild_cave_ork"
 "param.defend_anim"="seq.ork_update_defend"
 "param.death_anim"="seq.godwars_ancient_ork_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_darkbeast"
@@ -16376,6 +16409,7 @@ inherit = "npc.wild_cave_darkbeast"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_knight"
@@ -16384,6 +16418,7 @@ inherit = "npc.wild_cave_knight"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.npc_attack_type"="category.attacktype_slash"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_dragon"
@@ -16395,6 +16430,7 @@ inherit = "npc.wild_cave_dragon"
 "param.defend_anim"="seq.dragon_block"
 "param.death_anim"="seq.dragon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.baby_black_dragon_nohunt"
@@ -17378,6 +17414,7 @@ inherit = "npc.shade_level6"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+"param.shade"=1
 
 [[npc]]
 id = "npc.shades_undead_zealot_1"
