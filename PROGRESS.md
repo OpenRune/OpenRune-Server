@@ -9,13 +9,13 @@ wiki, only that it exists.
 
 🟢 added · 🔴 not added
 
-Skills **22/23** · Bosses **55/186** · Raids **1/4** · Minigames **5/46**
+Skills **23/23** · Bosses **57/186** · Raids **1/4** · Minigames **7/46**
 
 These counts only cover skills, bosses, raids and minigames. Interfaces, areas,
 quests, drops and travel are real work that no category above points at, so check
 the module table at the bottom before reading a 0 as "nothing exists".
 
-### Skills <sup>22/23</sup>
+### Skills <sup>23/23</sup>
 
 | | Feature | Status | |
 |---|---|---|---|
@@ -24,95 +24,97 @@ the module table at the bottom before reading a 0 as "nothing exists".
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Defence_icon.png?ca0cd" height="20" alt=""> Defence | in `api/combat` | [wiki](https://oldschool.runescape.wiki/w/Defence) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Ranged_icon.png?01b0e" height="20" alt=""> Ranged | in `api/combat` | [wiki](https://oldschool.runescape.wiki/w/Ranged) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Hitpoints_icon.png?a4819" height="20" alt=""> Hitpoints | in `api/combat` | [wiki](https://oldschool.runescape.wiki/w/Hitpoints) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Magic_icon.png?334cf" height="20" alt=""> [Magic](content/skills/magic) | 4,383 loc | [wiki](https://oldschool.runescape.wiki/w/Magic) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Prayer_icon.png?7e70b" height="20" alt=""> [Prayer](content/skills/prayer) | 2,625 loc | [wiki](https://oldschool.runescape.wiki/w/Prayer) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Runecraft_icon.png?c278c" height="20" alt=""> [Runecraft](content/skills/runecrafting) | 2,814 loc | [wiki](https://oldschool.runescape.wiki/w/Runecraft) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Slayer_icon.png?cd34f" height="20" alt=""> [Slayer](content/skills/slayer) | 6,073 loc | [wiki](https://oldschool.runescape.wiki/w/Slayer) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Mining_icon.png?00870" height="20" alt=""> [Mining](content/skills/mining) | 1,230 loc | [wiki](https://oldschool.runescape.wiki/w/Mining) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Smithing_icon.png?d26c5" height="20" alt=""> [Smithing](content/skills/smithing) | 2,172 loc | [wiki](https://oldschool.runescape.wiki/w/Smithing) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Magic_icon.png?334cf" height="20" alt=""> [Magic](content/skills/magic) | 4,415 loc | [wiki](https://oldschool.runescape.wiki/w/Magic) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Prayer_icon.png?7e70b" height="20" alt=""> [Prayer](content/skills/prayer) | 2,636 loc | [wiki](https://oldschool.runescape.wiki/w/Prayer) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Runecraft_icon.png?c278c" height="20" alt=""> [Runecraft](content/skills/runecrafting) | 2,886 loc | [wiki](https://oldschool.runescape.wiki/w/Runecraft) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Slayer_icon.png?cd34f" height="20" alt=""> [Slayer](content/skills/slayer) | 6,161 loc | [wiki](https://oldschool.runescape.wiki/w/Slayer) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Mining_icon.png?00870" height="20" alt=""> [Mining](content/skills/mining) | 1,250 loc | [wiki](https://oldschool.runescape.wiki/w/Mining) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Smithing_icon.png?d26c5" height="20" alt=""> [Smithing](content/skills/smithing) | 2,181 loc | [wiki](https://oldschool.runescape.wiki/w/Smithing) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Woodcutting_icon.png?6ead4" height="20" alt=""> [Woodcutting](content/skills/woodcutting) | 617 loc | [wiki](https://oldschool.runescape.wiki/w/Woodcutting) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Firemaking_icon.png?45ea0" height="20" alt=""> [Firemaking](content/skills/firemaking) | 718 loc | [wiki](https://oldschool.runescape.wiki/w/Firemaking) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Cooking_icon.png?a0156" height="20" alt=""> [Cooking](content/skills/cooking) | 1,591 loc | [wiki](https://oldschool.runescape.wiki/w/Cooking) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Herblore_icon.png?ffa9e" height="20" alt=""> [Herblore](content/skills/herblore) | 1,294 loc | [wiki](https://oldschool.runescape.wiki/w/Herblore) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Fishing_icon.png?15a98" height="20" alt=""> [Fishing](content/skills/fishing) | 1,788 loc | [wiki](https://oldschool.runescape.wiki/w/Fishing) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Firemaking_icon.png?45ea0" height="20" alt=""> [Firemaking](content/skills/firemaking) | 940 loc | [wiki](https://oldschool.runescape.wiki/w/Firemaking) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Cooking_icon.png?a0156" height="20" alt=""> [Cooking](content/skills/cooking) | 2,370 loc | [wiki](https://oldschool.runescape.wiki/w/Cooking) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Herblore_icon.png?ffa9e" height="20" alt=""> [Herblore](content/skills/herblore) | 1,731 loc | [wiki](https://oldschool.runescape.wiki/w/Herblore) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Fishing_icon.png?15a98" height="20" alt=""> [Fishing](content/skills/fishing) | 1,623 loc | [wiki](https://oldschool.runescape.wiki/w/Fishing) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Agility_icon.png?389e0" height="20" alt=""> Agility | no module, code in content/minigames/pyramid-plunder | [wiki](https://oldschool.runescape.wiki/w/Agility) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Thieving_icon.png?973fe" height="20" alt=""> [Thieving](content/skills/thieving) | 2,722 loc | [wiki](https://oldschool.runescape.wiki/w/Thieving) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Crafting_icon.png?a1f71" height="20" alt=""> [Crafting](content/skills/crafting) | 6,270 loc | [wiki](https://oldschool.runescape.wiki/w/Crafting) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Fletching_icon.png?15cda" height="20" alt=""> [Fletching](content/skills/fletching) | 4,091 loc | [wiki](https://oldschool.runescape.wiki/w/Fletching) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Thieving_icon.png?973fe" height="20" alt=""> [Thieving](content/skills/thieving) | 1,510 loc | [wiki](https://oldschool.runescape.wiki/w/Thieving) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Crafting_icon.png?a1f71" height="20" alt=""> [Crafting](content/skills/crafting) | 3,760 loc | [wiki](https://oldschool.runescape.wiki/w/Crafting) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Fletching_icon.png?15cda" height="20" alt=""> [Fletching](content/skills/fletching) | 1,306 loc | [wiki](https://oldschool.runescape.wiki/w/Fletching) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/Construction_icon.png?f9bf7" height="20" alt=""> Construction | no module, code in content/areas/city | [wiki](https://oldschool.runescape.wiki/w/Construction) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/Farming_icon.png?558fa" height="20" alt=""> [Farming](content/skills/farming) | 4,089 loc | [wiki](https://oldschool.runescape.wiki/w/Farming) |
-| 🔴 | <img src="https://oldschool.runescape.wiki/images/Hunter_icon.png?8762f" height="20" alt=""> Hunter | nothing yet | [wiki](https://oldschool.runescape.wiki/w/Hunter) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Farming_icon.png?558fa" height="20" alt=""> [Farming](content/skills/farming) | 3,012 loc | [wiki](https://oldschool.runescape.wiki/w/Farming) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/Hunter_icon.png?8762f" height="20" alt=""> [Hunter](content/skills/hunter) | 5,680 loc | [wiki](https://oldschool.runescape.wiki/w/Hunter) |
 
-### Bosses <sup>55/186</sup>
+### Bosses <sup>57/186</sup>
 
 | | Feature | Status | |
 |---|---|---|---|
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Ahrim_the_Blighted.png/48px-Ahrim_the_Blighted.png?33092" height="20" alt=""> [Ahrim the Blighted](content/bosses/barrows) | 1,551 loc | [wiki](https://oldschool.runescape.wiki/w/Ahrim_the_Blighted) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Akkha.png/48px-Akkha.png?09042" height="20" alt=""> [Akkha](content/raids/toa) | 24,495 loc | [wiki](https://oldschool.runescape.wiki/w/Akkha) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Amoxliatl.png/48px-Amoxliatl.png?01b12" height="20" alt=""> [Amoxliatl](content/bosses/amoxliatl) | 387 loc | [wiki](https://oldschool.runescape.wiki/w/Amoxliatl) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Araxxor.png/48px-Araxxor.png?35d2e" height="20" alt=""> [Araxxor](content/bosses/araxxor) | 1,811 loc | [wiki](https://oldschool.runescape.wiki/w/Araxxor) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Akkha.png/48px-Akkha.png?09042" height="20" alt=""> [Akkha](content/raids/toa) | 23,030 loc | [wiki](https://oldschool.runescape.wiki/w/Akkha) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Amoxliatl.png/48px-Amoxliatl.png?01b12" height="20" alt=""> [Amoxliatl](content/bosses/amoxliatl) | 390 loc | [wiki](https://oldschool.runescape.wiki/w/Amoxliatl) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Araxxor.png/48px-Araxxor.png?35d2e" height="20" alt=""> [Araxxor](content/bosses/araxxor) | 1,817 loc | [wiki](https://oldschool.runescape.wiki/w/Araxxor) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Artio_%28Christmas%29.png/48px-Artio_%28Christmas%29.png?917f6" height="20" alt=""> Artio | no module, code in content/bosses/callisto | [wiki](https://oldschool.runescape.wiki/w/Artio) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Ba-Ba.png/48px-Ba-Ba.png?648d9" height="20" alt=""> [Ba-Ba](content/raids/toa) | 24,495 loc | [wiki](https://oldschool.runescape.wiki/w/Ba-Ba) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Ba-Ba.png/48px-Ba-Ba.png?648d9" height="20" alt=""> [Ba-Ba](content/raids/toa) | 23,030 loc | [wiki](https://oldschool.runescape.wiki/w/Ba-Ba) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Barrows_minigame.png/48px-Barrows_minigame.png?f7aaf" height="20" alt=""> [Barrows](content/bosses/barrows) | 1,551 loc | [wiki](https://oldschool.runescape.wiki/w/Barrows) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Blood_Moon.png/48px-Blood_Moon.png?c3e72" height="20" alt=""> [Blood Moon](content/bosses/moons-of-peril) | 5,345 loc | [wiki](https://oldschool.runescape.wiki/w/Blood_Moon) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Blue_Moon.png/48px-Blue_Moon.png?c3e72" height="20" alt=""> [Blue Moon](content/bosses/moons-of-peril) | 5,345 loc | [wiki](https://oldschool.runescape.wiki/w/Blue_Moon) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Brutus_%28Christmas%29.png/48px-Brutus_%28Christmas%29.png?90df0" height="20" alt=""> [Brutus](content/bosses/brutus) | 1,406 loc | [wiki](https://oldschool.runescape.wiki/w/Brutus) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Callisto_%28Christmas%29.png/48px-Callisto_%28Christmas%29.png?7c7e1" height="20" alt=""> [Callisto](content/bosses/callisto) | 568 loc | [wiki](https://oldschool.runescape.wiki/w/Callisto) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Blood_Moon.png/48px-Blood_Moon.png?c3e72" height="20" alt=""> [Blood Moon](content/bosses/moons-of-peril) | 5,230 loc | [wiki](https://oldschool.runescape.wiki/w/Blood_Moon) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Blue_Moon.png/48px-Blue_Moon.png?c3e72" height="20" alt=""> [Blue Moon](content/bosses/moons-of-peril) | 5,230 loc | [wiki](https://oldschool.runescape.wiki/w/Blue_Moon) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Brutus_%28Christmas%29.png/48px-Brutus_%28Christmas%29.png?90df0" height="20" alt=""> [Brutus](content/bosses/brutus) | 1,347 loc | [wiki](https://oldschool.runescape.wiki/w/Brutus) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Callisto_%28Christmas%29.png/48px-Callisto_%28Christmas%29.png?7c7e1" height="20" alt=""> [Callisto](content/bosses/callisto) | 663 loc | [wiki](https://oldschool.runescape.wiki/w/Callisto) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Cerberus_%28Christmas%29.png/48px-Cerberus_%28Christmas%29.png?e8bc2" height="20" alt=""> [Cerberus](content/bosses/cerberus) | 1,015 loc | [wiki](https://oldschool.runescape.wiki/w/Cerberus) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Chaos_Elemental.png/48px-Chaos_Elemental.png?c170c" height="20" alt=""> [Chaos Elemental](content/bosses/chaos-elemental) | 248 loc | [wiki](https://oldschool.runescape.wiki/w/Chaos_Elemental) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Chaos_Fanatic.png/48px-Chaos_Fanatic.png?8871d" height="20" alt=""> [Chaos Fanatic](content/bosses/chaos-fanatic) | 255 loc | [wiki](https://oldschool.runescape.wiki/w/Chaos_Fanatic) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Commander_Zilyana.png/48px-Commander_Zilyana.png?c5eaa" height="20" alt=""> [Commander Zilyana](content/bosses/zilyana) | 164 loc | [wiki](https://oldschool.runescape.wiki/w/Commander_Zilyana) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Commander_Zilyana.png/48px-Commander_Zilyana.png?c5eaa" height="20" alt=""> [Commander Zilyana](content/bosses/zilyana) | 142 loc | [wiki](https://oldschool.runescape.wiki/w/Commander_Zilyana) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Corrupted_Hunllef.png/48px-Corrupted_Hunllef.png?0cd55" height="20" alt=""> Corrupted Hunllef | no module, code in content/minigames/gauntlet | [wiki](https://oldschool.runescape.wiki/w/Corrupted_Hunllef) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Count_Draynor.png/48px-Count_Draynor.png?47c74" height="20" alt=""> Count Draynor | no module, code in content/quest/src | [wiki](https://oldschool.runescape.wiki/w/Count_Draynor) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Crazy_archaeologist.png/48px-Crazy_archaeologist.png?78fa1" height="20" alt=""> Crazy archaeologist | no module, code in content/bosses/archaeologists | [wiki](https://oldschool.runescape.wiki/w/Crazy_archaeologist) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Crystalline_Hunllef.png/48px-Crystalline_Hunllef.png?7737a" height="20" alt=""> Crystalline Hunllef | no module, code in content/minigames/gauntlet | [wiki](https://oldschool.runescape.wiki/w/Crystalline_Hunllef) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Delrith.png/48px-Delrith.png?ceece" height="20" alt=""> Delrith | no module, code in content/quest/src | [wiki](https://oldschool.runescape.wiki/w/Delrith) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Demonic_Brutus_%28Christmas%29.png/48px-Demonic_Brutus_%28Christmas%29.png?2ede1" height="20" alt=""> [Demonic Brutus](content/bosses/brutus) | 1,406 loc | [wiki](https://oldschool.runescape.wiki/w/Demonic_Brutus) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Demonic_Brutus_%28Christmas%29.png/48px-Demonic_Brutus_%28Christmas%29.png?2ede1" height="20" alt=""> [Demonic Brutus](content/bosses/brutus) | 1,347 loc | [wiki](https://oldschool.runescape.wiki/w/Demonic_Brutus) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Deranged_archaeologist.png/48px-Deranged_archaeologist.png?32c7e" height="20" alt=""> Deranged archaeologist | no module, code in content/bosses/archaeologists | [wiki](https://oldschool.runescape.wiki/w/Deranged_archaeologist) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Dharok_the_Wretched.png/48px-Dharok_the_Wretched.png?33092" height="20" alt=""> [Dharok the Wretched](content/bosses/barrows) | 1,551 loc | [wiki](https://oldschool.runescape.wiki/w/Dharok_the_Wretched) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Doom_of_Mokhaiotl_%28Christmas%29.png/48px-Doom_of_Mokhaiotl_%28Christmas%29.png?c76cc" height="20" alt=""> [Doom of Mokhaiotl](content/bosses/doom-of-mokhaiotl) | 3,270 loc | [wiki](https://oldschool.runescape.wiki/w/Doom_of_Mokhaiotl) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Duke_Sucellus.png/48px-Duke_Sucellus.png?d588a" height="20" alt=""> [Duke Sucellus](content/bosses/duke-sucellus) | 1,296 loc | [wiki](https://oldschool.runescape.wiki/w/Duke_Sucellus) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Eclipse_Moon.png/48px-Eclipse_Moon.png?c3e72" height="20" alt=""> [Eclipse Moon](content/bosses/moons-of-peril) | 5,345 loc | [wiki](https://oldschool.runescape.wiki/w/Eclipse_Moon) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Elidinis%27_Warden.png/48px-Elidinis%27_Warden.png?c9f68" height="20" alt=""> [Elidinis' Warden](content/raids/toa) | 24,495 loc | [wiki](https://oldschool.runescape.wiki/w/Elidinis'_Warden) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Eclipse_Moon.png/48px-Eclipse_Moon.png?c3e72" height="20" alt=""> [Eclipse Moon](content/bosses/moons-of-peril) | 5,230 loc | [wiki](https://oldschool.runescape.wiki/w/Eclipse_Moon) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Elidinis%27_Warden.png/48px-Elidinis%27_Warden.png?c9f68" height="20" alt=""> [Elidinis' Warden](content/raids/toa) | 23,030 loc | [wiki](https://oldschool.runescape.wiki/w/Elidinis'_Warden) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Elvarg.png/48px-Elvarg.png?336d5" height="20" alt=""> Elvarg | no module, code in content/quest/src | [wiki](https://oldschool.runescape.wiki/w/Elvarg) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Gemstone_Crab_%28Christmas%29.png/48px-Gemstone_Crab_%28Christmas%29.png?c97c3" height="20" alt=""> [Gemstone Crab](content/bosses/gemstone-crab) | 662 loc | [wiki](https://oldschool.runescape.wiki/w/Gemstone_Crab) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/General_Graardor.png/48px-General_Graardor.png?4dd90" height="20" alt=""> [General Graardor](content/bosses/graardor) | 166 loc | [wiki](https://oldschool.runescape.wiki/w/General_Graardor) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/General_Graardor.png/48px-General_Graardor.png?4dd90" height="20" alt=""> [General Graardor](content/bosses/graardor) | 139 loc | [wiki](https://oldschool.runescape.wiki/w/General_Graardor) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Guthan_the_Infested.png/48px-Guthan_the_Infested.png?33092" height="20" alt=""> [Guthan the Infested](content/bosses/barrows) | 1,551 loc | [wiki](https://oldschool.runescape.wiki/w/Guthan_the_Infested) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/K%27ril_Tsutsaroth.png/48px-K%27ril_Tsutsaroth.png?73bda" height="20" alt=""> [K'ril Tsutsaroth](content/bosses/kril) | 191 loc | [wiki](https://oldschool.runescape.wiki/w/K'ril_Tsutsaroth) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/K%27ril_Tsutsaroth.png/48px-K%27ril_Tsutsaroth.png?73bda" height="20" alt=""> [K'ril Tsutsaroth](content/bosses/kril) | 198 loc | [wiki](https://oldschool.runescape.wiki/w/K'ril_Tsutsaroth) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Karil_the_Tainted.png/48px-Karil_the_Tainted.png?33092" height="20" alt=""> [Karil the Tainted](content/bosses/barrows) | 1,551 loc | [wiki](https://oldschool.runescape.wiki/w/Karil_the_Tainted) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Kephri.png/48px-Kephri.png?4c3cd" height="20" alt=""> [Kephri](content/raids/toa) | 24,495 loc | [wiki](https://oldschool.runescape.wiki/w/Kephri) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Kephri.png/48px-Kephri.png?4c3cd" height="20" alt=""> [Kephri](content/raids/toa) | 23,030 loc | [wiki](https://oldschool.runescape.wiki/w/Kephri) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/King_Black_Dragon_%28Christmas%29.png/48px-King_Black_Dragon_%28Christmas%29.png?a4b99" height="20" alt=""> [King Black Dragon](content/bosses/kbd) | 257 loc | [wiki](https://oldschool.runescape.wiki/w/King_Black_Dragon) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Kraken_%28Christmas%29.png/48px-Kraken_%28Christmas%29.png?9c9b4" height="20" alt=""> [Kraken](content/bosses/kraken) | 710 loc | [wiki](https://oldschool.runescape.wiki/w/Kraken) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Kree%27arra.png/48px-Kree%27arra.png?ba75c" height="20" alt=""> [Kree'arra](content/bosses/kreearra) | 229 loc | [wiki](https://oldschool.runescape.wiki/w/Kree'arra) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Kree%27arra.png/48px-Kree%27arra.png?ba75c" height="20" alt=""> [Kree'arra](content/bosses/kreearra) | 249 loc | [wiki](https://oldschool.runescape.wiki/w/Kree'arra) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Mad_Angel.webp/48px-Mad_Angel.webp?c7990" height="20" alt=""> [Mad Angel](content/bosses/mad-angel) | 1,152 loc | [wiki](https://oldschool.runescape.wiki/w/Mad_Angel) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Melzar_the_Mad.png/48px-Melzar_the_Mad.png?b3424" height="20" alt=""> Melzar the Mad | no module, code in content/quest/src | [wiki](https://oldschool.runescape.wiki/w/Melzar_the_Mad) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Neypotzli.png/48px-Neypotzli.png?36269" height="20" alt=""> [Moons of Peril](content/bosses/moons-of-peril) | 5,345 loc | [wiki](https://oldschool.runescape.wiki/w/Moons_of_Peril) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Nex.png/48px-Nex.png?2a1b3" height="20" alt=""> [Nex](content/bosses/nex) | 3,331 loc | [wiki](https://oldschool.runescape.wiki/w/Nex) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Phantom_Muspah_%28ranged%29.png/48px-Phantom_Muspah_%28ranged%29.png?9cf6a" height="20" alt=""> [Phantom Muspah](content/bosses/muspah) | 1,289 loc | [wiki](https://oldschool.runescape.wiki/w/Phantom_Muspah) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Neypotzli.png/48px-Neypotzli.png?36269" height="20" alt=""> [Moons of Peril](content/bosses/moons-of-peril) | 5,230 loc | [wiki](https://oldschool.runescape.wiki/w/Moons_of_Peril) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Nex.png/48px-Nex.png?2a1b3" height="20" alt=""> [Nex](content/bosses/nex) | 3,256 loc | [wiki](https://oldschool.runescape.wiki/w/Nex) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Obor.png/48px-Obor.png?08bc8" height="20" alt=""> [Obor](content/bosses/obor) | 492 loc | [wiki](https://oldschool.runescape.wiki/w/Obor) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Phantom_Muspah_%28ranged%29.png/48px-Phantom_Muspah_%28ranged%29.png?9cf6a" height="20" alt=""> [Phantom Muspah](content/bosses/muspah) | 1,290 loc | [wiki](https://oldschool.runescape.wiki/w/Phantom_Muspah) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Revenant_maledictus.png/48px-Revenant_maledictus.png?73c48" height="20" alt=""> Revenant maledictus | no module, code in content/areas/wilderness | [wiki](https://oldschool.runescape.wiki/w/Revenant_maledictus) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Sarachnis.png/48px-Sarachnis.png?8f040" height="20" alt=""> [Sarachnis](content/bosses/sarachnis) | 773 loc | [wiki](https://oldschool.runescape.wiki/w/Sarachnis) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Scorpia.png/48px-Scorpia.png?517c9" height="20" alt=""> [Scorpia](content/bosses/scorpia) | 251 loc | [wiki](https://oldschool.runescape.wiki/w/Scorpia) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Scurrius.png/48px-Scurrius.png?e66a5" height="20" alt=""> [Scurrius](content/bosses/scurrius) | 651 loc | [wiki](https://oldschool.runescape.wiki/w/Scurrius) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Spindel.png/48px-Spindel.png?2c818" height="20" alt=""> [Spindel](content/bosses/spindel) | 522 loc | [wiki](https://oldschool.runescape.wiki/w/Spindel) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/The_Leviathan.png/48px-The_Leviathan.png?d588a" height="20" alt=""> [The Leviathan](content/bosses/leviathan) | 1,395 loc | [wiki](https://oldschool.runescape.wiki/w/The_Leviathan) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/The_Whisperer.png/48px-The_Whisperer.png?aedab" height="20" alt=""> [The Whisperer](content/bosses/whisperer) | 1,853 loc | [wiki](https://oldschool.runescape.wiki/w/The_Whisperer) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Scurrius.png/48px-Scurrius.png?e66a5" height="20" alt=""> [Scurrius](content/bosses/scurrius) | 800 loc | [wiki](https://oldschool.runescape.wiki/w/Scurrius) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Spindel.png/48px-Spindel.png?2c818" height="20" alt=""> [Spindel](content/bosses/spindel) | 644 loc | [wiki](https://oldschool.runescape.wiki/w/Spindel) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/The_Leviathan.png/48px-The_Leviathan.png?d588a" height="20" alt=""> [The Leviathan](content/bosses/leviathan) | 1,626 loc | [wiki](https://oldschool.runescape.wiki/w/The_Leviathan) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/The_Whisperer.png/48px-The_Whisperer.png?aedab" height="20" alt=""> [The Whisperer](content/bosses/whisperer) | 1,862 loc | [wiki](https://oldschool.runescape.wiki/w/The_Whisperer) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Torag_the_Corrupted.png/48px-Torag_the_Corrupted.png?33092" height="20" alt=""> [Torag the Corrupted](content/bosses/barrows) | 1,551 loc | [wiki](https://oldschool.runescape.wiki/w/Torag_the_Corrupted) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Tumeken%27s_Warden.png/48px-Tumeken%27s_Warden.png?c9f68" height="20" alt=""> [Tumeken's Warden](content/raids/toa) | 24,495 loc | [wiki](https://oldschool.runescape.wiki/w/Tumeken's_Warden) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Tumeken%27s_Warden.png/48px-Tumeken%27s_Warden.png?c9f68" height="20" alt=""> [Tumeken's Warden](content/raids/toa) | 23,030 loc | [wiki](https://oldschool.runescape.wiki/w/Tumeken's_Warden) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Vardorvis.png/48px-Vardorvis.png?48af8" height="20" alt=""> [Vardorvis](content/bosses/vardorvis) | 1,288 loc | [wiki](https://oldschool.runescape.wiki/w/Vardorvis) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Venenatis.png/48px-Venenatis.png?13693" height="20" alt=""> Venenatis | no module, code in content/bosses/spindel | [wiki](https://oldschool.runescape.wiki/w/Venenatis) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Verac_the_Defiled.png/48px-Verac_the_Defiled.png?33092" height="20" alt=""> [Verac the Defiled](content/bosses/barrows) | 1,551 loc | [wiki](https://oldschool.runescape.wiki/w/Verac_the_Defiled) |
 | 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Vorkath_%28Christmas%29.png/48px-Vorkath_%28Christmas%29.png?e8bc2" height="20" alt=""> [Vorkath](content/bosses/vorkath) | 1,237 loc | [wiki](https://oldschool.runescape.wiki/w/Vorkath) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Zebak.png/48px-Zebak.png?23978" height="20" alt=""> [Zebak](content/raids/toa) | 24,495 loc | [wiki](https://oldschool.runescape.wiki/w/Zebak) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Zebak.png/48px-Zebak.png?23978" height="20" alt=""> [Zebak](content/raids/toa) | 23,030 loc | [wiki](https://oldschool.runescape.wiki/w/Zebak) |
 
 <details>
-<summary>🔴 <b>131 not started</b></summary>
+<summary>🔴 <b>129 not started</b></summary>
 
-**Drop table already done (53)** — needs the encounter scripting.
+**Drop table already done (52)** — needs the encounter scripting.
 
-[Abyssal Sire](https://oldschool.runescape.wiki/w/Abyssal_Sire) · [Alchemical Hydra](https://oldschool.runescape.wiki/w/Alchemical_Hydra) · [Arrg](https://oldschool.runescape.wiki/w/Arrg) · [Black Knight Titan](https://oldschool.runescape.wiki/w/Black_Knight_Titan) · [Branda the Fire Queen](https://oldschool.runescape.wiki/w/Branda_the_Fire_Queen) · [Calvar'ion](https://oldschool.runescape.wiki/w/Calvar'ion) · [Chronozon](https://oldschool.runescape.wiki/w/Chronozon) · [Corporeal Beast](https://oldschool.runescape.wiki/w/Corporeal_Beast) · [Culinaromancer](https://oldschool.runescape.wiki/w/Culinaromancer) · [Dad](https://oldschool.runescape.wiki/w/Dad) · [Dagannoth Prime](https://oldschool.runescape.wiki/w/Dagannoth_Prime) · [Dagannoth Rex](https://oldschool.runescape.wiki/w/Dagannoth_Rex) · [Dagannoth Supreme](https://oldschool.runescape.wiki/w/Dagannoth_Supreme) · [Dagannoth mother](https://oldschool.runescape.wiki/w/Dagannoth_mother) · [Damis](https://oldschool.runescape.wiki/w/Damis) · [Eldric the Ice King](https://oldschool.runescape.wiki/w/Eldric_the_Ice_King) · [Giant Mole](https://oldschool.runescape.wiki/w/Giant_Mole) · [Giant Roc](https://oldschool.runescape.wiki/w/Giant_Roc) · [Giant Scarab](https://oldschool.runescape.wiki/w/Giant_Scarab) · [Giant Sea Snake](https://oldschool.runescape.wiki/w/Giant_Sea_Snake) · [Glod](https://oldschool.runescape.wiki/w/Glod) · [Hespori](https://oldschool.runescape.wiki/w/Hespori) · [Ice demon](https://oldschool.runescape.wiki/w/Ice_demon) · [Kalphite Queen](https://oldschool.runescape.wiki/w/Kalphite_Queen) · [Kamil](https://oldschool.runescape.wiki/w/Kamil) · [Moss Guardian](https://oldschool.runescape.wiki/w/Moss_Guardian) · [Muttadile](https://oldschool.runescape.wiki/w/Muttadile) · [Nylocas Vasilias](https://oldschool.runescape.wiki/w/Nylocas_Vasilias) · [Pestilent Bloat](https://oldschool.runescape.wiki/w/Pestilent_Bloat) · [Phosani's Nightmare](https://oldschool.runescape.wiki/w/Phosani's_Nightmare) · [Salarin the twisted](https://oldschool.runescape.wiki/w/Salarin_the_twisted) · [Sarachnis](https://oldschool.runescape.wiki/w/Sarachnis) · [Shellbane gryphon](https://oldschool.runescape.wiki/w/Shellbane_gryphon) · [Skotizo](https://oldschool.runescape.wiki/w/Skotizo) · [Slagilith](https://oldschool.runescape.wiki/w/Slagilith) · [Slash Bash](https://oldschool.runescape.wiki/w/Slash_Bash) · [Sotetseg](https://oldschool.runescape.wiki/w/Sotetseg) · [Tekton](https://oldschool.runescape.wiki/w/Tekton) · [The Hueycoatl](https://oldschool.runescape.wiki/w/The_Hueycoatl) · [The Maiden of Sugadinti](https://oldschool.runescape.wiki/w/The_Maiden_of_Sugadinti) · [The Nightmare](https://oldschool.runescape.wiki/w/The_Nightmare) · [Thermonuclear smoke devil](https://oldschool.runescape.wiki/w/Thermonuclear_smoke_devil) · [Treus Dayth](https://oldschool.runescape.wiki/w/Treus_Dayth) · [TzTok-Jad](https://oldschool.runescape.wiki/w/TzTok-Jad) · [Vanguard](https://oldschool.runescape.wiki/w/Vanguard) · [Vasa Nistirio](https://oldschool.runescape.wiki/w/Vasa_Nistirio) · [Verzik Vitur](https://oldschool.runescape.wiki/w/Verzik_Vitur) · [Vespula](https://oldschool.runescape.wiki/w/Vespula) · [Vet'ion](https://oldschool.runescape.wiki/w/Vet'ion) · [Xarpus](https://oldschool.runescape.wiki/w/Xarpus) · [Yama](https://oldschool.runescape.wiki/w/Yama) · [Zalcano](https://oldschool.runescape.wiki/w/Zalcano) · [Zulrah](https://oldschool.runescape.wiki/w/Zulrah)
+[Abyssal Sire](https://oldschool.runescape.wiki/w/Abyssal_Sire) · [Alchemical Hydra](https://oldschool.runescape.wiki/w/Alchemical_Hydra) · [Arrg](https://oldschool.runescape.wiki/w/Arrg) · [Black Knight Titan](https://oldschool.runescape.wiki/w/Black_Knight_Titan) · [Branda the Fire Queen](https://oldschool.runescape.wiki/w/Branda_the_Fire_Queen) · [Calvar'ion](https://oldschool.runescape.wiki/w/Calvar'ion) · [Chronozon](https://oldschool.runescape.wiki/w/Chronozon) · [Corporeal Beast](https://oldschool.runescape.wiki/w/Corporeal_Beast) · [Culinaromancer](https://oldschool.runescape.wiki/w/Culinaromancer) · [Dad](https://oldschool.runescape.wiki/w/Dad) · [Dagannoth Prime](https://oldschool.runescape.wiki/w/Dagannoth_Prime) · [Dagannoth Rex](https://oldschool.runescape.wiki/w/Dagannoth_Rex) · [Dagannoth Supreme](https://oldschool.runescape.wiki/w/Dagannoth_Supreme) · [Dagannoth mother](https://oldschool.runescape.wiki/w/Dagannoth_mother) · [Damis](https://oldschool.runescape.wiki/w/Damis) · [Eldric the Ice King](https://oldschool.runescape.wiki/w/Eldric_the_Ice_King) · [Giant Mole](https://oldschool.runescape.wiki/w/Giant_Mole) · [Giant Roc](https://oldschool.runescape.wiki/w/Giant_Roc) · [Giant Scarab](https://oldschool.runescape.wiki/w/Giant_Scarab) · [Giant Sea Snake](https://oldschool.runescape.wiki/w/Giant_Sea_Snake) · [Glod](https://oldschool.runescape.wiki/w/Glod) · [Hespori](https://oldschool.runescape.wiki/w/Hespori) · [Ice demon](https://oldschool.runescape.wiki/w/Ice_demon) · [Kalphite Queen](https://oldschool.runescape.wiki/w/Kalphite_Queen) · [Kamil](https://oldschool.runescape.wiki/w/Kamil) · [Moss Guardian](https://oldschool.runescape.wiki/w/Moss_Guardian) · [Muttadile](https://oldschool.runescape.wiki/w/Muttadile) · [Nylocas Vasilias](https://oldschool.runescape.wiki/w/Nylocas_Vasilias) · [Pestilent Bloat](https://oldschool.runescape.wiki/w/Pestilent_Bloat) · [Phosani's Nightmare](https://oldschool.runescape.wiki/w/Phosani's_Nightmare) · [Salarin the twisted](https://oldschool.runescape.wiki/w/Salarin_the_twisted) · [Shellbane gryphon](https://oldschool.runescape.wiki/w/Shellbane_gryphon) · [Skotizo](https://oldschool.runescape.wiki/w/Skotizo) · [Slagilith](https://oldschool.runescape.wiki/w/Slagilith) · [Slash Bash](https://oldschool.runescape.wiki/w/Slash_Bash) · [Sotetseg](https://oldschool.runescape.wiki/w/Sotetseg) · [Tekton](https://oldschool.runescape.wiki/w/Tekton) · [The Hueycoatl](https://oldschool.runescape.wiki/w/The_Hueycoatl) · [The Maiden of Sugadinti](https://oldschool.runescape.wiki/w/The_Maiden_of_Sugadinti) · [The Nightmare](https://oldschool.runescape.wiki/w/The_Nightmare) · [Thermonuclear smoke devil](https://oldschool.runescape.wiki/w/Thermonuclear_smoke_devil) · [Treus Dayth](https://oldschool.runescape.wiki/w/Treus_Dayth) · [TzTok-Jad](https://oldschool.runescape.wiki/w/TzTok-Jad) · [Vanguard](https://oldschool.runescape.wiki/w/Vanguard) · [Vasa Nistirio](https://oldschool.runescape.wiki/w/Vasa_Nistirio) · [Verzik Vitur](https://oldschool.runescape.wiki/w/Verzik_Vitur) · [Vespula](https://oldschool.runescape.wiki/w/Vespula) · [Vet'ion](https://oldschool.runescape.wiki/w/Vet'ion) · [Xarpus](https://oldschool.runescape.wiki/w/Xarpus) · [Yama](https://oldschool.runescape.wiki/w/Yama) · [Zalcano](https://oldschool.runescape.wiki/w/Zalcano) · [Zulrah](https://oldschool.runescape.wiki/w/Zulrah)
 
-**Nothing yet (78)**
+**Nothing yet (77)**
 
-[Agrith Naar](https://oldschool.runescape.wiki/w/Agrith_Naar) · [Agrith-Na-Na](https://oldschool.runescape.wiki/w/Agrith-Na-Na) · [Archive Guardian](https://oldschool.runescape.wiki/w/Archive_Guardian) · [Arzinian Avatar of Magic](https://oldschool.runescape.wiki/w/Arzinian_Avatar_of_Magic) · [Arzinian Avatar of Ranging](https://oldschool.runescape.wiki/w/Arzinian_Avatar_of_Ranging) · [Arzinian Avatar of Strength](https://oldschool.runescape.wiki/w/Arzinian_Avatar_of_Strength) · [Arzinian Being of Bordanzan](https://oldschool.runescape.wiki/w/Arzinian_Being_of_Bordanzan) · [Barrelchest](https://oldschool.runescape.wiki/w/Barrelchest) · [Black demon](https://oldschool.runescape.wiki/w/Black_demon) · [Black golem](https://oldschool.runescape.wiki/w/Black_golem) · [Bork](https://oldschool.runescape.wiki/w/Bork) · [Bouncer](https://oldschool.runescape.wiki/w/Bouncer) · [Bouncer (ghost)](https://oldschool.runescape.wiki/w/Bouncer_(ghost)) · [Bryophyta](https://oldschool.runescape.wiki/w/Bryophyta) · [Dagon'hai Elder](https://oldschool.runescape.wiki/w/Dagon'hai_Elder) · [Dagon'hai Monk](https://oldschool.runescape.wiki/w/Dagon'hai_Monk) · [Dawn](https://oldschool.runescape.wiki/w/Dawn) · [Dessourt](https://oldschool.runescape.wiki/w/Dessourt) · [Dessous](https://oldschool.runescape.wiki/w/Dessous) · [Diamond dragon](https://oldschool.runescape.wiki/w/Diamond_dragon) · [Dreadnoth the Jellied](https://oldschool.runescape.wiki/w/Dreadnoth_the_Jellied) · [Dusk](https://oldschool.runescape.wiki/w/Dusk) · [Evil spirit](https://oldschool.runescape.wiki/w/Evil_spirit) · [Ezekiel](https://oldschool.runescape.wiki/w/Ezekiel) · [Fareed](https://oldschool.runescape.wiki/w/Fareed) · [Flambeed](https://oldschool.runescape.wiki/w/Flambeed) · [Gadderanks](https://oldschool.runescape.wiki/w/Gadderanks) · [Galvek](https://oldschool.runescape.wiki/w/Galvek) · [Gelatinnoth Mother](https://oldschool.runescape.wiki/w/Gelatinnoth_Mother) · [General Khazard](https://oldschool.runescape.wiki/w/General_Khazard) · [Glough](https://oldschool.runescape.wiki/w/Glough) · [Great Olm](https://oldschool.runescape.wiki/w/Great_Olm) · [Grey golem](https://oldschool.runescape.wiki/w/Grey_golem) · [Grotesque Guardians](https://oldschool.runescape.wiki/w/Grotesque_Guardians) · [Grumm](https://oldschool.runescape.wiki/w/Grumm) · [Ice Troll King](https://oldschool.runescape.wiki/w/Ice_Troll_King) · [Judge of Yama (A Kingdom Divided)](https://oldschool.runescape.wiki/w/Judge_of_Yama_(A_Kingdom_Divided)) · [Jungle Demon](https://oldschool.runescape.wiki/w/Jungle_Demon) · [Karamel](https://oldschool.runescape.wiki/w/Karamel) · [King Horror](https://oldschool.runescape.wiki/w/King_Horror) · [Koschei the deathless](https://oldschool.runescape.wiki/w/Koschei_the_deathless) · [Kroakar](https://oldschool.runescape.wiki/w/Kroakar) · [Lowerniel Drakan](https://oldschool.runescape.wiki/w/Lowerniel_Drakan) · [Maggot King](https://oldschool.runescape.wiki/w/Maggot_King) · [Me](https://oldschool.runescape.wiki/w/Me) · [Mire Lord](https://oldschool.runescape.wiki/w/Mire_Lord) · [Moia](https://oldschool.runescape.wiki/w/Moia) · [Necromancer Morvain](https://oldschool.runescape.wiki/w/Necromancer_Morvain) · [Nezikchened](https://oldschool.runescape.wiki/w/Nezikchened) · [Obor](https://oldschool.runescape.wiki/w/Obor) · [Ocellus](https://oldschool.runescape.wiki/w/Ocellus) · [Penance Queen](https://oldschool.runescape.wiki/w/Penance_Queen) · [Ripgut](https://oldschool.runescape.wiki/w/Ripgut) · [Royal Titans](https://oldschool.runescape.wiki/w/Royal_Titans) · [Sea Troll Queen](https://oldschool.runescape.wiki/w/Sea_Troll_Queen) · [Sigmund](https://oldschool.runescape.wiki/w/Sigmund) · [Sir Leye](https://oldschool.runescape.wiki/w/Sir_Leye) · [Sir Mordred](https://oldschool.runescape.wiki/w/Sir_Mordred) · [Slug Prince](https://oldschool.runescape.wiki/w/Slug_Prince) · [Sol Heredit](https://oldschool.runescape.wiki/w/Sol_Heredit) · [Tarn](https://oldschool.runescape.wiki/w/Tarn) · [Tempoross](https://oldschool.runescape.wiki/w/Tempoross) · [The Draugen](https://oldschool.runescape.wiki/w/The_Draugen) · [The Everlasting](https://oldschool.runescape.wiki/w/The_Everlasting) · [The Illusive](https://oldschool.runescape.wiki/w/The_Illusive) · [The Inadequacy](https://oldschool.runescape.wiki/w/The_Inadequacy) · [The Mimic](https://oldschool.runescape.wiki/w/The_Mimic) · [The Smorks](https://oldschool.runescape.wiki/w/The_Smorks) · [The Untouchable](https://oldschool.runescape.wiki/w/The_Untouchable) · [Tolna](https://oldschool.runescape.wiki/w/Tolna) · [Tree spirit (Lost City)](https://oldschool.runescape.wiki/w/Tree_spirit_(Lost_City)) · [TzKal-Zuk](https://oldschool.runescape.wiki/w/TzKal-Zuk) · [Ulfric](https://oldschool.runescape.wiki/w/Ulfric) · [White golem](https://oldschool.runescape.wiki/w/White_golem) · [Wintertodt](https://oldschool.runescape.wiki/w/Wintertodt) · [Wrathmaw](https://oldschool.runescape.wiki/w/Wrathmaw) · [Xamphur](https://oldschool.runescape.wiki/w/Xamphur) · [Xarth](https://oldschool.runescape.wiki/w/Xarth)
+[Agrith Naar](https://oldschool.runescape.wiki/w/Agrith_Naar) · [Agrith-Na-Na](https://oldschool.runescape.wiki/w/Agrith-Na-Na) · [Archive Guardian](https://oldschool.runescape.wiki/w/Archive_Guardian) · [Arzinian Avatar of Magic](https://oldschool.runescape.wiki/w/Arzinian_Avatar_of_Magic) · [Arzinian Avatar of Ranging](https://oldschool.runescape.wiki/w/Arzinian_Avatar_of_Ranging) · [Arzinian Avatar of Strength](https://oldschool.runescape.wiki/w/Arzinian_Avatar_of_Strength) · [Arzinian Being of Bordanzan](https://oldschool.runescape.wiki/w/Arzinian_Being_of_Bordanzan) · [Barrelchest](https://oldschool.runescape.wiki/w/Barrelchest) · [Black demon](https://oldschool.runescape.wiki/w/Black_demon) · [Black golem](https://oldschool.runescape.wiki/w/Black_golem) · [Bork](https://oldschool.runescape.wiki/w/Bork) · [Bouncer](https://oldschool.runescape.wiki/w/Bouncer) · [Bouncer (ghost)](https://oldschool.runescape.wiki/w/Bouncer_(ghost)) · [Bryophyta](https://oldschool.runescape.wiki/w/Bryophyta) · [Dagon'hai Elder](https://oldschool.runescape.wiki/w/Dagon'hai_Elder) · [Dagon'hai Monk](https://oldschool.runescape.wiki/w/Dagon'hai_Monk) · [Dawn](https://oldschool.runescape.wiki/w/Dawn) · [Dessourt](https://oldschool.runescape.wiki/w/Dessourt) · [Dessous](https://oldschool.runescape.wiki/w/Dessous) · [Diamond dragon](https://oldschool.runescape.wiki/w/Diamond_dragon) · [Dreadnoth the Jellied](https://oldschool.runescape.wiki/w/Dreadnoth_the_Jellied) · [Dusk](https://oldschool.runescape.wiki/w/Dusk) · [Evil spirit](https://oldschool.runescape.wiki/w/Evil_spirit) · [Ezekiel](https://oldschool.runescape.wiki/w/Ezekiel) · [Fareed](https://oldschool.runescape.wiki/w/Fareed) · [Flambeed](https://oldschool.runescape.wiki/w/Flambeed) · [Gadderanks](https://oldschool.runescape.wiki/w/Gadderanks) · [Galvek](https://oldschool.runescape.wiki/w/Galvek) · [Gelatinnoth Mother](https://oldschool.runescape.wiki/w/Gelatinnoth_Mother) · [General Khazard](https://oldschool.runescape.wiki/w/General_Khazard) · [Glough](https://oldschool.runescape.wiki/w/Glough) · [Great Olm](https://oldschool.runescape.wiki/w/Great_Olm) · [Grey golem](https://oldschool.runescape.wiki/w/Grey_golem) · [Grotesque Guardians](https://oldschool.runescape.wiki/w/Grotesque_Guardians) · [Grumm](https://oldschool.runescape.wiki/w/Grumm) · [Ice Troll King](https://oldschool.runescape.wiki/w/Ice_Troll_King) · [Judge of Yama (A Kingdom Divided)](https://oldschool.runescape.wiki/w/Judge_of_Yama_(A_Kingdom_Divided)) · [Jungle Demon](https://oldschool.runescape.wiki/w/Jungle_Demon) · [Karamel](https://oldschool.runescape.wiki/w/Karamel) · [King Horror](https://oldschool.runescape.wiki/w/King_Horror) · [Koschei the deathless](https://oldschool.runescape.wiki/w/Koschei_the_deathless) · [Kroakar](https://oldschool.runescape.wiki/w/Kroakar) · [Lowerniel Drakan](https://oldschool.runescape.wiki/w/Lowerniel_Drakan) · [Maggot King](https://oldschool.runescape.wiki/w/Maggot_King) · [Me](https://oldschool.runescape.wiki/w/Me) · [Mire Lord](https://oldschool.runescape.wiki/w/Mire_Lord) · [Moia](https://oldschool.runescape.wiki/w/Moia) · [Necromancer Morvain](https://oldschool.runescape.wiki/w/Necromancer_Morvain) · [Nezikchened](https://oldschool.runescape.wiki/w/Nezikchened) · [Ocellus](https://oldschool.runescape.wiki/w/Ocellus) · [Penance Queen](https://oldschool.runescape.wiki/w/Penance_Queen) · [Ripgut](https://oldschool.runescape.wiki/w/Ripgut) · [Royal Titans](https://oldschool.runescape.wiki/w/Royal_Titans) · [Sea Troll Queen](https://oldschool.runescape.wiki/w/Sea_Troll_Queen) · [Sigmund](https://oldschool.runescape.wiki/w/Sigmund) · [Sir Leye](https://oldschool.runescape.wiki/w/Sir_Leye) · [Sir Mordred](https://oldschool.runescape.wiki/w/Sir_Mordred) · [Slug Prince](https://oldschool.runescape.wiki/w/Slug_Prince) · [Sol Heredit](https://oldschool.runescape.wiki/w/Sol_Heredit) · [Tarn](https://oldschool.runescape.wiki/w/Tarn) · [Tempoross](https://oldschool.runescape.wiki/w/Tempoross) · [The Draugen](https://oldschool.runescape.wiki/w/The_Draugen) · [The Everlasting](https://oldschool.runescape.wiki/w/The_Everlasting) · [The Illusive](https://oldschool.runescape.wiki/w/The_Illusive) · [The Inadequacy](https://oldschool.runescape.wiki/w/The_Inadequacy) · [The Mimic](https://oldschool.runescape.wiki/w/The_Mimic) · [The Smorks](https://oldschool.runescape.wiki/w/The_Smorks) · [The Untouchable](https://oldschool.runescape.wiki/w/The_Untouchable) · [Tolna](https://oldschool.runescape.wiki/w/Tolna) · [Tree spirit (Lost City)](https://oldschool.runescape.wiki/w/Tree_spirit_(Lost_City)) · [TzKal-Zuk](https://oldschool.runescape.wiki/w/TzKal-Zuk) · [Ulfric](https://oldschool.runescape.wiki/w/Ulfric) · [White golem](https://oldschool.runescape.wiki/w/White_golem) · [Wintertodt](https://oldschool.runescape.wiki/w/Wintertodt) · [Wrathmaw](https://oldschool.runescape.wiki/w/Wrathmaw) · [Xamphur](https://oldschool.runescape.wiki/w/Xamphur) · [Xarth](https://oldschool.runescape.wiki/w/Xarth)
 
 </details>
 
@@ -123,69 +125,29 @@ the module table at the bottom before reading a 0 as "nothing exists".
 | 🔴 | <img src="https://oldschool.runescape.wiki/images/thumb/Chambers_of_Xeric_logo.png/48px-Chambers_of_Xeric_logo.png?34a98" height="20" alt=""> Chambers of Xeric | nothing yet | [wiki](https://oldschool.runescape.wiki/w/Chambers_of_Xeric) |
 | 🔴 | <img src="https://oldschool.runescape.wiki/images/thumb/The_Fractured_Archive_logo.png/48px-The_Fractured_Archive_logo.png?2eb86" height="20" alt=""> The Fractured Archive | nothing yet | [wiki](https://oldschool.runescape.wiki/w/The_Fractured_Archive) |
 | 🔴 | <img src="https://oldschool.runescape.wiki/images/thumb/Theatre_of_Blood_logo.png/48px-Theatre_of_Blood_logo.png?e6e68" height="20" alt=""> Theatre of Blood | nothing yet | [wiki](https://oldschool.runescape.wiki/w/Theatre_of_Blood) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Tombs_of_Amascut.png/48px-Tombs_of_Amascut.png?f9992" height="20" alt=""> [Tombs of Amascut](content/raids/toa) | 24,495 loc | [wiki](https://oldschool.runescape.wiki/w/Tombs_of_Amascut) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Tombs_of_Amascut.png/48px-Tombs_of_Amascut.png?f9992" height="20" alt=""> [Tombs of Amascut](content/raids/toa) | 23,030 loc | [wiki](https://oldschool.runescape.wiki/w/Tombs_of_Amascut) |
 
-### Minigames <sup>5/46</sup>
+### Minigames <sup>7/46</sup>
 
 | | Feature | Status | |
 |---|---|---|---|
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Giants%27_Foundry.png/48px-Giants%27_Foundry.png?70b44" height="20" alt=""> [Giants' Foundry](content/minigames/giants-foundry) | 4,465 loc | [wiki](https://oldschool.runescape.wiki/w/Giants'_Foundry) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Pyramid_Plunder.png/48px-Pyramid_Plunder.png?4aa28" height="20" alt=""> [Pyramid Plunder](content/minigames/pyramid-plunder) | 2,917 loc | [wiki](https://oldschool.runescape.wiki/w/Pyramid_Plunder) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Rogues%27_Den.png/48px-Rogues%27_Den.png?40d38" height="20" alt=""> [Rogues' Den](content/minigames/rogues-den) | 2,336 loc | [wiki](https://oldschool.runescape.wiki/w/Rogues'_Den) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/The_Gauntlet.png/48px-The_Gauntlet.png?1a926" height="20" alt=""> [The Gauntlet](content/minigames/gauntlet) | 3,552 loc | [wiki](https://oldschool.runescape.wiki/w/The_Gauntlet) |
-| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Vale_Totems_%28minigame%29.png/48px-Vale_Totems_%28minigame%29.png?91627" height="20" alt=""> [Vale Totems](content/minigames/vale-totems) | 3,082 loc | [wiki](https://oldschool.runescape.wiki/w/Vale_Totems) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Giants%27_Foundry.png/48px-Giants%27_Foundry.png?70b44" height="20" alt=""> [Giants' Foundry](content/minigames/giants-foundry) | 4,126 loc | [wiki](https://oldschool.runescape.wiki/w/Giants'_Foundry) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Gnome_Restaurant.png/48px-Gnome_Restaurant.png?c86bb" height="20" alt=""> [Gnome Restaurant](content/minigames/gnome-restaurant) | 2,228 loc | [wiki](https://oldschool.runescape.wiki/w/Gnome_Restaurant) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Mastering_Mixology_room.png/48px-Mastering_Mixology_room.png?e26f0" height="20" alt=""> [Mastering Mixology](content/minigames/mastering-mixology) | 4,765 loc | [wiki](https://oldschool.runescape.wiki/w/Mastering_Mixology) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Pyramid_Plunder.png/48px-Pyramid_Plunder.png?4aa28" height="20" alt=""> [Pyramid Plunder](content/minigames/pyramid-plunder) | 2,677 loc | [wiki](https://oldschool.runescape.wiki/w/Pyramid_Plunder) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Rogues%27_Den.png/48px-Rogues%27_Den.png?40d38" height="20" alt=""> [Rogues' Den](content/minigames/rogues-den) | 2,063 loc | [wiki](https://oldschool.runescape.wiki/w/Rogues'_Den) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/The_Gauntlet.png/48px-The_Gauntlet.png?1a926" height="20" alt=""> [The Gauntlet](content/minigames/gauntlet) | 3,558 loc | [wiki](https://oldschool.runescape.wiki/w/The_Gauntlet) |
+| 🟢 | <img src="https://oldschool.runescape.wiki/images/thumb/Vale_Totems_%28minigame%29.png/48px-Vale_Totems_%28minigame%29.png?91627" height="20" alt=""> [Vale Totems](content/minigames/vale-totems) | 2,096 loc | [wiki](https://oldschool.runescape.wiki/w/Vale_Totems) |
 
 <details>
-<summary>🔴 <b>41 not started</b></summary>
+<summary>🔴 <b>39 not started</b></summary>
 
-**Nothing yet (41)**
+**Nothing yet (39)**
 
-[Barbarian Assault](https://oldschool.runescape.wiki/w/Barbarian_Assault) · [Barracuda Trials](https://oldschool.runescape.wiki/w/Barracuda_Trials) · [Blast Furnace](https://oldschool.runescape.wiki/w/Blast_Furnace) · [Bounty Hunter](https://oldschool.runescape.wiki/w/Bounty_Hunter) · [Brimhaven Agility Arena](https://oldschool.runescape.wiki/w/Brimhaven_Agility_Arena) · [Burthorpe Games Room](https://oldschool.runescape.wiki/w/Burthorpe_Games_Room) · [Castle Wars](https://oldschool.runescape.wiki/w/Castle_Wars) · [Clan Wars](https://oldschool.runescape.wiki/w/Clan_Wars) · [Duel Arena](https://oldschool.runescape.wiki/w/Duel_Arena) · [Emir's Arena](https://oldschool.runescape.wiki/w/Emir's_Arena) · [Fishing Trawler](https://oldschool.runescape.wiki/w/Fishing_Trawler) · [Fortis Colosseum](https://oldschool.runescape.wiki/w/Fortis_Colosseum) · [Games Zone](https://oldschool.runescape.wiki/w/Games_Zone) · [Gnome Ball](https://oldschool.runescape.wiki/w/Gnome_Ball) · [Gnome Restaurant](https://oldschool.runescape.wiki/w/Gnome_Restaurant) · [Guardians of the Rift](https://oldschool.runescape.wiki/w/Guardians_of_the_Rift) · [Hallowed Sepulchre](https://oldschool.runescape.wiki/w/Hallowed_Sepulchre) · [Impetuous Impulses](https://oldschool.runescape.wiki/w/Impetuous_Impulses) · [Inferno](https://oldschool.runescape.wiki/w/Inferno) · [Intelligence Gathering](https://oldschool.runescape.wiki/w/Intelligence_Gathering) · [Last Man Standing](https://oldschool.runescape.wiki/w/Last_Man_Standing) · [Mage Arena](https://oldschool.runescape.wiki/w/Mage_Arena) · [Mage Training Arena](https://oldschool.runescape.wiki/w/Mage_Training_Arena) · [Mahogany Homes](https://oldschool.runescape.wiki/w/Mahogany_Homes) · [Mastering Mixology](https://oldschool.runescape.wiki/w/Mastering_Mixology) · [Mess](https://oldschool.runescape.wiki/w/Mess) · [Nightmare Zone](https://oldschool.runescape.wiki/w/Nightmare_Zone) · [Pest Control](https://oldschool.runescape.wiki/w/Pest_Control) · [Rat Pits](https://oldschool.runescape.wiki/w/Rat_Pits) · [Shades of Mort'ton (minigame)](https://oldschool.runescape.wiki/w/Shades_of_Mort'ton_(minigame)) · [Sorceress's Garden](https://oldschool.runescape.wiki/w/Sorceress's_Garden) · [Soul Wars](https://oldschool.runescape.wiki/w/Soul_Wars) · [Tai Bwo Wannai Cleanup](https://oldschool.runescape.wiki/w/Tai_Bwo_Wannai_Cleanup) · [Tears of Guthix (minigame)](https://oldschool.runescape.wiki/w/Tears_of_Guthix_(minigame)) · [Temple Trekking](https://oldschool.runescape.wiki/w/Temple_Trekking) · [Tithe Farm](https://oldschool.runescape.wiki/w/Tithe_Farm) · [Trouble Brewing](https://oldschool.runescape.wiki/w/Trouble_Brewing) · [TzHaar Fight Cave](https://oldschool.runescape.wiki/w/TzHaar_Fight_Cave) · [TzHaar Fight Pit](https://oldschool.runescape.wiki/w/TzHaar_Fight_Pit) · [TzHaar-Ket-Rak's Challenges](https://oldschool.runescape.wiki/w/TzHaar-Ket-Rak's_Challenges) · [Volcanic Mine](https://oldschool.runescape.wiki/w/Volcanic_Mine)
+[Barbarian Assault](https://oldschool.runescape.wiki/w/Barbarian_Assault) · [Barracuda Trials](https://oldschool.runescape.wiki/w/Barracuda_Trials) · [Blast Furnace](https://oldschool.runescape.wiki/w/Blast_Furnace) · [Bounty Hunter](https://oldschool.runescape.wiki/w/Bounty_Hunter) · [Brimhaven Agility Arena](https://oldschool.runescape.wiki/w/Brimhaven_Agility_Arena) · [Burthorpe Games Room](https://oldschool.runescape.wiki/w/Burthorpe_Games_Room) · [Castle Wars](https://oldschool.runescape.wiki/w/Castle_Wars) · [Clan Wars](https://oldschool.runescape.wiki/w/Clan_Wars) · [Duel Arena](https://oldschool.runescape.wiki/w/Duel_Arena) · [Emir's Arena](https://oldschool.runescape.wiki/w/Emir's_Arena) · [Fishing Trawler](https://oldschool.runescape.wiki/w/Fishing_Trawler) · [Fortis Colosseum](https://oldschool.runescape.wiki/w/Fortis_Colosseum) · [Games Zone](https://oldschool.runescape.wiki/w/Games_Zone) · [Gnome Ball](https://oldschool.runescape.wiki/w/Gnome_Ball) · [Guardians of the Rift](https://oldschool.runescape.wiki/w/Guardians_of_the_Rift) · [Hallowed Sepulchre](https://oldschool.runescape.wiki/w/Hallowed_Sepulchre) · [Impetuous Impulses](https://oldschool.runescape.wiki/w/Impetuous_Impulses) · [Inferno](https://oldschool.runescape.wiki/w/Inferno) · [Intelligence Gathering](https://oldschool.runescape.wiki/w/Intelligence_Gathering) · [Last Man Standing](https://oldschool.runescape.wiki/w/Last_Man_Standing) · [Mage Arena](https://oldschool.runescape.wiki/w/Mage_Arena) · [Mage Training Arena](https://oldschool.runescape.wiki/w/Mage_Training_Arena) · [Mahogany Homes](https://oldschool.runescape.wiki/w/Mahogany_Homes) · [Mess](https://oldschool.runescape.wiki/w/Mess) · [Nightmare Zone](https://oldschool.runescape.wiki/w/Nightmare_Zone) · [Pest Control](https://oldschool.runescape.wiki/w/Pest_Control) · [Rat Pits](https://oldschool.runescape.wiki/w/Rat_Pits) · [Shades of Mort'ton (minigame)](https://oldschool.runescape.wiki/w/Shades_of_Mort'ton_(minigame)) · [Sorceress's Garden](https://oldschool.runescape.wiki/w/Sorceress's_Garden) · [Soul Wars](https://oldschool.runescape.wiki/w/Soul_Wars) · [Tai Bwo Wannai Cleanup](https://oldschool.runescape.wiki/w/Tai_Bwo_Wannai_Cleanup) · [Tears of Guthix (minigame)](https://oldschool.runescape.wiki/w/Tears_of_Guthix_(minigame)) · [Temple Trekking](https://oldschool.runescape.wiki/w/Temple_Trekking) · [Tithe Farm](https://oldschool.runescape.wiki/w/Tithe_Farm) · [Trouble Brewing](https://oldschool.runescape.wiki/w/Trouble_Brewing) · [TzHaar Fight Cave](https://oldschool.runescape.wiki/w/TzHaar_Fight_Cave) · [TzHaar Fight Pit](https://oldschool.runescape.wiki/w/TzHaar_Fight_Pit) · [TzHaar-Ket-Rak's Challenges](https://oldschool.runescape.wiki/w/TzHaar-Ket-Rak's_Challenges) · [Volcanic Mine](https://oldschool.runescape.wiki/w/Volcanic_Mine)
 
 </details>
 
-### Sub-features and mechanics
-
-Pulled from wiki section headings. A lot of this has no cache symbol to match against
-(run energy, failure rates, formulas), so the entity scan cannot see it at all. Listed
-here so it at least shows up. Nothing is ticked until someone claims it.
-
-<details>
-<summary>🔴 <b>Hunter</b> — 31 sub-features</summary>
-
-- [ ] Hunting techniques
-- [ ] Aerial fishing
-- [ ] Bird house trapping
-- [ ] Bird snaring
-- [ ] Box trapping
-- [ ] Insect netting
-- [ ] Crab trapping
-- [ ] Deadfall trapping
-- [ ] Drift net fishing
-- [ ] Falconry
-- [ ] Goat hunting
-- [ ] Net trapping
-- [ ] Magic box trapping
-- [ ] Pitfall trapping
-- [ ] Rabbit snaring
-- [ ] Tracking
-- [ ] Hunter areas
-- [ ] Miscellaneous
-- [ ] Bait and smoking traps
-- [ ] Multiple traps
-- [ ] Hunter shops
-- [ ] Hunter Guild &amp; Hunters' Rumours
-- [ ] Hunter spell
-- [ ] Hunter crossbow
-- [ ] Hunter and camouflage clothing
-- [ ] Storage items
-- [ ] Hunter pets
-- [ ] Baby chinchompa
-- [ ] Herbi
-- [ ] Quetzin
-- [ ] Mr McGroot
-
-</details>
 
 ### All content modules
 
@@ -198,32 +160,32 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `areas/city/ardougne` | 1 | 152 | 1 | 0 | 2026-12-25 |
 | `areas/city/barbarian-village` | 7 | 387 | 0 | 0 | 2026-12-22 |
 | `areas/city/barbarian-village/pack` | 1 | 6 | 0 | 0 | 2026-10-17 |
-| `areas/city/desert` | 1 | 36 | 0 | 0 | 2026-12-18 |
+| `areas/city/desert` | 3 | 332 | 1 | 0 | 2026-12-31 |
 | `areas/city/desert/pack` | 1 | 6 | 0 | 0 | 2026-10-22 |
-| `areas/city/draynor` | 17 | 3,862 | 6 | 0 | 2026-12-28 |
+| `areas/city/draynor` | 17 | 3,871 | 6 | 0 | 2026-12-30 |
 | `areas/city/draynor/pack` | 1 | 6 | 0 | 0 | 2026-09-23 |
-| `areas/city/edgeville` | 4 | 364 | 0 | 0 | 2026-12-22 |
+| `areas/city/edgeville` | 4 | 369 | 0 | 0 | 2026-12-30 |
 | `areas/city/edgeville/pack` | 1 | 6 | 0 | 0 | 2026-12-22 |
-| `areas/city/falador` | 9 | 1,641 | 1 | 1 | 2026-12-25 |
+| `areas/city/falador` | 9 | 1,643 | 1 | 1 | 2026-12-30 |
 | `areas/city/falador/pack` | 1 | 6 | 0 | 0 | 2026-10-22 |
 | `areas/city/karamja` | 3 | 128 | 1 | 0 | 2026-12-22 |
 | `areas/city/karamja/pack` | 1 | 6 | 0 | 0 | 2026-12-22 |
 | `areas/city/lumbridge` | 18 | 3,357 | 4 | 3 | 2026-12-22 |
 | `areas/city/lumbridge/pack` | 1 | 6 | 0 | 0 | 2026-12-22 |
-| `areas/city/port-sarim` | 13 | 2,165 | 1 | 0 | 2026-12-18 |
+| `areas/city/port-sarim` | 13 | 2,165 | 1 | 0 | 2026-12-31 |
 | `areas/city/port-sarim/pack` | 1 | 6 | 0 | 0 | 2026-11-09 |
 | `areas/city/prifddinas` | 1 | 67 | 0 | 0 | 2026-12-18 |
-| `areas/city/rellekka` | 1 | 46 | 0 | 0 | 2026-12-18 |
+| `areas/city/rellekka` | 2 | 288 | 0 | 1 | 2026-12-31 |
 | `areas/city/rellekka/pack` | 1 | 6 | 0 | 0 | 2026-10-22 |
-| `areas/city/rimmington` | 6 | 781 | 1 | 0 | 2026-12-18 |
+| `areas/city/rimmington` | 6 | 783 | 1 | 0 | 2026-12-30 |
 | `areas/city/rimmington/pack` | 1 | 6 | 0 | 0 | 2026-09-22 |
 | `areas/city/taverley` | 2 | 101 | 0 | 0 | 2026-12-18 |
-| `areas/city/varrock` | 18 | 1,777 | 2 | 4 | 2026-12-28 |
-| `areas/city/varrock/pack` | 2 | 929 | 0 | 0 | 2026-12-01 |
-| `areas/godwars` | 3 | 241 | 0 | 0 | 2026-12-25 |
+| `areas/city/varrock` | 26 | 2,557 | 4 | 4 | 2026-12-31 |
+| `areas/city/varrock/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `areas/godwars` | 4 | 350 | 0 | 0 | 2026-12-31 |
 | `areas/misc/black-knights-fortress` | 1 | 280 | 0 | 1 | 2026-12-18 |
-| `areas/misc/deaths-office` | 5 | 1,382 | 4 | 2 | 2026-12-29 |
-| `areas/misc/deaths-office/pack` | 2 | 79 | 0 | 0 | 2026-10-25 |
+| `areas/misc/deaths-office` | 5 | 1,382 | 4 | 2 | 2026-12-30 |
+| `areas/misc/deaths-office/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
 | `areas/misc/dog_shelter` | 2 | 151 | 0 | 0 | 2026-12-18 |
 | `areas/misc/dwarven-mine` | 5 | 1,045 | 3 | 0 | 2026-12-28 |
 | `areas/misc/dwarven-mine/pack` | 1 | 6 | 0 | 0 | 2026-10-15 |
@@ -231,14 +193,14 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `areas/misc/goblin-village/pack` | 1 | 6 | 0 | 0 | 2026-10-15 |
 | `areas/misc/mining-guild` | 8 | 723 | 0 | 0 | 2026-12-28 |
 | `areas/misc/monastery` | 3 | 372 | 1 | 0 | 2026-12-18 |
-| `areas/misc/motherlode-mine` | 15 | 1,562 | 1 | 0 | 2026-12-18 |
-| `areas/misc/motherlode-mine/pack` | 1 | 6 | 0 | 0 | 2026-11-09 |
+| `areas/misc/motherlode-mine` | 15 | 1,573 | 1 | 0 | 2026-12-31 |
+| `areas/misc/motherlode-mine/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
 | `areas/misc/multiways` | 2 | 36 | 0 | 0 | 2026-12-18 |
-| `areas/misc/stronghold_of_security` | 7 | 1,436 | 2 | 0 | 2026-12-18 |
-| `areas/misc/stronghold_of_security/pack` | 2 | 134 | 0 | 0 | 2026-10-06 |
+| `areas/misc/stronghold_of_security` | 7 | 1,436 | 2 | 0 | 2026-12-30 |
+| `areas/misc/stronghold_of_security/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
 | `areas/misc/ver_sinhaza` | 1 | 156 | 1 | 0 | 2026-12-18 |
-| `areas/misc/warriors-guild` | 23 | 3,372 | 5 | 0 | 2026-12-28 |
-| `areas/misc/warriors-guild/pack` | 2 | 109 | 0 | 0 | 2026-12-28 |
+| `areas/misc/warriors-guild` | 23 | 3,355 | 5 | 0 | 2026-12-31 |
+| `areas/misc/warriors-guild/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
 | `areas/misc/wizards_tower` | 4 | 1,150 | 2 | 0 | 2026-12-29 |
 | `areas/misc/wizards_tower/pack` | 1 | 6 | 0 | 0 | 2026-12-28 |
 | `areas/misc/zanaris` | 1 | 36 | 0 | 0 | 2026-12-18 |
@@ -248,171 +210,205 @@ Found the same way `settings.gradle.kts` finds them: any dir with a `build.gradl
 | `areas/wilderness` | 23 | 1,593 | 5 | 0 | 2026-12-29 |
 | `areas/wilderness/pack` | 1 | 6 | 0 | 0 | 2026-12-22 |
 | `areas/zeah` | 4 | 202 | 0 | 0 | 2026-12-18 |
-| `bosses/amoxliatl` | 2 | 387 | 0 | 0 | 2026-12-18 |
-| `bosses/araxxor` | 10 | 1,811 | 0 | 0 | 2026-12-18 |
-| `bosses/araxxor/pack` | 0 | 0 | 0 | 0 | 2026-11-15 |
+| `bosses/amoxliatl` | 2 | 390 | 0 | 0 | 2026-12-31 |
+| `bosses/araxxor` | 10 | 1,811 | 0 | 0 | 2026-12-31 |
+| `bosses/araxxor/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
 | `bosses/archaeologists` | 3 | 428 | 0 | 0 | 2026-11-13 |
 | `bosses/archaeologists/pack` | 1 | 6 | 0 | 0 | 2026-11-13 |
 | `bosses/barrows` | 16 | 1,551 | 1 | 0 | 2026-12-18 |
-| `bosses/brutus` | 9 | 1,406 | 3 | 2 | 2026-12-18 |
-| `bosses/callisto` | 2 | 568 | 0 | 0 | 2026-12-18 |
+| `bosses/brutus` | 8 | 1,347 | 2 | 2 | 2026-12-30 |
+| `bosses/callisto` | 2 | 663 | 1 | 0 | 2026-12-31 |
 | `bosses/cerberus` | 8 | 1,015 | 0 | 0 | 2026-12-29 |
 | `bosses/chaos-elemental` | 1 | 248 | 1 | 0 | 2026-12-18 |
 | `bosses/chaos-fanatic` | 1 | 249 | 2 | 0 | 2026-12-25 |
 | `bosses/chaos-fanatic/pack` | 1 | 6 | 0 | 0 | 2026-12-25 |
-| `bosses/demonic-gorilla` | 1 | 318 | 0 | 0 | 2026-12-18 |
+| `bosses/demonic-gorilla` | 3 | 491 | 0 | 0 | 2026-12-31 |
+| `bosses/demonic-gorilla/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
 | `bosses/doom-of-mokhaiotl` | 20 | 3,270 | 3 | 0 | 2026-12-29 |
 | `bosses/duke-sucellus` | 3 | 1,296 | 1 | 0 | 2026-12-23 |
 | `bosses/gemstone-crab` | 6 | 662 | 0 | 0 | 2026-12-23 |
-| `bosses/graardor` | 2 | 166 | 0 | 0 | 2026-12-18 |
+| `bosses/graardor` | 2 | 139 | 1 | 0 | 2026-12-31 |
 | `bosses/kbd` | 2 | 257 | 0 | 0 | 2026-12-28 |
 | `bosses/kraken` | 4 | 710 | 0 | 0 | 2026-12-18 |
-| `bosses/kreearra` | 2 | 229 | 0 | 0 | 2026-12-18 |
-| `bosses/kril` | 2 | 191 | 0 | 0 | 2026-12-18 |
-| `bosses/leviathan` | 8 | 1,395 | 0 | 0 | 2026-12-18 |
+| `bosses/kreearra` | 2 | 249 | 0 | 0 | 2026-12-31 |
+| `bosses/kril` | 2 | 198 | 0 | 0 | 2026-12-31 |
+| `bosses/leviathan` | 8 | 1,626 | 1 | 0 | 2026-12-31 |
 | `bosses/mad-angel` | 3 | 1,146 | 0 | 0 | 2026-12-18 |
 | `bosses/mad-angel/pack` | 1 | 6 | 0 | 0 | 2026-12-15 |
-| `bosses/moons-of-peril` | 38 | 5,222 | 7 | 1 | 2026-12-29 |
-| `bosses/moons-of-peril/pack` | 2 | 123 | 0 | 0 | 2026-11-15 |
-| `bosses/muspah` | 4 | 1,289 | 0 | 0 | 2026-12-18 |
-| `bosses/nex` | 14 | 3,250 | 4 | 0 | 2026-12-21 |
-| `bosses/nex/pack` | 2 | 81 | 0 | 0 | 2026-12-21 |
+| `bosses/moons-of-peril` | 38 | 5,224 | 7 | 1 | 2026-12-30 |
+| `bosses/moons-of-peril/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `bosses/muspah` | 4 | 1,290 | 0 | 0 | 2026-12-30 |
+| `bosses/nex` | 14 | 3,250 | 4 | 0 | 2026-12-30 |
+| `bosses/nex/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `bosses/obor` | 3 | 486 | 0 | 0 | 2026-12-30 |
+| `bosses/obor/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `bosses/sarachnis` | 3 | 767 | 0 | 0 | 2026-12-31 |
+| `bosses/sarachnis/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
 | `bosses/scorpia` | 3 | 251 | 0 | 0 | 2026-12-22 |
-| `bosses/scurrius` | 3 | 651 | 0 | 0 | 2026-12-29 |
-| `bosses/spindel` | 2 | 522 | 0 | 0 | 2026-12-18 |
-| `bosses/tormented-demon` | 2 | 532 | 0 | 0 | 2026-12-18 |
+| `bosses/scurrius` | 3 | 800 | 0 | 0 | 2026-12-31 |
+| `bosses/spindel` | 2 | 644 | 1 | 0 | 2027-01-01 |
+| `bosses/tormented-demon` | 3 | 808 | 2 | 0 | 2026-12-31 |
 | `bosses/vardorvis` | 7 | 1,288 | 1 | 0 | 2026-12-18 |
 | `bosses/vorkath` | 8 | 1,231 | 2 | 0 | 2026-12-25 |
 | `bosses/vorkath/pack` | 1 | 6 | 0 | 0 | 2026-12-25 |
-| `bosses/whisperer` | 5 | 1,853 | 0 | 0 | 2026-12-18 |
-| `bosses/zilyana` | 2 | 164 | 0 | 0 | 2026-12-18 |
-| `drops` | 313 | 16,150 | 6 | 0 | 2026-12-29 |
+| `bosses/whisperer` | 5 | 1,862 | 0 | 0 | 2026-12-30 |
+| `bosses/zilyana` | 2 | 142 | 0 | 0 | 2026-12-31 |
+| `common/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `drops` | 351 | 18,801 | 9 | 0 | 2026-12-31 |
 | `events/raging-echoes-league` | 2 | 49 | 0 | 0 | 2026-12-18 |
 | `events/random-events` | 1 | 368 | 1 | 0 | 2026-12-22 |
 | `events/random-events/pack` | 1 | 6 | 0 | 0 | 2026-11-02 |
-| `events/shooting-stars` | 9 | 1,293 | 3 | 0 | 2026-12-27 |
-| `events/shooting-stars/pack` | 2 | 440 | 0 | 0 | 2026-12-21 |
-| `generic/generic-items` | 2 | 150 | 2 | 0 | 2026-12-29 |
-| `generic/generic-items/pack` | 2 | 265 | 0 | 0 | 2026-12-29 |
-| `generic/generic-locs` | 46 | 2,534 | 12 | 1 | 2026-12-28 |
-| `generic/generic-locs/pack` | 2 | 73 | 0 | 0 | 2026-12-27 |
-| `generic/generic-npcs` | 12 | 1,780 | 3 | 3 | 2026-12-29 |
-| `generic/generic-npcs/pack` | 1 | 6 | 0 | 0 | 2026-12-29 |
-| `generic/killcount` | 1 | 36 | 0 | 0 | 2026-12-18 |
-| `interfaces/bank` | 20 | 2,690 | 7 | 1 | 2026-12-27 |
-| `interfaces/collection-log` | 4 | 543 | 0 | 0 | 2026-12-18 |
-| `interfaces/combat-tab` | 1 | 621 | 1 | 0 | 2026-12-18 |
+| `events/shooting-stars` | 9 | 1,293 | 3 | 0 | 2026-12-30 |
+| `events/shooting-stars/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `generic/generic-items` | 4 | 236 | 3 | 0 | 2026-12-31 |
+| `generic/generic-items/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `generic/generic-locs` | 49 | 2,869 | 12 | 1 | 2026-12-31 |
+| `generic/generic-locs/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `generic/generic-npcs` | 13 | 1,849 | 3 | 3 | 2027-01-01 |
+| `generic/generic-npcs/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `generic/killcount` | 1 | 37 | 0 | 0 | 2026-12-31 |
+| `interfaces/bank` | 22 | 2,886 | 8 | 1 | 2026-12-31 |
+| `interfaces/collection-log` | 4 | 546 | 0 | 0 | 2026-12-31 |
+| `interfaces/collection-log/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `interfaces/combat-tab` | 1 | 621 | 1 | 0 | 2026-12-30 |
 | `interfaces/deposit-box` | 6 | 465 | 0 | 1 | 2026-12-23 |
-| `interfaces/emotes` | 1 | 647 | 2 | 0 | 2026-12-18 |
-| `interfaces/equipment` | 3 | 719 | 2 | 0 | 2026-12-29 |
+| `interfaces/emotes` | 1 | 647 | 2 | 0 | 2026-12-30 |
+| `interfaces/equipment` | 3 | 785 | 3 | 0 | 2026-12-30 |
 | `interfaces/fade-overlay` | 1 | 20 | 0 | 0 | 2026-12-18 |
-| `interfaces/gameframe` | 9 | 705 | 0 | 0 | 2026-12-21 |
-| `interfaces/gameframe/pack` | 1 | 6 | 0 | 0 | 2026-10-14 |
+| `interfaces/gameframe` | 9 | 705 | 0 | 0 | 2026-12-30 |
+| `interfaces/gameframe/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
 | `interfaces/journal-tab` | 4 | 283 | 0 | 0 | 2026-12-18 |
-| `interfaces/logout-tab` | 1 | 30 | 0 | 0 | 2026-12-18 |
+| `interfaces/logout-tab` | 1 | 35 | 0 | 0 | 2026-12-30 |
 | `interfaces/menu` | 1 | 23 | 0 | 1 | 2026-12-18 |
-| `interfaces/omnishop` | 3 | 346 | 1 | 0 | 2026-12-29 |
+| `interfaces/omnishop` | 5 | 493 | 1 | 0 | 2026-12-31 |
+| `interfaces/omnishop/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
 | `interfaces/prayer-tab` | 10 | 803 | 1 | 0 | 2026-12-25 |
-| `interfaces/settings` | 10 | 1,134 | 3 | 0 | 2026-12-29 |
-| `interfaces/settings/pack` | 2 | 222 | 0 | 0 | 2026-12-25 |
-| `interfaces/skill-guides` | 1 | 130 | 0 | 0 | 2026-12-19 |
+| `interfaces/settings` | 10 | 1,150 | 4 | 0 | 2026-12-31 |
+| `interfaces/settings/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `interfaces/skill-guides` | 1 | 130 | 0 | 0 | 2026-12-30 |
+| `interfaces/skill-guides/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
 | `interfaces/spellbook` | 1 | 63 | 0 | 0 | 2026-12-18 |
-| `interfaces/trade` | 2 | 475 | 1 | 0 | 2026-12-29 |
+| `interfaces/trade` | 2 | 476 | 1 | 0 | 2026-12-29 |
 | `interfaces/trade/pack` | 1 | 6 | 0 | 0 | 2026-12-29 |
 | `interfaces/worldmap` | 1 | 146 | 0 | 0 | 2026-12-21 |
 | `interfaces/worldmap/pack` | 1 | 6 | 0 | 0 | 2026-12-13 |
 | `interfaces/xp-drops` | 1 | 44 | 0 | 0 | 2026-12-18 |
-| `minigames/gauntlet` | 35 | 3,552 | 4 | 0 | 2026-12-22 |
-| `minigames/giants-foundry` | 17 | 4,120 | 5 | 2 | 2026-12-29 |
-| `minigames/giants-foundry/pack` | 2 | 345 | 0 | 0 | 2026-11-09 |
-| `minigames/pyramid-plunder` | 27 | 2,671 | 9 | 0 | 2026-12-29 |
-| `minigames/pyramid-plunder/pack` | 3 | 246 | 0 | 0 | 2026-12-29 |
-| `minigames/rogues-den` | 26 | 2,057 | 14 | 0 | 2026-12-29 |
-| `minigames/rogues-den/pack` | 3 | 279 | 0 | 0 | 2026-12-29 |
-| `minigames/vale-totems` | 12 | 2,073 | 2 | 1 | 2026-12-29 |
-| `minigames/vale-totems/pack` | 2 | 1,009 | 0 | 0 | 2026-12-29 |
-| `other/bots` | 9 | 1,236 | 1 | 0 | 2026-12-18 |
-| `other/bots/pack` | 3 | 686 | 0 | 0 | 2026-11-10 |
+| `minigames/arceuus-library` | 8 | 794 | 2 | 1 | 2026-12-31 |
+| `minigames/arceuus-library/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `minigames/fight-caves` | 12 | 1,329 | 2 | 0 | 2026-12-30 |
+| `minigames/fight-caves/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `minigames/gauntlet` | 35 | 3,552 | 4 | 0 | 2026-12-30 |
+| `minigames/gauntlet/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `minigames/giants-foundry` | 17 | 4,120 | 5 | 2 | 2026-12-30 |
+| `minigames/giants-foundry/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `minigames/gnome-restaurant` | 13 | 2,222 | 3 | 0 | 2026-12-31 |
+| `minigames/gnome-restaurant/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `minigames/mastering-mixology` | 23 | 4,759 | 13 | 0 | 2026-12-31 |
+| `minigames/mastering-mixology/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `minigames/pyramid-plunder` | 27 | 2,671 | 9 | 0 | 2026-12-30 |
+| `minigames/pyramid-plunder/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `minigames/rogues-den` | 26 | 2,057 | 14 | 0 | 2026-12-30 |
+| `minigames/rogues-den/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `minigames/sorceress-garden` | 8 | 870 | 4 | 2 | 2026-12-30 |
+| `minigames/sorceress-garden/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `minigames/stealing-artefacts` | 4 | 404 | 3 | 1 | 2026-12-31 |
+| `minigames/stealing-artefacts/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `minigames/stealing-valuables` | 7 | 1,336 | 1 | 1 | 2026-12-31 |
+| `minigames/stealing-valuables/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `minigames/vale-totems` | 12 | 2,090 | 2 | 1 | 2026-12-31 |
+| `minigames/vale-totems/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `other/bots` | 9 | 1,236 | 1 | 0 | 2026-12-30 |
+| `other/bots/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
 | `other/commands` | 5 | 1,584 | 0 | 0 | 2026-12-28 |
-| `other/consumables` | 42 | 8,832 | 6 | 0 | 2026-12-18 |
+| `other/consumables` | 43 | 9,079 | 6 | 0 | 2026-12-31 |
+| `other/consumables/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
 | `other/dave/pack` | 1 | 6 | 0 | 0 | 2026-12-28 |
 | `other/discord` | 2 | 80 | 0 | 0 | 2026-12-18 |
-| `other/dwarf-multicannon` | 1 | 922 | 1 | 0 | 2026-12-28 |
-| `other/dwarf-multicannon/pack` | 2 | 161 | 0 | 0 | 2026-12-28 |
-| `other/gravestones` | 9 | 1,291 | 2 | 2 | 2026-12-29 |
+| `other/dwarf-multicannon` | 1 | 922 | 1 | 0 | 2026-12-30 |
+| `other/dwarf-multicannon/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `other/gravestones` | 9 | 1,306 | 2 | 2 | 2026-12-31 |
 | `other/gravestones/pack` | 1 | 6 | 0 | 0 | 2026-12-23 |
 | `other/ironman` | 5 | 361 | 1 | 0 | 2026-12-29 |
-| `other/item-containers` | 5 | 277 | 1 | 0 | 2026-12-23 |
-| `other/item-containers/pack` | 2 | 178 | 0 | 0 | 2026-12-23 |
-| `other/login` | 1 | 187 | 0 | 0 | 2026-12-18 |
+| `other/item-containers` | 5 | 277 | 1 | 0 | 2026-12-30 |
+| `other/item-containers/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `other/login` | 1 | 187 | 0 | 0 | 2026-12-30 |
+| `other/login/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
 | `other/mapclock` | 1 | 63 | 0 | 0 | 2026-12-18 |
-| `other/monsters` | 9 | 1,406 | 0 | 0 | 2026-12-28 |
+| `other/monsters` | 9 | 1,435 | 0 | 0 | 2026-12-31 |
 | `other/moon-sets` | 7 | 637 | 1 | 0 | 2026-12-25 |
-| `other/pets` | 100 | 7,859 | 0 | 0 | 2026-12-18 |
-| `other/pets/pack` | 7 | 1,270 | 0 | 0 | 2026-12-15 |
+| `other/pets` | 100 | 7,850 | 1 | 0 | 2026-12-31 |
+| `other/pets/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
 | `other/plank-sack` | 4 | 164 | 0 | 0 | 2026-12-18 |
 | `other/sandstorm` | 2 | 387 | 2 | 0 | 2026-12-29 |
-| `other/sawmill` | 4 | 279 | 1 | 0 | 2026-12-29 |
-| `other/sawmill/pack` | 3 | 111 | 0 | 0 | 2026-10-13 |
+| `other/saved-appearance` | 2 | 66 | 1 | 0 | 2026-12-30 |
+| `other/saved-appearance/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `other/sawmill` | 4 | 279 | 1 | 0 | 2026-12-30 |
+| `other/sawmill/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
 | `other/spawn` | 1 | 333 | 0 | 0 | 2026-12-18 |
 | `other/spawn/pack` | 1 | 6 | 0 | 0 | 2026-09-23 |
 | `other/special-attacks` | 7 | 937 | 1 | 0 | 2026-12-23 |
 | `other/special-weapons` | 22 | 2,924 | 2 | 1 | 2026-12-25 |
 | `other/travel-coverage` | 9 | 922 | 2 | 0 | 2026-12-18 |
-| `other/treasure-trails` | 40 | 5,844 | 4 | 1 | 2026-12-29 |
-| `other/treasure-trails/pack` | 5 | 516 | 0 | 0 | 2026-12-28 |
+| `other/treasure-trails` | 41 | 5,858 | 4 | 1 | 2026-12-30 |
+| `other/treasure-trails/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
 | `other/windmill` | 2 | 133 | 0 | 0 | 2026-12-18 |
 | `other/windmill/pack` | 1 | 6 | 0 | 0 | 2026-09-23 |
-| `quest` | 218 | 51,973 | 34 | 9 | 2026-12-29 |
+| `quest` | 273 | 63,350 | 44 | 10 | 2026-12-31 |
 | `quest/mudfoots-big-adventure` | 12 | 2,497 | 3 | 2 | 2026-12-28 |
-| `quest/pack` | 9 | 678 | 0 | 0 | 2026-12-29 |
-| `raids/toa` | 160 | 22,866 | 4 | 1 | 2026-12-29 |
-| `raids/toa/pack` | 8 | 1,629 | 0 | 0 | 2026-12-28 |
-| `skills/cooking` | 13 | 1,585 | 5 | 0 | 2026-12-29 |
-| `skills/cooking/pack` | 1 | 6 | 0 | 0 | 2026-12-14 |
-| `skills/crafting` | 29 | 3,508 | 3 | 0 | 2026-12-23 |
-| `skills/crafting/pack` | 2 | 2,762 | 0 | 0 | 2026-12-23 |
-| `skills/farming` | 30 | 3,000 | 15 | 3 | 2026-12-29 |
-| `skills/farming/pack` | 10 | 1,089 | 0 | 0 | 2026-12-28 |
-| `skills/firemaking` | 6 | 712 | 1 | 0 | 2026-12-18 |
-| `skills/firemaking/pack` | 1 | 6 | 0 | 0 | 2026-12-18 |
-| `skills/fishing` | 15 | 1,582 | 6 | 0 | 2026-12-27 |
-| `skills/fishing/pack` | 3 | 206 | 0 | 0 | 2026-12-27 |
-| `skills/fletching` | 13 | 1,305 | 1 | 0 | 2026-12-21 |
-| `skills/fletching/pack` | 2 | 2,786 | 0 | 0 | 2026-12-18 |
-| `skills/herblore` | 12 | 1,294 | 2 | 2 | 2026-12-29 |
+| `quest/pack` | 2 | 16 | 0 | 0 | 2026-12-31 |
+| `raids/toa` | 162 | 23,024 | 6 | 1 | 2026-12-31 |
+| `raids/toa/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `skills/cooking` | 21 | 2,364 | 10 | 0 | 2027-01-01 |
+| `skills/cooking/pack` | 1 | 6 | 0 | 0 | 2027-01-01 |
+| `skills/crafting` | 33 | 3,754 | 4 | 0 | 2026-12-31 |
+| `skills/crafting/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `skills/farming` | 30 | 3,000 | 15 | 3 | 2026-12-30 |
+| `skills/farming/pack` | 2 | 12 | 0 | 0 | 2026-12-30 |
+| `skills/firemaking` | 8 | 934 | 2 | 0 | 2026-12-31 |
+| `skills/firemaking/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `skills/fishing` | 17 | 1,617 | 6 | 0 | 2026-12-31 |
+| `skills/fishing/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `skills/fletching` | 13 | 1,300 | 1 | 0 | 2026-12-31 |
+| `skills/fletching/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `skills/herblore` | 17 | 1,725 | 3 | 1 | 2026-12-31 |
+| `skills/herblore/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `skills/hunter` | 29 | 5,668 | 17 | 0 | 2026-12-30 |
+| `skills/hunter/pack` | 2 | 12 | 0 | 0 | 2026-12-30 |
 | `skills/magic/alchemy` | 1 | 272 | 0 | 0 | 2026-12-18 |
-| `skills/magic/arceuus-spells` | 14 | 1,371 | 1 | 1 | 2026-12-18 |
+| `skills/magic/arceuus-spells` | 14 | 1,369 | 1 | 1 | 2026-12-31 |
 | `skills/magic/rune-pouch` | 2 | 299 | 1 | 0 | 2026-12-29 |
 | `skills/magic/spell-attacks` | 9 | 1,603 | 4 | 0 | 2026-12-28 |
-| `skills/magic/spell-teleports` | 2 | 643 | 2 | 1 | 2026-12-29 |
+| `skills/magic/spell-teleports` | 2 | 677 | 2 | 1 | 2026-12-31 |
 | `skills/magic/spellbook-altars` | 1 | 37 | 0 | 0 | 2026-12-18 |
 | `skills/magic/telekinetic-grab` | 2 | 152 | 1 | 0 | 2026-12-18 |
 | `skills/magic/telekinetic-grab/pack` | 1 | 6 | 0 | 0 | 2026-12-11 |
-| `skills/mining` | 13 | 1,230 | 2 | 0 | 2026-12-29 |
-| `skills/prayer` | 29 | 2,625 | 3 | 1 | 2026-12-28 |
-| `skills/runecrafting` | 25 | 2,808 | 1 | 1 | 2026-12-29 |
-| `skills/runecrafting/pack` | 1 | 6 | 0 | 0 | 2026-10-25 |
-| `skills/slayer` | 53 | 6,067 | 13 | 1 | 2026-12-29 |
-| `skills/slayer/pack` | 1 | 6 | 0 | 0 | 2026-10-18 |
-| `skills/smithing` | 14 | 2,172 | 3 | 1 | 2026-12-25 |
-| `skills/thieving` | 8 | 1,219 | 5 | 0 | 2026-12-19 |
-| `skills/thieving/pack` | 3 | 1,503 | 0 | 0 | 2026-12-19 |
+| `skills/mining` | 14 | 1,244 | 2 | 0 | 2026-12-31 |
+| `skills/mining/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `skills/prayer` | 29 | 2,630 | 3 | 1 | 2026-12-31 |
+| `skills/prayer/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `skills/runecrafting` | 26 | 2,880 | 3 | 1 | 2026-12-31 |
+| `skills/runecrafting/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `skills/slayer` | 53 | 6,155 | 13 | 1 | 2026-12-30 |
+| `skills/slayer/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `skills/smithing` | 14 | 2,175 | 3 | 1 | 2026-12-31 |
+| `skills/smithing/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `skills/thieving` | 11 | 1,504 | 7 | 0 | 2026-12-31 |
+| `skills/thieving/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
 | `skills/utils` | 2 | 373 | 0 | 0 | 2026-12-18 |
 | `skills/woodcutting` | 7 | 617 | 4 | 3 | 2026-12-18 |
 | `travel/canoe` | 6 | 1,122 | 1 | 2 | 2026-12-18 |
-| `travel/fairy-rings` | 1 | 326 | 0 | 0 | 2026-12-18 |
-| `travel/fairy-rings/pack` | 2 | 128 | 0 | 0 | 2026-11-11 |
-| `travel/map-transports` | 4 | 309 | 1 | 0 | 2026-12-22 |
-| `travel/map-transports/pack` | 2 | 96 | 0 | 0 | 2026-12-22 |
-| `travel/skillcape-teleports` | 1 | 116 | 0 | 0 | 2026-12-18 |
-| `travel/skillcape-teleports/pack` | 2 | 357 | 0 | 0 | 2026-12-07 |
-| `travel/spirit-trees` | 1 | 190 | 0 | 0 | 2026-12-18 |
-| `travel/spirit-trees/pack` | 2 | 105 | 0 | 0 | 2026-11-11 |
-| `travel/teleport-jewellery` | 4 | 600 | 3 | 0 | 2026-12-25 |
-| `travel/teleport-jewellery/pack` | 2 | 752 | 0 | 0 | 2026-12-09 |
-| `travel/teleports` | 15 | 2,141 | 4 | 0 | 2026-12-29 |
-| `travel/teleports/pack` | 4 | 1,491 | 0 | 0 | 2026-12-29 |
+| `travel/fairy-rings` | 1 | 326 | 0 | 0 | 2026-12-30 |
+| `travel/fairy-rings/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `travel/map-transports` | 4 | 309 | 1 | 0 | 2026-12-31 |
+| `travel/map-transports/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `travel/skillcape-teleports` | 1 | 144 | 0 | 0 | 2026-12-30 |
+| `travel/skillcape-teleports/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `travel/spirit-trees` | 1 | 190 | 0 | 0 | 2026-12-30 |
+| `travel/spirit-trees/pack` | 1 | 6 | 0 | 0 | 2026-12-30 |
+| `travel/teleport-jewellery` | 5 | 686 | 4 | 0 | 2026-12-31 |
+| `travel/teleport-jewellery/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
+| `travel/teleports` | 15 | 2,181 | 4 | 0 | 2026-12-31 |
+| `travel/teleports/pack` | 1 | 6 | 0 | 0 | 2026-12-31 |
 
 ---
 
