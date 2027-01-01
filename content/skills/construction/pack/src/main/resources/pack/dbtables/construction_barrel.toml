@@ -1,0 +1,37 @@
+[[dbtable.construction_barrel]]
+isServerOnly = true
+
+[columns]
+barrel = "LOC"
+ale = "OBJ"
+pour_anim = "SEQ"
+
+[[dbrow.construction_barrel_beer]]
+barrel = "loc.poh_barrel_1"
+ale = "obj.beer"
+pour_anim = "seq.poh_barrel_use2_beer"
+
+[[dbrow.construction_barrel_cider]]
+barrel = "loc.poh_barrel_2"
+ale = "obj.cider"
+pour_anim = "seq.poh_barrel_use2_cider"
+
+[[dbrow.construction_barrel_asgarnian_ale]]
+barrel = "loc.poh_barrel_3"
+ale = "obj.asgarnian_ale"
+pour_anim = "seq.poh_barrel_use2_asgarnian_ale"
+
+[[dbrow.construction_barrel_greenmans_ale]]
+barrel = "loc.poh_barrel_4"
+ale = "obj.greenmans_ale"
+pour_anim = "seq.poh_barrel_use2_greenmans_ale"
+
+[[dbrow.construction_barrel_dragon_bitter]]
+barrel = "loc.poh_barrel_5"
+ale = "obj.dragon_bitter"
+pour_anim = "seq.poh_barrel_use2_dragon_bitter"
+
+[[dbrow.construction_barrel_chefs_delight]]
+barrel = "loc.poh_barrel_6"
+ale = "obj.chefs_delight"
+pour_anim = "seq.poh_barrel_use2_moonlight_mead"

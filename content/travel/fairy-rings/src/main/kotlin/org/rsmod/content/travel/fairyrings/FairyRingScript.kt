@@ -14,6 +14,7 @@ import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
+import org.rsmod.api.script.onOpLoc4
 import org.rsmod.api.table.FairyringRequirementsRow
 import org.rsmod.api.table.FairyringRow
 import org.rsmod.content.quest.manager.QuestRequirements
@@ -36,6 +37,12 @@ class FairyRingScript @Inject constructor() : PluginScript() {
             onOpLoc2(hub) { configure() }
             onOpLoc3(hub) { lastDestination() }
         }
+        onOpLoc1(HOUSE_RING) { zanaris() }
+        onOpLoc2(HOUSE_RING) { configure() }
+        onOpLoc3(HOUSE_RING) { lastDestination() }
+        onOpLoc2(HOUSE_SPIRIT_RING) { zanaris() }
+        onOpLoc3(HOUSE_SPIRIT_RING) { configure() }
+        onOpLoc4(HOUSE_SPIRIT_RING) { lastDestination() }
         DIAL_BUTTONS.forEachIndexed { index, (clockwise, anticlockwise) ->
             onIfModalButton(clockwise) { rotate(index, CLOCKWISE_STEP) }
             onIfModalButton(anticlockwise) { rotate(index, ANTICLOCKWISE_STEP) }
@@ -249,6 +256,8 @@ class FairyRingScript @Inject constructor() : PluginScript() {
     private companion object {
         private const val MINOR_HUB = "loc.fairyring_minorhub"
         private val HUBS = listOf(MINOR_HUB, "loc.fairyring_homehub")
+        private const val HOUSE_RING = "loc.poh_fairy_ring"
+        private const val HOUSE_SPIRIT_RING = "loc.poh_spirit_ring"
 
         private const val MAIN = "interface.fairyrings"
         private const val BACKGROUND_COLOUR = 4212288

@@ -1,0 +1,62 @@
+[[dbtable.construction_dummy_kind]]
+isServerOnly = true
+
+[columns]
+# The line of the menu, which is also the value of varbit.poh_dummy_current.
+option = "INT"
+label = "STRING"
+loc = "LOC"
+# What unlocks the kind. Any one of these will do.
+cost = "OBJ"
+cost_count = "INT"
+unlocked = "VARBIT"
+
+[[dbrow.construction_dummy_kind_undead]]
+option = 0
+label = "Ornate undead combat dummy"
+loc = "loc.poh_combat_dummy_upgraded_1_undead"
+
+[[dbrow.construction_dummy_kind_plain]]
+option = 1
+label = "Ornate combat dummy"
+loc = "loc.poh_combat_dummy_upgraded_1"
+
+[[dbrow.construction_dummy_kind_wilderness]]
+option = 2
+label = "Ornate wilderness combat dummy"
+loc = "loc.poh_combat_dummy_upgraded_1_ether"
+cost = "obj.wild_cave_shard"
+cost_count = 500
+unlocked = "varbit.poh_dummy_wilderness_unlocked"
+
+[[dbrow.construction_dummy_kind_kalphite]]
+option = 3
+label = "Ornate Kalphite combat dummy"
+loc = "loc.poh_combat_dummy_upgraded_1_kq"
+cost = "obj.arceuus_corpse_kalphite"
+cost_count = 10
+unlocked = "varbit.poh_dummy_kalphite_unlocked"
+
+[[dbrow.construction_dummy_kind_kurask]]
+option = 4
+label = "Ornate Kurask combat dummy"
+loc = "loc.poh_combat_dummy_upgraded_1_kurask"
+cost = ["obj.poh_trophydrop_kurask", "obj.poh_trophydrop_kurask_stuffed"]
+cost_count = 1
+unlocked = "varbit.poh_dummy_kurask_unlocked"
+
+[[dbrow.construction_dummy_kind_vampyre]]
+option = 5
+label = "Ornate Vampyre combat dummy"
+loc = "loc.poh_combat_dummy_upgraded_1_vampire"
+cost = "obj.vampire_dust"
+cost_count = 20
+unlocked = "varbit.poh_dummy_vampyre_unlocked"
+
+[[dbrow.construction_dummy_kind_dragon]]
+option = 6
+label = "Ornate dragon combat dummy"
+loc = "loc.poh_combat_dummy_upgraded_1_vorkath"
+cost = ["obj.vorkath_head", "obj.vorkath_head_stuffed"]
+cost_count = 1
+unlocked = "varbit.poh_dummy_dragon_unlocked"

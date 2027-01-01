@@ -1,0 +1,35 @@
+# What each dummy counts as for the effects of weapons and other gear.
+[[npc]]
+id = "npc.poh_combat_dummy_undeadslayer_npc"
+inherit = "npc.poh_combat_dummy_undeadslayer_npc"
+
+[npc.params]
+"param.undead" = 1
+"param.demon" = 1
+
+[[npc]]
+id = "npc.poh_combat_dummy_upgraded_undeadslayer_npc"
+inherit = "npc.poh_combat_dummy_upgraded_undeadslayer_npc"
+
+[npc.params]
+"param.undead" = 1
+"param.demon" = 1
+
+[[npc]]
+id = "npc.poh_combat_dummy_upgraded_ether_npc"
+inherit = "npc.poh_combat_dummy_upgraded_ether_npc"
+
+[npc.params]
+"param.revenant" = 1
+
+[[npc]]
+id = "npc.poh_combat_dummy_upgraded_kurask_npc"
+inherit = "npc.poh_combat_dummy_upgraded_kurask_npc"
+
+[npc.params]
+"param.leafy" = 1
+
+[[npc]]
+id = "npc.poh_combat_dummy_upgraded_vampire_npc"
+inherit = "npc.poh_combat_dummy_upgraded_vampire_npc"
+category = 408

@@ -1,0 +1,175 @@
+[[dbtable.construction_costume_unit]]
+isServerOnly = true
+
+[columns]
+units = "LOC"
+# What each of the units turns into while it is open. A cape rack is never closed.
+opened = "LOC"
+# How many sets each of the units holds, or -1 for all of them.
+limits = "INT"
+# Only capes of accomplishment count towards the limit of a cape rack.
+limits_only_hooded = { type = "BOOLEAN", default = false }
+storage = "INV"
+# The lists of costumes a unit takes. Treasure chests hold one for each tier of clue.
+costumes = "ENUM"
+open_anim = "SEQ"
+close_anim = "SEQ"
+contents = "STRING"
+container = "STRING"
+
+[[dbrow.construction_costume_unit_armour_case]]
+units = [
+    "loc.poh_cos_room_armour_case_oak",
+    "loc.poh_cos_room_armour_case_teak",
+    "loc.poh_cos_room_armour_case_mahogany",
+]
+opened = [
+    "loc.poh_cos_room_armour_case_open_oak",
+    "loc.poh_cos_room_armour_case_open_teak",
+    "loc.poh_cos_room_armour_case_open_mahogany",
+]
+limits = [25, 50, -1]
+storage = "inv.poh_costume_room_armour_inv"
+costumes = "enum.costume_armour_case"
+open_anim = "seq.human_openhighcupboard"
+close_anim = "seq.human_closehighcupboard"
+contents = "armour"
+container = "case"
+
+[[dbrow.construction_costume_unit_magic_wardrobe]]
+units = [
+    "loc.poh_cos_room_magic_wardrobe_oak",
+    "loc.poh_cos_room_magic_wardrobe_carved_oak",
+    "loc.poh_cos_room_magic_wardrobe_teak",
+    "loc.poh_cos_room_magic_wardrobe_carved_teak",
+    "loc.poh_cos_room_magic_wardrobe_mahogany",
+    "loc.poh_cos_room_magic_wardrobe_mahogany_gilded",
+    "loc.poh_cos_room_magic_wardrobe_marble",
+]
+opened = [
+    "loc.poh_cos_room_magic_wardrobe_open_oak",
+    "loc.poh_cos_room_magic_wardrobe_open_carved_oak",
+    "loc.poh_cos_room_magic_wardrobe_open_teak",
+    "loc.poh_cos_room_magic_wardrobe_open_carved_teak",
+    "loc.poh_cos_room_magic_wardrobe_open_mahogany",
+    "loc.poh_cos_room_magic_wardrobe_open_mahogany_gilded",
+    "loc.poh_cos_room_magic_wardrobe_open_marble",
+]
+limits = [7, 14, 21, 28, 35, 42, -1]
+storage = "inv.poh_costume_room_magic_wardrobe_inv"
+costumes = "enum.costume_magic_wardrobe"
+open_anim = "seq.human_openhighcupboard"
+close_anim = "seq.human_closehighcupboard"
+contents = "armour"
+container = "wardrobe"
+
+[[dbrow.construction_costume_unit_cape_rack]]
+units = [
+    "loc.poh_cos_room_cape_rack_oak",
+    "loc.poh_cos_room_cape_rack_teak",
+    "loc.poh_cos_room_cape_rack_mahogany",
+    "loc.poh_cos_room_cape_rack_mahogany_gilded",
+    "loc.poh_cos_room_cape_rack_marble",
+    "loc.poh_cos_room_cape_rack_magic_stone",
+]
+opened = [
+    "loc.poh_cos_room_cape_rack_oak",
+    "loc.poh_cos_room_cape_rack_teak",
+    "loc.poh_cos_room_cape_rack_mahogany",
+    "loc.poh_cos_room_cape_rack_mahogany_gilded",
+    "loc.poh_cos_room_cape_rack_marble",
+    "loc.poh_cos_room_cape_rack_magic_stone",
+]
+limits = [0, 1, 5, 10, -1, -1]
+storage = "inv.poh_costume_room_capes_inv"
+costumes = "enum.costume_cape_rack"
+open_anim = "seq.human_openhighcupboard"
+close_anim = "seq.human_closehighcupboard"
+contents = "capes"
+container = "rack"
+limits_only_hooded = true
+
+[[dbrow.construction_costume_unit_toy_box]]
+units = [
+    "loc.poh_cos_room_toy_box_oak",
+    "loc.poh_cos_room_toy_box_teak",
+    "loc.poh_cos_room_toy_box_mahogany",
+]
+opened = [
+    "loc.poh_cos_room_toy_box_open_oak",
+    "loc.poh_cos_room_toy_box_open_teak",
+    "loc.poh_cos_room_toy_box_open_mahogany",
+]
+limits = [-1, -1, -1]
+storage = "inv.poh_costume_room_holiday_items_inv"
+costumes = "enum.costume_toy_box"
+open_anim = "seq.human_openheavychest"
+close_anim = "seq.human_closechest"
+contents = "toys"
+container = "box"
+
+[[dbrow.construction_costume_unit_fancy_dress_box]]
+units = [
+    "loc.poh_cos_room_fancy_dress_box_oak",
+    "loc.poh_cos_room_fancy_dress_box_teak",
+    "loc.poh_cos_room_fancy_dress_box_mahogany",
+]
+opened = [
+    "loc.poh_cos_room_fancy_dress_box_open_oak",
+    "loc.poh_cos_room_fancy_dress_box_open_teak",
+    "loc.poh_cos_room_fancy_dress_box_open_mahogany",
+]
+limits = [2, 4, -1]
+storage = "inv.poh_costume_room_ame_inv"
+costumes = "enum.costume_fancy_dress_box"
+open_anim = "seq.human_openheavychest"
+close_anim = "seq.human_closechest"
+contents = "costumes"
+container = "box"
+
+[[dbrow.construction_costume_unit_oak_treasure_chest]]
+units = "loc.poh_cos_room_tresure_chest_oak"
+opened = "loc.poh_cos_room_tresure_chest_open_oak"
+limits = -1
+storage = "inv.poh_costume_room_treasure_trail_1_inv"
+costumes = [
+    "enum.costume_treasure_beginner",
+    "enum.costume_treasure_easy",
+]
+open_anim = "seq.human_openheavychest"
+close_anim = "seq.human_closechest"
+contents = "treasure"
+container = "chest"
+
+[[dbrow.construction_costume_unit_teak_treasure_chest]]
+units = "loc.poh_cos_room_tresure_chest_teak"
+opened = "loc.poh_cos_room_tresure_chest_open_teak"
+limits = -1
+storage = "inv.poh_costume_room_treasure_trail_1_inv"
+costumes = [
+    "enum.costume_treasure_beginner",
+    "enum.costume_treasure_easy",
+    "enum.costume_treasure_medium",
+]
+open_anim = "seq.human_openheavychest"
+close_anim = "seq.human_closechest"
+contents = "treasure"
+container = "chest"
+
+[[dbrow.construction_costume_unit_mahogany_treasure_chest]]
+units = "loc.poh_cos_room_tresure_chest_mahogany"
+opened = "loc.poh_cos_room_tresure_chest_open_mahogany"
+limits = -1
+storage = "inv.poh_costume_room_treasure_trail_1_inv"
+costumes = [
+    "enum.costume_treasure_beginner",
+    "enum.costume_treasure_easy",
+    "enum.costume_treasure_medium",
+    "enum.costume_treasure_hard",
+    "enum.costume_treasure_elite",
+    "enum.costume_treasure_master",
+]
+open_anim = "seq.human_openheavychest"
+close_anim = "seq.human_closechest"
+contents = "treasure"
+container = "chest"

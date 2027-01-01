@@ -1,0 +1,62 @@
+[[dbtable.construction_servant]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+npc = "NPC"
+level = "INT"
+hire_cost = "INT"
+wage = "INT"
+capacity = "INT"
+trip_ticks = "INT"
+sawmill = "BOOLEAN"
+
+[[dbrow.construction_servant_rick]]
+name = "Rick"
+npc = "npc.poh_servant_dogsbody"
+level = 20
+hire_cost = 500
+wage = 63
+capacity = 6
+trip_ticks = 100
+sawmill = false
+
+[[dbrow.construction_servant_maid]]
+name = "Maid"
+npc = "npc.poh_servant_waiter_woman"
+level = 25
+hire_cost = 1000
+wage = 125
+capacity = 10
+trip_ticks = 50
+sawmill = false
+
+[[dbrow.construction_servant_cook]]
+name = "Cook"
+npc = "npc.poh_servant_cook_woman"
+level = 30
+hire_cost = 3000
+wage = 375
+capacity = 16
+trip_ticks = 28
+sawmill = true
+
+[[dbrow.construction_servant_butler]]
+name = "Butler"
+npc = "npc.poh_servant_maitre_d_man"
+level = 40
+hire_cost = 5000
+wage = 625
+capacity = 20
+trip_ticks = 20
+sawmill = true
+
+[[dbrow.construction_servant_demon_butler]]
+name = "Demon Butler"
+npc = "npc.poh_servant_demon"
+level = 50
+hire_cost = 10000
+wage = 1250
+capacity = 26
+trip_ticks = 12
+sawmill = true

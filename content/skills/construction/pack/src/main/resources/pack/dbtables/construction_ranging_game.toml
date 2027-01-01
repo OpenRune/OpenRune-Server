@@ -1,0 +1,37 @@
+[[dbtable.construction_ranging_game]]
+isServerOnly = true
+
+[columns]
+target = "LOC"
+# What the target looks like for a moment after it was hit.
+struck = "LOC"
+xp_tenths = "INT"
+# The scores a hit can have, from low to high. Each is only rolled for after the one before it, with
+# the odds of the scoring charts on the wiki.
+points = "INT"
+low = "INT"
+high = "INT"
+
+[[dbrow.construction_ranging_game_hoop]]
+target = "loc.poh_stick+hoop1"
+struck = "loc.poh_stick+hoop2"
+xp_tenths = 25
+points = [1]
+low = [75]
+high = [240]
+
+[[dbrow.construction_ranging_game_darts]]
+target = "loc.poh_dartboard1"
+struck = "loc.poh_dartboard2"
+xp_tenths = 75
+points = [1, 2, 3]
+low = [75, 50, 15]
+high = [240, 240, 160]
+
+[[dbrow.construction_ranging_game_archery]]
+target = "loc.poh_archery_target1"
+struck = "loc.poh_archery_target2"
+xp_tenths = 100
+points = [1, 2, 3, 5, 10]
+low = [150, 75, 50, 15, 8]
+high = [240, 240, 240, 160, 120]

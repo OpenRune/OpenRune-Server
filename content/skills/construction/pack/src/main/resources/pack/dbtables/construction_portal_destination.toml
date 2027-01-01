@@ -1,0 +1,492 @@
+# Where a portal chamber portal can lead. Runes, Magic level, experience and landing tile come from
+# `spell`; `coords` overrides the tile, except for the respawn portal, which depends on who enters.
+# The two basalt teleports have no spell and list the `material` they cost instead. The `alt`
+# columns are the second destination some portals gain from an achievement diary. `nexus_id` is the
+# key of the destination in the cache's own list for the portal nexus.
+[[dbtable.construction_portal_destination]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+menu_order = "INT"
+spell = "OBJ"
+coords = "COORDGRID"
+quest = "STRING"
+teak = "LOC"
+mahogany = "LOC"
+marble = "LOC"
+league = "LOC"
+material = "OBJ"
+material_count = "INT"
+alt_name = "STRING"
+alt_coords = "COORDGRID"
+alt_selected = "VARBIT"
+alt_diary = "VARBIT"
+nexus_id = "INT"
+
+[[dbrow.construction_portal_destination_varrock]]
+name = "Varrock"
+menu_order = 0
+nexus_id = 1
+spell = "obj.25_varrock_teleport"
+teak = "loc.poh_portal_teak_varrock"
+mahogany = "loc.poh_portal_mag_varrock"
+marble = "loc.poh_portal_marble_varrock"
+league = "loc.poh_portal_league_5_varrock"
+alt_name = "Grand Exchange"
+alt_coords = [3163, 3478, 0]
+alt_selected = "varbit.varrock_ge_teleport"
+alt_diary = [
+    "varbit.varrock_medium_reward",
+    "varbit.varrock_hard_reward",
+    "varbit.varrock_elite_reward",
+]
+
+[[dbrow.construction_portal_destination_lumbridge]]
+name = "Lumbridge"
+menu_order = 1
+nexus_id = 2
+spell = "obj.31_lumbridge_teleport"
+teak = "loc.poh_portal_teak_lumbridge"
+mahogany = "loc.poh_portal_mag_lumbridge"
+marble = "loc.poh_portal_marble_lumbridge"
+league = "loc.poh_portal_league_5_lumbridge"
+
+[[dbrow.construction_portal_destination_falador]]
+name = "Falador"
+menu_order = 2
+nexus_id = 3
+spell = "obj.37_falador_teleport"
+teak = "loc.poh_portal_teak_falador"
+mahogany = "loc.poh_portal_mag_falador"
+marble = "loc.poh_portal_marble_falador"
+league = "loc.poh_portal_league_5_falador"
+
+[[dbrow.construction_portal_destination_camelot]]
+name = "Camelot"
+menu_order = 3
+nexus_id = 4
+spell = "obj.45_camelot_teleport"
+teak = "loc.poh_portal_teak_camelot"
+mahogany = "loc.poh_portal_mag_camelot"
+marble = "loc.poh_portal_marble_camelot"
+league = "loc.poh_portal_league_5_camelot"
+alt_name = "Seers' Village"
+alt_coords = [2726, 3484, 0]
+alt_selected = "varbit.seers_camelot_teleport"
+alt_diary = [
+    "varbit.kandarin_hard_reward",
+    "varbit.kandarin_elite_reward",
+]
+
+[[dbrow.construction_portal_destination_ardougne]]
+name = "Ardougne"
+menu_order = 4
+nexus_id = 5
+spell = "obj.51_ardougne_teleport"
+quest = "quest_plaguecity"
+teak = "loc.poh_portal_teak_ardougne"
+mahogany = "loc.poh_portal_mag_ardougne"
+marble = "loc.poh_portal_marble_ardougne"
+league = "loc.poh_portal_league_5_ardougne"
+
+[[dbrow.construction_portal_destination_yanille]]
+name = "Yanille"
+menu_order = 5
+nexus_id = 6
+spell = "obj.58_watchtower_teleport"
+quest = "quest_watchtower"
+teak = "loc.poh_portal_teak_yanille"
+mahogany = "loc.poh_portal_mag_yanille"
+marble = "loc.poh_portal_marble_yanille"
+league = "loc.poh_portal_league_5_yanille"
+alt_name = "Yanille"
+alt_coords = [2544, 3095, 0]
+alt_selected = "varbit.yanille_teleport_location"
+alt_diary = [
+    "varbit.ardougne_hard_reward",
+    "varbit.ardougne_elite_reward",
+]
+
+[[dbrow.construction_portal_destination_kharyrll]]
+name = "Kharyrll"
+menu_order = 6
+nexus_id = 9
+spell = "obj.66_kharyllyl_teleport"
+quest = "quest_deserttreasure"
+teak = "loc.poh_portal_teak_kharyrll"
+mahogany = "loc.poh_portal_mag_kharyrll"
+marble = "loc.poh_portal_marble_kharyrll"
+league = "loc.poh_portal_league_5_kharyrll"
+
+[[dbrow.construction_portal_destination_lunarisle]]
+name = "Lunar Isle"
+menu_order = 7
+nexus_id = 10
+spell = "obj.69_tele_moonclan"
+quest = "quest_lunardiplomacy"
+teak = "loc.poh_portal_teak_lunarisle"
+mahogany = "loc.poh_portal_mag_lunarisle"
+marble = "loc.poh_portal_marble_lunarisle"
+league = "loc.poh_portal_league_5_lunarisle"
+
+[[dbrow.construction_portal_destination_senntisten]]
+name = "Senntisten"
+menu_order = 8
+nexus_id = 7
+spell = "obj.60_senntisten_teleport"
+quest = "quest_deserttreasure"
+teak = "loc.poh_portal_teak_senntisten"
+mahogany = "loc.poh_portal_mag_senntisten"
+marble = "loc.poh_portal_marble_senntisten"
+league = "loc.poh_portal_league_5_senntisten"
+
+[[dbrow.construction_portal_destination_annakarl]]
+name = "Annakarl"
+menu_order = 9
+nexus_id = 14
+spell = "obj.90_annakarl_teleport"
+quest = "quest_deserttreasure"
+teak = "loc.poh_portal_teak_annakarl"
+mahogany = "loc.poh_portal_mag_annakarl"
+marble = "loc.poh_portal_marble_annakarl"
+league = "loc.poh_portal_league_5_annakarl"
+
+[[dbrow.construction_portal_destination_waterbirth]]
+name = "Waterbirth Island"
+menu_order = 10
+nexus_id = 12
+spell = "obj.72_tele_waterbirth"
+quest = "quest_lunardiplomacy"
+teak = "loc.poh_portal_teak_waterbirth"
+mahogany = "loc.poh_portal_mag_waterbirth"
+marble = "loc.poh_portal_marble_waterbirth"
+league = "loc.poh_portal_league_5_waterbirth"
+
+[[dbrow.construction_portal_destination_fishingguild]]
+name = "Fishing Guild"
+menu_order = 11
+nexus_id = 13
+spell = "obj.85_tele_fish_guild"
+quest = "quest_lunardiplomacy"
+teak = "loc.poh_portal_teak_fishingguild"
+mahogany = "loc.poh_portal_mag_fishingguild"
+marble = "loc.poh_portal_marble_fishingguild"
+league = "loc.poh_portal_league_5_fishingguild"
+
+[[dbrow.construction_portal_destination_marim]]
+name = "Marim"
+menu_order = 12
+nexus_id = 8
+spell = "obj.64_ape_atoll_teleport"
+coords = [2797, 2798, 1]
+quest = "quest_recipefordisaster"
+teak = "loc.poh_portal_teak_marim"
+mahogany = "loc.poh_portal_mag_marim"
+marble = "loc.poh_portal_marble_marim"
+league = "loc.poh_portal_league_5_marim"
+
+[[dbrow.construction_portal_destination_kourend]]
+name = "Kourend Castle"
+menu_order = 13
+nexus_id = 11
+spell = "obj.cert_deadman_level99_lamp"
+quest = "quest_clientofkourend"
+teak = "loc.poh_portal_teak_kourend"
+mahogany = "loc.poh_portal_mag_kourend"
+marble = "loc.poh_portal_marble_kourend"
+league = "loc.poh_portal_league_5_kourend"
+
+[[dbrow.construction_portal_destination_stronghold]]
+name = "Troll Stronghold"
+menu_order = 14
+nexus_id = 15
+coords = [2845, 3694, 0]
+quest = "quest_makingfriendswithmyarm"
+teak = "loc.poh_portal_teak_stronghold"
+mahogany = "loc.poh_portal_mag_stronghold"
+marble = "loc.poh_portal_marble_stronghold"
+league = "loc.poh_portal_league_5_stronghold"
+material = [
+    "obj.green_salt",
+    "obj.red_salt",
+    "obj.basalt",
+]
+material_count = [300, 100, 100]
+
+[[dbrow.construction_portal_destination_catherby]]
+name = "Catherby"
+menu_order = 15
+nexus_id = 16
+spell = "obj.87_tele_catherby"
+quest = "quest_lunardiplomacy"
+teak = "loc.poh_portal_teak_catherby"
+mahogany = "loc.poh_portal_mag_catherby"
+marble = "loc.poh_portal_marble_catherby"
+league = "loc.poh_portal_league_5_catherby"
+
+[[dbrow.construction_portal_destination_ghorrock]]
+name = "Ghorrock"
+menu_order = 16
+nexus_id = 17
+spell = "obj.96_ghorrock_teleport"
+quest = "quest_deserttreasure"
+teak = "loc.poh_portal_teak_ghorrock"
+mahogany = "loc.poh_portal_mag_ghorrock"
+marble = "loc.poh_portal_marble_ghorrock"
+league = "loc.poh_portal_league_5_ghorrock"
+
+[[dbrow.construction_portal_destination_carrallangar]]
+name = "Carrallanger"
+menu_order = 17
+nexus_id = 18
+spell = "obj.84_carrallagar_teleport"
+quest = "quest_deserttreasure"
+teak = "loc.poh_portal_teak_carrallangar"
+mahogany = "loc.poh_portal_mag_carrallangar"
+marble = "loc.poh_portal_marble_carrallangar"
+league = "loc.poh_portal_league_5_carrallangar"
+
+[[dbrow.construction_portal_destination_weiss]]
+name = "Weiss"
+menu_order = 18
+nexus_id = 19
+coords = [2846, 3938, 0]
+quest = "quest_makingfriendswithmyarm"
+teak = "loc.poh_portal_teak_weiss"
+mahogany = "loc.poh_portal_mag_weiss"
+marble = "loc.poh_portal_marble_weiss"
+league = "loc.poh_portal_league_5_weiss"
+material = [
+    "obj.blue_salt",
+    "obj.red_salt",
+    "obj.basalt",
+]
+material_count = [300, 100, 100]
+
+[[dbrow.construction_portal_destination_arceuus_library]]
+name = "Arceuus Library"
+menu_order = 19
+nexus_id = 20
+spell = "obj.br_mithril_platebody"
+quest = "quest_xmarksthespot"
+teak = "loc.poh_portal_teak_arceuus_library"
+mahogany = "loc.poh_portal_mag_arceuus_library"
+marble = "loc.poh_portal_marble_arceuus_library"
+league = "loc.poh_portal_league_5_arceuus_library"
+
+[[dbrow.construction_portal_destination_draynor_manor]]
+name = "Draynor Manor"
+menu_order = 20
+nexus_id = 21
+spell = "obj.br_mithril_platelegs"
+teak = "loc.poh_portal_teak_draynor_manor"
+mahogany = "loc.poh_portal_mag_draynor_manor"
+marble = "loc.poh_portal_marble_draynor_manor"
+league = "loc.poh_portal_league_5_draynor_manor"
+
+[[dbrow.construction_portal_destination_battlefront]]
+name = "Battlefront"
+menu_order = 21
+nexus_id = 22
+spell = "obj.23_teleport_battlefront"
+quest = "quest_xmarksthespot"
+teak = "loc.poh_portal_teak_battlefront"
+mahogany = "loc.poh_portal_mag_battlefront"
+marble = "loc.poh_portal_marble_battlefront"
+league = "loc.poh_portal_league_5_battlefront"
+
+[[dbrow.construction_portal_destination_mind_altar]]
+name = "Mind Altar"
+menu_order = 22
+nexus_id = 23
+spell = "obj.br_greendhide_body"
+teak = "loc.poh_portal_teak_mind_altar"
+mahogany = "loc.poh_portal_mag_mind_altar"
+marble = "loc.poh_portal_marble_mind_altar"
+league = "loc.poh_portal_league_5_mind_altar"
+
+[[dbrow.construction_portal_destination_salve_graveyard]]
+name = "Salve Graveyard"
+menu_order = 23
+nexus_id = 24
+spell = "obj.br_greendhide_chaps"
+quest = "quest_priestinperil"
+teak = "loc.poh_portal_teak_salve_graveyard"
+mahogany = "loc.poh_portal_mag_salve_graveyard"
+marble = "loc.poh_portal_marble_salve_graveyard"
+league = "loc.poh_portal_league_5_salve_graveyard"
+
+[[dbrow.construction_portal_destination_fenkenstrain]]
+name = "Fenkenstrain's Castle"
+menu_order = 24
+nexus_id = 25
+spell = "obj.br_moonclan_body"
+quest = "quest_priestinperil"
+teak = "loc.poh_portal_teak_fenkenstrain"
+mahogany = "loc.poh_portal_mag_fenkenstrain"
+marble = "loc.poh_portal_marble_fenkenstrain"
+league = "loc.poh_portal_league_5_fenkenstrain"
+
+[[dbrow.construction_portal_destination_west_ardougne]]
+name = "West Ardougne"
+menu_order = 25
+nexus_id = 26
+spell = "obj.br_moonclan_legs"
+quest = "quest_biohazard"
+teak = "loc.poh_portal_teak_west_ardougne"
+mahogany = "loc.poh_portal_mag_west_ardougne"
+marble = "loc.poh_portal_marble_west_ardougne"
+league = "loc.poh_portal_league_5_west_ardougne"
+
+[[dbrow.construction_portal_destination_harmony_island]]
+name = "Harmony Island"
+menu_order = 26
+nexus_id = 27
+spell = "obj.br_xeric_body"
+quest = "quest_greatbrainrobbery"
+teak = "loc.poh_portal_teak_harmony_island"
+mahogany = "loc.poh_portal_mag_harmony_island"
+marble = "loc.poh_portal_marble_harmony_island"
+league = "loc.poh_portal_league_5_harmony_island"
+
+[[dbrow.construction_portal_destination_cemetery]]
+name = "Cemetery"
+menu_order = 27
+nexus_id = 28
+spell = "obj.br_xeric_legs"
+teak = "loc.poh_portal_teak_cemetery"
+mahogany = "loc.poh_portal_mag_cemetery"
+marble = "loc.poh_portal_marble_cemetery"
+league = "loc.poh_portal_league_5_cemetery"
+
+[[dbrow.construction_portal_destination_barrows]]
+name = "Barrows"
+menu_order = 28
+nexus_id = 29
+spell = "obj.br_air_staff"
+quest = "quest_priestinperil"
+teak = "loc.poh_portal_teak_barrows"
+mahogany = "loc.poh_portal_mag_barrows"
+marble = "loc.poh_portal_marble_barrows"
+league = "loc.poh_portal_league_5_barrows"
+
+[[dbrow.construction_portal_destination_ape_atoll]]
+name = "Ape Atoll Dungeon"
+menu_order = 29
+nexus_id = 30
+spell = "obj.br_dragon_helm"
+quest = "quest_monkeymadness1"
+teak = "loc.poh_portal_teak_ape_atoll"
+mahogany = "loc.poh_portal_mag_ape_atoll"
+marble = "loc.poh_portal_marble_ape_atoll"
+league = "loc.poh_portal_league_5_ape_atoll"
+
+[[dbrow.construction_portal_destination_fortis]]
+name = "Civitas illa Fortis"
+menu_order = 30
+nexus_id = 31
+spell = "obj.placeholder_blighted_sack_snare"
+quest = "quest_twilightspromise"
+teak = "loc.poh_portal_teak_fortis"
+mahogany = "loc.poh_portal_mag_fortis"
+marble = "loc.poh_portal_marble_fortis"
+league = "loc.poh_portal_league_5_fortis"
+
+[[dbrow.construction_portal_destination_trollheim]]
+name = "Trollheim"
+menu_order = 31
+nexus_id = 32
+spell = "obj.61_trollheim_teleport"
+quest = "quest_eadgarsruse"
+teak = "loc.poh_portal_teak_trollheim"
+mahogany = "loc.poh_portal_mag_trollheim"
+marble = "loc.poh_portal_marble_trollheim"
+league = "loc.poh_portal_league_5_trollheim"
+
+[[dbrow.construction_portal_destination_paddewwa]]
+name = "Paddewwa"
+menu_order = 32
+nexus_id = 33
+spell = "obj.54_paddewwa_teleport"
+quest = "quest_deserttreasure"
+teak = "loc.poh_portal_teak_paddewwa"
+mahogany = "loc.poh_portal_mag_paddewwa"
+marble = "loc.poh_portal_marble_paddewwa"
+league = "loc.poh_portal_league_5_paddewwa"
+
+[[dbrow.construction_portal_destination_lassar]]
+name = "Lassar"
+menu_order = 33
+nexus_id = 34
+spell = "obj.72_lassar_teleport"
+quest = "quest_deserttreasure"
+teak = "loc.poh_portal_teak_lassar"
+mahogany = "loc.poh_portal_mag_lassar"
+marble = "loc.poh_portal_marble_lassar"
+league = "loc.poh_portal_league_5_lassar"
+
+[[dbrow.construction_portal_destination_dareeyak]]
+name = "Dareeyak"
+menu_order = 34
+nexus_id = 35
+spell = "obj.78_dareeyak_teleport"
+quest = "quest_deserttreasure"
+teak = "loc.poh_portal_teak_dareeyak"
+mahogany = "loc.poh_portal_mag_dareeyak"
+marble = "loc.poh_portal_marble_dareeyak"
+league = "loc.poh_portal_league_5_dareeyak"
+
+[[dbrow.construction_portal_destination_ourania]]
+name = "Ourania"
+menu_order = 35
+nexus_id = 36
+spell = "obj.71_tele_zmialtar"
+quest = "quest_lunardiplomacy"
+teak = "loc.poh_portal_teak_ourania"
+mahogany = "loc.poh_portal_mag_ourania"
+marble = "loc.poh_portal_marble_ourania"
+league = "loc.poh_portal_league_5_ourania"
+
+[[dbrow.construction_portal_destination_barbarian]]
+name = "Barbarian Outpost"
+menu_order = 36
+nexus_id = 37
+spell = "obj.75_tele_barb_outpost"
+quest = "quest_lunardiplomacy"
+teak = "loc.poh_portal_teak_barbarian"
+mahogany = "loc.poh_portal_mag_barbarian"
+marble = "loc.poh_portal_marble_barbarian"
+league = "loc.poh_portal_league_5_barbarian"
+
+[[dbrow.construction_portal_destination_khazard]]
+name = "Port Khazard"
+menu_order = 37
+nexus_id = 38
+spell = "obj.78_tele_port_khazard"
+quest = "quest_lunardiplomacy"
+teak = "loc.poh_portal_teak_khazard"
+mahogany = "loc.poh_portal_mag_khazard"
+marble = "loc.poh_portal_marble_khazard"
+league = "loc.poh_portal_league_5_khazard"
+
+[[dbrow.construction_portal_destination_iceplateau]]
+name = "Ice Plateau"
+menu_order = 38
+nexus_id = 39
+spell = "obj.89_tele_ghorrock"
+quest = "quest_lunardiplomacy"
+teak = "loc.poh_portal_teak_iceplateau"
+mahogany = "loc.poh_portal_mag_iceplateau"
+marble = "loc.poh_portal_marble_iceplateau"
+league = "loc.poh_portal_league_5_iceplateau"
+
+[[dbrow.construction_portal_destination_respawn]]
+name = "Respawn point"
+menu_order = 39
+nexus_id = 40
+spell = "obj.poh_guide_guildtrophy"
+teak = "loc.poh_portal_teak_respawn"
+mahogany = "loc.poh_portal_mag_respawn"
+marble = "loc.poh_portal_marble_respawn"
+league = "loc.poh_portal_league_5_respawn"

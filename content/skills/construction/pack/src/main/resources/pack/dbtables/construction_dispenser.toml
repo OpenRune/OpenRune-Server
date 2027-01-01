@@ -1,0 +1,194 @@
+# Furniture that hands out items for free, by the item or as many as the player asks for.
+[[dbtable.construction_dispenser]]
+isServerOnly = true
+
+[columns]
+units = "LOC"
+items = "OBJ"
+asks_amount = "BOOLEAN"
+
+[[dbrow.construction_dispenser_shelves_1]]
+units = [
+    "loc.poh_kitchen_shelves_1",
+    "loc.poh_kitchen_crockery_1",
+]
+items = [
+    "obj.poh_kettle_empty",
+    "obj.poh_teapot_clay_empty",
+    "obj.poh_claycup_empty",
+]
+asks_amount = true
+
+[[dbrow.construction_dispenser_shelves_2]]
+units = [
+    "loc.poh_kitchen_shelves_2",
+    "loc.poh_kitchen_crockery_2",
+]
+items = [
+    "obj.poh_kettle_empty",
+    "obj.poh_teapot_clay_empty",
+    "obj.poh_claycup_empty",
+    "obj.beer_glass",
+]
+asks_amount = true
+
+[[dbrow.construction_dispenser_shelves_3]]
+units = [
+    "loc.poh_kitchen_shelves_3",
+    "loc.poh_kitchen_crockery_3",
+]
+items = [
+    "obj.poh_kettle_empty",
+    "obj.poh_teapot_porcelain_empty",
+    "obj.poh_chinacup_empty",
+    "obj.beer_glass",
+    "obj.cake_tin",
+]
+asks_amount = true
+
+[[dbrow.construction_dispenser_shelves_4]]
+units = [
+    "loc.poh_kitchen_shelves_4",
+    "loc.poh_kitchen_crockery_4",
+]
+items = [
+    "obj.poh_kettle_empty",
+    "obj.poh_teapot_clay_empty",
+    "obj.poh_claycup_empty",
+    "obj.beer_glass",
+    "obj.bowl_empty",
+]
+asks_amount = true
+
+[[dbrow.construction_dispenser_shelves_5]]
+units = [
+    "loc.poh_kitchen_shelves_5",
+    "loc.poh_kitchen_crockery_5",
+]
+items = [
+    "obj.poh_kettle_empty",
+    "obj.poh_teapot_porcelain_empty",
+    "obj.poh_chinacup_empty",
+    "obj.beer_glass",
+    "obj.bowl_empty",
+    "obj.cake_tin",
+]
+asks_amount = true
+
+[[dbrow.construction_dispenser_shelves_6]]
+units = [
+    "loc.poh_kitchen_shelves_6",
+    "loc.poh_kitchen_crockery_6",
+]
+items = [
+    "obj.poh_kettle_empty",
+    "obj.poh_teapot_porcelain_empty",
+    "obj.poh_chinacup_empty",
+    "obj.beer_glass",
+    "obj.bowl_empty",
+    "obj.piedish",
+    "obj.pot_empty",
+]
+asks_amount = true
+
+[[dbrow.construction_dispenser_shelves_7]]
+units = [
+    "loc.poh_kitchen_shelves_7",
+    "loc.poh_kitchen_crockery_7",
+]
+items = [
+    "obj.poh_kettle_empty",
+    "obj.poh_teapot_giltporcelain_empty",
+    "obj.poh_giltchinacup_empty",
+    "obj.beer_glass",
+    "obj.bowl_empty",
+    "obj.piedish",
+    "obj.pot_empty",
+    "obj.chefs_hat",
+]
+asks_amount = true
+
+[[dbrow.construction_dispenser_larder_1]]
+units = "loc.poh_larder_1"
+items = [
+    "obj.poh_tea_leaves",
+    "obj.bucket_milk",
+]
+asks_amount = true
+
+[[dbrow.construction_dispenser_larder_2]]
+units = "loc.poh_larder_2"
+items = [
+    "obj.poh_tea_leaves",
+    "obj.bucket_milk",
+    "obj.egg",
+    "obj.pot_flour",
+]
+asks_amount = true
+
+[[dbrow.construction_dispenser_larder_3]]
+units = "loc.poh_larder_3"
+items = [
+    "obj.poh_tea_leaves",
+    "obj.bucket_milk",
+    "obj.egg",
+    "obj.pot_flour",
+    "obj.potato",
+    "obj.garlic",
+    "obj.onion",
+    "obj.cheese",
+]
+asks_amount = true
+
+[[dbrow.construction_dispenser_tools_1]]
+units = "loc.poh_tools1"
+items = [
+    "obj.poh_saw",
+    "obj.hammer",
+    "obj.chisel",
+    "obj.shears",
+]
+asks_amount = false
+
+[[dbrow.construction_dispenser_tools_2]]
+units = "loc.poh_tools2"
+items = [
+    "obj.bucket_empty",
+    "obj.knife",
+    "obj.spade",
+    "obj.tinderbox",
+]
+asks_amount = false
+
+[[dbrow.construction_dispenser_tools_3]]
+units = "loc.poh_tools3"
+items = [
+    "obj.brown_apron",
+    "obj.glassblowingpipe",
+    "obj.needle",
+]
+asks_amount = false
+
+[[dbrow.construction_dispenser_tools_4]]
+units = "loc.poh_tools4"
+items = [
+    "obj.amulet_mould",
+    "obj.necklace_mould",
+    "obj.ring_mould",
+    "obj.holy_symbol_mould",
+    "obj.jewl_bracelet_mould",
+    "obj.tiara_mould",
+]
+asks_amount = false
+
+[[dbrow.construction_dispenser_tools_5]]
+units = "loc.poh_tools5"
+items = [
+    "obj.rake",
+    "obj.spade",
+    "obj.gardening_trowel",
+    "obj.dibber",
+    "obj.watering_can_8",
+    "obj.secateurs",
+]
+asks_amount = false
