@@ -1,0 +1,13 @@
+[gamevals.area]
+whisperer_entrance = 32200
+
+[gamevals.dbtable]
+whisperer_seed_patterns = 54101
+whisperer_arena = 54102
+
+[gamevals.dbrow]
+whisperer_seed_layout_1_full = 54101
+whisperer_seed_layout_1_partial = 54102
+whisperer_seed_layout_2_inner = 54103
+whisperer_seed_layout_2_outer = 54104
+whisperer_arena = 54105

@@ -1,5 +1,6 @@
 plugins {
     id("base-conventions")
+    id("game-cache-test-conventions")
 }
 
 dependencies {
@@ -10,4 +11,6 @@ dependencies {
     implementation(projects.api.repo)
     implementation(projects.api.combat.combatCommons)
     implementation(projects.api.death)
+    testImplementation(projects.api.invStorage)
+    testImplementation(projects.api.invtx)
 }
