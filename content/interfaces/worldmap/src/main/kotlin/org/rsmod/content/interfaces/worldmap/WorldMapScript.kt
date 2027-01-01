@@ -24,6 +24,7 @@ import org.rsmod.content.interfaces.gameframe.script.gameframeTopLevel
 import org.rsmod.content.interfaces.gameframe.script.gameframes
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -34,10 +35,24 @@ private const val POSITION_INTERVAL = 3
 private var Player.lastMapPosition by intVarp("varp.worldmap_last_position")
 
 fun Player.openWorldMapOverlay(eventBus: EventBus) {
-    ClientScripts.worldMapTransmitData(this)
+    sendWorldMapPosition()
     ifOpenOverlay(MAP_INTERFACE, eventBus)
-    lastMapPosition = coords.packed
     softTimer(POSITION_TIMER, POSITION_INTERVAL)
+}
+
+private fun Player.worldMapCoords(): CoordGrid = worldEntity?.coords ?: coords
+
+private fun Player.sendWorldMapPosition() {
+    val mapCoords = worldMapCoords()
+    if (worldEntity == null) {
+        ClientScripts.worldMapTransmitData(this)
+    } else {
+        runClientScript(
+            "clientscript.[clientscript,worldmap_transmitdata]".asRSCM(RSCMType.CLIENTSCRIPT),
+            mapCoords.packed,
+        )
+    }
+    lastMapPosition = mapCoords.packed
 }
 
 class WorldMapScript @Inject constructor(
@@ -71,13 +86,20 @@ class WorldMapScript @Inject constructor(
         onIfOverlayButton(worldMapClose) { player.closeMap() }
         onIfClose(MAP_INTERFACE) { player.clearSoftTimer(POSITION_TIMER) }
         onPlayerSoftTimer(POSITION_TIMER) {
-            val coords = player.coords
-            if (coords.packed != player.lastMapPosition && !RegionRegistry.inWorkingArea(coords)) {
-                ClientScripts.worldMapTransmitData(player)
-                player.lastMapPosition = coords.packed
+            val coords = player.worldMapCoords()
+            val aboard = player.worldEntity != null
+            if (
+                coords.packed != player.lastMapPosition &&
+                    (aboard || !RegionRegistry.inWorkingArea(coords))
+            ) {
+                player.sendWorldMapPosition()
             }
         }
-        onWorldMapClick(Rights.ADMINISTRATOR) { telejump(it.coord, TeleportType.Exempt) }
+        onWorldMapClick(Rights.ADMINISTRATOR) {
+            if (player.worldEntity == null) {
+                telejump(it.coord, TeleportType.Exempt)
+            }
+        }
     }
 
     private fun Player.openMap(option: IfButtonOp) {

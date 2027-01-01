@@ -2,8 +2,8 @@ package org.rsmod.api.net.rsprot.handlers
 
 import jakarta.inject.Inject
 import net.rsprot.protocol.game.incoming.misc.user.MoveMinimapClick
+import org.rsmod.api.net.rsprot.player.deckAwareTelejump
 import org.rsmod.api.net.rsprot.player.modLevelTeleMoveSpeed
-import org.rsmod.api.net.rsprot.player.protectedTelejump
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.protect.clearPendingAction
 import org.rsmod.api.player.vars.autoEnableRunOnMove
@@ -13,6 +13,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.game.movement.RouteRequestCoord
+import org.rsmod.game.worldentity.WorldEntityList
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
@@ -22,6 +23,7 @@ constructor(
     private val realm: Realm,
     private val eventBus: EventBus,
     private val collision: CollisionFlagMap,
+    private val worldEntities: WorldEntityList,
 ) : MessageHandler<MoveMinimapClick> {
     override fun handle(player: Player, message: MoveMinimapClick) {
         if (player.vars["varbit.cutscene_status"] != 0) {
@@ -43,7 +45,7 @@ constructor(
         player.clearPendingAction(eventBus)
         player.resetFaceEntity()
         if (speed == MoveSpeed.Stationary) {
-            player.protectedTelejump(collision, dest)
+            player.deckAwareTelejump(collision, worldEntities, dest)
         } else {
             val request = RouteRequestCoord(dest, clientRequest = true)
             player.routeRequest = request
