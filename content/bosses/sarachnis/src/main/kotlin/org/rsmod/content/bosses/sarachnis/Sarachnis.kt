@@ -146,7 +146,6 @@ constructor(
             resolveOnImpact = true,
         )
 
-    /** An accurate hit feeds her even when it rolls a zero. */
     private fun landedHit(type: BossHitType, leech: Int): Effect.Hit =
         hit {
             damage(Roll(0..MAX_HIT))
@@ -182,7 +181,6 @@ constructor(
     private fun attacksThisTick(npc: Npc): Boolean =
         deps.mapClock.cycle >= deps.encounter(npc).lastAbilityTick + ATTACK_RATE
 
-    /** Rolled once every combat tick, next to her normal attack rather than in place of it. */
     private fun rollWeb(npc: Npc, target: Player) {
         if (isDefeated(npc)) return
         val fight = fightOf(npc)
@@ -255,7 +253,6 @@ constructor(
         return deps.random.pick(pool)
     }
 
-    /** Judged as a hit is rolled, so they appear on the swing and not when the hit lands. */
     private fun summonDueSpawns(npc: Npc, damage: Int) {
         val left = npc.hitpoints - damage
         if (left <= 0 || isDefeated(npc)) return

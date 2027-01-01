@@ -81,13 +81,16 @@ public data class ProjAnim(
             source: PathingEntity,
             target: CoordGrid,
             type: ProjAnimType,
-        ): Int = calculateEndTime(type, source.distanceTo(target))
+        ): Int = calculateEndTime(source.flightBounds(type), target, type)
 
         private fun calculateEndTime(
             source: PathingEntity,
             target: PathingEntity,
             type: ProjAnimType,
-        ): Int = calculateEndTime(type, source.distanceTo(target))
+        ): Int = calculateEndTime(source.flightBounds(type), target, type)
+
+        private fun PathingEntity.flightBounds(type: ProjAnimType): Bounds =
+            if (type.originDistance) Bounds(coords) else bounds()
 
         public fun fromBoundsToCoord(
             source: Bounds,
