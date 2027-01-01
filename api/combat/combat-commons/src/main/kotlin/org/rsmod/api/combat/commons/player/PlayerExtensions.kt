@@ -3,7 +3,6 @@ package org.rsmod.api.combat.commons.player
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
-import dev.openrune.util.Wearpos
 import kotlin.math.min
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.npc.isAliveInWorld
@@ -84,26 +83,14 @@ public fun Player.combatPlayDefendAnim(clientDelay: Int = 0) {
 }
 
 private fun resolveDefendAnim(righthand: ItemServerType?, lefthand: ItemServerType?): String {
-    val lefthandAnim = lefthand?.paramOrNull(params.defend_anim)
-    if (lefthandAnim != null && !lefthandAnim.isType("seq.human_unarmedblock")) {
-        return RSCM.getReverseMapping(RSCMType.SEQ, lefthandAnim.id)
+    val righthandAnim = righthand?.param(params.defend_anim)
+    val lefthandAnim = lefthand?.param(params.defend_anim)
+    return when {
+        lefthandAnim != null && !lefthandAnim.isType("seq.human_unarmedblock") ->
+            RSCM.getReverseMapping(RSCMType.SEQ, lefthandAnim.id)
+        righthandAnim != null -> RSCM.getReverseMapping(RSCMType.SEQ, righthandAnim.id)
+        else -> "seq.human_unarmedblock"
     }
-    if (lefthand != null && lefthand.usesShieldDefence()) {
-        return "seq.human_shield_defence"
-    }
-    val righthandAnim = righthand?.paramOrNull(params.defend_anim)
-    if (righthandAnim != null) {
-        return RSCM.getReverseMapping(RSCMType.SEQ, righthandAnim.id)
-    }
-    return "seq.human_unarmedblock"
-}
-
-private fun ItemServerType.usesShieldDefence(): Boolean {
-    if (wearpos1 != Wearpos.LeftHand.slot) {
-        return false
-    }
-    val defendAnim = paramOrNull(params.defend_anim) ?: return true
-    return defendAnim.isType("seq.human_unarmedblock")
 }
 
 public fun Player.combatPlayDefendSpot(ammo: ItemServerType?, clientDelay: Int) {
