@@ -832,8 +832,8 @@ constructor(
         val grown =
             pickRandom(standing, standing.size)
                 .map { it.coords.translate(GROWTH_DIRECTIONS[deps.random.of(GROWTH_DIRECTIONS.size)]) }
-                .filter { !deps.collision.isWalkBlocked(it) && !locRepo.findLoc(it, SPIKE_LOC) }
-        val tiles = (grown + target.coords).toSet()
+                .filter { !deps.collision.isWalkBlocked(it) }
+        val tiles = (grown + target.coords).filter { !locRepo.findLoc(it, SPIKE_LOC) }.toSet()
         val warningSpot = SpotanimType(SPIKE_WARNING_SPOTANIM.asRSCM(RSCMType.SPOTANIM))
         tiles.forEach { deps.worldRepo.spotanimMap(warningSpot, it) }
         deps.worldQueues.add(SPIKE_PRE_DELAY) {
@@ -845,7 +845,7 @@ constructor(
         if (!npc.isValidTarget()) return false
         val spawnSpot = SpotanimType(SPIKE_SPAWN_SPOTANIM.asRSCM(RSCMType.SPOTANIM))
         val rising =
-            tiles.map {
+            tiles.filter { !locRepo.findLoc(it, SPIKE_LOC) }.map {
                 deps.worldRepo.spotanimMap(spawnSpot, it)
                 locRepo.add(it, SPIKE_TELEGRAPH_LOC, Int.MAX_VALUE, LocAngle.West, LocShape.CentrepieceStraight)
             }
@@ -900,8 +900,19 @@ constructor(
     }
 
     private fun triggerSpikeHit(npc: Npc, player: Player) {
+        val hitTicks = fightFor(npc).spikeHitTicks
+        val lastHit = hitTicks[player.uid]
+        if (lastHit != null && deps.mapClock.cycle < lastHit + SPIKE_HIT_COOLDOWN) return
+        hitTicks[player.uid] = deps.mapClock.cycle
         val damage = deps.random.of(SPIKE_DAMAGE)
-        player.finishNpcHit(npc, SPIKE_HIT_DELAY, HitType.Typeless, damage, deps.playerHitModifier)
+        player.finishNpcHit(
+            npc,
+            SPIKE_HIT_DELAY,
+            HitType.Typeless,
+            damage,
+            deps.playerHitModifier,
+            defendAnimDelay = null,
+        )
         npc.heal((damage * SPIKE_HEAL_FRACTION).toInt(), showHitsplat = true)
         knockbackPlayer(player, randomAdjacentClearTile(player.coords) ?: player.coords)
     }
@@ -909,6 +920,7 @@ constructor(
     private fun knockbackPlayer(player: Player, dest: CoordGrid) {
         val lead = Translation.between(player.coords, dest)
         PathingEntityCommon.teleport(player, deps.collision, dest)
+        player.anim(SPIKE_KNOCKBACK_SEQ)
         player.pendingExactMove =
             EntityExactMove(
                 deltaX1 = lead.x,
@@ -961,6 +973,10 @@ constructor(
             }
 
             val next = stepToward(loc.coords, target.coords)
+            if (locRepo.findLoc(next, SPIKE_LOC)) {
+                advanceHomingSpike(npc, targetUid, loc, expiryTick)
+                return@add
+            }
             locRepo.del(loc, Int.MAX_VALUE)
             val nextLoc =
                 locRepo.add(next, HOMING_SPIKE_LOC, Int.MAX_VALUE, LocAngle.West, LocShape.CentrepieceStraight)
@@ -1010,6 +1026,7 @@ constructor(
     private class MuspahFight {
         val pendingShieldHits: MutableList<PendingShieldHit> = mutableListOf()
         val activeSpikes: MutableList<LocInfo> = mutableListOf()
+        val spikeHitTicks: MutableMap<PlayerUid, Int> = mutableMapOf()
         var lastCoords: CoordGrid? = null
     }
 
@@ -1122,7 +1139,11 @@ constructor(
 
         private val GROWTH_DIRECTIONS =
             listOf(Translation(1, 0), Translation(-1, 0), Translation(0, 1), Translation(0, -1))
+        private const val SPIKE_KNOCKBACK_SEQ = "seq.agilityarena_player_spikedback"
         private const val SPIKE_HIT_DELAY = 2
+
+        // UNVERIFIED for standing spikes: the recordings only show this pause for homing ones.
+        private const val SPIKE_HIT_COOLDOWN = 3
         private val SPIKE_DAMAGE = 11..17
         private const val SPIKE_HEAL_FRACTION = 0.75
 
