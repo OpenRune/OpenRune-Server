@@ -19,6 +19,8 @@ class PohPortalDestinationsTest {
         val falador = CoordGrid(2970, 3342, 0)
         val guestInFalador =
             object : PlayerRespawnHook {
+                override val isFallback = true
+
                 override fun respawnCoords(player: Player): CoordGrid? =
                     falador.takeIf { player === guest }
             }
