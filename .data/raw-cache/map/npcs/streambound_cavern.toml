@@ -113,3 +113,71 @@ coords = "0_23_151_53_10"
 [[spawn]]
 npc = "npc.moth_moonlight_noclick"
 coords = "0_23_151_54_22"
+
+[[spawn]]
+npc = "npc.grimy_lizard"
+coords = "0_23_151_11_52"
+
+[[spawn]]
+npc = "npc.grimy_lizard"
+coords = "0_23_151_17_40"
+
+[[spawn]]
+npc = "npc.grimy_lizard"
+coords = "0_23_151_18_50"
+
+[[spawn]]
+npc = "npc.grimy_lizard"
+coords = "0_23_151_22_47"
+
+[[spawn]]
+npc = "npc.grimy_lizard"
+coords = "0_23_151_26_45"
+
+[[spawn]]
+npc = "npc.grimy_lizard"
+coords = "0_23_151_27_54"
+
+[[spawn]]
+npc = "npc.grimy_lizard"
+coords = "0_23_151_32_50"
+
+[[spawn]]
+npc = "npc.grimy_lizard"
+coords = "0_23_151_38_51"
+
+[[spawn]]
+npc = "npc.pmoon_little_frog"
+coords = "0_23_151_26_27"
+
+[[spawn]]
+npc = "npc.pmoon_little_frog"
+coords = "0_23_151_29_18"
+
+[[spawn]]
+npc = "npc.pmoon_little_frog"
+coords = "0_23_151_29_25"
+
+[[spawn]]
+npc = "npc.pmoon_little_frog"
+coords = "0_23_151_32_28"
+
+[[spawn]]
+npc = "npc.pmoon_little_frog"
+coords = "0_23_151_34_20"
+
+[[spawn]]
+npc = "npc.pmoon_little_frog"
+coords = "0_23_151_36_24"
+
+[[spawn]]
+npc = "npc.pmoon_little_frog"
+coords = "0_23_151_44_35"
+
+[[spawn]]
+npc = "npc.pmoon_little_frog"
+coords = "0_23_151_45_24"
+
+[[spawn]]
+npc = "npc.pmoon_little_frog"
+coords = "0_23_151_52_23"

@@ -19,22 +19,6 @@ npc = "npc.varlamore_buffalo_gear_unattackable"
 coords = "1_22_149_17_42"
 
 [[spawn]]
-npc = "npc.moth_sunlight"
-coords = "1_22_150_26_32"
-
-[[spawn]]
-npc = "npc.moth_sunlight"
-coords = "1_22_150_29_37"
-
-[[spawn]]
-npc = "npc.moth_sunlight"
-coords = "1_22_150_36_26"
-
-[[spawn]]
-npc = "npc.moth_sunlight"
-coords = "1_22_150_37_33"
-
-[[spawn]]
 npc = "npc.direwolf"
 coords = "1_23_148_4_30"
 
