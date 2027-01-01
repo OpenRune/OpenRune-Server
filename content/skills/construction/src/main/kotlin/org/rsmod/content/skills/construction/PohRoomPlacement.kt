@@ -1,12 +1,12 @@
 package org.rsmod.content.skills.construction
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.definition.type.widget.ComponentType
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.enums.enum as cacheEnum
 import jakarta.inject.Inject
+import org.rsmod.api.enums.PohHouseEnums
+import org.rsmod.api.enums.PohViewerRoomEnums
 import org.rsmod.api.player.events.interact.LocCategoryEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
@@ -81,8 +81,8 @@ constructor(
             }
         }
 
-        for ((slot, component) in VIEWER_SLOTS) {
-            onIfModalButton(component) { selectRoom(slot) }
+        for ((slot, component) in PohViewerRoomEnums.poh_viewer_room_slots.filterValuesNotNull()) {
+            if (slot > 0) onIfModalButton(component) { selectRoom(slot) }
         }
 
         onIfModalButton("component.poh_options:viewer") {
@@ -786,7 +786,16 @@ constructor(
         private const val MAX_ROOM_TYPE = 29
 
         /** Rooms a house holds only once; the two menageries count as the same room. */
-        private val SINGLE_ROOMS = listOf(setOf(24, 25), setOf(23), setOf(28), setOf(27))
+        private val SINGLE_ROOMS =
+            listOf(
+                setOf(
+                    PohDefinitions.MENAGERIE_INDOOR_ROOM_TYPE,
+                    PohDefinitions.MENAGERIE_OUTDOOR_ROOM_TYPE,
+                ),
+                setOf(PohDefinitions.COSTUME_ROOM_TYPE),
+                setOf(PohNexus.ROOM_TYPE),
+                setOf(PohDefinitions.ACHIEVEMENT_GALLERY_ROOM_TYPE),
+            )
         private val ALL_ROTATIONS = listOf(0, 1, 2, 3)
 
         internal fun findUniqueRoom(player: Player, room: PohRoomRow): RoomRef? {
@@ -857,13 +866,10 @@ constructor(
         }
 
         internal fun maxHouseSize(constructionLevel: Int): Int =
-            when {
-                constructionLevel >= 60 -> 7
-                constructionLevel >= 45 -> 6
-                constructionLevel >= 30 -> 5
-                constructionLevel >= 15 -> 4
-                else -> 3
-            }
+            PohHouseEnums.poh_house_sizes
+                .filterValuesNotNull()
+                .filter { (level, _) -> level <= constructionLevel }
+                .maxOf { (_, size) -> size }
 
         internal fun houseSizeCheck(
             player: Player,
@@ -902,16 +908,6 @@ constructor(
 
         private const val MAX_YARD = 9
         private const val MAX_LEVELS = 3
-
-        private val VIEWER_SLOTS: Map<Int, ComponentType> by lazy {
-            cacheEnum<Int, ComponentType>("poh_viewer_room_slots")
-                .backing
-                .mapNotNull { (slot, component) ->
-                    if (slot > 0 && component != null) slot to component else null
-                }
-                .toMap()
-        }
-
         private const val NEW_ROOM_INDEX = 39
     }
 }

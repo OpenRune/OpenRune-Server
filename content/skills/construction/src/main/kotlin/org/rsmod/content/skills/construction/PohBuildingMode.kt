@@ -186,7 +186,7 @@ class PohBuildingMode @Inject constructor(
             mes("There is nothing to build here.")
             return null
         }
-        ifOpenMainModal("interface.poh_furniture_creation")
+        ifOpenMainModal(BUILD_MENU)
 
         val shown = options.take(MAX_FURNITURE_SLOTS)
         for ((index, item) in shown.withIndex()) {
@@ -224,6 +224,7 @@ class PohBuildingMode @Inject constructor(
         if (source != null && source.rowId != standing?.rowId) {
             // UNVERIFIED: wording
             mes("You need to build the ${source.name.lowercase()} before you can build that.")
+            ifCloseSub(BUILD_MENU)
             return null
         }
         return selected
@@ -267,11 +268,15 @@ class PohBuildingMode @Inject constructor(
         if (player.modLevel.isAtLeast(Rights.ADMINISTRATOR)) return true
         val levelReq = furniture.levelRequirement.firstOrNull()?.t1 ?: 1
         if (effectiveLevel(furniture) < levelReq) {
-            mesbox("You need to have a Construction level of $levelReq to build that.")
+            mesbox(
+                "You need to have a Construction level of $levelReq to build that.",
+                replacing = BUILD_MENU,
+            )
             return false
         }
         val problem = shortfall(inv, furniture) ?: wateringCanShortfall(inv, furniture) ?: return true
         mes(problem)
+        ifCloseSub(BUILD_MENU)
         return false
     }
 
@@ -301,6 +306,7 @@ class PohBuildingMode @Inject constructor(
                         invAdd(inv, takenName, takenCount)
                     }
                     mes("You don't have all the required materials.")
+                    ifCloseSub(BUILD_MENU)
                     return false
                 }
                 taken += name to material.t1
@@ -558,6 +564,7 @@ class PohBuildingMode @Inject constructor(
             "Your portal nexus still holds teleports. If you remove it, you will have to pay for " +
                 "every one of them again."
 
+        private const val BUILD_MENU = "interface.poh_furniture_creation"
         private const val BUILD_ANIM = "seq.human_poh_build"
         private const val BUILD_SOUND = "synth.poh_build_wood"
         private const val REMOVE_ANIM = "seq.human_throw_away"
