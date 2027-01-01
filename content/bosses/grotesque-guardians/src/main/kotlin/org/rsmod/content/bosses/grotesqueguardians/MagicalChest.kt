@@ -137,7 +137,7 @@ constructor(
         private const val EMPTY_MESSAGE = "The chest is empty."
         private const val LOGIN_WARNING =
             "@mes_hl_red@You have items stored in an item retrieval service. Please visit the " +
-                "Magical Chest in the Slayer Tower. If you die again before retrieving them, they " +
-                "will be lost.</col>"
+                "Magical Chest in the Slayer Tower. If you die again before retrieving them, " +
+                "they will be lost.</col>"
     }
 }

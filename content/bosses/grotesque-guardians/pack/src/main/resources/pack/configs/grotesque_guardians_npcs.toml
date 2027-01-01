@@ -1,0 +1,130 @@
+[[npc]]
+id = "npc.gargboss_dusk_phase1_defensive"
+inherit = "npc.gargboss_dusk_phase1_defensive"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 32
+respawnDir = "East"
+
+[npc.params]
+"param.headbar" = "headbar.health_60"
+"param.dropped_remains" = -1
+"param.killcount_varp" = "varp.total_gargboss_kills"
+"param.killcount_notify" = false
+
+[[npc]]
+id = "npc.gargboss_dusk_phase1_flytransition"
+inherit = "npc.gargboss_dusk_phase1_flytransition"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 32
+
+[npc.params]
+"param.headbar" = "headbar.health_60"
+
+[[npc]]
+id = "npc.gargboss_dusk_phase2_attacking"
+inherit = "npc.gargboss_dusk_phase2_attacking"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 32
+
+[npc.params]
+"param.headbar" = "headbar.health_60"
+"param.defend_anim" = "seq.gg_dusk_defend"
+
+[[npc]]
+id = "npc.gargboss_dusk_phase3_defensive"
+inherit = "npc.gargboss_dusk_phase3_defensive"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 32
+
+[npc.params]
+"param.headbar" = "headbar.health_60"
+
+[[npc]]
+id = "npc.gargboss_dusk_phase3_transition"
+inherit = "npc.gargboss_dusk_phase3_transition"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 32
+
+[npc.params]
+"param.headbar" = "headbar.health_60"
+
+[[npc]]
+id = "npc.gargboss_dusk_phase4_spawn"
+inherit = "npc.gargboss_dusk_phase4_spawn"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 32
+
+[npc.params]
+"param.headbar" = "headbar.health_60"
+
+[[npc]]
+id = "npc.gargboss_dusk_phase4"
+inherit = "npc.gargboss_dusk_phase4"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 32
+
+[npc.params]
+"param.headbar" = "headbar.health_60"
+"param.defend_anim" = "seq.gg_dusk_enrage_idle"
+
+[[npc]]
+id = "npc.gargboss_dusk_death"
+inherit = "npc.gargboss_dusk_death"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 32
+
+[npc.params]
+"param.headbar" = "headbar.health_60"
+"param.slayer_experience" = 13500
+
+[[npc]]
+id = "npc.gargboss_dawn_phase1"
+inherit = "npc.gargboss_dawn_phase1"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 32
+respawnDir = "West"
+
+[npc.params]
+"param.headbar" = "headbar.health_60"
+"param.defend_anim" = "seq.gg_dawn_defend"
+
+[[npc]]
+id = "npc.gargboss_dawn_phase1_transition"
+inherit = "npc.gargboss_dawn_phase1_transition"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 32
+respawnDir = "West"
+
+[npc.params]
+"param.headbar" = "headbar.health_60"
+
+[[npc]]
+id = "npc.gargboss_dawn_phase3"
+inherit = "npc.gargboss_dawn_phase3"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 32
+
+[npc.params]
+"param.headbar" = "headbar.health_60"
+"param.defend_anim" = "seq.gg_dawn_defend"
+
+[[npc]]
+id = "npc.gargboss_dawn_death"
+inherit = "npc.gargboss_dawn_death"
+defaultMode = "None"
+wanderRange = 0
+maxRange = 32
+
+[npc.params]
+"param.headbar" = "headbar.health_60"

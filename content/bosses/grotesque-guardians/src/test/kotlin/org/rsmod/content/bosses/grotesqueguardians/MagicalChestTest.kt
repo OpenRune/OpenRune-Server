@@ -254,7 +254,8 @@ class MagicalChestTest {
                 ProtectedAccessContextFactory.empty().copy(getEventBus = { events }),
             )
 
-        fun spendKey(): Boolean = with(SlayerRoof(BossInstanceRegistry(), service)) { access().spendKey() }
+        fun spendKey(): Boolean =
+            with(SlayerRoof(BossInstanceRegistry(), service)) { access().spendKey() }
 
         fun pay() = with(retrieval) { access().pay(service) }
 

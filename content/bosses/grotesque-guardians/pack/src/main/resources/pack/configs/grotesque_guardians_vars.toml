@@ -10,3 +10,15 @@ isServerOnly = true
 id = "varp.gargboss_retrieval_locked"
 scope = "Perm"
 transmit = "Never"
+
+[[varn]]
+id = "varn.gargboss_attacks_to_blast"
+
+[[varn]]
+id = "varn.gargboss_attacks_to_prison"
+
+[[varn]]
+id = "varn.gargboss_ranged_style"
+
+[[varn]]
+id = "varn.gargboss_dawn_hitpoints"

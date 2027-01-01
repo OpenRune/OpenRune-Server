@@ -7,7 +7,6 @@ import org.rsmod.api.instances.InstanceScript
 import org.rsmod.api.instances.exitLocObjects
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
-import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.game.entity.Player
@@ -25,7 +24,7 @@ constructor(registry: BossInstanceRegistry, private val chest: MagicalChestRetri
     override fun destroyWhenEmpty(): Boolean = true
 
     override fun ScriptContext.configure() {
-        onOpLoc1(LOCKED_ENTRANCE) { unlock() }
+        onOpLoc2(LOCKED_ENTRANCE) { unlock() }
         onOpLocU(LOCKED_ENTRANCE, KEY) { unlock() }
         onEnterPrelude { _, enter ->
             mesboxNp("You enter the passageway, and it takes you to the roof of the tower.")
@@ -94,8 +93,8 @@ constructor(registry: BossInstanceRegistry, private val chest: MagicalChestRetri
 
         // UNVERIFIED: both texts; the wiki only says that the player is stopped.
         private const val NO_TASK =
-            "You must have an assigned slayer task of Gargoyles or Grotesque Guardians to go up to " +
-                "the roof."
+            "You must have an assigned slayer task of Gargoyles or Grotesque Guardians to go up " +
+                "to the roof."
         private const val CHEST_HOLDS_ITEMS =
             "You must empty the magical chest before you can go up to the roof again."
 

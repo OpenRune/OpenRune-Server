@@ -6,3 +6,9 @@ gargboss_retrieval = 65522
 
 [gamevals.varp]
 gargboss_retrieval_locked = 59201
+
+[gamevals.varn]
+gargboss_attacks_to_blast = 59201
+gargboss_attacks_to_prison = 59202
+gargboss_ranged_style = 59203
+gargboss_dawn_hitpoints = 59204

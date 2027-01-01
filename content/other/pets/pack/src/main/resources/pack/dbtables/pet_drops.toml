@@ -27,6 +27,6 @@ pet = "obj.maggotkingpet"
 rate = 3500
 
 [[dbrow.pet_drop_gargboss_dusk_phase4]]
-npc = "npc.gargboss_dusk_phase4"
+npc = "npc.gargboss_dusk_phase1_defensive"
 pet = "obj.dawnpet"
 rate = 3000
