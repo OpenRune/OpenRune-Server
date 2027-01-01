@@ -7,6 +7,10 @@ fight_caves_elapsed = 65424
 fight_caves_wave = 65395
 fight_caves_rotation = 65394
 
+[gamevals.enum]
+fight_caves_exits = 51900
+fight_caves_death_exits = 51901
+
 [gamevals.dbrow]
 instance_fight_caves = 63416
 

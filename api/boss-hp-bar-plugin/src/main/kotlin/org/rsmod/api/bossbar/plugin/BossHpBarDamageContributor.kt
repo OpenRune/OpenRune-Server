@@ -15,6 +15,7 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.queue.WorldQueueList
 
 @Singleton
@@ -91,22 +92,30 @@ constructor(
     @OptIn(InternalApi::class)
     private fun closeAfterDeath(npc: Npc) {
         if (!closingAfterDeath.add(npc)) return
+        // The boss can be gone from its instance by the time the bar fades.
+        val occupantBars = openBars(instancePlayers(npc))
         worldQueues.add(DEATH_FADE_DELAY) {
             closingAfterDeath.remove(npc)
             if (npc.isSlotAssigned && !npc.hidden && npc.hitpoints > 0) return@add
-            val players = barPlayers(npc)
-            for (player in players) script.fadeOut(player)
-            worldQueues.add(DEATH_HIDE_DELAY) { players.forEach(script::onDeathClose) }
+            val attackers = removeTrackedForNpc(npc)
+            for (player in attackers) player.clearSoftTimer(COMBAT_CHECK_TIMER)
+            val bars = occupantBars + openBars(attackers)
+            stillOpen(bars).forEach(script::fadeOut)
+            worldQueues.add(DEATH_HIDE_DELAY) { stillOpen(bars).forEach(script::onDeathClose) }
         }
     }
 
-    private fun barPlayers(npc: Npc): List<Player> =
-        when (npcBarMode(npc)) {
-            BossHpBarMode.ON_ATTACK ->
-                removeTrackedForNpc(npc).onEach { it.clearSoftTimer(COMBAT_CHECK_TIMER) }
-            BossHpBarMode.ON_ENTER ->
-                instances.instanceForNpc(npc)?.let(::playersInInstance) ?: emptyList()
-            BossHpBarMode.NEVER -> emptyList()
+    private fun instancePlayers(npc: Npc): List<Player> {
+        if (npcBarMode(npc) != BossHpBarMode.ON_ENTER) return emptyList()
+        return instances.instanceForNpc(npc)?.let(::playersInInstance) ?: emptyList()
+    }
+
+    private fun openBars(players: List<Player>): Map<PlayerUid, Int> =
+        players.associate { it.uid to script.openGeneration(it) }
+
+    private fun stillOpen(bars: Map<PlayerUid, Int>): List<Player> =
+        bars.mapNotNull { (uid, generation) ->
+            uid.resolve(playerList)?.takeIf { script.openGeneration(it) == generation }
         }
 
     public fun isClosingAfterDeath(npc: Npc): Boolean = npc in closingAfterDeath

@@ -39,7 +39,7 @@ internal class FightCavesRespawnHook
 @Inject
 constructor(private val controller: FightCavesController) : PlayerRespawnHook {
     override fun respawnCoords(player: Player): CoordGrid? =
-        controller.runFor(player)?.let { FightCaves.DEATH_RESPAWN }
+        controller.runFor(player)?.deathExit
 
     override fun announceDeath(player: Player): Boolean = controller.onPlayerDied(player)
 }

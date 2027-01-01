@@ -1,12 +1,6 @@
 id = "Elder aquanite Drops"
 npcs = ["npc.superior_aquanite", "npc.superior_aquanite_nolure"]
 
-[[pre_roll]]
-numerator = 1
-denominator = 750
-obj = "obj.aquanite_tendon"
-count = 1
-
 [main]
 total = 128
 name = "Elder aquanite Drops"
@@ -109,6 +103,13 @@ count = "104..188"
 [[main.entries]]
 weight = 3
 obj = "obj.uncut_diamond"
+count = 1
+
+# UNVERIFIED: a unique on the wiki, which does not say if it replaces a main roll.
+[[tertiary]]
+numerator = 1
+denominator = 750
+obj = "obj.aquanite_tendon"
 count = 1
 
 [[tertiary]]

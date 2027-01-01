@@ -1,0 +1,28 @@
+# The tiles recordings show after a win or a retreat, and after a death.
+[[enum]]
+isServerOnly = true
+id = "enum.fight_caves_exits"
+keyType = "INT"
+valueType = "COORDGRID"
+
+[enum.values]
+0 = 39916594 # 2436, 5170, 0
+1 = 39916595 # 2436, 5171, 0
+2 = 39932977 # 2437, 5169, 0
+3 = 39932978 # 2437, 5170, 0
+4 = 39932979 # 2437, 5171, 0
+5 = 39949361 # 2438, 5169, 0
+6 = 39965744 # 2439, 5168, 0
+7 = 39965746 # 2439, 5170, 0
+8 = 39965747 # 2439, 5171, 0
+
+[[enum]]
+isServerOnly = true
+id = "enum.fight_caves_death_exits"
+keyType = "INT"
+valueType = "COORDGRID"
+
+[enum.values]
+0 = 39932979 # 2437, 5171, 0
+1 = 39932980 # 2437, 5172, 0
+2 = 39982132 # 2440, 5172, 0

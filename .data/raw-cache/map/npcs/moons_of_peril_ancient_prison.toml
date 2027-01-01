@@ -54,3 +54,22 @@ coords = "0_21_149_8_16"
 npc = "npc.pmoon_sulphur_nagua"
 coords = "0_21_149_8_32"
 
+[[spawn]]
+npc = "npc.moth_moonlight_low_wander"
+coords = "0_21_149_5_38"
+
+[[spawn]]
+npc = "npc.moth_moonlight_low_wander"
+coords = "0_21_149_6_18"
+
+[[spawn]]
+npc = "npc.moth_moonlight_low_wander"
+coords = "0_21_149_6_34"
+
+[[spawn]]
+npc = "npc.moth_moonlight_low_wander"
+coords = "0_21_149_17_22"
+
+[[spawn]]
+npc = "npc.moth_moonlight_low_wander"
+coords = "0_21_149_18_34"
