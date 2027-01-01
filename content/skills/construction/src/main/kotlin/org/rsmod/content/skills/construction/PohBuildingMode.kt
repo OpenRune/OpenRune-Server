@@ -193,7 +193,10 @@ class PohBuildingMode @Inject constructor(
             val levelReq = item.levelRequirement.firstOrNull()?.t1 ?: 1
             val source = PohDefinitions.upgradeSource(hotspot, item)
             val canBuild =
-                effectiveLevel(item) >= levelReq && source?.rowId == standing?.rowId
+                effectiveLevel(item) >= levelReq &&
+                    source?.rowId == standing?.rowId &&
+                    shortfall(inv, item) == null &&
+                    wateringCanShortfall(inv, item) == null
             player.runClientScript(
                 CS2_FURNITURE_ENTRY,
                 index + 1,
@@ -261,15 +264,14 @@ class PohBuildingMode @Inject constructor(
         return player.constructionLvl + if (sawBoost) 3 else 0
     }
 
-    private fun ProtectedAccess.meetsBuildRequirements(furniture: FurnitureRow): Boolean {
+    private suspend fun ProtectedAccess.meetsBuildRequirements(furniture: FurnitureRow): Boolean {
         if (player.modLevel.isAtLeast(Rights.ADMINISTRATOR)) return true
         val levelReq = furniture.levelRequirement.firstOrNull()?.t1 ?: 1
-        val problem =
-            if (effectiveLevel(furniture) < levelReq) {
-                "You need a Construction level of $levelReq to build that."
-            } else {
-                shortfall(inv, furniture) ?: wateringCanShortfall(inv, furniture) ?: return true
-            }
+        if (effectiveLevel(furniture) < levelReq) {
+            mesbox("You need to have a Construction level of $levelReq to build that.")
+            return false
+        }
+        val problem = shortfall(inv, furniture) ?: wateringCanShortfall(inv, furniture) ?: return true
         mes(problem)
         return false
     }
@@ -478,7 +480,7 @@ class PohBuildingMode @Inject constructor(
     private fun wateringCanShortfall(inv: Inventory, furniture: FurnitureRow): String? {
         if (!needsWateringCan(furniture)) return null
         if (WATERING_CANS.any(inv::contains)) return null
-        return "You need a watering can with some water in it to do that."
+        return "You need a watering can with water in order to plant garden plants."
     }
 
     private suspend fun ProtectedAccess.driveNails(material: String, needed: Int): Boolean {
@@ -491,7 +493,7 @@ class PohBuildingMode @Inject constructor(
             tick++
             val nailName = PohNails.next(inv, material)
             if (nailName == null || invDel(inv, nailName, 1).failure) {
-                mes("You've run out of nails.")
+                mes("You don't have enough nails left.")
                 return false
             }
             if (Random.nextInt(100) < PohNails.bendChance(nailName)) {

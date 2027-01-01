@@ -158,6 +158,7 @@ constructor(
             sessions.join(existing, player)
             val spawn = houseSpawnCoords(player, existing.region)
             playHouseEntry(houseStyle(player))
+            delay(HOUSE_REBUILD_DELAY_TICKS)
             telejump(spawn)
             rebuildAppearance()
             servantNpc.checkReturn(player)
@@ -284,6 +285,7 @@ constructor(
         }
 
         playHouseEntry(styleId)
+        delay(HOUSE_REBUILD_DELAY_TICKS)
         telejump(spawnCoords)
         rebuildAppearance()
         servantNpc.checkReturn(player)
@@ -301,10 +303,10 @@ constructor(
 
     private suspend fun ProtectedAccess.finishHouseEntry() {
         enterListeners.forEach { it(player) }
-        delay(LOADING_OVERLAY_TICKS)
+        midiSong(HOUSE_MIDI)
+        delay(HOUSE_OVERLAY_CLOSE_TICKS)
         ifCloseSub("interface.poh_loading")
         Cinematic.setMinimapState(player, MinimapState.Normal)
-        midiSong(HOUSE_MIDI)
     }
 
     private fun styleJingle(styleId: Int): String? =
@@ -593,6 +595,7 @@ constructor(
         sessions.join(hostSession, player)
         val spawn = houseSpawnCoords(host, hostSession.region)
         playHouseEntry(houseStyle(host))
+        delay(HOUSE_REBUILD_DELAY_TICKS)
         telejump(spawn)
         rebuildAppearance()
         finishHouseEntry()
@@ -643,7 +646,8 @@ constructor(
         private const val ENTRY_SOUND = "synth.poh_teleport"
         private const val SILENCE_MIDI = "midi.silence"
         private const val HOUSE_MIDI = "midi.home_sweet_home"
-        private const val LOADING_OVERLAY_TICKS = 2
+        private const val HOUSE_REBUILD_DELAY_TICKS = 1
+        private const val HOUSE_OVERLAY_CLOSE_TICKS = 1
 
         private val CENTREPIECE_MARKERS: Set<Int> =
             setOf(

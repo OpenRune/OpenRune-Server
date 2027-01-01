@@ -52,8 +52,6 @@ constructor(
         "clientscript.[clientscript,poh_viewer_setroom]".asRSCM(RSCMType.CLIENTSCRIPT)
     private val viewerFinalise =
         "clientscript.[clientscript,script1382]".asRSCM(RSCMType.CLIENTSCRIPT)
-    private val addRoomInit =
-        "clientscript.[clientscript,poh_add_room_init]".asRSCM(RSCMType.CLIENTSCRIPT)
     private val buildHotspotCategory = "category.poh_build_hotspot".asRSCM(RSCMType.CATEGORY)
     private val doorHotspotCategory = "category.poh_door_hotspot".asRSCM(RSCMType.CATEGORY)
 
@@ -189,11 +187,6 @@ constructor(
         fromViewer: Boolean,
     ) {
         ifOpenMainModal("interface.poh_add_room")
-        player.runClientScript(
-            addRoomInit,
-            "component.poh_add_room:list".asRSCM(RSCMType.COMPONENT),
-            "component.poh_add_room:scrollbar".asRSCM(RSCMType.COMPONENT),
-        )
         ifSetEvents("component.poh_add_room:list", 1..MAX_ROOM_TYPE, IfEvent.PauseButton)
         val input = pauseButton()
         val roomId = input.subcomponent
