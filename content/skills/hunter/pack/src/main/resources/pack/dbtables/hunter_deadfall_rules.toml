@@ -1,0 +1,12 @@
+[[dbtable.hunter_deadfall_rules]]
+isServerOnly = true
+
+[columns]
+limit = "INT"
+log_keep_rate = "INT"
+refused_logs = "OBJ"
+
+[[dbrow.hunter_deadfall_rules]]
+limit = 2
+log_keep_rate = 4
+refused_logs = ["obj.redwood_logs", "obj.arctic_pine_log"]

@@ -1,14 +1,17 @@
 package org.rsmod.content.raids.toa.raid.encounter.scabaras.kephri
 
+import kotlin.math.roundToInt
 import org.rsmod.api.mechanics.toxins.impl.PlayerPoison
 import org.rsmod.api.player.hit.queueImpactHit
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.soundSynth
 import org.rsmod.content.raids.toa.raid.encounter.ToaStage
 import org.rsmod.content.raids.toa.raid.encounter.spotanim
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.Hit
 import org.rsmod.game.hit.HitType
+import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
 
 internal class KephriGuardians(private val room: KephriEncounter) {
@@ -33,7 +36,7 @@ internal class KephriGuardians(private val room: KephriEncounter) {
         var faced: Player? = null
     }
 
-    fun spawnFor(stun: Int) {
+    fun spawnFor(stun: Int): Int {
         val overlords = room.raid.isActive("dbrow.toa_invocation_more_overlords")
         val kinds =
             if (stun == 1) {
@@ -45,6 +48,7 @@ internal class KephriGuardians(private val room: KephriEncounter) {
         for ((index, kind) in kinds.withIndex()) {
             room.schedule(index) { if (launched == generation) spawn(kind) }
         }
+        return kinds.size
     }
 
     fun hit(npc: Npc, hit: Hit) {
@@ -92,13 +96,15 @@ internal class KephriGuardians(private val room: KephriEncounter) {
             }
         val tile = room.coords(SPAWN_TILES.getValue(kind))
         val npc = room.spawn(type, tile)
-        if (kind != Kind.SOLDIER) npc.ignoreCombatInteractions = true
+        npc.ignoreCombatInteractions = kind != Kind.SOLDIER
         npc.anim(if (kind == Kind.ARCANE) KephriSeqs.FLYING_SPAWN else KephriSeqs.SCARAB_SPAWN)
         faceKephri(npc)
         val cycle = deps.mapClock.cycle
         val guardian = Guardian(npc, kind, cycle)
         guardian.nextAttack = cycle + FIRST_ATTACK
-        guardian.nextHeal = cycle + FIRST_HEAL
+        guardian.nextHeal = cycle + healSpeed() + FIRST_HEAL_EXTRA
+        if (kind == Kind.SOLDIER) npc.actionDelay = cycle + SOLDIER_FIRST_ATTACK
+        if (kind == Kind.SPITTING) npc.defaultMoveSpeed = MoveSpeed.Walk
         guardian.chargeAt = cycle + CHARGE_START
         guardians += guardian
     }
@@ -110,14 +116,15 @@ internal class KephriGuardians(private val room: KephriEncounter) {
             guardian.faced = nearest
             npc.facePlayer(nearest)
         }
+        if (nearest != null && !npc.isWithinDistance(nearest, SPIT_RANGE)) npc.walk(nearest.coords)
         if (cycle < guardian.nextAttack) return
-        val inRange = players.filter { it.coords.chebyshevDistance(npc.coords) <= SPIT_RANGE }
+        val inRange = players.filter { npc.isWithinDistance(it, SPIT_RANGE) }
         if (inRange.isEmpty()) return
         guardian.nextAttack = cycle + SPIT_SPEED
         npc.anim(KephriSeqs.SCARAB_RANGED)
         for (player in inRange) {
-            val flight = SPIT_FLIGHT_BASE + SPIT_FLIGHT_PER_TILE * player.coords.chebyshevDistance(npc.coords)
-            projectile(KephriSpots.SCARAB_SHOT, npc.coords, player.coords, SPIT_HEIGHTS.flying(flight))
+            val flight = SPIT_FLIGHT_BASE + SPIT_FLIGHT_PER_TILE * npc.distanceTo(player)
+            projectile(KephriSpots.SCARAB_SHOT, centreOf(npc), player.coords, SPIT_HEIGHTS.flying(flight), player)
             room.schedule((flight / CYCLES_PER_TICK).coerceAtLeast(1)) {
                 if (!npc.isSlotAssigned || room.stage != ToaStage.STARTED) return@schedule
                 val damage = room.combatantOf(npc)?.rollScaled(SPIT_MAX_HIT) ?: 0
@@ -144,11 +151,11 @@ internal class KephriGuardians(private val room: KephriEncounter) {
     }
 
     private fun heal(guardian: Guardian, cycle: Int) {
-        guardian.nextHeal = cycle + HEAL_SPEED
+        guardian.nextHeal = cycle + healSpeed()
         val boss = room.kephri ?: return
         if (boss.hitpoints <= 0) return
         val npc = guardian.npc
-        projectile(KephriSpots.MELEE_HEAL, npc.coords, boss.kephriCentre, HEAL_HEIGHTS)
+        projectile(KephriSpots.MELEE_HEAL, centreOf(npc), boss.kephriCentre, HEAL_HEIGHTS)
         deps.worldRepo.soundArea(centreOf(npc), KephriSynths.SOLDIER_HEAL, radius = SOUND_RADIUS)
         deps.worldRepo.soundArea(
             boss.kephriCentre,
@@ -156,22 +163,35 @@ internal class KephriGuardians(private val room: KephriEncounter) {
             delay = HEAL_LAND_CYCLES,
             radius = SOUND_RADIUS,
         )
-        val base = boss.baseHitpointsLvl
         val share = npc.hitpoints.toDouble() / npc.baseHitpointsLvl.coerceAtLeast(1)
-        val percent = deps.random.of(HEAL_MIN_PERCENT, HEAL_MAX_PERCENT)
-        room.healKephri((base * percent / 100.0 * share).toInt())
+        room.healKephri((boss.baseHitpointsLvl * HEAL_SHARE * share).roundToInt())
     }
+
+    // UNVERIFIED: recordings cover path levels 0 to 4; level 6 follows the same steps.
+    private fun healSpeed(): Int = HEAL_SPEED - room.pathLevel / 2
 
     private fun arcane(guardian: Guardian, players: List<Player>, cycle: Int) {
         val npc = guardian.npc
         if (guardian.relocating) return
-        if (cycle == guardian.chargeAt) {
-            deps.worldRepo.spotanimMap(spotanim(KephriSpots.MAGE_CHARGE), npc.coords)
-            deps.worldRepo.soundArea(centreOf(npc), KephriSynths.ARCANE_CHARGE, radius = SOUND_RADIUS)
+        val charged = cycle - guardian.chargeAt
+        if (charged < 0) return
+        if (charged < CHARGE_TICKS) {
+            if (charged % CHARGE_PULSE == 0) {
+                for ((dx, dz) in ARCANE_RING.take(charged / CHARGE_PULSE + 1)) {
+                    deps.worldRepo.spotanimMap(spotanim(KephriSpots.MAGE_CHARGE), npc.coords.translate(dx, dz))
+                }
+                deps.worldRepo.soundArea(centreOf(npc), KephriSynths.ARCANE_CHARGE, radius = SOUND_RADIUS)
+            }
+            return
         }
-        if (cycle < guardian.chargeAt + CHARGE_TICKS) return
+        for ((dx, dz) in ARCANE_RING) {
+            deps.worldRepo.spotanimMap(spotanim(KephriSpots.MAGE_RING), npc.coords.translate(dx, dz))
+        }
+        deps.worldRepo.soundArea(centreOf(npc), KephriSynths.ARCANE_CHARGE, radius = SOUND_RADIUS)
+        deps.worldRepo.soundArea(centreOf(npc), KephriSynths.ARCANE_BLAST, radius = SOUND_RADIUS)
         for (player in players) {
-            projectile(KephriSpots.MAGE_CHARGE, npc.coords, player.coords, BLAST_HEIGHTS)
+            projectile(KephriSpots.MAGE_CHARGE, centreOf(npc), player.coords, BLAST_HEIGHTS, player)
+            player.soundSynth(KephriSynths.ARCANE_BLAST_HIT, delay = BLAST_HEIGHTS.flight)
             room.schedule(BLAST_HIT_DELAY) {
                 if (!npc.isSlotAssigned || room.stage != ToaStage.STARTED) return@schedule
                 val combatant = room.combatantOf(npc) ?: return@schedule
@@ -186,14 +206,14 @@ internal class KephriGuardians(private val room: KephriEncounter) {
                 )
             }
         }
-        relocate(guardian)
+        relocate(guardian, KephriSeqs.FLYING_BLAST)
     }
 
-    private fun relocate(guardian: Guardian) {
+    private fun relocate(guardian: Guardian, vanish: String = KephriSeqs.FLYING_VANISH) {
         if (guardian.relocating) return
         guardian.relocating = true
         val npc = guardian.npc
-        npc.anim(KephriSeqs.FLYING_VANISH)
+        npc.anim(vanish)
         val launched = generation
         room.schedule(RELOCATE_DELAY) {
             if (launched == generation && npc.isSlotAssigned && room.stage == ToaStage.STARTED) {
@@ -220,7 +240,13 @@ internal class KephriGuardians(private val room: KephriEncounter) {
 
     private fun centreOf(npc: Npc): CoordGrid = npc.coords.translate(1, 1)
 
-    private fun projectile(spot: String, from: CoordGrid, to: CoordGrid, heights: Heights) {
+    private fun projectile(
+        spot: String,
+        from: CoordGrid,
+        to: CoordGrid,
+        heights: Heights,
+        target: Player? = null,
+    ) {
         deps.worldRepo.projAnim(
             projAnim(
                 spot,
@@ -232,6 +258,7 @@ internal class KephriGuardians(private val room: KephriEncounter) {
                 heights.flight,
                 heights.angle,
                 heights.progress,
+                target,
             )
         )
     }
@@ -249,12 +276,14 @@ internal class KephriGuardians(private val room: KephriEncounter) {
 
     private companion object {
         const val FIRST_ATTACK = 5
-        const val FIRST_HEAL = 7
+        const val SOLDIER_FIRST_ATTACK = 6
+        const val FIRST_HEAL_EXTRA = 2
         const val CHARGE_START = 5
-        const val CHARGE_TICKS = 27
-        const val SPIT_RANGE = 10
+        const val CHARGE_TICKS = 24
+        const val CHARGE_PULSE = 3
+        const val SPIT_RANGE = 8
         const val SPIT_SPEED = 3
-        const val SPIT_FLIGHT_BASE = 40
+        const val SPIT_FLIGHT_BASE = 50
         const val SPIT_FLIGHT_PER_TILE = 5
         const val CYCLES_PER_TICK = 30
         const val RELOCATE_DELAY = 2
@@ -265,18 +294,19 @@ internal class KephriGuardians(private val room: KephriEncounter) {
         const val POISON_SEVERITY = 30
         const val POISON_TEXT = "You have been poisoned!"
         const val PRAYER_IGNORED = 100
-        const val HEAL_SPEED = 5
-        const val HEAL_MIN_PERCENT = 5
-        const val HEAL_MAX_PERCENT = 7
+        const val HEAL_SPEED = 6
+        const val HEAL_SHARE = 0.0175
         const val BLAST_MAX_HIT = 65
-        const val BLAST_HIT_DELAY = 2
+        const val BLAST_HIT_DELAY = 3
         const val MAGIC_PENETRATION = 33
         const val RELOCATE_DAMAGE = 39
         const val RELOCATE_BASE_HITS = 2
 
         val SPIT_HEIGHTS = Heights(96, 124, 36, 90, 16, 64)
-        val HEAL_HEIGHTS = Heights(96, 96, 0, 90, 16, 0)
-        val BLAST_HEIGHTS = Heights(96, 38, 0, 90, 16, 0)
+        val HEAL_HEIGHTS = Heights(100, 250, 0, 30, 2, 30)
+        val BLAST_HEIGHTS = Heights(0, 0, 0, 115, 20, 0)
+
+        val ARCANE_RING = listOf(0 to 0, 0 to 1, 0 to 2, 1 to 2, 2 to 2, 2 to 1, 2 to 0, 1 to 0)
 
         val SPAWN_TILES =
             mapOf(
@@ -291,6 +321,8 @@ internal class KephriGuardians(private val room: KephriEncounter) {
                 CoordGrid(3544, 5413, 0),
                 CoordGrid(3550, 5401, 0),
                 CoordGrid(3556, 5413, 0),
+                CoordGrid(3544, 5401, 0),
+                CoordGrid(3550, 5413, 0),
             )
     }
 }

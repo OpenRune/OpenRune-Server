@@ -1,0 +1,10 @@
+[[dbtable.hunter_falconry_fees]]
+isServerOnly = true
+
+[columns]
+fee = "INT"
+investment = "INT"
+
+[[dbrow.hunter_falconry_fees]]
+fee = 500
+investment = 500000

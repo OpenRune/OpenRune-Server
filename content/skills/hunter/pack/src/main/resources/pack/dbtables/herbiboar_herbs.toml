@@ -1,0 +1,86 @@
+[[dbtable.herbiboar_herbs]]
+isServerOnly = true
+
+[columns]
+cleaning = "DBROW"
+low = "INT"
+high = "INT"
+order = "INT"
+
+[[dbrow.herbiboar_herb_ranarr]]
+cleaning = "dbrow.herblore_clean_ranarr"
+low = -10
+high = 20
+order = 1
+
+[[dbrow.herbiboar_herb_torstol]]
+cleaning = "dbrow.herblore_clean_torstol"
+low = -70
+high = 20
+order = 2
+
+[[dbrow.herbiboar_herb_snapdragon]]
+cleaning = "dbrow.herblore_clean_snapdragon"
+low = -60
+high = 20
+order = 3
+
+[[dbrow.herbiboar_herb_dwarf_weed]]
+cleaning = "dbrow.herblore_clean_dwarf_weed"
+low = -50
+high = 30
+order = 4
+
+[[dbrow.herbiboar_herb_lantadyme]]
+cleaning = "dbrow.herblore_clean_lantadyme"
+low = -30
+high = 40
+order = 5
+
+[[dbrow.herbiboar_herb_cadantine]]
+cleaning = "dbrow.herblore_clean_cadantine"
+low = -10
+high = 50
+order = 6
+
+[[dbrow.herbiboar_herb_kwuarm]]
+cleaning = "dbrow.herblore_clean_kwuarm"
+low = 10
+high = 60
+order = 7
+
+[[dbrow.herbiboar_herb_avantoe]]
+cleaning = "dbrow.herblore_clean_avantoe"
+low = 20
+high = 60
+order = 8
+
+[[dbrow.herbiboar_herb_irit]]
+cleaning = "dbrow.herblore_clean_irit"
+low = 30
+high = 70
+order = 9
+
+[[dbrow.herbiboar_herb_tarromin]]
+cleaning = "dbrow.herblore_clean_tarromin"
+low = 70
+high = -20
+order = 10
+
+[[dbrow.herbiboar_herb_harralander]]
+cleaning = "dbrow.herblore_clean_harralander"
+low = 100
+high = -30
+order = 11
+
+[[dbrow.herbiboar_herb_marentill]]
+cleaning = "dbrow.herblore_clean_marrentill"
+low = 170
+high = -40
+order = 12
+
+[[dbrow.herbiboar_herb_guam]]
+cleaning = "dbrow.herblore_clean_guam"
+low = 256
+high = 256
+order = 13

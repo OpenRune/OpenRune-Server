@@ -1,0 +1,42 @@
+[[dbtable.hunter_crop_circles]]
+isServerOnly = true
+
+[columns]
+fields = { type = ["COORDGRID", "INT", "STRING"], slots = ["centre", "entered", "area"] }
+locs = { type = ["LOC", "INT", "INT", "INT"], slots = ["loc", "dx", "dz", "angle"] }
+
+[[dbrow.hunter_crop_circles]]
+fields = [
+    { centre = [2953, 3444, 0], entered = 1, area = "area.hunter_crop_circle_dorics_hut" },
+    { centre = [2582, 3104, 0], entered = 2, area = "area.hunter_crop_circle_yanille" },
+    { centre = [3115, 3273, 0], entered = 19, area = "area.hunter_crop_circle_draynor" },
+    { centre = [2978, 3216, 0], entered = 4, area = "area.hunter_crop_circle_rimmington" },
+    { centre = [3141, 3461, 0], entered = 5, area = "area.hunter_crop_circle_grand_exchange" },
+    { centre = [1302, 3711, 0], entered = 6, area = "area.hunter_crop_circle_farming_guild" },
+    { centre = [1738, 3533, 0], entered = 7, area = "area.hunter_crop_circle_hosidius" },
+    { centre = [3810, 2852, 0], entered = 8, area = "area.hunter_crop_circle_harmony" },
+    { centre = [2195, 3402, 0], entered = 9, area = "area.hunter_crop_circle_gwenith" },
+    { centre = [2819, 3470, 0], entered = 10, area = "area.hunter_crop_circle_catherby" },
+    { centre = [2435, 3472, 0], entered = 11, area = "area.hunter_crop_circle_gnome_stronghold" },
+    { centre = [2808, 3200, 0], entered = 12, area = "area.hunter_crop_circle_brimhaven" },
+    { centre = [3703, 2975, 0], entered = 13, area = "area.hunter_crop_circle_mos_le_harmless" },
+    { centre = [2896, 3406, 0], entered = 14, area = "area.hunter_crop_circle_taverley" },
+    { centre = [1660, 3636, 0], entered = 15, area = "area.hunter_crop_circle_kourend_castle" },
+    { centre = [3160, 3299, 0], entered = 16, area = "area.hunter_crop_circle_lumbridge" },
+    { centre = [1396, 2902, 0], entered = 17, area = "area.hunter_crop_circle_aldarin" },
+    { centre = [2647, 3348, 0], entered = 18, area = "area.hunter_crop_circle_ardougne" },
+    { centre = [3212, 3345, 0], entered = 3, area = "area.hunter_crop_circle_varrock" },
+    { centre = [2538, 3845, 0], entered = 20, area = "area.hunter_crop_circle_miscellania" },
+    { centre = [1674, 3049, 0], entered = 21, area = "area.hunter_crop_circle_civitas_illa_fortis" },
+]
+locs = [
+    { loc = "loc.ii_magic_wheat_bl", dx = -1, dz = -1, angle = 2 },
+    { loc = "loc.ii_magic_wheat_mr", dx = -1, dz = 0, angle = 2 },
+    { loc = "loc.ii_magic_wheat_bm", dx = -1, dz = 1, angle = 0 },
+    { loc = "loc.ii_magic_wheat_bm", dx = 0, dz = -1, angle = 0 },
+    { loc = "loc.ii_magic_wheat_m", dx = 0, dz = 0, angle = 0 },
+    { loc = "loc.ii_magic_wheat_bm", dx = 0, dz = 1, angle = 2 },
+    { loc = "loc.ii_magic_wheat_br", dx = 1, dz = -1, angle = 0 },
+    { loc = "loc.ii_magic_wheat_mr", dx = 1, dz = 0, angle = 0 },
+    { loc = "loc.ii_magic_wheat_bl", dx = 1, dz = 1, angle = 2 },
+]

@@ -4,9 +4,12 @@ plugins {
 }
 
 dependencies {
+    testImplementation(projects.api.deathPlugin)
     testImplementation(projects.api.invPlugin)
     testImplementation(projects.api.invStorage)
+    testImplementation(projects.api.market)
     testImplementation(projects.api.registry)
+    testImplementation(projects.api.serverConfig)
     implementation(projects.api.areaChecker)
     implementation(projects.api.bosses)
     implementation(projects.api.bossHpBarPlugin)

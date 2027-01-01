@@ -1,0 +1,16 @@
+[[varp]]
+isServerOnly = true
+id = "varp.falconry_invested"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.ring_of_pursuit_uses"
+scope = "Perm"
+transmit = "Never"
+
+[[npc]]
+id = "npc.hunting_npc_falconer"
+inherit = "npc.hunting_npc_falconer"
+timer = 13
