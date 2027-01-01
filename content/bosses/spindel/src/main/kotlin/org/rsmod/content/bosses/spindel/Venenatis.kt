@@ -4,27 +4,36 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
+import java.util.Collections
+import java.util.WeakHashMap
 import kotlin.math.abs
+import kotlin.math.min
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.BossPluginScript
-import org.rsmod.api.bosses.runtime.EffectInterpreter
 import org.rsmod.api.bosses.runtime.bossProjectile
 import org.rsmod.api.bosses.runtime.encounter
 import org.rsmod.api.bosses.runtime.repeatTick
+import org.rsmod.api.bosses.runtime.spawnOwnedNpc
+import org.rsmod.api.bosses.runtime.suppressAttacks
 import org.rsmod.api.bosses.spec.Condition
+import org.rsmod.api.bosses.spec.DamageExpr
 import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.combat.commons.CombatEffects
 import org.rsmod.api.combat.commons.player.finishNpcHit
+import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
-import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.apPlayer2
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.isAliveInWorld
+import org.rsmod.api.npc.queueDeath
 import org.rsmod.api.player.isValidTarget
+import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.stat.hitpoints
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.route.walkTo
@@ -32,6 +41,7 @@ import org.rsmod.api.script.onEvent
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcStateEvents
+import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -49,22 +59,63 @@ data class LairConfig(
     val maxX: Int,
     val minZ: Int,
     val maxZ: Int,
+    val meleeMaxHit: Int,
+    val rangedMaxHit: Int,
+    val magicMaxHit: Int,
+    val webRadius: Int,
 ) {
     fun contains(coord: CoordGrid, margin: Int = 0): Boolean =
         coord.level == level &&
             coord.x in (minX - margin)..(maxX + margin) &&
             coord.z in (minZ - margin)..(maxZ + margin)
-
-    fun clampX(x: Int): Int = x.coerceIn(minX, maxX)
-
-    fun clampZ(z: Int): Int = z.coerceIn(minZ, maxZ)
 }
 
 val SPINDEL_LAIR =
-    LairConfig("spindel", "npc.venenatis_singles", "npc.spindel_spiderling", 2, 1610, 1650, 11525, 11570)
+    LairConfig(
+        key = "spindel",
+        bossNpc = "npc.venenatis_singles",
+        spiderlingNpc = "npc.spindel_spiderling",
+        level = 2,
+        minX = 1610,
+        maxX = 1650,
+        minZ = 11525,
+        maxZ = 11570,
+        meleeMaxHit = 14,
+        rangedMaxHit = 31,
+        magicMaxHit = 24,
+        webRadius = 3,
+    )
 
 val VENENATIS_LAIR =
-    LairConfig("venenatis", "npc.venenatis", "npc.venenatis_spiderling", 2, 3405, 3440, 10180, 10220)
+    LairConfig(
+        key = "venenatis",
+        bossNpc = "npc.venenatis",
+        spiderlingNpc = "npc.venenatis_spiderling",
+        level = 2,
+        minX = 3405,
+        maxX = 3440,
+        minZ = 10180,
+        maxZ = 10220,
+        meleeMaxHit = 21,
+        rangedMaxHit = 35,
+        magicMaxHit = 30,
+        webRadius = 4,
+    )
+
+/** Every living spiderling widens an extra roll that protection prayers do not block. */
+internal fun rollVenenatisDamage(
+    random: GameRandom,
+    maxHit: Int,
+    spiderlings: Int,
+    praying: Boolean,
+): Int {
+    val blockable = if (praying) 0 else random.of(0, maxHit)
+    val bonus = min(spiderlings * SPIDERLING_DAMAGE_BONUS, MAX_SPIDERLING_DAMAGE_BONUS)
+    return blockable + random.of(0, bonus)
+}
+
+private const val SPIDERLING_DAMAGE_BONUS = 2
+private const val MAX_SPIDERLING_DAMAGE_BONUS = 30
 
 class Venenatis
 @Inject
@@ -89,8 +140,11 @@ constructor(
                 ability("melee") {
                     anim("seq.npc_venenatis_melee_01")
                     hit {
-                        damage(0..MELEE_MAX_HIT).roll()
+                        damage(
+                            damageRoll("varbit.prayer_protectfrommelee", LairConfig::meleeMaxHit)
+                        )
                         type(Melee)
+                        penetration(FULL_PENETRATION)
                         target = AllInRadius(radius = 1)
                     }
                     include(external("venenatis.post_attack"))
@@ -101,14 +155,19 @@ constructor(
                     anim("seq.npc_venenatis_ranged_01")
                     include(
                         onEach(
-                            AllInRadius(radius = ARENA_ATTACK_RADIUS),
+                            AllInRadius(radius = ATTACK_RADIUS),
                             Effect.Projectile(
                                 spotanim = "spotanim.fx_venenatis_ranged_projectile",
                                 config = RANGED_PROJECTILE_CONFIG,
                                 hit =
                                     Effect.Hit(
-                                        damage = Roll(0..RANGED_MAX_HIT),
+                                        damage =
+                                            damageRoll(
+                                                "varbit.prayer_protectfrommissiles",
+                                                LairConfig::rangedMaxHit,
+                                            ),
                                         type = Ranged,
+                                        penetration = FULL_PENETRATION,
                                         spotanim = "spotanim.fx_venenatis_ranged_impact",
                                         spotanimHeight = RANGED_IMPACT_HEIGHT,
                                     ),
@@ -123,14 +182,19 @@ constructor(
                     anim("seq.npc_venenatis_magic_01")
                     include(
                         onEach(
-                            AllInRadius(radius = ARENA_ATTACK_RADIUS),
+                            AllInRadius(radius = ATTACK_RADIUS),
                             Effect.Projectile(
                                 spotanim = "spotanim.fx_venenatis_magic_projectile",
                                 config = MAGIC_PROJECTILE_CONFIG,
                                 hit =
                                     Effect.Hit(
-                                        damage = Roll(0..MAGIC_MAX_HIT),
+                                        damage =
+                                            damageRoll(
+                                                "varbit.prayer_protectfrommagic",
+                                                LairConfig::magicMaxHit,
+                                            ),
                                         type = Magic,
+                                        penetration = FULL_PENETRATION,
                                         spotanim = "spotanim.fx_venenatis_magic_impact",
                                         spotanimHeight = MAGIC_IMPACT_HEIGHT,
                                     ),
@@ -155,62 +219,83 @@ constructor(
         }
 
     override fun ScriptContext.startup() {
-        BossCombat.register(this, spec, deps)
-        deps.extensionRegistry.register("venenatis.post_attack") { access, npc, target, _ ->
-            onStyleAttackResolved(access, npc, target)
+        BossCombat.register(
+            this,
+            spec,
+            deps,
+            onHit = { if (npc.hitpoints <= 0) killSpiderlings(npc) },
+        )
+        deps.extensionRegistry.register("venenatis.post_attack") { _, npc, target, _ ->
+            onAttack(npc, target)
         }
         for (typeId in lairsById.keys) {
             onEvent<NpcStateEvents.Spawn>(typeId) { resetFightState(npc) }
         }
-        onEvent<NpcStateEvents.Respawn> { if (npc.id in lairsById) resetFightState(npc) }
+        onEvent<NpcStateEvents.Respawn> {
+            if (npc.id !in lairsById) return@onEvent
+            resetFightState(npc)
+            npc.anim("seq.npc_venenatis_spawn_01")
+            deps.suppressAttacks(npc, RESPAWN_ATTACK_DELAY)
+        }
     }
 
     private fun resetFightState(npc: Npc) {
         npc.vars["varn.venenatis_attacks"] = 0
     }
 
-    private fun onStyleAttackResolved(access: StandardNpcAccess?, npc: Npc, target: Player) {
+    private fun damageRoll(prayer: String, maxHit: (LairConfig) -> Int): DamageExpr =
+        DamageExpr.Accuracy(
+            on =
+                DamageExpr.Custom { npc, target ->
+                    rollVenenatisDamage(
+                        deps.random,
+                        maxHit(lairFor(npc)),
+                        deps.encounter(npc).ownedNpcSnapshot().count { it.isAliveInWorld() },
+                        praying = target.vars[prayer] == 1,
+                    )
+                },
+            meleeAttackType = MeleeAttackType.Stab,
+        )
+
+    private fun onAttack(npc: Npc, target: Player) {
         val encounter = deps.encounter(npc)
-        val style = encounter.currentPhaseName
-        val attacksBefore = npc.vars["varn.venenatis_attacks"]
-
-        if (style == PHASE_RANGED && attacksBefore == 0) {
-            summonSpiderlings(access, npc, target)
-        }
-
-        val attacks = attacksBefore + 1
-        when (attacks) {
+        val ranged = encounter.currentPhaseName == PHASE_RANGED
+        val attack = npc.vars["varn.venenatis_attacks"] + 1
+        when (attack) {
+            SPIDERLING_ATTACK -> if (ranged) summonSpiderlings(npc)
+            WEB_ATTACK -> if (!ranged) launchStickyWeb(npc, target)
+            MOVE_ATTACK -> moveAcrossArena(npc)
             BLOCK_SIZE -> {
-                fleeFromTarget(npc)
-                val nextStyle = if (style == PHASE_RANGED) PHASE_MAGIC else PHASE_RANGED
+                val nextStyle = if (ranged) PHASE_MAGIC else PHASE_RANGED
                 encounter.transitionTo(nextStyle, deps.mapClock.cycle)
-                npc.vars["varn.venenatis_attacks"] = 0
+                moveAcrossArena(npc)
             }
-            WEB_ATTACK -> {
-                fleeFromTarget(npc)
-                if (style == PHASE_MAGIC) deployStickyWeb(npc, target)
-                npc.vars["varn.venenatis_attacks"] = attacks
-            }
-            else -> npc.vars["varn.venenatis_attacks"] = attacks
+        }
+        npc.vars["varn.venenatis_attacks"] = attack % BLOCK_SIZE
+    }
+
+    private fun summonSpiderlings(npc: Npc) {
+        repeat(SPIDERLING_COUNT) {
+            val tile = randomTile(npc, SPIDERLING_X, ARENA_Z)
+            deps.spawnOwnedNpc(npc, lairFor(npc).spiderlingNpc, tile)?.respawns = false
         }
     }
 
-    private fun summonSpiderlings(access: StandardNpcAccess?, npc: Npc, target: Player) {
+    private fun killSpiderlings(npc: Npc) {
         val encounter = deps.encounter(npc)
-        val interpreter = EffectInterpreter(npc, target, spec, encounter, deps)
-        val effect =
-            summon(
-                npc = lairFor(npc).spiderlingNpc,
-                count = SPIDERLING_COUNT,
-                radius = SPIDERLING_SUMMON_RADIUS,
-                centeredOn = Self,
-            )
-        interpreter.run(access, effect)
+        if (encounter.lethalHandled) return
+        encounter.lethalHandled = true
+        val spiderlings = encounter.ownedNpcSnapshot()
+        deps.worldQueues.add(SPIDERLING_DEATH_DELAY) {
+            spiderlings.filter { it.isAliveInWorld() }.forEach { it.queueDeath() }
+        }
     }
 
-    private fun fleeFromTarget(npc: Npc) {
-        val lair = lairFor(npc)
-        val dest = randomArenaTile(lair, npc.coords)
+    /** The next attack follows the run, whatever is left of the attack rate. */
+    private fun moveAcrossArena(npc: Npc) {
+        val dest = randomTile(npc, ROAM_X, ROAM_Z)
+        deps.encounter(npc).nextAttackTick =
+            deps.mapClock.cycle + npc.coords.chebyshevDistance(dest) / 2 + ARRIVE_ATTACK_DELAY
         npc.ignoreCombatInteractions = true
         npc.resetFaceEntity()
         npc.clearFacingLock()
@@ -222,6 +307,9 @@ constructor(
             }
         }
     }
+
+    private fun randomTile(npc: Npc, x: IntRange, z: IntRange): CoordGrid =
+        npc.spawnCoords.translate(deps.random.of(x), deps.random.of(z))
 
     private fun pickArenaTarget(npc: Npc): Player? {
         val candidates =
@@ -237,53 +325,46 @@ constructor(
         return pool[deps.random.of(pool.size)]
     }
 
-    private fun randomArenaTile(lair: LairConfig, from: CoordGrid): CoordGrid {
-        repeat(FLEE_TILE_ATTEMPTS) {
-            val dx = deps.random.of(FLEE_MAX_MOVE * 2 + 1) - FLEE_MAX_MOVE
-            val dz = deps.random.of(FLEE_MAX_MOVE * 2 + 1) - FLEE_MAX_MOVE
-            val x = lair.clampX(from.x + dx)
-            val z = lair.clampZ(from.z + dz)
-            val tile = CoordGrid(x, z, lair.level)
-            if (from.chebyshevDistance(tile) in FLEE_MIN_MOVE..FLEE_MAX_MOVE) return tile
-        }
-        return from
-    }
-
-    private fun deployStickyWeb(npc: Npc, target: Player) {
-        val centerTile = target.coords
+    private fun launchStickyWeb(npc: Npc, target: Player) {
+        val center = target.coords
         deps.bossProjectile(
             spotanim = "spotanim.fx_venenatis_web_projectile".asRSCM(RSCMType.SPOTANIM),
-            src = npc.coords,
-            target = centerTile,
+            src = npc.coords.translate(npc.size / 2, npc.size / 2),
+            target = center,
             startHeight = WEB_PROJ_START_HEIGHT,
             endHeight = WEB_PROJ_END_HEIGHT,
             delay = WEB_PROJ_DELAY,
             travel = WEB_PROJ_TRAVEL,
             curve = WEB_PROJ_ANGLE,
         )
-        deps.worldQueues.add(WEB_LAND_TICKS) { deployWebZone(npc, centerTile) }
+        val impact = SpotanimType("spotanim.fx_venenatis_web_impact".asRSCM(RSCMType.SPOTANIM))
+        deps.worldRepo.spotanimMap(impact, center, delay = WEB_PROJ_TRAVEL)
+        deps.worldQueues.add(WEB_LAND_TICKS) { deployWebZone(npc, center) }
     }
 
-    private fun deployWebZone(npc: Npc, centerTile: CoordGrid) {
-        val footprint = webFootprint(centerTile)
-        val impactSpot = SpotanimType("spotanim.fx_venenatis_web_impact".asRSCM(RSCMType.SPOTANIM))
+    private fun deployWebZone(npc: Npc, center: CoordGrid) {
+        val footprint = webFootprint(npc, center)
+        deps.worldRepo.soundArea(center, WEB_LAND_SOUND, radius = WEB_LAND_SOUND_RADIUS)
         for (tile in footprint) {
-            deps.worldRepo.spotanimMap(impactSpot, tile.coord)
             locRepo.add(
                 tile.coord,
                 tile.locName,
-                WEB_DURATION_TICKS,
+                WEB_DURATION_TICKS + 1,
                 LocAngle[tile.rotation],
                 LocShape.CentrepieceStraight,
             )
         }
         val tiles = footprint.mapTo(mutableSetOf()) { it.coord }
+        val warned = mutableSetOf<PlayerUid>()
         deps.repeatTick(
             ticks = WEB_DURATION_TICKS,
             onTick = { _ ->
                 if (!npc.isSlotAssigned) return@repeatTick false
                 for (player in deps.playerList) {
                     if (player.hitpoints > 0 && player.coords in tiles) {
+                        if (warned.add(player.uid)) {
+                            player.spam("You feel yourself drained by the webs!")
+                        }
                         player.finishNpcHit(
                             npc,
                             1,
@@ -303,19 +384,22 @@ constructor(
 
     private data class WebTile(val coord: CoordGrid, val locName: String, val rotation: Int)
 
-    private fun webFootprint(center: CoordGrid): List<WebTile> {
+    private fun webFootprint(npc: Npc, center: CoordGrid): List<WebTile> {
+        val radius = lairFor(npc).webRadius
         val tiles = mutableListOf<WebTile>()
-        for (dx in -3..3) {
-            for (dz in -3..3) {
-                if (abs(dx) + abs(dz) > 4) continue
+        for (dx in -radius..radius) {
+            for (dz in -radius..radius) {
+                if (abs(dx) + abs(dz) > radius * 2 - 2) continue
                 val coord = center.translate(dx, dz)
+                if (coord.x - npc.spawnCoords.x !in ARENA_X) continue
+                if (coord.z - npc.spawnCoords.z !in ARENA_Z) continue
                 val (locName, rotation) =
                     when {
-                        abs(dx) == 3 ->
+                        abs(dx) == radius ->
                             "loc.wbr_venenatis_web_edge" to if (dx > 0) ROT_EAST else ROT_WEST
-                        abs(dz) == 3 ->
+                        abs(dz) == radius ->
                             "loc.wbr_venenatis_web_edge" to if (dz > 0) ROT_NORTH else ROT_SOUTH
-                        abs(dx) == 2 && abs(dz) == 2 ->
+                        abs(dx) == radius - 1 && abs(dz) == radius - 1 ->
                             "loc.wbr_venenatis_web_corner" to
                                 when {
                                     dx > 0 && dz < 0 -> ROT_EAST
@@ -338,19 +422,24 @@ constructor(
 
         private const val ATTACK_RATE = 4
         private const val BLOCK_SIZE = 8
-        private const val WEB_ATTACK = 4
+        private const val SPIDERLING_ATTACK = 1
+        private const val WEB_ATTACK = 3
+        private const val MOVE_ATTACK = 4
 
-        private const val FLEE_MIN_MOVE = 4
-        private const val FLEE_MAX_MOVE = 9
-        private const val FLEE_TILE_ATTEMPTS = 8
-        private const val ARENA_ATTACK_RADIUS = 15
+        private const val ARRIVE_ATTACK_DELAY = 2
+        private const val RESPAWN_ATTACK_DELAY = 7
+        private const val ATTACK_RADIUS = 20
+        private const val FULL_PENETRATION = 100
+
+        /** Offsets from the boss spawn. */
+        private val ARENA_X = -6..10
+        private val ARENA_Z = -7..11
+        private val ROAM_X = -6..7
+        private val ROAM_Z = -7..8
+        private val SPIDERLING_X = -6..-1
 
         private const val SPIDERLING_COUNT = 2
-        private const val SPIDERLING_SUMMON_RADIUS = 6
-
-        private const val MELEE_MAX_HIT = 20
-        private const val RANGED_MAX_HIT = 30
-        private const val MAGIC_MAX_HIT = 30
+        private const val SPIDERLING_DEATH_DELAY = 5
 
         private const val RANGED_IMPACT_HEIGHT = 30
         private val RANGED_PROJECTILE_CONFIG =
@@ -361,7 +450,8 @@ constructor(
                 travelTime = 0,
                 angle = 14,
                 progress = 48,
-                stepMultiplier = 5,
+                stepMultiplier = 2,
+                originDistance = true,
             )
 
         private const val MAGIC_IMPACT_HEIGHT = 90
@@ -373,7 +463,8 @@ constructor(
                 travelTime = 0,
                 angle = 14,
                 progress = 48,
-                stepMultiplier = 5,
+                stepMultiplier = 2,
+                originDistance = true,
             )
 
         private const val ROT_EAST = 0
@@ -386,16 +477,20 @@ constructor(
         private const val WEB_PROJ_TRAVEL = 120
         private const val WEB_PROJ_ANGLE = 30
         private const val WEB_LAND_TICKS = 4
+        private const val WEB_LAND_SOUND = "synth.wbr_venenatis_spider_web_grid_land_impact_01"
+        private const val WEB_LAND_SOUND_RADIUS = 15
         private const val WEB_DURATION_TICKS = 39
         private const val WEB_TICK_DAMAGE = 3
         private const val WEB_PRAYER_DRAIN = 3
-        private const val WEB_RUN_ENERGY_DRAIN = 100
+        private const val WEB_RUN_ENERGY_DRAIN = 1000
     }
 }
 
 class VenenatisSpiderling
 @Inject
 constructor(deps: BossDeps) : BossPluginScript(deps) {
+    private val lastDrainMessage = Collections.synchronizedMap(WeakHashMap<Player, Int>())
+
     override val spec =
         boss(SPINDEL_LAIR.spiderlingNpc, VENENATIS_LAIR.spiderlingNpc) {
             stats(attackRate = 4)
@@ -403,13 +498,40 @@ constructor(deps: BossDeps) : BossPluginScript(deps) {
                 ability("bite") {
                     anim("seq.small_spider_update_attack")
                     hit {
-                        damage(0..1).roll()
+                        damage(DamageExpr.Accuracy(DamageExpr.Roll(0..MAX_HIT)))
                         type(Melee)
                     }
                     statDrain("stat.prayer", amount = 1)
+                    include(external(DRAIN_MESSAGE_EXT))
                 }
             phase("combat") { weightedSelectorRandom { +random(bite, weight = 1) } }
         }
+
+    override fun ScriptContext.startup() {
+        BossCombat.register(
+            this,
+            spec,
+            deps,
+            onModifyHit = { if (hit.isFromPlayer) hit.damage = npc.hitpoints },
+        )
+        deps.extensionRegistry.register(DRAIN_MESSAGE_EXT) { _, _, target, _ ->
+            sendDrainMessage(target)
+        }
+    }
+
+    private fun sendDrainMessage(target: Player) {
+        val now = deps.mapClock.cycle
+        val last = lastDrainMessage[target]
+        if (last != null && now - last < DRAIN_MESSAGE_INTERVAL) return
+        lastDrainMessage[target] = now
+        target.spam("You feel yourself drained by the spiderling.")
+    }
+
+    private companion object {
+        private const val MAX_HIT = 3
+        private const val DRAIN_MESSAGE_INTERVAL = 4
+        private const val DRAIN_MESSAGE_EXT = "venenatis.spiderling_drain"
+    }
 }
 
 class VenenatisModule : PluginModule() {
