@@ -38,7 +38,7 @@ exit_object = ["loc.hillgiant_boss_exit_r", "loc.hillgiant_boss_exit_l"]
 
 [[dbrow.instance_scurrius]]
 key = "scurrius"
-exit_coord = [3281, 9870, 0]
+exit_coord = [3279, 9869, 0]
 max_players = 20
 grace_minutes = 10
 boss_npc = ["npc.rat_boss_normal", "npc.rat_boss_instance"]
