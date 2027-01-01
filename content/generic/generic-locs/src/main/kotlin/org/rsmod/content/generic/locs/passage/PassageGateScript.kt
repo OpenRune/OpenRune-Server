@@ -8,8 +8,8 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Large gates and doors with no open model of their own, such as the Tree Gnome Stronghold's main
- * gate and the Grand Tree's doors: opening one walks the player through to the far side.
+ * Large doors with no open model of their own, such as the Grand Tree's: opening one walks the
+ * player through to the far side.
  */
 class PassageGateScript : PluginScript() {
     override fun ScriptContext.startup() {
@@ -27,6 +27,6 @@ class PassageGateScript : PluginScript() {
     }
 
     private companion object {
-        val PASSAGES = listOf("loc.gnome_areagate", "loc.treedoorl", "loc.treedoorr")
+        val PASSAGES = listOf("loc.treedoorl", "loc.treedoorr")
     }
 }

@@ -25,6 +25,8 @@ corsair_curse_first_report = 65467
 wintertodt_intro_seen = 53411
 forsaken_tower_fluid_order = 53412
 fishing_contest_catches = 65413
+grand_tree_state = 65421
+grand_tree_return_tile = 65419
 
 [gamevals.varbit]
 romeo_juliet_progress = 64720
@@ -74,6 +76,10 @@ witchs_house_progress = 64761
 dwarf_cannon_progress = 64810
 dwarf_cannon_repairs = 64811
 fishing_contest_progress = 65381
+grand_tree_progress = 65393
+grand_tree_femi = 65392
+grand_tree_daconia_root = 65391
+grand_tree_accused_glough = 65387
 
 [gamevals.bas]
 waterfall_wading = 1
@@ -169,6 +175,7 @@ dragon_slayer_wear_locked = 64640
 witchs_house_gloves = 64760
 fremennik_name_prefixes = 65467
 fremennik_name_suffixes = 65468
+grand_tree_roots = 65459
 
 [gamevals.clientscript]
 poh_furniture_creation_entry_old = 7988
@@ -214,3 +221,6 @@ bim_aftermath = 64771
 bim_pillar_settle = 64772
 corsair_curse_ithoi_slain = 65512
 fishing_contest_catch = 65499
+grand_tree_release = 65507
+grand_tree_demon_slain = 65506
+grand_tree_scolded = 65505
