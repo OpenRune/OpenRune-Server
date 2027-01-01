@@ -8,6 +8,7 @@ pet_skilling = 65405
 
 [gamevals.enum]
 pet_insurance_pets = 985
+pet_house_form_varbits = 54802
 pet_categories = 65400
 cat_colours = 65401
 cat_stages = 65402
@@ -15,6 +16,9 @@ cat_catch_chances = 65403
 heron_pet_chance = 65404
 rock_golem_chance = 65405
 beaver_chance = 65406
+
+[gamevals.param]
+poh_pet_multiform_enum = 446
 
 [gamevals.varp]
 pet_follower_state = 65473

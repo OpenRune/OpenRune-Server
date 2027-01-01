@@ -11,8 +11,6 @@ import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.repo.npc.NpcRepository
-import org.rsmod.content.other.pets.cats.Cats
-import org.rsmod.content.other.pets.dogs.Dogs
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
@@ -32,14 +30,12 @@ constructor(
     private val mapClock: MapClock,
     private val collision: CollisionFlagMap,
     private val externalForms: ExternalFollowerForms = ExternalFollowerForms(),
+    private val roamingPets: RoamingPets = RoamingPets(),
 ) {
     fun hasFollower(player: Player): Boolean = player.followerObj != 0
 
     fun followerForm(player: Player): PetForm? =
-        Pets.formForObj(player.followerObj)
-            ?: Cats.formForObj(player.followerObj)
-            ?: Dogs.formForObj(player.followerObj)
-            ?: externalForms.formForObj(player.followerObj)
+        PetHouse.formOf(player.followerObj) ?: externalForms.formForObj(player.followerObj)
 
     fun follower(player: Player): Npc? {
         val packed = player.followerNpc
@@ -100,6 +96,12 @@ constructor(
         despawn(player)
         player.followerObj = 0
         return form
+    }
+
+    /** Picks up [npc], whether it follows its owner or roams in their house. */
+    fun pickUp(access: ProtectedAccess, npc: Npc) {
+        if (roamingPets.pickUp(access, npc)) return
+        if (requireOwned(access, npc)) pickUp(access)
     }
 
     fun pickUp(access: ProtectedAccess): Boolean {

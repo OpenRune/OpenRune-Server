@@ -1,0 +1,38 @@
+# The staves a crystal ball attunes, in the order air, water, earth and fire.
+[[dbtable.construction_crystal_ball]]
+isServerOnly = true
+
+[columns]
+ball = "LOC"
+staves = "OBJ"
+runes = "INT"
+
+[[dbrow.construction_crystal_ball_basic]]
+ball = "loc.poh_crystalball_1"
+staves = [
+    "obj.staff_of_air",
+    "obj.staff_of_water",
+    "obj.staff_of_earth",
+    "obj.staff_of_fire",
+]
+runes = 0
+
+[[dbrow.construction_crystal_ball_battle]]
+ball = "loc.poh_crystalball_2"
+staves = [
+    "obj.air_battlestaff",
+    "obj.water_battlestaff",
+    "obj.earth_battlestaff",
+    "obj.fire_battlestaff",
+]
+runes = 100
+
+[[dbrow.construction_crystal_ball_mystic]]
+ball = "loc.poh_crystalball_3"
+staves = [
+    "obj.mystic_air_staff",
+    "obj.mystic_water_staff",
+    "obj.mystic_earth_staff",
+    "obj.mystic_fire_staff",
+]
+runes = 1000

@@ -54,20 +54,12 @@ constructor(
 
         removeSpawnedLoc(spawnZone, regionLocKey, loc.coords)
 
-        // If we're restoring an existing map loc, make sure to rotate it accordingly based on the
-        // region zone's rotation.
-        val resolvedLoc: LocInfo
-        if (exactMapLocExists) {
-            val rotatedAngle = (loc.angleId + copiedZone.rotation) and ANGLE_BIT_MASK
-            val rotatedEntity = loc.entity.copy(angle = rotatedAngle)
-            resolvedLoc = loc.copy(entity = rotatedEntity)
-        } else {
+        if (!exactMapLocExists) {
             spawnZone[regionLocKey.packed] = loc.entity.packed
-            resolvedLoc = loc
         }
 
-        addLocCollision(resolvedLoc)
-        updates.locAdd(resolvedLoc)
+        addLocCollision(loc)
+        updates.locAdd(loc)
 
         return LocRegistryResult.Add.RegionSpawned(region)
     }
@@ -106,7 +98,8 @@ constructor(
             return LocRegistryResult.Delete.RegionSpawned(region)
         }
 
-        val deletedMapLoc = deleteStaticLoc(regionZone, regionLocKey, normalZone, normalLocKey, loc)
+        val deletedMapLoc =
+            deleteStaticLoc(regionZone, regionLocKey, normalZone, normalLocKey, rotation, loc)
         if (deletedMapLoc) {
             return LocRegistryResult.Delete.RegionMapLoc(region)
         }
@@ -134,7 +127,7 @@ constructor(
         }
 
         val deletedMapLoc =
-            deleteStaticLoc(regionZone, regionLocKey, remappedZone, remappedLocKey, loc)
+            deleteStaticLoc(regionZone, regionLocKey, remappedZone, remappedLocKey, rotation, loc)
         if (deletedMapLoc) {
             return LocRegistryResult.Delete.RegionMapLoc(region)
         }
@@ -431,9 +424,7 @@ constructor(
 
         val maskedStaticLoc = mapLocs[normalZone]?.getOrDefault(normalLocKey.packed, null)
         if (maskedStaticLoc != null) {
-            val originalMaskedLoc = LocEntity(maskedStaticLoc)
-            val rotatedAngle = (originalMaskedLoc.angle + regionRot) and ANGLE_BIT_MASK
-            val maskedEntity = originalMaskedLoc.copy(angle = rotatedAngle)
+            val maskedEntity = LocEntity(maskedStaticLoc).rotated(regionRot)
             val maskedLoc = LocInfo(loc.layer, loc.coords, maskedEntity)
             addLocCollision(maskedLoc)
             updates.locAdd(maskedLoc)
@@ -459,6 +450,7 @@ constructor(
         regionLocKey: LocZoneKey,
         normalZone: ZoneKey,
         normalLocKey: LocZoneKey,
+        regionRot: Int,
         loc: LocInfo,
     ): Boolean {
         val staticZone = mapLocs[normalZone] ?: return false
@@ -469,11 +461,11 @@ constructor(
         // This acts as a safeguard against trying to delete a loc info that may share the same
         // layer and zone grid as the found loc, but does not share other metadata such as its
         // type, which could lead to incorrect data being used for i.e., removing its collision.
-        if (loc.entity.packed != staticLoc) {
+        if (loc.entity != LocEntity(staticLoc).rotated(regionRot)) {
             return false
         }
 
-        val deletedLoc = LocEntity(staticLoc).copy(id = DELETED_LOC_ID, angle = loc.angleId)
+        val deletedLoc = loc.entity.copy(id = DELETED_LOC_ID)
         spawnedLocs[regionZone, regionLocKey] = deletedLoc
         removeLocCollision(loc)
         updates.locDel(loc)
@@ -489,9 +481,9 @@ constructor(
             val remappedLocKey = LocZoneKey(remappedGrid, loc.layer)
 
             val remappedMapLoc = mapLocs[remappedZone]?.getOrDefault(remappedLocKey.packed, null)
-            val remappedEntity = remappedMapLoc?.let(::LocEntity)
+            val remappedEntity = remappedMapLoc?.let(::LocEntity)?.rotated(copiedZone.rotation)
 
-            if (remappedEntity?.id == loc.id && remappedEntity.shape == loc.shapeId) {
+            if (remappedEntity == loc.entity) {
                 return true
             }
         }
@@ -500,7 +492,7 @@ constructor(
         val normalMapLoc = mapLocs[normalZone]?.getOrDefault(normalLocKey.packed, null)
         val normalEntity = normalMapLoc?.let(::LocEntity) ?: return false
 
-        return normalEntity.id == loc.id && normalEntity.shape == loc.shapeId
+        return normalEntity.rotated(copiedZone.rotation) == loc.entity
     }
 
     private fun resolveNormalMapping(loc: LocInfo, copiedZone: RegionZoneCopy): NormalMapping {
@@ -510,15 +502,14 @@ constructor(
         val inverseRotation = copiedZone.inverseRotation
 
         val locType = ServerCacheManager.getObject(loc.id)!!
-        val normalLocAngle = (loc.angleId - copiedZone.rotation) and ANGLE_BIT_MASK
-        val normalLocWidth = Rotations.rotate(normalLocAngle, locType.width, locType.length)
-        val normalLocLength = Rotations.rotate(normalLocAngle, locType.length, locType.width)
+        val regionLocWidth = Rotations.rotate(loc.angleId, locType.width, locType.length)
+        val regionLocLength = Rotations.rotate(loc.angleId, locType.length, locType.width)
         val normalTranslation =
             RegionRotations.translateLoc(
                 regionRot = inverseRotation,
                 locSwGrid = regionZoneGrid,
-                locAdjustedWidth = normalLocWidth,
-                locAdjustedLength = normalLocLength,
+                locAdjustedWidth = regionLocWidth,
+                locAdjustedLength = regionLocLength,
             )
 
         val normalCoord = normalBase.translate(normalTranslation)
@@ -530,6 +521,9 @@ constructor(
     }
 
     private data class NormalMapping(val normalZone: ZoneKey, val normalLocKey: LocZoneKey)
+
+    private fun LocEntity.rotated(regionRot: Int): LocEntity =
+        copy(angle = (angle + regionRot) and ANGLE_BIT_MASK)
 
     private fun addLocCollision(loc: LocInfo) {
         val type = ServerCacheManager.getObject(loc.id) ?: return

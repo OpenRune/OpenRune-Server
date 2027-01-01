@@ -10,6 +10,7 @@ internal object PetLocation {
     const val BANK = 1
     const val INVENTORY = 2
     const val FOLLOWER = 3
+    const val MENAGERIE = 4
 }
 
 /** True when any of [objs] is held in the backpack or the bank. */
@@ -33,7 +34,7 @@ internal fun Player.petLocation(pet: Pet): Int {
     if (bank != null && pet.forms.any { it.obj in bank }) {
         return PetLocation.BANK
     }
-    return PetLocation.NONE
+    return if (PetHouse.holds(this, pet)) PetLocation.MENAGERIE else PetLocation.NONE
 }
 
-internal fun Player.ownsPet(pet: Pet): Boolean = petLocation(pet) != PetLocation.NONE
+fun Player.ownsPet(pet: Pet): Boolean = petLocation(pet) != PetLocation.NONE
