@@ -1,5 +1,7 @@
 package org.rsmod.content.minigames.fightcaves
 
+import org.rsmod.api.enums.FightCavesEnums.fight_caves_death_exits
+import org.rsmod.api.enums.FightCavesEnums.fight_caves_exits
 import org.rsmod.map.CoordGrid
 
 internal object FightCaves {
@@ -15,14 +17,16 @@ internal object FightCaves {
     const val HEAL_SYNTH = "synth.selfheal"
     const val HEAL_SEQ = "seq.lizard_cleric_heal"
 
-    val OUTSIDE = CoordGrid(2438, 5170, 0)
-    val DEATH_RESPAWN = CoordGrid(2437, 5172, 0)
-
     private val NORTH_WEST = CoordGrid(2378, 5106, 0)
     private val CENTRE = CoordGrid(2398, 5086, 0)
     private val SOUTH_EAST = CoordGrid(2418, 5081, 0)
     private val SOUTH_WEST = CoordGrid(2378, 5071, 0)
     private val SOUTH = CoordGrid(2403, 5071, 0)
+
+    val RESUME_POINT = CoordGrid(2400, 5088, 0)
+
+    val EXITS: List<CoordGrid> = fight_caves_exits.backing.values.filterNotNull()
+    val DEATH_EXITS: List<CoordGrid> = fight_caves_death_exits.backing.values.filterNotNull()
 
     val HEALER_SPAWNS = listOf(NORTH_WEST, SOUTH_EAST, SOUTH_WEST, SOUTH)
 

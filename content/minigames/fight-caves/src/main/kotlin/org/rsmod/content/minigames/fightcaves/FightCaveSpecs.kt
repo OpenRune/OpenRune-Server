@@ -98,7 +98,7 @@ internal object FightCaveSpecs {
                             spotanim = "spotanim.tzhaar_fire_launch_travel",
                             travel = "projanim.tzhaar_fightcave_ketzek_fire",
                             hit = hit {
-                                damage(Accuracy(Roll(0..52)))
+                                damage(Accuracy(Roll(0..49)))
                                 type(Magic)
                                 spotanim("spotanim.tzhaar_fire_launch_impact")
                             },
@@ -169,6 +169,7 @@ internal object FightCaveSpecs {
                     "melee",
                     sequence(
                         anim("seq.lordmagmus_attack"),
+                        soundTo("synth.dragon_attack"),
                         hit {
                             damage(Accuracy(Roll(0..97), meleeAttackType = MeleeAttackType.Stab))
                             type(Melee)

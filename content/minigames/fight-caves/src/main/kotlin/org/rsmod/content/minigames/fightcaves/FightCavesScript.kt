@@ -32,7 +32,7 @@ internal constructor(
             this,
             FightCaveSpecs.jad,
             deps,
-            onHit = { controller.onJadHit(npc) },
+            onHit = { controller.onJadHit(npc, hit.damage) },
         )
         deps.extensionRegistry.register(FightCaveSpecs.MEJKOT_HEAL_HANDLER) { _, npc, _, _ ->
             controller.mejKotHeal(npc)

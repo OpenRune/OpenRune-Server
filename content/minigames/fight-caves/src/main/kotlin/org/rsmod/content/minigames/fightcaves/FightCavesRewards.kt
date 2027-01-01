@@ -32,13 +32,13 @@ internal class FightCavesRewards @Inject constructor(private val objRepo: ObjRep
         }
     }
 
-    fun giveVictory(player: Player) {
-        player.invAddOrDrop(objRepo, FightCaves.FIRE_CAPE, coords = FightCaves.OUTSIDE)
+    fun giveVictory(player: Player, coords: CoordGrid) {
+        player.invAddOrDrop(objRepo, FightCaves.FIRE_CAPE, coords = coords)
         player.invAddOrDrop(
             objRepo,
             FightCaves.TOKKUL,
             FightCaves.COMPLETION_TOKKUL,
-            coords = FightCaves.OUTSIDE,
+            coords = coords,
         )
         CollectionLog.grant(player, FightCaves.FIRE_CAPE)
     }
