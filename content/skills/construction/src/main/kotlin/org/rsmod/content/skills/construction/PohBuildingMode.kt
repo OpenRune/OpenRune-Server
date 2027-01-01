@@ -256,7 +256,6 @@ class PohBuildingMode @Inject constructor(
         showParts(player, key, upgrade, hotspot, loc.coords)
         saveFurniture(player, cell.level, cell.cellX, cell.cellZ, built.hotspotIndex, upgrade.rowId)
         awardBuildXp(upgrade)
-        rebuildIfLarge(upgrade)
     }
 
     private fun ProtectedAccess.effectiveLevel(furniture: FurnitureRow): Int {
@@ -341,15 +340,6 @@ class PohBuildingMode @Inject constructor(
         if (PohStyledFurniture.isIcon(furniture)) refreshRoom(player, markerLoc.coords)
 
         awardBuildXp(furniture)
-        rebuildIfLarge(furniture)
-    }
-
-    private suspend fun ProtectedAccess.rebuildIfLarge(furniture: FurnitureRow) {
-        val built = PohDefinitions.resolveBuiltLoc(furniture)
-        val large = built != null && maxOf(built.width, built.length) > 1
-        if (large || PohDefinitions.getMultiTileDef(furniture) != null) {
-            with(pohInstance) { enterHouse(buildingMode = player.pohBuildingMode) }
-        }
     }
 
     private suspend fun ProtectedAccess.buildStairs(stairs: FurnitureRow, coords: CoordGrid) {
