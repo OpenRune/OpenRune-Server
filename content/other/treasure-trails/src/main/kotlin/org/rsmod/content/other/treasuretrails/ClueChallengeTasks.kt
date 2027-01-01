@@ -48,6 +48,8 @@ object ClueChallengeTasks {
             "obj.bloodrune" to "dbrow.cluehelper_skillchallenge_master_14",
             "obj.brutal_1doserangerspotion" to "dbrow.cluehelper_skillchallenge_master_15",
             "obj.brutal_2doserangerspotion" to "dbrow.cluehelper_skillchallenge_master_15",
+            "obj.immature_mountain_salamander" to "dbrow.cluehelper_skillchallenge_master_vm01",
+            "obj.mountain_salamander" to "dbrow.cluehelper_skillchallenge_master_vm01",
         )
 
     private val BURN_TASKS =

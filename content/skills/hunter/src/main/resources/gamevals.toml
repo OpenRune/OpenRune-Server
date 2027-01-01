@@ -5,6 +5,13 @@ hunter_trap_rules = 38011
 hunter_aerial_fish = 65432
 hunter_aerial_shore = 40024
 hunter_outfit = 31742
+hunter_net_trap = 47652
+hunter_deadfall_rules = 24980
+hunter_pitfall_rules = 23795
+hunter_net_traps = 65439
+hunter_deadfalls = 65438
+hunter_pitfalls = 65444
+hunter_pouches = 34118
 hunter_bird_house = 42099
 birdhouse_types = 56003
 hunter_crop_circles = 43379
@@ -49,6 +56,26 @@ birdhouse_space_1 = 37795
 birdhouse_space_2 = 31496
 birdhouse_space_3 = 40867
 birdhouse_space_4 = 49001
+hunter_net_trap = 49386
+hunter_deadfall_rules = 29555
+hunter_pitfall_rules = 49336
+hunter_pouch_fur = 48792
+hunter_pouch_meat = 35232
+hunter_net_trap_swamp = 47837
+hunter_deadfall_wild = 48357
+hunter_pitfall_larupia = 44343
+hunter_pitfall_graahk = 45269
+hunter_pitfall_kyatt = 44148
+hunter_pitfall_sunlight_antelope = 48288
+hunter_pitfall_moonlight_antelope = 47590
+hunter_deadfall_barbed = 39789
+hunter_deadfall_prickly = 33901
+hunter_deadfall_sabre = 40390
+hunter_deadfall_pyre_fox = 30857
+hunter_net_trap_orange = 53000
+hunter_net_trap_red = 48245
+hunter_net_trap_black = 47575
+hunter_net_trap_mountain = 40053
 hunter_trap_bird_snare = 60172
 hunter_trap_box_trap = 60173
 hunter_crop_circles = 41970
@@ -102,12 +129,16 @@ hunter_trap_creature_letvek = 41483
 hunter_trap_creature_white_rabbit = 40387
 
 [gamevals.timer]
+hunter_net_traps = 65526
+hunter_deadfalls = 65534
+hunter_pitfalls = 65532
 hunter_traps = 436
 
 hunter_farmers_affinity = 26819
 
 [gamevals.enum]
 hunter_trap_limits = 65442
+hunter_pouch_contents = 47830
 hunter_trap_prohibited_areas = 65437
 birdhouse_seed_weights = 24073
 birdhouse_clue_nest_rates = 38617
@@ -173,3 +204,8 @@ imp_box_stuck = 32691
 hunter_trap_bank = 32697
 hunter_trap_wall_safes = 32695
 hunter_trap_no_trap = 32696
+hunter_guild_top_floor = 8938
+
+[gamevals.inv]
+hunter_fur_pouch = 65534
+hunter_meat_pouch = 65533

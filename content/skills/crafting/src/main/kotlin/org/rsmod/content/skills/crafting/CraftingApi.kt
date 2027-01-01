@@ -116,6 +116,7 @@ private suspend fun ProtectedAccess.craftFromClick(
 
     val product = unlocked.singleOrNull()
         ?: unlocked.firstOrNull { hasCraftingMaterials(it) }
+        ?: unlocked.firstOrNull { it.missingInputText { obj -> inv.count(obj) } != null }
         ?: unlocked.first()
 
     val mode = product.section.mode
@@ -123,6 +124,7 @@ private suspend fun ProtectedAccess.craftFromClick(
     when {
         mode == CraftingMode.COMBINE -> combine(product)
         mode == CraftingMode.INSTANT -> craftInstantly(product)
+        mode == CraftingMode.SINGLE -> beginCraft(product, amount = 1)
         product.ticksAt(0) <= 0 -> craftInstantly(product)
         else -> selectCraftingProduct(product.section, sameSection)
     }

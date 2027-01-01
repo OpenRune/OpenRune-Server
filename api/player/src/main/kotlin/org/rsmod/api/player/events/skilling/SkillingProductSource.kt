@@ -105,4 +105,6 @@ public sealed class SkillingProductSource {
     public data object GodswordHilt : SkillingProductSource()
 
     public data object GraniteCannonballs : SkillingProductSource()
+
+    public data object Hunting : SkillingProductSource()
 }

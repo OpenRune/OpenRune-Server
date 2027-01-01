@@ -1,0 +1,102 @@
+[[dbtable.hunter_deadfalls]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+npc = "NPC"
+level = "INT"
+xp_tenths = "INT"
+trapping_locs = "LOC"
+full_loc = "LOC"
+# UNVERIFIED: the order of the loot is that of the pyre fox (Leagues captures only)
+loot = "OBJ"
+low = "INT"
+high = "INT"
+bait = "OBJ"
+approach_seq = { type = "SEQ", default = "seq.huntingbeast_approach" }
+respawn_ticks = { type = "INT", default = 6 }
+full_synth = { type = "STRING", default = "synth.huntingbeast_death" }
+backoff_seq = { type = "SEQ", default = "seq.huntingbeast_backoff" }
+
+[[dbrow.hunter_deadfall_wild]]
+# UNVERIFIED: it backs off as the sabre-toothed kebbit does (no capture has a wild one miss in view)
+name = "wild kebbit"
+npc = "npc.huntingbeast_claws"
+level = 23
+xp_tenths = 1024
+trapping_locs = ["loc.hunting_deadfall_trapping_claw", "loc.hunting_deadfall_trapping_claw_m"]
+full_loc = "loc.hunting_deadfall_full_claw"
+loot = [
+    "obj.bones",
+    "obj.huntingbeast_claws",
+    "obj.huntingbeast_wild_meat",
+]
+# UNVERIFIED: the curve is the chart of before the update of 19 August 2026, now too low (the wiki has no newer one)
+low = 29
+high = 385
+bait = "obj.raw_beef"
+
+[[dbrow.hunter_deadfall_barbed]]
+# UNVERIFIED: its animations, its sound and all its ticks are those of the other kebbits (no capture has one caught)
+name = "barb-tailed kebbit"
+npc = "npc.huntingbeast_barbedtail"
+level = 33
+xp_tenths = 1344
+trapping_locs = ["loc.hunting_deadfall_trapping_barbed", "loc.hunting_deadfall_trapping_barbed_m"]
+full_loc = "loc.hunting_deadfall_full_barbed"
+loot = [
+    "obj.bones",
+    "obj.hunting_barbed_harpoon",
+    "obj.huntingbeast_barbed_meat",
+]
+low = -220
+high = 1037
+bait = "obj.hunting_raw_fish_special"
+
+[[dbrow.hunter_deadfall_prickly]]
+# UNVERIFIED: it backs off as the sabre-toothed kebbit does (no capture has a prickly one miss in view)
+name = "prickly kebbit"
+npc = "npc.huntingbeast_spiky"
+level = 37
+xp_tenths = 1472
+trapping_locs = ["loc.hunting_deadfall_trapping_spike", "loc.hunting_deadfall_trapping_spike_m"]
+full_loc = "loc.hunting_deadfall_full_spike"
+loot = ["obj.bones", "obj.huntingbeast_spike"]
+# UNVERIFIED: the curve is the chart of before the update of 19 August 2026, now too low (the wiki has no newer one)
+low = -70
+high = 331
+bait = "obj.barley"
+
+[[dbrow.hunter_deadfall_sabre]]
+name = "sabre-toothed kebbit"
+npc = "npc.huntingbeast_sabreteeth"
+level = 51
+xp_tenths = 1600
+trapping_locs = ["loc.hunting_deadfall_trapping_sabre", "loc.hunting_deadfall_trapping_sabre_m"]
+full_loc = "loc.hunting_deadfall_full_sabre"
+loot = ["obj.bones", "obj.huntingbeast_sabreteeth"]
+low = -434
+high = 820
+bait = "obj.raw_beef"
+
+[[dbrow.hunter_deadfall_pyre_fox]]
+name = "pyre fox"
+npc = "npc.varlamore_hunterfox01"
+level = 57
+xp_tenths = 1776
+trapping_locs = ["loc.hunting_deadfall_trapping_fennec", "loc.hunting_deadfall_trapping_fennec_m"]
+full_loc = "loc.hunting_deadfall_full_fennec"
+loot = [
+    "obj.bones",
+    "obj.hunting_fennecfox_fur",
+    "obj.hunting_fennecfox_meat",
+]
+low = -475
+high = 750
+bait = "obj.hunting_jerboa_tail"
+# UNVERIFIED: the animation, the ticks and the sound (Leagues captures only)
+approach_seq = "seq.huntingfox_approach"
+respawn_ticks = 2
+full_synth = "synth.hunter_fox_death01"
+# UNVERIFIED: the animation, by its name (guess)
+backoff_seq = "seq.huntingfox_backoff"
