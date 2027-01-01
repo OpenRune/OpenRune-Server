@@ -1,5 +1,6 @@
 package org.rsmod.content.minigames.stealingvaluables
 
+import org.rsmod.api.enums.ColosseumGloryEnums
 import org.rsmod.api.player.output.MiscOutput
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
@@ -72,11 +73,9 @@ fun Player.endBurglary() {
 
 /** The title that citizens address the player by, once it is worth something to thieves. */
 val Player.gloryTitle: String?
-    get() =
-        when (vars["varp.colosseum_glory"]) {
-            in 20_000..Int.MAX_VALUE -> "Grand Champion"
-            in 16_000 until 20_000 -> "Champion"
-            in 12_000 until 16_000 -> "Hero"
-            in 8_000 until 12_000 -> "Gladiator"
-            else -> null
-        }
+    get() {
+        val glory = vars["varp.colosseum_glory"]
+        val ranks = ColosseumGloryEnums.colosseum_glory_ranks
+        val earned = ranks.keys.filter { it <= glory }.maxOrNull() ?: return null
+        return ColosseumGloryEnums.colosseum_glory_titles[ranks.getValue(earned)]
+    }
