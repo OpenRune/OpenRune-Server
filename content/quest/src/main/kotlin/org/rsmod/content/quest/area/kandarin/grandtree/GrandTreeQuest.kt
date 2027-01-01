@@ -178,8 +178,8 @@ class GrandTreeQuest :
         strike("I should talk to the King and tell him what happened.")
         line("")
         line(
-            "<red>King Narnode</red> has seen the light. I need to find a <red>Daconia rock</red> " +
-                "that is hidden amongst the <red>Grand Tree's roots</red>."
+            "<red>King Narnode</red> has seen the light. I need to find a <red>Daconia " +
+                "rock</red> that is hidden amongst the <red>Grand Tree's roots</red>."
         )
         if (ROCK in player.inv) line("<red>I need to give it to the King.</red>")
     }

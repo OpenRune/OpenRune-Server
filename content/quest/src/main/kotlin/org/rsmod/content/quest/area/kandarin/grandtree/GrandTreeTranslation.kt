@@ -41,8 +41,8 @@ constructor(private val tree: GrandTreeQuest, private val objRepo: ObjRepository
         }
         chatNpc(
             sad,
-            "Of course! I should've known! Someone must've forged my royal seal. Hazelmere thought " +
-                "I sent him for the Daconia stones!",
+            "Of course! I should've known! Someone must've forged my royal seal. Hazelmere " +
+                "thought I sent him for the Daconia stones!",
         )
         chatPlayer(quiz, "What are Daconia stones?")
         chatNpc(
@@ -55,13 +55,13 @@ constructor(private val tree: GrandTreeQuest, private val objRepo: ObjRepository
         tree.advance(access, STAGE_BARK_GIVEN, STAGE_TRANSLATED)
         chatNpc(
             neutral,
-            "First I must warn the tree guardians. Please, could you tell the chief tree guardian " +
-                "Glough. He lives in a tree house just in front of the Grand Tree.",
+            "First I must warn the tree guardians. Please, could you tell the chief tree " +
+                "guardian Glough. He lives in a tree house just in front of the Grand Tree.",
         )
         chatNpc(
             neutral,
-            "If he's not there he will be at his girlfriend Anita's place. Meet me back here once " +
-                "you've told him.",
+            "If he's not there he will be at his girlfriend Anita's place. Meet me back here " +
+                "once you've told him.",
         )
         chatPlayer(neutral, "OK! I'll be back soon.")
     }

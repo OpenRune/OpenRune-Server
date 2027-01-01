@@ -68,8 +68,8 @@ constructor(
                 chatPlayer(neutral, "Not yet.")
                 chatNpc(
                     neutral,
-                    "OK. He lives just in front of the Grand Tree. Let me know when you've talked " +
-                        "to him.",
+                    "OK. He lives just in front of the Grand Tree. Let me know when you've " +
+                        "talked to him.",
                 )
             }
             STAGE_TOLD_GLOUGH -> announceCulprit()
@@ -146,20 +146,21 @@ constructor(
         chatPlayer(neutral, "They look like roots to me.")
         chatNpc(
             neutral,
-            "Not just any roots Traveller! These were created by gnome mages eons ago, since then " +
-                "they have grown to become a mighty stronghold!",
+            "Not just any roots Traveller! These were created by gnome mages eons ago, since " +
+                "then they have grown to become a mighty stronghold!",
         )
         chatPlayer(neutral, "Impressive. What exactly is the problem?")
         chatNpc(
             worried,
             "In the last two months our tree guardians have reported continuing deterioration of " +
-                "the Grand Tree's health. I've never seen this before! It could be the end for us " +
-                "all!",
+                "the Grand Tree's health. I've never seen this before! It could be the end for " +
+                "us all!",
         )
         chatPlayer(quiz, "You mean the tree is ill?")
         chatNpc(
             neutral,
-            "In effect yes. Would you be willing to help us discover what is happening to the tree?",
+            "In effect yes. Would you be willing to help us discover what is happening to the " +
+                "tree?",
         )
         if (player.combatLevel < RECOMMENDED_COMBAT) {
             mesbox(
@@ -283,9 +284,9 @@ constructor(
         player.accusedGlough = true
         chatNpc(
             sad,
-            "Since Glough's wife died he's been a little strange. He would never wrongly imprison " +
-                "someone though! Now that the culprit is locked up we can relax. It's sad but I " +
-                "think Glough was right.",
+            "Since Glough's wife died he's been a little strange. He would never wrongly " +
+                "imprison someone though! Now that the culprit is locked up we can relax. It's " +
+                "sad but I think Glough was right.",
         )
         chatNpc(sad, "Humans are planning to invade and wipe out the tree gnomes!")
         chatPlayer(quiz, "But why?")
@@ -305,8 +306,8 @@ constructor(
         )
         chatPlayer(
             angry,
-            "Your highness, I believe Glough is killing the trees in order to make a mass fleet of " +
-                "warships!",
+            "Your highness, I believe Glough is killing the trees in order to make a mass fleet " +
+                "of warships!",
         )
         chatNpc(angry, "That's an absurd accusation!")
         chatPlayer(angry, "His hatred for humanity is stronger than you know!")
@@ -352,8 +353,9 @@ constructor(
         )
         chatNpc(
             neutral,
-            "On the other hand, if Glough's right about the humans we will need an army of gnomes " +
-                "to protect ourselves. So I've decided to allow Glough to raise a mighty gnome army.",
+            "On the other hand, if Glough's right about the humans we will need an army of " +
+                "gnomes to protect ourselves. So I've decided to allow Glough to raise a mighty " +
+                "gnome army.",
         )
         chatNpc(
             angry,
@@ -396,8 +398,8 @@ constructor(
         )
         chatNpc(
             neutral,
-            "I'm sorry Traveller but it's just not realistic. How could Glough, even with a gnome " +
-                "army, take over?",
+            "I'm sorry Traveller but it's just not realistic. How could Glough, even with a " +
+                "gnome army, take over?",
         )
         chatPlayer(angry, "He plans to make a fleet of warships from the Grand Tree's wood!")
         chatNpc(
@@ -473,8 +475,8 @@ constructor(
         objbox(ROCK, ITEM_ZOOM, "You give the King the Daconia rock.")
         chatNpc(
             happy,
-            "It's incredible, the tree's health is improving already! I don't know what to say, we " +
-                "owe you so much!",
+            "It's incredible, the tree's health is improving already! I don't know what to say, " +
+                "we owe you so much!",
         )
         chatNpc(sad, "To think Glough had me fooled all along!")
         chatPlayer(
@@ -497,8 +499,8 @@ constructor(
         chatPlayer(quiz, "Mine?")
         chatNpc(
             neutral,
-            "Very few know of the secret mine under the Grand Tree. If you push on the roots just " +
-                "to my north they will seperate and let you pass.",
+            "Very few know of the secret mine under the Grand Tree. If you push on the roots " +
+                "just to my north they will seperate and let you pass.",
         )
         chatPlayer(quiz, "Strange!")
         chatNpc(laugh, "That's magic trees for you!")

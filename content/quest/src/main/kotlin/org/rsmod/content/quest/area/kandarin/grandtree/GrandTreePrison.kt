@@ -95,8 +95,8 @@ constructor(
         chatPlayer(confused, "I don't understand.")
         chatNpc(
             neutral,
-            "Glough paid me to go to this gnome on a hill. I gave the gnome a seal and he gave me " +
-                "some rocks to give to Glough.",
+            "Glough paid me to go to this gnome on a hill. I gave the gnome a seal and he gave " +
+                "me some rocks to give to Glough.",
         )
         chatNpc(
             sad,
@@ -134,9 +134,9 @@ constructor(
         chatPlayer(quiz, "Why?")
         chatNpc(
             neutral,
-            "Glough sent me to Karamja to meet him. I delivered a large amount of gold. For what? " +
-                "I don't know. He may be able to tell you what Glough's up to. That's if you can " +
-                "get out of here. You'll find him",
+            "Glough sent me to Karamja to meet him. I delivered a large amount of gold. For " +
+                "what? I don't know. He may be able to tell you what Glough's up to. That's if " +
+                "you can get out of here. You'll find him",
         )
         chatNpc(
             neutral,
@@ -219,9 +219,9 @@ constructor(
         val CELL = CoordGrid(2464, 3496, 3)
 
         private const val KEY_HINT =
-            "Hmm... you could be in luck! Before Glough had me locked up I heard him mention that " +
-                "he'd left his chest key at his girlfriend's house. She lives just west of the " +
-                "toad swamp."
+            "Hmm... you could be in luck! Before Glough had me locked up I heard him mention " +
+                "that he'd left his chest key at his girlfriend's house. She lives just west of " +
+                "the toad swamp."
         private const val BARS_AP_RANGE = 2
         private const val KING_TICKS = 500
         private const val KING_WALK_TICKS = 4

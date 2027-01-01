@@ -230,7 +230,8 @@ constructor(
         chatPlayer(quiz, "Where's the shipyard from here?")
         chatNpc(
             neutral,
-            "It's east of here. I think I saw some buildings on the coast while we were crashing...",
+            "It's east of here. I think I saw some buildings on the coast while we were " +
+                "crashing...",
         )
     }
 

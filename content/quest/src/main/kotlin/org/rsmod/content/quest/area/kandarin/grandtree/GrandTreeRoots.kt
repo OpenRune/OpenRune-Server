@@ -14,7 +14,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** The roots under the Grand Tree: one hides the last Daconia rock, others bar the way to the mine. */
+/** The roots under the tree: one hides the last Daconia rock, others bar the way to the mine. */
 class GrandTreeRoots
 @Inject
 constructor(private val tree: GrandTreeQuest, private val transports: MapTransportTable) :

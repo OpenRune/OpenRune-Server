@@ -123,9 +123,9 @@ constructor(
         )
         chatNpc(
             angry,
-            "So, you know more than I thought! The gnomes fear humanity more than any other race. " +
-                "I just need to give them a push in the right direction. There's nothing you can " +
-                "do traveller! Leave before it's too late!",
+            "So, you know more than I thought! The gnomes fear humanity more than any other " +
+                "race. I just need to give them a push in the right direction. There's nothing " +
+                "you can do traveller! Leave before it's too late!",
         )
         chatPlayer(angry, "King Narnode won't allow it!")
         chatNpc(

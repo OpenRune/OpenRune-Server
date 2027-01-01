@@ -177,8 +177,8 @@ constructor(
         chatNpc(
             neutral,
             "I mean, for the kind of battleships Glough's ordered I'll need tons and tons of " +
-                "lumber! Still, if he says he can supply the wood I'm sure he can! Anyway, here's " +
-                "the order for the lumber.",
+                "lumber! Still, if he says he can supply the wood I'm sure he can! Anyway, " +
+                "here's the order for the lumber.",
         )
         if (!tree.advance(access, STAGE_FREED, STAGE_GOT_ORDER)) return
         access.invAddOrDrop(objRepo, ORDER)
