@@ -16,7 +16,7 @@ statReq = ["stat.cooking", 19]
 xp = 215
 output = ["obj.dwarven_stout", "obj.mature_dwarven_stout"]
 vat_offset = 4
-barrel_offset = 4
+barrel_offset = 8
 keg = ["obj.keg_dwarven_stout_4", "obj.keg_mature_dwarven_stout_4"]
 
 [[dbrow.ale_asgarnian_ale]]
@@ -25,7 +25,7 @@ statReq = ["stat.cooking", 24]
 xp = 248
 output = ["obj.asgarnian_ale", "obj.mature_asgarnian_ale"]
 vat_offset = 10
-barrel_offset = 6
+barrel_offset = 16
 keg = ["obj.keg_asgarnian_ale_4", "obj.keg_mature_asgarnian_ale_4"]
 
 [[dbrow.ale_greenmans_ale]]
@@ -34,7 +34,7 @@ statReq = ["stat.cooking", 29]
 xp = 281
 output = ["obj.greenmans_ale", "obj.mature_greenmans_ale"]
 vat_offset = 16
-barrel_offset = 8
+barrel_offset = 24
 keg = ["obj.keg_greenmans_ale_4", "obj.keg_mature_greenmans_ale_4"]
 
 [[dbrow.ale_wizards_mind_bomb]]
@@ -43,7 +43,7 @@ statReq = ["stat.cooking", 34]
 xp = 314
 output = ["obj.wizards_mind_bomb", "obj.mature_wizards_mind_bomb"]
 vat_offset = 22
-barrel_offset = 10
+barrel_offset = 32
 keg = ["obj.keg_wizards_mind_bomb_4", "obj.keg_mature_wizards_mind_bomb_4"]
 
 [[dbrow.ale_dragon_bitter]]
@@ -52,7 +52,7 @@ statReq = ["stat.cooking", 39]
 xp = 347
 output = ["obj.dragon_bitter", "obj.mature_dragon_bitter"]
 vat_offset = 28
-barrel_offset = 12
+barrel_offset = 40
 keg = ["obj.keg_dragon_bitter_4", "obj.keg_mature_dragon_bitter_4"]
 
 [[dbrow.ale_moonlight_mead]]
@@ -61,7 +61,7 @@ statReq = ["stat.cooking", 44]
 xp = 380
 output = ["obj.moonlight_mead", "obj.mature_moonlight_mead"]
 vat_offset = 34
-barrel_offset = 14
+barrel_offset = 48
 keg = ["obj.keg_moonlight_mead_4", "obj.keg_mature_moonlight_mead_4"]
 
 [[dbrow.ale_axemans_folly]]
@@ -70,7 +70,7 @@ statReq = ["stat.cooking", 49]
 xp = 413
 output = ["obj.axemans_folly", "obj.mature_axemans_folly"]
 vat_offset = 40
-barrel_offset = 16
+barrel_offset = 56
 keg = ["obj.keg_axemans_folly_4", "obj.keg_mature_axemans_folly_4"]
 
 [[dbrow.ale_chefs_delight]]
@@ -79,7 +79,7 @@ statReq = ["stat.cooking", 54]
 xp = 446
 output = ["obj.chefs_delight", "obj.mature_chefs_delight"]
 vat_offset = 46
-barrel_offset = 18
+barrel_offset = 64
 keg = ["obj.keg_chefs_delight_4", "obj.keg_mature_chefs_delight_4"]
 
 [[dbrow.ale_slayers_respite]]
@@ -88,7 +88,7 @@ statReq = ["stat.cooking", 59]
 xp = 479
 output = ["obj.slayers_respite", "obj.mature_slayers_respite"]
 vat_offset = 52
-barrel_offset = 20
+barrel_offset = 72
 keg = ["obj.keg_slayers_respite_4", "obj.keg_mature_slayers_respite_4"]
 
 [[dbrow.ale_cider]]
@@ -97,5 +97,5 @@ statReq = ["stat.cooking", 14]
 xp = 182
 output = ["obj.cider", "obj.mature_cider"]
 vat_offset = 58
-barrel_offset = 22
+barrel_offset = 80
 keg = ["obj.keg_cider_4", "obj.keg_mature_cider_4"]
