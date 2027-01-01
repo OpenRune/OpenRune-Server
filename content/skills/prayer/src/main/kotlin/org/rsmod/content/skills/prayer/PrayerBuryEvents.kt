@@ -13,6 +13,9 @@ import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+internal val SkillPrayerRow.experience: Double
+    get() = exp / 10.0
+
 class PrayerBuryEvents : PluginScript() {
 
     private val bones = Companion.bones
@@ -64,12 +67,12 @@ class PrayerBuryEvents : PluginScript() {
 
         val message = if (task.row.ashes) "You scatter the ashes." else "You bury the bones."
         mes(message)
-        statAdvance("stat.prayer", task.row.exp.toDouble())
+        statAdvance("stat.prayer", task.row.experience)
         publish(SkillingActionCompleteEvent(player = player, context =
             SkillingActionContext.Prayer(PrayerSkillAction.BuryComplete(
                 itemInternal = task.row.item.internalName,
                 ashes = task.row.ashes,
-                experienceGranted = task.row.exp.toDouble(),
+                experienceGranted = task.row.experience,
                 catacombsBonePrayerRestore = task.row.prayerRestore
             ))),
         )

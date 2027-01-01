@@ -2264,6 +2264,8 @@
 1519 3592 1	1519 3592 0	Climb-down Ladder loc.shayzien_laddertop						2
 1539 3581 0	1539 3581 1	Climb-up Ladder loc.shayzien_ladder						2
 1539 3581 1	1539 3581 0	Climb-down Ladder loc.shayzien_laddertop						2
+1482 3633 0	1482 3633 1	Climb-up Ladder loc.shayzien_ladder						2
+1482 3633 1	1482 3633 0	Climb-down Ladder loc.shayzien_laddertop						2
 1524 3562 0	1520 3563 1	Climb Stairs loc.shayzien_stairs_bottom_02
 1520 3562 1	1524 3562 0	Climb Stairs loc.shayzien_stairs_top_02
 1527 3563 1	1523 3563 2	Climb Stairs loc.shayzien_stairs_bottom_02

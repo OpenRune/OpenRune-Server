@@ -119,6 +119,7 @@ import org.rsmod.api.player.ui.ifLevelUpDisplay
 import org.rsmod.api.player.ui.ifMenu
 import org.rsmod.api.player.ui.ifMesbox
 import org.rsmod.api.player.ui.ifObjbox
+import org.rsmod.api.player.ui.ifOpenChat
 import org.rsmod.api.player.ui.ifOpenFullOverlay
 import org.rsmod.api.player.ui.ifOpenMain
 import org.rsmod.api.player.ui.ifOpenMainModal
@@ -1045,8 +1046,9 @@ public class ProtectedAccess(
         count: Int = 1,
         coords: CoordGrid = this.coords,
         inv: Inventory = this.inv,
+        reveal: Int? = null,
     ): Boolean {
-        return player.invAddOrDrop(repo, obj, count, coords = coords, inv = inv)
+        return player.invAddOrDrop(repo, obj, count, coords = coords, inv = inv, reveal = reveal)
     }
 
     public fun invDel(
@@ -3380,6 +3382,10 @@ public class ProtectedAccess(
         player.ifCloseChat(context.eventBus)
     }
 
+    public fun ifOpenChat(interf: String) {
+        player.ifOpenChat(interf, constants.modal_fixedwidthandheight, context.eventBus)
+    }
+
     public fun ifOpenSide(interf: String) {
         player.ifOpenSide(interf, context.eventBus)
     }
@@ -3670,7 +3676,7 @@ public class ProtectedAccess(
      * any transmogrification the npc may have undergone.
      */
     public fun npcVisType(npc: Npc): NpcServerType {
-        val multiNpc = context.npcInteractions.multiNpc(npc.visType, player.vars)
+        val multiNpc = context.npcInteractions.multiNpc(npc.visType, player.shownVars)
         return multiNpc ?: npc.visType
     }
 

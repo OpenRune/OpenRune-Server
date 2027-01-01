@@ -6419,7 +6419,7 @@ inherit = "npc.venenatis_singles"
 huntMode = 2
 huntRange = 30
 maxRange = 30
-attackRange = 10
+attackRange = 20
 defaultMode = "Wander"
 [npc.params]
 "param.elemental_weakness_type"=3
@@ -6446,7 +6446,7 @@ inherit = "npc.venenatis"
 huntMode = 2
 huntRange = 30
 maxRange = 30
-attackRange = 10
+attackRange = 20
 defaultMode = "Wander"
 [npc.params]
 "param.elemental_weakness_type"=3
@@ -6840,8 +6840,10 @@ respawnRate = 30
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=60
 "param.killcount_varp"="varp.total_whisperer_kills"
+"param.killcount_varp_awakened"="varp.total_whisperer_awakened_kills"
 "param.boss_hp_bar_mode"=1
 "param.death_anim"="seq.npc_whisperer_01_death_01"
+"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.whisperer_tentacle"
@@ -6868,11 +6870,13 @@ inherit = "npc.whisperer_spawn"
 maxRange = 15
 attackRange = 10
 defaultMode = "None"
-respawnRate = 30
+respawnRate = 16
 [npc.params]
 "param.killcount_varp"="varp.total_whisperer_kills"
+"param.killcount_varp_awakened"="varp.total_whisperer_awakened_kills"
 "param.boss_hp_bar_mode"=1
 "param.death_anim"="seq.npc_whisperer_01_death_01"
+"param.dropped_remains"=-1
 
 [[npc]]
 id = "npc.gemstone_crab"
@@ -7682,7 +7686,9 @@ respawnRate = 90
 "param.attack_anim"="seq.dog_update_small_dog_attack"
 "param.attack_sound"="synth.dog_attack"
 "param.defend_anim"="seq.dog_update_jackal_defend"
+"param.defend_sound"="synth.dog_hit"
 "param.death_anim"="seq.dog_update_hellhound_godwars_death"
+"param.death_sound"="synth.dog_death"
 "param.npc_attack_type"="category.attacktype_stab"
 
 [[npc]]
@@ -7696,7 +7702,9 @@ respawnRate = 16
 "param.attack_anim"="seq.dog_update_small_dog_attack"
 "param.attack_sound"="synth.dog_attack"
 "param.defend_anim"="seq.dog_update_jackal_defend"
+"param.defend_sound"="synth.dog_hit"
 "param.death_anim"="seq.dog_update_hellhound_godwars_death"
+"param.death_sound"="synth.dog_death"
 "param.npc_attack_type"="category.attacktype_stab"
 
 [[npc]]
@@ -10719,7 +10727,9 @@ respawnRate = 30
 "param.attack_sound"="synth.moss_giant_attack"
 "param.attackrate"=6
 "param.defend_anim"="seq.giant_update_moss_defend"
+"param.defend_sound"="synth.giant_hit"
 "param.death_anim"="seq.giant_update_moss_death"
+"param.death_sound"="synth.giant_death"
 
 [[npc]]
 id = "npc.mossgiant2"
@@ -10732,7 +10742,9 @@ respawnRate = 30
 "param.attack_sound"="synth.moss_giant_attack"
 "param.attackrate"=6
 "param.defend_anim"="seq.giant_update_moss_defend"
+"param.defend_sound"="synth.giant_hit"
 "param.death_anim"="seq.giant_update_moss_death"
+"param.death_sound"="synth.giant_death"
 
 [[npc]]
 id = "npc.mossgiant3"
@@ -10745,7 +10757,9 @@ respawnRate = 30
 "param.attack_sound"="synth.moss_giant_attack"
 "param.attackrate"=6
 "param.defend_anim"="seq.giant_update_moss_defend"
+"param.defend_sound"="synth.giant_hit"
 "param.death_anim"="seq.giant_update_moss_death"
+"param.death_sound"="synth.giant_death"
 
 [[npc]]
 id = "npc.mossgiant4"
@@ -10758,7 +10772,9 @@ respawnRate = 30
 "param.attack_sound"="synth.moss_giant_attack"
 "param.attackrate"=6
 "param.defend_anim"="seq.giant_update_moss_defend"
+"param.defend_sound"="synth.giant_hit"
 "param.death_anim"="seq.giant_update_moss_death"
+"param.death_sound"="synth.giant_death"
 
 [[npc]]
 id = "npc.jogre"
@@ -15441,7 +15457,9 @@ inherit = "npc.kourend_hellhound"
 "param.attack_anim"="seq.dog_update_small_dog_attack"
 "param.attack_sound"="synth.dog_attack"
 "param.defend_anim"="seq.dog_update_jackal_defend"
+"param.defend_sound"="synth.dog_hit"
 "param.death_anim"="seq.dog_update_hellhound_godwars_death"
+"param.death_sound"="synth.dog_death"
 "param.npc_attack_type"="category.attacktype_stab"
 
 [[npc]]
@@ -15512,7 +15530,9 @@ respawnRate = 30
 "param.attack_sound"="synth.moss_giant_attack"
 "param.attackrate"=6
 "param.defend_anim"="seq.giant_update_moss_defend"
+"param.defend_sound"="synth.giant_hit"
 "param.death_anim"="seq.giant_update_moss_death"
+"param.death_sound"="synth.giant_death"
 
 [[npc]]
 id = "npc.kourend_ghost1"
@@ -18403,6 +18423,9 @@ inherit = "npc.osb10_toa_warden_elidinis_cutscene"
 [[npc]]
 id = "npc.whisperer_melee"
 inherit = "npc.whisperer_melee"
+maxRange = 15
+attackRange = 10
+defaultMode = "None"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=60

@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.meiyerditch_black_market"
-name = "Trader Sven's Black-market Goods."
+name = "Trader Sven's Black Market Goods"
 
 scope = "Shared"
 stack = "Always"

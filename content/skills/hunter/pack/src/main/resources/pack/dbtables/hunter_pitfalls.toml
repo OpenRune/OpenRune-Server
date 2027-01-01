@@ -1,0 +1,133 @@
+[[dbtable.hunter_pitfalls]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+npc = "NPC"
+level = "INT"
+xp = "INT"
+full_locs = "LOC"
+# UNVERIFIED: the order of the loot, fur and splinters last (Leagues captures only)
+loot = "OBJ"
+furs = "OBJ"
+max_hit = "INT"
+attack_seq = "SEQ"
+attack_synth = "STRING"
+fall_seq = "SEQ"
+caught_synth = "STRING"
+leap_spotanims = "STRING"
+respawn_ticks = "INT"
+low = "INT"
+high = "INT"
+extra = ["OBJ", "INT", "INT"]
+
+[[dbrow.hunter_pitfall_larupia]]
+name = "spined larupia"
+npc = "npc.hunting_jaguar"
+level = 31
+xp = 180
+full_locs = ["loc.hunter_pitfall_full_larupia", "loc.hunter_pitfall_full_larupia_180"]
+loot = ["obj.big_bones", "obj.hunting_larupia_meat"]
+furs = ["obj.hunting_fur_jaguar_perfect", "obj.hunting_fur_jaguar_shabby"]
+max_hit = 5
+# UNVERIFIED: the attack, its sound and how the fall looks are those of the kyatt (no capture shows a larupia at either)
+attack_seq = "seq.hunter_big_cat_bite"
+attack_synth = "synth.tiger_attack"
+fall_seq = "seq.hunter_bigcat_fall_in_pit"
+caught_synth = "synth.panther_death"
+# UNVERIFIED: the leap is that of the other two, its spotanims by their names (guess)
+leap_spotanims = ["spotanim.hunter_larupia_leaptrap_proj1", "spotanim.hunter_larupia_leaptrap_proj2"]
+respawn_ticks = 6
+# UNVERIFIED: the curve 120 to 380 (guess)
+low = 120
+high = 380
+
+[[dbrow.hunter_pitfall_graahk]]
+name = "horned graahk"
+npc = "npc.hunting_leopard"
+level = 41
+xp = 240
+full_locs = ["loc.hunter_pitfall_full_graahk", "loc.hunter_pitfall_full_graahk_180"]
+loot = ["obj.big_bones", "obj.hunting_graahk_meat"]
+furs = ["obj.hunting_fur_leopard_perfect", "obj.hunting_fur_leopard_shabby"]
+max_hit = 7
+# UNVERIFIED: the attack, its sound, and the animation and spotanim of the fall (Leagues captures only)
+attack_seq = "seq.hunter_big_cat_butt"
+attack_synth = "synth.panther_attack"
+fall_seq = "seq.hunter_bigcat_fall_in_pit"
+caught_synth = "synth.panther_death"
+leap_spotanims = ["spotanim.hunter_graahk_leaptrap_proj1", "spotanim.hunter_graahk_leaptrap_proj2"]
+# UNVERIFIED: the 6 ticks of the other two (guess)
+respawn_ticks = 6
+# UNVERIFIED: the curve 100 to 380 (guess)
+low = 100
+high = 380
+
+[[dbrow.hunter_pitfall_kyatt]]
+name = "sabretoothed kyatt"
+npc = "npc.hunting_snow_tiger"
+level = 55
+xp = 300
+full_locs = ["loc.hunter_pitfall_full_kyatt", "loc.hunter_pitfall_full_kyatt_180"]
+loot = ["obj.big_bones", "obj.hunting_kyatt_meat"]
+furs = ["obj.hunting_fur_tiger_perfect", "obj.hunting_fur_tiger_shabby"]
+max_hit = 7
+attack_seq = "seq.hunter_big_cat_bite"
+# UNVERIFIED: the sound of the attack (Leagues captures only)
+attack_synth = "synth.tiger_attack"
+fall_seq = "seq.hunter_bigcat_fall_in_pit"
+caught_synth = "synth.tiger_death"
+leap_spotanims = ["spotanim.hunter_kyatt_leaptrap_proj1", "spotanim.hunter_kyatt_leaptrap_proj2"]
+respawn_ticks = 6
+# UNVERIFIED: the curve 80 to 380 (guess)
+low = 80
+high = 380
+
+[[dbrow.hunter_pitfall_sunlight_antelope]]
+name = "sunlight antelope"
+npc = "npc.sunlight_antelope"
+level = 72
+xp = 380
+full_locs = ["loc.hunter_pitfall_full", "loc.hunter_pitfall_full"]
+loot = [
+    "obj.hunting_antelopesun_horn",
+    "obj.big_bones",
+    "obj.hunting_antelopesun_fur",
+    "obj.hunting_antelopesun_meat",
+]
+max_hit = 5
+# UNVERIFIED: the attack, the fall, their sounds and their ticks (Leagues captures only)
+attack_seq = "seq.antelope_update_sunlight_attack"
+attack_synth = "synth.antelope_mele_attack01"
+fall_seq = "seq.unicorn_rework_pitfall_death"
+caught_synth = "synth.antelope_death01"
+# UNVERIFIED: a leap is that of the big cats with no spotanims, and none leaps a pit of its kind (guess)
+leap_spotanims = ""
+respawn_ticks = 45
+low = 256
+high = 256
+extra = ["obj.sunfiresplinter", 2, 6]
+
+[[dbrow.hunter_pitfall_moonlight_antelope]]
+name = "moonlight antelope"
+npc = "npc.moonlight_antelope"
+level = 91
+xp = 450
+full_locs = ["loc.hunter_pitfall_full", "loc.hunter_pitfall_full"]
+loot = [
+    "obj.hunting_antelopemoon_horn",
+    "obj.big_bones",
+    "obj.hunting_antelopemoon_fur",
+    "obj.hunting_antelopemoon_meat",
+]
+max_hit = 5
+# UNVERIFIED: the attack, by its name, and the fall, sounds and ticks of the sunlight antelope (guess)
+attack_seq = "seq.antelope_update_moonlight_attack"
+attack_synth = "synth.antelope_mele_attack01"
+fall_seq = "seq.unicorn_rework_pitfall_death"
+caught_synth = "synth.antelope_death01"
+# UNVERIFIED: a leap is that of the big cats with no spotanims, and none leaps a pit of its kind (guess)
+leap_spotanims = ""
+respawn_ticks = 45
+low = 256
+high = 256

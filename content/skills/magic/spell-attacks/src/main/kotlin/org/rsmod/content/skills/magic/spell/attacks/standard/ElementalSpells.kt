@@ -1,11 +1,6 @@
 package org.rsmod.content.skills.magic.spell.attacks.standard
 
-import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
-import dev.openrune.types.SequenceServerType
-import dev.openrune.types.aconverted.SpotanimType
-import dev.openrune.types.aconverted.SynthType
 import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -413,15 +408,24 @@ class ElementalSpells : SpellAttackMap {
             cast(target, attack)
         }
 
-        override suspend fun ProtectedAccess.attack(target: Player, attack: CombatAttack.Spell) {
-            cast(target, attack)
+        override suspend fun ProtectedAccess.attack(
+            target: Player,
+            attack: CombatAttack.Spell,
+            onCastAccepted: () -> Unit,
+        ) {
+            cast(target, attack, onCastAccepted)
         }
 
-        private fun ProtectedAccess.cast(target: PathingEntity, attack: CombatAttack.Spell) {
+        private fun ProtectedAccess.cast(
+            target: PathingEntity,
+            attack: CombatAttack.Spell,
+            onCastAccepted: (() -> Unit)? = null,
+        ) {
             val castResult = manager.attemptCast(this, attack)
             if (castResult.isFailure()) {
                 return
             }
+            onCastAccepted?.invoke()
             val weaponType = getOrNull(attack.weapon)
             val castAnim = weaponType.castStrikeAnim()
 

@@ -26,6 +26,7 @@ transmit = "Never"
 id = "inv.toa_retrieval"
 size = 120
 scope = "Perm"
+stack = "Normal"
 protect = false
 
 [[inventory]]
@@ -44,6 +45,12 @@ transmit = "Never"
 [[varp]]
 isServerOnly = true
 id = "varp.toa_retrieval_migrated"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.toa_reward_chest_seal"
 scope = "Perm"
 transmit = "Never"
 

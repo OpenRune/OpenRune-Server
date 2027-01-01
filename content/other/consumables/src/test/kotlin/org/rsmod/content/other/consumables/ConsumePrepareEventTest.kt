@@ -1,3 +1,5 @@
+@file:OptIn(org.rsmod.annotations.InternalApi::class)
+
 package org.rsmod.content.other.consumables
 
 import dev.openrune.ServerCacheManager
@@ -103,6 +105,45 @@ class ConsumePrepareEventTest {
 
         assertEquals(InvObj(HALF_MEAT_PIE), f.player.inv[0])
         assertEquals(1, f.player.inv.occupiedSpace())
+    }
+
+    @Test
+    fun `a drink leaves its own container in the same slot or nothing at all`() {
+        val containers =
+            mapOf(
+                "obj.kovacs_grog" to "obj.beer_glass",
+                "obj.sgg" to "obj.cocktail_glass_empty",
+                "obj.jug_wine" to "obj.jug_empty",
+                "obj.poh_cider" to "obj.poh_beer_glass",
+                "obj.rum" to null,
+                "obj.blackbird_red" to null,
+            )
+        for ((drink, left) in containers) {
+            val f = Fixture()
+            f.player.inv[3] = InvObj(drink)
+            f.player.inv[4] = InvObj(drink)
+
+            f.click(3)
+
+            assertEquals(left?.let(::InvObj), f.player.inv[3])
+            assertEquals(InvObj(drink), f.player.inv[4])
+            assertEquals(if (left == null) 1 else 2, f.player.inv.occupiedSpace())
+        }
+    }
+
+    @Test
+    fun `spirits drain attack by two percent and three levels`() {
+        val f = Fixture()
+        for (stat in listOf("stat.attack", "stat.strength")) {
+            f.player.statMap.setBaseLevel(stat, 99)
+            f.player.statMap.setCurrentLevel(stat, 99)
+        }
+        f.player.inv[0] = InvObj("obj.rum")
+
+        f.click(0)
+
+        assertEquals(95, f.player.statMap.getCurrentLevel("stat.attack").toInt())
+        assertEquals(104, f.player.statMap.getCurrentLevel("stat.strength").toInt())
     }
 
     @Test

@@ -542,7 +542,7 @@ constructor(
         var type = ServerCacheManager.getObject(loc.id)!!
         var depth = 0
         while (depth++ < MAX_MULTI_DEPTH) {
-            val next = locInteractions.multiLoc(visible, type, player.vars) ?: break
+            val next = locInteractions.multiLoc(visible, type, player.shownVars) ?: break
             visible = next
             type = ServerCacheManager.getObject(next.id)!!
         }
@@ -551,7 +551,7 @@ constructor(
 
     private fun visibleNpc(player: Player, npc: Npc): ObservedTarget.Npc {
         val type = npc.visType
-        return ObservedTarget.Npc(npc, npcInteractions.multiNpc(type, player.vars) ?: type)
+        return ObservedTarget.Npc(npc, npcInteractions.multiNpc(type, player.shownVars) ?: type)
     }
 
     private companion object {
@@ -606,7 +606,13 @@ constructor(
             protectedAccess.launch(player) { with(hook) { op(interaction.target, interaction.op) } }
             return
         }
-        val op = npcInteractions.opTrigger(player, interaction.target, interaction.op)
+        val op =
+            npcInteractions.opTrigger(
+                player,
+                interaction.target,
+                interaction.op,
+                subop = interaction.subop,
+            )
         if (op != null) {
             launchOp(player, interaction, op)
         }

@@ -1,18 +1,23 @@
 package org.rsmod.content.generic.npcs.banker
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
+import dev.openrune.types.MoveRestrict
 import jakarta.inject.Inject
 import kotlin.math.min
 import org.rsmod.api.enums.BankEnums.bank_space_purchase_block_cost
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.ironman.isUltimateIronman
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onApContentNpc1
 import org.rsmod.api.script.onApContentNpc3
 import org.rsmod.api.script.onApContentNpc4
 import org.rsmod.api.script.onApNpcU
+import org.rsmod.api.script.onGameStartup
 import org.rsmod.api.script.onOpContentNpc1
 import org.rsmod.api.script.onOpContentNpc3
 import org.rsmod.api.script.onOpContentNpc4
@@ -25,6 +30,8 @@ import org.rsmod.content.interfaces.bank.openCollectionBox
 import org.rsmod.content.interfaces.bank.scripts.BankTutorialScript
 import org.rsmod.content.interfaces.bank.tryOpenBank
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.NpcList
+import org.rsmod.game.map.Direction
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -33,10 +40,14 @@ class Banker
 private constructor(
     private val spaceShop: BankSpaceShop,
     private val tutorial: BankTutorialScript,
+    private val npcList: NpcList,
+    private val locRepo: LocRepository,
 ) : PluginScript() {
     // TODO(content): Bank Tutor dialogue variation when player has a bank PIN set up.
 
     override fun ScriptContext.startup() {
+        onGameStartup { alignStationaryBankers() }
+
         onApContentNpc4("content.banker") { apOpenCollectionBox(it.npc) }
         onOpContentNpc4("content.banker") { openCollectionBox() }
         onApContentNpc3("content.banker") { apOpenBank(it.npc) }
@@ -56,6 +67,35 @@ private constructor(
         onOpContentNpcU("content.banker_tutor") { banknote(it.npc, it.invSlot, it.objType) }
 
         spaceShop.startup()
+    }
+
+    private fun alignStationaryBankers() {
+        val geClerkIds =
+            setOf(
+                "npc.ge_clerk_1".asRSCM(RSCMType.NPC),
+                "npc.ge_clerk_2".asRSCM(RSCMType.NPC),
+                "npc.ge_clerk_3".asRSCM(RSCMType.NPC),
+                "npc.ge_clerk_4".asRSCM(RSCMType.NPC),
+            )
+        val geBoothId = "loc.exchange_bank_wall_exchange".asRSCM(RSCMType.LOC)
+        for (npc in npcList) {
+            val isBankerOrClerk =
+                npc.type.isContentType("content.banker") ||
+                    npc.type.isContentType("content.banker_tutor") ||
+                    npc.type.id in geClerkIds
+            if (!isBankerOrClerk) continue
+            val boothDir =
+                CARDINAL_DIRECTIONS.firstOrNull { dir ->
+                    val tile = npc.coords.translate(dir.xOff, dir.zOff)
+                    locRepo.findAll(tile).any { loc ->
+                        if (loc.id == geBoothId) return@any true
+                        val locType = ServerCacheManager.getObject(loc.id) ?: return@any false
+                        locType.isContentType("content.bank_booth")
+                    }
+                } ?: continue
+            npc.moveRestrict = MoveRestrict.NoMove
+            npc.faceDirection(boothDir)
+        }
     }
 
     private fun ProtectedAccess.apOpenCollectionBox(npc: Npc) {
@@ -625,6 +665,8 @@ private constructor(
 
     private companion object {
         private const val SLOTS_PER_BLOCK = 40
+        private val CARDINAL_DIRECTIONS =
+            listOf(Direction.North, Direction.South, Direction.East, Direction.West)
     }
 }
 

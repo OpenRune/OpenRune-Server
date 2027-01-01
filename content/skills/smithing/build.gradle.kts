@@ -10,6 +10,7 @@ dependencies {
     implementation(projects.content.skills.utils)
     implementation(projects.content.skills.crafting)
     implementation(projects.content.quest)
+    integrationImplementation(projects.api.invPlugin)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.content.skills.crafting)
 }

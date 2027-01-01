@@ -24,7 +24,7 @@ private enum class PortSarimShop(
     Fishing("npc.gerrant", "Gerrant's Fishy Business.", "inv.fishingshop", 100.0, 70.0, 1.0),
     Food("npc.wydin", "Food Store", "inv.wydinstore", 100.0, 70.0, 1.0),
     Jewellery("npc.grum", "Grum's Gold Exchange.", "inv.goldshop", 100.0, 70.0, 2.0),
-    Magic("npc.betty", "Betty's Magic Emporium.", "inv.magicshop", 100.0, 60.0, 0.1),
+    Magic("npc.betty", "Betty's Magic Emporium", "inv.magicshop", 100.0, 60.0, 0.1),
     Battleaxes("npc.brian", "Brian's Battleaxe Bazaar.", "inv.battleaxeshop", 100.0, 55.0, 1.0),
 }
 

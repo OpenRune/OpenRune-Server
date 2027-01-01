@@ -1,0 +1,131 @@
+[[dbtable.hunter_net_traps]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+npc = "NPC"
+level = "INT"
+xp_tenths = "INT"
+locs = "LOC"
+loot = ["OBJ", "INT"]
+low = "INT"
+high = "INT"
+bait = "OBJ"
+smokable = { type = "BOOLEAN", default = true }
+young_text = "STRING"
+# UNVERIFIED: the line (Leagues captures only; a guess for the red and black salamanders)
+release_text = { type = "STRING", default = "You release the salamander and it darts away." }
+
+[[dbrow.hunter_net_trap_swamp]]
+# UNVERIFIED: its sounds and its ticks (Leagues captures only; normal worlds have the same for three others)
+name = "swamp lizard"
+npc = "npc.salamander_green"
+level = 29
+xp_tenths = 1520
+locs = [
+    "loc.hunting_sapling_up_swamp",
+    "loc.hunting_sapling_setting_swamp",
+    "loc.hunting_sapling_set_swamp",
+    "loc.hunting_sapling_net_set_swamp",
+    "loc.hunting_sapling_catching_green",
+    "loc.hunting_sapling_full_green",
+    "loc.hunting_sapling_failing_swamp",
+    "loc.hunting_sapling_up_reset_swamp",
+    "loc.hunting_sapling_net_reset_swamp",
+]
+loot = ["obj.green_salamander", 1]
+low = 52
+high = 360
+bait = "obj.salamander_tar_green"
+# UNVERIFIED: the line (Leagues captures only)
+release_text = "You release the lizard and it darts away."
+
+[[dbrow.hunter_net_trap_orange]]
+name = "orange salamander"
+npc = "npc.salamander_orange"
+level = 47
+xp_tenths = 2240
+locs = [
+    "loc.hunting_sapling_up_orange",
+    "loc.hunting_sapling_setting_orange",
+    "loc.hunting_sapling_set_orange",
+    "loc.hunting_sapling_net_set_orange",
+    "loc.hunting_sapling_catching_orange",
+    "loc.hunting_sapling_full_orange",
+    "loc.hunting_sapling_failing_orange",
+    "loc.hunting_sapling_up_reset_orange",
+    "loc.hunting_sapling_net_reset_orange",
+]
+loot = ["obj.orange_salamander", 1]
+low = 16
+high = 288
+bait = "obj.salamander_tar_orange"
+
+[[dbrow.hunter_net_trap_red]]
+name = "red salamander"
+npc = "npc.salamander_red"
+level = 59
+xp_tenths = 2720
+locs = [
+    "loc.hunting_sapling_up_red",
+    "loc.hunting_sapling_setting_red",
+    "loc.hunting_sapling_set_red",
+    "loc.hunting_sapling_net_set_red",
+    "loc.hunting_sapling_catching_red",
+    "loc.hunting_sapling_full_red",
+    "loc.hunting_sapling_failing_red",
+    "loc.hunting_sapling_up_reset_red",
+    "loc.hunting_sapling_net_reset_red",
+]
+loot = ["obj.red_salamander", 1]
+low = 0
+high = 240
+bait = "obj.salamander_tar_red"
+
+[[dbrow.hunter_net_trap_black]]
+# UNVERIFIED: its sounds and its ticks are those of the other salamanders (no capture has one caught)
+name = "black salamander"
+npc = "npc.salamander_black"
+level = 67
+xp_tenths = 3192
+locs = [
+    "loc.hunting_sapling_up_black",
+    "loc.hunting_sapling_setting_black",
+    "loc.hunting_sapling_set_black",
+    "loc.hunting_sapling_net_set_black",
+    "loc.hunting_sapling_catching_black",
+    "loc.hunting_sapling_full_black",
+    "loc.hunting_sapling_failing_black",
+    "loc.hunting_sapling_up_reset_black",
+    "loc.hunting_sapling_net_reset_black",
+]
+loot = ["obj.black_salamander", 1]
+low = 0
+high = 212
+bait = "obj.salamander_tar_black"
+
+[[dbrow.hunter_net_trap_mountain]]
+name = "tecu salamander"
+npc = "npc.salamander_mountain"
+level = 79
+xp_tenths = 3440
+locs = [
+    "loc.hunting_sapling_up_mountain",
+    "loc.hunting_sapling_setting_mountain",
+    "loc.hunting_sapling_set_mountain",
+    "loc.hunting_sapling_net_set_mountain",
+    "loc.hunting_sapling_catching_mountain",
+    "loc.hunting_sapling_full_mountain",
+    "loc.hunting_sapling_failing_mountain",
+    "loc.hunting_sapling_up_reset_mountain",
+    "loc.hunting_sapling_net_reset_mountain",
+]
+loot = [
+    ["obj.immature_mountain_salamander", 999],
+    ["obj.mountain_salamander", 1],
+]
+low = 1
+high = 212
+smokable = false
+# UNVERIFIED: the line, also for a mature one (Leagues captures only)
+young_text = "The salamander that pops out of the net doesn't look to be fully grown."

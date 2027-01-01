@@ -24,11 +24,13 @@ count_varp_1 = "varp.total_hydraboss_kills"
 struct_id = 1016
 completed_varbit = "varbit.collection_bosses_amoxliatl_completed"
 count_varp_1 = "varp.total_amoxliatl_kills"
+pb_varp_1 = "varp.amoxliatl_best_time"
 
 [[dbrow.collection_log_category_araxxor]]
 struct_id = 995
 completed_varbit = "varbit.collection_bosses_araxxor_completed"
 count_varp_1 = "varp.total_araxxor_kills"
+pb_varp_1 = "varp.araxxor_best_time"
 
 [[dbrow.collection_log_category_barrows_chests]]
 struct_id = 477
@@ -39,6 +41,7 @@ count_varp_1 = "varp.total_barrows_chests"
 struct_id = 6413
 completed_varbit = "varbit.collection_bosses_cowboss_completed"
 count_varp_1 = "varp.total_cowboss_kills"
+pb_varp_1 = "varp.brutus_best_time"
 
 [[dbrow.collection_log_category_bryophyta]]
 struct_id = 478
@@ -104,6 +107,7 @@ count_varp_3 = "varp.dom_deepest_level"
 struct_id = 4652
 completed_varbit = "varbit.collection_bosses_duke_completed"
 count_varp_1 = "varp.total_duke_sucellus_kills"
+pb_varp_1 = "varp.duke_sucellus_best_time"
 
 [[dbrow.collection_log_category_the_fight_caves]]
 struct_id = 500
@@ -120,6 +124,8 @@ struct_id = 605
 completed_varbit = "varbit.collection_bosses_gauntlet_completed"
 count_varp_1 = "varp.total_completed_gauntlet_hm"
 count_varp_2 = "varp.total_completed_gauntlet"
+pb_varp_1 = "varp.gauntlet_best_time"
+pb_varp_2 = "varp.gauntlet_best_time_hm"
 
 [[dbrow.collection_log_category_general_graardor]]
 struct_id = 487
@@ -180,11 +186,13 @@ count_varp_1 = "varp.total_zamorak_kills"
 struct_id = 4655
 completed_varbit = "varbit.collection_bosses_leviathan_completed"
 count_varp_1 = "varp.total_leviathan_kills"
+pb_varp_1 = "varp.leviathan_best_time"
 
 [[dbrow.collection_log_category_the_mad_angel]]
 struct_id = 1203
 completed_varbit = "varbit.collection_bosses_mad_angel_completed"
 count_varp_1 = "varp.total_mad_angel_kills"
+pb_varp_1 = "varp.mad_angel_best_time"
 
 [[dbrow.collection_log_category_maggot_king]]
 struct_id = 1189
@@ -215,6 +223,7 @@ count_varp_1 = "varp.total_hillgiant_boss_kills"
 struct_id = 4455
 completed_varbit = "varbit.collection_bosses_muspah_completed"
 count_varp_1 = "varp.total_muspah_kills"
+pb_varp_1 = "varp.muspah_best_time"
 
 [[dbrow.collection_log_category_royal_titans]]
 struct_id = 1743
@@ -260,6 +269,7 @@ count_varp_1 = "varp.total_thermy_kills"
 struct_id = 4653
 completed_varbit = "varbit.collection_bosses_vardorvis_completed"
 count_varp_1 = "varp.total_vardorvis_kills"
+pb_varp_1 = "varp.vardorvis_best_time"
 
 [[dbrow.collection_log_category_venenatis_and_spindel]]
 struct_id = 501
@@ -277,11 +287,13 @@ count_varp_2 = "varp.total_vetion_kills"
 struct_id = 503
 completed_varbit = "varbit.collection_bosses_vorkath_completed"
 count_varp_1 = "varp.total_vorkath_kills"
+pb_varp_1 = "varp.vorkath_best_time"
 
 [[dbrow.collection_log_category_the_whisperer]]
 struct_id = 4654
 completed_varbit = "varbit.collection_bosses_whisperer_completed"
 count_varp_1 = "varp.total_whisperer_kills"
+pb_varp_1 = "varp.whisperer_best_time"
 
 [[dbrow.collection_log_category_wintertodt]]
 struct_id = 504

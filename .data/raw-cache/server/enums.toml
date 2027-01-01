@@ -32,6 +32,7 @@ valueType = "INT"
 25 = 16690
 27 = 12339
 28 = 12290
+30 = 17202
 
 [[enum]]
 isServerOnly = true
@@ -67,6 +68,7 @@ valueType = "INT"
 25 = 721
 27 = 1563
 28 = 3
+30 = 713
 
 [[enum]]
 isServerOnly = true
@@ -481,6 +483,7 @@ valueType = "INT"
 25 = "varbit.saved_attackstyle_banner"
 27 = "varbit.saved_attackstyle_bludgeon"
 28 = "varbit.saved_attackstyle_bulwark"
+30 = "varbit.saved_attackstyle_partisan"
 
 [[enum]]
 isServerOnly = true

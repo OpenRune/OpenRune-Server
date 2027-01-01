@@ -8,6 +8,7 @@ import dev.openrune.types.ObjectServerType
 import dev.openrune.types.enums.EnumTypeMap
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
@@ -318,6 +319,17 @@ public object ClientScripts {
             colour,
             if (isDespawnTimer) 1 else 0,
         )
+    }
+
+    public fun addOverlayTimerNpc(
+        player: Player,
+        npc: NpcUid,
+        timer: Int,
+        ticks: Int,
+        colour: Int,
+        isDespawnTimer: Boolean = false,
+    ) {
+        player.runClientScript(5471, npc.packed, timer, ticks, colour, if (isDespawnTimer) 1 else 0)
     }
 
     public fun confirmDestroyInit(

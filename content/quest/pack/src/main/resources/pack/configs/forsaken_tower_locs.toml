@@ -1,0 +1,4 @@
+[[object]]
+id = "loc.lovaquest_tower_furnace_lit"
+inherit = "loc.lovaquest_tower_furnace_lit"
+category = "category.furnace"

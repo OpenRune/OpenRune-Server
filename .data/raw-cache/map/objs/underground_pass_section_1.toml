@@ -6,3 +6,6 @@ coords = "0_37_151_49_9"
 obj = "obj.woodplank"
 coords = "0_38_151_3_62"
 
+[[spawn]]
+obj = "obj.woodplank"
+coords = "0_38_151_26_22"

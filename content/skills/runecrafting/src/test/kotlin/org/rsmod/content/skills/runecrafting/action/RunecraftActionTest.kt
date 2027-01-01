@@ -9,6 +9,7 @@ import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
@@ -17,6 +18,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.random.GameRandom
@@ -26,9 +28,9 @@ import org.rsmod.api.table.runecrafting.RunecraftingRunesRow
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftAether
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftCombination
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftRune
+import org.rsmod.content.skills.runecrafting.altar.ComboEvents
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch.Tier
-import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouchStorageHook
 import org.rsmod.content.skills.runecrafting.giantPouchDegradeThreshold
 import org.rsmod.content.skills.runecrafting.largePouchDegradeThreshold
 import org.rsmod.content.skills.runecrafting.magicImbueActive
@@ -41,6 +43,8 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -65,6 +69,20 @@ class RunecraftActionTest {
         assertEquals(10, f.count(AIR))
         assertEquals(0, f.count(EssencePouch.DAEYALT_ESSENCE))
         assertEquals(75, f.fineXp())
+    }
+
+    @Test
+    fun `essence inside a pouch stays there when runes are crafted`() {
+        val f = Fixture()
+        f.give(Tier.Small.intactItem)
+        f.give(EssencePouch.PURE_ESSENCE)
+        EssencePouch.depositUpTo(f.player, Tier.Small, 3)
+        EssencePouch.setStoredEssenceType(f.player, Tier.Small, EssencePouch.PURE_ESSENCE)
+        f.air()
+        assertEquals(10, f.count(AIR))
+        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(3, EssencePouch.storedAmount(f.player, Tier.Small))
+        assertEquals(50, f.fineXp())
     }
 
     @Test
@@ -252,26 +270,61 @@ class RunecraftActionTest {
     }
 
     @Test
-    fun `banked pouch does not supply essence to the altar`() {
+    fun `carried and banked pouches do not supply essence to altars`() {
         val f = Fixture()
         val player = f.player
         val mediumPouch = checkNotNull(Tier.Medium.degradedItem)
         val essence = EssencePouch.PURE_ESSENCE
         f.give(Tier.Small.intactItem)
         f.run { bank[0] = InvObj(mediumPouch) }
+        EssencePouch.depositUpTo(player, Tier.Small, 3)
+        EssencePouch.setStoredEssenceType(player, Tier.Small, essence)
         EssencePouch.depositUpTo(player, Tier.Medium, 3)
         EssencePouch.setStoredEssenceType(player, Tier.Medium, essence)
 
-        assertEquals(0, EssencePouch.storedAmountForType(player, essence))
-        assertEquals(0, EssencePouch.removeStoredForType(player, essence, 3))
-        assertEquals(3, EssencePouch.storedAmount(player, Tier.Medium))
-        assertEquals(essence, EssencePouch.storedEssenceTypeName(player, Tier.Medium))
+        f.give("obj.waterrune")
+        f.give("obj.water_talisman")
+        val before = f.snapshot()
+        f.combo()
+        assertEquals(before, f.snapshot())
+        assertEquals(0, f.fineXp())
 
         f.give(essence)
         f.air()
         assertEquals(10, f.count(AIR))
         assertEquals(0, f.count(essence))
+        assertEquals(50, f.fineXp())
+        assertEquals(3, EssencePouch.storedAmount(player, Tier.Small))
         assertEquals(3, EssencePouch.storedAmount(player, Tier.Medium))
+        assertEquals(essence, EssencePouch.storedEssenceTypeName(player, Tier.Small))
+        assertEquals(essence, EssencePouch.storedEssenceTypeName(player, Tier.Medium))
+    }
+
+    @Test
+    fun `water talisman on the air altar keeps a plain tiara when essence is only stored`() {
+        val f = Fixture()
+        f.give(Tier.Small.intactItem)
+        EssencePouch.depositUpTo(f.player, Tier.Small, 3)
+        EssencePouch.setStoredEssenceType(f.player, Tier.Small, EssencePouch.PURE_ESSENCE)
+        f.give("obj.water_talisman")
+        f.give("obj.tiara")
+        val before = f.snapshot()
+        val events = EventBus()
+        with(ComboEvents(XP_MODS, RunecraftLootTracker())) {
+            ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
+        }
+        val altar = checkNotNull(ServerCacheManager.getObject("loc.air_altar"))
+        val talisman = checkNotNull(ServerCacheManager.getItem("obj.water_talisman"))
+        val loc = BoundLocInfo(f.player.coords, LocEntity(altar.id, 10, 0), 0, 1, 1, 0)
+
+        f.run {
+            val slot = inv.indices.first { inv[it]?.id == talisman.id }
+            assertTrue(events.publish(this, LocUEvents.Op(loc, loc, altar, talisman, slot)))
+        }
+
+        assertEquals(before, f.snapshot())
+        assertEquals(3, EssencePouch.storedAmount(f.player, Tier.Small))
+        assertEquals(0, f.fineXp())
     }
 
     @Test
@@ -408,7 +461,7 @@ class RunecraftActionTest {
             }
             val oldStorage = InvVirtualStorageHolder.instance
             RESTORED += { InvVirtualStorageHolder.instance = oldStorage }
-            with(InvTransactionsScript(PlayerItemStorage(setOf(EssencePouchStorageHook())))) {
+            with(InvTransactionsScript(PlayerItemStorage(emptySet()))) {
                 ScriptContext(EventBus(), CheatCommandMap(), EngineQueueCache()).startup()
             }
         }

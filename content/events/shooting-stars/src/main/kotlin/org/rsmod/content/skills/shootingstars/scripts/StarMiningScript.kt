@@ -166,9 +166,7 @@ constructor(
         player.attr[ALL_TIME_TOTAL_DUST] = (player.attr[ALL_TIME_TOTAL_DUST] ?: 0) + amount
         player.attr[SEEN_SHOOTING_STAR] = true
 
-        val baseXp =
-            if (player.members) ShootingStarStages.XP_MEMBERS else ShootingStarStages.XP_F2P
-        val xp = baseXp * xpMods.get(player, "stat.mining")
+        val xp = ShootingStarStages.STARDUST_XP * xpMods.get(player, "stat.mining")
         statAdvance("stat.mining", xp)
         spam("You manage to mine some stardust.")
         soundSynth("synth.mine_ore")

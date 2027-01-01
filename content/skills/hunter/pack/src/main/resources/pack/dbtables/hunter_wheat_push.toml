@@ -8,6 +8,7 @@ ticks = "INT"
 xp = "INT"
 seq = "SEQ"
 message = "STRING"
+affinity_seq = "SEQ"
 
 # UNVERIFIED: the lines and animations of the three on a normal world (Leagues captures only)
 [[dbrow.hunter_wheat_push_efficient]]
@@ -16,6 +17,7 @@ high = 100
 ticks = 5
 xp = 4
 seq = "seq.ii_human_walk_thru_wheat_fast"
+affinity_seq = "seq.ii_human_walk_thru_wheat_fast_affinity"
 message = "You use your strength to push through the wheat in the most efficient fashion."
 
 [[dbrow.hunter_wheat_push_normal]]
@@ -24,6 +26,7 @@ high = 256
 ticks = 7
 xp = 2
 seq = "seq.ii_human_walk_thru_wheat_mid_speed"
+affinity_seq = "seq.ii_human_walk_thru_wheat_mid_speed_affinity"
 message = "You use your strength to push through the wheat."
 
 [[dbrow.hunter_wheat_push_hard]]
@@ -32,4 +35,5 @@ high = 256
 ticks = 9
 xp = 0
 seq = "seq.ii_human_walk_thru_wheat_slowly"
+affinity_seq = "seq.ii_human_walk_thru_wheat_slowly_affinity"
 message = "You push through the wheat. It's hard work, though."

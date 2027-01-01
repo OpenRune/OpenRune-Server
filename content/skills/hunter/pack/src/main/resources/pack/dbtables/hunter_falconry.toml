@@ -1,0 +1,42 @@
+[[dbtable.hunter_falconry]]
+isServerOnly = true
+
+[columns]
+npc = "NPC"
+falcon = "NPC"
+level = "INT"
+xp = "INT"
+loot = "OBJ"
+low = "INT"
+high = "INT"
+fur = "OBJ"
+
+[[dbrow.hunter_falconry_spotted]]
+npc = "npc.huntingbeast_speedy"
+falcon = "npc.hunting_falcon_onspeedy"
+level = 43
+xp = 104
+loot = "obj.bones"
+low = 26
+high = 310
+fur = "obj.huntingbeast_speedy_fur"
+
+[[dbrow.hunter_falconry_dark]]
+npc = "npc.huntingbeast_silent"
+falcon = "npc.hunting_falcon_onsilent"
+level = 57
+xp = 132
+loot = "obj.bones"
+low = 0
+high = 253
+fur = "obj.huntingbeast_silent_fur"
+
+[[dbrow.hunter_falconry_dashing]]
+npc = "npc.huntingbeast_speedy2"
+falcon = "npc.hunting_falcon_onspeedy2"
+level = 69
+xp = 156
+loot = ["obj.bones", "obj.huntingbeast_speedy2_meat"]
+low = 0
+high = 205
+fur = "obj.huntingbeast_speedy2_fur"

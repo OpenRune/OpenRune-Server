@@ -1,5 +1,6 @@
 package org.rsmod.content.skills.runecrafting
 
+import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.entity.Player
@@ -18,6 +19,6 @@ internal var Player.colossalPouchDegradeThreshold by intVarBit("varbit.rcu_pouch
 
 internal var Player.magicImbueActive by intVarBit("varbit.magic_imbue_active")
 
-internal var Player.cordeliaPouchRepairUnlocked by intVarBit("varbit.cordelia_pouch_repair_unlocked")
+internal var Player.cordeliaPouchRepairUnlocked by boolVarBit("varbit.gotr_cordelia_repair_pouch")
 
 internal var Player.essenceMineTeleporter by intVarp("varp.essence_mine_teleporter")

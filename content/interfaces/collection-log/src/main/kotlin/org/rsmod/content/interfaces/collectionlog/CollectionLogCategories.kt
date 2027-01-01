@@ -12,6 +12,7 @@ internal data class CollectionLogCategory(
     val completedVarbit: VarBitType,
     val itemIds: Set<Int>,
     val countVarps: List<VarpServerType>,
+    val bestTimeVarps: List<VarpServerType?>,
 )
 
 internal object CollectionLogCategories {
@@ -88,6 +89,14 @@ internal object CollectionLogCategories {
             listOfNotNull(row.countVarp1, row.countVarp2, row.countVarp3).mapNotNull { varpId ->
                 ServerCacheManager.getVarp(varpId)
             }
-        return CollectionLogCategory(row.structId, completedVarbit, itemIds, countVarps)
+        val bestTimeVarps =
+            listOf(row.pbVarp1, row.pbVarp2).map { it?.let(ServerCacheManager::getVarp) }
+        return CollectionLogCategory(
+            row.structId,
+            completedVarbit,
+            itemIds,
+            countVarps,
+            bestTimeVarps,
+        )
     }
 }

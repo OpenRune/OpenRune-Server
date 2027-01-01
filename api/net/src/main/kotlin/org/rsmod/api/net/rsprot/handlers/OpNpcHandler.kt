@@ -56,6 +56,7 @@ constructor(
                 op = message.interactionOp,
                 hasOpTrigger = opTrigger,
                 hasApTrigger = apTrigger,
+                subop = message.subop,
             )
         val routeRequest = RouteRequestPathingEntity(npc.avatar, clientRequest = true)
 
@@ -63,7 +64,7 @@ constructor(
             return
         }
 
-        if (!npcInteractions.hasOp(npc, player.vars, message.interactionOp)) {
+        if (!npcInteractions.hasOp(npc, player.shownVars, message.interactionOp)) {
             logger.debug { "OpNpc invalid op blocked: op=${message.op}, npc=$npc" }
             return
         }

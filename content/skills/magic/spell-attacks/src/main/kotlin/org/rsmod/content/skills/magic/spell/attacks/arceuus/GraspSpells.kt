@@ -80,19 +80,26 @@ constructor(private val random: GameRandom, private val worldQueues: WorldQueueL
             cast(target, ProjAnim.fromBoundsToNpc(player.bounds(), target, -1, PROJANIM), attack)
         }
 
-        override suspend fun ProtectedAccess.attack(target: Player, attack: CombatAttack.Spell) {
-            cast(target, ProjAnim.fromBoundsToPlayer(player.bounds(), target, -1, PROJANIM), attack)
+        override suspend fun ProtectedAccess.attack(
+            target: Player,
+            attack: CombatAttack.Spell,
+            onCastAccepted: () -> Unit,
+        ) {
+            val proj = ProjAnim.fromBoundsToPlayer(player.bounds(), target, -1, PROJANIM)
+            cast(target, proj, attack, onCastAccepted)
         }
 
         private fun ProtectedAccess.cast(
             target: PathingEntity,
             proj: ProjAnim,
             attack: CombatAttack.Spell,
+            onCastAccepted: (() -> Unit)? = null,
         ) {
             val castResult = manager.attemptCast(this, attack)
             if (castResult.isFailure()) {
                 return
             }
+            onCastAccepted?.invoke()
 
             player.anim(GRASP_CAST_ANIM, priority = 6)
             spotanim(spell.cast)

@@ -6,8 +6,12 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcServerType
 import jakarta.inject.Inject
 import java.util.Locale
+import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
+import org.rsmod.api.config.refs.BaseParams
+import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.rollCount
+import org.rsmod.api.enums.NamedEnums.thieving_seed_nouns
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.interact.NpcEvents
@@ -54,6 +58,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -70,6 +75,7 @@ constructor(
     private val invisibleLevels: InvisibleLevels,
     private val clock: MapClock,
     private val config: ServerConfig,
+    private val worldQueues: WorldQueueList,
 ) : PluginScript() {
     private val restockingUntil = HashMap<CoordGrid, Int>()
     private var lootTrackerEventId = 0
@@ -301,10 +307,12 @@ constructor(
         val pouch = target.pouchObj
         if (pouch != null && inv.count(pouch) >= ThievingEquipment.pouchLimit(player)) {
             mes("You need to empty your coin pouches before you can continue pickpocketing.")
+            soundSynth(POUCH_LIMIT_SYNTH)
             return
         }
         val double = random.of(100) < ThievingEquipment.rogueDoubleChance(player)
-        val loot = rollPickpocketLoot(table, target, double)
+        val rolled = rollPickpocketLoot(table)
+        val loot = if (double) doublePickpocketLoot(rolled, target) else rolled.map { it.second }
         val subject = npc.visType.internalName
         if (!player.addLoot(inv, loot, commit = false) && player.skillNeedsSpace(THIEVING, subject)) {
             mes(NO_SPACE)
@@ -326,6 +334,12 @@ constructor(
         val awarded = awardLoot(loot, target.experience, source) ?: return
         awarded.loot.forEach { CollectionLog.grant(player, it.obj, it.count) }
         mes("You pick $owner's pocket.", ChatType.Spam)
+        // The message gives the count before the rogue bonus.
+        if (target.announceLoot) {
+            rolled.forEach { (_, it) ->
+                mes("You steal ${counted(it.obj, it.count)}.", ChatType.Spam)
+            }
+        }
         anim(PICKPOCKET_SEQ)
         trackPickpocketLoot(npc, awarded.loot)
         if (double) {
@@ -349,24 +363,25 @@ constructor(
     }
 
     private fun ProtectedAccess.rollPickpocketLoot(
-        table: ThievingDropTable,
-        target: ThievingPickpocketRow,
-        double: Boolean,
-    ): List<LootDrop> {
-        val loot = mutableListOf<LootDrop>()
-        for ((drop, obj) in player.rollDrops(table)) {
-            val rolled = LootDrop(obj, drop.rollCount(random))
-            loot +=
-                if (double && drop.clue == null) {
-                    rolled.doubled(target.pouchObj) {
-                        target.rogueBonusCoins ?: random.of(target.pouchCoins)
-                    }
-                } else {
-                    listOf(rolled)
-                }
+        table: ThievingDropTable
+    ): List<Pair<DropRollItem, LootDrop>> =
+        player.rollDrops(table).map { (drop, obj) ->
+            drop to LootDrop(obj, drop.rollCount(random))
         }
-        return loot
-    }
+
+    private fun ProtectedAccess.doublePickpocketLoot(
+        rolled: List<Pair<DropRollItem, LootDrop>>,
+        target: ThievingPickpocketRow,
+    ): List<LootDrop> =
+        rolled.flatMap { (drop, loot) ->
+            if (drop.clue == null) {
+                loot.doubled(target.pouchObj) {
+                    target.rogueBonusCoins ?: random.of(target.pouchCoins)
+                }
+            } else {
+                listOf(loot)
+            }
+        }
 
     private fun ProtectedAccess.trackPickpocketLoot(npc: Npc, loot: List<LootDrop>) {
         val eventId = nextLootTrackerEventId()
@@ -435,12 +450,22 @@ constructor(
         }
         if (tryDodgyNecklace()) return
         npc.say(target.caughtShout)
-        npc.facePlayer(player)
         try {
             stun(target.stunTicks)
             delay(1)
             spotanim(STUN_SPOTANIM, height = STUN_SPOTANIM_HEIGHT)
-            anim(STUN_BLOCK_SEQ)
+            player.combatPlayDefendAnim()
+            if (npc.isSlotAssigned && npc.hitpoints > 0) {
+                npc.facePlayer(player)
+                // TODO: catch animations for the targets the table does not select
+                val swings =
+                    target.attackOnCatch || npc.type.category in target.attackOnCatchCategories
+                if (swings) {
+                    npc.anim(npc.visType.param(BaseParams.attack_anim).gameval)
+                } else if (target.resetAnimOnCatch) {
+                    npc.resetAnim()
+                }
+            }
             soundSynth(STUN_SYNTH)
             queueHit(
                 source = npc,
@@ -451,8 +476,11 @@ constructor(
             delay(1)
             mes("You've been stunned!", ChatType.Spam)
         } finally {
-            if (npc.faceEntity.playerSlot == player.slotId) {
-                npc.resetFaceEntity()
+            val slot = player.slotId
+            worldQueues.add(1) {
+                if (npc.isSlotAssigned && npc.faceEntity.playerSlot == slot) {
+                    npc.resetFaceEntity()
+                }
             }
         }
     }
@@ -468,9 +496,17 @@ constructor(
         target.pocketName
             ?: pocketOwnerName(npc.visType.name, target.lowercaseName, target.properName)
 
+    private fun itemName(obj: String): String =
+        (ServerCacheManager.getItem(obj)?.name ?: obj).replaceFirstChar { it.lowercase() }
+
+    // Only seed and spore names are announced this way, so a plain "s" plural is enough.
+    private fun counted(obj: String, count: Int): String {
+        val announced = ServerCacheManager.getItem(obj)?.let { thieving_seed_nouns[it] }
+        return "$count ${announced ?: itemName(obj)}" + if (count > 1) "s" else ""
+    }
+
     private fun describe(obj: String, count: Int): String {
-        val name = ServerCacheManager.getItem(obj)?.name ?: obj
-        val lower = name.replaceFirstChar { it.lowercase() }
+        val lower = itemName(obj)
         if (count > 1) return "$count x $lower"
         val article = if (lower.first() in "aeiou") "an" else "a"
         return "$article $lower"
@@ -490,8 +526,8 @@ constructor(
         const val THIEVING_LOOT_SOURCE = 6
         const val STUN_SPOTANIM = "spotanim.stunned_thieving"
         const val STUN_SPOTANIM_HEIGHT = 124
-        const val STUN_BLOCK_SEQ = "seq.human_unarmedblock"
         const val STUN_SYNTH = "synth.stunned"
+        const val POUCH_LIMIT_SYNTH = "synth.pillory_wrong"
         const val FREEZE_TIMER = "timer.combat_freeze"
         const val COINS = "obj.coins"
         const val NO_SPACE = "You don't have enough inventory space."

@@ -1,7 +1,7 @@
 [[inventory]]
 isServerOnly = true
 id = "inv.contact_embalmer"
-name = "The Spice Is Right."
+name = "The Spice Is Right"
 
 scope = "Shared"
 stack = "Always"

@@ -31,6 +31,7 @@ public enum class WeaponCategory(public val id: Int, public val text: String) {
     PoweredStaff(24, "Powered Staff"),
     Bludgeon(27, "Bludgeon"),
     Bulwark(28, "Bulwark"),
+    Partisan(30, "Partisan"),
     Spellblade(22, "Spellblade");
 
     public companion object {
@@ -70,6 +71,7 @@ public enum class WeaponCategory(public val id: Int, public val text: String) {
                 PoweredStaff.id -> PoweredStaff
                 Bludgeon.id -> Bludgeon
                 Bulwark.id -> Bulwark
+                Partisan.id -> Partisan
                 Spellblade.id -> Spellblade
                 else -> null
             }

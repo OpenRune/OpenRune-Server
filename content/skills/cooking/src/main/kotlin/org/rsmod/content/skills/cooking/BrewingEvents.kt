@@ -1,7 +1,7 @@
 package org.rsmod.content.skills.cooking
 
 import jakarta.inject.Inject
-import kotlin.random.Random
+import kotlin.math.abs
 import org.rsmod.api.player.events.skilling.SkillingInput
 import org.rsmod.api.player.events.skilling.SkillingProduct
 import org.rsmod.api.player.events.skilling.SkillingProductSource
@@ -10,6 +10,7 @@ import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
 import org.rsmod.api.player.stat.cookingLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.script.onPlayerLogin
@@ -24,7 +25,10 @@ import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScript() {
+class BrewingEvents @Inject constructor(
+    private val clock: MapClock,
+    private val random: GameRandom,
+) : PluginScript() {
 
     private val ales = CookingAlesRow.all()
 
@@ -34,6 +38,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
     private data class Brewery(
         val vatVarbit: String,
         val barrelVarbit: String,
+        val stuffVarbit: String,
         val pintsDrawn: String,
         val pendingBatch: String,
         val readyTick: String,
@@ -43,6 +48,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         Brewery(
             "varbit.brewing_vat_varbit_1",
             "varbit.brewing_barrel_varbit_1",
+            "varbit.brew_hyper_yeast_brewery_1",
             "varp.brewing_pints_drawn_1",
             "varp.brewing_pending_batch_1",
             "varp.brewing_ready_tick_1",
@@ -50,6 +56,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         Brewery(
             "varbit.brewing_vat_varbit_2",
             "varbit.brewing_barrel_varbit_2",
+            "varbit.brew_hyper_yeast_brewery_2",
             "varp.brewing_pints_drawn_2",
             "varp.brewing_pending_batch_2",
             "varp.brewing_ready_tick_2",
@@ -57,6 +64,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         Brewery(
             "varbit.brewing_vat_varbit_3",
             "varbit.brewing_barrel_varbit_3",
+            "varbit.brew_hyper_yeast_brewery_3",
             "varp.brewing_pints_drawn_3",
             "varp.brewing_pending_batch_3",
             "varp.brewing_ready_tick_3",
@@ -64,6 +72,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         Brewery(
             "varbit.brewing_vat_varbit_4",
             "varbit.brewing_barrel_varbit_4",
+            "varbit.brew_hyper_yeast_brewery_4",
             "varp.brewing_pints_drawn_4",
             "varp.brewing_pending_batch_4",
             "varp.brewing_ready_tick_4",
@@ -118,7 +127,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
     override fun ScriptContext.startup() {
         vatChildLocs.forEach { vat ->
             onOpLoc1(vat) { handleVatClick(it.loc.id) }
-            onOpLocU(vat) { handleVatItemUse(it.loc.id, it.objType.internalName) }
+            onOpLocU(vat) { handleVatItemUse(it.loc.id, it.objType.internalName, it.invSlot) }
         }
 
         valveLocs.forEach { valve ->
@@ -135,11 +144,11 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         onPlayerSoftTimer(FERMENT_TIMER) { processBatches(player) }
     }
 
-    private suspend fun ProtectedAccess.handleVatItemUse(baseLocId: Int, obj: String) {
+    private suspend fun ProtectedAccess.handleVatItemUse(baseLocId: Int, obj: String, slot: Int) {
         when (obj) {
             "obj.bucket_water" -> addWater(baseLocId)
             "obj.barley_malt" -> addMalt(baseLocId)
-            "obj.brew_hyper_yeast" -> addTheStuff(baseLocId)
+            THE_STUFF -> addTheStuff(baseLocId, slot)
             "obj.ale_yeast" -> addYeast(baseLocId)
             else -> {
                 if (ales.any { it.ingredient.internalName == obj }) {
@@ -285,15 +294,23 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         mes("You add the ingredient to the vat.")
     }
 
-    private fun ProtectedAccess.addTheStuff(baseLocId: Int) {
-        val brewery = getBreweryFromVat(baseLocId)
-        val state = vars[brewery.vatVarbit]
-        val hasIngredients = state == 2 || ales.any { it.vatOffset == state }
-        if (!hasIngredients) {
+    private fun ProtectedAccess.addTheStuff(baseLocId: Int, slot: Int) {
+        val brewery = vatBaseToBrewery[baseLocId]?.let { breweries[it] }
+        if (brewery == null || vars[brewery.vatVarbit] != 2) {
+            // UNVERIFIED: message for refusing The stuff after the ale ingredient (wiki description).
             mes("There's nothing to add this to.")
             return
         }
-        invDel(inv, "obj.brew_hyper_yeast", 1)
+        if (vars[brewery.stuffVarbit] != 0) {
+            // UNVERIFIED: duplicate dose refusal message (wiki description).
+            mes("You've already added The stuff to this vat.")
+            return
+        }
+        if (!invDel(inv, THE_STUFF, slot = slot).success) {
+            return
+        }
+        vars[brewery.stuffVarbit] = 1
+        // UNVERIFIED: exact dose success message (existing server text).
         mes("You add the secret ingredient to the vat.")
     }
 
@@ -324,9 +341,12 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
             return
         }
 
+        // Negative offsets carry a dose without changing the meaning of old pending batches.
+        val treated = vars[brewery.stuffVarbit] != 0
+        vars[brewery.pendingBatch] = if (treated) -recipe.barrelOffset else recipe.barrelOffset
+        vars[brewery.stuffVarbit] = 0
         vars[brewery.vatVarbit] = 0
         vars[brewery.barrelVarbit] = FERMENTING
-        vars[brewery.pendingBatch] = recipe.barrelOffset
         vars[brewery.readyTick] = epochTickOffset + clock.cycle + FERMENT_TICKS
         processBatches(player)
         mes("You turn the valve and the brew transfers to the barrel to ferment.")
@@ -336,8 +356,8 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         val now = epochTickOffset + clock.cycle
         var next = Int.MAX_VALUE
         for (brewery in breweries) {
-            val normal = player.vars[brewery.pendingBatch]
-            if (normal == 0) continue
+            val batch = player.vars[brewery.pendingBatch]
+            if (batch == 0) continue
 
             val remaining = player.vars[brewery.readyTick] - now
             if (remaining > FERMENT_TICKS) {
@@ -350,7 +370,9 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
                 continue
             }
 
-            val result = if (Random.nextInt(100) < 5) normal + 1 else normal
+            val normal = abs(batch)
+            val matureChance = if (batch < 0) 64 else 5
+            val result = if (random.of(100) < matureChance) normal + MATURE_OFFSET else normal
             VarPlayerIntMapSetter.set(player, brewery.barrelVarbit, result)
             VarPlayerIntMapSetter.set(player, brewery.pendingBatch, 0)
             VarPlayerIntMapSetter.set(player, brewery.readyTick, 0)
@@ -386,7 +408,7 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
         }
 
         val normal = ales.firstOrNull { it.barrelOffset == state }
-        val mature = ales.firstOrNull { it.barrelOffset + 1 == state }
+        val mature = ales.firstOrNull { it.barrelOffset + MATURE_OFFSET == state }
         val recipe = normal ?: mature
 
         if (recipe == null) {
@@ -439,11 +461,13 @@ class BrewingEvents @Inject constructor(private val clock: MapClock) : PluginScr
     }
 
     private companion object {
+        const val THE_STUFF = "obj.brew_hyper_yeast"
         const val BEER_GLASS = "obj.beer_glass"
         const val CALQUAT_KEG = "obj.calquat_fruit_keg_empty"
         const val BARREL_PINTS = 8
         const val KEG_PINTS = 4
         const val FERMENTING = 2
+        const val MATURE_OFFSET = 128
         const val FERMENT_TIMER = "timer.brewing_ferment"
         const val FERMENT_TICKS = 50
         const val GAME_TICK_MILLIS = 600L

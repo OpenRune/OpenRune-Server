@@ -89,6 +89,8 @@ class ErnestTheChickenInteractionTest {
         f.talk()
         f.finish()
         f.assertReward(501)
+        assertEquals(InvObj("obj.coins", 501), f.player.inv[0])
+        assertEquals(InvObj(LAMP, 1), f.player.inv[1])
         assertEquals(0, f.player.inv.freeSpace())
 
         f.talk()
@@ -96,13 +98,19 @@ class ErnestTheChickenInteractionTest {
         f.assertReward(501)
     }
 
-    @Test fun `a full inventory can receive the reward after handing in all three parts`() {
+    @Test fun `handing in all parts frees slots for coins then lamp without changing the scroll`() {
         val f = Fixture(partsReceived = false)
         f.fillInventory()
-        Parts.forEachIndexed { slot, part -> f.player.inv[slot] = InvObj(part, 1) }
+        for ((slot, part) in listOf(3, 5, 6).zip(Parts)) {
+            f.player.inv[slot] = InvObj(part, 1)
+        }
         f.talk()
         f.finish()
         f.assertReward(500)
+        assertEquals(InvObj("obj.coins", 500), f.player.inv[3])
+        assertEquals(InvObj(LAMP, 1), f.player.inv[5])
+        f.assertScrollText("component.questscroll:quest_reward2", "An Antique Lamp")
+        f.assertScrollText("component.questscroll:quest_reward3", "500 Coins")
         assertEquals(25, f.player.inv.count("obj.bronze_dagger"))
         Parts.forEach { assertEquals(0, f.player.inv.count(it)) }
 
@@ -326,6 +334,14 @@ class ErnestTheChickenInteractionTest {
             assertEquals(1, player.vars["varbit.quests_completed_count"])
             assertEquals(coins, player.inv.count("obj.coins"))
             assertEquals(1, player.inv.count(LAMP))
+        }
+
+        fun assertScrollText(component: String, text: String) {
+            val target = ServerCacheManager.fromComponent(component)
+            val packet = client.messages.filterIsInstance<IfSetText>().lastOrNull {
+                it.interfaceId == target.interfaceId && it.componentId == target.component
+            }
+            assertEquals(text, packet?.text)
         }
 
         fun assertMessageBox(text: String) {

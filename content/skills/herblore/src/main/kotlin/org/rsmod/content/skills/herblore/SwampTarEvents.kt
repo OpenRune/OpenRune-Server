@@ -68,7 +68,7 @@ class SwampTarEvents : PluginScript() {
                 skill = "stat.herblore",
                 item = recipe.finishedTar.internalName,
                 count = SWAMP_TAR_PER_BATCH,
-                experience = recipe.xp.toDouble(),
+                experience = recipe.xp / 10.0,
                 source = SkillingProductSource.SwampTar(recipe),
                 inputs =
                     listOf(

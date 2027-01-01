@@ -387,8 +387,8 @@ constructor(
         captureClient.queue(opNpcHandler, message)
     }
 
-    public fun Player.opNpc3(npc: Npc, controlKey: Boolean = false) {
-        val message = OpNpcV2(npc.slotId, controlKey, op = 3, subop = 0)
+    public fun Player.opNpc3(npc: Npc, controlKey: Boolean = false, subop: Int = 0) {
+        val message = OpNpcV2(npc.slotId, controlKey, op = 3, subop = subop)
         captureClient.queue(opNpcHandler, message)
     }
 

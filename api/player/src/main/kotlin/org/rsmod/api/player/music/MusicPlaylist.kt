@@ -27,6 +27,8 @@ public value class MusicPlaylist(public val packed: Int) {
         return MusicPlaylist(nextPosition, nextCycleCount, shuffleSeed)
     }
 
+    public fun fromFirst(): MusicPlaylist = MusicPlaylist(0, cycleCount, shuffleSeed)
+
     public fun getShuffledTrack(tracks: List<Music>): Music {
         val shuffled = toShuffledList(tracks)
         return shuffled[position]

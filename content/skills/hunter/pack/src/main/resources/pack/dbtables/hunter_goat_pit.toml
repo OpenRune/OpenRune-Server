@@ -1,0 +1,23 @@
+[[dbtable.hunter_goat_pit]]
+isServerOnly = true
+
+[columns]
+level = "INT"
+pet_rate = "INT"
+prod_xp_tenths = "INT"
+lure_xp_tenths = "INT"
+push_tiles = "INT"
+goat_respawn_ticks = "INT"
+loot_source = "INT"
+
+[[dbrow.hunter_goat_pit]]
+level = 60
+pet_rate = 40000
+prod_xp_tenths = 200
+lure_xp_tenths = 100
+# UNVERIFIED: how far a prod drives a goat (recorded on a sheep of Sheep Herder)
+push_tiles = 4
+# UNVERIFIED: how soon a goat returns (guess)
+goat_respawn_ticks = 10
+# UNVERIFIED: the loot tracker's source (its name in enum 4976)
+loot_source = 137

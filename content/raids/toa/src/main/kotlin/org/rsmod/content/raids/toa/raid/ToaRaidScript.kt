@@ -18,6 +18,7 @@ import org.rsmod.content.raids.toa.party.ToaPartyManager
 import org.rsmod.content.raids.toa.party.ToaPartyManager.currentParty
 import org.rsmod.content.raids.toa.raid.ToaRaidManager.currentRaid
 import org.rsmod.content.raids.toa.raid.ToaRaidManager.toaController
+import org.rsmod.content.raids.toa.raid.ToaRewardChest.rewardChest
 import org.rsmod.content.raids.toa.raid.encounter.MainHallEncounter
 import org.rsmod.content.raids.toa.raid.encounter.ToaBossEncounter
 import org.rsmod.content.raids.toa.raid.encounter.ToaStage
@@ -84,6 +85,7 @@ constructor(
 
     private suspend fun ProtectedAccess.raidEntrance() {
         arriveDelay()
+        if (player.currentParty != null && !acceptsLosingRewards()) return
 
         val party = player.currentParty
         if (party == null) {
@@ -127,6 +129,19 @@ constructor(
 
         mes("You enter the Tombs of Amascut (${raid.settings.mode} Mode)...")
         travel(hall, fromLobby = true)
+    }
+
+    private suspend fun ProtectedAccess.acceptsLosingRewards(): Boolean {
+        if (player.rewardChest.isEmpty()) return true
+        // UNVERIFIED: this text is from a Leagues world, and no recording shows what follows it.
+        mesbox(UNCOLLECTED_REWARDS)
+        return choice2(
+            "Enter and lose my rewards.",
+            true,
+            "Stay and claim them first.",
+            false,
+            title = "Enter the Tombs of Amascut?",
+        )
     }
 
     private suspend fun ProtectedAccess.pathDoor(path: ToaPath, quick: Boolean) {
@@ -337,6 +352,10 @@ constructor(
         const val BARRIER_STEP = 2
 
         const val CRYSTAL_AP_RANGE = 3
+        const val UNCOLLECTED_REWARDS =
+            "A nearby chest contains some uncollected rewards. You should retrieve them before " +
+                "re-entering the Tombs of Amascut. If you enter without retrieving them, they " +
+                "will be destroyed."
 
         val TELEPORT_CRYSTALS =
             listOf(

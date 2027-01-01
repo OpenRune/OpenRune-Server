@@ -3,6 +3,10 @@ stealing_valuables_house_lavinia = 32301
 stealing_valuables_house_victor = 32302
 stealing_valuables_house_caius = 32303
 
+[gamevals.enum]
+colosseum_glory_titles = 5316
+colosseum_glory_ranks = 54800
+
 [gamevals.dbtable]
 stealing_valuables_house = 54800
 

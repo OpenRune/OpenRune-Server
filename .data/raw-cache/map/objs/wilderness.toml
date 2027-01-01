@@ -1098,3 +1098,6 @@ coords = "0_50_59_18_36"
 
 ## Wilderness areas with lava in them End
 
+[[spawn]]
+obj = "obj.iron_med_helm"
+coords = "0_49_57_43_36"

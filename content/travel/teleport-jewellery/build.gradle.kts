@@ -15,5 +15,7 @@ dependencies {
     implementation(projects.engine.game)
     implementation(projects.engine.map)
     implementation(projects.engine.utilsBits)
+    integrationImplementation(projects.api.invStorage)
+    integrationImplementation(projects.api.invtx)
     integrationImplementation(projects.engine.utilsBits)
 }

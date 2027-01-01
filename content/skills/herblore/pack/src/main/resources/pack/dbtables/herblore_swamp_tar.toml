@@ -8,35 +8,35 @@ defaultCategory = "Swamp Tar"
 [[dbrow.herblore_guam_tar]]
 input = "obj.guam_leaf"
 statReq = ["stat.herblore", 19]
-xp = 30
+xp = 300
 output = "obj.salamander_tar_green"
 
 [[dbrow.herblore_ground_guam_tar]]
 input = "obj.ground_guam"
 statReq = ["stat.herblore", 19]
-xp = 30
+xp = 300
 output = "obj.salamander_tar_green"
 
 [[dbrow.herblore_marrentill_tar]]
 input = "obj.marentill"
 statReq = ["stat.herblore", 31]
-xp = 42
+xp = 425
 output = "obj.salamander_tar_orange"
 
 [[dbrow.herblore_tarromin_tar]]
 input = "obj.tarromin"
 statReq = ["stat.herblore", 39]
-xp = 55
+xp = 550
 output = "obj.salamander_tar_red"
 
 [[dbrow.herblore_harralander_tar]]
 input = "obj.harralander"
 statReq = ["stat.herblore", 44]
-xp = 72
+xp = 725
 output = "obj.salamander_tar_black"
 
 [[dbrow.herblore_irit_tar]]
 input = "obj.irit_leaf"
 statReq = ["stat.herblore", 55]
-xp = 85
+xp = 850
 output = "obj.salamander_tar_mountain"

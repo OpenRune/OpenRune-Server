@@ -1,0 +1,9 @@
+[[bas]]
+isServerOnly = true
+id = "bas.monkeybars"
+readyAnim = "seq.human_monkeybars_ready"
+turnOnSpot = "seq.human_monkeybars_ready"
+walkForward = "seq.human_monkeybars_walk"
+walkBack = "seq.human_monkeybars_ready"
+walkLeft = "seq.human_monkeybars_ready"
+walkRight = "seq.human_monkeybars_ready"

@@ -12,22 +12,25 @@ import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.BossPluginScript
 import org.rsmod.api.bosses.runtime.bossProjectile
-import org.rsmod.api.bosses.runtime.suppressAttacks
-import org.rsmod.api.bosses.spec.Effect
+import org.rsmod.api.bosses.runtime.encounter
+import org.rsmod.api.bosses.runtime.forceNext
 import org.rsmod.api.combat.commons.CombatEffects
 import org.rsmod.api.config.refs.done.hitmark_groups
+import org.rsmod.api.mechanics.toxins.impl.PlayerBleed
 import org.rsmod.api.npc.heal
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
-import org.rsmod.api.player.events.PlayerHitEvents
+import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.lockOverheads
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onNpcHit
+import org.rsmod.api.script.onNpcQueueWithArgs
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
@@ -59,25 +62,28 @@ constructor(
     private val arenaBarrier = IdentityHashMap<Npc, List<LocInfo>>()
 
     override fun ScriptContext.startup() {
-        BossCombat.register(this, spec, deps, onModifyHit = { scaleStatsToHp(npc) })
-        registerHeadGaze()
-        registerDash()
+        BossCombat.register(this, spec, deps, onModifyHit = { VardorvisScaling.apply(npc) })
+        deps.extensionRegistry.register(AFTER_MELEE) { _, npc, target, _ -> afterMelee(npc, target) }
+        deps.extensionRegistry.register(DASH) { _, npc, target, _ -> runDash(npc, target) }
         deps.extensionRegistry.register(AXES) { _, npc, _, _ -> spawnAxeSet(npc) }
         deps.extensionRegistry.register(STRANGLE) { _, npc, target, _ -> beginStrangle(npc, target) }
+
+        onNpcQueueWithArgs<HeadGaze>(HEAD_IMPACT_QUEUE) { headImpact(npc, it.args) }
 
         val bossIds = spec.npcTypes.mapNotNullTo(mutableSetOf()) { it.npcId() }
         val vardorvisType = ServerCacheManager.getNpc("npc.vardorvis")
 
         onEvent<NpcStateEvents.Create> {
             if (npc.type.id in bossIds) {
-                resetStats(npc)
+                VardorvisScaling.apply(npc)
                 npc.defaultMoveSpeed = MoveSpeed.Run
                 npc.anim(SPAWN_SEQ)
+                openArenaExit(npc.spawnCoords)
             }
         }
         onEvent<NpcStateEvents.Respawn> {
             if (npc.type.id in bossIds) {
-                resetStats(npc)
+                VardorvisScaling.apply(npc)
                 npc.defaultMoveSpeed = MoveSpeed.Run
                 npc.anim(SPAWN_SEQ)
                 dropArenaBarrier(npc)
@@ -92,22 +98,21 @@ constructor(
                 if (npc.hitpoints > 0) {
                     if (npc !in arenaBarrier) {
                         raiseArenaBarrier(npc)
-                        scheduleFirstAxes(npc)
+                        scheduleSpecials(npc)
                     }
                 } else {
-                    if (isAwakened(npc)) npc.respawns = false
                     deps.worldQueues.add(BARRIER_DEATH_DELAY) { dropArenaBarrier(npc, animated = true) }
                 }
             }
         }
-
-        onEvent<PlayerHitEvents.Impact> { lifestealOnImpact(bossIds, this) }
     }
 
     private fun raiseArenaBarrier(npc: Npc) {
         if (npc in arenaBarrier) return
         val centre = npc.spawnCoords
         sealArenaExit(centre)
+        soundInArena(npc, ARENA_CLOSE_SYNTH)
+        soundInArena(npc, ARENA_BARRIER_RISE_SYNTH)
         val locs = mutableListOf<LocInfo>()
         for (dx in ARENA_WEST_DX..ARENA_EAST_DX) {
             for (dz in ARENA_SOUTH_DZ..ARENA_NORTH_DZ) {
@@ -141,7 +146,7 @@ constructor(
         addBarrierLoc(centre.translate(ARENA_EXIT_DX, ARENA_EXIT_DZ), ARENA_EXIT_SEALED)
     }
 
-    private fun restoreArenaExit(centre: CoordGrid) {
+    private fun openArenaExit(centre: CoordGrid) {
         addBarrierLoc(centre.translate(ARENA_EXIT_DX, ARENA_EXIT_DZ), ARENA_EXIT_OPEN)
     }
 
@@ -171,7 +176,7 @@ constructor(
     private fun dropArenaBarrier(npc: Npc, animated: Boolean = false) {
         val locs = arenaBarrier.remove(npc) ?: return
         val centre = npc.spawnCoords
-        restoreArenaExit(centre)
+        openArenaExit(centre)
         locs.forEach { loc ->
             if (animated) {
                 addBarrierLoc(loc.coords, ARENA_BARRIER_MASK_CLEARED)
@@ -183,49 +188,56 @@ constructor(
         }
     }
 
-    private fun lifestealOnImpact(bossIds: Set<Int>, event: PlayerHitEvents.Impact) {
-        val hit = event.hit
-        if (!hit.isFromNpc || hit.damage <= 0) return
-        val source = hit.resolveNpcSource(npcList) ?: return
-        if (source.type.id !in bossIds) return
-        source.heal(hit.damage / 2, showHitsplat = true)
+    private fun afterMelee(npc: Npc, target: Player) {
+        if (npc.vars["varn.vardorvis_strangle_end"] == deps.mapClock.cycle) npc.anim(ENTANGLE_END_SEQ)
+        if (npc.hpFraction() >= VardorvisPace.SPECIALS_HP || !target.isValidTarget()) return
+        val now = deps.mapClock.cycle
+        when {
+            now >= npc.vars["varn.vardorvis_next_head_gaze"] -> gaze(npc, target)
+            canPlanStrangle(npc, now) && deps.random.randomBoolean(STRANGLE_CHANCE) -> {
+                npc.vars["varn.vardorvis_next_axes"] = Int.MAX_VALUE
+                deps.forceNext(npc, STRANGLE)
+            }
+        }
     }
 
-    private fun registerHeadGaze() {
-        deps.extensionRegistry.register(MAYBE_HEAD_GAZE) { _, npc, target, _ ->
-            val now = deps.mapClock.cycle
-            val ready = now >= npc.vars["varn.vardorvis_next_head_gaze"]
-            val inRange =
-                target.isValidTarget() &&
-                    target.coords.chebyshevDistance(npc.coords) <= HEAD_GAZE_RANGE
-            val belowHp = npc.hitpoints in 1 until HEAD_GAZE_HP_THRESHOLD
-            if (ready && inRange && belowHp) {
-                npc.vars["varn.vardorvis_next_head_gaze"] =
-                    now + HEAD_GAZE_MIN_INTERVAL + deps.random.of(HEAD_GAZE_INTERVAL_SPREAD)
-                deps.worldQueues.add(HEAD_GAZE_LAUNCH_DELAY) {
-                    if (npc.isSlotAssigned && npc.hitpoints > 0 && target.isValidTarget()) {
-                        fireHeadGaze(npc, target)
-                    }
+    private fun canPlanStrangle(npc: Npc, now: Int): Boolean =
+        now >= npc.vars["varn.vardorvis_strangle_ready_at"] &&
+            now >= npc.vars["varn.vardorvis_last_axes"] + STRANGLE_AXE_GAP &&
+            now + ATTACK_RATE < npc.vars["varn.vardorvis_next_dash"]
+
+    private fun gaze(npc: Npc, target: Player) {
+        val hp = npc.hpFraction()
+        val awakened = isAwakened(npc)
+        npc.vars["varn.vardorvis_next_head_gaze"] =
+            deps.mapClock.cycle + deps.random.of(VardorvisPace.headGazeInterval(hp, awakened))
+        target.mes(HEAD_GAZE_MESSAGE)
+        val style = if (awakened && deps.random.randomBoolean()) HeadStyle.Magic else HeadStyle.Ranged
+        fireHeadGaze(npc, target, style, HEAD_GAZE_FLIGHT_TICKS)
+        if (awakened && hp < VardorvisPace.SECOND_HEAD_HP) {
+            deps.worldQueues.add(1) {
+                if (npc.isSlotAssigned && npc.hitpoints > 0 && target.isValidTarget()) {
+                    // World queues run before npcs, which count this tick as well.
+                    fireHeadGaze(npc, target, style.other(), HEAD_GAZE_FLIGHT_TICKS + 1)
                 }
             }
         }
     }
 
-    private fun fireHeadGaze(npc: Npc, target: Player) {
+    private fun fireHeadGaze(npc: Npc, target: Player, style: HeadStyle, impactIn: Int) {
         val headTile = pickTentacleTile(npc)
-
-        target.mes(HEAD_GAZE_MESSAGE)
 
         val tentacleType = ServerCacheManager.getNpc(HEAD_TENTACLE_NPC)!!
         val tentacle = Npc(tentacleType, headTile)
         tentacle.mode = NpcMode.None
         deps.npcRepo.add(tentacle, HEAD_TENTACLE_TICKS)
-        tentacle.spotanim(HEAD_SCREAM_SPOTANIM)
+        tentacle.spotanim(style.scream)
         tentacle.facePlayer(target)
+        target.soundSynth(style.synth)
 
         val proj =
             deps.bossProjectile(
-                spotanim = HEAD_PROJECTILE_SPOTANIM.asRSCM(RSCMType.SPOTANIM),
+                spotanim = style.projectile.asRSCM(RSCMType.SPOTANIM),
                 src = headTile,
                 target = target.coords,
                 startHeight = HEAD_PROJ_START_HEIGHT,
@@ -233,44 +245,47 @@ constructor(
                 delay = HEAD_PROJ_START_DELAY,
                 travel = HEAD_PROJ_TRAVEL,
                 curve = HEAD_PROJ_ANGLE,
-                homing = target, // OSRS head-gaze projectile tracks the player
+                homing = target,
             )
+        target.spotanim(style.impact, delay = proj.clientCycles, height = HEAD_IMPACT_HEIGHT, slot = 2)
+        target.soundSynth(HEAD_IMPACT_SYNTH, delay = proj.clientCycles)
 
-        target.spotanim(
-            HEAD_IMPACT_SPOTANIM,
-            delay = proj.clientCycles,
-            height = HEAD_IMPACT_HEIGHT,
-            slot = 2,
-        )
-
-        val damage = deps.random.of(HEAD_GAZE_MAX_HIT + 1)
-        target.queueHit(npc, HEAD_GAZE_FLIGHT_TICKS, HitType.Ranged, damage, deps.playerHitModifier)
-
-        deps.worldQueues.add(HEAD_GAZE_FLIGHT_TICKS) {
-            val prayed = target.vars[PROTECT_FROM_MISSILES] != 0
-            if (target.hitpoints > 0 && !prayed) {
-                target.mes(HEAD_GAZE_LOCKOUT_MESSAGE)
-                target.lockOverheads(HEAD_GAZE_LOCKOUT_TICKS)
-                CombatEffects.statDrain(target, listOf("stat.prayer"), HEAD_GAZE_PRAYER_DRAIN)
-            }
-        }
+        npc.queue(HEAD_IMPACT_QUEUE, impactIn, HeadGaze(target, style))
     }
 
-    private fun scheduleFirstAxes(npc: Npc) {
-        val firstAxes = deps.mapClock.cycle + AXE_FIRST_DELAY
-        npc.vars["varn.vardorvis_next_axes"] = firstAxes
-        // The opening set is always axes, never a strangle.
-        npc.vars["varn.vardorvis_strangle_ready_at"] = firstAxes + 1
+    private fun headImpact(npc: Npc, gaze: HeadGaze) {
+        val target = gaze.target
+        if (!npc.canStrike(target) || target.vars[gaze.style.prayer] != 0) return
+        npc.vars["varn.dt2_imperfect_kill"] = 1
+        target.mes(HEAD_GAZE_LOCKOUT_MESSAGE)
+        target.lockOverheads(HEAD_GAZE_LOCKOUT_TICKS)
+        CombatEffects.statDrain(target, listOf("stat.prayer"), HEAD_GAZE_PRAYER_DRAIN)
+        val damage = deps.random.of(HEAD_GAZE_DAMAGE)
+        target.queueHit(npc, HEAD_GAZE_HIT_DELAY, HitType.Typeless, damage, deps.playerHitModifier)
+    }
+
+    private fun scheduleSpecials(npc: Npc) {
+        val now = deps.mapClock.cycle
+        val awakened = isAwakened(npc)
+        npc.vars["varn.vardorvis_next_axes"] =
+            now + 1 + VardorvisPace.axeInterval(npc.hpFraction(), awakened)
+        npc.vars["varn.vardorvis_next_dash"] = now + VardorvisPace.dashInterval(awakened)
+        npc.vars["varn.vardorvis_next_head_gaze"] = now + deps.random.of(HEAD_GAZE_FIRST_TICKS)
     }
 
     private fun spawnAxeSet(npc: Npc) {
         if (npc !in arenaBarrier || npc.hitpoints <= 0 || !npc.isSlotAssigned) return
 
         val awakened = isAwakened(npc)
+        val hp = npc.hpFraction()
+        val now = deps.mapClock.cycle
+        npc.vars["varn.vardorvis_last_axes"] = now
+        npc.vars["varn.vardorvis_next_axes"] = now + VardorvisPace.axeInterval(hp, awakened)
         val count =
-            VardorvisAxes.count(npc.hitpoints, awakened) { deps.random.randomBoolean(AXE_EXTRA_CHANCE) }
+            VardorvisAxes.count(hp, awakened) { deps.random.of(AXE_EXTRA_OUT_OF) < AXE_EXTRA_CHANCE }
         val centre = npc.spawnCoords
         val anchors = pickAnchors(count)
+        soundInArena(npc, AXE_SPAWN_SYNTH)
 
         val tendrils = anchors.mapNotNull { anchor -> spawnTendril(centre, anchor)?.let { anchor to it } }
         deps.worldQueues.add(AXE_WINDUP_ANIM_DELAY) {
@@ -287,16 +302,38 @@ constructor(
     }
 
     private fun beginStrangle(npc: Npc, target: Player) {
-        deps.suppressAttacks(npc, STRANGLE_SUPPRESS_TICKS)
+        val now = deps.mapClock.cycle
+        val awakened = isAwakened(npc)
+        val spores = (STRANGLE_SPORES + npc.vars["varn.vardorvis_strangles"]).coerceAtMost(STRANGLE_MAX_SPORES)
+        npc.vars["varn.vardorvis_strangles"] += 1
+        npc.vars["varn.vardorvis_strangle_ready_at"] = now + STRANGLE_MIN_GAP
+        for (next in listOf("varn.vardorvis_next_dash", "varn.vardorvis_next_head_gaze")) {
+            npc.vars[next] = maxOf(npc.vars[next], now + STRANGLE_LULL)
+        }
+        if (awakened) deps.encounter(npc).nextAttackTick = now + STRANGLE_NEXT_ATTACK_AWAKENED
+
         npc.anim(ENTANGLE_START_SEQ)
+        target.soundSynth(ENTANGLE_START_SYNTH)
         deps.worldQueues.add(STRANGLE_TELEGRAPH) {
-            if (npc.isSlotAssigned && npc.hitpoints > 0 && target.isValidTarget()) {
-                npc.anim(ENTANGLE_LOOP_SEQ)
-                strangle.beginStrangle(target) {
-                    if (npc.isSlotAssigned) npc.anim(ENTANGLE_END_SEQ)
-                }
+            if (!npc.isSlotAssigned || npc.hitpoints <= 0) return@add
+            if (!npc.canStrike(target)) {
+                resumeAxes(npc)
+                return@add
+            }
+            npc.anim(ENTANGLE_LOOP_SEQ)
+            val window = if (awakened) STRANGLE_WINDOW_AWAKENED else STRANGLE_WINDOW
+            strangle.beginStrangle(npc, target, spores, window) { escaped ->
+                if (!npc.isSlotAssigned) return@beginStrangle
+                npc.anim(ENTANGLE_END_SEQ)
+                npc.vars["varn.vardorvis_strangle_end"] = deps.mapClock.cycle
+                if (!escaped) npc.vars["varn.dt2_imperfect_kill"] = 1
+                resumeAxes(npc)
             }
         }
+    }
+
+    private fun resumeAxes(npc: Npc) {
+        npc.vars["varn.vardorvis_next_axes"] = deps.mapClock.cycle + STRANGLE_AXE_RESUME
     }
 
     private fun pickAnchors(count: Int): List<VardorvisAxes.Anchor> {
@@ -356,7 +393,7 @@ constructor(
         VardorvisAxes.TRAVEL_STEPS.forEachIndexed { i, advance ->
             val legFrom = from
             val legTo = clampToArena(centre, from.translate(anchor.hx * advance, anchor.hz * advance))
-            deps.worldQueues.add(AXE_STEP_BASE_DELAY + i) { // 2, 3, 4, 5
+            deps.worldQueues.add(AXE_STEP_BASE_DELAY + i) {
                 if (axe.isSlotAssigned && npc.hitpoints > 0) {
                     glideAxe(axe, legFrom, legTo, anchor.bearing)
                     axe.anim(AXE_TRAVEL_SEQ) // dump re-issues the spin every tick
@@ -402,59 +439,58 @@ constructor(
             if (!box.contains(player.coords.x, player.coords.z)) continue
             if (!struck.add(player)) continue
 
-            val max = if (awakened) AXE_MAX_HIT_AWAKENED else AXE_MAX_HIT
-            var damage = deps.random.of(max + 1)
-            if (player.vars[PROTECT_FROM_MELEE] != 0) damage /= 2
-            player.queueHit(npc, HIT_DELAY, HitType.Melee, damage, deps.playerHitModifier)
+            val damage = deps.random.of(if (awakened) AXE_DAMAGE_AWAKENED else AXE_DAMAGE)
+            player.queueHit(
+                npc,
+                HIT_DELAY,
+                HitType.Melee,
+                damage,
+                deps.playerHitModifier,
+                penetration = AXE_PRAYER_PENETRATION,
+            )
+            npc.vars["varn.dt2_imperfect_kill"] = 1
             if (bleed) applyAxeBleed(npc, player, awakened)
         }
     }
 
     private fun applyAxeBleed(npc: Npc, player: Player, awakened: Boolean) {
         val amount = if (awakened) AXE_BLEED_DAMAGE_AWAKENED else AXE_BLEED_DAMAGE
-        for (hit in 1..AXE_BLEED_HITS) {
-            deps.worldQueues.add(hit * AXE_BLEED_INTERVAL) {
-                if (player.hitpoints > 0) {
-                    player.queueHit(
-                        npc,
-                        HIT_DELAY,
-                        HitType.Typeless,
-                        amount,
-                        deps.playerHitModifier,
-                        hitmark = hitmark_groups.bleed,
-                    )
-                }
+        val bleed = VardorvisBleed(deps.mapClock.cycle, player.coords)
+        val tick = { target: Player ->
+            if (bleed.isDue(deps.mapClock.cycle, target.coords)) {
+                target.queueHit(HIT_DELAY, HitType.Typeless, amount, NoopPlayerHitModifier, hitmark_groups.bleed)
             }
         }
-    }
-
-    private fun registerDash() {
-        deps.extensionRegistry.register(DASH) { _, npc, target, _ ->
-            if (npc.hitpoints > 0 && target.isValidTarget()) {
-                runDash(npc, target)
-            }
-        }
+        player.mes(AXE_BLEED_MESSAGE)
+        player.soundSynth(AXE_BLEED_SYNTH)
+        PlayerBleed.apply(
+            owner = npc,
+            player = player,
+            duration = VardorvisBleed.DURATION,
+            stillInterval = 1,
+            onApply = tick,
+            onStill = tick,
+            onMoving = tick,
+        )
     }
 
     private fun runDash(npc: Npc, target: Player) {
+        val now = deps.mapClock.cycle
         val awakened = isAwakened(npc)
-        val darts = VardorvisDash.count(npc.hitpoints)
-
+        val darts = VardorvisDash.count(npc.hpFraction())
         val plan = VardorvisDash.plan(darts, deps.random::of)
+        npc.vars["varn.vardorvis_next_dash"] = now + VardorvisPace.dashInterval(awakened)
+        deps.encounter(npc).nextAttackTick = now + darts
 
         npc.ignoreCombatInteractions = true
         npc.clearFacingLock()
 
-        for (i in 0 until darts) {
-            val dartMarks = plan.getOrElse(i) { emptyList() }
-            deps.worldQueues.add(DASH_STEP_BASE_DELAY + i) { // 2, 3, 4
-                if (npc.isSlotAssigned && npc.hitpoints > 0) {
-                    doDart(npc, target, marks = dartMarks, awakened = awakened)
-                }
-            }
+        doDart(npc, target, marks = plan.first(), awakened = awakened)
+        for (i in 1 until darts) {
+            deps.worldQueues.add(i) { doDart(npc, target, marks = plan[i], awakened = awakened) }
         }
 
-        deps.worldQueues.add(DASH_STEP_BASE_DELAY + darts) {
+        deps.worldQueues.add(darts) {
             npc.ignoreCombatInteractions = false
             if (npc.isSlotAssigned && npc.hitpoints > 0 && target.isValidTarget()) {
                 npc.opPlayer2(target, aiPlayerInteractions)
@@ -468,7 +504,7 @@ constructor(
         marks: List<VardorvisDash.Mark>,
         awakened: Boolean,
     ) {
-        if (!npc.isSlotAssigned || npc.hitpoints <= 0) return
+        if (!npc.isSlotAssigned || npc.hitpoints <= 0 || !target.isValidTarget()) return
 
         val from = npc.coords
         val dest = pickDartTile(npc, target)
@@ -487,6 +523,7 @@ constructor(
                 )
         }
         npc.anim(DASH_SEQ)
+        deps.worldRepo.soundArea(npc, DASH_SYNTH, radius = DASH_SOUND_RADIUS)
         npc.facePlayer(target)
 
         val inPlace = dest == from
@@ -503,8 +540,15 @@ constructor(
         tiles.forEach { (tile, cc) -> deps.worldRepo.spotanimMap(warningSpot, tile, 0, cc) }
 
         val tileSet = tiles.mapTo(HashSet()) { it.first }
-        deps.worldQueues.add(SPIKE_STRIKE_DELAY + 1) {
+        deps.worldQueues.add(SPIKE_STRIKE_DELAY) {
             if (npc.hitpoints <= 0) return@add
+            soundInArena(npc, SPIKE_STRIKE_SYNTH)
+            deps.worldRepo.soundArea(
+                npc,
+                SPIKE_RETRACT_SYNTH,
+                delay = CLIENT_CYCLES_PER_TICK,
+                radius = DASH_SOUND_RADIUS,
+            )
             tiles.forEach { (tile, cc) -> deps.worldRepo.spotanimMap(combinedSpot, tile, 0, cc) }
             strikeCracks(npc, tileSet, awakened)
         }
@@ -547,15 +591,29 @@ constructor(
     }
 
     private fun strikeCracks(npc: Npc, tiles: Set<CoordGrid>, awakened: Boolean) {
-        val max = if (awakened) DASH_MAX_HIT_AWAKENED else DASH_MAX_HIT
         for (player in deps.playerList) {
             if (player.hitpoints <= 0 || player.coords.level != npc.coords.level) continue
             if (player.coords !in tiles) continue
-            var damage = deps.random.of(max + 1)
-            if (player.vars[PROTECT_FROM_MELEE] != 0) damage /= 2
-            player.queueHit(npc, HIT_DELAY, HitType.Melee, damage, deps.playerHitModifier)
+            val damage = deps.random.of(if (awakened) DASH_DAMAGE_AWAKENED else DASH_DAMAGE)
+            val hit = player.queueHit(npc, HIT_DELAY, HitType.Typeless, damage, deps.playerHitModifier)
+            npc.vars["varn.dt2_imperfect_kill"] = 1
+            deps.worldQueues.add(1) {
+                if (npc.isSlotAssigned && npc.hitpoints > 0) npc.heal(hit.damage / 2, showHitsplat = true)
+            }
         }
     }
+
+    private fun soundInArena(npc: Npc, synth: String) {
+        for (player in deps.playerList) {
+            if (player.coords.inArenaInterior(npc.spawnCoords)) player.soundSynth(synth)
+        }
+    }
+
+    // False once the player died or left, even if they are alive again elsewhere.
+    private fun Npc.canStrike(target: Player): Boolean =
+        target.isValidTarget() && target.coords.inArenaInterior(spawnCoords)
+
+    private fun Npc.hpFraction(): Double = hitpoints.toDouble() / baseHitpointsLvl
 
     private fun isAwakened(npc: Npc): Boolean = npc.vars["varn.awakened_state"] == 1
 
@@ -611,43 +669,6 @@ constructor(
         }
     }
 
-    private fun resetStats(npc: Npc) {
-        npc.strengthLvl = npc.type.strength
-        npc.defenceLvl = npc.type.defence
-    }
-
-    private fun scaleStatsToHp(npc: Npc) {
-        val base = npc.baseHitpointsLvl.coerceAtLeast(1)
-        val hpFraction = npc.hitpoints.toDouble() / base
-        npc.defenceLvl = VardorvisScaling.defence(hpFraction, npc.type.defence)
-        npc.strengthLvl = VardorvisScaling.strength(hpFraction, npc.type.strength)
-    }
-
-    private fun axeSetWhenDue(interval: Int): Effect {
-        val axes =
-            sequence(
-                whenever(
-                    varnIs("varn.awakened_state", 1),
-                    setVarn("varn.vardorvis_next_axes", Now + AXE_INTERVAL_ENRAGE),
-                    setVarn("varn.vardorvis_next_axes", Now + interval),
-                ),
-                external(AXES),
-            )
-        val strangleInstead =
-            sequence(
-                setVarn("varn.vardorvis_strangle_ready_at", Now + STRANGLE_MIN_GAP),
-                setVarn("varn.vardorvis_next_axes", Now + STRANGLE_AXE_DELAY),
-                external(STRANGLE),
-            )
-        val strangleReady =
-            varnIs("varn.vardorvis_strangle_ready_at", 0) or
-                varnExpired("varn.vardorvis_strangle_ready_at")
-        return whenever(
-            varnExpired("varn.vardorvis_next_axes"),
-            whenever(strangleReady, oneOf(strangleInstead, axes, axes), axes),
-        )
-    }
-
     override val spec =
         boss("npc.vardorvis") {
             stats(attackRate = ATTACK_RATE)
@@ -656,37 +677,65 @@ constructor(
                 ability("melee") {
                     anim("seq.npc_vardorvis_01_melee_01")
                     hit {
+                        delay = 2
                         damage(Accuracy(npcMaxHit()))
                         type(Melee)
+                        penetration(MELEE_PRAYER_PENETRATION)
+                        lifesteal(LIFESTEAL_PERCENT, showHitsplat = true)
+                        onHit(SPOIL_PERFECT_KILL)
                     }
-                    include(external(MAYBE_HEAD_GAZE))
+                    include(external(AFTER_MELEE))
                 }
 
-            val dash = ability("dash", external(DASH), attackDelay = ATTACK_RATE + 2)
+            val dash = ability("dash", external(DASH))
+            ability(STRANGLE, external(STRANGLE))
 
             phase("main") {
-                every(1, axeSetWhenDue(AXE_INTERVAL_NORMAL))
+                every(1, whenever(varnExpired("varn.vardorvis_next_axes"), external(AXES)))
+                val dashDue = varnExpired("varn.vardorvis_next_dash")
                 weightedSelectorRandom {
-                    +random(melee, weight = 6, requires = WithinMeleeRange)
-                    +random(dash, weight = 1, requires = WithinMeleeRange, cooldown = DASH_COOLDOWN)
-                }
-            }
-
-            phase("enrage", entryHp = ENRAGE_HP_FRACTION) {
-                every(1, axeSetWhenDue(AXE_INTERVAL_ENRAGE))
-                weightedSelectorRandom {
-                    +random(melee, weight = 5, requires = WithinMeleeRange)
-                    +random(dash, weight = 2, requires = WithinMeleeRange, cooldown = DASH_COOLDOWN_ENRAGE)
+                    +random(dash, weight = 1, requires = WithinMeleeRange and dashDue)
+                    +random(melee, weight = 1, requires = WithinMeleeRange and !dashDue)
                 }
             }
         }
 
-    private companion object {
-        private const val MAYBE_HEAD_GAZE = "vardorvis.maybe_head_gaze"
+    private class HeadGaze(val target: Player, val style: HeadStyle)
 
+    private enum class HeadStyle(
+        val scream: String,
+        val projectile: String,
+        val impact: String,
+        val synth: String,
+        val prayer: String,
+    ) {
+        Ranged(
+            scream = "spotanim.vfx_vardorvis_01_head_01_scream_ranged_01",
+            projectile = "spotanim.vfx_vardorvis_head_projectile_ranged_01",
+            impact = "spotanim.vfx_vardorvis_head_projectile_impact_ranged_01",
+            synth = "synth.tob_sotetseg_attack_ranged",
+            prayer = "varbit.prayer_protectfrommissiles",
+        ),
+        Magic(
+            scream = "spotanim.vfx_vardorvis_01_head_01_scream_magic_01",
+            projectile = "spotanim.vfx_vardorvis_head_projectile_magic_01",
+            impact = "spotanim.vfx_vardorvis_head_projectile_impact_magic_01",
+            synth = "synth.abyssal_death",
+            prayer = "varbit.prayer_protectfrommagic",
+        );
+
+        fun other(): HeadStyle = if (this == Ranged) Magic else Ranged
+    }
+
+    private companion object {
+        private const val AFTER_MELEE = "vardorvis.after_melee"
         private const val DASH = "vardorvis.dash"
         private const val AXES = "vardorvis.axes"
         private const val STRANGLE = "vardorvis.strangle"
+        private const val HEAD_IMPACT_QUEUE = "queue.vardorvis_head_impact"
+
+        private val SPOIL_PERFECT_KILL =
+            whenever(!TargetPraying(Melee), setVarn("varn.dt2_imperfect_kill", 1))
 
         private const val AXE_TENDRIL_NPC = "npc.vardorvis_big_tentacle"
         private const val AXE_FLYING_NPC = "npc.vardorvis_axe"
@@ -699,33 +748,36 @@ constructor(
 
         private const val AXE_SIZE = 3
 
-        private const val AXE_FIRST_DELAY = 15
-        private const val AXE_WINDUP_ANIM_DELAY = 2
-        private const val AXE_WINDUP_TICKS = 4
+        private const val AXE_WINDUP_ANIM_DELAY = 1
+        private const val AXE_WINDUP_TICKS = 3
         private const val AXE_TENDRIL_TICKS = 6
-        private const val AXE_STEP_BASE_DELAY = 2
+        private const val AXE_STEP_BASE_DELAY = 1
         private const val AXE_FLYING_TICKS = 6
         private const val AXE_WALL_STUB_TICKS = 2
-        private const val AXE_INTERVAL_NORMAL = 13
-        private const val AXE_INTERVAL_ENRAGE = 8
-        private const val AXE_EXTRA_CHANCE = 4
+        private const val AXE_EXTRA_CHANCE = 2
+        private const val AXE_EXTRA_OUT_OF = 3
+        private const val AXE_SPAWN_SYNTH = "synth.dt2_vardorvis_tentacle_spawn_01"
 
         private const val HIT_DELAY = 1
 
-        private const val AXE_MAX_HIT = 35
-        private const val AXE_MAX_HIT_AWAKENED = 96
-        private const val AXE_BLEED_HITS = 5
-        private const val AXE_BLEED_INTERVAL = 3
+        private val AXE_DAMAGE = 24..35
+        private val AXE_DAMAGE_AWAKENED = 72..96
+        private const val AXE_PRAYER_PENETRATION = 50
         private const val AXE_BLEED_DAMAGE = 3
         private const val AXE_BLEED_DAMAGE_AWAKENED = 5
+        private const val AXE_BLEED_SYNTH = "synth.bleed_start"
+        private const val AXE_BLEED_MESSAGE = "<col=ff3045>You have started bleeding!"
 
         private const val DASH_SEQ = "seq.npc_vardorvis_01_dash_01"
         private const val DASH_WARNING_SPOT = "spotanim.vfx_vardorvis_spike_warning_01"
         private const val DASH_COMBINED_SPOT = "spotanim.vfx_vardorvis_spike_combined"
         private const val SPIKE_STRIKE_DELAY = 3
-        private const val DASH_STEP_BASE_DELAY = 2
-        private const val DASH_MAX_HIT = 25
-        private const val DASH_MAX_HIT_AWAKENED = 40
+        private val DASH_DAMAGE = 22..25
+        private val DASH_DAMAGE_AWAKENED = 36..40
+        private const val DASH_SYNTH = "synth.dt2_vardorvis_spike_spawn_02"
+        private const val SPIKE_STRIKE_SYNTH = "synth.dt2_vardorvis_spike_impact_01"
+        private const val SPIKE_RETRACT_SYNTH = "synth.dt2_vardorvis_spike_despawn_02"
+        private const val DASH_SOUND_RADIUS = 10
 
         private val DART_SW_OFFSETS =
             listOf(
@@ -742,27 +794,27 @@ constructor(
                 CollisionFlag.BLOCK_NPCS or
                 CollisionFlag.BLOCK_PLAYERS
 
-        private const val DASH_COOLDOWN = 15
-        private const val DASH_COOLDOWN_ENRAGE = 10
-
-        private const val PROTECT_FROM_MELEE = "varbit.prayer_protectfrommelee"
-
         private const val ATTACK_RATE = 5
+        private const val MELEE_PRAYER_PENETRATION = 25
+        private const val LIFESTEAL_PERCENT = 50
 
+        private const val STRANGLE_CHANCE = 3
         private const val STRANGLE_MIN_GAP = 25
+        private const val STRANGLE_AXE_GAP = 5
+        private const val STRANGLE_LULL = 6
         private const val STRANGLE_TELEGRAPH = 2
+        private const val STRANGLE_WINDOW = 5
+        private const val STRANGLE_WINDOW_AWAKENED = 3
+        private const val STRANGLE_NEXT_ATTACK_AWAKENED = 3
+        private const val STRANGLE_AXE_RESUME = 3
+        private const val STRANGLE_SPORES = 4
+        private const val STRANGLE_MAX_SPORES = 6
 
         private const val ENTANGLE_START_SEQ = "seq.npc_vardorvis_01_entangle_start"
         private const val ENTANGLE_LOOP_SEQ = "seq.npc_vardorvis_01_entangle_loop"
         private const val ENTANGLE_END_SEQ = "seq.npc_vardorvis_01_entangle_end"
 
-        private const val STRANGLE_GRACE = 1
-        private const val STRANGLE_SUPPRESS_TICKS =
-            STRANGLE_TELEGRAPH + VardorvisStrangle.TOTAL_TICKS + STRANGLE_GRACE - ATTACK_RATE
-
-        private const val STRANGLE_AXE_RESUME_GAP = 13
-        private const val STRANGLE_AXE_DELAY =
-            STRANGLE_TELEGRAPH + VardorvisStrangle.TOTAL_TICKS + STRANGLE_AXE_RESUME_GAP
+        private const val ENTANGLE_START_SYNTH = "synth.kalthite_queen_hit"
 
         private const val SPAWN_SEQ = "seq.npc_vardorvis_01_spawn_01"
         private const val BOSS_SIZE = 2
@@ -774,6 +826,9 @@ constructor(
 
         private const val ARENA_BARRIER_MASK_BLOCKING = "loc.invisible_type8_blocking"
         private const val ARENA_BARRIER_MASK_CLEARED = "loc.invisible_type8_nonblocking"
+
+        private const val ARENA_CLOSE_SYNTH = "synth.sum2_spirit_beast_death"
+        private const val ARENA_BARRIER_RISE_SYNTH = "synth.dt2_vardorvis_spike_wall_spawn_01"
 
         private const val ARENA_EXIT_OPEN = "loc.vardorvis_exit"
         private const val ARENA_EXIT_SEALED = "loc.vardorvis_exit_noop"
@@ -804,21 +859,15 @@ constructor(
         private const val BARRIER_RISE_CYCLES_PER_TILE = 2
         private const val BARRIER_DEATH_DELAY = 5
 
-        private const val HEAD_GAZE_HP_THRESHOLD = 570
-        private const val HEAD_GAZE_MIN_INTERVAL = 7
-        private const val HEAD_GAZE_INTERVAL_SPREAD = 6
-        private const val HEAD_GAZE_LAUNCH_DELAY = 1
+        private val HEAD_GAZE_FIRST_TICKS = 17..26
         private const val HEAD_GAZE_SPAWN_SPREAD = 3
-        private const val HEAD_GAZE_RANGE = 12
-        private const val HEAD_GAZE_MAX_HIT = 24
+        private val HEAD_GAZE_DAMAGE = 4..6
+        private const val HEAD_GAZE_HIT_DELAY = 2
         private const val HEAD_GAZE_PRAYER_DRAIN = 10
-        private const val HEAD_GAZE_LOCKOUT_TICKS = 3
+        private const val HEAD_GAZE_LOCKOUT_TICKS = 2
         private const val HEAD_TENTACLE_NPC = "npc.vardorvis_head_tentacle"
-        private const val HEAD_TENTACLE_TICKS = 6
-        private const val HEAD_SCREAM_SPOTANIM = "spotanim.vfx_vardorvis_01_head_01_scream_ranged_01"
-        private const val HEAD_PROJECTILE_SPOTANIM = "spotanim.vfx_vardorvis_head_projectile_ranged_01"
-        private const val HEAD_IMPACT_SPOTANIM =
-            "spotanim.vfx_vardorvis_head_projectile_impact_ranged_01"
+        private const val HEAD_TENTACLE_TICKS = 3
+        private const val HEAD_IMPACT_SYNTH = "synth.tob_sotetseg_ricochet_player_hit"
         private const val HEAD_PROJ_START_DELAY = 15
         private const val HEAD_PROJ_TRAVEL = 75
         private const val HEAD_PROJ_ANGLE = 8
@@ -826,13 +875,10 @@ constructor(
         private const val HEAD_PROJ_END_HEIGHT = 96
         private const val HEAD_IMPACT_HEIGHT = 124
         private const val HEAD_GAZE_FLIGHT_TICKS = 3
-        private const val PROTECT_FROM_MISSILES = "varbit.prayer_protectfrommissiles"
         private const val HEAD_GAZE_MESSAGE =
             "<col=ff289d>Vardorvis' head gazes upon you...</col>"
         private const val HEAD_GAZE_LOCKOUT_MESSAGE =
-            "You've been injured and can't use protection prayers!"
-
-        private const val ENRAGE_HP_FRACTION = 0.33
+            "<col=ff3045>You've been injured and can't use protection prayers!</col>"
 
         private fun String.npcId(): Int? =
             ServerCacheManager.getNpc(this)?.id

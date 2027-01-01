@@ -22,6 +22,8 @@ witchs_house_state = 64760
 bim_return_tile = 64770
 corsair_curse_return_tile = 65466
 corsair_curse_first_report = 65467
+wintertodt_intro_seen = 53411
+forsaken_tower_fluid_order = 53412
 fishing_contest_catches = 65413
 
 [gamevals.varbit]
@@ -183,6 +185,8 @@ pmoon_ruins_vault = 32452
 camdozaal_ruins = 32739
 camdozaal_vault = 32740
 corsair_cove = 32741
+phileas_rimor_house = 32100
+quidamortem_cave_ambush = 32101
 
 [gamevals.mesanim]
 priest_peril_concerned = 64790
@@ -198,6 +202,9 @@ notarrav_blackarm_museum = 64633
 
 [gamevals.loc]
 phoenixdoor_open = 64630
+
+[gamevals.projanim]
+witchs_house_nora_curse = 65513
 
 [gamevals.queue]
 witchs_house_caught = 64760

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.death.PlayerRespawnPoint
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
@@ -114,7 +115,9 @@ class DeathOfficeCapacityTest {
         val feeEach = GraveFees.officeFee(200_000, ironman)
         init {
             val graves = mockk<Gravestones>(); every { graves.value(any()) } answers { if (firstArg<InvObj>().id == NOTE.asRSCM())200_000L else 1L }
-            with(DeathsOfficeScript(graves, mockk(), mockk(), mockk())) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
+            with(DeathsOfficeScript(graves, mockk(), mockk(), mockk(), PlayerRespawnPoint(emptySet()))) {
+                ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
+            }
         }
         fun nearlyFull() {
             player.inv[0] = InvObj(NOTE, Int.MAX_VALUE - 10); player.deathOffice[0] = InvObj(NOTE, 40)

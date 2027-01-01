@@ -326,6 +326,8 @@ class HisFaithfulServants :
         get() = mesanim("mesanim.scared")
 
     private suspend fun ProtectedAccess.rubLamp() {
+        // UNVERIFIED: silent refusal of a rub after the claim (guess)
+        if (player.lampClaimed) return
         startDialogue {
             val xp = (LAMP_XP * player.xpRate * player.globalXpRate).toInt()
             val claim = choice2("Yes.", true, "No.", false, title = "Use the lamp to receive ${xp.formatAmount} Prayer experience?")

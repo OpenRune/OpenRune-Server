@@ -94,3 +94,6 @@ coords = "0_59_58_44_46"
 
 ## Fossil Island Volcano End
 
+[[spawn]]
+obj = "obj.woodplank"
+coords = "0_58_59_11_43"

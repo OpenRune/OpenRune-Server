@@ -1,8 +1,14 @@
 package org.rsmod.content.areas.city.draynor.wom
 
+import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.types.MesAnimType
 import jakarta.inject.Inject
 import org.rsmod.api.config.Constants
+import org.rsmod.api.invtx.add
+import org.rsmod.api.invtx.delete
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
@@ -18,6 +24,9 @@ import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
+import org.rsmod.objtx.TransactionResult
+import org.rsmod.objtx.TransactionResultList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -212,111 +221,134 @@ constructor(
         }
         val task = WomTask.byId(player.womTask) ?: return false
         val inv = access.inv
-        val carried = task.accepted.sumOf { inv.count(it) }
+        val carried = task.accepted.sumOf { inv.physicalCount(it) }
         if (carried == 0) return false
         val needed = player.womNumber
         if (carried < needed) {
             chatPlayer(happy, "I've got some of the stuff you wanted.")
-            task.takeAccepted(access, carried)
+            if (!exchangeAccepted(task, carried).success) return true
             player.womNumber = needed - carried
             chatNpc(happy, "Ahh, you are very kind.")
             chatPlayer(happy, "I'll come back when I've got the rest.")
             return true
         }
         chatPlayer(happy, "I've got all the stuff you asked me to fetch.")
-        if (inv.isFull() && !task.freesSpace(carried, needed)) {
-            chatNpc(
-                neutral,
-                "I'd give you a reward, but you don't seem to have any space for it. Come back " +
-                    "when you do.",
-            )
-            return true
+        val remaining = task.accepted.sumOf { inv.physicalCount(it) }
+        if (remaining < needed) return true
+        if (remaining > needed && inv.isFull()) {
+            val requested = checkNotNull(ServerCacheManager.getItem(task.obj.asRSCM()))
+            if (requested.isStackable) {
+                noRewardSpace()
+                return true
+            }
         }
-        task.takeAccepted(access, needed)
-        player.womTask = WOM_TASK_NONE
-        player.womNumber = 0
-        reward(task.hard)
+        reward(task, needed)
         return true
     }
 
-    private fun WomTask.takeAccepted(access: ProtectedAccess, amount: Int) {
-        var remaining = amount
-        for (obj in accepted) {
-            if (remaining == 0) break
-            val take = minOf(remaining, access.inv.count(obj))
-            if (take == 0) continue
-            access.invDel(access.inv, obj, take)
-            remaining -= take
-        }
-    }
-
-    private fun WomTask.freesSpace(carried: Int, needed: Int): Boolean =
-        carried == needed || !isStackable()
-
-    private fun WomTask.isStackable(): Boolean =
-        this == WomTask.BronzeArrowtips ||
-            this == WomTask.BronzeKnife ||
-            this == WomTask.IronArrowtips ||
-            this == WomTask.IronKnife ||
-            this == WomTask.HeadlessArrow ||
-            this == WomTask.Feather ||
-            this == WomTask.BronzeArrow
-
-    private suspend fun Dialogue.reward(hard: Boolean) {
+    // UNVERIFIED: Reward and task update ticks relative to the reward dialogue (wiki transcript).
+    private suspend fun Dialogue.reward(task: WomTask, needed: Int) {
+        val hard = task.hard
         val roll = access.random.of(0, 15)
         val prayerSlots = if (player.basePrayerLvl >= MIN_PRAYER_REWARD_LEVEL) 7 else 0
         val coinSlots = if (prayerSlots == 0) 9 else 2
         when {
             roll < prayerSlots -> {
                 val xp = if (hard) access.random.of(370, 430) else access.random.of(185, 215)
-                chatNpc(happy, "Thank you, thank you! In thanks, I shall bestow on you a simple blessing.")
+                if (!exchangeAccepted(task, needed).success) return
                 access.statAdvance(PRAYER, xp.toDouble())
+                clearFetchTask()
+                chatNpc(happy, "Thank you, thank you! In thanks, I shall bestow on you a simple blessing.")
                 mesbox("The Wise Old Man blesses you.<br>You gain some Prayer xp.")
             }
             roll < prayerSlots + coinSlots -> {
                 val coins = if (hard) access.random.of(990, 1020) else access.random.of(180, 220)
-                access.invAdd(access.inv, "obj.coins", coins)
+                if (!exchangeReward(task, needed, "obj.coins", coins)) return
                 objbox("obj.coins_250", "<col=000080>The Wise Old Man gives you some coins.")
                 chatNpc(happy, "Thank you, thank you! Please take this money as a sign of my gratitude.")
             }
-            roll < prayerSlots + coinSlots + 2 -> rewardRunes(hard)
-            roll < prayerSlots + coinSlots + 4 -> rewardHerbs(hard)
-            roll < prayerSlots + coinSlots + 6 -> rewardSeeds()
-            else -> rewardGem()
+            roll < prayerSlots + coinSlots + 2 -> {
+                val sets = access.random.of(1, if (hard) 25 else 10)
+                val (rune, perSet) = RUNE_SETS[access.random.of(0, RUNE_SETS.size - 1)]
+                if (!exchangeReward(task, needed, rune, sets * perSet)) return
+                doubleobjbox("obj.naturerune", "obj.waterrune", "<col=000080>The Wise Old Man gives you some runes.")
+                chatNpc(happy, "Thank you, thank you! Please take these runes as a sign of my gratitude.")
+            }
+            roll < prayerSlots + coinSlots + 4 -> {
+                val herb = NOTED_HERBS[access.random.of(0, NOTED_HERBS.size - 1)]
+                val count = access.random.of(1, if (hard) 10 else 3)
+                if (!exchangeReward(task, needed, herb, count)) return
+                objbox(
+                    "obj.unidentified_tarromin",
+                    "<col=000080>The Wise Old Man gives you some backnotes that can be exchanged for herbs.",
+                )
+                chatNpc(happy, "Thank you, thank you! Please take these herbs as a sign of my gratitude.")
+            }
+            roll < prayerSlots + coinSlots + 6 -> {
+                val (seed, max) = REWARD_SEEDS[access.random.of(0, REWARD_SEEDS.size - 1)]
+                if (!exchangeReward(task, needed, seed, access.random.of(1, max))) return
+                objbox("obj.potato_seed", "<col=000080>The Wise Old Man gives you some seeds.")
+                chatNpc(happy, "Thank you, thank you! Please take these seeds as a sign of my gratitude.")
+            }
+            else -> {
+                var pick = access.random.of(0, REWARD_GEMS.sumOf { it.third } - 1)
+                val (gem, description) =
+                    REWARD_GEMS.first { (_, _, weight) -> (pick < weight).also { pick -= weight } }
+                if (!exchangeReward(task, needed, gem, 1)) return
+                chatNpc(happy, "Thank you, thank you! Please take this gem as a sign of my gratitude.")
+                objbox(gem, "<col=000080>The Wise Old Man gives you $description")
+            }
         }
     }
 
-    private suspend fun Dialogue.rewardRunes(hard: Boolean) {
-        val sets = access.random.of(1, if (hard) 25 else 10)
-        val (rune, perSet) = RUNE_SETS[access.random.of(0, RUNE_SETS.size - 1)]
-        access.invAdd(access.inv, rune, sets * perSet)
-        doubleobjbox("obj.naturerune", "obj.waterrune", "<col=000080>The Wise Old Man gives you some runes.")
-        chatNpc(happy, "Thank you, thank you! Please take these runes as a sign of my gratitude.")
+    private suspend fun Dialogue.exchangeReward(
+        task: WomTask,
+        needed: Int,
+        obj: String,
+        count: Int,
+    ): Boolean {
+        val result = exchangeAccepted(task, needed, obj, count)
+        if (!result.success) {
+            if (result.err == TransactionResult.NotEnoughSpace) noRewardSpace()
+            return false
+        }
+        clearFetchTask()
+        return true
     }
 
-    private suspend fun Dialogue.rewardHerbs(hard: Boolean) {
-        val herb = NOTED_HERBS[access.random.of(0, NOTED_HERBS.size - 1)]
-        access.invAdd(access.inv, herb, access.random.of(1, if (hard) 10 else 3))
-        objbox(
-            "obj.unidentified_tarromin",
-            "<col=000080>The Wise Old Man gives you some backnotes that can be exchanged for herbs.",
+    private fun Dialogue.exchangeAccepted(
+        task: WomTask,
+        amount: Int,
+        reward: String? = null,
+        rewardCount: Int = 0,
+    ): TransactionResultList<InvObj> {
+        val inv = access.inv
+        return player.invTransaction(inv) {
+            val target = select(inv)
+            var owed = amount
+            for (obj in task.accepted) {
+                // The last obj takes everything still owed, so a short inventory fails.
+                val take =
+                    if (obj == task.accepted.last()) owed else minOf(owed, inv.physicalCount(obj))
+                if (take == 0) continue
+                delete(target, obj.asRSCM(), take)
+                owed -= take
+            }
+            if (reward != null) add(target, reward.asRSCM(), rewardCount)
+        }
+    }
+
+    private fun Dialogue.clearFetchTask() {
+        player.womTask = WOM_TASK_NONE
+        player.womNumber = 0
+    }
+
+    private suspend fun Dialogue.noRewardSpace() {
+        chatNpc(
+            neutral,
+            "I'd give you a reward, but you don't seem to have any space for it. Come back " +
+                "when you do.",
         )
-        chatNpc(happy, "Thank you, thank you! Please take these herbs as a sign of my gratitude.")
-    }
-
-    private suspend fun Dialogue.rewardSeeds() {
-        val (seed, max) = REWARD_SEEDS[access.random.of(0, REWARD_SEEDS.size - 1)]
-        access.invAdd(access.inv, seed, access.random.of(1, max))
-        objbox("obj.potato_seed", "<col=000080>The Wise Old Man gives you some seeds.")
-        chatNpc(happy, "Thank you, thank you! Please take these seeds as a sign of my gratitude.")
-    }
-
-    private suspend fun Dialogue.rewardGem() {
-        chatNpc(happy, "Thank you, thank you! Please take this gem as a sign of my gratitude.")
-        var pick = access.random.of(0, REWARD_GEMS.sumOf { it.third } - 1)
-        val gem = REWARD_GEMS.first { (_, _, weight) -> (pick < weight).also { pick -= weight } }
-        access.invAdd(access.inv, gem.first)
-        objbox(gem.first, "<col=000080>The Wise Old Man gives you ${gem.second}")
     }
 
     private suspend fun ProtectedAccess.kickBed(bed: Npc) {
