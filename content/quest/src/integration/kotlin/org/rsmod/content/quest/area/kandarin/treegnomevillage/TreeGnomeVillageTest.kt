@@ -137,6 +137,7 @@ class TreeGnomeVillageTest {
             player.opNpc1(warlord)
             playUntil { deps.npcs.ownedBy(player).any() }
             assertEquals(1, player.vars["varbit.khazard_warlord_fighting"])
+            assertEquals(7, player.vars["varbit.current_hint_arrow"])
             player.opNpc1(warlord)
             advance(3)
             playUntil { player.idle }
@@ -146,6 +147,7 @@ class TreeGnomeVillageTest {
             advance(60)
             assertEquals(0, deps.npcs.ownedBy(player).count())
             assertEquals(0, player.vars["varbit.khazard_warlord_fighting"])
+            assertEquals(0, player.vars["varbit.current_hint_arrow"])
         }
 
     @Test

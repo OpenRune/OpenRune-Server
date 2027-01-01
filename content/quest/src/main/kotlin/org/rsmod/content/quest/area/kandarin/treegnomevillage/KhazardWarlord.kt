@@ -21,6 +21,7 @@ import org.rsmod.api.player.output.MiscOutput
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onAiTimer
@@ -122,13 +123,15 @@ constructor(
         fighter.assignSpawnOwner(player, this@KhazardWarlord.mapClock.cycle)
         fighter.aiTimer(IDLE_TICKS)
         fighter.facePlayer(player)
+        player.currentHintArrow = HINT_ARROW_NPC
+        MiscOutput.hintArrowReset(player)
         MiscOutput.hintArrowNpc(player, fighter.slotId)
         delay(1)
         if (fighter.isSlotAssigned) fighter.opPlayer2(player, interactions)
     }
 
     /** He gives up on an owner who neither hits him nor stands within his reach. */
-    // UNVERIFIED: how long he waits before giving up (guess).
+    // UNVERIFIED: how long he waits before giving up, and that his arrow goes too (guess).
     private fun checkInterest(fighter: Npc) {
         if (fighter.hitpoints <= 0) return
         val owner = fighter.spawnOwner.resolve(players)
@@ -142,6 +145,7 @@ constructor(
             npcRepo.del(fighter, Int.MAX_VALUE)
             val player = fighter.spawnOwner.resolve(players) ?: return@add
             player.fightingWarlord = false
+            player.currentHintArrow = 0
             MiscOutput.hintArrowReset(player)
         }
     }
@@ -153,6 +157,7 @@ constructor(
         const val FIGHTER = "npc.khazard_warlord_combat"
         private const val IDLE_TICKS = 50
         private const val LEAVE_TICKS = 2
+        private const val HINT_ARROW_NPC = 7
     }
 }
 
@@ -180,7 +185,6 @@ constructor(
         val npc = context.npc
         val player = context.hero
         if (!npc.isType(KhazardWarlord.FIGHTER) || !npc.isSpawnOwnedBy(player)) return
-        MiscOutput.hintArrowReset(player)
         val puff = SpotanimType("spotanim.smokepuff".asRSCM(RSCMType.SPOTANIM))
         worldRepo.spotanimMap(puff, npc.coords, height = 10)
         worldRepo.soundArea(npc.coords, "synth.smokepuff", radius = SOUND_RADIUS)
@@ -217,3 +221,4 @@ constructor(
 }
 
 private var Player.fightingWarlord by boolVarBit("varbit.khazard_warlord_fighting")
+private var Player.currentHintArrow by intVarBit("varbit.current_hint_arrow")
