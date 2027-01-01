@@ -7,7 +7,6 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
-import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
@@ -21,9 +20,6 @@ public val shellbaneGryphonDropTable: RSDropTable<Player, DropRollItem> = RSDrop
     npcs = npcs("npc.gryphon_boss"),
     guaranteed = rsPlayerGuaranteedTable {
         "obj.gryphon_feather" count 7..10
-    },
-    preRoll = rsPlayerPrerollTable {
-        1 outOf 75 weight "obj.belles_folly_tarnished" count 1
     },
     mainRolls = 2,
     mainTable = rsPlayerWeightedTable(total = 128) {
@@ -56,6 +52,8 @@ public val shellbaneGryphonDropTable: RSDropTable<Player, DropRollItem> = RSDrop
     },
     tertiaries = rsPlayerTertiaryTable {
         onBuilder { brimstoneKeyRoll(konarTaskBonus = true) }
+        // UNVERIFIED: a pre-roll on the wiki, which does not say if it replaces a main roll.
+        1 outOf 75 weight "obj.belles_folly_tarnished" count 1
         1 outOf 400 weight "obj.dorgesh_construction_bone" count 1
         1 outOf 2000 weight "obj.jar_of_feathers" count 1
         1 outOf 3000 weight "obj.gryphonbosspet" count 1
