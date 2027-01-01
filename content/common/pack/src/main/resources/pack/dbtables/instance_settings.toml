@@ -371,3 +371,19 @@ exit_object = [
     "loc.ungael_crater_exit_op",
 ]
 best_time_varp = "varp.vorkath_best_time"
+
+[[dbrow.instance_grotesque_guardians]]
+key = "grotesque_guardians"
+exit_coord = [3428, 3541, 2]
+max_players = 1
+grace_minutes = 10
+boss_npc = ["npc.gargboss_dusk_phase1_defensive", "npc.gargboss_dusk_phase4", "npc.gargboss_dusk_death"]
+boss_name = "Grotesque Guardians"
+recommended_combat = [90, 110]
+team_size = 1
+loot_multiplier = "x1.0"
+description = "Dusk and Dawn, the gargoyles on the roof of the Slayer Tower. Bring a rock hammer."
+enter_coord = [1697, 4567, 0]
+enter_object = "loc.slayer_roof_entrance_unlocked"
+exit_object = "loc.slayer_roof_exit"
+best_time_varp = "varp.gargboss_best_time"

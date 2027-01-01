@@ -2134,7 +2134,6 @@ inherit = "npc.gargboss_dawn_death"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=70
-"param.killcount_varp"="varp.total_gargboss_kills"
 
 [[npc]]
 id = "npc.gargboss_dusk_death"

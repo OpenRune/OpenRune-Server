@@ -141,6 +141,7 @@ count_varp_1 = "varp.total_mole_kills"
 struct_id = 489
 completed_varbit = "varbit.collection_bosses_gargoyle_completed"
 count_varp_1 = "varp.total_gargboss_kills"
+pb_varp_1 = "varp.gargboss_best_time"
 
 [[dbrow.collection_log_category_hespori]]
 struct_id = 541
