@@ -914,7 +914,7 @@ constructor(
             defendAnimDelay = null,
         )
         npc.heal((damage * SPIKE_HEAL_FRACTION).toInt(), showHitsplat = true)
-        knockbackPlayer(player, randomAdjacentClearTile(player.coords) ?: player.coords)
+        knockbackPlayer(player, knockbackTile(player.coords) ?: player.coords)
     }
 
     private fun knockbackPlayer(player: Player, dest: CoordGrid) {
@@ -1012,13 +1012,14 @@ constructor(
         return ((turns % ANGLE_STEPS) + ANGLE_STEPS) % ANGLE_STEPS
     }
 
-    private fun randomAdjacentClearTile(center: CoordGrid): CoordGrid? {
-        val candidates =
-            NEIGHBOURS.map { center.translate(it.first, it.second) }.filter {
+    private fun knockbackTile(from: CoordGrid): CoordGrid? {
+        val clear =
+            NEIGHBOURS.map { from.translate(it.first, it.second) }.filter {
                 !deps.collision.isWalkBlocked(it) && !locRepo.findLoc(it, SPIKE_LOC)
             }
-        if (candidates.isEmpty()) return null
-        return candidates[deps.random.of(candidates.size)]
+        if (clear.isEmpty()) return null
+        return KNOCKBACK_DIRECTIONS.map { from.translate(it) }.firstOrNull { it in clear }
+            ?: clear[deps.random.of(clear.size)]
     }
 
     private class PendingShieldHit(val sourceUid: Int, val damage: Int, val clearMind: Boolean)
@@ -1139,6 +1140,7 @@ constructor(
 
         private val GROWTH_DIRECTIONS =
             listOf(Translation(1, 0), Translation(-1, 0), Translation(0, 1), Translation(0, -1))
+        private val KNOCKBACK_DIRECTIONS = listOf(Translation(-1, -1), Translation(-1, 0))
         private const val SPIKE_KNOCKBACK_SEQ = "seq.agilityarena_player_spikedback"
         private const val SPIKE_HIT_DELAY = 2
 
