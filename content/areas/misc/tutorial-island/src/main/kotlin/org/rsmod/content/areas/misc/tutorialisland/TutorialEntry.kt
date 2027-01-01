@@ -572,8 +572,6 @@ constructor(
             player.tutorialExperienceChosen = true
             break
         }
-        player.delay(EXPERIENCE_CONFIRM_DELAY_TICKS)
-        coroutine.pause { player.isNotDelayed }
         if (player.tutorialStage != TutorialStage.START) {
             return
         }
@@ -779,7 +777,6 @@ constructor(
         private const val NAME_LOOKUP_DELAY_TICKS = 2
         private const val NAME_CONFIRM_FIRST_DELAY_TICKS = 4
         private const val NAME_CONFIRM_SECOND_DELAY_TICKS = 1
-        private const val EXPERIENCE_CONFIRM_DELAY_TICKS = 11
         private const val NAME_TOKEN_MASK = 0xFF
         private val CANDIDATE_NAME = AttributeKey<String>(temp = true)
         private val SUGGESTIONS = AttributeKey<List<String>>(temp = true)
