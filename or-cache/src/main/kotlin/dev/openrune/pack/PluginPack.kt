@@ -61,15 +61,20 @@ abstract class PluginPack {
         return null
     }
 
-    private companion object {
+    internal companion object {
         const val RESOURCE_PATH = "src/main/resources/pack"
-        const val BUILD_DIR = "build"
+        private const val BUILD_DIR = "build"
 
-        const val CONFIGS = "configs"
-        const val MODELS = "models"
-        const val SPRITES = "sprites"
-        const val CS2 = "cs2"
-        const val INTERFACES = "interfaces"
-        const val DBTABLES = "dbtables"
+        private const val CONFIGS = "configs"
+        private const val MODELS = "models"
+        private const val SPRITES = "sprites"
+        private const val CS2 = "cs2"
+        private const val INTERFACES = "interfaces"
+        private const val DBTABLES = "dbtables"
+
+        private val DEFINITION_DIRS = listOf(CONFIGS, MODELS, SPRITES, CS2, INTERFACES, DBTABLES)
+
+        fun hasDefinitions(resourceRoot: File): Boolean =
+            DEFINITION_DIRS.any { name -> File(resourceRoot, name).walk().any { it.isFile } }
     }
 }

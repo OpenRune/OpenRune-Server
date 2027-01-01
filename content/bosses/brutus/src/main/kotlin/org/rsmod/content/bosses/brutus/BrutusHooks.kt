@@ -1,12 +1,16 @@
 package org.rsmod.content.bosses.brutus
 
 import jakarta.inject.Inject
+import org.rsmod.api.death.DeathGrave
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcDeathDropContext
 import org.rsmod.api.death.NpcDeathDropHook
 import org.rsmod.api.death.NpcDeathKillContext
 import org.rsmod.api.death.NpcDeathKillHook
 import org.rsmod.api.death.PlayerDeathContext
+import org.rsmod.api.death.PlayerDeathDrops.Companion.DROP_DURATION_STANDARD
+import org.rsmod.api.death.PlayerDeathDrops.Companion.PVP_REVEAL_DELAY
+import org.rsmod.api.death.PlayerDeathDrops.Companion.standardKeepCount
 import org.rsmod.api.death.PlayerDeathHandling
 import org.rsmod.api.death.PlayerDeathHook
 import org.rsmod.api.death.UntradeableHandling
@@ -23,7 +27,7 @@ import org.rsmod.plugin.module.PluginModule
 
 class BrutusModule : PluginModule() {
     override fun bind() {
-        addSetBinding<PlayerDeathHook>(BrutusSafeDeath::class.java)
+        addSetBinding<PlayerDeathHook>(BrutusDeathHook::class.java)
         addSetBinding<NpcDeathDropHook>(BrutusQuestDrops::class.java)
         addSetBinding<NpcDeathKillHook>(BrutusQuestKill::class.java)
         addSetBinding<NpcDeathKillHook>(BrutusKillTally::class.java)
@@ -46,8 +50,7 @@ private val FIELD_REFERENCE = CoordGrid(3261, 3287)
 private fun IdesOfMilkQuest.onQuest(player: Player): Boolean =
     stage(player) < IdesOfMilkQuest.STAGE_COMPLETE
 
-// TODO(content): [system:graves] Move unprotected items to a grave outside the field.
-class BrutusSafeDeath
+class BrutusDeathHook
 @Inject
 constructor(
     private val manager: InstanceManager,
@@ -58,7 +61,8 @@ constructor(
 
     override fun handleDeath(context: PlayerDeathContext): PlayerDeathHandling? {
         val player = context.player
-        if (!context.inInstance || !manager.inBrutusField(player)) {
+        val session = manager.sessionForPlayer(player) ?: return null
+        if (!context.inInstance || session.key != INSTANCE_KEY) {
             return null
         }
         // UNVERIFIED: whether deaths in the quest fight count on the scoreboard (kills don't).
@@ -66,13 +70,20 @@ constructor(
             VarPlayerIntMapSetter.set(player, BrutusScoreboard.DEATHS, player.vars[BrutusScoreboard.DEATHS] + 1)
             worldStats.addDeath()
         }
+        // The shared Ultimate Ironman hook drops their pile at the instance exit.
+        if (context.isUIM) {
+            return null
+        }
+        val outside = manager.fieldToWorld(session, context.coords)
         return PlayerDeathHandling(
-            keepCount = Int.MAX_VALUE,
-            dropReceiver = null,
-            dropDuration = 0,
-            revealDelay = 0,
+            keepCount = standardKeepCount(context.hasProtectItem),
+            dropReceiver = player,
+            dropDuration = DROP_DURATION_STANDARD,
+            revealDelay = PVP_REVEAL_DELAY,
             supplyPile = false,
-            untradeableHandling = UntradeableHandling.KEEP,
+            untradeableHandling = UntradeableHandling.DROP,
+            grave = DeathGrave(coords = outside),
+            dropCoords = outside,
         )
     }
 }

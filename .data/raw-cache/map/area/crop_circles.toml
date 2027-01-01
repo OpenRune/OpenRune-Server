@@ -1,0 +1,175 @@
+[[area]]
+name = "Crop circle, Dorics Hut"
+area_id = "area.hunter_crop_circle_dorics_hut"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[2947, 3442], [2959, 3442], [2959, 3450], [2947, 3450]]
+
+[[area]]
+name = "Crop circle, Yanille"
+area_id = "area.hunter_crop_circle_yanille"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[2572, 3094], [2592, 3094], [2592, 3114], [2572, 3114]]
+
+[[area]]
+name = "Crop circle, Draynor"
+area_id = "area.hunter_crop_circle_draynor"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[3104, 3266], [3126, 3266], [3126, 3284], [3104, 3284]]
+
+[[area]]
+name = "Crop circle, Rimmington"
+area_id = "area.hunter_crop_circle_rimmington"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[2968, 3206], [2988, 3206], [2988, 3226], [2968, 3226]]
+
+[[area]]
+name = "Crop circle, Grand Exchange"
+area_id = "area.hunter_crop_circle_grand_exchange"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[3136, 3456], [3150, 3456], [3150, 3467], [3136, 3467]]
+
+[[area]]
+name = "Crop circle, Farming Guild"
+area_id = "area.hunter_crop_circle_farming_guild"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[1292, 3701], [1312, 3701], [1312, 3721], [1292, 3721]]
+
+[[area]]
+name = "Crop circle, Hosidius"
+area_id = "area.hunter_crop_circle_hosidius"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[1728, 3530], [1748, 3530], [1748, 3543], [1728, 3543]]
+
+[[area]]
+name = "Crop circle, Harmony"
+area_id = "area.hunter_crop_circle_harmony"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[3800, 2842], [3820, 2842], [3820, 2862], [3800, 2862]]
+
+[[area]]
+name = "Crop circle, Gwenith"
+area_id = "area.hunter_crop_circle_gwenith"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[2185, 3392], [2205, 3392], [2205, 3412], [2185, 3412]]
+
+[[area]]
+name = "Crop circle, Catherby"
+area_id = "area.hunter_crop_circle_catherby"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[2811, 3456], [2827, 3456], [2827, 3478], [2811, 3478]]
+
+[[area]]
+name = "Crop circle, Gnome Stronghold"
+area_id = "area.hunter_crop_circle_gnome_stronghold"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[2425, 3462], [2445, 3462], [2445, 3482], [2425, 3482]]
+
+[[area]]
+name = "Crop circle, Brimhaven"
+area_id = "area.hunter_crop_circle_brimhaven"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[2798, 3190], [2818, 3190], [2818, 3210], [2798, 3210]]
+
+[[area]]
+name = "Crop circle, Mos Le Harmless"
+area_id = "area.hunter_crop_circle_mos_le_harmless"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[3693, 2965], [3713, 2965], [3713, 2985], [3693, 2985]]
+
+[[area]]
+name = "Crop circle, Taverley"
+area_id = "area.hunter_crop_circle_taverley"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[2886, 3396], [2906, 3396], [2906, 3416], [2886, 3416]]
+
+[[area]]
+name = "Crop circle, Kourend Castle"
+area_id = "area.hunter_crop_circle_kourend_castle"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[1650, 3626], [1670, 3626], [1670, 3646], [1650, 3646]]
+
+[[area]]
+name = "Crop circle, Lumbridge"
+area_id = "area.hunter_crop_circle_lumbridge"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[3151, 3289], [3169, 3289], [3169, 3309], [3151, 3309]]
+
+[[area]]
+name = "Crop circle, Aldarin"
+area_id = "area.hunter_crop_circle_aldarin"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[1386, 2892], [1406, 2892], [1406, 2912], [1386, 2912]]
+
+[[area]]
+name = "Crop circle, Ardougne"
+area_id = "area.hunter_crop_circle_ardougne"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[2640, 3338], [2663, 3338], [2663, 3358], [2640, 3358]]
+
+[[area]]
+name = "Crop circle, Varrock"
+area_id = "area.hunter_crop_circle_varrock"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[3203, 3331], [3221, 3331], [3221, 3357], [3203, 3357]]
+
+[[area]]
+name = "Crop circle, Miscellania"
+area_id = "area.hunter_crop_circle_miscellania"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[2528, 3835], [2549, 3835], [2549, 3860], [2528, 3860]]
+
+[[area]]
+name = "Crop circle, Civitas Illa Fortis"
+area_id = "area.hunter_crop_circle_civitas_illa_fortis"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[1664, 3039], [1684, 3039], [1684, 3059], [1664, 3059]]
+
+[[area]]
+name = "Crop circle, Zanaris"
+area_id = "area.hunter_crop_circle_zanaris"
+levels = [0]
+
+[[area.polygons]]
+vertices = [[2418, 4433], [2437, 4433], [2437, 4460], [2418, 4460]]

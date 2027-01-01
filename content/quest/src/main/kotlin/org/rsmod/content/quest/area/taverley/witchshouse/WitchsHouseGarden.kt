@@ -1,11 +1,15 @@
 package org.rsmod.content.quest.area.taverley.witchshouse
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
 import kotlin.math.abs
 import kotlin.math.sign
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.route.RayCastValidator
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onOpLoc1
@@ -36,6 +40,7 @@ constructor(
     private val quest: WitchsHouseQuest,
     private val experiment: WitchsExperiment,
     private val locRepo: LocRepository,
+    private val worldRepo: WorldRepository,
     private val playerList: PlayerList,
     private val rayCast: RayCastValidator,
     private val worldQueues: WorldQueueList,
@@ -147,16 +152,26 @@ constructor(
         player.strongQueue(CAUGHT_QUEUE, 1)
         worldQueues.add(SPELL_DELAY) {
             nora.say("Klarata... Sepptento... Valkan!")
-            nora.anim("seq.human_castcurse")
             nora.spotanim("spotanim.curse_casting", delay = 0, height = CAST_HEIGHT, slot = 0)
+            if (player.isSlotAssigned) {
+                curse(nora, player)
+            }
         }
         worldQueues.add(CATCH_PAUSE) { nora.resetFaceEntity() }
     }
 
+    private fun curse(nora: Npc, player: Player) {
+        val travel = SpotanimType("spotanim.curse_travel".asRSCM(RSCMType.SPOTANIM))
+        val flight =
+            worldRepo.projAnim(nora, player, travel, "projanim.witchs_house_nora_curse")
+        val impact = flight.clientCycles
+        player.spotanim("spotanim.curse_impact", delay = impact, height = IMPACT_HEIGHT)
+        worldRepo.soundArea(nora, "synth.curse_cast_and_fire", radius = SOUND_RADIUS)
+        worldRepo.soundArea(player, "synth.curse_hit", delay = impact, radius = SOUND_RADIUS)
+    }
+
     private suspend fun ProtectedAccess.thrownOut() {
-        delay(SPELL_DELAY - 1)
-        spotanim("spotanim.curse_impact", height = IMPACT_HEIGHT)
-        delay(SPELL_DELAY)
+        delay(EJECT_DELAY)
         telejump(THROWN_OUT)
         for (item in listOf(BALL, SHED_KEY, DOOR_KEY)) {
             val count = invTotal(player.inv, item)
@@ -205,14 +220,16 @@ constructor(
         private const val PATROL_PERIOD = 52
         private const val PATROL_Z = 3463
         private const val SIGHT_RANGE = 8
-        private const val CATCH_PAUSE = 5
         private const val SPELL_DELAY = 2
+        private const val EJECT_DELAY = 6
+        private const val CATCH_PAUSE = EJECT_DELAY + 1
         private const val CAST_HEIGHT = 92
-        private const val IMPACT_HEIGHT = 92
+        private const val IMPACT_HEIGHT = 124
+        private const val SOUND_RADIUS = 10
 
         private val FOUNTAIN = CoordGrid(2909, 3470, 0)
         private val SHED_DOOR = CoordGrid(SHED_X, 3463, 0)
         private val SHED_OUTSIDE = CoordGrid(SHED_X - 1, 3463, 0)
-        private val THROWN_OUT = CoordGrid(2926, 3456, 0)
+        private val THROWN_OUT = CoordGrid(2929, 3456, 0)
     }
 }

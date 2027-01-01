@@ -47,6 +47,7 @@ constructor(
     fun start(first: StealingValuablesHouseRow = random.pick(houses.all)) {
         house = first
         phase = HousePhase.Occupied
+        houses.all.forEach { placeDoor(it, OPEN_DOOR, it.doorOpenAngle) }
         after(DEPARTURE_DELAY) { depart() }
     }
 
@@ -69,7 +70,7 @@ constructor(
     private fun Npc.lockUp() {
         faceSquare(house.door)
         anim(TURN_KEY)
-        placeDoor(LOCKED_DOOR, house.doorLockedAngle)
+        placeDoor(house, LOCKED_DOOR, house.doorLockedAngle)
         phase = HousePhase.Vacant
         for (player in players) {
             if (houses.isInside(house, player.coords)) {
@@ -124,7 +125,7 @@ constructor(
 
     private fun Npc.openUp() {
         val home = house
-        placeDoor(OPEN_DOOR, home.doorOpenAngle)
+        placeDoor(home, OPEN_DOOR, home.doorOpenAngle)
         house = random.pick(houses.all.filter { it.number != home.number })
         phase = HousePhase.Occupied
         after(1) { telejump(collision, home.hallway) }
@@ -155,7 +156,12 @@ constructor(
     private fun burglars(house: StealingValuablesHouseRow): List<Player> =
         players.filter { it.brokeIn && houses.isInside(house, it.coords) }
 
-    private fun placeDoor(door: String, angle: Int) {
+    private fun placeDoor(house: StealingValuablesHouseRow, door: String, angle: Int) {
+        // The door of the map comes back with its collision when the one in front of it goes.
+        repeat(2) {
+            val old = locRepo.findExact(house.door, LocShape.WallStraight) ?: return@repeat
+            locRepo.del(old, Int.MAX_VALUE)
+        }
         locRepo.add(house.door, door, Int.MAX_VALUE, LocAngle[angle], LocShape.WallStraight)
     }
 
