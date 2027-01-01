@@ -7,6 +7,7 @@ import org.rsmod.api.player.cinematic.MinimapState
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onArea
 import org.rsmod.api.script.onAreaExit
@@ -16,25 +17,33 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.skills.hunter.ImplingScript.Companion.HUNTER
 import org.rsmod.content.skills.hunter.ImplingScript.Companion.PURO_PURO
 import org.rsmod.content.travel.maptransports.MapTransportTable
+import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
+private var Player.circleEntered by intVarBit("varbit.ii_crop_circle_entered")
+
 class PuroPuroScript
 @Inject
-constructor(private val worldRepo: WorldRepository, transports: MapTransportTable) : PluginScript() {
+constructor(
+    private val worldRepo: WorldRepository,
+    private val circles: CropCircles,
+    transports: MapTransportTable,
+) : PluginScript() {
     private val wayIn = transports.rows.single { it.loc == CROP_CIRCLE }
 
     override fun ScriptContext.startup() {
         onArea(PURO_PURO) { Cinematic.setMinimapState(player, MinimapState.MinimapHidden) }
         onAreaExit(PURO_PURO) { Cinematic.setMinimapState(player, MinimapState.Normal) }
         onOpLoc1(CROP_CIRCLE) { enter(it.loc.coords) }
+        onOpLoc1(FIELD_CIRCLE) { enter(it.loc.coords, field = circles.entered(it.loc.coords)) }
         onOpLoc1(PORTAL) { leave() }
         onOpLoc2(PORTAL) { startDialogue { tellOfPortal() } }
         onOpNpc1(IMMENIZZ) { startDialogue(it.npc) { tellOfHome() } }
     }
 
-    private suspend fun ProtectedAccess.enter(circle: CoordGrid) {
+    private suspend fun ProtectedAccess.enter(circle: CoordGrid, field: Int = ZANARIS) {
         if (statBase(HUNTER) < LEVEL) {
             // UNVERIFIED: the words (never recorded)
             mes("You need a Hunter level of $LEVEL to enter Puro-Puro.")
@@ -47,6 +56,13 @@ constructor(private val worldRepo: WorldRepository, transports: MapTransportTabl
             )
             return
         }
+        // UNVERIFIED: the way in by a field on a normal world: both lines and Farmer's Affinity (Leagues capture only)
+        player.circleEntered = field
+        if (field != ZANARIS) {
+            mes("As you enter the temporary crop circle, you understand more about magical wheat.")
+            mes("You can push through the wheat faster for 30 minutes.")
+            player.startFarmersAffinity()
+        }
         playerWalk(circle)
         delay(CIRCLE_TICKS)
         cross(wayIn.destination, MinimapState.MinimapHidden)
@@ -55,18 +71,15 @@ constructor(private val worldRepo: WorldRepository, transports: MapTransportTabl
     // UNVERIFIED: that leaving looks as entering does (never recorded)
     private suspend fun ProtectedAccess.leave() {
         arriveDelay()
-        cross(wayIn.origin, MinimapState.Normal)
+        cross(circles.centre(player.circleEntered) ?: wayIn.origin, MinimapState.Normal)
     }
 
     // UNVERIFIED: the way in on a normal world: ticks, animation, spotanim, sound and minimap (Leagues capture only)
     private suspend fun ProtectedAccess.cross(dest: CoordGrid, minimap: MinimapState) {
         anim("seq.ii_human_teleport")
         spotanim("spotanim.ii_portal_spotanim")
-        repeat(2) {
-            worldRepo.soundArea(coords, "synth.ii_longwave", radius = SOUND_RADIUS)
-            delay()
-        }
-        delay(CROSS_TICKS - 2)
+        worldRepo.soundArea(coords, "synth.ii_longwave", radius = SOUND_RADIUS)
+        delay(CROSS_TICKS)
         resetAnim()
         Cinematic.setMinimapState(player, minimap)
         telejump(dest, TeleportType.Exempt)
@@ -123,6 +136,8 @@ constructor(private val worldRepo: WorldRepository, transports: MapTransportTabl
 
     private companion object {
         const val CROP_CIRCLE = "loc.ii_magic_wheat_m_zanaris"
+        const val FIELD_CIRCLE = "loc.ii_magic_wheat_m"
+        const val ZANARIS = 0
         const val PORTAL = "loc.ii_rocks_floor_hard_02"
         const val IMMENIZZ = "npc.ii_immenizz"
         const val LEVEL = 17

@@ -289,6 +289,28 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         }
     }
 
+    public fun enterPlace(player: Player, musicRow: MusicRow) {
+        val music = getUnlockableOrThrow(musicRow)
+        unlock(player, music)
+        if (player.playMode == MusicPlayMode.Area) {
+            play(player, music)
+        }
+    }
+
+    public fun exitPlace(player: Player, musicRow: MusicRow) {
+        val left = player.currMusicId == getOrThrow(musicRow).id
+        if (!left || player.playMode != MusicPlayMode.Area) {
+            return
+        }
+        player.musicPlaylist = MusicPlaylist(player.musicPlaylist).fromFirst().packed
+        if (player.currMusicArea == 0) {
+            stop(player)
+            refreshNowPlaying(player)
+        } else {
+            playNextArea(player)
+        }
+    }
+
     public companion object {
         public const val MUSIC_PLAY_FADE: Int = 60
         public const val MUSIC_END_FADE: Int = 20
