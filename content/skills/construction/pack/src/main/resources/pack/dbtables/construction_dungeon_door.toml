@@ -1,0 +1,54 @@
+[[dbtable.construction_dungeon_door]]
+isServerOnly = true
+
+[columns]
+closed_l = "LOC"
+closed_r = "LOC"
+open_l = "LOC"
+open_r = "LOC"
+experience = "INT"
+pick_low = "INT"
+pick_high = "INT"
+lockpick_low = "INT"
+lockpick_high = "INT"
+force_low = "INT"
+force_high = "INT"
+
+[[dbrow.construction_dungeon_door_oak]]
+closed_l = "loc.poh_dungeon_ldoor_oak"
+closed_r = "loc.poh_dungeon_rdoor_oak"
+open_l = "loc.poh_dungeon_ldoor_oak_open"
+open_r = "loc.poh_dungeon_rdoor_oak_open"
+experience = 10
+pick_low = 10
+pick_high = 250
+lockpick_low = 60
+lockpick_high = 250
+force_low = 10
+force_high = 250
+
+[[dbrow.construction_dungeon_door_steel]]
+closed_l = "loc.poh_dungeon_ldoor_steel"
+closed_r = "loc.poh_dungeon_rdoor_steel"
+open_l = "loc.poh_dungeon_ldoor_steel_open"
+open_r = "loc.poh_dungeon_rdoor_steel_open"
+experience = 15
+pick_low = 5
+pick_high = 125
+lockpick_low = 55
+lockpick_high = 125
+force_low = 5
+force_high = 125
+
+[[dbrow.construction_dungeon_door_marble]]
+closed_l = "loc.poh_dungeon_ldoor_marble"
+closed_r = "loc.poh_dungeon_rdoor_marble"
+open_l = "loc.poh_dungeon_ldoor_marble_open"
+open_r = "loc.poh_dungeon_rdoor_marble_open"
+experience = 20
+pick_low = 2
+pick_high = 50
+lockpick_low = 52
+lockpick_high = 50
+force_low = 2
+force_high = 50

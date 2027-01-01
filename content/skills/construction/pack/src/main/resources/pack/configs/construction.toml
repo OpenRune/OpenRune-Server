@@ -1,0 +1,123 @@
+[[varp]]
+id = "varp.poh_entry_coord"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_boss_display"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_boss_jars"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_topiary_shape"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_prize_coins"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_servant_money_bag"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_nexus_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport1_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport2_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport3_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport4_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport5_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport6_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport7_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport8_temp"
+scope = "Temp"
+
+[[varp]]
+id = "varp.poh_nexus_teleport9_temp"
+scope = "Temp"
+
+[[inventory]]
+isServerOnly = true
+id = "inv.poh_servant_inv"
+size = 26
+scope = "Perm"
+stack = "Never"
+protect = false
+placeholders = false
+
+[[varp]]
+id = "varp.poh_costumes_treasure_tier"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_costumes_shown"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_dummy_unlocks"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.poh_dummy_wilderness_unlocked"
+varp = "varp.poh_dummy_unlocks"
+startBit = 0
+endBit = 0
+
+[[varbit]]
+id = "varbit.poh_dummy_kalphite_unlocked"
+varp = "varp.poh_dummy_unlocks"
+startBit = 1
+endBit = 1
+
+[[varbit]]
+id = "varbit.poh_dummy_kurask_unlocked"
+varp = "varp.poh_dummy_unlocks"
+startBit = 2
+endBit = 2
+
+[[varbit]]
+id = "varbit.poh_dummy_vampyre_unlocked"
+varp = "varp.poh_dummy_unlocks"
+startBit = 3
+endBit = 3
+
+[[varbit]]
+id = "varbit.poh_dummy_dragon_unlocked"
+varp = "varp.poh_dummy_unlocks"
+startBit = 4
+endBit = 4

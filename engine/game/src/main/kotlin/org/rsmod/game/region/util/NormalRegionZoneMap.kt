@@ -48,6 +48,10 @@ public class NormalRegionZoneMap(public val backing: Int2IntOpenHashMap = Int2In
         backing[normalZone.packed] = regionCopyZone.packed
     }
 
+    public fun clear() {
+        backing.clear()
+    }
+
     @JvmInline
     public value class ReadOnly(private val backing: NormalRegionZoneMap) {
         public operator fun get(normalCoords: CoordGrid, flag: RegionZoneFlag? = null): CoordGrid {

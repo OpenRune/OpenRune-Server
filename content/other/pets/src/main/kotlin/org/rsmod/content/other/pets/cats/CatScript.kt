@@ -74,7 +74,7 @@ constructor(
     }
 
     private fun ProtectedAccess.pickUp(npc: Npc) {
-        if (followers.requireOwned(this, npc)) followers.pickUp(this)
+        followers.pickUp(this, npc)
     }
 
     private suspend fun ProtectedAccess.talk(npc: Npc, cat: CatForm) {

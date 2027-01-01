@@ -1,6 +1,6 @@
 [[inventory]]
 isServerOnly = true
-id = "inv.poh_costume_room_armour_inv"
+id = "inv.castlewars_trade_tickets"
 name = "Castle Wars Ticket Exchange"
 
 scope = "Shared"

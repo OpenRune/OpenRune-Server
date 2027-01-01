@@ -1,0 +1,53 @@
+[[dbtable.construction_tea]]
+isServerOnly = true
+
+[columns]
+teapot_empty = "OBJ"
+teapot_leaves = "OBJ"
+teapot_doses = "OBJ"
+cup_empty = "OBJ"
+cup_tea = "OBJ"
+cup_milky = "OBJ"
+boost = "INT"
+
+[[dbrow.construction_tea_clay]]
+teapot_empty = "obj.poh_teapot_clay_empty"
+teapot_leaves = "obj.poh_teapot_clay_leaves"
+teapot_doses = [
+    "obj.poh_teapot_clay_1",
+    "obj.poh_teapot_clay_2",
+    "obj.poh_teapot_clay_3",
+    "obj.poh_teapot_clay_4",
+]
+cup_empty = "obj.poh_claycup_empty"
+cup_tea = "obj.poh_claycup_tea"
+cup_milky = "obj.poh_claycup_tea_milky"
+boost = 1
+
+[[dbrow.construction_tea_porcelain]]
+teapot_empty = "obj.poh_teapot_porcelain_empty"
+teapot_leaves = "obj.poh_teapot_porcelain_leaves"
+teapot_doses = [
+    "obj.poh_teapot_porcelain_1",
+    "obj.poh_teapot_porcelain_2",
+    "obj.poh_teapot_porcelain_3",
+    "obj.poh_teapot_porcelain_4",
+]
+cup_empty = "obj.poh_chinacup_empty"
+cup_tea = "obj.poh_chinacup_tea"
+cup_milky = "obj.poh_chinacup_tea_milky"
+boost = 2
+
+[[dbrow.construction_tea_gilded]]
+teapot_empty = "obj.poh_teapot_giltporcelain_empty"
+teapot_leaves = "obj.poh_teapot_giltporcelain_leaves"
+teapot_doses = [
+    "obj.poh_teapot_giltporcelain_1",
+    "obj.poh_teapot_giltporcelain_2",
+    "obj.poh_teapot_giltporcelain_3",
+    "obj.poh_teapot_giltporcelain_4",
+]
+cup_empty = "obj.poh_giltchinacup_empty"
+cup_tea = "obj.poh_giltchinacup_tea"
+cup_milky = "obj.poh_giltchinacup_tea_milky"
+boost = 3
