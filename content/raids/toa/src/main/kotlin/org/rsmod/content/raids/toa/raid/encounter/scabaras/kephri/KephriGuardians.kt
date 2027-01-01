@@ -124,7 +124,7 @@ internal class KephriGuardians(private val room: KephriEncounter) {
         npc.anim(KephriSeqs.SCARAB_RANGED)
         for (player in inRange) {
             val flight = SPIT_FLIGHT_BASE + SPIT_FLIGHT_PER_TILE * npc.distanceTo(player)
-            projectile(KephriSpots.SCARAB_SHOT, centreOf(npc), player.coords, SPIT_HEIGHTS.flying(flight))
+            projectile(KephriSpots.SCARAB_SHOT, centreOf(npc), player.coords, SPIT_HEIGHTS.flying(flight), player)
             room.schedule((flight / CYCLES_PER_TICK).coerceAtLeast(1)) {
                 if (!npc.isSlotAssigned || room.stage != ToaStage.STARTED) return@schedule
                 val damage = room.combatantOf(npc)?.rollScaled(SPIT_MAX_HIT) ?: 0
@@ -177,20 +177,20 @@ internal class KephriGuardians(private val room: KephriEncounter) {
         if (charged < 0) return
         if (charged < CHARGE_TICKS) {
             if (charged % CHARGE_PULSE == 0) {
-                deps.worldRepo.spotanimMap(spotanim(KephriSpots.MAGE_CHARGE), npc.coords)
+                for ((dx, dz) in ARCANE_RING.take(charged / CHARGE_PULSE + 1)) {
+                    deps.worldRepo.spotanimMap(spotanim(KephriSpots.MAGE_CHARGE), npc.coords.translate(dx, dz))
+                }
                 deps.worldRepo.soundArea(centreOf(npc), KephriSynths.ARCANE_CHARGE, radius = SOUND_RADIUS)
             }
             return
         }
-        for (dx in 0 until npc.size) {
-            for (dz in 0 until npc.size) {
-                val tile = npc.coords.translate(dx, dz)
-                if (tile != centreOf(npc)) deps.worldRepo.spotanimMap(spotanim(KephriSpots.MAGE_RING), tile)
-            }
+        for ((dx, dz) in ARCANE_RING) {
+            deps.worldRepo.spotanimMap(spotanim(KephriSpots.MAGE_RING), npc.coords.translate(dx, dz))
         }
+        deps.worldRepo.soundArea(centreOf(npc), KephriSynths.ARCANE_CHARGE, radius = SOUND_RADIUS)
         deps.worldRepo.soundArea(centreOf(npc), KephriSynths.ARCANE_BLAST, radius = SOUND_RADIUS)
         for (player in players) {
-            projectile(KephriSpots.MAGE_CHARGE, centreOf(npc), player.coords, BLAST_HEIGHTS)
+            projectile(KephriSpots.MAGE_CHARGE, centreOf(npc), player.coords, BLAST_HEIGHTS, player)
             player.soundSynth(KephriSynths.ARCANE_BLAST_HIT, delay = BLAST_HEIGHTS.flight)
             room.schedule(BLAST_HIT_DELAY) {
                 if (!npc.isSlotAssigned || room.stage != ToaStage.STARTED) return@schedule
@@ -240,7 +240,13 @@ internal class KephriGuardians(private val room: KephriEncounter) {
 
     private fun centreOf(npc: Npc): CoordGrid = npc.coords.translate(1, 1)
 
-    private fun projectile(spot: String, from: CoordGrid, to: CoordGrid, heights: Heights) {
+    private fun projectile(
+        spot: String,
+        from: CoordGrid,
+        to: CoordGrid,
+        heights: Heights,
+        target: Player? = null,
+    ) {
         deps.worldRepo.projAnim(
             projAnim(
                 spot,
@@ -252,6 +258,7 @@ internal class KephriGuardians(private val room: KephriEncounter) {
                 heights.flight,
                 heights.angle,
                 heights.progress,
+                target,
             )
         )
     }
@@ -298,6 +305,8 @@ internal class KephriGuardians(private val room: KephriEncounter) {
         val SPIT_HEIGHTS = Heights(96, 124, 36, 90, 16, 64)
         val HEAL_HEIGHTS = Heights(100, 250, 0, 30, 2, 30)
         val BLAST_HEIGHTS = Heights(0, 0, 0, 115, 20, 0)
+
+        val ARCANE_RING = listOf(0 to 0, 0 to 1, 0 to 2, 1 to 2, 2 to 2, 2 to 1, 2 to 0, 1 to 0)
 
         val SPAWN_TILES =
             mapOf(

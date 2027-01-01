@@ -87,6 +87,7 @@ internal class KephriAgile(private val room: KephriEncounter) {
                 SHOT_FLIGHT_BASE + SHOT_FLIGHT_PER_TILE * distance,
                 SHOT_ANGLE,
                 SHOT_PROGRESS,
+                target,
             )
         )
         // The raid level does not raise this scarab's stats.

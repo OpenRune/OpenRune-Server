@@ -3,6 +3,7 @@ package org.rsmod.content.raids.toa.raid.encounter.scabaras.kephri
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid
 
@@ -155,6 +156,7 @@ internal fun projAnim(
     endTime: Int,
     angle: Int,
     progress: Int,
+    target: Player? = null,
 ): ProjAnim =
     ProjAnim(
         spotanim = spot.asRSCM(RSCMType.SPOTANIM),
@@ -165,7 +167,7 @@ internal fun projAnim(
         angle = angle,
         progress = progress,
         sourceIndex = 0,
-        targetIndex = 0,
+        targetIndex = target?.let { -(it.slotId + 1) } ?: 0,
         startCoord = from,
         endCoord = to,
     )
