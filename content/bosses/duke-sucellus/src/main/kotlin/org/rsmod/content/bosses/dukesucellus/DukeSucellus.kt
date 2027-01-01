@@ -278,16 +278,19 @@ constructor(
             spotanim(MELEE_NPC_SPOTANIM),
             sound(MELEE_SYNTH, radius = MELEE_SYNTH_RADIUS, at = offset(Self, MOUTH_DX, 0)),
             external(MELEE_ICICLES),
-            whenever(awakened, meleeChip(MELEE_CHIP_DAMAGE_AWAKENED), meleeChip(MELEE_CHIP_DAMAGE)),
+            hit {
+                damage(
+                    DamageExpr.Accuracy(
+                        MELEE_CHIP_DAMAGE.roll(),
+                        meleeAttackType = MeleeAttackType.Crush,
+                    )
+                )
+                type(Melee)
+                penetration(MELEE_CHIP_PENETRATION)
+            },
             wait(MELEE_SLAM_DELAY),
             external(MELEE_SLAM),
         )
-
-    private fun meleeChip(damage: IntRange): Effect = hit {
-        damage(DamageExpr.Accuracy(damage.roll(), meleeAttackType = MeleeAttackType.Crush))
-        type(Melee)
-        penetration(MELEE_CHIP_PENETRATION)
-    }
 
     private fun rangedMagic(): Effect =
         sequence(
@@ -418,9 +421,6 @@ constructor(
         private const val MELEE_ICICLES = "duke_sucellus.melee_icicles"
         private const val MELEE_SLAM = "duke_sucellus.melee_slam"
         private val MELEE_CHIP_DAMAGE = 0..11
-
-        // UNVERIFIED: the wiki gives 11, as in the normal fight. Special worlds show up to 13.
-        private val MELEE_CHIP_DAMAGE_AWAKENED = 0..15
         private const val MELEE_CHIP_PENETRATION = 50
         private const val MELEE_SLAM_DELAY = 2
         private val MELEE_SLAM_DAMAGE = 25..56

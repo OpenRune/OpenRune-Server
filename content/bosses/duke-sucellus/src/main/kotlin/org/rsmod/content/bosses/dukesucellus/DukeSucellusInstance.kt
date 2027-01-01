@@ -218,12 +218,13 @@ constructor(
     }
 
     private fun Npc.showPoison(from: Int, to: Int, tolerance: Int) {
+        val bar = checkNotNull(ServerCacheManager.getHealthBar(POISON_HEADBAR))
         showHeadbar(
             Headbar.fromNoSource(
-                self = POISON_HEADBAR,
-                public = POISON_HEADBAR,
-                startFill = from * POISON_HEADBAR_FILL / tolerance,
-                endFill = to * POISON_HEADBAR_FILL / tolerance,
+                self = bar.id,
+                public = bar.id,
+                startFill = from * bar.segments / tolerance,
+                endFill = to * bar.segments / tolerance,
                 startTime = CYCLES_PER_TICK,
                 endTime = CYCLES_PER_TICK,
             )
@@ -692,8 +693,7 @@ constructor(
         private const val POISON_DAMAGE = 125
         private const val POISON_TOLERANCE = 200
         private const val AWAKENED_POISON_TOLERANCE = 370
-        private const val POISON_HEADBAR = 62
-        private const val POISON_HEADBAR_FILL = 160
+        private const val POISON_HEADBAR = "headbar.standard_poison_160"
         private const val FEED_SEQ = "seq.human_pickuptable_walkmerge"
         private const val FEED_SYNTH = "synth.dt2_duke_poison_roar_04"
         private const val WAKING_MESSAGE = "Duke is waking up."
