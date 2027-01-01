@@ -24,6 +24,8 @@ import org.rsmod.content.other.pets.PetHouse
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.content.skills.construction.rooms.JewelleryBox
 import org.rsmod.content.skills.construction.rooms.PetHouseLimits
+import org.rsmod.content.skills.construction.rooms.ThroneFloors
+import org.rsmod.content.skills.construction.rooms.ThroneTrap
 import org.rsmod.content.skills.construction.rooms.storedCostumesRefusal
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
@@ -37,6 +39,7 @@ class PohBuildingMode @Inject constructor(
     private val locRepo: LocRepository,
     private val pohInstance: PohInstance,
     private val templates: PohTemplates,
+    private val throneFloors: ThroneFloors,
 ) : PluginScript() {
 
     private val logger = InlineLogger()
@@ -44,7 +47,9 @@ class PohBuildingMode @Inject constructor(
     override fun ScriptContext.startup() {
         loadTables()
         onOpLocCategory5("category.poh_build_hotspot") { openBuildMenu(it) }
-        onOpLocCategory4("category.poh_built_furniture") { upgradeFurniture(it.loc) }
+        onOpLocCategory4("category.poh_built_furniture") {
+            if (isOublietteCage(it.loc)) buildIntoCage(it.loc) else upgradeFurniture(it.loc)
+        }
         onOpLocCategory5("category.poh_built_furniture") { removeFurniturePrompt(it) }
     }
 
@@ -69,6 +74,7 @@ class PohBuildingMode @Inject constructor(
     private fun ProtectedAccess.findBuilt(loc: BoundLocInfo): BuiltFurniture? {
         val cell = getCellInfo(player, loc.coords)
         val clickedHotspot = hotspotAt(player, loc.coords)
+        val isCage = ThroneTrap.isCage(loc.id)
 
         var found: BuiltFurniture? = null
         for ((key, rowId) in getSavedFurniture(player)) {
@@ -76,7 +82,8 @@ class PohBuildingMode @Inject constructor(
             val furniture = FurnitureRow.getRow(rowId)
             val matches =
                 PohDefinitions.getMultiTileDef(furniture)?.tiles?.any { it.builtLocId == loc.id }
-                    ?: (PohBuiltLocs.resolve(player, key, furniture)?.id == loc.id)
+                    ?: (PohBuiltLocs.resolve(player, key, furniture)?.id == loc.id ||
+                        isCage && hotspotIndex == clickedHotspot)
             if (matches && (found == null || hotspotIndex == clickedHotspot)) {
                 found = BuiltFurniture(hotspotIndex, furniture)
                 if (clickedHotspot == null || clickedHotspot == hotspotIndex) break
@@ -95,12 +102,12 @@ class PohBuildingMode @Inject constructor(
         if (!player.pohBuildingMode) return
 
         val cell = getCellInfo(player, event.loc.coords)
-        val built = findBuilt(event.loc)
+        val inCage = if (isOublietteCage(event.loc)) oublietteContents(event.loc) else null
+        val built = inCage ?: findBuilt(event.loc)
         if (built == null) {
             mes("Nothing to remove.")
             return
         }
-        val foundHotspotIndex = built.hotspotIndex
         val foundFurniture = built.furniture
         val isNexus = event.loc.id in NEXUS_LOCS
         if (isNexus && PohNexus.saved(player).teleports.isNotEmpty()) {
@@ -141,14 +148,52 @@ class PohBuildingMode @Inject constructor(
             return
         }
 
-        val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, foundHotspotIndex)
-        restoreMarkers(player, key, foundFurniture, event.loc.coords)
-        removeFurniture(player, cell.level, cell.cellX, cell.cellZ, foundHotspotIndex)
-        PohPortalDestinations.set(player, key, null)
+        takeDown(built, event.loc.coords)
         if (isNexus) PohNexus.clear(player)
-        if (PohStyledFurniture.isIcon(foundFurniture)) refreshRoom(player, event.loc.coords)
+    }
+
+    private fun ProtectedAccess.takeDown(built: BuiltFurniture, coords: CoordGrid) {
+        val cell = getCellInfo(player, coords)
+        val furniture = built.furniture
+        val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, built.hotspotIndex)
+        throneFloors
+            .find(player, coords)
+            ?.takeIf { it.contains(coords) && throneFloors.isCaged(it) }
+            ?.let(throneFloors::openCage)
+        restoreMarkers(player, key, furniture, coords)
+        removeFurniture(player, cell.level, cell.cellX, cell.cellZ, built.hotspotIndex)
+        PohPortalDestinations.set(player, key, null)
+        if (PohStyledFurniture.isIcon(furniture)) refreshRoom(player, coords)
         anim(REMOVE_ANIM)
     }
+
+    private fun ProtectedAccess.isOublietteCage(loc: BoundLocInfo): Boolean {
+        val room = pohInstance.roomAt(player, loc.coords)?.row ?: return false
+        return room.roomType == PohDefinitions.OUBLIETTE_ROOM_TYPE &&
+            findBuilt(loc)?.hotspotIndex == CAGE_HOTSPOT
+    }
+
+    private fun ProtectedAccess.oublietteContents(loc: BoundLocInfo): BuiltFurniture? {
+        val cell = getCellInfo(player, loc.coords)
+        val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, CONTENTS_HOTSPOT)
+        val contents = getSavedFurniture(player)[key] ?: return null
+        return BuiltFurniture(CONTENTS_HOTSPOT, FurnitureRow.getRow(contents))
+    }
+
+    /** The cage keeps builders off the floor inside it, so the floor is worked on through it. */
+    private suspend fun ProtectedAccess.buildIntoCage(loc: BoundLocInfo) {
+        if (!player.pohBuildingMode) return
+        val contents = oublietteContents(loc)
+        if (contents == null) {
+            openBuildMenu(loc, CONTENTS_HOTSPOT)
+            return
+        }
+        val remove = choice2("Remove the contents of the oubliette", true, "Never mind", false)
+        if (remove) takeDown(contents, loc.coords)
+    }
+
+    private fun ProtectedAccess.hasOublietteCage(cell: CellInfo): Boolean =
+        furnitureKey(cell.level, cell.cellX, cell.cellZ, CAGE_HOTSPOT) in getSavedFurniture(player)
 
     private suspend fun ProtectedAccess.openBuildMenu(event: LocCategoryEvents.Op5) {
         if (!player.pohBuildingMode) {
@@ -156,8 +201,11 @@ class PohBuildingMode @Inject constructor(
             return
         }
 
-        val index = PohDefinitions.hotspotMarkers[event.loc.id]
-        val room = pohInstance.roomAt(player, event.loc.coords)?.row
+        openBuildMenu(event.loc, PohDefinitions.hotspotMarkers[event.loc.id])
+    }
+
+    private suspend fun ProtectedAccess.openBuildMenu(loc: BoundLocInfo, index: Int?) {
+        val room = pohInstance.roomAt(player, loc.coords)?.row
         val hotspot = index?.let { room?.hotspot?.getOrNull(it) }
         if (hotspot == null) {
             mes("There is nothing to build here.")
@@ -173,7 +221,7 @@ class PohBuildingMode @Inject constructor(
         val options = furniture.filter { it.hiddenInBuildMenu == null || it.hiddenInBuildMenu == 0 }
 
         val selected = chooseFurniture(hotspot, options, standing = null) ?: return
-        buildFurniture(selected, event.loc, index, hotspot)
+        buildFurniture(selected, loc, index, hotspot)
     }
 
     /** Lets the player pick from [options] what to build where [standing] is now, if anything. */
@@ -337,9 +385,14 @@ class PohBuildingMode @Inject constructor(
             return
         }
 
+        val cell = getCellInfo(player, markerLoc.coords)
+        if (furniture.modelObjGameval in NEEDS_CAGE && !hasOublietteCage(cell)) {
+            ifClose()
+            mesbox("You must build a cage before you build that.")
+            return
+        }
         if (!spendMaterials(furniture)) return
 
-        val cell = getCellInfo(player, markerLoc.coords)
         val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, hotspotIndex)
         showParts(player, key, furniture, hotspot, markerLoc.coords)
         saveFurniture(player, cell.level, cell.cellX, cell.cellZ, hotspotIndex, furniture.rowId)
@@ -505,6 +558,11 @@ class PohBuildingMode @Inject constructor(
     }
 
     companion object {
+        private const val CONTENTS_HOTSPOT = 0
+        private const val CAGE_HOTSPOT = 1
+
+        // UNVERIFIED: only the tentacle pool was seen to ask for one
+        private val NEEDS_CAGE = setOf("obj.poh_oubliette_pool", "obj.poh_oubliette_fire")
 
         private val MAX_FURNITURE_SLOTS =
             PohFurnitureEnums.poh_furniture_creation_slots.keys.count { it > 0 }

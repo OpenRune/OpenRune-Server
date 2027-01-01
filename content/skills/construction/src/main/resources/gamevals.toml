@@ -12,6 +12,7 @@ construction_house_style = 60209
 construction_costume_unit = 60216
 construction_ranging_game = 54814
 construction_dummy_kind = 54815
+construction_cage_door = 54819
 construction_house_location = 60212
 construction_portal_destination = 60211
 construction_boss_display = 60210
@@ -47,6 +48,8 @@ poh_servant_inv = 65535
 
 [gamevals.queue]
 poh_expelled = 60202
+poh_trapdoor_fall = 60203
+poh_cage_teleport = 60204
 poh_tablet = 60201
 poh_tablet_next = 60200
 
@@ -80,6 +83,7 @@ poh_lectern_tablets_7 =5270
 poh_lectern_tablets_8 =5271
 poh_hangman_words = 54801
 poh_menagerie_pethouse_limits = 54803
+poh_guard_npcs = 54804
 poh_house_sizes = 54805
 poh_bookcase_books =5210
 poh_bookcase_book_titles =5211
@@ -369,6 +373,11 @@ construction_dummy_kind_kalphite = 54820
 construction_dummy_kind_kurask = 54821
 construction_dummy_kind_vampyre = 54822
 construction_dummy_kind_dragon = 54823
+construction_cage_door_oak = 54851
+construction_cage_door_oak_steel = 54852
+construction_cage_door_steel = 54853
+construction_cage_door_steel_spikes = 54854
+construction_cage_door_bones = 54855
 construction_costume_unit_armour_case = 60590
 construction_costume_unit_magic_wardrobe = 60589
 construction_costume_unit_cape_rack = 60588

@@ -2,8 +2,15 @@ package org.rsmod.content.skills.construction
 
 import org.rsmod.content.skills.construction.games.PrizeGame
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.entity.player.PlayerUid
+import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.region.Region
+
+enum class ChallengeMode {
+    Guards,
+    PlayersAndGuards,
+}
 
 class HouseSession(val owner: PlayerUid, val region: Region) {
     val occupants: MutableSet<PlayerUid> = mutableSetOf()
@@ -13,6 +20,11 @@ class HouseSession(val owner: PlayerUid, val region: Region) {
 
     /** The game the host offers the prize for. */
     var prizeGame: PrizeGame? = null
+
+    var challenge: ChallengeMode? = null
+
+    /** The guards challenge mode has woken and the scenery each of them stands in for. */
+    val guards: MutableMap<NpcUid, LocInfo> = mutableMapOf()
 
     /** When the host can put coins into the prize chest again. */
     var nextPrizeDeposit: Int = 0

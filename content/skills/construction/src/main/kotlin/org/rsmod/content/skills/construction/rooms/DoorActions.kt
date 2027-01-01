@@ -3,6 +3,7 @@ package org.rsmod.content.skills.construction.rooms
 import dev.openrune.types.ObjectServerType
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -26,14 +27,17 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         }
         for (door in ConstructionDungeonDoorRow.all()) {
             for (closed in listOf(door.closedL, door.closedR)) {
-                // UNVERIFIED: wording
-                onOpLoc1(closed) { mes("The door is locked.") }
+                onOpLoc1(closed) { openUnlessLocked(it.loc, it.type) }
                 onOpLoc2(closed) { pickLock(door, it.loc, it.type) }
                 onOpLoc3(closed) { force(door, it.loc, it.type) }
             }
             onOpLoc1(door.openL) { close(it.loc, it.type) }
             onOpLoc1(door.openR) { close(it.loc, it.type) }
         }
+    }
+
+    private fun ProtectedAccess.openUnlessLocked(loc: BoundLocInfo, type: ObjectServerType) {
+        if (pohInstance.isOwner(player)) open(loc, type) else mes("The door is locked.")
     }
 
     private fun ProtectedAccess.open(loc: BoundLocInfo, type: ObjectServerType) {
@@ -62,17 +66,19 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         type: ObjectServerType,
     ) {
         if (refusedInBuildingMode()) return
-        mes("You attempt to pick the lock.")
+        player.spam("You attempt to pick the lock...")
         anim(PICK_ANIM)
-        delay(ATTEMPT_TICKS)
+        delay(PICK_TICKS)
         val hasLockpick = LOCKPICK in inv
         val low = if (hasLockpick) door.lockpickLow else door.pickLow
         val high = if (hasLockpick) door.lockpickHigh else door.pickHigh
         if (!statRandom(THIEVING, low, high, invisibleBoost = 0)) {
-            mes("You fail to pick the lock.")
+            // UNVERIFIED: wording
+            player.spam("You fail to pick the lock.")
             return
         }
-        mes("You manage to pick the lock.")
+        player.spam("You pick the lock and the door opens.")
+        soundSynth("synth.unlock")
         statAdvance(THIEVING, door.experience.toDouble())
         open(loc, type)
     }
@@ -106,8 +112,9 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         const val THIEVING = "stat.thieving"
         const val STRENGTH = "stat.strength"
         const val LOCKPICK = "obj.lockpick"
-        const val PICK_ANIM = "seq.human_picklock_chest"
+        const val PICK_ANIM = "seq.human_picklock_cagedoor"
         const val FORCE_ANIM = "seq.human_unarmedkick"
+        const val PICK_TICKS = 1
         const val ATTEMPT_TICKS = 3
         const val WORLD_DOOR_TICKS = 500
     }

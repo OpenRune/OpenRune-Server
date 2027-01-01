@@ -57,15 +57,14 @@ class DungeonActions @Inject constructor(
             onProtectedEvent<LocEvents.Op1>(ladderId) { climbLadder(it.loc.coords) }
             onProtectedEvent<LocEvents.Op4>(ladderId) { removeRoom(it.loc.coords, it.loc.coords.level) }
         }
-
-        for (locName in LEVERS) {
-            PohLocResolver.requireLocId(locName, op = 1, action = "Pull lever").let { id ->
-                onProtectedEvent<LocEvents.Op1>(id) { mes("You pull the lever.") }
-            }
-        }
     }
 
     private suspend fun ProtectedAccess.climbLadder(coords: CoordGrid) {
+        val isChallenge = pohInstance.sessionOf(player)?.challenge != null
+        if (isChallenge && !pohInstance.isOwner(player)) {
+            mes(OWNER_ONLY)
+            return
+        }
         val destLevel = coords.level + 1
         if (destLevel > 2) {
             mes("You can't go up there, there's no trapdoor.")
@@ -80,9 +79,9 @@ class DungeonActions @Inject constructor(
         if (trapdoor.id in trapdoorClosedIds) {
             closedToOpenName[trapdoor.id]?.let { swap(trapdoor, it) }
         }
-        anim("seq.human_reachforladder")
+        anim(CLIMB_ANIM)
         delay(1)
-        telejump(CoordGrid(coords.x, coords.z, destLevel))
+        telejump(player.coords.translateLevel(1))
     }
 
     private suspend fun ProtectedAccess.trapdoorGoDown(coords: CoordGrid) {
@@ -97,9 +96,9 @@ class DungeonActions @Inject constructor(
             mes("You can't go down there, there's no ladder.")
             return
         }
-        anim("seq.human_pickupfloor")
+        anim(CLIMB_ANIM)
         delay(1)
-        telejump(CoordGrid(coords.x, coords.z, destLevel))
+        telejump(player.coords.translateLevel(-1))
     }
 
     private suspend fun ProtectedAccess.openTrapdoor(loc: BoundLocInfo) {
@@ -134,16 +133,14 @@ class DungeonActions @Inject constructor(
     }
 
     private companion object {
+        private const val CLIMB_ANIM = "seq.human_reachforladder"
+        private const val OWNER_ONLY =
+            "Only the house owner can open the trapdoor from below during challenge mode."
+
         private val LADDERS = listOf(
             "loc.poh_dungeon_ladder_oak",
             "loc.poh_dungeon_ladder_teak",
             "loc.poh_dungeon_ladder_mag",
-        )
-
-        private val LEVERS = listOf(
-            "loc.poh_lever_oak_4",
-            "loc.poh_lever_teak_4",
-            "loc.poh_lever_mag_4",
         )
     }
 }

@@ -1,0 +1,104 @@
+[[npc]]
+isServerOnly = true
+id = "npc.poh_skeleton"
+inherit = "npc.poh_skeleton"
+respawnRate = 32
+huntMode = "hunt.aggressive_melee"
+huntRange = 6
+[npc.params]
+"param.attack_anim" = "seq.skeleton_update_attack_sword"
+"param.defend_anim" = "seq.skeleton_update_defend"
+"param.death_anim" = "seq.skeleton_update_death"
+"param.attackrate" = 4
+"param.npc_com_xp_multiplier" = 0
+"param.dropped_remains" = -1
+
+[[npc]]
+isServerOnly = true
+id = "npc.poh_guarddog"
+inherit = "npc.poh_guarddog"
+respawnRate = 32
+huntMode = "hunt.aggressive_melee"
+huntRange = 6
+[npc.params]
+"param.attack_anim" = "seq.dog_update_medium_dog_attack"
+"param.defend_anim" = "seq.dog_update_medium_dog_defend"
+"param.death_anim" = "seq.dog_update_medium_dog_death"
+"param.attackrate" = 4
+"param.npc_com_xp_multiplier" = 0
+"param.dropped_remains" = -1
+
+[[npc]]
+isServerOnly = true
+id = "npc.poh_hobgoblin"
+inherit = "npc.poh_hobgoblin"
+respawnRate = 32
+huntMode = "hunt.aggressive_melee"
+huntRange = 6
+[npc.params]
+"param.attack_anim" = "seq.hobgoblin_attackunarmed"
+"param.defend_anim" = "seq.hobgoblin_block"
+"param.death_anim" = "seq.hobgoblin_death"
+"param.attackrate" = 6
+"param.npc_com_xp_multiplier" = 0
+"param.dropped_remains" = -1
+
+[[npc]]
+isServerOnly = true
+id = "npc.poh_babyreddragon"
+inherit = "npc.poh_babyreddragon"
+respawnRate = 32
+huntMode = "hunt.aggressive_melee"
+huntRange = 6
+[npc.params]
+"param.attack_anim" = "seq.bdrag_attack"
+"param.defend_anim" = "seq.bdrag_block"
+"param.death_anim" = "seq.bdrag_death"
+"param.attackrate" = 4
+"param.npc_com_xp_multiplier" = 0
+"param.dropped_remains" = -1
+
+[[npc]]
+isServerOnly = true
+id = "npc.poh_giantspider"
+inherit = "npc.poh_giantspider"
+respawnRate = 32
+huntMode = "hunt.aggressive_melee"
+huntRange = 6
+[npc.params]
+"param.attack_anim" = "seq.spider_update_attack_large"
+"param.defend_anim" = "seq.spider_update_defend_large"
+"param.death_anim" = "seq.spider_update_death_large"
+"param.attackrate" = 4
+"param.npc_com_xp_multiplier" = 0
+"param.dropped_remains" = -1
+
+[[npc]]
+isServerOnly = true
+id = "npc.poh_troll"
+inherit = "npc.poh_troll"
+respawnRate = 32
+huntMode = "hunt.aggressive_melee"
+huntRange = 6
+[npc.params]
+"param.attack_anim" = "seq.troll_attack"
+"param.defend_anim" = "seq.troll_block"
+"param.death_anim" = "seq.troll_death"
+"param.attackrate" = 4
+"param.npc_com_xp_multiplier" = 0
+"param.dropped_remains" = -1
+
+[[npc]]
+isServerOnly = true
+id = "npc.poh_hellhound"
+inherit = "npc.poh_hellhound"
+respawnRate = 32
+huntMode = "hunt.aggressive_melee"
+huntRange = 6
+[npc.params]
+"param.attack_anim" = "seq.dog_update_small_dog_attack"
+"param.defend_anim" = "seq.dog_update_jackal_defend"
+"param.death_anim" = "seq.dog_update_hellhound_godwars_death"
+"param.attackrate" = 4
+"param.npc_com_xp_multiplier" = 0
+"param.dropped_remains" = -1

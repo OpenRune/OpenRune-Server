@@ -36,6 +36,7 @@ object PohDefinitions {
     const val SKILL_HALL_ROOM_TYPE = 7
     const val COSTUME_ROOM_TYPE = 23
     const val QUEST_HALL_ROOM_TYPE = 9
+    const val OUBLIETTE_ROOM_TYPE = 16
     const val MENAGERIE_INDOOR_ROOM_TYPE = 24
     const val MENAGERIE_OUTDOOR_ROOM_TYPE = 25
     const val ACHIEVEMENT_GALLERY_ROOM_TYPE = 27

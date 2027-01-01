@@ -531,12 +531,16 @@ constructor(
 
     fun hasEntryCoord(player: Player): Boolean = with(PohVars) { player.pohEntryCoord != null }
 
-    fun exitCoords(player: Player): CoordGrid =
-        with(PohVars) {
-            val coords = player.pohEntryCoord
-            player.pohEntryCoord = null
-            if (coords == null || RegionRegistry.inWorkingArea(coords)) RIMMINGTON_PORTAL else coords
-        }
+    fun exitCoords(player: Player): CoordGrid {
+        val coords = entryCoords(player)
+        with(PohVars) { player.pohEntryCoord = null }
+        return coords
+    }
+
+    fun entryCoords(player: Player): CoordGrid {
+        val coords = with(PohVars) { player.pohEntryCoord } ?: return RIMMINGTON_PORTAL
+        return if (RegionRegistry.inWorkingArea(coords)) RIMMINGTON_PORTAL else coords
+    }
 
     fun portalCoords(owner: Player, region: Region): CoordGrid = houseSpawnCoords(owner, region)
 

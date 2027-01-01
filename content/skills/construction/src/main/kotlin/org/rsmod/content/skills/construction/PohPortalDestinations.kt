@@ -25,6 +25,10 @@ internal object PohPortalDestinations {
     fun get(player: Player, key: String): ConstructionPortalDestinationRow? =
         player.attr[ATTR]?.get(key)?.let(byRowId::get)
 
+    /** Where the portals of [host]'s house lead, in the order of the portal menu. */
+    fun ofHouse(host: Player): List<ConstructionPortalDestinationRow> =
+        host.attr[ATTR]?.values.orEmpty().mapNotNull(byRowId::get).sortedBy { it.menuOrder }
+
     fun set(player: Player, key: String, destination: ConstructionPortalDestinationRow?) {
         val saved = player.attr.getOrPut(ATTR) { mutableMapOf() }
         if (destination == null) saved.remove(key) else saved[key] = destination.rowId
