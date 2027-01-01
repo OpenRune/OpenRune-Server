@@ -8,6 +8,7 @@ import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.PohHotspotRow
 import org.rsmod.api.table.PohRoomRow
 import org.rsmod.api.table.construction.ConstructionMultiTileRow
+import org.rsmod.content.skills.construction.rooms.Trophies
 
 data class TileSwap(
     val markerLocId: Int,
@@ -76,6 +77,8 @@ object PohDefinitions {
 
     /** What has to stand in [hotspot] before [furniture] can be built there, if anything. */
     fun upgradeSource(hotspot: PohHotspotRow, furniture: FurnitureRow): FurnitureRow? {
+        // The mahogany swordfish names the harpoonfish here, so Trophies.upgradeOf decides instead.
+        if (Trophies.isUpgrade(furniture)) return null
         val options = hotspot.builddata
         val relative = furniture.upgradeSourceRelative
         val source =

@@ -24,6 +24,8 @@ import org.rsmod.content.other.pets.PetHouse
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.content.skills.construction.rooms.JewelleryBox
 import org.rsmod.content.skills.construction.rooms.PetHouseLimits
+import org.rsmod.content.skills.construction.rooms.Trophies
+import org.rsmod.content.skills.construction.rooms.TrophyMenu
 import org.rsmod.content.skills.construction.rooms.storedCostumesRefusal
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
@@ -37,6 +39,7 @@ class PohBuildingMode @Inject constructor(
     private val locRepo: LocRepository,
     private val pohInstance: PohInstance,
     private val templates: PohTemplates,
+    private val trophyMenu: TrophyMenu,
 ) : PluginScript() {
 
     private val logger = InlineLogger()
@@ -58,6 +61,7 @@ class PohBuildingMode @Inject constructor(
             PohStairs,
             PohStyledFurniture,
             JewelleryBox,
+            Trophies,
         )
     }
 
@@ -112,13 +116,20 @@ class PohBuildingMode @Inject constructor(
             return
         }
 
-        val remove = choice2(
-            choice1 = "Yes.",
-            result1 = true,
-            choice2 = "No.",
-            result2 = false,
-            title = "Really remove it?",
-        )
+        val trophyMount = Trophies.displayOf(foundFurniture)?.mount
+        val remove =
+            // UNVERIFIED: whether live asks this way without any trophy mounted
+            if (trophyMount != null && Trophies.hasAny(player, trophyMount)) {
+                with(trophyMenu) { confirmRemoval(event.loc.coords) }
+            } else {
+                choice2(
+                    choice1 = "Yes.",
+                    result1 = true,
+                    choice2 = "No.",
+                    result2 = false,
+                    title = "Really remove it?",
+                )
+            }
         if (!remove) return
 
         val clicked = ServerCacheManager.getObject(event.loc.id)?.internalName
@@ -240,11 +251,18 @@ class PohBuildingMode @Inject constructor(
         val roomType = PohInstance.getRoom(player, cell.cellX, cell.cellZ, cell.level) shr 2
         val room = PohDefinitions.roomsByRoomType[roomType] ?: return
         val hotspot = room.hotspot.getOrNull(built.hotspotIndex) ?: return
-        val options =
-            PohDefinitions.hotspotFurniture(hotspot).filter {
-                PohDefinitions.upgradeSource(hotspot, it)?.rowId == built.furniture.rowId
-            }
-        val upgrade = chooseFurniture(hotspot, options, built.furniture) ?: return
+        val trophyUpgrade = Trophies.upgradeOf(built.furniture)
+        val upgrade =
+            if (trophyUpgrade != null) {
+                chooseFurniture(hotspot, listOf(trophyUpgrade.cost), standing = null)
+            } else {
+                val options =
+                    PohDefinitions.hotspotFurniture(hotspot).filter {
+                        PohDefinitions.upgradeSource(hotspot, it)?.rowId == built.furniture.rowId
+                    }
+                chooseFurniture(hotspot, options, built.furniture)
+            } ?: return
+        val result = trophyUpgrade?.result ?: upgrade
         if (!meetsBuildRequirements(upgrade)) return
         val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, built.hotspotIndex)
         if (!PohDefinitions.isBuildable(upgrade)) {
@@ -254,8 +272,8 @@ class PohBuildingMode @Inject constructor(
         }
         if (!spendMaterials(upgrade)) return
 
-        showParts(player, key, upgrade, hotspot, loc.coords)
-        saveFurniture(player, cell.level, cell.cellX, cell.cellZ, built.hotspotIndex, upgrade.rowId)
+        showParts(player, key, result, hotspot, loc.coords)
+        saveFurniture(player, cell.level, cell.cellX, cell.cellZ, built.hotspotIndex, result.rowId)
         awardBuildXp(upgrade)
     }
 

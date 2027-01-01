@@ -29,6 +29,16 @@ scope = "Perm"
 transmit = "Never"
 
 [[varp]]
+id = "varp.poh_trophies_mounted"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_trophy_display"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
 id = "varp.poh_nexus_temp"
 scope = "Temp"
 

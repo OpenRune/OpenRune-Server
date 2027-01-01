@@ -1,0 +1,204 @@
+[[dbtable.construction_trophy]]
+isServerOnly = true
+
+[columns]
+# The bit of the trophy, in the order of enum_5215.
+line = "INT"
+mount = "DBROW"
+stuffed = "OBJ"
+# The trophy on each display that can hold it, from the cheapest to the best.
+furniture = "DBROW"
+construction_xp = "INT"
+stat = "STAT"
+# The experience in each of the other skills.
+stat_xp = "INT"
+
+[[dbrow.construction_trophy_crawlinghand]]
+line = 0
+mount = "dbrow.construction_trophy_mount_head"
+stuffed = ["obj.poh_trophydrop_crawlinghand_stuffed"]
+furniture = [
+  "dbrow.poh_trophy_crawlinghand",
+  "dbrow.poh_trophy_crawlinghand_mahogany",
+  "dbrow.poh_trophy_crawlinghand_gilded",
+]
+construction_xp = 31
+stat = ["stat.slayer"]
+stat_xp = 261
+
+[[dbrow.construction_trophy_cockatrice]]
+line = 1
+mount = "dbrow.construction_trophy_mount_head"
+stuffed = ["obj.poh_trophydrop_cockatrice_stuffed"]
+furniture = [
+  "dbrow.poh_trophy_cockatrice",
+  "dbrow.poh_trophy_cockatrice_mahogany",
+  "dbrow.poh_trophy_cockatrice_gilded",
+]
+construction_xp = 44
+stat = ["stat.slayer"]
+stat_xp = 294
+
+[[dbrow.construction_trophy_basilisk]]
+line = 2
+mount = "dbrow.construction_trophy_mount_head"
+stuffed = ["obj.poh_trophydrop_basilisk_stuffed"]
+furniture = [
+  "dbrow.poh_trophy_basilisk",
+  "dbrow.poh_trophy_basilisk_mahogany",
+  "dbrow.poh_trophy_basilisk_gilded",
+]
+construction_xp = 63
+stat = ["stat.slayer"]
+stat_xp = 343
+
+[[dbrow.construction_trophy_kurask]]
+line = 3
+mount = "dbrow.construction_trophy_mount_head"
+stuffed = ["obj.poh_trophydrop_kurask_stuffed"]
+furniture = ["dbrow.poh_trophy_kurask", "dbrow.poh_trophy_kurask_gilded"]
+construction_xp = 77
+stat = ["stat.slayer"]
+stat_xp = 657
+
+[[dbrow.construction_trophy_abyssal]]
+line = 4
+mount = "dbrow.construction_trophy_mount_head"
+stuffed = ["obj.poh_trophydrop_abyssaldemon_stuffed"]
+furniture = ["dbrow.poh_trophy_abyssal", "dbrow.poh_trophy_abyssal_gilded"]
+construction_xp = 109
+stat = ["stat.slayer"]
+stat_xp = 889
+
+[[dbrow.construction_trophy_kbd]]
+line = 5
+mount = "dbrow.construction_trophy_mount_head"
+stuffed = ["obj.poh_trophydrop_kbd_stuffed"]
+furniture = ["dbrow.poh_trophy_kbd"]
+construction_xp = 223
+stat = ["stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic"]
+stat_xp = 200
+
+[[dbrow.construction_trophy_kalphitequeen]]
+line = 6
+mount = "dbrow.construction_trophy_mount_head"
+stuffed = [
+  "obj.poh_trophydrop_kalphitequeen_stuffed",
+  "obj.poh_pitydrop_kalphitequeen_stuffed",
+]
+furniture = ["dbrow.poh_trophy_kalphitequeen"]
+construction_xp = 223
+stat = ["stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic"]
+stat_xp = 200
+
+[[dbrow.construction_trophy_vorkath]]
+line = 7
+mount = "dbrow.construction_trophy_mount_head"
+stuffed = ["obj.vorkath_head_stuffed"]
+furniture = ["dbrow.poh_trophy_vorkath"]
+construction_xp = 223
+stat = ["stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic"]
+stat_xp = 200
+
+[[dbrow.construction_trophy_alchemical_hydra]]
+line = 8
+mount = "dbrow.construction_trophy_mount_head"
+stuffed = ["obj.poh_alchemical_hydra_head_stuffed"]
+furniture = ["dbrow.poh_trophy_alchemical_hydra_head"]
+construction_xp = 223
+stat = ["stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic"]
+stat_xp = 200
+
+[[dbrow.construction_trophy_bass]]
+line = 9
+mount = "dbrow.construction_trophy_mount_fish"
+stuffed = ["obj.poh_trophydrop_bass_stuffed"]
+furniture = [
+  "dbrow.poh_trophy_bass",
+  "dbrow.poh_trophy_bass_teak",
+  "dbrow.poh_trophy_bass_mahogany",
+]
+construction_xp = 31
+stat = ["stat.fishing"]
+stat_xp = 151
+
+[[dbrow.construction_trophy_swordfish]]
+line = 10
+mount = "dbrow.construction_trophy_mount_fish"
+stuffed = ["obj.poh_trophydrop_swordfish_stuffed"]
+furniture = ["dbrow.poh_trophy_swordfish", "dbrow.poh_trophy_swordfish_mahogany"]
+construction_xp = 50
+stat = ["stat.fishing"]
+stat_xp = 230
+
+[[dbrow.construction_trophy_shark]]
+line = 11
+mount = "dbrow.construction_trophy_mount_fish"
+stuffed = ["obj.poh_trophydrop_shark_stuffed"]
+furniture = ["dbrow.poh_trophy_shark"]
+construction_xp = 70
+stat = ["stat.fishing"]
+stat_xp = 350
+
+[[dbrow.construction_trophy_harpoonfish]]
+line = 12
+mount = "dbrow.construction_trophy_mount_fish"
+stuffed = ["obj.poh_trophydrop_harpoonfish_stuffed"]
+furniture = ["dbrow.poh_trophy_harpoonfish", "dbrow.poh_trophy_harpoonfish_mahogany"]
+construction_xp = 59
+stat = ["stat.fishing"]
+stat_xp = 239
+
+[[dbrow.construction_trophy_giant_krill]]
+line = 13
+mount = "dbrow.construction_trophy_mount_fish"
+stuffed = ["obj.poh_trophydrop_giant_krill_stuffed"]
+furniture = ["dbrow.poh_trophy_giant_krill", "dbrow.poh_trophy_giant_krill_mahogany"]
+construction_xp = 70
+stat = ["stat.fishing"]
+stat_xp = 250
+
+[[dbrow.construction_trophy_haddock]]
+line = 14
+mount = "dbrow.construction_trophy_mount_fish"
+stuffed = ["obj.poh_trophydrop_haddock_stuffed"]
+furniture = ["dbrow.poh_trophy_haddock", "dbrow.poh_trophy_haddock_mahogany"]
+construction_xp = 70
+stat = ["stat.fishing"]
+stat_xp = 250
+
+[[dbrow.construction_trophy_yellowfin]]
+line = 15
+mount = "dbrow.construction_trophy_mount_fish"
+stuffed = ["obj.poh_trophydrop_yellowfin_stuffed"]
+furniture = ["dbrow.poh_trophy_yellowfin", "dbrow.poh_trophy_yellowfin_mahogany"]
+construction_xp = 70
+stat = ["stat.fishing"]
+stat_xp = 250
+
+[[dbrow.construction_trophy_halibut]]
+line = 16
+mount = "dbrow.construction_trophy_mount_fish"
+stuffed = ["obj.poh_trophydrop_halibut_stuffed"]
+furniture = ["dbrow.poh_trophy_halibut"]
+construction_xp = 74
+stat = ["stat.fishing"]
+stat_xp = 354
+
+[[dbrow.construction_trophy_bluefin]]
+line = 17
+mount = "dbrow.construction_trophy_mount_fish"
+stuffed = ["obj.poh_trophydrop_bluefin_stuffed"]
+furniture = ["dbrow.poh_trophy_bluefin"]
+construction_xp = 77
+stat = ["stat.fishing"]
+stat_xp = 357
+
+[[dbrow.construction_trophy_marlin]]
+line = 18
+mount = "dbrow.construction_trophy_mount_fish"
+stuffed = ["obj.poh_trophydrop_marlin_stuffed"]
+furniture = ["dbrow.poh_trophy_marlin"]
+construction_xp = 80
+stat = ["stat.fishing"]
+stat_xp = 360
