@@ -7,6 +7,7 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
 import org.rsmod.api.droptable.rsPlayerGuaranteedTable
+import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.hasObjInInventoryOrBank
@@ -27,14 +28,17 @@ public val madAngelDropTable: RSDropTable<Player, DropRollItem> =
                         player.vars["varbit.amenity_bankchest_wyrmscraig"] == 0
                 }
             },
+        preRoll =
+            rsPlayerPrerollTable {
+                1 outOf 25 weight "obj.teleportscroll_ardeaglais" count 2
+                boosted {
+                    1 outOf 127 weight "obj.hallowfell" count 1
+                    1 outOf 1000 weight "obj.jar_of_light" count 1
+                }
+            },
         mainTable =
             rsPlayerWeightedTable(total = 150) {
                 name("Mad Angel Drops")
-                1 outOf 25 separate "obj.teleportscroll_ardeaglais" count 2
-                boosted {
-                    1 outOf 127 separate "obj.hallowfell" count 1
-                    1 outOf 1000 separate "obj.jar_of_light" count 1
-                }
                 12 weight "obj.rune_kiteshield" count 1
                 12 weight "obj.rune_full_helm" count 1
                 6 weight "obj.adamant_longsword" count 1
