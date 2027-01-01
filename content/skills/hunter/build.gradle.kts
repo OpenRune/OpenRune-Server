@@ -18,6 +18,8 @@ dependencies {
     implementation(projects.content.other.pets)
     implementation(projects.content.interfaces.collectionLog)
     implementation(projects.content.other.treasureTrails)
+    implementation(projects.api.death)
+    implementation(projects.content.generic.genericLocs)
     implementation(projects.content.quest)
     implementation(projects.content.skills.utils)
     implementation(projects.content.skills.crafting)
