@@ -11,6 +11,7 @@ import org.rsmod.api.config.refs.BaseParams
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.rollCount
+import org.rsmod.api.enums.NamedEnums.thieving_seed_nouns
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.events.interact.NpcEvents
@@ -498,9 +499,11 @@ constructor(
     private fun itemName(obj: String): String =
         (ServerCacheManager.getItem(obj)?.name ?: obj).replaceFirstChar { it.lowercase() }
 
-    // Only seed names are announced this way, so a plain "s" plural is enough.
-    private fun counted(obj: String, count: Int): String =
-        "$count ${itemName(obj)}" + if (count > 1) "s" else ""
+    // Only seed and spore names are announced this way, so a plain "s" plural is enough.
+    private fun counted(obj: String, count: Int): String {
+        val announced = ServerCacheManager.getItem(obj)?.let { thieving_seed_nouns[it] }
+        return "$count ${announced ?: itemName(obj)}" + if (count > 1) "s" else ""
+    }
 
     private fun describe(obj: String, count: Int): String {
         val lower = itemName(obj)
