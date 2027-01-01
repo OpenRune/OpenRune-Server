@@ -50,13 +50,19 @@ public object PrivateLocs {
  * V4 for larger ids that fit three bytes. [shape] and [angle] describe the scenery
  * layer and rotation. The packet exposes the cache-defined options.
  */
-public fun locAddChangePacket(coords: CoordGrid, id: Int, shape: Int, angle: Int): ZoneProt {
+public fun locAddChangePacket(
+    coords: CoordGrid,
+    id: Int,
+    shape: Int,
+    angle: Int,
+    opFlags: Byte = OpFlags.ALL_SHOWN,
+): ZoneProt {
     require(id in 0..0xFFFFFF) { "Invalid loc id: $id" }
     val zone = ZoneGrid.from(coords)
     return if (id <= 0xFFFF) {
-        LocAddChangeV3(id, zone.x, zone.z, shape, angle, OpFlags.ALL_SHOWN)
+        LocAddChangeV3(id, zone.x, zone.z, shape, angle, opFlags)
     } else {
-        LocAddChangeV4(id, zone.x, zone.z, shape, angle, OpFlags.ALL_SHOWN)
+        LocAddChangeV4(id, zone.x, zone.z, shape, angle, opFlags)
     }
 }
 

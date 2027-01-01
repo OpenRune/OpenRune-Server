@@ -10,6 +10,7 @@ import net.rsprot.protocol.game.outgoing.info.util.safeReleaseOrThrow
 import net.rsprot.protocol.game.outgoing.map.RebuildLoginV2
 import net.rsprot.protocol.game.outgoing.map.RebuildNormalV3
 import net.rsprot.protocol.game.outgoing.map.RebuildRegionV2
+import net.rsprot.protocol.game.outgoing.map.RebuildWorldEntityV2
 import net.rsprot.protocol.game.outgoing.map.util.RebuildRegionZone
 import net.rsprot.protocol.game.outgoing.map.util.ReferenceZone
 import net.rsprot.protocol.message.OutgoingGameMessage
@@ -18,6 +19,8 @@ import org.rsmod.game.client.ClientCycle
 import org.rsmod.game.entity.Player
 import org.rsmod.game.region.Region
 import org.rsmod.game.region.zone.RegionZoneCopy
+import org.rsmod.game.worldentity.WorldEntity
+import org.rsmod.game.worldentity.WorldEntityList
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
@@ -25,6 +28,7 @@ class RspCycle(
     private val client: RspClient,
     private val infos: Infos,
     private val regions: RegionRegistry,
+    private val worldEntities: WorldEntityList = WorldEntityList(),
 ) : ClientCycle {
     private val avatar = RspAvatarSync(infos)
 
@@ -36,6 +40,8 @@ class RspCycle(
     private var knownRegionUid: Int? = null
 
     private var cachedRegionZoneProvider: RebuildRegionV2.RebuildRegionZoneProvider? = null
+
+    private val decks = DeckSync(client::write)
 
     private val playerInfo
         get() = infos.playerInfo
@@ -76,11 +82,22 @@ class RspCycle(
         client.queuePacketResult(rootPackets.playerInfo)
         client.queueNpcInfoPacket(rootPackets.npcInfo)
 
-        for (world in infoPackets.activeWorlds) {
-            client.write(world.activeWorld)
-            client.write(world.npcUpdateOrigin)
-            client.queueNpcInfoPacket(world.npcInfo)
-        }
+        decks.flush(
+            removed = infoPackets.removedWorldIndices,
+            worlds = infoPackets.activeWorlds,
+            entityOf = { worldEntities[it.worldId] },
+            isAdded = { it.added },
+            activate = { client.write(it.activeWorld) },
+            rebuild = { world, entity ->
+                client.write(world.npcUpdateOrigin)
+                rebuildWorldEntity(entity)
+                client.queueNpcInfoPacket(world.npcInfo)
+            },
+            refresh = { world ->
+                client.write(world.npcUpdateOrigin)
+                client.queueNpcInfoPacket(world.npcInfo)
+            },
+        )
 
         client.write(rootPackets.activeWorld)
     }
@@ -164,7 +181,8 @@ class RspCycle(
         }
 
         if (regionUid == null) {
-            val rebuild = RebuildNormalV3(x shr 3, z shr 3, worldArea)
+            val root = rootCoords
+            val rebuild = RebuildNormalV3(root.x shr 3, root.z shr 3, worldArea)
             knownBuildArea = buildArea
             knownRegionUid = null
             cachedRegionZoneProvider = null
@@ -210,6 +228,27 @@ class RspCycle(
         return RebuildRegionV2.RebuildRegionZoneProvider { zoneX, zoneZ, level ->
             references[ZoneKey(zoneX, zoneZ, level)]
         }
+    }
+
+    /** Builds the deck scene of a world entity freshly added to the player's view. */
+    private fun rebuildWorldEntity(entity: WorldEntity) {
+        val base = entity.deckSouthWest
+        val baseZone = ZoneKey.from(base)
+        val provider =
+            RebuildWorldEntityV2.RebuildWorldEntityZoneProvider { zoneX, zoneZ, level ->
+                val relative = ZoneKey(zoneX - baseZone.x, zoneZ - baseZone.z, level)
+                entity.templateZones[relative]?.let { normal ->
+                    RebuildRegionZone(
+                        zoneX = normal.x,
+                        zoneZ = normal.z,
+                        level = normal.level,
+                        rotation = 0,
+                    )
+                }
+            }
+        val rebuild =
+            RebuildWorldEntityV2(base.x, base.z, entity.zoneWidth, entity.zoneLength, provider)
+        client.write(rebuild)
     }
 
     private fun createRegionZoneProvider(region: Region): RebuildRegionV2.RebuildRegionZoneProvider {
