@@ -39,6 +39,7 @@ import org.rsmod.api.script.onIfToplevelButton
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.script.onVarChanged
+import org.rsmod.api.server.config.ServerConfig
 import org.rsmod.api.table.MusicRow
 import org.rsmod.content.quest.manager.Quest
 import org.rsmod.events.EventBus
@@ -62,6 +63,7 @@ constructor(
     private val db: GameDbManager,
     private val characterRepository: CharacterAccountRepository,
     private val musicPlayer: MusicPlayer,
+    private val config: ServerConfig,
 ) : PluginScript() {
 
     private var Player.newAccount by boolVarBit("varbit.new_player_account")
@@ -195,19 +197,21 @@ constructor(
     }
 
     private fun SessionStateEvent.PrepareLogin.prepareLogin() {
-        if (player.inTutorial || (player.newAccount && player.tutorialStage == 0)) {
+        val startTutorial =
+            player.newAccount &&
+                player.tutorialStage == 0 &&
+                config.gameplay.tutorialIslandStart
+        if (player.inTutorial || startTutorial) {
             TutorialTabs.selectQuestTab(player)
         }
-        if (!player.newAccount) {
+        if (!startTutorial) {
             return
         }
-        if (player.tutorialStage == 0) {
-            player.coords = TutorialCoords.START
-            player.tutorialStage = TutorialStage.START
-            player.displayNameStatus = 1
-            player.comStance = 0
-            player.bound = true
-        }
+        player.coords = TutorialCoords.START
+        player.tutorialStage = TutorialStage.START
+        player.displayNameStatus = 1
+        player.comStance = 0
+        player.bound = true
     }
 
     private fun SessionStateEvent.Login.login() {
