@@ -35,7 +35,25 @@ class PluginPacks(val projectRoot: File, val all: List<PluginPack>) {
     fun dbTableSchemas(): List<DBTable> = active.flatMap { it.dbTableSchemas() }
 
     fun validate() {
+        requireEveryPackIsLoaded()
         active.forEach { it.validate(projectRoot) }
+    }
+
+    private fun requireEveryPackIsLoaded() {
+        val loaded = all.mapNotNull { it.resourceRoot()?.canonicalFile }.toSet()
+        val missing =
+            PLUGIN_DIRS
+                .map { File(projectRoot, it) }
+                .flatMap { dir -> dir.walk().onEnter { it.name != "build" && it.name != "src" } }
+                .filter { module ->
+                    val root = File(module, PluginPack.RESOURCE_PATH)
+                    PluginPack.hasDefinitions(root) && root.canonicalFile !in loaded
+                }
+                .map { it.relativeTo(projectRoot).invariantSeparatorsPath }
+        check(missing.isEmpty()) {
+            "No PluginPack class loads the definitions of ${missing.joinToString()}, so they would be " +
+                "missing from the cache. Add a class that directly extends PluginPack to the pack module."
+        }
     }
 
     // Cached: PackIfType consumes the DSL's inherit/edit/from registrations at construction time, so a
@@ -146,6 +164,8 @@ class PluginPacks(val projectRoot: File, val all: List<PluginPack>) {
     }
 
     companion object {
+        private val PLUGIN_DIRS = listOf("content", "api")
+
         private val SCANNED_PACKAGES = arrayOf("dev.openrune.pack", "org.rsmod.content")
 
         private val SYMBOL_LINE = Regex("""^\s*(\S+)\s+(.+?)\s*$""")
