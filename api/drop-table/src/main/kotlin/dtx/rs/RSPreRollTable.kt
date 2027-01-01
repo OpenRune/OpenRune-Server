@@ -11,12 +11,20 @@ import dtx.table.TableHooks
 public class RSPreRollTable<T, R>(
     tableIdentifier: String,
     tableEntries: List<ChanceRollable<T, R>>,
-    tableHooks: TableHooks<T, R> = TableHooks.Default(),
+    private val tableHooks: TableHooks<T, R> = TableHooks.Default(),
+    singleHit: Boolean = false,
 ) : RSTable<T, R>, MultiChanceTable<T, R> by MultiChanceTableImpl(
     tableIdentifier,
     tableEntries,
     tableHooks,
+    singleHit,
 ) {
+    internal fun singleHit(): RSPreRollTable<T, R> =
+        RSPreRollTable(tableIdentifier, tableEntries, tableHooks, singleHit = true)
+
+    internal fun certainOnly(): RSPreRollTable<T, R> =
+        RSPreRollTable(tableIdentifier, tableEntries.filter { it.chance >= 100.0 }, tableHooks)
+
     public companion object {
         private val EmptyTable = RSPreRollTable<Any?, Any?>("", emptyList())
 

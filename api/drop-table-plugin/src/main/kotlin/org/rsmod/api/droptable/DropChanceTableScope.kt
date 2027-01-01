@@ -76,7 +76,7 @@ public class PendingRateFirstAccess internal constructor(
     }
 
     public infix fun rolls(item: DropRollItem) {
-        builder.addRateFirstRollable(numerator, denominator, ChanceRollStyle.Rolls, Single(item))
+        builder.addRateFirstItem(numerator, denominator, ChanceRollStyle.Rolls, item)
     }
 }
 
@@ -123,11 +123,12 @@ public fun RSPrerollTableBuilder<Player, DropRollItem>.addRateFirstItem(
     style: ChanceRollStyle,
     item: DropRollItem,
 ) {
+    // A pre-roll item the player cannot receive must not count as a hit.
     val rollable =
-        if (item.requiresRollableWrapper()) {
-            dropRollable(item)
-        } else {
-            Single(item)
+        when {
+            style == ChanceRollStyle.Rolls -> dropRollableWithPlayerCondition(item)
+            item.requiresRollableWrapper() -> dropRollable(item)
+            else -> Single(item)
         }
     addRateFirstRollable(numerator, denominator, style, rollable, clueScroll = item.clue != null)
 }
