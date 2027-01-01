@@ -19,8 +19,6 @@ internal var Player.prayerDrainCounter by intVarBit("varbit.prayer_drain_counter
 private var Player.varSpeed: MoveSpeed by typeIntVarp("varp.option_run", ::getSpeed, ::getSpeedId)
 
 public var Player.walkOnly: Boolean by boolVarBit("varbit.walk_only")
-
-/** While set, the run buttons leave run as it is. */
 public var Player.runLocked: Boolean by boolVarBit("varbit.run_locked")
 
 public var Player.varMoveSpeed: MoveSpeed
