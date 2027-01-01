@@ -4,7 +4,6 @@ import com.github.michaelbull.logging.InlineLogger
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.MoveRestrict
 import dev.openrune.types.NpcMode
 import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
@@ -56,14 +55,11 @@ import org.rsmod.game.hit.Hitmark
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
-import org.rsmod.game.map.collision.add as addCollisionFlag
 import org.rsmod.game.map.collision.isWalkBlocked
-import org.rsmod.game.map.collision.remove as removeCollisionFlag
 import org.rsmod.game.spot.EntitySpotanim
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.util.Translation
 import org.rsmod.plugin.scripts.ScriptContext
-import org.rsmod.routefinder.flag.CollisionFlag
 
 class Muspah
 @Inject
@@ -146,7 +142,6 @@ constructor(
         npc.vars["varn.muspah_opened_in_melee"] = if (opensInMelee) 1 else 0
         if (opensInMelee) encounter.transitionTo(PHASE_MELEE, deps.mapClock.cycle)
         encounter.nextAttackTick = deps.mapClock.cycle + FIRST_ATTACK_DELAY
-        npc.moveRestrict = MoveRestrict.BlockedNormal // Walks through its spikes, but not walls.
         npc.anim(SPAWN_SEQ)
         for (player in deps.playerList) {
             if (player.coords.chebyshevDistance(npc.coords) <= BOSS_BAR_RADIUS) {
@@ -155,6 +150,7 @@ constructor(
         }
         val tiles = pickRandom(START_SPIKES, START_SPIKE_COUNT).map { npc.arenaTile(it) }
         deps.worldQueues.add(SPIKE_PRE_DELAY) { raiseSpikes(npc, tiles) }
+        watchSpikes(npc, fightFor(npc))
     }
 
     private fun corruptOnMagicHit(player: Player, hit: Hit) {
@@ -183,7 +179,6 @@ constructor(
         val despawnAnim = ServerCacheManager.getAnim(despawnSeqId)
         val despawnTicks = despawnAnim?.tickDuration ?: 1
         spikes.forEach {
-            deps.collision.removeCollisionFlag(it.coords, CollisionFlag.LOC)
             deps.worldRepo.locAnim(it, SPIKE_DESPAWN_SEQ)
         }
         deps.worldQueues.add(despawnTicks) {
@@ -339,7 +334,7 @@ constructor(
                         transitionTo(PHASE_FINAL),
                         setVarn("varn.muspah_final_attacks", 0),
                         external("muspah_final_enter"),
-                        external("muspah_spike_spread"),
+                        external("muspah_grow_spikes"),
                         nextAttackIn(ATTACK_RATE),
                     ),
                 )
@@ -351,7 +346,7 @@ constructor(
                         varnAtLeast("varn.muspah_final_attacks", FINAL_SPIKE_ATTACK_INTERVAL),
                         sequence(
                             setVarn("varn.muspah_final_attacks", 0),
-                            external("muspah_spike_spread"),
+                            external("muspah_grow_spikes"),
                         ),
                     ),
                 )
@@ -468,7 +463,7 @@ constructor(
             spotanim(TRANSFORM_APPEAR_SPOTANIM),
             anim(TRANSFORM_APPEAR_SEQ),
             resetSwitchCounters(),
-            external("muspah_spike_slam"),
+            external("muspah_grow_spikes"),
         )
 
     private fun resetSwitchCounters() =
@@ -495,11 +490,8 @@ constructor(
     private fun registerAbilityHandlers() {
         val handlers = deps.extensionRegistry
 
-        handlers.register("muspah_spike_slam") { _, npc, target, _ ->
-            if (npc.isValidTarget() && target.isValidTarget()) growSpikes(npc, target, FORM_CHANGE_SPIKES)
-        }
-        handlers.register("muspah_spike_spread") { _, npc, target, _ ->
-            if (npc.isValidTarget() && target.isValidTarget()) growSpikes(npc, target, Int.MAX_VALUE)
+        handlers.register("muspah_grow_spikes") { _, npc, target, _ ->
+            if (npc.isValidTarget() && target.isValidTarget()) growSpikes(npc, target)
         }
         handlers.register("muspah_homing_spikes") { _, npc, target, _ ->
             if (npc.isValidTarget() && target.isValidTarget()) beginHomingSpikes(npc, target)
@@ -791,7 +783,7 @@ constructor(
     }
 
     private fun isShockwaveBlocked(coord: CoordGrid): Boolean =
-        deps.collision.isWalkBlocked(coord)
+        deps.collision.isWalkBlocked(coord) || locRepo.findLoc(coord, SPIKE_LOC)
 
     private fun spawnClouds(npc: Npc, stop: MuspahTeleportStopsRow) {
         val type = ServerCacheManager.getNpc(projectileHazardId) ?: return
@@ -815,7 +807,7 @@ constructor(
         deps.worldQueues.add(1) {
             if (!cloud.isSlotAssigned) return@add
             val dest = cloud.coords.translate(driftX, driftZ)
-            if (ticksLeft == 0 || dest == cloud.coords || isCloudBlocked(dest)) {
+            if (ticksLeft == 0 || dest == cloud.coords || deps.collision.isWalkBlocked(dest)) {
                 burstCloud(cloud)
                 return@add
             }
@@ -825,9 +817,6 @@ constructor(
         }
     }
 
-    private fun isCloudBlocked(coord: CoordGrid): Boolean =
-        deps.collision.isWalkBlocked(coord) && !locRepo.findLoc(coord, SPIKE_LOC)
-
     private fun burstCloud(cloud: Npc) {
         cloud.anim(CLOUD_BURST_SEQ)
         deps.worldRepo.soundArea(cloud.coords, CLOUD_BURST_SYNTH, delay = 10, radius = 4)
@@ -836,13 +825,13 @@ constructor(
         }
     }
 
-    private fun growSpikes(npc: Npc, target: Player, limit: Int) {
+    private fun growSpikes(npc: Npc, target: Player) {
         val standing = fightFor(npc).activeSpikes
         val grown =
             pickRandom(standing, standing.size)
                 .map { it.coords.translate(GROWTH_DIRECTIONS[deps.random.of(GROWTH_DIRECTIONS.size)]) }
                 .filter { !deps.collision.isWalkBlocked(it) && !locRepo.findLoc(it, SPIKE_LOC) }
-        val tiles = (grown.take(limit) + target.coords).toSet()
+        val tiles = (grown + target.coords).toSet()
         val warningSpot = SpotanimType(SPIKE_WARNING_SPOTANIM.asRSCM(RSCMType.SPOTANIM))
         tiles.forEach { deps.worldRepo.spotanimMap(warningSpot, it) }
         deps.worldQueues.add(SPIKE_PRE_DELAY) {
@@ -892,29 +881,34 @@ constructor(
         val fight = fightFor(npc)
         val loc = locRepo.add(coord, SPIKE_LOC, Int.MAX_VALUE, LocAngle.West, LocShape.CentrepieceStraight)
         fight.activeSpikes += loc
+        hitSpikeOccupants(npc, setOf(coord))
+    }
 
+    private fun watchSpikes(npc: Npc, fight: MuspahFight) {
         deps.worldQueues.add(1) {
-            if (loc !in fight.activeSpikes) return@add
-            val occupant = deps.playerList.firstOrNull { it.coords == coord && it.hitpoints > 0 }
-            if (occupant != null) {
-                triggerSpikeHit(npc, occupant, coord)
-            }
-            // Only now: nothing can target a player who stands on a blocked tile.
-            deps.collision.addCollisionFlag(coord, CollisionFlag.LOC)
+            if (!npc.isValidTarget() || fights[npc.slotId] !== fight) return@add
+            hitSpikeOccupants(npc, fight.activeSpikes.mapTo(HashSet()) { it.coords })
+            watchSpikes(npc, fight)
         }
     }
 
-    private fun triggerSpikeHit(npc: Npc, player: Player, coord: CoordGrid) {
-        val damage = deps.random.of(SPIKE_DAMAGE)
-        player.finishNpcHit(npc, 1, HitType.Typeless, damage, deps.playerHitModifier)
-        npc.heal((damage * SPIKE_HEAL_FRACTION).toInt(), showHitsplat = true)
-        knockbackPlayer(player, coord)
+    private fun hitSpikeOccupants(npc: Npc, spikes: Set<CoordGrid>) {
+        for (player in deps.playerList) {
+            if (player.coords in spikes && player.hitpoints > 0) triggerSpikeHit(npc, player)
+        }
     }
 
-    private fun knockbackPlayer(player: Player, coord: CoordGrid): CoordGrid {
-        val safeTile = randomAdjacentClearTile(coord) ?: coord
-        val lead = Translation.between(coord, safeTile)
-        PathingEntityCommon.teleport(player, deps.collision, safeTile)
+    private fun triggerSpikeHit(npc: Npc, player: Player) {
+        val clearTile = randomAdjacentClearTile(player.coords) ?: return
+        val damage = deps.random.of(SPIKE_DAMAGE)
+        player.finishNpcHit(npc, SPIKE_HIT_DELAY, HitType.Typeless, damage, deps.playerHitModifier)
+        npc.heal((damage * SPIKE_HEAL_FRACTION).toInt(), showHitsplat = true)
+        knockbackPlayer(player, clearTile)
+    }
+
+    private fun knockbackPlayer(player: Player, dest: CoordGrid) {
+        val lead = Translation.between(player.coords, dest)
+        PathingEntityCommon.teleport(player, deps.collision, dest)
         player.pendingExactMove =
             EntityExactMove(
                 deltaX1 = lead.x,
@@ -925,7 +919,6 @@ constructor(
                 clientDelay2 = CLIENT_CYCLES_PER_TICK,
                 direction = bearing(lead.x, lead.z),
             )
-        return safeTile
     }
 
     private fun beginHomingSpikes(npc: Npc, target: Player) {
@@ -944,7 +937,6 @@ constructor(
     private fun releaseSpike(npc: Npc, targetUid: PlayerUid, spike: LocInfo) {
         if (!canHome(npc) || !fightFor(npc).activeSpikes.remove(spike)) return
         val coord = spike.coords
-        deps.collision.removeCollisionFlag(coord, CollisionFlag.LOC)
         locRepo.del(spike, Int.MAX_VALUE)
         val sinking =
             locRepo.add(coord, SPIKE_SINK_LOC, Int.MAX_VALUE, LocAngle.West, LocShape.CentrepieceStraight)
@@ -976,7 +968,7 @@ constructor(
             deps.worldRepo.spotanimMap(riseSpot, next)
             deps.worldRepo.soundArea(next, "synth.sotn_muspah_spike_spawn_02", radius = 3)
             deps.worldRepo.soundArea(next, "synth.sotn_muspah_spike_despawn_02", delay = 30, radius = 3)
-            hitHomingSpikeOccupant(npc, next)
+            hitSpikeOccupants(npc, setOf(next))
             advanceHomingSpike(npc, targetUid, nextLoc, expiryTick)
         }
     }
@@ -995,14 +987,6 @@ constructor(
         return steps.firstOrNull {
             it != from && !deps.collision.isWalkBlocked(it) && !locRepo.findLoc(it, SPIKE_LOC)
         } ?: from
-    }
-
-    private fun hitHomingSpikeOccupant(npc: Npc, coord: CoordGrid) {
-        val occupant = deps.playerList.firstOrNull { it.coords == coord && it.hitpoints > 0 } ?: return
-        val damage = deps.random.of(SPIKE_DAMAGE)
-        occupant.finishNpcHit(npc, 1, HitType.Typeless, damage, deps.playerHitModifier)
-        npc.heal((damage * SPIKE_HEAL_FRACTION).toInt(), showHitsplat = true)
-        knockbackPlayer(occupant, coord)
     }
 
     private fun bearing(dx: Int, dz: Int): Int {
@@ -1135,9 +1119,9 @@ constructor(
         private const val CLIENT_CYCLES_PER_TICK = 30
         private const val ANGLE_STEPS = 2048
 
-        private const val FORM_CHANGE_SPIKES = 2
         private val GROWTH_DIRECTIONS =
             listOf(Translation(1, 0), Translation(-1, 0), Translation(0, 1), Translation(0, -1))
+        private const val SPIKE_HIT_DELAY = 2
         private val SPIKE_DAMAGE = 11..17
         private const val SPIKE_HEAL_FRACTION = 0.75
 
