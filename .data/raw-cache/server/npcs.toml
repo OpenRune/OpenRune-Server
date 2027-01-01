@@ -1628,6 +1628,7 @@ defaultMode = "Wander"
 "param.death_anim"="seq.godwars_lion_death"
 "param.npc_attack_type"="category.attacktype_magic"
 "param.proj_type"="projanim.magic_spell"
+"param.proj_start_at_origin"=true
 "param.proj_travel"="spotanim.godwars_lion_magic_proj"
 
 [[npc]]
@@ -4712,6 +4713,7 @@ attackRange = 7
 "param.death_anim"="seq.giant_update_ice_death"
 "param.npc_attack_type"="category.attacktype_magic"
 "param.proj_type"="projanim.superior_spectre_goo"
+"param.proj_start_at_origin"=true
 "param.attack_sound"="synth.spectre_attack"
 "param.proj_launch"="spotanim.specter_goo_launch"
 "param.proj_launch_height"=500
@@ -5025,6 +5027,7 @@ attackRange = 7
 "param.death_anim"="seq.giant_update_ice_death"
 "param.npc_attack_type"="category.attacktype_magic"
 "param.proj_type"="projanim.superior_spectre_goo"
+"param.proj_start_at_origin"=true
 "param.attack_sound"="synth.spectre_attack"
 "param.proj_launch"="spotanim.specter_goo_launch"
 "param.proj_launch_height"=500
