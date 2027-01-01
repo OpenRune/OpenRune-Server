@@ -51,11 +51,9 @@ public class BossHpBarScript @Inject constructor(
         }
 
         onEvent<InstancePlayerLeaveUnboundEvent> {
-            for (npc in instances.npcsForInstance(instanceId)) {
-                if (npcBarMode(npc) == BossHpBarMode.ON_ENTER) {
-                    onClose(player, npc, instant = true)
-                }
-            }
+            // Leaving is also reported after the player already entered the next instance.
+            val current = player.regionUid?.let(instances::sessionForRegion)
+            if (current == null || current.id == instanceId) hide(player)
         }
 
         onPlayerSoftTimer(BossHpBarDamageContributor.COMBAT_CHECK_TIMER) {
@@ -119,17 +117,21 @@ public class BossHpBarScript @Inject constructor(
     @OptIn(InternalApi::class)
     public fun onClose(player: Player, npc: Npc, instant: Boolean = false) {
         if (instant) {
-            player.ifSetHide("component.hpbar_hud:hp", true)
+            hide(player)
             return
         }
         player.runClientScript(2889, commonComponents, 0)
         val generation = player.bossHudOpenGeneration
         worldQueues.add(CLOSE_FADE_TICKS) {
-            if (player.isSlotAssigned && player.bossHudOpenGeneration == generation) {
-                player.ifSetHide("component.hpbar_hud:hp", true)
-            }
+            if (player.isSlotAssigned && player.bossHudOpenGeneration == generation) hide(player)
         }
     }
+
+    private fun hide(player: Player) {
+        player.ifSetHide("component.hpbar_hud:hp", true)
+    }
+
+    internal fun openGeneration(player: Player): Int = player.bossHudOpenGeneration
 
     public fun fadeOut(player: Player) {
         player.runClientScript(2889, commonComponents, 0)
@@ -139,7 +141,7 @@ public class BossHpBarScript @Inject constructor(
         player.bossHudNpcID = -1
         player.bossHudBaseHp = 0
         player.bossHudBarSize = 0
-        player.ifSetHide("component.hpbar_hud:hp", true)
+        hide(player)
         ClientScripts.ccDeleteAll(player, "component.hpbar_hud:container")
     }
 
