@@ -1,5 +1,7 @@
 package org.rsmod.content.travel.teleports
 
+import com.google.inject.AbstractModule
+import com.google.inject.Scopes
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
@@ -15,6 +17,7 @@ import net.rsprot.protocol.game.outgoing.varp.VarpSmall
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.music.MusicRepository
 import org.rsmod.api.player.interact.NpcInteractions
 import org.rsmod.api.player.startInvTransmit
 import org.rsmod.api.testing.GameTestState
@@ -136,7 +139,12 @@ class BoatRouteFareTest {
                 val fare = if (gloves) leg.fare / 2 else leg.fare
                 val enough = if (gloves) fare else fare + 1
                 for (coins in listOf(fare - 1, enough)) {
-                    runGameTest(BoatRouteScript::class) {
+                    runInjectedGameTest(
+                        MusicRepository::class,
+                        MusicModule,
+                        BoatRouteScript::class,
+                    ) { music ->
+                        music.load()
                         allocZoneCollision(leg.origin)
                         allocZoneCollision(leg.destination)
                         prepare(leg.origin, coins)
@@ -236,6 +244,12 @@ class BoatRouteFareTest {
         check(producer.hasOp(npc, player.vars, op))
         val event = checkNotNull(producer.opTrigger(player, npc, op))
         player.withProtectedAccess { check(eventBus.publish(this, event)) }
+    }
+
+    private object MusicModule : AbstractModule() {
+        override fun configure() {
+            bind(MusicRepository::class.java).`in`(Scopes.SINGLETON)
+        }
     }
 
     private data class Leg(
