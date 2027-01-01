@@ -11,7 +11,8 @@ import org.rsmod.game.type.getOrNull
 private val MASKED_DAMAGE = 5..6
 private val MASKED_DAMAGE_AWAKENED = 11..12
 
-// UNVERIFIED: the maximums are from the wiki, every recorded player wore a slayer helmet.
+// UNVERIFIED: the maximums are from the wiki. Only the weaker quest Duke was recorded without a
+// mask (rsprox.net #1703, 10 per hit).
 private val DAMAGE = 11..12
 private val DAMAGE_AWAKENED = 26..27
 
