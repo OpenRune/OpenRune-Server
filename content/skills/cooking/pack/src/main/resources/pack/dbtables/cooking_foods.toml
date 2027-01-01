@@ -168,42 +168,6 @@ fire = [58, 372]
 range = [58, 372]
 success_message = "You manage to cook a tuna."
 
-[[dbrow.cooking_red_crab_meat]]
-input = "obj.raw_red_crab_meat"
-statReq = ["stat.cooking", 21]
-xp = 85
-output = "obj.red_crab_meat"
-category = "Meat"
-burnt = "obj.burnt_crab_meat"
-stop_burn_fire = 56
-stop_burn_range = 51
-low = 36
-high = 426
-
-[[dbrow.cooking_blue_crab_meat]]
-input = "obj.raw_blue_crab_meat"
-statReq = ["stat.cooking", 48]
-xp = 145
-output = "obj.blue_crab_meat"
-category = "Meat"
-burnt = "obj.burnt_crab_meat"
-stop_burn_fire = 83
-stop_burn_range = 77
-low = -80
-high = 320
-
-[[dbrow.cooking_rainbow_crab_meat]]
-input = "obj.raw_rainbow_crab_meat"
-statReq = ["stat.cooking", 77]
-xp = 200
-output = "obj.rainbow_crab_meat"
-category = "Meat"
-burnt = "obj.burnt_rainbow_crab_meat"
-stop_burn_fire = 104
-stop_burn_range = 103
-low = -325
-high = 230
-
 [[dbrow.cooking_karambwan]]
 input = "obj.tbwt_raw_karambwan"
 statReq = ["stat.cooking", 30]
