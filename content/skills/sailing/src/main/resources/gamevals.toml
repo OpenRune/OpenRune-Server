@@ -1,0 +1,31 @@
+[gamevals.queue]
+sailing_drink_effect = 64730
+
+[gamevals.varp]
+sailing_charting_current_duck_deadline = 65730
+sailing_charting_weather_station = 65731
+sailing_boat_anchored = 65732
+sailing_boat_wind_catcher = 65733
+sailing_boat_at_sea_fine_x = 65734
+sailing_boat_at_sea_fine_z = 65735
+sailing_boat_at_sea_state = 65736
+sailing_gerardus_trinkets = 65737
+
+[gamevals.enum]
+# The cache's shipwright assistance fees by facility build level, unnamed in the cache.
+sailing_shipyard_assistance_fees = 5901
+
+[gamevals.dbtable]
+sailing_crew_recruit = 65409
+
+[gamevals.dbrow]
+sailing_crew_recruit_generic_1 = 57390
+sailing_crew_recruit_generic_2 = 57391
+sailing_crew_recruit_generic_3 = 57392
+sailing_crew_recruit_generic_4 = 57393
+sailing_crew_recruit_generic_5 = 57394
+sailing_crew_recruit_werewolf = 57395
+sailing_crew_recruit_fremennik = 57396
+sailing_crew_recruit_spirit_angler = 57397
+sailing_crew_recruit_captain_siad = 57398
+sailing_crew_recruit_ghost_jenkins = 57399
