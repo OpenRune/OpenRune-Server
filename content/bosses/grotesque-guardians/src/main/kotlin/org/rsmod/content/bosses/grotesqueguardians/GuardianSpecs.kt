@@ -39,12 +39,12 @@ private const val TRAMPLE_MAX = 40
 private const val DAWN_RANGED_MAX = 9
 private const val DAWN_KICK_MAX = 15
 private const val ENRAGED_MELEE_MAX = 26
+
+/** Already the 60% of Dusk's full ranged hit that both of his orbs work from. */
 private const val ENRAGED_RANGED_MAX = 15
-private const val FIRST_ORB_DAMAGE = ENRAGED_RANGED_MAX * 60 / 100
 
 private const val PRAYED_MELEE_PENETRATION = 20
-private const val PRAYED_ENRAGED_RANGED_PENETRATION = 45
-private const val PRAYED_FIRST_ORB_PENETRATION = 50
+private const val PRAYED_ENRAGED_RANGED_PENETRATION = 50
 
 private const val ORB = "spotanim.gargboss_standard_ranged_projectile"
 
@@ -77,10 +77,9 @@ private fun orbs(
     travelTime: Int,
     first: DamageExpr,
     second: DamageExpr,
-    firstPen: Int,
-    secondPen: Int,
+    penetration: Int,
 ): Effect =
-    parallel(orb(30, travelTime, first, firstPen), orb(60, travelTime, second, secondPen))
+    parallel(orb(30, travelTime, first, penetration), orb(60, travelTime, second, penetration))
 
 private fun claw(seq: String, max: Int): Effect =
     sequence(soundTo("synth.gargoyle_attack"), melee(seq, max))
@@ -158,10 +157,9 @@ internal val duskSpec: BossSpec =
                     anim("seq.gg_dusk_enrage_attack_ranged"),
                     orbs(
                         travelTime = DUSK_ORB_TRAVEL,
-                        first = Fixed(FIRST_ORB_DAMAGE),
+                        first = Fixed(ENRAGED_RANGED_MAX),
                         second = rerolled(ENRAGED_RANGED_MAX),
-                        firstPen = PRAYED_FIRST_ORB_PENETRATION,
-                        secondPen = PRAYED_ENRAGED_RANGED_PENETRATION,
+                        penetration = PRAYED_ENRAGED_RANGED_PENETRATION,
                     ),
                     prisonCountdown,
                 ),
@@ -263,8 +261,7 @@ internal val dawnSpec: BossSpec =
                         travelTime = travelTime,
                         first = Roll(0..DAWN_RANGED_MAX),
                         second = Roll(0..DAWN_RANGED_MAX),
-                        firstPen = PRAYED_MELEE_PENETRATION,
-                        secondPen = PRAYED_MELEE_PENETRATION,
+                        penetration = PRAYED_MELEE_PENETRATION,
                     ),
                 ),
             )
