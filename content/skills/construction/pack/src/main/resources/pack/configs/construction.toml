@@ -29,6 +29,36 @@ scope = "Perm"
 transmit = "Never"
 
 [[varp]]
+id = "varp.poh_books_found_1"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_books_found_2"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_books_found_3"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_books_found_4"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_books_found_5"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+id = "varp.poh_books_found_6"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
 id = "varp.poh_nexus_temp"
 scope = "Temp"
 
