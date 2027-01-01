@@ -152,13 +152,12 @@ constructor(
 
         rememberEntryCoord()
         healLegacyHouseVars(player)
+        showHouseEntry(houseStyle(player))
 
         val existing = hostSession(player)
         if (existing != null && hasGuests(player)) {
             sessions.join(existing, player)
             val spawn = houseSpawnCoords(player, existing.region)
-            playHouseEntry(houseStyle(player))
-            delay(HOUSE_REBUILD_DELAY_TICKS)
             telejump(spawn)
             rebuildAppearance()
             servantNpc.checkReturn(player)
@@ -245,6 +244,7 @@ constructor(
 
         val region = regionRepo.add(template)
         if (region == null) {
+            closeHouseEntry()
             mes("Could not create house instance. Try again in a few seconds.")
             return
         }
@@ -284,8 +284,6 @@ constructor(
             CoordGrid(spawnZone.x * 8 + 3, spawnZone.z * 8 + 3, GROUND_REGION_LEVEL)
         }
 
-        playHouseEntry(styleId)
-        delay(HOUSE_REBUILD_DELAY_TICKS)
         telejump(spawnCoords)
         rebuildAppearance()
         servantNpc.checkReturn(player)
@@ -293,20 +291,26 @@ constructor(
         finishHouseEntry()
     }
 
-    private fun ProtectedAccess.playHouseEntry(styleId: Int) {
+    /** Has to come before the player joins a house, which is closed to anyone standing outside. */
+    private suspend fun ProtectedAccess.showHouseEntry(styleId: Int) {
         soundSynth(ENTRY_SOUND)
         ifOpenFullOverlay("interface.poh_loading")
         Cinematic.setMinimapState(player, MinimapState.MinimapHidden)
         midiSong(SILENCE_MIDI)
         styleJingle(styleId)?.let { midiJingle(it) }
+        delay(HOUSE_REBUILD_DELAY_TICKS)
+    }
+
+    private fun ProtectedAccess.closeHouseEntry() {
+        ifCloseSub("interface.poh_loading")
+        Cinematic.setMinimapState(player, MinimapState.Normal)
     }
 
     private suspend fun ProtectedAccess.finishHouseEntry() {
         enterListeners.forEach { it(player) }
         midiSong(HOUSE_MIDI)
         delay(HOUSE_OVERLAY_CLOSE_TICKS)
-        ifCloseSub("interface.poh_loading")
-        Cinematic.setMinimapState(player, MinimapState.Normal)
+        closeHouseEntry()
     }
 
     private fun styleJingle(styleId: Int): String? =
@@ -581,25 +585,34 @@ constructor(
             mes("You are an Iron Man, so you can't enter another player's house.")
             return
         }
-        val hostSession = hostSession(host)
-        if (hostSession == null || host.uid !in hostSession.occupants) {
-            mes("Your friend doesn't seem to be home.")
-            return
-        }
-        if (host.pohBuildingMode) {
-            mes("Your friend is in building mode.")
+        visitRefusal(host)?.let {
+            mes(it)
             return
         }
         pohBuildingMode = false
         rememberEntryCoord()
+        showHouseEntry(houseStyle(host))
+        val hostSession = hostSession(host)
+        val refusal = visitRefusal(host)
+        if (hostSession == null || refusal != null) {
+            closeHouseEntry()
+            refusal?.let { mes(it) }
+            return
+        }
         sessions.join(hostSession, player)
         val spawn = houseSpawnCoords(host, hostSession.region)
-        playHouseEntry(houseStyle(host))
-        delay(HOUSE_REBUILD_DELAY_TICKS)
         telejump(spawn)
         rebuildAppearance()
         finishHouseEntry()
     }
+
+    private fun visitRefusal(host: Player): String? =
+        when {
+            hostSession(host)?.let { host.uid in it.occupants } != true ->
+                "Your friend doesn't seem to be home."
+            host.pohBuildingMode -> "Your friend is in building mode."
+            else -> null
+        }
 
     data class PlacedRoom(
         val row: PohRoomRow,
