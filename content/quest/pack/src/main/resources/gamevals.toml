@@ -74,6 +74,7 @@ witchs_house_progress = 64761
 dwarf_cannon_progress = 64810
 dwarf_cannon_repairs = 64811
 fishing_contest_progress = 65381
+tree_gnome_village_progress = 65393
 
 [gamevals.bas]
 waterfall_wading = 1
