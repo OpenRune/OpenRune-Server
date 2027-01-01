@@ -31,6 +31,7 @@ internal const val REALM_OFFSET_X = 256
 internal var Player.sanity by intVarBit("varbit.sanity")
 internal var Player.inShadowRealm by boolVarBit("varbit.whisperer_shadow_realm_visited")
 internal var Player.canSwitchRealms by boolVarBit("varbit.whisperer_allowed_to_switch_realms")
+internal var Player.perfectSeeds by boolVarBit("varbit.whisperer_seed_perfect")
 
 internal fun InstanceManager.isShadowRealm(session: InstanceSession, coords: CoordGrid): Boolean {
     val shadowBase = resolveCoord(session, SHADOW_PROBE) ?: return false

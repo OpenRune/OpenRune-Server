@@ -22,9 +22,9 @@ private data class SeedTile(val real: CoordGrid, val shadow: CoordGrid) {
     fun inRealm(isShadow: Boolean) = if (isShadow) shadow else real
 }
 
-private class SeedField(val safe: MutableSet<SeedTile>, val danger: MutableSet<SeedTile>) {
-    var perfect = true
-}
+internal typealias SeedsFinish = (returnIn: Int, nextIn: Int, volleyIn: Int) -> Unit
+
+private class SeedField(val safe: MutableSet<SeedTile>, val danger: MutableSet<SeedTile>)
 
 /**
  * Seeds stand in both realms: every tile shows the same one in the real realm, while its copy in
@@ -34,7 +34,7 @@ private class SeedField(val safe: MutableSet<SeedTile>, val danger: MutableSet<S
 internal class WhispererSeeds @Inject constructor(private val fights: WhispererFights) {
     private val deps = fights.deps
 
-    fun start(fight: WhispererFight, target: Player, finish: (inShadow: Boolean) -> Unit) {
+    fun start(fight: WhispererFight, target: Player, finish: SeedsFinish) {
         val boss = fight.boss
         boss.anim(TELEPORT_SEQ)
         target.mes(TRIGGER_MESSAGE)
@@ -44,7 +44,7 @@ internal class WhispererSeeds @Inject constructor(private val fights: WhispererF
         fights.later(fight, GROW_AT + 4) { boss.anim(CHARGE_IDLE_SEQ) }
     }
 
-    private fun grow(fight: WhispererFight, target: Player, finish: (Boolean) -> Unit) {
+    private fun grow(fight: WhispererFight, target: Player, finish: SeedsFinish) {
         val resolve = fights.resolver(target)
         val toTile = { real: CoordGrid ->
             SeedTile(resolve(real), resolve(real.translate(-REALM_OFFSET_X, 0)))
@@ -60,6 +60,7 @@ internal class WhispererSeeds @Inject constructor(private val fights: WhispererF
         for (tile in field.danger) place(tile, SHADOW_DANGER_LOC, ticks)
         fight.cancelSpecial = { (field.safe + field.danger).forEach(::clear) }
 
+        target.perfectSeeds = true
         fights.energizeFragment(target)
         fights.chargeBar(fight, ticks)
         for (tick in 1..ticks) {
@@ -104,7 +105,7 @@ internal class WhispererSeeds @Inject constructor(private val fights: WhispererF
         }
         val danger = field.danger.firstOrNull { coords in it } ?: return
         field.danger.remove(danger)
-        field.perfect = false
+        target.perfectSeeds = false
         clear(danger)
         fights.mapSpot(if (inShadow) VANISH_SHADOW_SPOTANIM else VANISH_SPOTANIM, coords)
         fights.spoilPerfectKill(fight.boss)
@@ -116,30 +117,33 @@ internal class WhispererSeeds @Inject constructor(private val fights: WhispererF
         fight: WhispererFight,
         target: Player,
         field: SeedField,
-        finish: (Boolean) -> Unit,
+        finish: SeedsFinish,
     ) {
         val inShadow = fights.isInShadow(target)
         end(fight, target, field, inShadow)
         target.soundSynth(SUCCESS_SYNTH)
         larva(target, target.coords, inShadow)
-        if (field.perfect) {
+        if (target.perfectSeeds) {
             target.mes(PERFECT_MESSAGE, ChatType.Spam)
             fights.restoreSanity(target, PERFECT_SANITY)
         } else {
             target.mes(SUCCESS_MESSAGE, ChatType.Spam)
         }
-        finish(inShadow)
+        val returnIn = fight.difficulty.seedReturnIn
+        val nextIn = returnIn + NEXT_AFTER_RETURN
+        finish(returnIn, nextIn, if (inShadow) VOLLEY_FROM_SHADOW_IN else nextIn + 1)
     }
 
     private fun hatch(
         fight: WhispererFight,
         target: Player,
         field: SeedField,
-        finish: (Boolean) -> Unit,
+        finish: SeedsFinish,
     ) {
         val inShadow = fights.isInShadow(target)
         val hatched = field.safe.toList()
         end(fight, target, field, inShadow)
+        target.perfectSeeds = false
         target.mes(HATCH_MESSAGE)
         target.soundSynth(HATCH_SYNTH)
         hatched.forEach { larva(target, it.inRealm(inShadow), inShadow) }
@@ -151,7 +155,8 @@ internal class WhispererSeeds @Inject constructor(private val fights: WhispererF
                 fights.hitWithSanity(fight.boss, target, damage)
             }
         }
-        finish(inShadow)
+        val nextIn = HATCH_RETURN_IN + NEXT_AFTER_RETURN
+        finish(HATCH_RETURN_IN, nextIn, nextIn + 1)
     }
 
     private fun end(fight: WhispererFight, target: Player, field: SeedField, inShadow: Boolean) {
@@ -190,6 +195,9 @@ internal class WhispererSeeds @Inject constructor(private val fights: WhispererF
         private const val SUMMON_AT = 2
         private const val GROW_AT = 5
         private const val DESPAWN_BUFFER = 5
+        private const val HATCH_RETURN_IN = 4
+        private const val NEXT_AFTER_RETURN = 2
+        private const val VOLLEY_FROM_SHADOW_IN = 5
 
         private const val TRIGGER_MESSAGE =
             "<col=a53fff>Leeches begin to grow from the shadows..."

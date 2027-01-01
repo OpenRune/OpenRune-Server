@@ -1,10 +1,13 @@
 package org.rsmod.content.bosses.whisperer
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcMode
 import dev.openrune.types.NpcServerType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.bosses.runtime.bossProjectile
 import org.rsmod.api.npc.heal
 import org.rsmod.api.npc.hit.modifier.StandardNpcHitModifier
 import org.rsmod.api.npc.hit.queueHit
@@ -64,7 +67,7 @@ constructor(
             fights.later(fight, tick) {
                 souls.filter { !it.dead && (isDown(it.shadow) || isDown(it.real)) }.forEach(::kill)
                 val alive = souls.filter { !it.dead }
-                if (tick % CHANT_INTERVAL == 0 || tick == ticks) {
+                if (tick % CHANT_INTERVAL == 0 && tick < ticks) {
                     alive.forEach {
                         it.shadow.say("${it.phrase.word}!")
                         it.shadow.anim(SOUL_CHANT_SEQ)
@@ -107,11 +110,13 @@ constructor(
 
     private fun isDown(soul: Npc): Boolean = !soul.isSlotAssigned || soul.hitpoints <= 0
 
-    private fun kill(pair: SoulPair) {
+    private fun kill(pair: SoulPair) = remove(pair, KILLED_DESPAWN_DELAY)
+
+    private fun remove(pair: SoulPair, delay: Int) {
         pair.dead = true
         for (soul in listOf(pair.real, pair.shadow).filterNot(::isDown)) {
             soul.anim(SOUL_DEATH_SEQ)
-            deps.worldQueues.add(SOUL_DESPAWN_DELAY) {
+            deps.worldQueues.add(delay) {
                 if (soul.isSlotAssigned) deps.npcRepo.del(soul, Int.MAX_VALUE)
             }
         }
@@ -124,10 +129,16 @@ constructor(
         finish: () -> Unit,
     ) {
         val left = alive.mapTo(mutableSetOf()) { it.phrase }
-        alive.forEach(::kill)
+        val inShadow = fights.isInShadow(target)
+        for (pair in alive) {
+            pair.real.say("")
+            pair.shadow.say("")
+            remove(pair, RELEASED_DESPAWN_DELAY)
+            flyToBoss(fight, if (inShadow) pair.shadow else pair.real, inShadow)
+        }
         fight.cancelSpecial = null
-        fight.boss.anim(CHANT_END_SEQ)
-        target.soundSynth(RELEASE_SYNTH_1)
+        fight.boss.anim(CHANT_END_SEQ, delay = CHANT_END_SEQ_DELAY)
+        if (alive.isNotEmpty()) target.soundSynth(RELEASE_SYNTH_1)
         target.soundSynth(RELEASE_SYNTH_2)
         target.soundSynth(RELEASE_SYNTH_3, delay = RELEASE_SYNTH_3_DELAY)
         fights.drainFragment(target)
@@ -135,6 +146,21 @@ constructor(
             if (target.isValidTarget()) resolve(fight, target, left)
             finish()
         }
+    }
+
+    private fun flyToBoss(fight: WhispererFight, soul: Npc, inShadow: Boolean) {
+        val spotanim = if (inShadow) SOUL_TRAVEL_SHADOW_SPOTANIM else SOUL_TRAVEL_SPOTANIM
+        deps.bossProjectile(
+            spotanim = spotanim.asRSCM(RSCMType.SPOTANIM),
+            src = soul.coords,
+            target = fight.boss.coords.translate(1, 1),
+            startHeight = 0,
+            endHeight = SOUL_TRAVEL_END_HEIGHT,
+            delay = 0,
+            travel = SOUL_TRAVEL_CYCLES,
+            curve = SOUL_TRAVEL_ANGLE,
+            progress = SOUL_TRAVEL_PROGRESS,
+        )
     }
 
     private fun resolve(fight: WhispererFight, target: Player, left: Set<Phrase>) {
@@ -202,17 +228,26 @@ constructor(
         private const val CHANT_INTERVAL = 3
         private const val RESULT_DELAY = 3
         private const val DESPAWN_BUFFER = 5
-        private const val SOUL_DESPAWN_DELAY = 4
+        private const val KILLED_DESPAWN_DELAY = 4
+        private const val RELEASED_DESPAWN_DELAY = 3
 
         private const val SOUL_NPC = "npc.whisperer_soul"
         private const val SHADOW_SOUL_NPC = "npc.whisperer_soul_vulnerable"
         private const val SOUL_SPAWN_SEQ = "seq.ghost_update_thrall_spawn"
         private const val SOUL_CHANT_SEQ = "seq.ghost_update_tendrill_summoning"
         private const val SOUL_DEATH_SEQ = "seq.ghost_update_tendrill_death"
+        private const val SOUL_TRAVEL_SPOTANIM = "spotanim.projanim_whisperer_ghost_spawn_01"
+        private const val SOUL_TRAVEL_SHADOW_SPOTANIM =
+            "spotanim.projanim_whisperer_ghost_spawn_02"
+        private const val SOUL_TRAVEL_CYCLES = 60
+        private const val SOUL_TRAVEL_END_HEIGHT = 400
+        private const val SOUL_TRAVEL_ANGLE = 127
+        private const val SOUL_TRAVEL_PROGRESS = 128
 
         private const val CHANT_START_SEQ = "seq.npc_whisperer_01_teleport_summon_souls_01_start"
         private const val CHANT_IDLE_SEQ = "seq.npc_whisperer_01_teleport_summon_souls_01_idle"
         private const val CHANT_END_SEQ = "seq.npc_whisperer_01_teleport_summon_souls_01_attack"
+        private const val CHANT_END_SEQ_DELAY = 60
         private const val CHANT_SYNTH = "synth.dt2_whisperer_ghost_projectile_02"
         private const val SOULS_SYNTH = "synth.dt2_whisperer_souls_landing_06"
         private const val RELEASE_SYNTH_1 = "synth.dt2_whisperer_soul_projectile_to_whisperer_05"

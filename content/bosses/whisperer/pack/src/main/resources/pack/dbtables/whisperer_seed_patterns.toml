@@ -5,7 +5,7 @@ isServerOnly = true
 safe = "COORDGRID"
 danger = "COORDGRID"
 
-[[dbrow.whisperer_seed_pattern_1]]
+[[dbrow.whisperer_seed_layout_1_full]]
 safe = [
     [2652, 6367, 0],
     [2652, 6369, 0],
@@ -35,7 +35,7 @@ danger = [
     [2659, 6372, 0],
 ]
 
-[[dbrow.whisperer_seed_pattern_2]]
+[[dbrow.whisperer_seed_layout_1_partial]]
 safe = [
     [2652, 6367, 0],
     [2652, 6371, 0],
@@ -65,7 +65,7 @@ danger = [
     [2660, 6369, 0],
 ]
 
-[[dbrow.whisperer_seed_pattern_3]]
+[[dbrow.whisperer_seed_layout_2_inner]]
 safe = [
     [2651, 6367, 0],
     [2651, 6369, 0],
@@ -99,7 +99,7 @@ danger = [
     [2662, 6369, 0],
 ]
 
-[[dbrow.whisperer_seed_pattern_4]]
+[[dbrow.whisperer_seed_layout_2_outer]]
 safe = [
     [2651, 6369, 0],
     [2653, 6367, 0],

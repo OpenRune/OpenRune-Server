@@ -133,9 +133,8 @@ internal constructor(
             if (target.isValidTarget()) boss.facePlayer(target)
             when (special) {
                 Special.Seeds ->
-                    seeds.start(fight, target) { inShadow ->
-                        val nextIn = if (inShadow) SEEDS_NEXT_IN_SHADOW else SEEDS_NEXT_IN
-                        finishSpecial(fight, target, SEEDS_RETURN_IN, nextIn)
+                    seeds.start(fight, target) { returnIn, nextIn, volleyIn ->
+                        finishSpecial(fight, target, returnIn, nextIn, volleyIn)
                     }
                 Special.Screech ->
                     screech.start(fight, target) {
@@ -155,7 +154,13 @@ internal constructor(
         boss.telejump(deps.collision, boss.spawnCoords.translate(0, offset))
     }
 
-    private fun finishSpecial(fight: WhispererFight, target: Player, returnIn: Int, nextIn: Int) {
+    private fun finishSpecial(
+        fight: WhispererFight,
+        target: Player,
+        returnIn: Int,
+        nextIn: Int,
+        volleyIn: Int = nextIn + 1,
+    ) {
         fights.later(fight, returnIn) {
             if (!target.isValidTarget()) return@later
             fights.moveToRealm(fight.boss, target, shadow = false)
@@ -167,7 +172,8 @@ internal constructor(
             when {
                 !target.isValidTarget() -> fights.resumeAttacks(fight, target, 1)
                 fight.dueSpecial != null -> startSpecial(fight, target)
-                skipsBind(fight, finished) -> fights.resumeAttacks(fight, target, 1)
+                skipsBind(fight, finished) ->
+                    fights.resumeAttacks(fight, target, volleyIn - nextIn)
                 else -> attacks.bind(fight, target) { afterMelee(fight, target) }
             }
         }
@@ -297,9 +303,6 @@ internal constructor(
         private const val REAPPEAR_SEQ = "seq.npc_whisperer_01_teleport_02"
         private const val SCREECH_SOUTH_OFFSET = -12
 
-        private const val SEEDS_RETURN_IN = 2
-        private const val SEEDS_NEXT_IN = 3
-        private const val SEEDS_NEXT_IN_SHADOW = 4
         private const val SCREECH_RETURN_IN = 8
         private const val SCREECH_NEXT_IN = 10
         private const val SIPHON_RETURN_IN = 3
