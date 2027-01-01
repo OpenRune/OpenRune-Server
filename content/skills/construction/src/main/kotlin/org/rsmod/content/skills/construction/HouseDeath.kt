@@ -6,7 +6,6 @@ import org.rsmod.api.death.PlayerDeathHandling
 import org.rsmod.api.death.PlayerDeathHook
 import org.rsmod.api.death.PlayerRespawnHook
 import org.rsmod.api.death.UntradeableHandling
-import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 
@@ -31,9 +30,6 @@ internal class HouseDeathHook @Inject constructor(private val pohInstance: PohIn
 
 internal class HouseRespawnHook @Inject constructor(private val pohInstance: PohInstance) :
     PlayerRespawnHook {
-    /** Portals in a house ask for the respawn point as well, and they mean the usual one. */
-    override fun respawnCoords(player: Player): CoordGrid? {
-        if (player.hitpoints > 0 || !pohInstance.isInHouse(player)) return null
-        return pohInstance.entryCoords(player)
-    }
+    override fun respawnCoords(player: Player): CoordGrid? =
+        if (pohInstance.isInHouse(player)) pohInstance.entryCoords(player) else null
 }
