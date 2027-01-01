@@ -188,7 +188,7 @@ constructor(
         internal fun applyRateMultiplier(denominator: Int, percent: Int): Int =
             if (percent <= 0) denominator else (denominator * 100 / percent).coerceAtLeast(1)
 
-        const val SPAWN_MESSAGE = "A superior foe has appeared..."
+        const val SPAWN_MESSAGE = "@mes_hl_red@A superior foe has appeared...</col>"
         private const val BIGGER_AND_BADDER_BIT = 35
         private const val SPAWN_CHANCE_BASE = 200
         private const val SPAWN_CHANCE_WILDERNESS = 180
