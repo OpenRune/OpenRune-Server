@@ -26,9 +26,10 @@ constructor(
         if (count == 0) {
             mes("You listen and hear no adventurers inside the crypt")
         } else if (count == 1) {
-            mes("You listen and hear the sounds of 1 adventurer inside the crypt")
+            mes("You listen and hear one adventurer inside the crypt.")
         } else {
-            mes("You listen and hear the sounds of $count adventurers inside the crypt")
+            // UNVERIFIED: the wording for more than one.
+            mes("You listen and hear $count adventurers inside the crypt.")
         }
     }
 
