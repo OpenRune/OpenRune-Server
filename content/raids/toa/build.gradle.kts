@@ -34,6 +34,7 @@ dependencies {
 }
 
 dependencies {
+    integrationImplementation(projects.api.combat.combatWeapon)
     integrationImplementation(projects.api.dropTablePlugin)
     integrationImplementation(projects.api.pluginCommons)
     integrationImplementation(projects.content.interfaces.collectionLog)

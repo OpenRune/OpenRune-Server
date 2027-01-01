@@ -49,6 +49,7 @@ internal object KephriSeqs {
     const val SCARAB_MELEE = "seq.npc_scarab_attack"
     const val FLYING_SPAWN = "seq.npc_scarab_flying_spawn"
     const val FLYING_VANISH = "seq.npc_scarab_flying_death02"
+    const val FLYING_BLAST = "seq.npc_scarab_flying_death"
     const val SWARM_SPAWN = "seq.npc_swarm01_scarab01_spawn01"
     const val SWARM_INTEGRATE = "seq.npc_swarm01_scarab01_integrate01"
     const val SWARM_DEATH = "seq.npc_swarm01_scarab01_death01"
@@ -63,7 +64,10 @@ internal object KephriSpots {
     const val SCARAB_SHOT = "spotanim.toa_scarab_ranged_projectile01"
     const val MELEE_HEAL = "spotanim.toa_kephri_melee_heal"
     const val MAGE_CHARGE = "spotanim.toa_kephri_mage_charge"
+    const val MAGE_RING = "spotanim.toa_kephri_mage_integrate"
     const val THROWN_PLAYER = "spotanim.stunned_thieving"
+    const val SHIELD_ALIVE = "spotanim.kephri_shield_alive"
+    const val SHIELD_WEAK = "spotanim.kephri_shield_dead"
     const val SHIELD_DEATH = "spotanim.kephri_shield_death"
     const val BOMB = "spotanim.kephri_kamikaze_scarab"
     const val BOMB_EXPLODE = "spotanim.kephri_kamikaze_scarab_explode"
@@ -96,6 +100,8 @@ internal object KephriSynths {
     const val SWARM_ABSORB = "synth.toa_kephri_absorb_swarm_01"
     const val SOLDIER_HEAL = "synth.toa_kephri_melee_scarab_projectile_heal_01"
     const val ARCANE_CHARGE = "synth.toa_mage_yellow_circle_01"
+    const val ARCANE_BLAST = "synth.toa_mage_scarab_charge_07"
+    const val ARCANE_BLAST_HIT = "synth.toa_mage_scarab_projecile_hit_01"
     const val ARCANE_TELEPORT = "synth.toa_mage_scarab_teleport_01"
 }
 
