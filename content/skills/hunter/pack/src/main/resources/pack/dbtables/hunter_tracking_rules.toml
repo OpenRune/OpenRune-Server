@@ -1,0 +1,10 @@
+[[dbtable.hunter_tracking_rules]]
+isServerOnly = true
+
+[columns]
+fail_levels = "INT"
+pursuit_charges = "INT"
+
+[[dbrow.hunter_tracking_rules]]
+fail_levels = 2
+pursuit_charges = 10

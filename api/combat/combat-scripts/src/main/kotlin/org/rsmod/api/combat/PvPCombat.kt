@@ -292,8 +292,7 @@ constructor(
 
         val spell = spellsReg[RSCM.getReverseMapping(RSCMType.OBJ, attack.spell.obj.id)]
         if (spell != null) {
-            applyPkVars(target)
-            spell.attack(this, target, attack)
+            spell.attack(this, target, attack) { applyPkVars(target) }
             spellManager.afterSpell(this, target, attack)
             return
         }

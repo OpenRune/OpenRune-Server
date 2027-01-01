@@ -676,13 +676,13 @@ class DragonSlayerQuest :
         player.secretTold = 1
         chatNpc(
             neutral,
-            "The map's behind a door below, but entering is rather tough. This is what you need " +
-                "to know: You must use the following stuff.",
+            "The map's behind a door below,<br>but entering is rather tough.<br>" +
+                "This is what you need to know:<br>You must use the following stuff.",
         )
         chatNpc(
             neutral,
-            "First, a drink used by a mage. Next, some worm string, changed to sheet. Then, a " +
-                "small crustacean cage. Last, a bowl that's not seen heat.",
+            "First, a drink used by a mage.<br>Next, some worm string, changed to sheet.<br>" +
+                "Then, a small crustacean cage.<br>Last, a bowl that's not seen heat.",
         )
     }
 

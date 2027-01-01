@@ -11,9 +11,12 @@ import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.BossPluginScript
 import org.rsmod.api.bosses.runtime.bossProjectile
+import org.rsmod.api.bosses.runtime.encounter
 import org.rsmod.api.bosses.spec.BossSpec
 import org.rsmod.api.bosses.spec.Condition
+import org.rsmod.api.bosses.spec.DamageExpr
 import org.rsmod.api.bosses.spec.Effect
+import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.combat.commons.player.finishNpcHit
 import org.rsmod.api.player.events.PlayerHitEvents
 import org.rsmod.api.player.isValidTarget
@@ -30,7 +33,6 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
-import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.entity.npc.NpcUid
 import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.hit.HitType as EngineHitType
@@ -43,10 +45,22 @@ constructor(
     deps: BossDeps,
     private val eventBus: EventBus,
     private val npcList: NpcList,
+    private val awakenedAttacks: DukeSucellusAwakened,
 ) : BossPluginScript(deps) {
 
     override fun ScriptContext.startup() {
-        BossCombat.register(this, spec, deps)
+        BossCombat.register(
+            this,
+            spec,
+            deps,
+            onHit = {
+                if (hit.damage > 0) {
+                    val centre = npc.coords.translate(HIT_SYNTH_OFFSET, HIT_SYNTH_OFFSET)
+                    deps.worldRepo.soundArea(centre, HIT_SYNTH, radius = HIT_SYNTH_RADIUS)
+                }
+            },
+        )
+        awakenedAttacks.registerExtensions()
 
         deps.extensionRegistry.register(MELEE_ICICLES) { _, npc, _, _ -> spawnIcicles(npc) }
         deps.extensionRegistry.register(MELEE_SLAM) { _, npc, _, _ -> slam(npc) }
@@ -61,22 +75,21 @@ constructor(
         deps.extensionRegistry.register(GAS_FLARE_CAST) { _, npc, target, _ ->
             fireGasFlare(npc, target)
         }
-        deps.extensionRegistry.register(GAS_FLARE_ECHO_CAST) { _, npc, target, _ ->
-            fireGasFlareEcho(npc, target)
+        deps.extensionRegistry.register(GAS_FLARE_REPEAT_CAST) { _, npc, target, _ ->
+            castGasFlare(npc, target)
         }
-        onEvent<NpcStateEvents.Respawn> {
-            if (npc.type.id in bossNpcIds) resetFlareState(npc)
+        deps.extensionRegistry.register(MAGIC_LANDED) { _, npc, _, _ -> npc.spoilPerfectKill() }
+        deps.extensionRegistry.register(ENRAGE) { _, npc, _, _ ->
+            deps.encounter(npc).attackRateOverride = ENRAGE_ATTACK_RATE
         }
         onEvent<PlayerHitEvents.Modify> { applyWardOfArceuus(player, hit) }
         deps.extensionRegistry.register(GAZE_RESOLVE) { _, npc, target, _ ->
-            if (isFighting(npc) && target.isValidTarget()) resolveGaze(npc, target)
+            if (npc.isFightingDuke() && target.isValidTarget()) resolveGaze(npc, target)
         } }
 
     private val bossNpcIds: Set<Int> by lazy {
         listOf(BOSS_NPC, SLEEP_NPC).map { it.asRSCM(RSCMType.NPC) }.toSet()
     }
-
-    private fun isFighting(npc: Npc): Boolean = npc.isSlotAssigned && npc.isVisType(BOSS_NPC)
 
     private fun Player.hasWardOfArceuus(): Boolean = vars[WARD_OF_ARCEUUS_VARBIT] == 1
 
@@ -102,6 +115,7 @@ constructor(
         target.runClientScript(SCREEN_GLOW_START_SCRIPT, GAZE_GLOW_COLOUR, glowComponent(), 0, 120, 255, 150)
         target.ifOpenFullOverlay(GAZE_INTERFACE, eventBus)
         target.ifSetAnim(GAZE_EYE_COMPONENT, seq(GAZE_EYE_APPEAR_SEQ))
+        target.soundSynth(GAZE_CHARGE_SYNTH)
         deps.worldQueues.add(GAZE_RESOLVE_DELAY + GAZE_CLOSE_DELAY) {
             if (npc.isSlotAssigned) npc.setBodyModels(listOf(DUKE_BODY_MODEL, -1))
             target.ifCloseOverlay(GAZE_INTERFACE, eventBus)
@@ -122,15 +136,25 @@ constructor(
         target.routeDestination.clear()
         target.timer("timer.combat_freeze", GAZE_FREEZE_TICKS)
         deps.worldQueues.add(1) { if (target.isValidTarget()) target.mes(GAZE_FROZEN_MESSAGE) }
-        val damage = GAZE_DAMAGE.first + deps.random.of(GAZE_DAMAGE.last - GAZE_DAMAGE.first + 1)
+        npc.spoilPerfectKill()
+        val damage = deps.random.of(if (npc.isAwakenedDuke()) GAZE_DAMAGE_AWAKENED else GAZE_DAMAGE)
         target.finishNpcHit(npc, GAZE_HIT_DELAY, EngineHitType.Typeless, damage, deps.playerHitModifier)
     }
 
     private fun ventCentres(npc: Npc): List<CoordGrid> =
         VENT_OFFSETS.map { (dx, dy) -> npc.coords.translate(dx, dy) }
 
-    private fun nearestVents(npc: Npc, target: Player): List<CoordGrid> =
-        ventCentres(npc).sortedBy { it.chebyshevDistance(target.coords) }
+    private fun nearestFreeVent(npc: Npc, target: Player): CoordGrid {
+        val nearest = ventCentres(npc).sortedBy { it.chebyshevDistance(target.coords) }
+        return nearest.firstOrNull { !isBurning(it) } ?: nearest.first()
+    }
+
+    // A cloud that rose this very tick does not count yet, so two flares may share a vent.
+    private fun isBurning(vent: CoordGrid): Boolean =
+        deps.npcRepo.findAll(vent.translate(-1, -1)).any {
+            it.isType(GAS_VENT_NPC) &&
+                it.lifecycleDelCycle - GAS_VENT_DESPAWN_DURATION < deps.mapClock.cycle
+        }
 
     private fun flareThreshold(npc: Npc): Int {
         val stored = npc.vars[FLARE_THRESHOLD_VARN]
@@ -140,37 +164,32 @@ constructor(
     private fun flareDue(npc: Npc): Boolean =
         npc.vars[AFTER_GAZE_VARN] == 0 && npc.vars[FLARE_ATTACKS_VARN] >= flareThreshold(npc)
 
-    private fun resetFlareState(npc: Npc) {
-        npc.vars[FLARE_ATTACKS_VARN] = 0
-        npc.vars[FLARE_THRESHOLD_VARN] = 0
-        npc.vars[AFTER_GAZE_VARN] = 0
-    }
-
     private fun hpFraction(npc: Npc): Double = npc.hitpoints.toDouble() / npc.baseHitpointsLvl.coerceAtLeast(1)
 
+    private fun isEnraged(npc: Npc): Boolean =
+        if (npc.isAwakenedDuke()) {
+            npc.hitpoints <= AWAKENED_ENRAGE_HITPOINTS
+        } else {
+            hpFraction(npc) <= ENRAGE_HP_FRACTION
+        }
+
     private fun fireGasFlare(npc: Npc, target: Player) {
-        val fraction = hpFraction(npc)
         npc.vars[FLARE_ATTACKS_VARN] = 0
         npc.vars[FLARE_THRESHOLD_VARN] =
             when {
-                fraction > FLARE_SLOW_HP -> FLARE_ATTACKS_HIGH_HP
-                fraction > ENRAGE_HP_FRACTION -> FLARE_ATTACKS_MID_HP
-                else -> FLARE_ATTACKS_LOW_HP
+                isEnraged(npc) -> FLARE_ATTACKS_LOW_HP
+                hpFraction(npc) > FLARE_SLOW_HP -> FLARE_ATTACKS_HIGH_HP
+                else -> FLARE_ATTACKS_MID_HP
             }
-
-        castGasFlare(npc, target, nearestVents(npc, target).first())
+        castGasFlare(npc, target)
     }
 
-    private fun fireGasFlareEcho(npc: Npc, target: Player) {
-        val vents = nearestVents(npc, target)
-        castGasFlare(npc, target, vents.getOrElse(1) { vents.first() })
-    }
-
-    private fun castGasFlare(npc: Npc, target: Player, vent: CoordGrid) {
+    private fun castGasFlare(npc: Npc, target: Player) {
+        val vent = nearestFreeVent(npc, target)
         target.soundSynth(GAS_FLARE_SYNTH)
         deps.bossProjectile(
             spotanim = GAS_FLARE_PROJECTILE.asRSCM(RSCMType.SPOTANIM),
-            src = npc.coords.translate(GAS_SOURCE_DX, GAS_SOURCE_DY),
+            src = npc.coords.translate(MOUTH_DX, MOUTH_DZ),
             target = vent,
             startHeight = GAS_PROJECTILE_START_HEIGHT,
             endHeight = GAS_PROJECTILE_END_HEIGHT,
@@ -179,7 +198,9 @@ constructor(
             curve = GAS_PROJECTILE_ANGLE,
             progress = GAS_PROJECTILE_PROGRESS,
         )
-        deps.worldQueues.add(GAS_VENT_SPAWN_TICKS) { if (isFighting(npc)) spawnGasVent(npc, vent) }
+        deps.worldQueues.add(GAS_VENT_SPAWN_TICKS) {
+            if (npc.isFightingDuke()) spawnGasVent(npc, vent)
+        }
     }
 
     private fun spawnGasVent(npc: Npc, centre: CoordGrid) {
@@ -191,14 +212,16 @@ constructor(
 
         for (tick in GAS_VENT_IDLE_TICKS until GAS_VENT_DESPAWN_TICKS step GAS_VENT_IDLE_INTERVAL) {
             deps.worldQueues.add(tick) {
-                if (vent.isSlotAssigned) vent.spotanim(GAS_VENT_IDLE_SPOTANIM)
+                if (!vent.isSlotAssigned) return@add
+                vent.spotanim(GAS_VENT_IDLE_SPOTANIM)
+                deps.worldRepo.soundArea(centre, GAS_VENT_SYNTH, radius = GAS_VENT_SYNTH_RADIUS)
             }
         }
         deps.worldQueues.add(GAS_VENT_DESPAWN_TICKS) {
             if (vent.isSlotAssigned) vent.spotanim(GAS_VENT_DESPAWN_SPOTANIM)
         }
         for (tick in GAS_VENT_IDLE_TICKS..GAS_VENT_DESPAWN_TICKS) {
-            deps.worldQueues.add(tick) { if (isFighting(npc)) strikeGas(npc, centre) }
+            deps.worldQueues.add(tick) { if (npc.isFightingDuke()) strikeGas(npc, centre) }
         }
     }
 
@@ -212,7 +235,9 @@ constructor(
                     GAS_PRAYER_DRAIN
                 }
             player.statSub("stat.prayer", drain, 0)
-            val damage = GAS_DAMAGE.first + deps.random.of(GAS_DAMAGE.last - GAS_DAMAGE.first + 1)
+            npc.spoilPerfectKill()
+            val range = if (npc.isAwakenedDuke()) GAS_DAMAGE_AWAKENED else GAS_DAMAGE
+            val damage = deps.random.of(range)
             player.finishNpcHit(npc, GAS_HIT_DELAY, EngineHitType.Typeless, damage, deps.playerHitModifier)
         }
     }
@@ -234,12 +259,13 @@ constructor(
     }
 
     private fun slam(npc: Npc) {
-        if (!isFighting(npc)) return
+        if (!npc.isFightingDuke()) return
         val tiles = tilesInFront(npc).toSet()
-        val range = MELEE_SLAM_DAMAGE
+        val range = if (npc.isAwakenedDuke()) MELEE_SLAM_DAMAGE_AWAKENED else MELEE_SLAM_DAMAGE
         for (player in deps.playerList) {
             if (!player.isValidTarget() || player.coords !in tiles) continue
-            val damage = range.first + deps.random.of(range.last - range.first + 1)
+            npc.spoilPerfectKill()
+            val damage = deps.random.of(range)
             val modifier = deps.playerHitModifier
             player.finishNpcHit(npc, 1, EngineHitType.Melee, damage, modifier, MELEE_SLAM_PENETRATION)
         }
@@ -250,9 +276,15 @@ constructor(
             external(STANDARD_ATTACK),
             anim(MELEE_SEQ),
             spotanim(MELEE_NPC_SPOTANIM),
+            sound(MELEE_SYNTH, radius = MELEE_SYNTH_RADIUS, at = offset(Self, MOUTH_DX, 0)),
             external(MELEE_ICICLES),
             hit {
-                damage(MELEE_CHIP_DAMAGE)
+                damage(
+                    DamageExpr.Accuracy(
+                        MELEE_CHIP_DAMAGE.roll(),
+                        meleeAttackType = MeleeAttackType.Crush,
+                    )
+                )
                 type(Melee)
                 penetration(MELEE_CHIP_PENETRATION)
             },
@@ -264,15 +296,23 @@ constructor(
         sequence(
             external(STANDARD_ATTACK),
             anim(MAGIC_SEQ),
-            projectile(
-                spotanim = MAGIC_PROJECTILE_SPOTANIM,
-                target = CurrentTarget,
-                hit = hit {
-                    damage(MAGIC_DAMAGE)
-                    type(Magic)
-                    spotanim(MAGIC_IMPACT_SPOTANIM)
-                },
-            ),
+            whenever(awakened, magicBolt(MAGIC_DAMAGE_AWAKENED), magicBolt(MAGIC_DAMAGE)),
+        )
+
+    private fun magicBolt(damage: IntRange): Effect =
+        projectile(
+            spotanim = MAGIC_PROJECTILE_SPOTANIM,
+            config = MAGIC_PROJECTILE,
+            from = offset(Self, MOUTH_DX, MOUTH_DZ),
+            hit = hit {
+                damage(DamageExpr.Accuracy(damage.roll()))
+                type(Magic)
+                penetration(MAGIC_PENETRATION)
+                spotanim(MAGIC_IMPACT_SPOTANIM)
+                hitSound(MAGIC_IMPACT_SYNTH)
+                // Even a splash costs the perfect kill.
+                onHit(external(MAGIC_LANDED), evenOnMiss = true)
+            },
         )
 
     private fun gazeSpecial(): Effect =
@@ -285,21 +325,41 @@ constructor(
             wait(GAZE_CLOSE_DELAY),
         )
 
-    private fun gasFlare(): Effect =
+    private fun gasFlare(bile: AbilityRef): Effect =
         sequence(
             anim(GAS_FLARE_SEQ),
             external(GAS_FLARE_CAST),
             whenever(
-                Condition.HpBelow(FLARE_ECHO_HP),
-                sequence(
-                    wait(GAS_FLARE_ECHO_OFFSET),
-                    anim(GAS_FLARE_SEQ),
-                    external(GAS_FLARE_ECHO_CAST),
-                    wait(GAS_FLARE_ECHO_RECOVERY),
+                awakened,
+                whenever(Condition.HpBelow(FLARE_BARRAGE_HP), gasBarrage(bile)),
+                whenever(
+                    Condition.HpBelow(FLARE_ECHO_HP),
+                    sequence(repeatedFlare(3), flareRecovery()),
                 ),
             ),
         )
 
+    private fun gasBarrage(bile: AbilityRef): Effect =
+        sequence(
+            repeatedFlare(3),
+            repeatedFlare(2),
+            repeatedFlare(2),
+            flareRecovery(),
+            // UNVERIFIED: the odds. Four of the six recorded barrages ended in bile.
+            whenever(Condition.HpBelow(BILE_HP) and chance(1, outOf = 2), forceNext(bile)),
+        )
+
+    private fun repeatedFlare(gap: Int): Effect =
+        sequence(wait(gap), anim(GAS_FLARE_SEQ), external(GAS_FLARE_REPEAT_CAST))
+
+    private fun flareRecovery(): Effect =
+        whenever(enraged, nextAttackIn(FLARE_RECOVERY_ENRAGED), nextAttackIn(FLARE_RECOVERY))
+
+    private fun bile(): Effect =
+        sequence(anim(GAS_FLARE_SEQ), external(DukeSucellusAwakened.BILE))
+
+    private val awakened: Condition = varnIs("varn.awakened_state", 1)
+    private val enraged: Condition = Condition.Custom { npc, _ -> isEnraged(npc) }
     private val flareDueCondition: Condition = Condition.Custom { npc, _ -> flareDue(npc) }
 
     override val spec: BossSpec by lazy {
@@ -309,23 +369,20 @@ constructor(
             val melee = ability("melee", melee())
             val rangedMagic = ability("ranged_magic", rangedMagic())
             val special = ability("gaze_special", gazeSpecial())
-            val gasFlare = ability("gas_flare", gasFlare())
+            val bile = ability("bile", bile())
+            val gasFlare = ability("gas_flare", gasFlare(bile))
+
+            triggers {
+                enraged runs external(ENRAGE)
+                (awakened and Condition.HpBelow(ORB_HP)) runs external(DukeSucellusAwakened.ORBS)
+            }
 
             phase("main") {
                 weightedSelectorRandom {
                     +random(melee, weight = 1, requires = WithinMeleeRange)
                     +random(rangedMagic, weight = 1, requires = Condition.Not(WithinMeleeRange))
                 }
-                forceEveryAttacks(SPECIAL_MIN_ATTACKS, SPECIAL_MAX_ATTACKS, special)
-                forceWhen(flareDueCondition, gasFlare)
-            }
-
-            phase("enrage", entryHp = ENRAGE_HP_FRACTION, attackRate = ENRAGE_ATTACK_RATE) {
-                weightedSelectorRandom {
-                    +random(melee, weight = 1, requires = WithinMeleeRange)
-                    +random(rangedMagic, weight = 1, requires = Condition.Not(WithinMeleeRange))
-                }
-                forceEveryAttacks(SPECIAL_MIN_ATTACKS, SPECIAL_MAX_ATTACKS, special)
+                forceEveryAttacks(ATTACKS_PER_GAZE, ATTACKS_PER_GAZE, special)
                 forceWhen(flareDueCondition, gasFlare)
             }
         }
@@ -335,14 +392,24 @@ constructor(
         private const val BOSS_NPC = "npc.duke_sucellus_awake"
         private const val SLEEP_NPC = "npc.duke_sucellus_asleep"
 
+        private const val HIT_SYNTH = "synth.dt2_duke_hit_impact_03"
+        private const val HIT_SYNTH_RADIUS = 9
+        private const val HIT_SYNTH_OFFSET = 3
+
+        private const val MOUTH_DX = 3
+        private const val MOUTH_DZ = 1
+
         private const val ATTACK_RATE = 5
         private const val ENRAGE_ATTACK_RATE = 4
         private const val ENRAGE_HP_FRACTION = 0.25
+        private const val AWAKENED_ENRAGE_HITPOINTS = 440
+        private const val ENRAGE = "duke_sucellus.enrage"
 
-        private const val SPECIAL_MIN_ATTACKS = 5
-        private const val SPECIAL_MAX_ATTACKS = 6
+        private const val ATTACKS_PER_GAZE = 5
 
         private const val MELEE_SEQ = "seq.npc_duke_sucellus01_attack_melee_01"
+        private const val MELEE_SYNTH = "synth.throwingknife"
+        private const val MELEE_SYNTH_RADIUS = 10
         private const val MELEE_NPC_SPOTANIM = "spotanim.vfx_duke_sucellus_attack_melee_spotanim_npc_01"
         private val MELEE_ICICLE_SPOTANIMS =
             listOf(
@@ -353,16 +420,32 @@ constructor(
             )
         private const val MELEE_ICICLES = "duke_sucellus.melee_icicles"
         private const val MELEE_SLAM = "duke_sucellus.melee_slam"
-        private val MELEE_CHIP_DAMAGE = (0..11).roll()
-        private const val MELEE_CHIP_PENETRATION = 45
+        private val MELEE_CHIP_DAMAGE = 0..11
+        private const val MELEE_CHIP_PENETRATION = 50
         private const val MELEE_SLAM_DELAY = 2
         private val MELEE_SLAM_DAMAGE = 25..56
+
+        // UNVERIFIED: the lower bound is scaled up from the normal fight.
+        private val MELEE_SLAM_DAMAGE_AWAKENED = 36..81
         private const val MELEE_SLAM_PENETRATION = 75
 
         private const val MAGIC_SEQ = "seq.npc_duke_sucellus01_magic_attack_01"
         private const val MAGIC_PROJECTILE_SPOTANIM = "spotanim.vfx_duke_sucellus_attack_magic_projectile_01"
         private const val MAGIC_IMPACT_SPOTANIM = "spotanim.vfx_duke_sucellus_attack_magic_projectile_impact_01"
-        private val MAGIC_DAMAGE = (28..48).roll()
+        private const val MAGIC_IMPACT_SYNTH = "synth.dt2_duke_magic_impact_03"
+        private val MAGIC_PROJECTILE =
+            ProjectileConfig.fixed(
+                startHeight = 87,
+                endHeight = 25,
+                delay = 50,
+                travel = 70,
+                angle = 5,
+                progress = 32,
+            )
+        private val MAGIC_DAMAGE = 22..48
+        private val MAGIC_DAMAGE_AWAKENED = 32..71
+        private const val MAGIC_PENETRATION = 50
+        private const val MAGIC_LANDED = "duke_sucellus.magic_landed"
 
         private const val GAZE_START = "duke_sucellus.gaze_start"
         private const val GAZE_RESOLVE = "duke_sucellus.gaze_resolve"
@@ -383,6 +466,7 @@ constructor(
         private const val SCREEN_GLOW_END_SCRIPT = 1896
         private const val GLOW_COMPONENT = "component.hpbar_hud:container"
         private const val GAZE_GLOW_COLOUR = 0x4243A1
+        private const val GAZE_CHARGE_SYNTH = "synth.dt2_duke_sight_attack_charge_01"
         private const val GAZE_RESOLVE_SYNTH = "synth.ice_barrage_impact"
         private const val GAZE_FREEZE_SPOTANIM = "spotanim.ice_barrage_impact"
         private const val GAZE_FREEZE_SPOTANIM_SLOT = 2
@@ -390,36 +474,43 @@ constructor(
         private const val GAZE_HIT_DELAY = 2
         private val GAZE_DAMAGE = 60..101
 
+        // UNVERIFIED: the lower bound is scaled up from the normal fight.
+        private val GAZE_DAMAGE_AWAKENED = 72..121
+
         private const val STANDARD_ATTACK = "duke_sucellus.standard_attack"
         private const val GAS_FLARE_CAST = "duke_sucellus.gas_flare_cast"
-        private const val GAS_FLARE_ECHO_CAST = "duke_sucellus.gas_flare_echo_cast"
+        private const val GAS_FLARE_REPEAT_CAST = "duke_sucellus.gas_flare_repeat_cast"
         private const val GAS_FLARE_SEQ = "seq.npc_duke_sucellus01_magic_attack_faster01"
         private const val GAS_FLARE_SYNTH = "synth.akd_xamphur_magic_attack"
         private const val GAS_FLARE_PROJECTILE = "spotanim.projanim_duke_spit_01"
-        private const val GAS_SOURCE_DX = 3
-        private const val GAS_SOURCE_DY = 1
         private const val GAS_PROJECTILE_START_HEIGHT = 87
         private const val GAS_PROJECTILE_END_HEIGHT = 0
         private const val GAS_PROJECTILE_DELAY = 20
         private const val GAS_PROJECTILE_TRAVEL = 70
         private const val GAS_PROJECTILE_ANGLE = 5
         private const val GAS_PROJECTILE_PROGRESS = 32
-        private const val GAS_FLARE_ECHO_OFFSET = 3
-        private const val GAS_FLARE_ECHO_RECOVERY = 2
+        private const val FLARE_RECOVERY = 4
+        private const val FLARE_RECOVERY_ENRAGED = 3
         private const val FIRST_FLARE_ATTACKS = 8
         private const val FLARE_ATTACKS_HIGH_HP = 5
         private const val FLARE_ATTACKS_MID_HP = 4
         private const val FLARE_ATTACKS_LOW_HP = 3
         private const val FLARE_SLOW_HP = 0.75
         private const val FLARE_ECHO_HP = 0.5
+        private const val FLARE_BARRAGE_HP = 0.76
         private const val FLARE_ATTACKS_VARN = "varn.duke_flare_attacks"
         private const val FLARE_THRESHOLD_VARN = "varn.duke_flare_threshold"
         private const val AFTER_GAZE_VARN = "varn.duke_after_gaze"
+
+        private const val BILE_HP = 0.65
+        private const val ORB_HP = 1.0 / 3
 
         private const val GAS_VENT_NPC = "npc.duke_vent_spotanim_npc"
         private const val GAS_VENT_SPAWN_SPOTANIM = "spotanim.spotanim_duke_vent_01_spawn_01"
         private const val GAS_VENT_IDLE_SPOTANIM = "spotanim.spotanim_duke_vent_01_idle_01"
         private const val GAS_VENT_DESPAWN_SPOTANIM = "spotanim.spotanim_duke_vent_01_despawn_01"
+        private const val GAS_VENT_SYNTH = "synth.cave_bubble_2"
+        private const val GAS_VENT_SYNTH_RADIUS = 3
         private const val GAS_VENT_SPAWN_SPOTANIM_DELAY = 30
         private const val GAS_VENT_SPAWN_TICKS = 2
         private const val GAS_VENT_IDLE_TICKS = 2
@@ -433,6 +524,7 @@ constructor(
         private const val WARD_OF_ARCEUUS_VARBIT = "varbit.ward_of_arceuus_active"
         private const val GAS_HIT_DELAY = 1
         private val GAS_DAMAGE = 0..12
+        private val GAS_DAMAGE_AWAKENED = 0..27
 
         private val VENT_OFFSETS: List<Pair<Int, Int>> =
             buildList {

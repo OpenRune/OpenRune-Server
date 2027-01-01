@@ -175,6 +175,7 @@ public class Npc(
     public var huntPlayer: PlayerUid = PlayerUid.NULL
 
     public var spawnOwner: PlayerUid = PlayerUid.NULL
+    public var visibleToOwnerOnly: Boolean = false
 
     /**
      * Map cycle when [spawnOwner] was last within vicinity of this npc. Used for owner-presence

@@ -73,6 +73,7 @@ constructor(
     private val offices: DeathsOffices,
     private val held: HeldInteractions,
     private val shops: Shops,
+    private val respawnPoint: PlayerRespawnPoint,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1(DEATH) { talk(it.npc) }
@@ -217,7 +218,7 @@ constructor(
         if (player.inDeathTutorial) {
             // After the tutorial the portal leads to the respawn point, and the grave's timer
             // starts on the teleport's tick.
-            val respawn = mapFindSquareLineOfWalk(RESPAWN, minRadius = 0, maxRadius = 2) ?: RESPAWN
+            val respawn = respawnPoint.landing(this)
             portal {
                 telejump(respawn)
                 graves.startCountdown(player)
@@ -807,8 +808,5 @@ constructor(
         const val DROP_QUEUE = "queue.death_office_drop"
 
         val LUMBRIDGE_EXIT = CoordGrid(3238, 3194)
-
-        // TODO: The player's chosen respawn point
-        val RESPAWN = PlayerRespawnPoint.DEFAULT
     }
 }

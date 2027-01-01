@@ -1,0 +1,32 @@
+[[dbtable.hunter_pouches]]
+isServerOnly = true
+
+[columns]
+noun = "STRING"
+plural = "STRING"
+inv = "INV"
+sizes = ["OBJ", "OBJ", "INT"]
+empties_near_bank = "BOOLEAN"
+refusing_bankers = "NPC"
+
+[[dbrow.hunter_pouch_fur]]
+noun = "fur"
+plural = "furs"
+inv = "inv.hunter_fur_pouch"
+sizes = [
+    ["obj.hg_furpouch_small", "obj.hg_furpouch_small_open", 14],
+    ["obj.hg_furpouch_med", "obj.hg_furpouch_med_open", 21],
+    ["obj.hg_furpouch_large", "obj.hg_furpouch_large_open", 28],
+]
+empties_near_bank = false
+
+[[dbrow.hunter_pouch_meat]]
+noun = "meat"
+plural = "meats"
+inv = "inv.hunter_meat_pouch"
+sizes = [
+    ["obj.hg_meatpouch_small", "obj.hg_meatpouch_small_open", 14],
+    ["obj.hg_meatpouch_large", "obj.hg_meatpouch_large_open", 28],
+]
+empties_near_bank = true
+refusing_bankers = ["npc.roguesden_banker", "npc.lotr_banker"]

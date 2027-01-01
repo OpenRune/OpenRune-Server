@@ -79,36 +79,8 @@ object EssencePouch {
         }
     }
 
-    fun isEssence(itemInternal: String): Boolean = itemInternal in fillableEssences
-
     fun tierForInvObj(obj: InvObj): Tier? =
         Tier.entries.firstOrNull { tier -> tier.items.any { obj.isType(it) } }
-
-    fun hasPouchInInventory(player: Player): Boolean =
-        player.inv.any { obj -> obj != null && tierForInvObj(obj) != null }
-
-    private fun hasTierInInventory(player: Player, tier: Tier): Boolean =
-        tier.items.any { player.inv.physicalCount(it) > 0 }
-
-    fun shouldIntercept(player: Player, itemInternal: String): Boolean =
-        isEssence(itemInternal) &&
-            hasPouchInInventory(player) &&
-            storedAmountForType(player, itemInternal) > 0
-
-    fun storedAmountForType(player: Player, itemInternal: String): Int {
-        if (!isEssence(itemInternal)) {
-            return 0
-        }
-        return Tier.entries.sumOf { tier ->
-            if (hasTierInInventory(player, tier) &&
-                matchesStoredEssenceType(player, tier, itemInternal)
-            ) {
-                storedAmount(player, tier)
-            } else {
-                0
-            }
-        }
-    }
 
     fun matchesStoredEssenceType(player: Player, tier: Tier, itemInternal: String): Boolean {
         val stored = storedAmount(player, tier)
@@ -186,33 +158,6 @@ object EssencePouch {
         return toAdd
     }
 
-    fun removeStoredForType(player: Player, itemInternal: String, amount: Int): Int {
-        var remaining = amount
-        var removed = 0
-
-        for (tier in Tier.entries.reversed()) {
-            if (remaining <= 0) {
-                break
-            }
-            if (!hasTierInInventory(player, tier) ||
-                !matchesStoredEssenceType(player, tier, itemInternal)
-            ) {
-                continue
-            }
-            val current = storedAmount(player, tier)
-            if (current <= 0) {
-                continue
-            }
-            val take = minOf(remaining, current)
-            tier.setStoredAmount(player, current - take)
-            clearStoredEssenceTypeIfEmpty(player, tier)
-            removed += take
-            remaining -= take
-        }
-
-        return removed
-    }
-
     fun removeStoredFromTier(player: Player, tier: Tier, amount: Int): Int {
         val current = storedAmount(player, tier)
         if (current <= 0) {
@@ -260,7 +205,7 @@ object EssencePouch {
         )
 
     fun hasColossalPouch(player: Player): Boolean =
-        hasTierInInventory(player, Tier.Colossal)
+        Tier.Colossal.items.any { player.inv.physicalCount(it) > 0 }
 
     fun hasRequiredCraftPouches(player: Player): Boolean =
         craftablePouchTiers.all { tier -> player.inv.contains(tier.intactItem) }

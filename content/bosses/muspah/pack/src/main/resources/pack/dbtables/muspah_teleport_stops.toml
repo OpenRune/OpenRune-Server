@@ -1,0 +1,136 @@
+[[dbtable.muspah_teleport_stops]]
+isServerOnly = true
+
+[columns]
+step = "INT"
+tile = "COORDGRID"
+min_clouds = "INT"
+max_clouds = "INT"
+clouds = { type = ["COORDGRID", "INT", "INT"], slots = ["tile", "drift_x", "drift_z"] }
+
+[[dbrow.muspah_teleport_stop_1]]
+step = 1
+tile = [2854, 4257, 0]
+min_clouds = 0
+max_clouds = 1
+clouds = [
+    { tile = [2852, 4256, 0], drift_x = -1, drift_z = 0 },
+    { tile = [2852, 4257, 0], drift_x = -1, drift_z = 0 },
+    { tile = [2852, 4258, 0], drift_x = -1, drift_z = 0 },
+    { tile = [2852, 4259, 0], drift_x = -1, drift_z = 0 },
+    { tile = [2852, 4260, 0], drift_x = -1, drift_z = 0 },
+    { tile = [2852, 4261, 0], drift_x = -1, drift_z = 0 },
+    { tile = [2852, 4262, 0], drift_x = -1, drift_z = 0 },
+    { tile = [2852, 4255, 0], drift_x = -1, drift_z = -1 },
+]
+
+[[dbrow.muspah_teleport_stop_2]]
+step = 2
+tile = [2840, 4263, 0]
+min_clouds = 1
+max_clouds = 3
+clouds = [
+    { tile = [2845, 4261, 0], drift_x = 1, drift_z = -1 },
+    { tile = [2846, 4261, 0], drift_x = 1, drift_z = -1 },
+    { tile = [2846, 4262, 0], drift_x = 1, drift_z = -1 },
+]
+
+[[dbrow.muspah_teleport_stop_3]]
+step = 3
+tile = [2845, 4249, 0]
+min_clouds = 1
+max_clouds = 4
+clouds = [
+    { tile = [2850, 4249, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2850, 4250, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2850, 4251, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2847, 4248, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2848, 4248, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2849, 4248, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2845, 4254, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2846, 4254, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2847, 4254, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2848, 4254, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2849, 4253, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2844, 4253, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2844, 4252, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2850, 4255, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2843, 4249, 0], drift_x = -1, drift_z = 0 },
+    { tile = [2843, 4250, 0], drift_x = -1, drift_z = 0 },
+    { tile = [2845, 4247, 0], drift_x = 0, drift_z = 0 },
+]
+
+[[dbrow.muspah_teleport_stop_4]]
+step = 4
+tile = [2852, 4263, 0]
+min_clouds = 2
+max_clouds = 3
+clouds = [
+    { tile = [2850, 4261, 0], drift_x = -1, drift_z = -1 },
+    { tile = [2851, 4261, 0], drift_x = -1, drift_z = -1 },
+    { tile = [2850, 4262, 0], drift_x = -1, drift_z = -1 },
+]
+
+[[dbrow.muspah_teleport_stop_5]]
+step = 5
+tile = [2838, 4257, 0]
+min_clouds = 2
+max_clouds = 4
+clouds = [
+    { tile = [2844, 4256, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2840, 4256, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2841, 4256, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2842, 4256, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2843, 4257, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2843, 4258, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2843, 4259, 0], drift_x = 1, drift_z = 0 },
+    { tile = [2837, 4260, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2838, 4262, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2839, 4262, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2840, 4262, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2841, 4262, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2842, 4261, 0], drift_x = 0, drift_z = 1 },
+    { tile = [2838, 4255, 0], drift_x = 0, drift_z = -1 },
+    { tile = [2844, 4255, 0], drift_x = 1, drift_z = -1 },
+    { tile = [2836, 4257, 0], drift_x = 0, drift_z = 0 },
+    { tile = [2836, 4258, 0], drift_x = 0, drift_z = 0 },
+    { tile = [2837, 4261, 0], drift_x = 0, drift_z = 0 },
+]
+
+[[dbrow.muspah_teleport_stop_6]]
+step = 6
+tile = [2851, 4251, 0]
+min_clouds = 0
+max_clouds = 3
+clouds = [
+    { tile = [2849, 4256, 0], drift_x = -1, drift_z = 1 },
+    { tile = [2849, 4257, 0], drift_x = -1, drift_z = 1 },
+    { tile = [2850, 4257, 0], drift_x = -1, drift_z = 1 },
+]
+
+[[dbrow.muspah_teleport_stop_7]]
+step = 7
+tile = [2846, 4262, 0]
+min_clouds = 0
+max_clouds = 1
+clouds = [
+    { tile = [2845, 4260, 0], drift_x = 0, drift_z = -1 },
+    { tile = [2846, 4260, 0], drift_x = 0, drift_z = -1 },
+    { tile = [2847, 4260, 0], drift_x = 0, drift_z = -1 },
+    { tile = [2848, 4260, 0], drift_x = 0, drift_z = -1 },
+    { tile = [2849, 4260, 0], drift_x = 0, drift_z = -1 },
+    { tile = [2850, 4260, 0], drift_x = 0, drift_z = -1 },
+    { tile = [2851, 4260, 0], drift_x = 0, drift_z = -1 },
+    { tile = [2844, 4260, 0], drift_x = -1, drift_z = -1 },
+]
+
+[[dbrow.muspah_teleport_stop_8]]
+step = 8
+tile = [2839, 4250, 0]
+min_clouds = 0
+max_clouds = 2
+clouds = [
+    { tile = [2844, 4256, 0], drift_x = 1, drift_z = 1 },
+    { tile = [2845, 4256, 0], drift_x = 1, drift_z = 1 },
+    { tile = [2845, 4255, 0], drift_x = 1, drift_z = 1 },
+]

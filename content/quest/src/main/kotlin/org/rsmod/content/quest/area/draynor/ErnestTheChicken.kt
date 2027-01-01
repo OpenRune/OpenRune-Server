@@ -39,7 +39,7 @@ constructor(
         "varp.haunted",
         rewards {
             item(LAMP, label = "An Antique Lamp")
-            item("obj.coins", COIN_REWARD, label = "$COIN_REWARD Coins")
+            item("obj.coins", COIN_REWARD, label = "$COIN_REWARD Coins", grantFirst = true)
         },
         ItemRewardDisplay("obj.feather", zoom = 400),
     ) {

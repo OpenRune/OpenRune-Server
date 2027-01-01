@@ -86,7 +86,12 @@ data class Quest(
     private var Player.questsCompleted by intVarBit("varbit.quests_completed_count")
 
     private val attributeRegistry = mutableMapOf<String, QuestAttribute<*>>()
-    private val itemRewards = rewards.items.map { (item, amount) -> InvObj(item, amount) }
+    private val itemRewards = with(rewards) {
+        val grantOrder = if (firstGrantItems.isEmpty()) items else items.sortedBy { (item, _) ->
+            item !in firstGrantItems
+        }
+        grantOrder.map { (item, amount) -> InvObj(item, amount) }
+    }
 
     companion object {
         private val logger = InlineLogger()

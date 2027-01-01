@@ -10,3 +10,19 @@ muspah_pre_shield_hp = 41
 muspah_pre_shield_max_hp = 42
 muspah_final_attacks = 43
 muspah_shield_corrupted = 51
+muspah_opened_in_melee = 59200
+
+[gamevals.dbtable]
+muspah_teleport_stops = 59200
+muspah_start_spikes = 59201
+
+[gamevals.dbrow]
+muspah_start_spikes = 59200
+muspah_teleport_stop_1 = 59201
+muspah_teleport_stop_2 = 59202
+muspah_teleport_stop_3 = 59203
+muspah_teleport_stop_4 = 59204
+muspah_teleport_stop_5 = 59205
+muspah_teleport_stop_6 = 59206
+muspah_teleport_stop_7 = 59207
+muspah_teleport_stop_8 = 59208

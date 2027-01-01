@@ -15,6 +15,8 @@ public class DukeSucellusModule : PluginModule() {
 }
 
 public class DukeSucellusAwakenedKillHook @Inject constructor() : NpcDeathKillHook {
+    override val priority: Int = 10
+
     override fun onKill(context: NpcDeathKillContext) {
         if (context.npc.vars["varn.skip_killcount"] != 1) return
         if (!context.npc.isType("npc.duke_sucellus_asleep")) return
@@ -23,7 +25,8 @@ public class DukeSucellusAwakenedKillHook @Inject constructor() : NpcDeathKillHo
         VarPlayerIntMapSetter.set(context.hero, varp, count)
         val notify = context.npc.paramOrNull(BaseParams.killcount_notify) ?: true
         if (notify) {
-            context.hero.mes("Your ${context.npc.name} (Awakened) kill count is: <col=ff0000>$count</col>")
+            val name = "${context.npc.name} (Awakened)"
+            context.hero.mes("Your $name kill count is: <col=ff0000>$count</col>.")
         }
     }
 }

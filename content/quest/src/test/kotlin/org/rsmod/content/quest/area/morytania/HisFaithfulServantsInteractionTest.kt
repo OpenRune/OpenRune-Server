@@ -16,6 +16,7 @@ import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.player.dialogue.align.TextAlignment
+import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.player.events.interact.NpcEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.interact.NpcInteractions
@@ -74,6 +75,31 @@ class HisFaithfulServantsInteractionTest {
         assertEquals(26, f.player.inv.count("obj.bones"))
     }
 
+    @Test
+    fun `dusty lamp grants Prayer experience only once`() {
+        val f = Fixture()
+        f.player.inv[0] = InvObj("obj.barrows_icon")
+        f.talk()
+        f.finish()
+        f.assertRewards()
+
+        f.rubLamp(0)
+        f.finish()
+        assertEquals(0, f.player.statMap.getXP("stat.prayer"))
+        assertEquals(1, f.player.inv.count("obj.hfs_reward_lamp"))
+
+        f.rubLamp(0)
+        f.finish(menuOption = 1)
+        assertEquals(20_000, f.player.statMap.getXP("stat.prayer"))
+        assertEquals(0, f.player.inv.count("obj.hfs_reward_lamp"))
+
+        f.player.inv[0] = InvObj("obj.hfs_reward_lamp")
+        f.rubLamp(0)
+        f.finish(menuOption = 1)
+        assertEquals(20_000, f.player.statMap.getXP("stat.prayer"))
+        assertEquals(1, f.player.inv.count("obj.hfs_reward_lamp"))
+    }
+
     private class Fixture {
         private val events = EventBus()
         private val coroutine = GameCoroutine("hfs-reward-test")
@@ -101,7 +127,18 @@ class HisFaithfulServantsInteractionTest {
             VarPlayerIntMapSetter.set(player, "varbit.hfs", 2)
         }
 
-        fun talk() {
+        fun talk() = start {
+            val npc = Npc("npc.barrows_oldman", player.coords.translateZ(1))
+            assertTrue(events.publish(this, NpcEvents.Op1(npc)))
+        }
+
+        fun rubLamp(slot: Int) = start {
+            val lamp = checkNotNull(inv[slot])
+            val type = checkNotNull(ServerCacheManager.getItem("obj.hfs_reward_lamp"))
+            assertTrue(events.publish(this, HeldObjEvents.Op1(slot, lamp, type, inv)))
+        }
+
+        private fun start(action: suspend ProtectedAccess.() -> Unit) {
             while (player.isDelayed) {
                 player.currentMapClock++
                 player.processedMapClock = player.currentMapClock
@@ -109,10 +146,7 @@ class HisFaithfulServantsInteractionTest {
             player.clearPendingAction(events)
             result = null
             player.activeCoroutine = coroutine
-            val npc = Npc("npc.barrows_oldman", player.coords.translateZ(1))
-            val block: suspend () -> Unit = {
-                assertTrue(events.publish(ProtectedAccess(player, coroutine, context), NpcEvents.Op1(npc)))
-            }
+            val block: suspend () -> Unit = { ProtectedAccess(player, coroutine, context).action() }
             block.startCoroutine(object : Continuation<Unit> {
                 override val context = EmptyCoroutineContext
                 override fun resumeWith(result: Result<Unit>) { this@Fixture.result = result }
@@ -120,7 +154,7 @@ class HisFaithfulServantsInteractionTest {
             result?.getOrThrow()
         }
 
-        fun finish() {
+        fun finish(menuOption: Int = 2) {
             repeat(150) {
                 if (coroutine.isIdle) return
                 if (coroutine.isAwaiting(ResumePauseButtonInput::class)) {
@@ -136,7 +170,7 @@ class HisFaithfulServantsInteractionTest {
                         player.ui.containsModal("interface.objectbox_double") ->
                             ResumePauseButtonInput("component.objectbox_double:pausebutton", -1)
                         player.ui.containsModal("interface.chatmenu") ->
-                            ResumePauseButtonInput("component.chatmenu:options", 2)
+                            ResumePauseButtonInput("component.chatmenu:options", menuOption)
                         else -> error("Unknown dialogue")
                     }
                     coroutine.resumeWith(input)

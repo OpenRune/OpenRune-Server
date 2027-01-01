@@ -1,0 +1,48 @@
+[[inventory]]
+isServerOnly = true
+id = "inv.hunter_fur_pouch"
+scope = "Perm"
+stack = "Always"
+protect = false
+runWeight = false
+size = 14
+
+[[inventory]]
+isServerOnly = true
+id = "inv.hunter_meat_pouch"
+scope = "Perm"
+stack = "Always"
+protect = false
+runWeight = false
+size = 9
+
+[[enum]]
+isServerOnly = true
+id = "enum.hunter_pouch_contents"
+keyType = "OBJ"
+valueType = "INV"
+
+[enum.values]
+"obj.hunting_fur_jaguar_perfect" = "inv.hunter_fur_pouch"
+"obj.hunting_fur_leopard_perfect" = "inv.hunter_fur_pouch"
+"obj.hunting_fur_tiger_perfect" = "inv.hunter_fur_pouch"
+"obj.huntingbeast_silent_fur" = "inv.hunter_fur_pouch"
+"obj.huntingbeast_polar_fur" = "inv.hunter_fur_pouch"
+"obj.huntingbeast_jungle_fur" = "inv.hunter_fur_pouch"
+"obj.huntingbeast_woodland_fur" = "inv.hunter_fur_pouch"
+"obj.huntingbeast_speedy_fur" = "inv.hunter_fur_pouch"
+"obj.huntingbeast_desert_fur" = "inv.hunter_fur_pouch"
+"obj.huntingbeast_speedy2_fur" = "inv.hunter_fur_pouch"
+"obj.hunting_fennecfox_fur" = "inv.hunter_fur_pouch"
+"obj.hunting_antelopemoon_fur" = "inv.hunter_fur_pouch"
+"obj.hunting_antelopesun_fur" = "inv.hunter_fur_pouch"
+"obj.goat_pit_fur" = "inv.hunter_fur_pouch"
+"obj.huntingbeast_wild_meat" = "inv.hunter_meat_pouch"
+"obj.hunting_larupia_meat" = "inv.hunter_meat_pouch"
+"obj.huntingbeast_barbed_meat" = "inv.hunter_meat_pouch"
+"obj.hunting_graahk_meat" = "inv.hunter_meat_pouch"
+"obj.hunting_kyatt_meat" = "inv.hunter_meat_pouch"
+"obj.hunting_fennecfox_meat" = "inv.hunter_meat_pouch"
+"obj.huntingbeast_speedy2_meat" = "inv.hunter_meat_pouch"
+"obj.hunting_antelopesun_meat" = "inv.hunter_meat_pouch"
+"obj.hunting_antelopemoon_meat" = "inv.hunter_meat_pouch"

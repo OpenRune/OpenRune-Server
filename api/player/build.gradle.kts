@@ -44,6 +44,7 @@ dependencies {
     implementation(projects.engine.utilsBits)
     testImplementation(libs.jupiter.params)
     testImplementation(projects.api.invStorage)
+    testImplementation(projects.api.registry)
     testImplementation(projects.api.testing.testCapture)
     testImplementation(projects.api.testing.testRandom)
     integrationImplementation(projects.api.hitPlugin)

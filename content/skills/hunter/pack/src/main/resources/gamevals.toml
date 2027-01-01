@@ -10,11 +10,33 @@ hunter_custom_fur_fee = 736
 hunter_custom_fur_garment = 737
 
 [gamevals.varp]
+herbiboar_harvested = 63770
+herbiboar_route_length = 63771
 birdhouse_seeded_a = 63762
 birdhouse_seeded_b = 63763
 birdhouse_seeded_c = 63764
 birdhouse_seeded_d = 63765
+falconry_invested = 30479
+ring_of_pursuit_uses = 48882
 birdhouse_seeds_a = 63766
 birdhouse_seeds_b = 63767
 birdhouse_seeds_c = 63768
 birdhouse_seeds_d = 63769
+goat_pit_trapped = 21319
+
+[gamevals.bas]
+monkeybars = 29876
+
+[gamevals.queue]
+hunter_crab_trap_rebait = 30424
+
+[gamevals.timer]
+hunter_crab_traps = 65529
+hunter_monkey_traps = 65528
+hunter_stymphikes = 46469
+
+[gamevals.projanim]
+goat_lure_telegrab = 39744
+
+[gamevals.category]
+greegree = 95

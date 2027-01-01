@@ -2,16 +2,22 @@ package org.rsmod.content.skills.thieving
 
 import com.google.inject.AbstractModule
 import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.toml.DropTableTomlResolver
+import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.seq.EntitySeq
 import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
@@ -125,6 +131,83 @@ class ThievingFailedLootTest {
             assertMessageSent("You open all of the pouches and receive a total of 15 coins.")
         }
 
+    @Test
+    fun GameTestState.`a caught guard swings with the stun and turns back a tick after it`() =
+        runThievingTest {
+            val guard = spawnTarget("npc.fai_varrock_guard_captain02")
+            val seq = catchPickpocket(guard)
+
+            assertEquals("seq.human_sword_stab".asRSCM(RSCMType.SEQ), seq())
+            assertMessageNotSent(STUNNED)
+            advance()
+            assertMessageSent(STUNNED)
+            assertEquals(player.slotId, guard.faceEntity.playerSlot)
+            advance()
+            assertNotEquals(player.slotId, guard.faceEntity.playerSlot)
+        }
+
+    @Test
+    fun GameTestState.`a caught man swings back`() = runThievingTest {
+        val man = spawnTarget("npc.man3")
+        val seq = catchPickpocket(man)
+
+        assertEquals("seq.human_unarmedpunch".asRSCM(RSCMType.SEQ), seq())
+    }
+
+    @Test
+    fun GameTestState.`a caught citizen outside the swing categories does not animate`() =
+        runThievingTest {
+            val citizen = spawnTarget("npc.ardougnian_male1")
+            val seq = catchPickpocket(citizen)
+
+            assertEquals(EntitySeq.NULL.id, seq())
+        }
+
+    @Test
+    fun GameTestState.`a caught wealthy citizen swings back`() = runThievingTest {
+        val citizen = spawnTarget("npc.varlamore_wealthy_citizen_a")
+        val seq = catchPickpocket(citizen) { player.opNpc1(citizen) }
+
+        assertEquals("seq.human_unarmedpunch".asRSCM(RSCMType.SEQ), seq())
+    }
+
+    @Test
+    fun GameTestState.`a caught Master Farmer turns without swinging`() = runThievingTest {
+        val farmer = spawnTarget("npc.master_farmer_1")
+        val seq = catchPickpocket(farmer)
+
+        assertEquals(EntitySeq.ZERO.id, seq())
+    }
+
+    @Test
+    fun GameTestState.`an interrupted catch does not leave the target facing the player`() =
+        runThievingTest {
+            val guard = spawnTarget("npc.fai_varrock_guard_captain02")
+            catchPickpocket(guard)
+
+            player.cancelActiveCoroutine()
+            advance(ticks = 2)
+
+            assertMessageNotSent(STUNNED)
+            assertNotEquals(player.slotId, guard.faceEntity.playerSlot)
+        }
+
+    /** Fails a pickpocket and stops on the stun tick; returns the npc's last played sequence. */
+    private fun GameTestScope.catchPickpocket(
+        npc: Npc,
+        pickpocket: () -> Unit = { player.opNpc3(npc) },
+    ): () -> Int {
+        var seq = 0
+        eventBus.subscribeUnbound(GameLifecycle.LateCycle::class.java) {
+            seq = npc.pendingSequence.id
+        }
+        // Declines the rogue double, then loses every later roll.
+        repeat(4) { random.next = 99 }
+        pickpocket()
+        advanceUntil({ npc.faceEntity.playerSlot == player.slotId }, timeoutTicks = 10)
+        return { seq }
+    }
+
     private fun GameTestState.runThievingTest(body: GameTestScope.() -> Unit) =
         runInjectedGameTest(DropTableRegistry::class, DropTableModule, ThievingScript::class) {
             player.clearAllInvs()
@@ -169,5 +252,6 @@ class ThievingFailedLootTest {
         const val CITIZEN_POUCH = "obj.pickpocket_coin_pouch_citizen"
         const val NO_SPACE = "You don't have enough inventory space."
         const val SLOT_COUNT = 28
+        const val STUNNED = "You've been stunned!"
     }
 }
