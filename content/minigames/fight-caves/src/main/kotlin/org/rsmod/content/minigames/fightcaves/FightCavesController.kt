@@ -58,7 +58,14 @@ constructor(
             player.fcElapsedTicks = 0
         }
         val wave = player.fcWave
-        val run = FightCaveRun(player.uid, session, player.fcRotation)
+        val run =
+            FightCaveRun(
+                player = player.uid,
+                session = session,
+                rotation = player.fcRotation,
+                exit = deps.random.pick(FightCaves.EXITS),
+                deathExit = deps.random.pick(FightCaves.DEATH_EXITS),
+            )
         run.completedWaves = wave - 1
         runs[session.id] = run
         awaitWelcome(run, wave)
@@ -96,7 +103,7 @@ constructor(
             if (!run.paused && run.startCycle != null) player.fcElapsedTicks = elapsed(run)
         } else {
             player.fcWave = 0
-            SlayerTaskManager.cancelJadChallenge(player)
+            cancelJadChallenge(player)
         }
     }
 
@@ -157,9 +164,11 @@ constructor(
         }
     }
 
-    fun onJadHit(jad: Npc) {
+    fun onJadHit(jad: Npc, damage: Int) {
         val run = runFor(jad) ?: return
-        if (run.finished || !run.healersReady || jad.hitpoints !in 1..HEALER_SPAWN_HP) return
+        if (run.finished || !run.healersReady || jad.hitpoints == 0) return
+        val hitpointsBeforeHit = jad.hitpoints + damage
+        if (hitpointsBeforeHit >= HEALER_SPAWN_HP) return
         run.healersReady = false
         // UNVERIFIED: healers still alive from an earlier spawn count towards the four.
         val missing = FightCaves.HEALER_SPAWNS.size - healers(run).size
@@ -179,12 +188,15 @@ constructor(
         run.jadKilled = true
         player.fcWave = 0
         rewards.announceKill(player, elapsed(run))
+        player.midiSong("midi.silence")
+        player.midiJingle(WAVE_JINGLE)
         healers(run).forEach(::remove)
         val inferno = jad.coords.translate(2, 2)
         deps.worldQueues.add(JAD_INFERNO_DELAY) {
             val spotanim = SpotanimType("spotanim.tzhaar_inferno".asRSCM(RSCMType.SPOTANIM))
             deps.worldRepo.spotanimMap(spotanim, inferno)
         }
+        deps.worldQueues.add(CHEER_DELAY) { playerIn(run)?.anim("seq.emote_cheer") }
         deps.worldQueues.add(COMPLETION_EXIT_DELAY) { complete(run) }
     }
 
@@ -237,8 +249,8 @@ constructor(
         }
         player.mes("You have been defeated!")
         player.midiJingle("jingle.death2")
-        SlayerTaskManager.cancelJadChallenge(player)
-        rewards.giveConsolation(player, run.completedWaves, FightCaves.DEATH_RESPAWN)
+        cancelJadChallenge(player)
+        rewards.giveConsolation(player, run.completedWaves, run.deathExit)
         launchWhenFree(player) { with(rewards) { consolationTalk(run.completedWaves) } }
         return true
     }
@@ -257,6 +269,9 @@ constructor(
         runs[run.session.id] === run && !run.finished
 
     private fun playerOf(run: FightCaveRun): Player? = run.player.resolve(deps.playerList)
+
+    private fun playerIn(run: FightCaveRun): Player? =
+        playerOf(run)?.takeIf { runs[run.session.id] === run }
 
     private fun elapsed(run: FightCaveRun): Int =
         run.startCycle?.let { deps.mapClock.cycle - it } ?: 0
@@ -316,9 +331,7 @@ constructor(
         player.midiSong("midi.silence")
         player.midiJingle(WAVE_JINGLE)
         deps.worldQueues.add(1) {
-            playerOf(run)
-                ?.takeIf { runs[run.session.id] === run }
-                ?.mes("<col=ef1020>The Fight Cave has been paused. You may now log out.")
+            playerIn(run)?.mes("<col=ef1020>The Fight Cave has been paused. You may now log out.")
         }
     }
 
@@ -333,7 +346,7 @@ constructor(
         val player = playerOf(run) ?: return
         deps.worldRepo.soundArea(kek.coords, "synth.pop1")
         val small =
-            listOf(kek.coords, kek.coords.translate(1, 0)).map {
+            listOf(kek.coords, kek.coords.translate(1, 1)).map {
                 spawn(run, FightCaveNpc.TZ_KEK_SMALL, it, player)
             }
         // Deleting the big Tz-Kek clears the collision under it, including that of the new spawns.
@@ -406,7 +419,6 @@ constructor(
         }
     }
 
-    /** Always shows the heal splat, where the live game hides most of them on TzTok-Jad. */
     private fun healWith(run: FightCaveRun, target: Npc, amount: Int) {
         val height =
             when (target.size) {
@@ -415,7 +427,7 @@ constructor(
                 else -> 256
             }
         target.spotanim("spotanim.tzhaar_heal", height = height)
-        target.heal(amount, showHitsplat = true)
+        target.heal(amount, showHitsplat = FightCaveNpc.of(target) != FightCaveNpc.TZTOK_JAD)
         playerOf(run)?.soundSynth(FightCaves.HEAL_SYNTH)
     }
 
@@ -431,9 +443,21 @@ constructor(
         )
     }
 
+    fun ProtectedAccess.leave(run: FightCaveRun) {
+        instances.leave(player, run.session, deps.mapClock.cycle)
+        telejump(run.exit, TeleportType.Exempt)
+    }
+
+    private fun cancelJadChallenge(player: Player) {
+        if (!SlayerTaskManager.isOnJadTask(player)) return
+        SlayerTaskManager.cancelJadChallenge(player)
+        // UNVERIFIED: the wiki quotes this message, but no recording shows it.
+        player.mes("You no longer have a slayer task as you left the fight cave.")
+    }
+
     private suspend fun ProtectedAccess.exitVictorious(run: FightCaveRun) {
-        val exit = instances.leave(player, run.session, deps.mapClock.cycle)
-        telejump(exit, TeleportType.Exempt)
+        leave(run)
+        player.midiSong("midi.silence")
         midiJingle(WAVE_JINGLE)
         with(rewards) { victoryTalk() }
     }
@@ -441,7 +465,7 @@ constructor(
     private fun giveVictory(run: FightCaveRun, player: Player) {
         if (run.rewarded) return
         run.rewarded = true
-        rewards.giveVictory(player)
+        rewards.giveVictory(player, run.exit)
     }
 
     private companion object {
@@ -449,7 +473,8 @@ constructor(
         private const val FIRST_WAVE_DELAY = 6
         private const val JAD_FIRST_ATTACK_DELAY = 4
         private const val JAD_INFERNO_DELAY = 3
-        private const val COMPLETION_EXIT_DELAY = 9
+        private const val CHEER_DELAY = 6
+        private const val COMPLETION_EXIT_DELAY = 8
         private const val HEALER_SPAWN_HP = 150
         private const val HEAL_INTERVAL = 4
         private const val COMBAT_HEAL_INTERVAL = 12
