@@ -19,7 +19,6 @@ internal object LeviathanVarns {
     const val IMPERFECT_KILL = "varn.dt2_imperfect_kill"
 }
 
-/** For every hit the player could have avoided. */
 internal val SPOIL_PERFECT_KILL: Effect = setVarn(LeviathanVarns.IMPERFECT_KILL, 1)
 
 internal enum class Special(val varnValue: Int, val hints: List<CoordGrid>) {

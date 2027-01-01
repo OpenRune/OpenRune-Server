@@ -57,7 +57,6 @@ internal object LeviathanOrbs {
             anim(SINGLE_SEQ),
         )
 
-    /** The [first] one can catch the player on the way to the pathfinder, so praying is enough. */
     fun awakenedEnragedOrb(first: Boolean, penetrationWhen: Condition? = null): Effect =
         sequence(
             faceTarget(),
@@ -69,6 +68,7 @@ internal object LeviathanOrbs {
                         AWAKENED_ENRAGED_TRAVEL,
                         follow = !first,
                         penetrationWhen,
+                        // It can catch the player on the way to the pathfinder.
                         prayingIsEnough = first,
                     )
                 }
