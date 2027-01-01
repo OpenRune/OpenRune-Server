@@ -12,6 +12,8 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.config.SlayerTaskCredit
 import org.rsmod.api.table.slayer.SlayerMastersRow
+import org.rsmod.game.entity.Npc
+import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -43,6 +45,18 @@ class SlayerTaskCreditTest {
     }
 
     @Test
+    fun `an awakened boss does not count for its boss task`() {
+        for (symbol in AWAKENABLE) {
+            val boss = Npc(npc(symbol), CoordGrid(0, 50, 50, 0, 0))
+            val key = SlayerTaskCredit.keys(boss.type).single()
+            assertTrue(SlayerTaskManager.countsAsTaskKill(boss, key), symbol)
+
+            boss.vars["varn.awakened_state"] = 1
+            assertFalse(SlayerTaskManager.countsAsTaskKill(boss, key), symbol)
+        }
+    }
+
+    @Test
     fun `each boss master only offers the bosses the wiki lets it assign`() {
         fun offered(masterId: Int) =
             SlayerBossTasks.eligibleBosses(master(masterId)) { MAX_LEVEL }.map { it.taskSubtableId }
@@ -58,6 +72,13 @@ class SlayerTaskCreditTest {
     }
 
     companion object {
+        private val AWAKENABLE =
+            listOf(
+                "npc.duke_sucellus_awake",
+                "npc.leviathan",
+                "npc.vardorvis",
+                "npc.whisperer",
+            )
         private const val SPIDERS = 4
         private const val ZOMBIES = 10
         private const val ARAXYTES = 124

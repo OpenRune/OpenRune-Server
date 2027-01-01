@@ -3,6 +3,7 @@ package org.rsmod.api.config
 import dev.openrune.types.NpcServerType
 import dev.openrune.types.SlayerTaskKey
 import org.rsmod.api.config.refs.BaseParams
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 
 object SlayerTaskCredit {
@@ -14,6 +15,11 @@ object SlayerTaskCredit {
         if (taskId != SlayerTaskKey.BOSS_TASK_ID) return taskId
         return SlayerTaskKey.of(taskId, player.vars[BOSS_VARBIT])
     }
+
+    /** Slayer tasks do not apply to the awakened Desert Treasure II bosses. */
+    fun applies(npc: Npc): Boolean = npc.vars["varn.awakened_state"] == 0
+
+    fun counts(npc: Npc, key: Int): Boolean = applies(npc) && counts(npc.visType, key)
 
     fun counts(type: NpcServerType, key: Int): Boolean {
         if (key <= 0) return false
