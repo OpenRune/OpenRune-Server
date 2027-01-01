@@ -13,11 +13,12 @@ import org.rsmod.plugin.scripts.ScriptContext
 class NeypotzliCooking
 @Inject
 constructor(private val hooks: Set<@JvmSuppressWildcards NeypotzliHook>) : PluginScript() {
+    private val foods = listOf(Food(RAW_BREAM) { cookBream() }, Food(RAW_LIZARD) { cookLizard() })
 
     override fun ScriptContext.startup() {
-        onOpLoc1(STOVE) { cook(FOODS) }
+        onOpLoc1(STOVE) { cook(foods) }
         onOpLoc2(STOVE) { makeCuppa() }
-        for (food in FOODS) {
+        for (food in foods) {
             onOpLocU(STOVE, food.raw) { cook(listOf(food)) }
         }
     }
@@ -36,19 +37,27 @@ constructor(private val hooks: Set<@JvmSuppressWildcards NeypotzliHook>) : Plugi
             val food = menu.firstOrNull { inv.count(it.raw) > 0 } ?: return
             anim("seq.human_cooking_walkmerge_norestart")
             soundSynth("synth.fry")
+            food.cook(this)
             delay(1)
-            if (!cookOne(food)) return
         }
     }
 
-    private fun ProtectedAccess.cookOne(food: Food): Boolean {
-        if (invReplace(inv, food.raw, 1, food.cooked).failure) return false
-        statAdvance("stat.cooking", food.xp)
-        if (inv.count(food.raw) == 0) return true
-        if (!statRandom("stat.cooking", EXTRA_LOW, EXTRA_HIGH, 0)) return true
-        if (invReplace(inv, food.raw, 1, food.cooked).failure) return true
-        mes(food.extraMessage)
-        return true
+    private fun ProtectedAccess.cookBream() {
+        val both = inv.count(RAW_BREAM) > 1 && player.rollsExtra(random, "stat.cooking")
+        if (both) mes("Your cooking knowledge allows you to cook two fish at once!")
+        repeat(if (both) 2 else 1) { invReplace(inv, RAW_BREAM, 1, "obj.bream_fish_cooked") }
+        val xp = if (both) TWO_BREAM_XP else BREAM_XP
+        statAdvance("stat.cooking", neypotzliXp(statBase("stat.cooking"), xp))
+    }
+
+    private fun ProtectedAccess.cookLizard() {
+        invReplace(inv, RAW_LIZARD, 1, COOKED_LIZARD)
+        statAdvance("stat.cooking", LIZARD_XP)
+        val rolled = (1..LIZARD_EXTRA_CUTS).takeWhile { player.rollsExtra(random, "stat.cooking") }
+        val extra = rolled.size.coerceAtMost(inv.freeSpace())
+        if (extra == 0) return
+        invAdd(inv, COOKED_LIZARD, extra)
+        mes("Your cooking knowledge allows you to cut extra meat from the lizard!")
     }
 
     private fun ProtectedAccess.makeCuppa() {
@@ -59,37 +68,19 @@ constructor(private val hooks: Set<@JvmSuppressWildcards NeypotzliHook>) : Plugi
         spam("You drink the tea and find yourself feeling energised!")
     }
 
-    private class Food(
-        val raw: String,
-        val cooked: String,
-        val xp: Double,
-        val extraMessage: String,
-    )
+    private class Food(val raw: String, val cook: ProtectedAccess.() -> Unit)
 
     private companion object {
         private const val STOVE = "loc.pmoon_range"
         private const val COOKING_LEVEL = 30
+        private const val RAW_BREAM = "obj.bream_fish_raw"
+        private const val RAW_LIZARD = "obj.raw_lizard"
+        private const val COOKED_LIZARD = "obj.cooked_lizard"
+        private const val BREAM_XP = 60
+        private const val TWO_BREAM_XP = 90
 
-        // UNVERIFIED: the odds of a second item cooking alongside the first; only the fact that it
-        // scales with level is known.
-        private const val EXTRA_LOW = 16
-        private const val EXTRA_HIGH = 256
-
-        private val FOODS =
-            listOf(
-                Food(
-                    raw = "obj.bream_fish_raw",
-                    cooked = "obj.bream_fish_cooked",
-                    xp = 45.0,
-                    extraMessage = "Your cooking knowledge allows you to cook two fish at once!",
-                ),
-                Food(
-                    raw = "obj.raw_lizard",
-                    cooked = "obj.cooked_lizard",
-                    xp = 60.0,
-                    extraMessage =
-                        "Your cooking knowledge allows you to cut extra meat from the lizard!",
-                ),
-            )
+        // UNVERIFIED: the wiki's number. Its number for bream is flat too, but that one grows with level.
+        private const val LIZARD_XP = 60.0
+        private const val LIZARD_EXTRA_CUTS = 2
     }
 }

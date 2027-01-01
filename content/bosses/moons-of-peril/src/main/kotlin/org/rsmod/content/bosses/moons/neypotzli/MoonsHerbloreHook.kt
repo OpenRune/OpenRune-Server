@@ -1,7 +1,6 @@
 package org.rsmod.content.bosses.moons.neypotzli
 
 import jakarta.inject.Inject
-import org.rsmod.api.player.stat.statRandom
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.table.herblore.HerbloreCrushingRow
 import org.rsmod.api.table.herblore.HerbloreFinishedRow
@@ -35,17 +34,12 @@ class MoonsHerbloreHook @Inject constructor(private val random: GameRandom) : He
         )
     }
 
-    private fun roll(player: Player): Boolean =
-        player.statRandom(random, "stat.herblore", EXTRA_LOW, EXTRA_HIGH, 0)
+    private fun roll(player: Player): Boolean = player.rollsExtra(random, "stat.herblore")
 
     private companion object {
         private const val GRUB = "obj.moonlight_grub"
         private const val POTION_2 = "obj.2dosemoonlightpotion"
         private const val POTION_3 = "obj.3dosemoonlightpotion"
         private const val POTION_4 = "obj.4dosemoonlightpotion"
-
-        // UNVERIFIED: the odds of each extra; only the fact that it scales with level is known.
-        private const val EXTRA_LOW = 51
-        private const val EXTRA_HIGH = 179
     }
 }

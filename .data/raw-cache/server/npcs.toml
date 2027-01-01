@@ -19196,6 +19196,16 @@ wanderRange = 0
 "param.elemental_weakness_percent"=15
 
 [[npc]]
+id = "npc.moth_moonlight_low_wander"
+inherit = "npc.moth_moonlight_low_wander"
+wanderRange = 1
+
+[[npc]]
+id = "npc.moth_moonlight_noclick"
+inherit = "npc.moth_moonlight_noclick"
+wanderRange = 10
+
+[[npc]]
 id = "npc.pmoon_boss_blue_moon"
 inherit = "npc.pmoon_boss_blue_moon"
 moveRestrict = "NoMove"
