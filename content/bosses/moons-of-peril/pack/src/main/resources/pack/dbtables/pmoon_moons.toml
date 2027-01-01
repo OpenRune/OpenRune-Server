@@ -14,7 +14,6 @@ flat_armour = "INT"
 attack_anim = "STRING"
 attack_sounds = ["STRING", "INT"]
 attack_message = "STRING"
-hit_synth = "STRING"
 portal_model = "INT"
 portal_colour = "INT"
 
@@ -29,6 +28,19 @@ death_spotanim = "spotanim.pmoon_boss_fake_blood_death"
 south_west = [1390, 9630, 0]
 flat_armour = -2
 attack_anim = "seq.npc_djinn_01_combo"
+attack_sounds = [
+    ["synth.varl_pm_blood_magic_combo_start_06", 27],
+    ["synth.varl_pm_blood_magic_low_swipe_combo1_02", 39],
+    ["synth.varl_pm_blood_magic_combo_swipe1_11", 40],
+    ["synth.varl_pm_blood_magic_combo_bass_whoosh_04", 51],
+    ["synth.varl_pm_blood_magic_low_swipe_combo2_02", 75],
+    ["synth.varl_pm_blood_magic_combo_swipe1_12", 76],
+    ["synth.varl_pm_blood_magic_combo_bass_whoosh_05", 86],
+    ["synth.varl_pm_blood_magic_low_swipe_combo3_02", 103],
+    ["synth.varl_pm_blood_magic_combo_swipe1_13", 104],
+    ["synth.varl_pm_blood_magic_combo_bass_whoosh_06", 110],
+]
+attack_message = "The Blood Moon pierces your defence and saps your vitality!"
 portal_model = 52840
 portal_colour = 12584775
 
@@ -49,7 +61,6 @@ attack_sounds = [
     ["synth.varl_pm_boss_blue_melee_swipe_03", 115],
 ]
 attack_message = "The Blue Moon pierces your defence and chills your joints!"
-hit_synth = "synth.varl_pm_boss_blue_hit_01"
 portal_model = 38742
 portal_colour = 10861264
 
@@ -70,6 +81,5 @@ attack_sounds = [
     ["synth.varl_pm_eclipse_melee_combo_swipe_03", 103],
 ]
 attack_message = "The Eclipse Moon's light pierces your defence and blinds you!"
-hit_synth = "synth.varl_pm_eclipse_damage_impact_01"
 portal_model = 44092
 portal_colour = 16293385
