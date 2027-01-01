@@ -12,7 +12,7 @@ import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest.Com
 import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest.Companion.STAGE_HAMMER_TAKEN
 import org.rsmod.content.quest.area.kourend.forsakentower.ForsakenTowerQuest.Companion.STAGE_IN_TOWER
 import org.rsmod.content.quest.area.lumbridge.xmarksthespot.owns
-import org.rsmod.content.quest.util.swingThrough
+import org.rsmod.content.generic.locs.doors.swingThrough
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript

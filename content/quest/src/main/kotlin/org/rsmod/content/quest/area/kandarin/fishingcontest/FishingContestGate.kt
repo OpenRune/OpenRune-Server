@@ -11,7 +11,7 @@ import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestBonzo.
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestItems.PASS
 import org.rsmod.content.quest.area.kandarin.fishingcontest.FishingContestQuest.Companion.ITEM_ZOOM
 import org.rsmod.content.quest.manager.menu
-import org.rsmod.content.quest.util.doorCrossing
+import org.rsmod.content.generic.locs.doors.doorCrossing
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle

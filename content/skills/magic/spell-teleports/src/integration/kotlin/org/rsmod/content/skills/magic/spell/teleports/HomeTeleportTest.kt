@@ -271,6 +271,7 @@ class HomeTeleportTest {
             areaChecker: AreaChecker,
             config: ServerConfig,
             respawnPoint: PlayerRespawnPoint,
+            homeDestinations: Set<@JvmSuppressWildcards PlayerHomeTeleportDestinationHook>,
         ): SpellTeleportScript =
             SpellTeleportScript(
                 spells,
@@ -280,6 +281,7 @@ class HomeTeleportTest {
                 config,
                 respawnPoint,
                 WorldRepository(zoneUpdates),
+                homeDestinations,
             )
     }
 

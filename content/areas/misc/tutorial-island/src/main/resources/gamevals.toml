@@ -6,11 +6,11 @@ tutorial_poll = 63521
 
 [gamevals.area]
 tutorial_island = 32762
-tutorial_island_dungeon = 32751
+tutorial_island_dungeon = 32755
 
 [gamevals.dbrow]
-music_modern_tutorial_island = 59009
-music_modern_tutorial_island_dungeon = 63503
+music_modern_tutorial_island = 63414
+music_modern_tutorial_island_dungeon = 63413
 tutorial_completion_kit_bronze_axe = 17376
 tutorial_completion_kit_bronze_pickaxe = 17377
 tutorial_completion_kit_tinderbox = 17378
@@ -49,10 +49,10 @@ tutorial_design_parts = 65451
 [gamevals.varp]
 tutorial_island_experience = 65408
 tutorial_island_temp = 65409
-tutorial_island_temp2 = 65423
+tutorial_island_temp2 = 65421
 
 [gamevals.varbit]
-displayname_changedthissession = 65395
+displayname_changedthissession = 65391
 music_unlock_text_suppressed = 65393
 tutorial_last_hint_id = 65392
 tutorial_interface_stage = 65100
