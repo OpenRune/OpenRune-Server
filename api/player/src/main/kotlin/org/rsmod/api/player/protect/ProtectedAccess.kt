@@ -2744,6 +2744,8 @@ public class ProtectedAccess(
         text: String,
         title: String = npc.resolveVisName(),
         faceFar: Boolean = false,
+        onShown: (() -> Unit)? = null,
+        waitForInput: Boolean = true,
     ) {
         val alignment = context.alignment
         val pages = alignment.generateChatPageList(text)
@@ -2760,6 +2762,8 @@ public class ProtectedAccess(
                 faceFar = faceFar,
                 pauseText = constants.cm_pausebutton,
                 eventBus = context.eventBus,
+                onShown = onShown,
+                waitForInput = waitForInput,
             )
         }
     }
@@ -2773,6 +2777,8 @@ public class ProtectedAccess(
         faceFar: Boolean,
         pauseText: String,
         eventBus: EventBus,
+        onShown: (() -> Unit)? = null,
+        waitForInput: Boolean = true,
     ) {
         val inCombatMode = npc.mode == NpcMode.OpPlayer2 || npc.mode == NpcMode.ApPlayer2
         if (!inCombatMode) {
@@ -2788,6 +2794,10 @@ public class ProtectedAccess(
             lineHeight,
             eventBus,
         )
+        onShown?.invoke()
+        if (!waitForInput) {
+            return
+        }
         val modal = player.ui.getModalOrNull("component.chatbox:chatmodal")
         val input = coroutine.pause(ResumePauseButtonInput::class)
         resumePauseButtonWithProtectedAccess(input, modal, "component.chat_left:continue")

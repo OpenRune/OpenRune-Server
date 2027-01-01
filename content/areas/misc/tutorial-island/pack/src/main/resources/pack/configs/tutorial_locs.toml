@@ -1,0 +1,200 @@
+[[object]]
+id = "loc.newbie_door1"
+inherit = "loc.newbie_door1"
+contentGroup = "content.closed_single_door"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inactivepoordoor"
+"param.opensound" = "synth.door_open"
+"param.door_open_duration" = 3
+
+[[object]]
+id = "loc.newbie_door2"
+inherit = "loc.newbie_door2"
+contentGroup = "content.closed_single_door"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inactivepoordoor"
+"param.opensound" = "synth.door_open"
+"param.door_open_duration" = 3
+
+[[object]]
+id = "loc.newbie_door3"
+inherit = "loc.newbie_door3"
+contentGroup = "content.closed_single_door"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inactivepoordoor"
+"param.opensound" = "synth.door_open"
+"param.door_open_duration" = 3
+
+[[object]]
+id = "loc.newbie_door4"
+inherit = "loc.newbie_door4"
+contentGroup = "content.closed_single_door"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inactivepoordoor"
+"param.opensound" = "synth.door_open"
+"param.door_open_duration" = 3
+
+[[object]]
+id = "loc.newbie_door6"
+inherit = "loc.newbie_door6"
+contentGroup = "content.closed_single_door"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inactivepoordoor"
+"param.opensound" = "synth.door_open"
+"param.door_open_duration" = 3
+
+[[object]]
+id = "loc.newbie_door7"
+inherit = "loc.newbie_door7"
+contentGroup = "content.closed_single_door"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inactivepoordoor"
+"param.opensound" = "synth.door_open"
+"param.door_open_duration" = 2
+
+[[object]]
+id = "loc.newbie_door8"
+inherit = "loc.newbie_door8"
+contentGroup = "content.closed_single_door"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inactivepoordoor"
+"param.opensound" = "synth.door_open"
+"param.door_open_duration" = 3
+
+[[object]]
+id = "loc.newbiegateclosedl2"
+inherit = "loc.newbiegateclosedl2"
+contentGroup = "content.closed_left_picketgate"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inactivefencegate_l"
+"param.opensound" = "synth.gate_open"
+"param.door_open_duration" = 3
+"param.gate_open_offset_x" = 1
+"param.gate_open_offset_z" = 0
+"param.gate_open_angle" = 1
+
+[[object]]
+id = "loc.newbiegateclosedr2"
+inherit = "loc.newbiegateclosedr2"
+contentGroup = "content.closed_right_picketgate"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inactivefencegate_r"
+"param.opensound" = "synth.gate_open"
+"param.door_open_duration" = 3
+"param.gate_open_offset_x" = 2
+"param.gate_open_offset_z" = 1
+"param.gate_open_angle" = 1
+
+[[object]]
+id = "loc.newbiedoor4l"
+inherit = "loc.newbiedoor4l"
+contentGroup = "content.closed_left_picketgate"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inacmetalgateopenl"
+"param.opensound" = "synth.iron_door_open"
+"param.door_open_duration" = 3
+"param.gate_open_offset_x" = 1
+"param.gate_open_offset_z" = 0
+"param.gate_open_angle" = 1
+
+[[object]]
+id = "loc.newbiedoor4r"
+inherit = "loc.newbiedoor4r"
+contentGroup = "content.closed_right_picketgate"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inacmetalgateopenl"
+"param.opensound" = "synth.iron_door_open"
+"param.door_open_duration" = 3
+"param.gate_open_offset_x" = 1
+"param.gate_open_offset_z" = 0
+"param.gate_open_angle" = 3
+
+[[object]]
+id = "loc.newbiedoor5_l"
+inherit = "loc.newbiedoor5_l"
+contentGroup = "content.closed_left_picketgate"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inacmetalgateopenl"
+"param.opensound" = "synth.iron_door_open"
+"param.door_open_duration" = 3
+"param.gate_open_offset_x" = -1
+"param.gate_open_offset_z" = 0
+"param.gate_open_angle" = 3
+
+[[object]]
+id = "loc.newbiedoor5_r"
+inherit = "loc.newbiedoor5_r"
+contentGroup = "content.closed_right_picketgate"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.inacmetalgateopenr"
+"param.opensound" = "synth.iron_door_open"
+"param.door_open_duration" = 3
+"param.gate_open_offset_x" = -1
+"param.gate_open_offset_z" = 0
+"param.gate_open_angle" = 1
+
+[[object]]
+id = "loc.inactivefencegate_l"
+inherit = "loc.inactivefencegate_l"
+contentGroup = "content.opened_left_picketgate"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.newbiegateclosedl2"
+"param.closesound" = "synth.door_close"
+
+[[object]]
+id = "loc.inactivefencegate_r"
+inherit = "loc.inactivefencegate_r"
+contentGroup = "content.opened_right_picketgate"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.newbiegateclosedr2"
+"param.closesound" = "synth.door_close"
+
+[[object]]
+id = "loc.inacmetalgateopenl"
+inherit = "loc.inacmetalgateopenl"
+contentGroup = "content.opened_left_picketgate"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.newbiedoor4l"
+"param.closesound" = "synth.door_close"
+
+[[object]]
+id = "loc.inacmetalgateopenr"
+inherit = "loc.inacmetalgateopenr"
+contentGroup = "content.opened_right_picketgate"
+
+[object.params]
+"param.door_swing_through" = true
+"param.next_loc_stage" = "loc.newbiedoor5_r"
+"param.closesound" = "synth.door_close"

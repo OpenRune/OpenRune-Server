@@ -5,6 +5,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import java.util.Locale
+import net.rsprot.protocol.game.outgoing.interfaces.IfSetObject
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetPosition
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.enums.NamedEnums.quest_complete_jingle_millis
@@ -37,6 +38,7 @@ private val QUEST_REWARD_COMPONENTS = arrayOf(
 internal const val QUEST_DIALOGUE_CLOSE_TIMER = "timer.quest_dialogue_close"
 internal const val QUEST_SCROLL_CLOSE_TIMER = "timer.quest_scroll_close"
 private const val QUEST_HIGHLIGHT_SETUP_SCRIPT = "clientscript.[clientscript,script4871]"
+private const val BLANK_OBJ = 65535
 
 private fun scheduleClose(
     access: ProtectedAccess,
@@ -71,6 +73,7 @@ data class Quest(
     val rewards: QuestReward,
     val itemDisplay: ItemRewardDisplay,
     val questVarbit: String? = null,
+    val stageInVarp: Boolean = false,
     val closeDialogue: QuestClose = QuestClose.OnFinished,
     val closeScroll: QuestClose = QuestClose.Never,
     val completeJingle: String = QUEST_COMPLETE_JINGLE,
@@ -104,6 +107,7 @@ data class Quest(
             itemDisplay: ItemRewardDisplay,
             rewards: QuestReward,
             varbit: String? = null,
+            stageInVarp: Boolean = false,
             closeDialogue: QuestClose = QuestClose.OnFinished,
             closeScroll: QuestClose = QuestClose.Never,
             completeJingle: String = QUEST_COMPLETE_JINGLE,
@@ -122,6 +126,7 @@ data class Quest(
                 questPoints = questRow.questpointsOverride,
                 questVarp = varp,
                 questVarbit = varbit,
+                stageInVarp = stageInVarp,
                 itemDisplay = itemDisplay,
                 rewards = rewards,
                 closeDialogue = closeDialogue,
@@ -134,7 +139,7 @@ data class Quest(
     }
 
     fun getQuestStage(access: Player): Int {
-        if (questVarbit != null) return access.questState
+        if (questVarbit != null || stageInVarp) return access.questState
         val stages = access.attr.getOrPut(QUEST_STAGE_MAP_ATTR) { mutableMapOf() }
         return stages[key] ?: 0
     }
@@ -148,7 +153,7 @@ data class Quest(
     }
 
     private fun storeQuestStage(access: ProtectedAccess, stage: Int) {
-        if (questVarbit != null) return
+        if (questVarbit != null || stageInVarp) return
         val clampedStage = stage.coerceIn(0, maxSteps)
         val stages = access.player.attr.getOrPut(QUEST_STAGE_MAP_ATTR) { mutableMapOf() }
         stages[key] = clampedStage
@@ -202,7 +207,7 @@ data class Quest(
         onCompleted: ProtectedAccess.() -> Unit = {},
     ): Boolean = setQuestStage(access, maxSteps, additionalRewards, onCompleted)
 
-    internal fun commitCompletion(access: ProtectedAccess): Boolean =
+    fun commitCompletion(access: ProtectedAccess): Boolean =
         !isQuestCompleted(access.player) &&
             setQuestStage(access, maxSteps, emptyList(), present = false, onCompleted = {})
 
@@ -320,15 +325,30 @@ data class Quest(
         presentCompletion(access, grantExperience = false)
 
     private fun presentCompletion(access: ProtectedAccess, grantExperience: Boolean) {
-        access.mes("Congratulations, you've completed a quest: @q_mes@$displayName</col>")
+        access.mes(
+            "Congratulations, you've completed a quest: @q_mes@$displayName</col>",
+        )
 
         access.player.midiSong("midi.silence")
         access.player.midiJingle(completeJingle, completeJingleMillis)
-
         access.ifSetText("component.questscroll:quest_title", "You have completed ${displayName}!")
-        access.ifSetObj("component.questscroll:quest_model", obj = itemDisplay.item, zoom = itemDisplay.zoom)
-        val model = "component.questscroll:quest_model".asRSCM(RSCMType.COMPONENT)
-        access.player.client.write(IfSetPosition(model, itemDisplay.x ?: 78, itemDisplay.y ?: 128))
+        if (itemDisplay.item.isNotBlank()) {
+            access.ifSetObj(
+                "component.questscroll:quest_model",
+                obj = itemDisplay.item,
+                zoom = itemDisplay.zoom,
+            )
+            val model = "component.questscroll:quest_model".asRSCM(RSCMType.COMPONENT)
+            access.player.client.write(
+                IfSetPosition(model, itemDisplay.x ?: 78, itemDisplay.y ?: 128),
+            )
+        } else {
+            val model = "component.questscroll:quest_model".asRSCM(RSCMType.COMPONENT)
+            access.player.client.write(IfSetObject(model, BLANK_OBJ, itemDisplay.zoom))
+            if (itemDisplay.x != null && itemDisplay.y != null) {
+                access.player.client.write(IfSetPosition(model, itemDisplay.x, itemDisplay.y))
+            }
+        }
 
         for (component in QUEST_REWARD_COMPONENTS) {
             access.ifSetText(component, "")

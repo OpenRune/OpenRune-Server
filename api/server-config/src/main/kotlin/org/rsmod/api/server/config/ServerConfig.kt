@@ -72,6 +72,8 @@ public data class GameplayConfig(
     val autoPickpocket: Boolean = false,
     @JsonProperty("auto-stall-theft")
     val autoStallTheft: Boolean = false,
+    @JsonProperty("tutorial-island-start")
+    val tutorialIslandStart: Boolean = false,
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)

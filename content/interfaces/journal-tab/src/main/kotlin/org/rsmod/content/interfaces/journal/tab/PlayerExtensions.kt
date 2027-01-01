@@ -1,11 +1,13 @@
 package org.rsmod.content.interfaces.journal.tab
 
+import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.ui.ifCloseSub
 import org.rsmod.api.player.ui.ifOpenOverlay
+import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.enumVarBit
 import org.rsmod.api.player.vars.resyncVar
 import org.rsmod.events.EventBus
@@ -18,6 +20,7 @@ internal fun Player.openJournalTab(tab: SideJournalTab, eventBus: EventBus) =
         SideJournalTab.Summary -> openSummaryTab(eventBus)
         SideJournalTab.Quests -> openQuestTab(eventBus)
         SideJournalTab.Tasks -> openTaskTab(eventBus)
+        SideJournalTab.AdventurePaths -> openAdventurePathTab(eventBus)
     }
 
 internal fun Player.openSummaryTab(eventBus: EventBus) {
@@ -47,11 +50,26 @@ internal fun Player.updateSummaryCombatLevel() {
 }
 
 internal fun Player.openQuestTab(eventBus: EventBus) {
+    ifCloseSub("interface.questlist", eventBus)
+    ClientScripts.playerMember(this)
     ifOpenOverlay("interface.questlist", "component.side_journal:tab_container", eventBus)
+    ifSetEvents(
+        "component.questlist:list",
+        0..214,
+        IfEvent.Op1,
+        IfEvent.Op2,
+        IfEvent.Op3,
+        IfEvent.Op4,
+        IfEvent.Op5,
+    )
 }
 
 internal fun Player.openTaskTab(eventBus: EventBus) {
     ifOpenOverlay("interface.area_task", "component.side_journal:tab_container", eventBus)
+}
+
+internal fun Player.openAdventurePathTab(eventBus: EventBus) {
+    ifOpenOverlay("interface.adventurepath_side", "component.side_journal:tab_container", eventBus)
 }
 
 internal fun Player.prepareJournalTab(tab: SideJournalTab) =
@@ -59,6 +77,7 @@ internal fun Player.prepareJournalTab(tab: SideJournalTab) =
         SideJournalTab.Summary -> prepareSummaryTab()
         SideJournalTab.Quests -> prepareQuestTab()
         SideJournalTab.Tasks -> {}
+        SideJournalTab.AdventurePaths -> {}
     }
 
 internal fun Player.prepareSummaryTab() {
@@ -86,6 +105,7 @@ internal fun Player.closeJournalTab(tab: SideJournalTab, eventBus: EventBus) =
         SideJournalTab.Summary -> ifCloseSub("interface.account_summary_sidepanel", eventBus)
         SideJournalTab.Quests -> ifCloseSub("interface.questlist", eventBus)
         SideJournalTab.Tasks -> ifCloseSub("interface.area_task", eventBus)
+        SideJournalTab.AdventurePaths -> ifCloseSub("interface.adventurepath_side", eventBus)
     }
 
 internal fun Player.switchJournalTab(open: SideJournalTab, eventBus: EventBus) {

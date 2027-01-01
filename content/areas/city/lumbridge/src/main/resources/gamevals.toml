@@ -3,6 +3,7 @@ swamp_cave_light_strengths = 64480
 
 [gamevals.timer]
 swamp_cave_insects = 401
+ap_guide_callout = 64405
 
 [gamevals.varp]
 lumbridge_tutor_claim = 63630

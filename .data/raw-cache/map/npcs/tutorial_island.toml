@@ -1,96 +1,117 @@
 [[spawn]]
 npc = "npc.0_48_48_newbiefishing"
 coords = "0_48_48_27_18"
+facing = "South"
 
 [[spawn]]
 npc = "npc.0_48_48_newbiefishing"
 coords = "0_48_48_29_20"
+facing = "South"
 
 [[spawn]]
 npc = "npc.0_48_48_newbiefishing"
 coords = "0_48_48_31_20"
+facing = "South"
 
 [[spawn]]
 npc = "npc.butterfly"
 coords = "0_48_48_10_5"
+facing = "South"
 
 [[spawn]]
 npc = "npc.butterfly"
 coords = "0_48_48_20_10"
+facing = "East"
 
 [[spawn]]
 npc = "npc.butterfly"
 coords = "0_48_48_37_18"
+facing = "NorthEast"
 
 [[spawn]]
 npc = "npc.butterfly"
 coords = "0_48_48_40_21"
+facing = "East"
 
 [[spawn]]
 npc = "npc.butterfly2"
 coords = "0_48_48_53_12"
+facing = "SouthWest"
 
 [[spawn]]
 npc = "npc.butterfly_bluemorpo"
 coords = "0_48_48_21_14"
+facing = "North"
 
 [[spawn]]
 npc = "npc.butterfly_bluemorpo"
 coords = "0_48_48_25_13"
+facing = "West"
 
 [[spawn]]
 npc = "npc.butterfly_bluemorpo"
 coords = "0_48_48_57_19"
+facing = "South"
 
 [[spawn]]
 npc = "npc.butterfly_bluemorpo"
 coords = "0_48_48_63_12"
+facing = "North"
 
 [[spawn]]
 npc = "npc.ironman_tutor_2"
-coords = "0_48_48_60_13"
+coords = "0_48_48_59_14"
+facing = "NorthWest"
 
 [[spawn]]
 npc = "npc.newbie_survival_instructor"
 coords = "0_48_48_31_23"
+facing = "South"
 
 ## Tutorial Island Bank
 
 [[spawn]]
 npc = "npc.newbie_account_instructor"
 coords = "0_48_48_55_52"
+facing = "South"
 
 [[spawn]]
 npc = "npc.noobbanker"
 coords = "0_48_48_48_53"
+facing = "South"
 
 [[spawn]]
 npc = "npc.noobbanker"
 coords = "0_48_48_50_53"
+facing = "SouthEast"
 
 ## Tutorial Island Church
 
 [[spawn]]
 npc = "npc.brother_noob"
 coords = "0_48_48_53_34"
+facing = "East"
 
 ## Tutorial Island Kitchen
 
 [[spawn]]
 npc = "npc.newbie_cook_instructor"
 coords = "0_48_48_3_13"
+facing = "East"
 
 ## Tutorial Island Quest Building
 
 [[spawn]]
 npc = "npc.newbie_quest_instructor"
-coords = "0_48_48_13_50"
+coords = "0_48_48_15_51"
+facing = "North"
 
 ## Tutorial Island Start Building
 
 [[spawn]]
 npc = "npc.newbie_basics_instructor"
-coords = "0_48_48_22_35"
+coords = "0_48_48_23_35"
+facing = "SouthEast"
 
 ## Tutorial Island The Node
 
@@ -175,88 +196,109 @@ coords = "0_48_47_49_1"
 [[spawn]]
 npc = "npc.newbie_combat_instructor"
 coords = "0_48_148_34_37"
+facing = "North"
 
 [[spawn]]
 npc = "npc.newbie_mining_instructor"
 coords = "0_48_148_9_32"
+facing = "West"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_26_47"
+facing = "South"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_27_42"
+facing = "North"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_28_45"
+facing = "West"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_28_49"
+facing = "East"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_30_41"
+facing = "East"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_31_46"
+facing = "North"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_31_49"
+facing = "South"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_32_40"
+facing = "North"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_33_42"
+facing = "East"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_33_46"
+facing = "East"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_35_44"
+facing = "South"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_35_49"
+facing = "East"
 
 [[spawn]]
 npc = "npc.newbiegiantrat"
 coords = "0_48_148_37_46"
+facing = "East"
 
 ## Tutorial Island Wizard Building
 
 [[spawn]]
 npc = "npc.newbie_magic_instructor"
 coords = "0_49_48_5_16"
+facing = "West"
 
 [[spawn]]
 npc = "npc.newbiechicken"
 coords = "0_49_48_2_21"
+facing = "West"
 
 [[spawn]]
 npc = "npc.newbiechicken"
 coords = "0_49_48_2_23"
+facing = "South"
 
 [[spawn]]
 npc = "npc.newbiechicken"
 coords = "0_49_48_4_21"
+facing = "East"
 
 [[spawn]]
 npc = "npc.newbiechicken"
 coords = "0_49_48_4_22"
+facing = "South"
 
 [[spawn]]
 npc = "npc.newbiechicken"
 coords = "0_49_48_4_24"
+facing = "North"
 
 ## Tutorial Island Wizard Building End
 

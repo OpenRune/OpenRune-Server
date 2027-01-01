@@ -38,6 +38,7 @@ constructor(
     private val xpMods: XpModifiers,
     private val dorics: DoricsQuest,
     private val anvilHooks: Set<@JvmSuppressWildcards AnvilOpHook>,
+    private val restrictions: Set<@JvmSuppressWildcards SmithingRestrictHook>,
 ) : PluginScript() {
 
     private val hammers = setOf(
@@ -47,6 +48,8 @@ constructor(
     )
 
     private var ProtectedAccess.smithingBarType by intVarBit(SmithingData.SMITHING_BAR_TYPE_VARBIT)
+    private var ProtectedAccess.smithingBarLastType by intVarBit("varbit.smithing_bar_lasttype")
+    private var ProtectedAccess.smithingItemLastType by intVarBit("varbit.smithing_item_lasttype")
 
     override fun ScriptContext.startup() {
         hammers.forEach { hammer ->
@@ -121,6 +124,17 @@ constructor(
         val componentString = RSCM.getReverseMapping(RSCMType.COMPONENT, componentPacked)
         val itemName = SmithingData.typeForChild(componentString, bar) ?: return
         val meta = SmithingData.metaForName(bar, itemName) ?: return
+        val denial = restrictions.firstNotNullOfOrNull { it.restrict(player, meta) }
+        if (denial != null) {
+            mes(denial)
+            return
+        }
+
+        SmithingData.barIndexFor(bar)?.let { smithingBarLastType = it }
+        val productIndex = SmithingData.smithingButtonComponents.indexOf(componentString) + 1
+        if (productIndex > 0) {
+            smithingItemLastType = productIndex
+        }
 
         ifCloseSub(SmithingData.SMITHING_INTERFACE)
         startSmithing(meta, makeQuantity())
@@ -238,7 +252,9 @@ constructor(
             resetAnim()
             return
         }
-        spam(forgedMessage(meta))
+        if (restrictions.none { it.suppressForgedMessage(player, meta) }) {
+            spam(forgedMessage(meta))
+        }
     }
 
     private fun forgedMessage(meta: SmithingProductMeta): String {

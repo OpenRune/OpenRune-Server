@@ -131,6 +131,10 @@ constructor(
         add(from.coords, internal, duration, from.angle, from.shape)
     }
 
+    public fun change(from: LocInfo, internal: String, duration: Int) {
+        add(from.coords, internal, duration, from.angle, from.shape)
+    }
+
     private fun ArrayDeque<LocCycleDuration>.removeExisting(loc: LocInfo) {
         val iterator = iterator()
         while (iterator.hasNext()) {
@@ -154,6 +158,11 @@ constructor(
 
     public fun findPendingRespawn(coords: CoordGrid, layer: Int): LocInfo? =
         delDurations.firstOrNull { it.loc.coords == coords && it.loc.layer == layer }?.loc
+
+    public fun findPendingRespawn(
+        layer: Int,
+        predicate: (LocInfo) -> Boolean,
+    ): LocInfo? = delDurations.firstOrNull { it.loc.layer == layer && predicate(it.loc) }?.loc
 
     public fun findAll(zone: ZoneKey): Sequence<LocInfo> = locReg.findAll(zone)
 

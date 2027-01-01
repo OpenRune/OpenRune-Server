@@ -24499,6 +24499,12 @@ inherit = "obj.wooden_shield"
 respawnRate = 50
 [item.params]
 "param.equipment_sound"=2250
+"param.defend_anim"="seq.human_shield_defence"
+"param.item_block_sound1"="synth.wood_armour3_1"
+"param.item_block_sound2"="synth.wood_armour3_2"
+"param.item_block_sound3"="synth.wood_armour3_3"
+"param.item_block_sound4"="synth.wood_armour3_4"
+"param.item_block_sound5"="synth.wood_armour3_5"
 
 
 [[item]]

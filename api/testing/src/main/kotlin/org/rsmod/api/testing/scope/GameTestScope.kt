@@ -56,7 +56,10 @@ import org.rsmod.api.player.hit.modifier.PlayerHitModifier
 import org.rsmod.api.player.hit.modifier.StandardPlayerHitModifier
 import org.rsmod.api.player.hit.processor.DamageOnlyPlayerHitProcessor
 import org.rsmod.api.player.hit.processor.InstantPlayerHitProcessor
+import org.rsmod.api.player.hook.DoorGateHook
 import org.rsmod.api.player.hook.HeldEquipValidateHook
+import org.rsmod.api.player.hook.LevelUpFlashSideHook
+import org.rsmod.api.player.hook.MusicUnlockMessageHook
 import org.rsmod.api.player.hook.PlayerGroundItemDropHook
 import org.rsmod.api.player.hook.PlayerInvUpdateHook
 import org.rsmod.api.player.hook.PlayerLocOpHook
@@ -917,8 +920,11 @@ constructor(
             Multibinder.newSetBinder(binder(), PlayerObjTakeValidateHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerNpcOpHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerLocOpHook::class.java)
+            Multibinder.newSetBinder(binder(), DoorGateHook::class.java)
             Multibinder.newSetBinder(binder(), PlayerTeleportValidateHook::class.java)
             Multibinder.newSetBinder(binder(), HeldEquipValidateHook::class.java)
+            Multibinder.newSetBinder(binder(), LevelUpFlashSideHook::class.java)
+            Multibinder.newSetBinder(binder(), MusicUnlockMessageHook::class.java)
             bind(NpcHitModifier::class.java).to(StandardNpcHitModifier::class.java)
             bind(PlayerHitModifier::class.java).to(StandardPlayerHitModifier::class.java)
             bind(NpcHitProcessor::class.java).to(StandardNpcHitProcessor::class.java)

@@ -1,0 +1,97 @@
+[[dbtable.tutorial_completion_kit]]
+isServerOnly = true
+
+[columns]
+item = "OBJ"
+count = "INT"
+slot = "INT"
+
+[[dbrow.tutorial_completion_kit_bronze_axe]]
+item = "obj.bronze_axe"
+count = 1
+slot = 0
+
+[[dbrow.tutorial_completion_kit_bronze_pickaxe]]
+item = "obj.bronze_pickaxe"
+count = 1
+slot = 1
+
+[[dbrow.tutorial_completion_kit_tinderbox]]
+item = "obj.tinderbox"
+count = 1
+slot = 2
+
+[[dbrow.tutorial_completion_kit_net]]
+item = "obj.net"
+count = 1
+slot = 3
+
+[[dbrow.tutorial_completion_kit_shrimp]]
+item = "obj.shrimp"
+count = 1
+slot = 4
+
+[[dbrow.tutorial_completion_kit_bronze_dagger]]
+item = "obj.bronze_dagger"
+count = 1
+slot = 5
+
+[[dbrow.tutorial_completion_kit_bronze_sword]]
+item = "obj.bronze_sword"
+count = 1
+slot = 6
+
+[[dbrow.tutorial_completion_kit_wooden_shield]]
+item = "obj.wooden_shield"
+count = 1
+slot = 7
+
+[[dbrow.tutorial_completion_kit_shortbow]]
+item = "obj.shortbow"
+count = 1
+slot = 8
+
+[[dbrow.tutorial_completion_kit_bronze_arrow]]
+item = "obj.bronze_arrow"
+count = 25
+slot = 9
+
+[[dbrow.tutorial_completion_kit_air_rune]]
+item = "obj.airrune"
+count = 25
+slot = 10
+
+[[dbrow.tutorial_completion_kit_mind_rune]]
+item = "obj.mindrune"
+count = 15
+slot = 11
+
+[[dbrow.tutorial_completion_kit_bucket_empty]]
+item = "obj.bucket_empty"
+count = 1
+slot = 12
+
+[[dbrow.tutorial_completion_kit_pot_empty]]
+item = "obj.pot_empty"
+count = 1
+slot = 13
+
+[[dbrow.tutorial_completion_kit_bread]]
+item = "obj.bread"
+count = 1
+slot = 14
+
+[[dbrow.tutorial_completion_kit_water_rune]]
+item = "obj.waterrune"
+count = 6
+slot = 15
+
+[[dbrow.tutorial_completion_kit_earth_rune]]
+item = "obj.earthrune"
+count = 4
+slot = 16
+
+[[dbrow.tutorial_completion_kit_body_rune]]
+item = "obj.bodyrune"
+count = 2
+slot = 17

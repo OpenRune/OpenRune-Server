@@ -5,7 +5,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.content.generic.locs.doors.DoorTranslations
-import org.rsmod.content.quest.util.swingDoubleThrough
+import org.rsmod.content.generic.locs.doors.swingDoubleThrough
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext

@@ -100,8 +100,8 @@ constructor(
         ifSetText("component.equipment:stabdef", "Stab: ${stats.defStab.signed}")
         ifSetText("component.equipment:slashdef", "Slash: ${stats.defSlash.signed}")
         ifSetText("component.equipment:crushdef", "Crush: ${stats.defCrush.signed}")
-        ifSetText("component.equipment:magicdef", "Range: ${stats.defRange.signed}")
-        ifSetText("component.equipment:rangedef", "Magic: ${stats.defMagic.signed}")
+        ifSetText("component.equipment:magicdef", "Magic: ${stats.defMagic.signed}")
+        ifSetText("component.equipment:rangedef", "Range: ${stats.defRange.signed}")
         ifSetText("component.equipment:meleestrength", "Melee STR: ${stats.meleeStr.signed}")
         ifSetText("component.equipment:rangestrength", "Ranged STR: ${stats.rangedStr.signed}")
         ifSetText("component.equipment:magicdamage", "Magic DMG: $magicDmg$magicDmgSuffix")
@@ -185,7 +185,7 @@ private val Int.formatPercent: String
     get() = "+${this / 10.0}%"
 
 private val Int.formatWholePercent: String
-    get() = "+${this / 10}%"
+    get() = if (this == 0) "0%" else "+${this / 10}%"
 
 private val Int.tickToSecs: String
     get() = "${(this * 600) / 1000.0}s"

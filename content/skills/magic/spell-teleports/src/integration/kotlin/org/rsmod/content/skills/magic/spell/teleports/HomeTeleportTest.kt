@@ -21,6 +21,7 @@ import org.rsmod.api.death.PlayerRespawnPoint
 import org.rsmod.api.game.process.GameLifecycle
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
+import org.rsmod.api.player.hook.PlayerHomeTeleportDestinationHook
 import org.rsmod.api.player.hook.PlayerTeleportValidator
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.registry.zone.ZoneUpdateMap
@@ -259,6 +260,7 @@ class HomeTeleportTest {
             install(MagicSpellModule())
             Multibinder.newSetBinder(binder(), SpellQuestRequirement::class.java)
             Multibinder.newSetBinder(binder(), PlayerRespawnHook::class.java)
+            Multibinder.newSetBinder(binder(), PlayerHomeTeleportDestinationHook::class.java)
         }
 
         @Provides
@@ -269,6 +271,7 @@ class HomeTeleportTest {
             areaChecker: AreaChecker,
             config: ServerConfig,
             respawnPoint: PlayerRespawnPoint,
+            homeDestinations: Set<@JvmSuppressWildcards PlayerHomeTeleportDestinationHook>,
         ): SpellTeleportScript =
             SpellTeleportScript(
                 spells,
@@ -278,6 +281,7 @@ class HomeTeleportTest {
                 config,
                 respawnPoint,
                 WorldRepository(zoneUpdates),
+                homeDestinations,
             )
     }
 

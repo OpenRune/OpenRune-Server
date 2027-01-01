@@ -22,6 +22,7 @@ public class MusicTimerScript @Inject constructor(private val musicPlayer: Music
     }
 
     private fun Player.musicLogin() {
+        musicPlayer.initializeSession(this)
         // TODO(emulation): Music is meant to start playing (sent twice as well) on the first
         //  login cycle for the player. However, as of now, the music area id is assigned when
         //  the engine queue `onarea` is invoked, which does not happen until the second cycle

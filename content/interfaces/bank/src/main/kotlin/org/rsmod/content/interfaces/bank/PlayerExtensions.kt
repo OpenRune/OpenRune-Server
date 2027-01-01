@@ -135,7 +135,7 @@ private val Int.formatPercent: String
     get() = "+${this / 10.0}%"
 
 private val Int.formatWholePercent: String
-    get() = "+${this / 10}%"
+    get() = if (this == 0) "0%" else "+${this / 10}%"
 
 private val Int.tickToSecs: String
     get() = "${(this * 600) / 1000.0}s"

@@ -1,11 +1,17 @@
 package org.rsmod.content.areas.city.lumbridge.npcs
 
+import dev.openrune.definition.type.widget.IfEvent
+import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.output.ClientScripts.playerMember
+import org.rsmod.api.player.ui.ifCloseChat
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpNpc1
-import org.rsmod.api.script.onPlayerLogin
+import org.rsmod.api.script.onPlayerIfClosed
+import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.content.quest.manager.menu
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -13,16 +19,14 @@ import org.rsmod.plugin.scripts.ScriptContext
 
 private var Player.countCheckTeleport by boolVarBit("varbit.count_check_stronghold_teleport")
 private var Player.adventurePaths by intVarBit("varbit.adventurepath_player_participating")
+private var Player.apGuideFirst by intVarBit("varbit.ap_guide_first")
+private var Player.apGuideTutorial by intVarBit("varbit.ap_guide_tutorial")
+private var Player.flashSide by intVarBit("varbit.flashside")
+private var Player.sideJournalTab by intVarBit("varbit.side_journal_tab")
 
 /** The Doomsayer, Count Check, Nigel and Adventurer Jon, all north of Lumbridge Castle. */
-class LumbridgeAdvisors : PluginScript() {
+class LumbridgeAdvisors @Inject constructor(private val eventBus: EventBus) : PluginScript() {
     override fun ScriptContext.startup() {
-        // Adventurer Jon is only visible to players the varbit marks as taking part.
-        onPlayerLogin {
-            if (player.adventurePaths == ADVENTURE_PATHS_UNSET) {
-                player.adventurePaths = ADVENTURE_PATHS_PARTICIPATING
-            }
-        }
         for (doomsayer in listOf("npc.cws_doomsayer", "npc.doomsayer_normal")) {
             onOpNpc1(doomsayer) { startDialogue(it.npc) { doomsayer() } }
         }
@@ -33,6 +37,11 @@ class LumbridgeAdvisors : PluginScript() {
         for (jon in listOf("npc.ap_guide_parent", "npc.ap_guide_active", "npc.ap_guide_opt_out")) {
             onOpNpc1(jon) { startDialogue(it.npc) { adventurerJon() } }
         }
+        onPlayerSoftTimer(AP_GUIDE_CALLOUT_TIMER) {
+            player.clearSoftTimer(AP_GUIDE_CALLOUT_TIMER)
+            player.ifCloseChat(eventBus)
+        }
+        onPlayerIfClosed("interface.chat_left") { player.clearSoftTimer(AP_GUIDE_CALLOUT_TIMER) }
     }
 
     private suspend fun Dialogue.doomsayer() {
@@ -366,6 +375,55 @@ class LumbridgeAdvisors : PluginScript() {
             }
             return
         }
+        if (player.apGuideTutorial == 0 && player.adventurePaths == ADVENTURE_PATHS_PARTICIPATING) {
+            val guide = npc
+            if (guide != null && player.coords.chebyshevDistance(guide.coords) > 1) {
+                chatNpcSpecificNp(
+                    npcVisType.name,
+                    AP_GUIDE_ACTIVE_NPC,
+                    neutral,
+                    "Hey ${player.displayName}! Come over here.",
+                )
+                player.clearSoftTimer(AP_GUIDE_CALLOUT_TIMER)
+                player.softTimer(AP_GUIDE_CALLOUT_TIMER, AP_GUIDE_CALLOUT_TICKS)
+                return
+            }
+            chatNpc(happy, "You look new around here, welcome to the world of Gielinor!")
+            chatPlayer(happy, "Thanks, it's my first time here and I'm not sure where to start.")
+            chatNpc(laugh, "Well, lucky for you, that is exactly why I am here.")
+            chatPlayer(quiz, "What are Adventure Paths?")
+            chatNpc(
+                happy,
+                "A long time ago, I was a newbie just like you who didn't know what to do and I " +
+                    "would be more than happy to pass on my experience.",
+            )
+            chatNpc(
+                happy,
+                "I've created some Adventure Paths which I recommend you to start off with. An " +
+                    "Adventure Path is a list of tasks which you can complete in any order.",
+            )
+            chatNpc(
+                happy,
+                "To help you get started on your Adventure Path, I'll also give you a starter kit " +
+                    "with some useful items.",
+            )
+            chatNpc(
+                happy,
+                "Once you've completed an Adventure Path task, come back to me and I'll give you a " +
+                    "reward.",
+            )
+            player.apGuideFirst = 1
+            chatNpc(
+                happy,
+                "Start by opening your quest panel and then selecting the flashing yellow star.",
+                onShown = {
+                    player.apGuideTutorial = 1
+                    player.flashSide = 3
+                },
+            )
+            refreshAdventurePathQuestPanel()
+            return
+        }
         chatNpc(neutral, "Hello ${player.displayName}, what can I do for you?")
         while (true) {
             when (
@@ -399,6 +457,13 @@ class LumbridgeAdvisors : PluginScript() {
                         "Once you've completed an Adventure Path task, come back to me and I'll give you a " +
                             "reward.",
                     )
+                    chatNpc(
+                        happy,
+                        "Start by opening your quest panel and then selecting the flashing yellow star.",
+                    )
+                    player.apGuideFirst = 1
+                    player.apGuideTutorial = 1
+                    player.flashSide = 3
                     return
                 }
                 2 -> {
@@ -431,10 +496,28 @@ class LumbridgeAdvisors : PluginScript() {
         }
     }
 
+    private fun Dialogue.refreshAdventurePathQuestPanel() {
+        player.sideJournalTab = 1
+        access.ifCloseSub("interface.questlist")
+        playerMember(player)
+        access.ifOpenOverlay("interface.questlist", "component.side_journal:tab_container")
+        access.ifSetEvents(
+            "component.questlist:list",
+            0..214,
+            IfEvent.Op1,
+            IfEvent.Op2,
+            IfEvent.Op3,
+            IfEvent.Op4,
+            IfEvent.Op5,
+        )
+    }
+
     private companion object {
-        const val ADVENTURE_PATHS_UNSET = 0
         const val ADVENTURE_PATHS_PARTICIPATING = 1
         const val ADVENTURE_PATHS_OPTED_OUT = 2
+        const val AP_GUIDE_CALLOUT_TIMER = "timer.ap_guide_callout"
+        const val AP_GUIDE_CALLOUT_TICKS = 5
+        const val AP_GUIDE_ACTIVE_NPC = "npc.ap_guide_active"
 
         val STRONGHOLD = CoordGrid(3081, 3421, 0)
     }

@@ -123,6 +123,7 @@ class LastRangedAmmoTest {
             playerInteractions = mockk(relaxed = true),
             playerTInteractions = mockk(relaxed = true),
             pvpPlayerHitHooks = emptySet(),
+            xpMods = mockk(relaxed = true),
             enchantedBolts = mockk(relaxed = true),
         ))
         val projectileFlight = mockk<ProjAnim> {

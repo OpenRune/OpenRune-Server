@@ -32,19 +32,20 @@ constructor(
     private val objRepo: ObjRepository,
     private val deathDropHooks: Set<NpcDeathDropHook>,
     deathKillHooks: Set<NpcDeathKillHook>,
+    private val deathStartHooks: Set<NpcDeathStartHook>,
 ) {
     private val deathKillHooks = deathKillHooks.sortedByDescending { it.priority }
     private var lootTrackerEventId: Int = 0
 
     public suspend fun deathNoDrops(access: StandardNpcAccess) {
-        access.death(npcRepo, players)
+        access.death(npcRepo, players) { notifyDeathStart(access.npc) }
     }
 
     public suspend fun deathWithDrops(
         access: StandardNpcAccess,
         dropCoords: CoordGrid = access.coords,
     ) {
-        access.death(npcRepo, players)
+        access.death(npcRepo, players) { notifyDeathStart(access.npc) }
         access.npc.spawnDeathDrops(dropCoords)
     }
 
@@ -55,10 +56,28 @@ constructor(
         onAnimation: (Player, Int) -> Unit,
     ): NpcDeathKillContext? {
         val dropCoords = access.coords
-        access.death(npcRepo, players, animationClientDelay, extraAnimationTicks) { ticks ->
-            access.findHero(players)?.let { onAnimation(it, ticks) }
-        }
+        access.death(
+            npcRepo,
+            players,
+            animationClientDelay,
+            extraAnimationTicks,
+            onAnimation = { ticks ->
+                access.findHero(players)?.let { onAnimation(it, ticks) }
+            },
+            onStart = { notifyDeathStart(access.npc) },
+        )
         return access.npc.spawnDeathDrops(dropCoords, registerLootSource = false)
+    }
+
+    private fun notifyDeathStart(npc: Npc) {
+        if (deathStartHooks.isEmpty()) {
+            return
+        }
+        val hero = npc.findHero(players) ?: return
+        val context = NpcDeathStartContext(hero = hero, npc = npc)
+        for (hook in deathStartHooks) {
+            hook.onDeathStart(context)
+        }
     }
 
     private fun Npc.spawnDeathDrops(
@@ -160,8 +179,12 @@ private var Npc.aggressivePlayer by typePlayerUidVarn("varn.aggressive_player")
  *   (`onNpcQueue(npc_type, queues.death)`), you must explicitly handle drop spawns in the script by
  *   injecting `NpcDeath` and calling either [NpcDeath.deathWithDrops] or [NpcDeath.spawnDrops].
  */
-public suspend fun StandardNpcAccess.death(npcRepo: NpcRepository, players: PlayerList) {
-    death(npcRepo, players, onAnimation = null)
+public suspend fun StandardNpcAccess.death(
+    npcRepo: NpcRepository,
+    players: PlayerList,
+    onStart: (() -> Unit)? = null,
+) {
+    death(npcRepo, players, onAnimation = null, onStart = onStart)
 }
 
 private suspend fun StandardNpcAccess.death(
@@ -170,11 +193,13 @@ private suspend fun StandardNpcAccess.death(
     animationClientDelay: Int = 0,
     extraAnimationTicks: Int = 0,
     onAnimation: ((Int) -> Unit)?,
+    onStart: (() -> Unit)? = null,
 ) {
     walk(coords)
     noneMode()
     hideAllOps()
     arriveDelay()
+    onStart?.invoke()
 
     val aggressivePlayer = npc.aggressivePlayer
     if (aggressivePlayer != null) {

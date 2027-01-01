@@ -7,8 +7,9 @@ import dev.openrune.map.npc.MapNpcListEncoder
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.toml.decode
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap
-import it.unimi.dsi.fastutil.ints.IntArrayList
+import it.unimi.dsi.fastutil.longs.LongArrayList
 import java.nio.file.Path
+import org.rsmod.game.map.Direction
 import org.rsmod.map.square.MapSquareGrid
 import org.rsmod.map.square.MapSquareKey
 
@@ -22,14 +23,22 @@ public object MapNpcPacker : MapSpawnPackerBase<MapNpcListDefinition>() {
     override fun decodeTomlSpawnFile(path: Path): List<Pair<MapSquareKey, MapNpcListDefinition>> {
         val parsed = toml.decode<TomlNpcSpawnFile>(path)
 
-        val grouped = Int2ObjectOpenHashMap<IntArrayList>()
+        val grouped = Int2ObjectOpenHashMap<LongArrayList>()
         for (spawn in parsed.spawn) {
             val npc = spawn.npc.asRSCM()
             val coords = parseCoordGrid(spawn.coords)
             val grid = MapSquareGrid.from(coords)
-            val def = MapNpcDefinition(npc, localX = grid.x, localZ = grid.z, level = grid.level)
+            val facing = spawn.facing?.let(Direction::valueOf)
+            val def =
+                MapNpcDefinition(
+                    npc,
+                    localX = grid.x,
+                    localZ = grid.z,
+                    level = grid.level,
+                    facing = facing,
+                )
             val mapSquare = MapSquareKey.from(coords)
-            val spawnList = grouped.computeIfAbsent(mapSquare.id) { IntArrayList() }
+            val spawnList = grouped.computeIfAbsent(mapSquare.id) { LongArrayList() }
             spawnList.add(def.packed)
         }
         return grouped.map { Pair(MapSquareKey(it.key), MapNpcListDefinition(it.value)) }
@@ -42,5 +51,9 @@ public object MapNpcPacker : MapSpawnPackerBase<MapNpcListDefinition>() {
 
     private data class TomlNpcSpawnFile(val spawn: List<TomlNpcSpawn>)
 
-    private data class TomlNpcSpawn(val npc: String, val coords: String)
+    private data class TomlNpcSpawn(
+        val npc: String,
+        val coords: String,
+        val facing: String? = null,
+    )
 }

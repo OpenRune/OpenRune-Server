@@ -14,6 +14,12 @@ wanderRange = 0
 respawnRate = 50
 
 [[npc]]
+id = "npc.0_48_48_newbiefishing"
+inherit = "npc.0_48_48_newbiefishing"
+moveRestrict = "NoMove"
+wanderRange = 0
+
+[[npc]]
 id = "npc.imp"
 inherit = "npc.imp"
 giveChase = false
@@ -25465,12 +25471,17 @@ inherit = "npc.khazard_troop"
 [[npc]]
 id = "npc.newbiechicken"
 inherit = "npc.newbiechicken"
+respawnRate = 25
 [npc.params]
+"param.attack_sound"="synth.chicken_attack"
+"param.defend_sound"="synth.chicken_hit"
+"param.death_sound"="synth.chicken_death"
 "param.attack_anim"="seq.lore_chicken_attack"
 "param.defend_anim"="seq.lore_chicken_defend"
 "param.death_anim"="seq.lore_chicken_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=3
+"param.dropped_remains"="obj.newbiebones"
 
 [[npc]]
 id = "npc.slug2_hobgoblin_armed_1"
@@ -25511,12 +25522,22 @@ inherit = "npc.death_ig_solider_wander"
 [[npc]]
 id = "npc.newbiegiantrat"
 inherit = "npc.newbiegiantrat"
+respawnRate = 60
+wanderRange = 6
+maxRange = 8
+attack = 3
+strength = 3
+defence = 3
 [npc.params]
+"param.attack_sound"="synth.rat_attack"
+"param.defend_sound"="synth.rat_hit"
+"param.death_sound"="synth.rat_death"
 "param.attack_anim"="seq.giant_rat_update_attack"
 "param.defend_anim"="seq.giant_rat_update_defend"
 "param.death_anim"="seq.giant_rat_update_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=6
+"param.dropped_remains"="obj.newbiebones"
 
 [[npc]]
 id = "npc.sos_fam_giantrat3"
@@ -27183,3 +27204,101 @@ attackRange = 10
 "param.defend_anim"="seq.dragon_block"
 "param.attack_anim"="seq.dragon_attack"
 "param.npc_attack_type"="category.attacktype_slash"
+
+[[npc]]
+id = "npc.newbiegiantrat2"
+inherit = "npc.newbiegiantrat2"
+respawnRate = 60
+wanderRange = 6
+maxRange = 8
+attack = 3
+strength = 3
+defence = 3
+[npc.params]
+"param.attack_sound"="synth.rat_attack"
+"param.defend_sound"="synth.rat_hit"
+"param.death_sound"="synth.rat_death"
+"param.attack_anim"="seq.giant_rat_update_attack"
+"param.defend_anim"="seq.giant_rat_update_defend"
+"param.death_anim"="seq.giant_rat_update_death"
+"param.npc_attack_type"="category.attacktype_stab"
+"param.dropped_remains"="obj.newbiebones"
+
+[[npc]]
+id = "npc.newbiegiantrat3"
+inherit = "npc.newbiegiantrat3"
+respawnRate = 60
+wanderRange = 6
+maxRange = 8
+attack = 3
+strength = 3
+defence = 3
+[npc.params]
+"param.attack_sound"="synth.rat_attack"
+"param.defend_sound"="synth.rat_hit"
+"param.death_sound"="synth.rat_death"
+"param.attack_anim"="seq.giant_rat_update_attack"
+"param.defend_anim"="seq.giant_rat_update_defend"
+"param.death_anim"="seq.giant_rat_update_death"
+"param.npc_attack_type"="category.attacktype_stab"
+"param.dropped_remains"="obj.newbiebones"
+
+[[npc]]
+id = "npc.newbie_basics_instructor"
+inherit = "npc.newbie_basics_instructor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.newbie_survival_instructor"
+inherit = "npc.newbie_survival_instructor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.newbie_cook_instructor"
+inherit = "npc.newbie_cook_instructor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.newbie_quest_instructor"
+inherit = "npc.newbie_quest_instructor"
+wanderRange = 0
+
+[[npc]]
+id = "npc.newbie_mining_instructor"
+inherit = "npc.newbie_mining_instructor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.newbie_combat_instructor"
+inherit = "npc.newbie_combat_instructor"
+wanderRange = 2
+
+[[npc]]
+id = "npc.newbie_account_instructor"
+inherit = "npc.newbie_account_instructor"
+wanderRange = 1
+
+[[npc]]
+id = "npc.newbie_magic_instructor"
+inherit = "npc.newbie_magic_instructor"
+wanderRange = 1
+
+[[npc]]
+id = "npc.brother_noob"
+inherit = "npc.brother_noob"
+wanderRange = 2
+
+[[npc]]
+id = "npc.ironman_tutor_2"
+inherit = "npc.ironman_tutor_2"
+wanderRange = 1
+
+[[npc]]
+id = "npc.ironman_tutor_2_visible"
+inherit = "npc.ironman_tutor_2_visible"
+wanderRange = 1
+
+[[npc]]
+id = "npc.noobbanker"
+inherit = "npc.noobbanker"
+wanderRange = 0

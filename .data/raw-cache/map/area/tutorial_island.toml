@@ -1,0 +1,12 @@
+[[area]]
+name = "Tutorial Island"
+area_id = "area.tutorial_island"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [3072, 3072],
+    [3151, 3072],
+    [3151, 3135],
+    [3072, 3135],
+]

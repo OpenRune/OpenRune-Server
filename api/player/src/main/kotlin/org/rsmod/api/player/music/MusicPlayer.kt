@@ -7,6 +7,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.music.Music
 import org.rsmod.api.music.MusicRepository
 import org.rsmod.api.player.chatMesColorTag
+import org.rsmod.api.player.hook.MusicUnlockMessageHook
 import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
@@ -22,7 +23,12 @@ import org.rsmod.game.entity.Player
 
 public class MusicPlayer
 @Inject
-internal constructor(private val random: GameRandom, private val repo: MusicRepository) {
+internal constructor(
+    private val random: GameRandom,
+    private val repo: MusicRepository,
+    private val unlockMessageHooks: Set<@JvmSuppressWildcards MusicUnlockMessageHook> =
+        emptySet(),
+) {
     private var Player.playMode by enumVarp<MusicPlayMode>("varp.musicplay")
     private val Player.areaMode by enumVarBit<MusicAreaMode>("varbit.music_area_mode")
     private var Player.selectedPlaylist by intVarBit("varbit.music_current_playlist")
@@ -41,6 +47,22 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     private var Player.currentTrack by intVarp("varp.music_current_track")
     private var Player.musicPlaylist by intVarp("varp.music_playlist")
     private var Player.unlockMessageDisabled by boolVarBit("varbit.music_unlock_text_toggle")
+
+    private var Player.currentTrackRow by intVarp("varp.music_current_track")
+    private var Player.lastTrackRow by intVarp("varp.music_last_track")
+    private var Player.overrideTrackRow by intVarp("varp.music_override_track")
+
+    public fun initializeSession(player: Player) {
+        if (player.currentTrackRow == 0) {
+            player.currentTrackRow = NO_TRACK_ROW
+        }
+        if (player.lastTrackRow == 0) {
+            player.lastTrackRow = NO_TRACK_ROW
+        }
+        if (player.overrideTrackRow == 0) {
+            player.overrideTrackRow = NO_TRACK_ROW
+        }
+    }
 
     public fun unlockAndPlay(player: Player, musicRow: MusicRow) {
         val music = getUnlockableOrThrow(musicRow)
@@ -77,11 +99,13 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         val currMusicId = player.currMusicId
 
         // Attempting to play music that is already playing does not restart the midi.
-        val alreadyPlaying = currMusicId == music.id
-        if (!alreadyPlaying) {
-            player.musicClocks = 0
-            player.musicDuration = music.duration
+        if (currMusicId == music.id) {
+            return
         }
+        player.musicClocks = 0
+        player.musicDuration = music.duration
+        player.currentTrackRow = music.rowId
+        player.overrideTrackRow = NO_TRACK_ROW
         player.currMusicId = music.id
         player.currentTrack = music.rowId
 
@@ -102,6 +126,11 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     public fun stop(player: Player) {
+        val currentRow = player.currentTrackRow
+        if (currentRow != NO_TRACK_ROW) {
+            player.lastTrackRow = currentRow
+            player.currentTrackRow = NO_TRACK_ROW
+        }
         player.lastMusicId = player.currMusicId
         player.currMusicId = 0
         player.currentTrack = NO_TRACK
@@ -145,7 +174,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     private fun Player.sendUnlockMessage(music: Music) {
-        if (unlockMessageDisabled) {
+        if (unlockMessageDisabled || unlockMessageHooks.any { it.suppress(this, music) }) {
             return
         }
         val color = chatMesColorTag(opaque = "e00a19", transparent = "ff3045")
@@ -281,11 +310,20 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         if (player.currMusicArea != area.asRSCM(RSCMType.AREA) + 1) {
             return
         }
+        val playingAreaTrack = isPlayingAreaTrack(player, area)
         player.currMusicArea = 0
         player.musicPlaylist = 0
-        if (player.playMode == MusicPlayMode.Area) {
+        if (player.playMode == MusicPlayMode.Area && playingAreaTrack) {
             stop(player)
             refreshNowPlaying(player)
+        }
+    }
+
+    private fun isPlayingAreaTrack(player: Player, area: String): Boolean {
+        val current = repo.forId(player.currMusicId) ?: return false
+        return when (player.areaMode) {
+            MusicAreaMode.Modern -> repo.getModernArea(area)?.any { it.id == current.id } == true
+            MusicAreaMode.Classic -> repo.getClassicArea(area)?.id == current.id
         }
     }
 
@@ -295,5 +333,6 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         private const val NO_TRACK = -1
         private const val NOW_PLAYING_SCRIPT =
             "clientscript.[clientscript,music_now_playing_text]"
+        private const val NO_TRACK_ROW: Int = -1
     }
 }

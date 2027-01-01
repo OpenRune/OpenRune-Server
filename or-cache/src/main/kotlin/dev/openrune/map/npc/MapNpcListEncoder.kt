@@ -18,7 +18,7 @@ public object MapNpcListEncoder {
         for ((key, definition) in spawns) {
             val group = (key.x shl 8) or (key.z and 0xFF)
             val newBuf = buffer.clear().apply { encode(definition, this) }
-            cache.write(archive, group,5, newBuf.toReadableByteArray())
+            cache.write(archive, group, 5, newBuf.toReadableByteArray())
         }
         buffer.release()
     }
@@ -29,8 +29,8 @@ public object MapNpcListEncoder {
                 "Map npc spawn size exceeds limit: ${packedSpawns.size} / 65535"
             }
             data.writeShort(packedSpawns.size)
-            for (packed in packedSpawns.intIterator()) {
-                data.writeInt(packed)
+            for (packed in packedSpawns.longIterator()) {
+                data.writeLong(packed)
             }
         }
 }
