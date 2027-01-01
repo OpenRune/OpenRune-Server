@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
+import org.rsmod.api.bosses.runtime.BossEncounter
 import org.rsmod.api.bosses.runtime.BossPluginScript
 import org.rsmod.api.bosses.runtime.encounter
 import org.rsmod.api.bosses.runtime.runAbility
@@ -89,7 +90,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         BossCombat.register(this, spec, deps)
-        for (type in spec.npcTypes) onAiTimer(type) { stompFromAfar(npc) }
+        for (type in spec.npcTypes) onAiTimer(type) { chaseTick(npc) }
         onOpLoc1("loc.rat_boss_food_pile") { eatFromFoodPile() }
         onOpLoc1("loc.rat_boss_food_pile2") { eatFromFoodPile() }
         val giantRatType =
@@ -137,14 +138,29 @@ constructor(
         }
     }
 
-    private fun stompFromAfar(npc: Npc) {
+    private fun chaseTick(npc: Npc) {
         val target = (npc.interaction as? InteractionPlayer)?.target ?: return
+        if (!npc.isAliveInWorld() || npc.isWithinDistance(target, 1)) return
         val encounter = deps.encounter(npc)
-        if (!npc.isAliveInWorld() || encounter.currentPhaseName != OPENING) return
+        val phaseEnd =
+            when (encounter.currentPhaseName) {
+                OPENING -> FOOD_HP
+                HUNGRY -> ENRAGE_HP
+                else -> return
+            }
+        if (encounter.evaluate(phaseEnd)) {
+            // Phases only change while he can attack, and melee never reaches a distant target.
+            engageRanged(npc, target)
+        } else if (encounter.currentPhaseName == OPENING) {
+            stompFromAfar(npc, target, encounter)
+        }
+    }
+
+    private fun stompFromAfar(npc: Npc, target: Player, encounter: BossEncounter) {
         val now = deps.mapClock.cycle
         val readyAt = encounter.nextAttackTick ?: (encounter.lastAbilityTick + ATTACK_RATE)
         if (now < maxOf(readyAt, encounter.busyUntil)) return
-        if (npc.isWithinDistance(target, 1) || !deps.random.randomBoolean(FAR_STOMP_ONE_IN)) return
+        if (!deps.random.randomBoolean(FAR_STOMP_ONE_IN)) return
         deps.runAbility(npc, target, ROCKFALL)
         encounter.nextAttackTick = now + ATTACK_RATE
     }
@@ -351,7 +367,7 @@ constructor(
                 ability("stop_eating") {
                     clearIdleAnim()
                     include(oneOf(Effect.NoOp, finalSpecial))
-                    transitionTo("hungry")
+                    transitionTo(HUNGRY)
                     include(external("scurrius.resume_combat"))
                 }
 
@@ -368,7 +384,7 @@ constructor(
                 }
             }
 
-            phase("approaching_food", entryHp = 0.80) { entry = runToFood.name }
+            phase("approaching_food", entryHp = FOOD_FRACTION) { entry = runToFood.name }
 
             for (rounds in FEEDING_ROUNDS) {
                 phase(
@@ -388,7 +404,7 @@ constructor(
                 }
             }
 
-            phase("hungry") {
+            phase(HUNGRY) {
                 weightedSelectorRandom {
                     +random(melee, weight = 3, requires = WithinMeleeRange)
                     +random(eatAgain, weight = 1, requires = phaseTicksAtLeast(FULL_TICKS))
@@ -412,7 +428,7 @@ constructor(
             }
 
             triggers {
-                ENRAGE_HP and (InPhase(OPENING) or InPhase("hungry")) runs
+                ENRAGE_HP and (InPhase(OPENING) or InPhase(HUNGRY)) runs
                     sequence(
                         transitionTo("approaching_centre"),
                         external("scurrius.run_to_centre"),
@@ -428,6 +444,7 @@ constructor(
 
     private companion object {
         private const val OPENING = "opening"
+        private const val HUNGRY = "hungry"
         private const val ROCKFALL = "rockfall"
         private const val SUMMON_RATS = "summon_rats"
         private const val ATTACK_RATE = 4
@@ -437,6 +454,8 @@ constructor(
         private const val RAT_SUMMON_COOLDOWN = 40
         private const val RAT_SPAWN_DELAY = 2
 
+        private const val FOOD_FRACTION = 0.80
+        private val FOOD_HP = HpBelow(FOOD_FRACTION, inclusive = true)
         private val ENRAGE_HP = HpBelow(0.30, inclusive = true)
         private val FEEDING_ROUNDS = 3..5
         private const val CHEW_TICKS = 3
