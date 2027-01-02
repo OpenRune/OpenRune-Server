@@ -23,20 +23,10 @@ class EventRoomTeleportHook
 constructor(private val visits: EventVisits, private val rooms: EventRooms) :
     PlayerTeleportValidateHook {
     override fun validate(player: Player, type: TeleportType, areaChecker: AreaChecker): String? =
-        DENIAL.takeIf {
-            rooms.room(player)?.kind in ROOMS || visits.roomOf(player)?.event in VISITS
-        }
+        DENIAL.takeIf { rooms.room(player) != null || visits.inRoom(player) }
 
     companion object {
         const val DENIAL = "You didn't come here to do that!"
-        private val ROOMS =
-            setOf(EvilBobRandomEvent.KIND, MazeRandomEvent.KIND, SurpriseExamRandomEvent.KIND)
-        private val VISITS =
-            setOf(
-                FrogRandomEvent.EVENT,
-                ForesterRandomEvent.EVENT,
-                GravediggerRandomEvent.EVENT,
-            )
     }
 }
 

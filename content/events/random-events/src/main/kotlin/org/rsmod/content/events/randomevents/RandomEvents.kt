@@ -55,6 +55,8 @@ constructor(
     private val random: GameRandom,
     private val config: ServerConfig,
     private val worldQueues: WorldQueueList,
+    private val rooms: EventRooms,
+    private val visits: EventVisits,
 ) : PluginScript() {
     private val registry = LinkedHashMap<String, RandomEvent>()
     private val active = Collections.synchronizedMap(WeakHashMap<Player, Active>())
@@ -141,13 +143,21 @@ constructor(
         player.randomEventDueMinute = nowMinutes() + eventDelay()
         player.softTimer(SCHEDULE_TIMER, CHECK_INTERVAL)
         if (player in active || player.transmog != null || !eventsAllowed(player.coords)) return
-        if (player.coords.x > STATIC_MAP_MAX_X) return
+        if (inRoomOrInstance(player)) return
         val event = random.pickOrNull(registry.values.filter { it.canStart(player) }) ?: return
         spawn(player, event)
     }
 
+    /** A second event would take a tile inside the first room as the tile to return to. */
+    private fun inRoomOrInstance(player: Player): Boolean =
+        player.coords.x > STATIC_MAP_MAX_X || rooms.room(player) != null || visits.inRoom(player)
+
     private fun summon(cheat: Cheat) {
         val player = cheat.player
+        if (inRoomOrInstance(player)) {
+            player.mes("Random events cannot come to you here.")
+            return
+        }
         if (isActive(player)) {
             player.mes("Your random event is already here.")
             return

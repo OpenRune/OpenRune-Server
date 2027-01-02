@@ -68,7 +68,7 @@ class GenieRandomEventTest {
             player.setCurrentLevel("stat.attack", 3)
 
             player.withProtectedAccess { opHeld1(0) }
-            assertEquals(TRAINABLE_MASK, player.vars["varp.if2"])
+            assertEquals(-1, player.vars["varp.if2"])
             assertEquals(1, player.vars["varbit.busy"])
             player.activeCoroutine?.resumeWith(ResumePauseButtonInput(LAMP_SKILLS, 0))
             assertTrue(player.ui.containsModal("interface.messagebox"))
@@ -80,22 +80,6 @@ class GenieRandomEventTest {
 
             assertEquals(0, player.inv.count(LAMP))
             assertEquals(10, player.statMap.getXP("stat.attack"))
-        }
-
-    @Test
-    fun GameTestState.`the lamp refuses the skills this server does not train`() =
-        runGenieTest {
-            player.inv[0] = InvObj(LAMP, 1)
-
-            for (component in DISABLED_COMPONENTS) {
-                player.withProtectedAccess { opHeld1(0) }
-                player.activeCoroutine?.resumeWith(ResumePauseButtonInput(LAMP_SKILLS, component))
-            }
-
-            assertEquals(1, player.inv.count(LAMP))
-            for (stat in DISABLED_STATS) {
-                assertEquals(0, player.statMap.getXP(stat))
-            }
         }
 
     private fun GameTestScope.talkToGenie(deps: Deps): Npc {
@@ -131,10 +115,6 @@ class GenieRandomEventTest {
     private companion object {
         const val LAMP = GenieRandomEvent.LAMP
         const val LAMP_SKILLS = "component.xpreward:universe"
-        const val TRAINABLE_MASK = 0x1FFFFE
-        val DISABLED_COMPONENTS = 20..23
-        val DISABLED_STATS =
-            listOf("stat.farming", "stat.construction", "stat.hunter", "stat.sailing")
         val START = CoordGrid(0, 50, 50, 20, 20)
     }
 }

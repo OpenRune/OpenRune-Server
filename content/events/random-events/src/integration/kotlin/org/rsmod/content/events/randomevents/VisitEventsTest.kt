@@ -13,7 +13,6 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
-import org.rsmod.map.zone.ZoneKey
 
 @Execution(ExecutionMode.SAME_THREAD)
 class VisitEventsTest {

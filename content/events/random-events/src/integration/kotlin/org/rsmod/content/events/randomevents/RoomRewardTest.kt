@@ -5,10 +5,12 @@ import com.google.inject.Provides
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.or2.central.account.Rights
 import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.instances.InstanceAttributes
 import org.rsmod.api.player.hook.PlayerTeleportValidator
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -16,6 +18,7 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
@@ -200,6 +203,35 @@ class RoomRewardTest {
             assertEquals(START.translate(1, 0), player.coords)
         }
 
+    @Test
+    fun GameTestState.`no event room can be teleported out of or interrupted by another event`() =
+        runRewardTest { deps ->
+            deps.rooms.enter(player, BeekeeperRandomEvent.KIND, -1, -1, START.translate(4, 4), 100)
+            assertHeldInRoom(deps)
+            deps.rooms.leave(player)
+
+            deps.visits.enter(player, DrillDemonRandomEvent.EVENT)
+            assertHeldInRoom(deps)
+            deps.visits.leave(player)
+
+            assertEquals(START, player.coords)
+            player.withProtectedAccess { telejump(START.translate(1, 0)) }
+            assertEquals(START.translate(1, 0), player.coords)
+
+            player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = START.packed
+            deps.cheats.execute(player, "randomevent", listOf(deps.bob.key))
+            assertTrue(deps.events.isActive(player))
+        }
+
+    private fun GameTestScope.assertHeldInRoom(deps: Deps) {
+        val before = player.coords
+        player.withProtectedAccess { telejump(START) }
+        assertEquals(before, player.coords)
+        deps.cheats.execute(player, "randomevent", listOf(deps.bob.key))
+        advance(ticks = 3)
+        assertFalse(deps.events.isActive(player))
+    }
+
     private fun GameTestScope.start(event: RandomEvent) {
         val type = checkNotNull(ServerCacheManager.getNpc(event.npc.asRSCM(RSCMType.NPC)))
         val npc = spawnNpc(player.coords.translate(1, 0), type)
@@ -275,6 +307,7 @@ class RoomRewardTest {
                 }
             }
             player.clearAllInvs()
+            player.modLevel = Rights.ADMINISTRATOR
             player.observerUUID = 1L
             body(deps)
         }
@@ -282,7 +315,10 @@ class RoomRewardTest {
     class Deps
     @Inject
     constructor(
+        val cheats: CheatCommandMap,
+        val events: RandomEvents,
         val rooms: EventRooms,
+        val visits: EventVisits,
         val bob: EvilBobRandomEvent,
         val exam: SurpriseExamRandomEvent,
         val locs: LocRepository,

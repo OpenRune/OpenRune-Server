@@ -131,7 +131,7 @@ constructor(
             VarPlayerIntMapSetter.set(player, ENDS, leg.endTunnel)
             return
         }
-        noteHunterXp("npc.herbiboar")
+        noteHunterXp(HERBIBOAR)
         statAdvance(HUNTER, INSPECT_XP)
         rollFossil()
         if (!continueFrom(player, leg)) confuse()
@@ -164,7 +164,7 @@ constructor(
         // UNVERIFIED: this message (recorded in Leagues V only).
         mes("You stun the creature.")
         reset(player)
-        noteHunterXp("npc.herbiboar")
+        noteHunterXp(HERBIBOAR)
         statAdvance(HUNTER, tunnelXp(statBase(HUNTER)).toDouble())
     }
 

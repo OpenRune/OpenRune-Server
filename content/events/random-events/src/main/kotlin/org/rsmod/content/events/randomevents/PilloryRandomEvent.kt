@@ -203,10 +203,13 @@ constructor(
         private const val TRAMP_DISTANCE = 4
         const val MAX_LOCKS = 6
         const val TIME_LIMIT_TICKS = 3000
-        /** The cages open to the south in Yanille and Seers' Village, and to the north in Varrock. */
+
         private class Thrower(val npc: String, val side: Int)
 
-        /** By cage number. */
+        /**
+         * By cage number. The cages open to the south in Yanille and Seers' Village, and to the north
+         * in Varrock.
+         */
         private val THROWERS =
             mapOf(
                 1 to Thrower("npc.pillory_tramp_thrower_yanille", -TRAMP_DISTANCE),
