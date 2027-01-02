@@ -18,6 +18,14 @@ public class SessionStateEvent {
     public data class EngineLogin(override val player: Player, override val id: Long = 0L) :
         KeyedEvent, PlayerEvent
 
+    /**
+     * Fired when the player clicks log out and nothing blocks it. A handler that needs a tick to
+     * move the player somewhere first (out of an instance) sets [defer] to hold the logout.
+     */
+    public data class LogoutRequest(override val player: Player) : UnboundEvent, PlayerEvent {
+        public var defer: Int = 0
+    }
+
     /** Fired before the player's account data is queued for saving. */
     public data class Logout(override val player: Player) : UnboundEvent, PlayerEvent
 

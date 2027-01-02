@@ -2,3 +2,463 @@
 id = "varp.random_event_due"
 scope = "Perm"
 transmit = "Never"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_jekyll_potions"
+keyType = "INT"
+valueType = "OBJ"
+
+[enum.values]
+1 = "obj.strength4"
+2 = "obj.4doseantipoison"
+3 = "obj.4dose1attack"
+4 = "obj.4dosestatrestore"
+5 = "obj.4dose1energy"
+6 = "obj.4dose1defense"
+7 = "obj.4dose1agility"
+8 = "obj.4dose2attack"
+9 = "obj.4dose2energy"
+10 = "obj.4dose2strength"
+11 = "obj.4dose2restore"
+12 = "obj.4dose2defense"
+13 = "obj.4dose1magic"
+14 = "obj.4dosestamina"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_room_tiles"
+keyType = "INT"
+valueType = "COORDGRID"
+
+[enum.values]
+10 = 39850624
+11 = 40374956
+12 = 40424111
+13 = 40325804
+14 = 40358577
+15 = 40440490
+16 = 40407731
+20 = 41947776
+21 = 42586794
+22 = 42619562
+23 = 42668717
+24 = 42537638
+25 = 42701479
+26 = 42586787
+30 = 51385024
+31 = 51827409
+32 = 51827415
+40 = 32510592
+41 = 32903836
+42 = 32952986
+43 = 32903834
+50 = 31462272
+51 = 31593355
+52 = 31609739
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_outfit_pieces"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.laderhosen_top" = 11
+"obj.laderhosen_legs" = 12
+"obj.laderhosen_hat" = 13
+"obj.drill_top" = 21
+"obj.drill_helm" = 22
+"obj.drill_bottoms" = 23
+"obj.macro_mime_mask" = 31
+"obj.macro_mime_top" = 32
+"obj.macro_mime_legs" = 33
+"obj.macro_mime_gloves" = 34
+"obj.macro_mime_boots" = 35
+"obj.macro_digger_shirt" = 41
+"obj.macro_digger_legs" = 42
+"obj.macro_digger_mask" = 43
+"obj.macro_digger_gloves" = 44
+"obj.macro_digger_boots" = 45
+"obj.beekeeper_hat" = 51
+"obj.beekeeper_top" = 52
+"obj.beekeeper_legs" = 53
+"obj.beekeeper_gloves" = 54
+"obj.beekeeper_boots" = 55
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_drill_exercise_orders"
+keyType = "INT"
+valueType = "STRING"
+
+[enum.values]
+1 = "Get yourself over there and jog on that mat, private!"
+2 = "Get on that mat and give me sit ups, private!"
+3 = "Drop and give me push ups on that mat, private!"
+4 = "I want to see you on that mat doing star jumps, private!"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_drill_exercise_hints"
+keyType = "INT"
+valueType = "STRING"
+
+[enum.values]
+1 = "Go to this mat and jog on the spot!"
+2 = "Go to this mat and do some sit ups!"
+3 = "Go to this mat and do some push ups!"
+4 = "Go to this mat and do some star jumps!"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_drill_exercise_signs"
+keyType = "INT"
+valueType = "OBJ"
+
+[enum.values]
+1 = "obj.hk_running_sign"
+2 = "obj.hk_situp_sign"
+3 = "obj.hk_pushup_sign"
+4 = "obj.hk_starjump_sign"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_drill_exercise_anims"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+1 = "seq.run_on_spot"
+2 = "seq.situps_5"
+3 = "seq.pushups_5"
+4 = "seq.starjump_5"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_drill_exercise_posts"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+1 = "loc.barrack_mat_post_runspot"
+2 = "loc.barrack_mat_post_situps"
+3 = "loc.barrack_mat_post_pushups"
+4 = "loc.barrack_mat_post_starjumps"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_grave_professions"
+keyType = "INT"
+valueType = "STRING"
+
+[enum.values]
+1 = "cook"
+2 = "farmer"
+3 = "lumberjack"
+4 = "miner"
+5 = "potter"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_coffin_items"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.macro_digger_bowl_empty" = 1
+"obj.macro_digger_cake" = 1
+"obj.macro_digger_chefshat" = 1
+"obj.macro_digger_kebab" = 1
+"obj.macro_digger_dibber" = 2
+"obj.macro_digger_plant_pot_empty" = 2
+"obj.macro_digger_potato_seeded" = 2
+"obj.macro_digger_secateurs" = 2
+"obj.macro_digger_hatchet" = 3
+"obj.macro_digger_woodlogs" = 3
+"obj.macro_digger_pick_axe" = 4
+"obj.macro_digger_nuggets" = 4
+"obj.macro_digger_pot_empty" = 5
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_quiz_models"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+8829 = 1
+8830 = 1
+8836 = 2
+8828 = 2
+8833 = 3
+8832 = 3
+8835 = 4
+8837 = 4
+8834 = 5
+8831 = 5
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_quiz_zooms"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+8829 = 800
+8830 = 800
+8836 = 600
+8828 = 700
+8833 = 400
+8832 = 900
+8835 = 500
+8837 = 1000
+8834 = 400
+8831 = 350
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_pillory_lock_models"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+1 = 13382
+2 = 13390
+3 = 13394
+4 = 13393
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_pillory_key_models"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+1 = 13396
+2 = 4141
+3 = 13395
+4 = 11032
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_pillory_cages"
+keyType = "INT"
+valueType = "COORDGRID"
+
+[enum.values]
+1 = 42699809
+2 = 43961761
+3 = 52890959
+
+[[varp]]
+id = "varp.random_event_sandwich_offer"
+scope = "Temp"
+transmit = "Never"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_sandwich_foods"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.baguette" = 10726
+"obj.triangle_sandwich" = 10732
+"obj.square_sandwich" = 10731
+"obj.roll" = 10727
+"obj.meat_pie" = 10730
+"obj.kebab" = 10729
+"obj.chocolate_bar" = 10728
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_mime_emote_anims"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+1 = "seq.emote_think"
+2 = "seq.emote_laugh"
+3 = "seq.emote_climbing_rope"
+4 = "seq.emote_glass_box"
+5 = "seq.emote_cry"
+6 = "seq.emote_dance"
+7 = "seq.emote_mime_lean"
+8 = "seq.emote_glass_wall"
+
+[[npc]]
+id = "npc.random_event_evil_bob_awake"
+inherit = "npc.macro_evil_bob_outside"
+
+[[npc]]
+isServerOnly = true
+id = "npc.macro_pheasant_model_1"
+inherit = "npc.macro_pheasant_model_1"
+[npc.params]
+"param.npc_com_xp_multiplier" = 0
+"param.defend_anim" = "seq.pheasent_defend"
+"param.death_anim" = "seq.pheasent_death"
+"param.defend_sound" = "synth.pheasant_hit"
+"param.death_sound" = "synth.pheasant_death"
+
+[[npc]]
+isServerOnly = true
+id = "npc.macro_pheasant_model_2"
+inherit = "npc.macro_pheasant_model_2"
+[npc.params]
+"param.npc_com_xp_multiplier" = 0
+"param.defend_anim" = "seq.pheasent_defend"
+"param.death_anim" = "seq.pheasent_death"
+"param.defend_sound" = "synth.pheasant_hit"
+"param.death_sound" = "synth.pheasant_death"
+
+[[npc]]
+isServerOnly = true
+id = "npc.macro_pheasant_model_3"
+inherit = "npc.macro_pheasant_model_3"
+[npc.params]
+"param.npc_com_xp_multiplier" = 0
+"param.defend_anim" = "seq.pheasent_defend"
+"param.death_anim" = "seq.pheasent_death"
+"param.defend_sound" = "synth.pheasant_hit"
+"param.death_sound" = "synth.pheasant_death"
+
+[[npc]]
+isServerOnly = true
+id = "npc.macro_pheasant_model_4"
+inherit = "npc.macro_pheasant_model_4"
+[npc.params]
+"param.npc_com_xp_multiplier" = 0
+"param.defend_anim" = "seq.pheasent_defend"
+"param.death_anim" = "seq.pheasent_death"
+"param.defend_sound" = "synth.pheasant_hit"
+"param.death_sound" = "synth.pheasant_death"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_maze_rewards"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.coins" = 1
+"obj.feather" = 2
+"obj.iron_arrow" = 3
+"obj.chaosrune" = 9
+"obj.steel_arrow" = 12
+"obj.deathrune" = 18
+"obj.coal" = 45
+"obj.mithril_ore" = 162
+"obj.naturerune" = 180
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_balloon_tiles"
+keyType = "INT"
+valueType = "COORDGRID"
+
+[enum.values]
+0 = 34115949
+1 = 34165101
+2 = 34214253
+3 = 34115952
+4 = 34165104
+5 = 34214256
+6 = 34115955
+7 = 34165107
+8 = 34214259
+9 = 34115958
+10 = 34165110
+11 = 34214262
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_jekyll_herbs"
+keyType = "INT"
+valueType = "OBJ"
+
+[enum.values]
+1 = "obj.guam_leaf"
+2 = "obj.marentill"
+3 = "obj.tarromin"
+4 = "obj.harralander"
+5 = "obj.ranarr_weed"
+6 = "obj.toadflax"
+7 = "obj.irit_leaf"
+8 = "obj.avantoe"
+9 = "obj.kwuarm"
+10 = "obj.snapdragon"
+11 = "obj.cadantine"
+12 = "obj.lantadyme"
+13 = "obj.dwarf_weed"
+14 = "obj.torstol"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_exam_cards"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+41209 = 1
+41204 = 1
+41193 = 1
+41206 = 1
+41163 = 1
+41173 = 1
+41177 = 2
+41176 = 2
+41146 = 2
+41198 = 2
+41150 = 2
+41211 = 2
+41152 = 3
+41162 = 3
+41175 = 3
+41219 = 3
+27097 = 3
+41225 = 3
+41186 = 4
+41179 = 4
+41220 = 4
+27104 = 4
+41160 = 4
+41161 = 5
+41202 = 5
+41214 = 5
+41230 = 5
+41156 = 5
+41194 = 6
+41212 = 6
+41197 = 6
+41210 = 6
+41213 = 6
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_exam_hints"
+keyType = "INT"
+valueType = "STRING"
+
+[enum.values]
+1 = "Catch of the day: pick the fish."
+2 = "Arm yourself: pick the weapons."
+3 = "You look thirsty: pick the drinks."
+4 = "Going for a walk: pick the footwear."
+5 = "Time for lunch: pick the food."
+6 = "Work to be done: pick the tools."
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_exam_pupils"
+keyType = "NPC"
+valueType = "COORDGRID"
+
+[enum.values]
+"npc.pattern_goblin1_desk" = 30856101
+"npc.pattern_goblin2_desk" = 30856098
+"npc.pattern_giant_desk" = 30888869
+"npc.pattern_zombie_desk" = 30888866
+"npc.pattern_mummy_desk" = 30921634
+"npc.pattern_imp_dunce" = 30970778

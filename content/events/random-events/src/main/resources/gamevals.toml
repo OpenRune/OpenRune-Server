@@ -6,6 +6,24 @@ random_event_underwater = 32443
 [gamevals.timer]
 random_event = 433
 random_event_genie = 434
+random_event_mime = 50415
 
 [gamevals.varp]
 random_event_due = 65468
+random_event_sandwich_offer = 65421
+
+[gamevals.enum]
+random_event_sandwich_foods = 64721
+random_event_jekyll_herbs = 64726
+random_event_jekyll_potions = 64724
+
+[gamevals.models]
+macro_digger_stonecook = 13404
+macro_digger_stonespade = 13402
+macro_digger_stoneaxe = 13399
+macro_digger_stonemine = 16035
+macro_digger_stonevase = 13403
+random_event_balloon_animal_1 = 16034
+random_event_balloon_animal_2 = 10736
+random_event_balloon_animal_3 = 10737
+random_event_balloon_animal_4 = 27098

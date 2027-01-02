@@ -11,6 +11,7 @@ import org.rsmod.api.registry.account.AccountRegistry
 import org.rsmod.api.utils.logging.GameExceptionHandler
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.entity.util.ShuffledPlayerList
 import org.rsmod.game.queue.QueueCategory
 
@@ -104,13 +105,27 @@ constructor(
         if (!manualLogout) {
             return
         }
-        manualLogout = false
-
-        if (isLogoutBlocked()) {
-            idleLogout = false
-            mes(logoutBlockedMessage(), ChatType.Engine)
+        // A kick or a lost connection can queue the logout while this one is deferred.
+        if (pendingLogout || loggingOut) {
+            manualLogout = false
+            logoutDeferCycles = 0
             return
         }
+        if (logoutDeferCycles == 0) {
+            if (isLogoutBlocked()) {
+                manualLogout = false
+                idleLogout = false
+                mes(logoutBlockedMessage(), ChatType.Engine)
+                return
+            }
+            val request = SessionStateEvent.LogoutRequest(this)
+            eventBus.publish(request)
+            logoutDeferCycles = request.defer
+        }
+        if (logoutDeferCycles > 0 && --logoutDeferCycles > 0) {
+            return
+        }
+        manualLogout = false
 
         queueLogout()
         closeClient()

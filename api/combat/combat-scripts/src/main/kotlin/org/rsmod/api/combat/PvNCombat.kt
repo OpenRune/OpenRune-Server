@@ -248,7 +248,7 @@ constructor(
 
         val spell = spellsReg[RSCM.getReverseMapping(RSCMType.OBJ, attack.spell.obj.id)]
         if (spell != null) {
-            spell.attack(this, npc, attack)
+            spell.attack(this, npc, attack.withCastXpFor(npc))
             spellManager.afterSpell(this, npc, attack)
             return
         }
@@ -257,6 +257,9 @@ constructor(
         manager.stopCombat(player)
         mes("You attempt to cast the spell, but nothing happens.")
     }
+
+    private fun CombatAttack.Spell.withCastXpFor(npc: Npc): CombatAttack.Spell =
+        if (npc.combatXpMultiplier == 0) copy(spell = spell.copy(castXp = 0.0)) else this
 
     private suspend fun ProtectedAccess.attackMagicStaff(npc: Npc, attack: CombatAttack.Staff) {
         if (!canAttack(npc)) {
