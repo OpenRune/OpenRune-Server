@@ -62,3 +62,8 @@ transmit = "Never"
 id = "varp.whisperer_awakened_best_time"
 scope = "Perm"
 transmit = "Never"
+
+[[varp]]
+id = "varp.gargboss_best_time"
+scope = "Perm"
+transmit = "Never"
