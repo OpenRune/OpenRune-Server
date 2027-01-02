@@ -2,6 +2,8 @@ package org.rsmod.content.other.barrows
 
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
+import org.rsmod.api.invtx.invTransaction
+import org.rsmod.api.invtx.select
 import org.rsmod.api.player.events.interact.HeldEquipEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.ui.PlayerInterfaceUpdates
@@ -10,7 +12,6 @@ import org.rsmod.api.script.onPlayerAttackImpact
 import org.rsmod.api.script.onPlayerHit
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
-import org.rsmod.game.inv.InvObj
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -54,9 +55,11 @@ class BarrowsWearScript @Inject constructor(private val events: EventBus) : Plug
             return
         }
 
+        if (!replaceWorn(player, slot, stage)) {
+            return
+        }
         // The hit that turns a pristine item into its first form already costs a point.
         stage.setWear(player, if (stage.isPristine) 1 else 0)
-        player.worn[slot] = InvObj(stage.next)
         player.rebuildAppearance()
 
         if (stage.next.id == stage.broken.id) {
@@ -71,6 +74,25 @@ class BarrowsWearScript @Inject constructor(private val events: EventBus) : Plug
             PlayerInterfaceUpdates.updateCombatTab(player)
         }
     }
+
+    private fun replaceWorn(player: Player, slot: Int, stage: BarrowsStage): Boolean =
+        player
+            .invTransaction(player.worn) {
+                val worn = select(player.worn)
+                delete {
+                    from = worn
+                    obj = stage.type.id
+                    strictCount = 1
+                    strictSlot = slot
+                }
+                insert {
+                    into = worn
+                    obj = stage.next.id
+                    strictCount = 1
+                    strictSlot = slot
+                }
+            }
+            .success
 
     private companion object {
         const val WEAR_INTERVAL = 90
