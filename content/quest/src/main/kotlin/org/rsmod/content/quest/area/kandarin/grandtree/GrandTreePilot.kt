@@ -220,6 +220,7 @@ constructor(
         if (!jogre.isSlotAssigned || jogre.interaction != null) return
         val inSight = target.isSlotAssigned && jogre.isWithinDistance(target, JOGRE_SIGHT)
         if (ticks == 0 || !inSight) {
+            jogre.abortRoute()
             jogre.resetMode()
             return
         }
