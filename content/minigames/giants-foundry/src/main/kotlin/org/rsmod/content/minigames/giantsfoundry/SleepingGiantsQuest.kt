@@ -666,6 +666,14 @@ class SleepingGiantsQuest @Inject constructor(private val room: SleepingGiantsRo
     }
 
     private suspend fun ProtectedAccess.searchCrate() {
+        // UNVERIFIED: that the crate gives this reply too. It is known from the other tools.
+        if (
+            player.makingQuestSword() &&
+                player.sleepingGiantsTutorial < SleepingGiants.TUTORIAL_CRATE_SHOWN
+        ) {
+            startDialogue { kovacFirst() }
+            return
+        }
         startDialogue {
             lineByLine("You rummage through the box...", "You find a bunch of metal bars and old weapons!") {
                 mesbox(it)

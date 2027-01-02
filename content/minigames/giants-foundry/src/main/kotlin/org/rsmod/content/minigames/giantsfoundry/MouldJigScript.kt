@@ -30,12 +30,7 @@ class MouldJigScript @Inject constructor() : PluginScript() {
             player.makingQuestSword() &&
                 player.sleepingGiantsTutorial < SleepingGiants.TUTORIAL_CRUCIBLE_FULL
         ) {
-            startDialogue {
-                chatPlayer(
-                    quiz,
-                    "Maybe I should talk with Kovac first before messing around with anything.",
-                )
-            }
+            startDialogue { kovacFirst() }
             return
         }
         if (player.commissionWord1 == 0) {
