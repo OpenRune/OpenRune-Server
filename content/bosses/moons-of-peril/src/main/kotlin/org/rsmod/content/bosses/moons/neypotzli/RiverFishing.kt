@@ -6,6 +6,7 @@ import jakarta.inject.Inject
 import java.util.IdentityHashMap
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onApLoc1
@@ -144,8 +145,10 @@ constructor(
             invAdd(inv, "obj.bream_fish_raw", if (extra) 2 else 1)
             soundSynth(CATCH_SYNTHS[random.of(0, CATCH_SYNTHS.lastIndex)])
             if (extra) {
+                TrainingXpSource.note(player, "fishing:bream")
                 statAdvance("stat.fishing", neypotzliXp(statBase("stat.fishing"), TWO_BREAM_XP))
             } else {
+                TrainingXpSource.note(player, "fishing:bream")
                 statAdvance("stat.fishing", BREAM_XP)
             }
             if (inv.freeSpace() == 0) {

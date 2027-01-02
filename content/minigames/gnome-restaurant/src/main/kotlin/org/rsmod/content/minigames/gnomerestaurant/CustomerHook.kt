@@ -8,6 +8,7 @@ import org.rsmod.api.player.events.LootSource
 import org.rsmod.api.player.hook.PlayerNpcOpHook
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.table.GnomeRestaurantCustomersRow
 import org.rsmod.api.table.GnomeRestaurantOrdersRow
 import org.rsmod.content.drops.LootDelivery
@@ -85,6 +86,7 @@ constructor(
     ): Tip? {
         val drops = DeliveryTips.roll(player, customer)
         deliveries.finish(player)
+        TrainingXpSource.note(access.player, "cooking:gnome_restaurant")
         access.statAdvance("stat.cooking", order.xp.toDouble())
         if (customer.hard) {
             player.hardDeliveries++

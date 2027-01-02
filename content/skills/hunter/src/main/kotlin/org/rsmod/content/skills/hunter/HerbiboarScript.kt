@@ -14,6 +14,7 @@ import org.rsmod.api.droptable.rollCount
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
@@ -130,6 +131,7 @@ constructor(
             VarPlayerIntMapSetter.set(player, ENDS, leg.endTunnel)
             return
         }
+        noteHunterXp(HERBIBOAR)
         statAdvance(HUNTER, INSPECT_XP)
         rollFossil()
         if (!continueFrom(player, leg)) confuse()
@@ -162,6 +164,7 @@ constructor(
         // UNVERIFIED: this message (recorded in Leagues V only).
         mes("You stun the creature.")
         reset(player)
+        noteHunterXp(HERBIBOAR)
         statAdvance(HUNTER, tunnelXp(statBase(HUNTER)).toDouble())
     }
 
@@ -221,7 +224,10 @@ constructor(
         }
         // UNVERIFIED: a harvest registers, each herb on its own, with a bird snare's type (guess).
         lootTracker.track(player, ROW.lootSource, herbs)
-        if (count > 1) statAdvance(HERBLORE, HERB_XP * (count - 1))
+        if (count > 1) {
+            TrainingXpSource.note(player, "herblore:herbiboar")
+            statAdvance(HERBLORE, HERB_XP * (count - 1))
+        }
     }
 
     private fun ProtectedAccess.hornDoubles(): Boolean {

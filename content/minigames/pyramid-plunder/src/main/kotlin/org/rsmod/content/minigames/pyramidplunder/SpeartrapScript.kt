@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import jakarta.inject.Inject
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpLoc1
@@ -57,6 +58,7 @@ constructor(
         soundSynth("synth.disarm_trap")
         cross(trap)
         player.speartrapArmed = false
+        TrainingXpSource.note(player, "thieving:pyramid_speartrap")
         statAdvance(THIEVING, TRAP_XP)
     }
 

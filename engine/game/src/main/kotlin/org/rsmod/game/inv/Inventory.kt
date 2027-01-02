@@ -74,13 +74,14 @@ public class Inventory(public val type: InventoryServerType, public val objs: Ar
         objs.mapNotNull { if (it != null && predicate(it)) it else null }
 
     public fun fillNulls() {
+        val removed = ArrayList<InvObj>()
         for (i in objs.indices) {
-            if (objs[i] == null) {
-                continue
-            }
+            val previous = objs[i] ?: continue
             objs[i] = null
             modifiedSlots.set(i)
+            removed += previous
         }
+        notifyCleared(removed)
     }
 
     public fun hasModifiedSlots(): Boolean = !modifiedSlots.isEmpty
@@ -95,8 +96,32 @@ public class Inventory(public val type: InventoryServerType, public val objs: Ar
     public operator fun get(slot: Int): InvObj? = objs.getOrNull(slot)
 
     public operator fun set(slot: Int, obj: InvObj?) {
+        val previous = objs[slot]
         objs[slot] = obj
         modifiedSlots.set(slot)
+        notifyVarsChanged(previous, obj)
+    }
+
+    private fun notifyCleared(removed: List<InvObj>) {
+        if (removed.isEmpty() || InventoryMutationObserverHolder.suppressed) {
+            return
+        }
+        val player = owner ?: return
+        InventoryMutationObserverHolder.instance?.onCleared(player, this, removed)
+    }
+
+    private fun notifyVarsChanged(previous: InvObj?, next: InvObj?) {
+        if (previous == null || next == null) {
+            return
+        }
+        if (previous.id != next.id || previous.count != next.count || previous.vars == next.vars) {
+            return
+        }
+        if (InventoryMutationObserverHolder.suppressed) {
+            return
+        }
+        val player = owner ?: return
+        InventoryMutationObserverHolder.instance?.onVarsChanged(player, this, next, previous.vars)
     }
 
     public operator fun contains(type: String): Boolean {

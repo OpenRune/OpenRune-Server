@@ -39,6 +39,7 @@ import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.repo.loc.LocRepository
@@ -488,6 +489,7 @@ constructor(
         anim(VAT_FILL_SEQ)
         mes(VAT_COLLECT_MESSAGE)
         invAdd(inv, POISON_ITEM, POISONS_PER_BATCH)
+        TrainingXpSource.note(player, "herblore:duke_poison")
         statAdvance("stat.herblore", POISON_HERBLORE_XP)
         locRepo.change(state.loc, VAT_CHECK_LOC, Int.MAX_VALUE)
     }

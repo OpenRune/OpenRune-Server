@@ -7,6 +7,7 @@ import jakarta.inject.Singleton
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.script.onOpLoc1
@@ -61,6 +62,7 @@ constructor(
         }
         if (!award.success) return false
         VarPlayerIntMapSetter.set(player, TREE, art - 1)
+        TrainingXpSource.note(player, "farming:white_tree")
         player.statAdvance(STAT_FARMING, HARVEST_XP * xpMods.get(player, STAT_FARMING))
         player.softTimer(TIMER, FarmingClock.ticksUntilNext(player, REGROW_MINUTES, millis))
         return true

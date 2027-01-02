@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
+import org.rsmod.api.analytics.ClueTrailTracker
 import org.rsmod.api.invtx.invClear
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -32,6 +33,7 @@ constructor(private val objRepo: ObjRepository, private val marketPrices: Market
         val completedVarp = TrailTiers.varp(tier.completedVarp)
         val completed = player.vars[completedVarp] + 1
         VarPlayerIntMapSetter.set(player, completedVarp, completed)
+        ClueTrailTracker.completed(player, tier.difficulty, completed)
 
         val rewards = rollRewards(tier) + tertiaryRewards(player, tier, completed)
         val masterClue = masterClueReward(tier)

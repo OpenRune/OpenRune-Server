@@ -3,6 +3,7 @@ package org.rsmod.content.areas.city.varrock.museum
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.game.entity.Npc
 import org.rsmod.plugin.scripts.PluginScript
@@ -91,7 +92,9 @@ class OrlandoSmith @Inject constructor() : PluginScript() {
             "Right, I'll have a chat to me boss over there and let him know you've helped me out.",
         )
         player.nathisRewardGiven = true
+        TrainingXpSource.note(access.player, "museum_quiz")
         access.statAdvance("stat.slayer", REWARD_XP)
+        TrainingXpSource.note(access.player, "museum_quiz")
         access.statAdvance("stat.hunter", REWARD_XP)
         access.mes("You have gained 1000xp in Slayer and Hunter.")
         chatNpc(

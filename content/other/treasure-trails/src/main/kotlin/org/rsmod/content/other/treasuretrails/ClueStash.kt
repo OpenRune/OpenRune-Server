@@ -11,6 +11,7 @@ import org.rsmod.api.enums.TrailEnums.trail_stash_units
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.worn.WornUnequipResult
 import org.rsmod.api.table.TrailTierRow
@@ -106,6 +107,7 @@ object ClueStash {
             }
         if (result.failure || built(player, loc)) return
         VarPlayerIntMapSetter.set(player, builtVarbit(loc), 1)
+        TrainingXpSource.note(player, "construction:stash")
         statAdvance(CONSTRUCTION, tier.stashXp.toDouble())
         mes("You build a STASH unit.")
     }

@@ -13,6 +13,7 @@ import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.random.GameRandom
@@ -255,6 +256,7 @@ constructor(
         withLampSkill(LAMP_TITLE) { stat ->
             if (invDel(inv, LAMP).failure) return@withLampSkill
             player.lampUsed = 1
+            TrainingXpSource.note(player, "lamp")
             statAdvance(stat, LAMP_XP)
             mes("Your wish has been granted!")
         }

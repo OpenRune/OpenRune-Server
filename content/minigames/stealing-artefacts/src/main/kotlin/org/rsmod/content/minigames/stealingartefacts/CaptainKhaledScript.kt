@@ -3,6 +3,7 @@ package org.rsmod.content.minigames.stealingartefacts
 import jakarta.inject.Inject
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpc1
@@ -146,6 +147,7 @@ class CaptainKhaledScript @Inject constructor(private val objRepo: ObjRepository
         // TODO(content): [diary:kourend] Deliver an artefact to Captain Khaled.
         player.invAddOrDrop(objRepo, "obj.coins", access.random.of(COINS))
         // UNVERIFIED: the wiki does not say whether a boosted level counts.
+        TrainingXpSource.note(access.player, "thieving:artefact_delivery")
         access.statAdvance(THIEVING, DELIVERY_XP * player.statBase(THIEVING))
     }
 

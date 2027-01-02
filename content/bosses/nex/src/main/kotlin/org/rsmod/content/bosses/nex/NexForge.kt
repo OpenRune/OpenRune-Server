@@ -8,6 +8,7 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.hook.AnvilOpHook
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statBase
@@ -174,6 +175,7 @@ class NexAnvil : AnvilOpHook {
             mes("You require more inventory space to do that.")
             return
         }
+        TrainingXpSource.note(player, "smithing:nex_repair")
         statAdvance("stat.smithing", NexForgeData.REPAIR_XP)
         objbox(
             repair.repaired,

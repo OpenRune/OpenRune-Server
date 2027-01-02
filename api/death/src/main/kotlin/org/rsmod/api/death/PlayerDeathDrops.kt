@@ -176,17 +176,21 @@ constructor(
             retrieval?.store(player, lost) ?: storeInGrave(player, coords, handling, lost)
         val dropAt = handling.dropCoords ?: coords
 
-        val kept =
-            if (result.kept.size > player.inv.size) {
-                retainWornOverflow(player.worn, result.kept, player.inv.size)
-            } else {
-                player.worn.fillNulls()
-                result.kept
+        val before = DeathInventoryNet.snapshot(player)
+        DeathInventoryNet.unobserved {
+            val restored =
+                if (result.kept.size > player.inv.size) {
+                    retainWornOverflow(player.worn, result.kept, player.inv.size)
+                } else {
+                    player.worn.fillNulls()
+                    result.kept
+                }
+            player.inv.fillNulls()
+            for (slot in 0 until minOf(restored.size, player.inv.size)) {
+                player.inv[slot] = restored[slot]
             }
-        player.inv.fillNulls()
-        for (slot in 0 until minOf(kept.size, player.inv.size)) {
-            player.inv[slot] = kept[slot]
         }
+        DeathInventoryNet.publishNet(player, before)
 
         for (item in result.supplyPile) {
             dropItem(player, item, dropAt, handling, player, reveal = Int.MAX_VALUE)
@@ -199,6 +203,13 @@ constructor(
         if (handling.untradeableHandling == UntradeableHandling.COINS && result.coinsForKiller > 0) {
             val count = result.coinsForKiller.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             dropItem(player, InvObj(COINS_OBJ, count), dropAt, handling, handling.dropReceiver)
+        }
+
+        DeathLossTracker.lost(player, result.deleted, "deleted")
+        DeathLossTracker.lost(player, result.supplyPile, "ground")
+        DeathLossTracker.lost(player, dropped, "ground")
+        if (retrieval != null || usesGrave(handling)) {
+            DeathLossTracker.lost(player, DeathLossTracker.stored(lost, dropped), "grave")
         }
     }
 

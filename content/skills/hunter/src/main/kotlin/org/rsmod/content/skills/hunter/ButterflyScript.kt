@@ -101,6 +101,7 @@ constructor(
             if (!npc.isSlotAssigned) return@add
             if (npc.respawns) npcRepo.despawn(npc, row.respawnTicks) else npcRepo.del(npc, Int.MAX_VALUE)
         }
+        noteHunterXp(npc.visType.gameval)
         statAdvance(HUNTER, row.xp.toDouble())
         // UNVERIFIED: for moths, the black warlock and a catch into a jar (guess from the other jarless butterflies)
         lootTracker.track(player, LOOT_SOURCE, listOf(row.jar.internalName to 1))
