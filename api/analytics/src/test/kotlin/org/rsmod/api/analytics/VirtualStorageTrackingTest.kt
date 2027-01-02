@@ -1,7 +1,10 @@
 package org.rsmod.api.analytics
 
+import io.mockk.mockk
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
@@ -10,8 +13,13 @@ import org.rsmod.api.inv.storage.VirtualStorage
 import org.rsmod.api.inv.storage.VirtualStorageTracking
 import org.rsmod.api.inv.storage.mutate
 import org.rsmod.api.inv.storage.virtualStorageName
+import org.rsmod.events.EventBus
+import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerVarMutationObserverHolder
+import org.rsmod.game.queue.EngineQueueCache
+import org.rsmod.plugin.scan.PluginClasspathScan
+import org.rsmod.plugin.scripts.ScriptContext
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("VirtualStorageTracker")
@@ -44,6 +52,23 @@ class VirtualStorageTrackingTest {
             mapOf(383 to 4),
             VirtualStorageTracker.snapshot(player())["fish_barrel_store"],
         )
+    }
+
+    @Test
+    fun `stores are discovered at boot and never need the scan again`() {
+        forgetDiscovery()
+        PluginClasspathScan.release()
+        val context = ScriptContext(EventBus(), CheatCommandMap(), EngineQueueCache())
+        val script = TrackingScript(mockk(), mockk(), mockk(), mockk())
+
+        with(script) { context.startup() }
+        assertTrue(PluginClasspathScan.release())
+
+        assertEquals(
+            mapOf(383 to 4),
+            VirtualStorageTracker.snapshot(player())["fish_barrel_store"],
+        )
+        assertFalse(PluginClasspathScan.release())
     }
 
     @Test
@@ -129,6 +154,12 @@ class VirtualStorageTrackingTest {
     }
 
     private fun player(): Player = Player().also { it.characterId = 1 }
+
+    private fun forgetDiscovery() {
+        val discovered = VirtualStorageTracking::class.java.getDeclaredField("discovered")
+        discovered.isAccessible = true
+        discovered.setBoolean(null, false)
+    }
 }
 
 internal object FishBarrelStore : VirtualStorage {

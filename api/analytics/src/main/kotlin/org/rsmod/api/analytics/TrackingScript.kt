@@ -56,6 +56,8 @@ constructor(
     private val activity = CycleActivity()
 
     override fun ScriptContext.startup() {
+        // Has to read the boot classpath scan before the server releases it.
+        VirtualStorageTracker.discover()
         onEvent<GameLifecycle.Startup> {
             tracking.start()
             recordItemCosts()
@@ -81,7 +83,6 @@ constructor(
                         ),
                     )
                 }
-            VirtualStorageTracker.discover()
             VirtualStorageTracker.listener =
                 VirtualStorageListener { player, store, itemId, delta, actionId ->
                     flows.invChange(
