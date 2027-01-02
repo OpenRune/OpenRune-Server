@@ -16,6 +16,7 @@ import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
+import org.rsmod.game.movement.RouteRequestPathingEntity
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -211,11 +212,21 @@ constructor(
                 .filter { it.interaction == null && !it.isWithinDistance(CRASH_SITE, 1) }
                 .minByOrNull { it.coords.chebyshevDistance(CRASH_SITE) } ?: return
         jogre.say("Ug!")
-        jogre.facePlayer(player)
-        jogre.mode = NpcMode.PlayerFollow
-        worldQueues.add(JOGRE_FOLLOW_TICKS) {
-            if (jogre.isSlotAssigned && jogre.mode == NpcMode.PlayerFollow) jogre.resetMode()
+        val target = player
+        worldQueues.add(1) { tagAlong(jogre, target, JOGRE_FOLLOW_TICKS) }
+    }
+
+    private fun tagAlong(jogre: Npc, target: Player, ticks: Int) {
+        if (!jogre.isSlotAssigned || jogre.interaction != null) return
+        val inSight = target.isSlotAssigned && jogre.isWithinDistance(target, JOGRE_SIGHT)
+        if (ticks == 0 || !inSight) {
+            jogre.resetMode()
+            return
         }
+        jogre.mode = NpcMode.None
+        jogre.facePlayer(target)
+        jogre.routeRequest = RouteRequestPathingEntity(target.avatar)
+        worldQueues.add(1) { tagAlong(jogre, target, ticks - 1) }
     }
 
     private suspend fun Dialogue.surveyWreck() {
