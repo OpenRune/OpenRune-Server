@@ -19,6 +19,14 @@ forester_initial_ticks = 102
 forester_log_ticks = 3
 forester_animation = "seq.forestry_campfire_burning_logs"
 
+[[dbrow.firemaking_raids_kindling]]
+input = "obj.raids_wood"
+statReq = ["stat.firemaking", 1]
+xp = 48
+forester_initial_ticks = 102
+forester_log_ticks = 3
+forester_animation = "seq.forestry_campfire_burning_logs"
+
 [[dbrow.firemaking_achey_tree_logs]]
 input = "obj.achey_tree_logs"
 statReq = ["stat.firemaking", 1]

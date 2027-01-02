@@ -1,0 +1,10 @@
+[[bas]]
+isServerOnly = true
+id = "bas.cox_tightrope_balance"
+readyAnim = "seq.human_walk_logbalance_ready"
+turnOnSpot = "seq.human_walk_logbalance"
+walkForward = "seq.human_walk_logbalance"
+walkBack = "seq.human_walk_logbalance"
+walkLeft = "seq.human_walk_logbalance"
+walkRight = "seq.human_walk_logbalance"
+running = "seq.human_walk_logbalance"

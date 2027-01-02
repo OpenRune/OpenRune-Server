@@ -1276,6 +1276,48 @@ effect = "dbrow.effect_cox_twisted_potion_strong"
 category = "cox_potion"
 raid_only = "chambers_of_xeric"
 
+[[dbrow.cox_antipoison_weak]]
+key = "cox_antipoison_weak"
+name = "Antipoison (-)"
+items = [
+    "obj.raids_vial_antipoison_weak_4",
+    "obj.raids_vial_antipoison_weak_3",
+    "obj.raids_vial_antipoison_weak_2",
+    "obj.raids_vial_antipoison_weak_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_antipoison"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_antipoison]]
+key = "cox_antipoison"
+name = "Antipoison"
+items = [
+    "obj.raids_vial_antipoison_4",
+    "obj.raids_vial_antipoison_3",
+    "obj.raids_vial_antipoison_2",
+    "obj.raids_vial_antipoison_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_superantipoison"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
+[[dbrow.cox_antipoison_strong]]
+key = "cox_antipoison_strong"
+name = "Antipoison (+)"
+items = [
+    "obj.raids_vial_antipoison_strong_4",
+    "obj.raids_vial_antipoison_strong_3",
+    "obj.raids_vial_antipoison_strong_2",
+    "obj.raids_vial_antipoison_strong_1",
+]
+empty = "obj.vial_empty"
+effect = "dbrow.effect_antidote_plus"
+category = "cox_potion"
+raid_only = "chambers_of_xeric"
+
 [[dbrow.toa_nectar]]
 key = "toa_nectar"
 name = "Nectar"

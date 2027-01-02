@@ -2021,3 +2021,59 @@ heal = 18
 combo = true
 eat_delay = 3
 combat_delay = 2
+
+[[dbrow.cox_fish_0]]
+items = "obj.raids_fish0_cooked"
+heal = 5
+
+[[dbrow.cox_fish_1]]
+items = "obj.raids_fish1_cooked"
+heal = 8
+
+[[dbrow.cox_fish_2]]
+items = "obj.raids_fish2_cooked"
+heal = 11
+
+[[dbrow.cox_fish_3]]
+items = "obj.raids_fish3_cooked"
+heal = 14
+
+[[dbrow.cox_fish_4]]
+items = "obj.raids_fish4_cooked"
+heal = 17
+
+[[dbrow.cox_fish_5]]
+items = "obj.raids_fish5_cooked"
+heal = 20
+
+[[dbrow.cox_fish_6]]
+items = "obj.raids_fish6_cooked"
+heal = 23
+
+[[dbrow.cox_bat_0]]
+items = "obj.raids_bat0_cooked"
+heal = 5
+
+[[dbrow.cox_bat_1]]
+items = "obj.raids_bat1_cooked"
+heal = 8
+
+[[dbrow.cox_bat_2]]
+items = "obj.raids_bat2_cooked"
+heal = 11
+
+[[dbrow.cox_bat_3]]
+items = "obj.raids_bat3_cooked"
+heal = 14
+
+[[dbrow.cox_bat_4]]
+items = "obj.raids_bat4_cooked"
+heal = 17
+
+[[dbrow.cox_bat_5]]
+items = "obj.raids_bat5_cooked"
+heal = 20
+
+[[dbrow.cox_bat_6]]
+items = "obj.raids_bat6_cooked"
+heal = 23

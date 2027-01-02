@@ -1,0 +1,9 @@
+# Wiki: items left in a raider's private storage are kept, and taken out at the storage unit on
+# Mount Quidamortem, so the private storage outlives the raid.
+
+[[inventory]]
+isServerOnly = true
+id = "inv.raids_privatestorage"
+inherit = "inv.raids_privatestorage"
+scope = "Perm"
+protect = false
