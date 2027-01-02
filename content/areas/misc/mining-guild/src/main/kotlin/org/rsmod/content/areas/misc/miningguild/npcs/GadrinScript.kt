@@ -17,10 +17,14 @@ import org.rsmod.api.player.stat.baseMiningLvl
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class GadrinScript @Inject constructor(private val musicPlayer: MusicPlayer) : PluginScript() {
+class GadrinScript
+@Inject
+constructor(private val musicPlayer: MusicPlayer, private val worldQueues: WorldQueueList) :
+    PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1("npc.mguild_capeseller") { talk(it.npc) }
     }
@@ -133,12 +137,10 @@ class GadrinScript @Inject constructor(private val musicPlayer: MusicPlayer) : P
         if (result.success) {
             player.midiSong("midi.silence")
             player.midiJingle("jingle.skillcape_jingle", lengthMillis = 11_100)
-            try {
-                chatNpc(happy, "Thanks very much, master miner.")
-            } finally {
-                // UNVERIFIED: when the music comes back.
-                musicPlayer.resume(player)
+            worldQueues.add(JINGLE_TICKS) {
+                if (player.isSlotAssigned) musicPlayer.resume(player)
             }
+            chatNpc(happy, "Thanks very much, master miner.")
         }
     }
 
@@ -152,6 +154,7 @@ class GadrinScript @Inject constructor(private val musicPlayer: MusicPlayer) : P
     private companion object {
         const val MAX_LEVEL = 99
         const val CAPE_PRICE = 99_000
+        const val JINGLE_TICKS = 18
         const val COINS = "obj.coins"
     }
 }
