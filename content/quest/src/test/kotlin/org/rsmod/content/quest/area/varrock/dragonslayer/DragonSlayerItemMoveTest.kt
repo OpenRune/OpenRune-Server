@@ -22,6 +22,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -29,7 +30,7 @@ class DragonSlayerItemMoveTest {
     @Test
     fun `wormbrain sells the piece for exactly ten thousand coins`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, 12_000)
+        player.inv.set(0, InvObj(COINS, 12_000))
 
         assertTrue(buyPiece(player))
         assertEquals(2_000, player.inv.count(COINS))
@@ -39,7 +40,7 @@ class DragonSlayerItemMoveTest {
     @Test
     fun `wormbrain keeps the piece when coins are short`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, 9_999)
+        player.inv.set(0, InvObj(COINS, 9_999))
         val before = player.inv.objs.toList()
 
         assertFalse(buyPiece(player))
@@ -50,12 +51,12 @@ class DragonSlayerItemMoveTest {
     fun `a full inventory blocks the purchase unless the coins free their slot`() {
         val player = player()
         fill(player, from = 1)
-        player.inv[0] = InvObj(COINS, 10_001)
+        player.inv.set(0, InvObj(COINS, 10_001))
         val before = player.inv.objs.toList()
         assertFalse(buyPiece(player))
         assertEquals(before, player.inv.objs.toList())
 
-        player.inv[0] = InvObj(COINS, 10_000)
+        player.inv.set(0, InvObj(COINS, 10_000))
         assertTrue(buyPiece(player))
         assertEquals(0, player.inv.count(COINS))
         assertEquals(1, player.inv.count(LOZAR))
@@ -64,9 +65,9 @@ class DragonSlayerItemMoveTest {
     @Test
     fun `each hull patch takes one plank and thirty nails, and nothing when short`() {
         val player = player()
-        player.inv[0] = InvObj(PLANK, 1)
-        player.inv[1] = InvObj(PLANK, 1)
-        player.inv[2] = InvObj(NAILS, 59)
+        player.inv.set(0, InvObj(PLANK, 1))
+        player.inv.set(1, InvObj(PLANK, 1))
+        player.inv.set(2, InvObj(NAILS, 59))
 
         assertTrue(patch(player))
         assertEquals(1, player.inv.count(PLANK))
@@ -80,8 +81,8 @@ class DragonSlayerItemMoveTest {
     @Test
     fun `repeated patches stop once the planks run out`() {
         val player = player()
-        player.inv[0] = InvObj(PLANK, 1)
-        player.inv[1] = InvObj(NAILS, 90)
+        player.inv.set(0, InvObj(PLANK, 1))
+        player.inv.set(1, InvObj(NAILS, 90))
 
         assertTrue(patch(player))
         assertFalse(patch(player))
@@ -92,13 +93,13 @@ class DragonSlayerItemMoveTest {
     @Test
     fun `the three pieces become one map and two pieces stay as they are`() {
         val player = player()
-        player.inv[0] = InvObj(MELZAR, 1)
-        player.inv[1] = InvObj(THALZAR, 1)
+        player.inv.set(0, InvObj(MELZAR, 1))
+        player.inv.set(1, InvObj(THALZAR, 1))
         val partial = player.inv.objs.toList()
         assertFalse(combine(player))
         assertEquals(partial, player.inv.objs.toList())
 
-        player.inv[2] = InvObj(LOZAR, 1)
+        player.inv.set(2, InvObj(LOZAR, 1))
         assertTrue(combine(player))
         assertEquals(1, player.inv.count(MAP))
         listOf(MELZAR, THALZAR, LOZAR).forEach { assertEquals(0, player.inv.count(it)) }
@@ -109,8 +110,8 @@ class DragonSlayerItemMoveTest {
     @Test
     fun `the sawmill swaps logs and coins for planks and counts them`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, 1_000)
-        repeat(3) { player.inv[1 + it] = InvObj(LOGS, 1) }
+        player.inv.set(0, InvObj(COINS, 1_000))
+        repeat(3) { player.inv.set(1 + it, InvObj(LOGS, 1))}
 
         assertTrue(player.makeQuestPlanks(3))
         assertEquals(3, player.inv.count(PLANK))
@@ -123,21 +124,21 @@ class DragonSlayerItemMoveTest {
     fun `the sawmill never passes nine planks and takes nothing when coins are short`() {
         val player = player()
         player.planksMade = 8
-        player.inv[0] = InvObj(COINS, 1_000)
-        repeat(2) { player.inv[1 + it] = InvObj(LOGS, 1) }
+        player.inv.set(0, InvObj(COINS, 1_000))
+        repeat(2) { player.inv.set(1 + it, InvObj(LOGS, 1))}
         val before = player.inv.objs.toList()
 
         assertFalse(player.makeQuestPlanks(2))
         assertEquals(before, player.inv.objs.toList())
         assertEquals(8, player.planksMade)
 
-        player.inv[0] = InvObj(COINS, 99)
+        player.inv.set(0, InvObj(COINS, 99))
         val poor = player.inv.objs.toList()
         assertFalse(player.makeQuestPlanks(1))
         assertEquals(poor, player.inv.objs.toList())
         assertEquals(8, player.planksMade)
 
-        player.inv[0] = InvObj(COINS, 100)
+        player.inv.set(0, InvObj(COINS, 100))
         assertTrue(player.makeQuestPlanks(1))
         assertEquals(9, player.planksMade)
         assertFalse(player.makeQuestPlanks(1))
@@ -169,7 +170,7 @@ class DragonSlayerItemMoveTest {
     fun `a banked maze key counts as owned`() {
         val player = player()
         val bank = player.invMap.getOrPut("inv.bank")
-        bank[0] = InvObj(MAZE_KEY, 1)
+        bank.set(0, InvObj(MAZE_KEY, 1))
 
         assertEquals(MazeKeyGrant.AlreadyOwned, player.grantMazeKey())
         assertEquals(0, player.inv.count(MAZE_KEY))
@@ -189,7 +190,7 @@ class DragonSlayerItemMoveTest {
         )
 
     private fun fill(player: Player, from: Int) {
-        for (slot in from until 28) player.inv[slot] = InvObj("obj.black_bead", 1)
+        for (slot in from until 28) player.inv.set(slot, InvObj("obj.black_bead", 1))
     }
 
     @OptIn(InternalApi::class)

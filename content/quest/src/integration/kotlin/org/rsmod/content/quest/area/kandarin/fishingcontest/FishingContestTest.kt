@@ -37,6 +37,7 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.ui.UserInterface
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class FishingContestTest {
@@ -173,7 +174,7 @@ class FishingContestTest {
         get() = !isAccessProtected && CONTINUE_BUTTONS.keys.none { ui.containsModal(it) }
 
     private fun Player.carry(vararg items: Pair<String, Int>) {
-        items.forEachIndexed { slot, (item, count) -> inv[slot] = InvObj(item, count) }
+        items.forEachIndexed { slot, (item, count) -> inv.set(slot, InvObj(item, count))}
     }
 
     private fun GameTestScope.bonzo(): Npc = spawn("npc.bonzo", CoordGrid(2641, 3437, 0))

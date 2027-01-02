@@ -24,6 +24,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Isolated
 class PortalPaymentTest {
@@ -57,8 +58,8 @@ class PortalPaymentTest {
     @Test
     fun `bank notes pay for items that do not stack`() {
         val note = ServerCacheManager.getItem(BASALT)!!.certlink
-        backpack[0] = InvObj(BASALT)
-        backpack[1] = InvObj(ServerCacheManager.getItem(note)!!.internalName, 99)
+        backpack.set(0, InvObj(BASALT))
+        backpack.set(1, InvObj(ServerCacheManager.getItem(note)!!.internalName, 99))
 
         val cost = portalPayment(backpack, needs(BASALT to 100), COMBOS)!!
         assertTrue(takeAll(player, backpack, cost))
@@ -124,7 +125,7 @@ class PortalPaymentTest {
 
     private fun hold(vararg objs: Pair<String, Int>) {
         for (slot in backpack.indices) {
-            backpack[slot] = objs.getOrNull(slot)?.let { (obj, count) -> InvObj(obj, count) }
+            backpack.set(slot, objs.getOrNull(slot)?.let { (obj, count) -> InvObj(obj, count) })
         }
     }
 

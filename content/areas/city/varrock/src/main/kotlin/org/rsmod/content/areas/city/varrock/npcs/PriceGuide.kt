@@ -13,6 +13,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 /** The market price lists shown by the Grand Exchange's pricing experts. */
 class PriceGuide @Inject constructor(private val marketPrices: MarketPrices) {
@@ -21,7 +22,7 @@ class PriceGuide @Inject constructor(private val marketPrices: MarketPrices) {
         val list = Inventory(goods)
         list.type.stock.forEachIndexed { slot, stock ->
             val type = ServerCacheManager.getItem(stock.obj) ?: error("No obj ${stock.obj}")
-            list[slot] = InvObj(type, marketPrices[type] ?: type.cost)
+            list.set(slot, InvObj(type, marketPrices[type] ?: type.cost))
         }
         UpdateInventory.updateInvFull(player, list)
         ifOpenMainModal("interface.ge_pricelist")

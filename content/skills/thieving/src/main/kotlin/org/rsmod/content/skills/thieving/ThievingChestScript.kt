@@ -11,6 +11,7 @@ import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onOpLoc1
@@ -89,6 +90,7 @@ constructor(
         val loot = takeLoot(loc, chest, table) ?: return
         anim(OPEN_CHEST_SEQ)
         mes(lootMessage(chest, loot), ChatType.Spam)
+        TrainingXpSource.note(player, "thieving:chest:${loc.internalName}")
         statAdvance(THIEVING, chest.experience)
         alertGuards(chest)
         val teleport = chest.teleport
@@ -116,6 +118,7 @@ constructor(
         val loot = takeLoot(loc, chest, table) ?: return
         anim(LOCKED_CHEST_SEQ)
         mes(lootMessage(chest, loot), ChatType.Spam)
+        TrainingXpSource.note(player, "thieving:chest:${loc.internalName}")
         statAdvance(THIEVING, chest.experience)
         emptyChest(loc, chest)
     }
@@ -146,6 +149,7 @@ constructor(
         takeLoot(loc, chest, table) ?: return
         anim(OPEN_CHEST_SEQ)
         mes("You steal some loot from the chest.", ChatType.Spam)
+        TrainingXpSource.note(player, "thieving:chest:${loc.internalName}")
         statAdvance(THIEVING, chest.experience)
         soundSynth(CHEST_CLOSE_SYNTH, delay = CHEST_CLOSE_SYNTH_DELAY)
         locRepo.change(loc, chest.openLoc.internalName, chest.respawnTicks)

@@ -3,6 +3,7 @@ package org.rsmod.content.skills.cooking.gnome
 import dev.openrune.definition.type.widget.IfEvent
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.cookingLvl
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpHeld1
@@ -60,6 +61,7 @@ class GnomeMenuEvents @Inject constructor(private val xpMods: XpModifiers) : Plu
         ifClose()
         if (!craftInSlot(slot, result, recipe.ingredients.usedUp())) return
         val xp = bases[menu]?.prepareXp ?: MIX_XP
+        TrainingXpSource.note(player, "cooking:${result.internalName}")
         statAdvance("stat.cooking", xp * xpMods.get(player, "stat.cooking"))
         mesbox(cocktail?.mixedText ?: dish?.preparedText ?: return)
     }

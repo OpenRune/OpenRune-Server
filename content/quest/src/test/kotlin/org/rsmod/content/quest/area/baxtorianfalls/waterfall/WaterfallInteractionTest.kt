@@ -93,6 +93,7 @@ import org.rsmod.game.region.RegionListWorldEntity
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -144,7 +145,7 @@ class WaterfallInteractionTest {
         f.finish()
         assertEquals(1, f.total(PEBBLE))
 
-        f.player.inv[f.player.inv.indexOfFirst { it?.id == PEBBLE.asRSCM() }] = null
+        f.player.inv.set(f.player.inv.indexOfFirst { it?.id == PEBBLE.asRSCM() }, null)
         f.talk(GOLRIE_NPC)
         f.finish()
         assertEquals(1, f.total(PEBBLE))
@@ -200,13 +201,13 @@ class WaterfallInteractionTest {
         f.finish()
         assertEquals(1, f.total(URN_FULL))
 
-        f.player.inv[f.player.inv.indexOfFirst { it?.id == AMULET.asRSCM() }] = null
+        f.player.inv.set(f.player.inv.indexOfFirst { it?.id == AMULET.asRSCM() }, null)
         f.loc(CHEST_OPEN, CHEST_COORDS)
         f.finish()
         assertEquals(1, f.total(AMULET))
 
         val worn = Fixture(ENTERED_FALLS)
-        worn.player.worn[2] = InvObj(AMULET, 1)
+        worn.player.worn.set(2, InvObj(AMULET, 1))
         worn.loc(CHEST_OPEN, CHEST_COORDS)
         worn.finish()
         assertEquals(0, worn.total(AMULET))
@@ -263,7 +264,7 @@ class WaterfallInteractionTest {
         val worn = Fixture(READ_BOOK)
         worn.player.coords = TOMBSTONE_BANK
         worn.give(PEBBLE)
-        worn.player.worn[3] = InvObj("obj.bronze_sword", 1)
+        worn.player.worn.set(3, InvObj("obj.bronze_sword", 1))
         worn.useOnLoc(TOMBSTONE, TOMBSTONE_COORDS, PEBBLE)
         worn.finish()
         assertEquals(TOMBSTONE_BANK, worn.player.coords)
@@ -274,7 +275,7 @@ class WaterfallInteractionTest {
         peaceful.give("obj.swordfish")
         peaceful.give("obj.coins", 100)
         peaceful.give("obj.tome_of_fire")
-        peaceful.player.worn[1] = InvObj("obj.graceful_cape", 1)
+        peaceful.player.worn.set(1, InvObj("obj.graceful_cape", 1))
         peaceful.useOnLoc(TOMBSTONE, TOMBSTONE_COORDS, PEBBLE)
         peaceful.finish()
         assertEquals(WaterfallCoords.TOMB_ENTRY, peaceful.player.coords)
@@ -443,7 +444,7 @@ class WaterfallInteractionTest {
         assertEquals(0, f.total(URN_FULL))
         assertEquals(0, f.ground("obj.diamond") + f.ground("obj.gold_bar") + f.ground("obj.mithril_seed"))
 
-        f.player.inv[f.player.inv.indexOfFirst { it.isType("obj.logs") }] = null
+        f.player.inv.set(f.player.inv.indexOfFirst { it.isType("obj.logs") }, null)
         f.give(URN_FULL)
         f.useOnLoc(CHALICE, CHALICE_COORDS, URN_FULL)
         f.finish()
@@ -567,9 +568,9 @@ class WaterfallInteractionTest {
         fun give(obj: String, count: Int = 1) {
             val type = checkNotNull(ServerCacheManager.getItem(obj))
             if (type.stackable) {
-                player.inv[freeSlot()] = InvObj(obj, count)
+                player.inv.set(freeSlot(), InvObj(obj, count))
             } else {
-                repeat(count) { player.inv[freeSlot()] = InvObj(obj, 1) }
+                repeat(count) { player.inv.set(freeSlot(), InvObj(obj, 1))}
             }
         }
 
@@ -580,7 +581,7 @@ class WaterfallInteractionTest {
                     if (left > 0) {
                         left--
                     } else {
-                        player.inv[slot] = InvObj("obj.logs", 1)
+                        player.inv.set(slot, InvObj("obj.logs", 1))
                     }
                 }
             }

@@ -47,6 +47,7 @@ import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class FightCavesItemsTest {
@@ -113,8 +114,8 @@ class FightCavesItemsTest {
     @Test
     fun GameTestState.`a winning gamble takes exactly one cape for one pet`() =
         runExchangeTest { master ->
-            player.inv[0] = InvObj(FightCaves.FIRE_CAPE)
-            player.inv[1] = InvObj(FightCaves.FIRE_CAPE)
+            player.inv.set(0, InvObj(FightCaves.FIRE_CAPE))
+            player.inv.set(1, InvObj(FightCaves.FIRE_CAPE))
             random.next = 0
 
             talk(master, listOf(GAMBLE, SACRIFICE))
@@ -126,9 +127,9 @@ class FightCavesItemsTest {
     @Test
     fun GameTestState.`a pet gained mid-conversation keeps the cape`() =
         runExchangeTest { master ->
-            player.inv[0] = InvObj(FightCaves.FIRE_CAPE)
+            player.inv.set(0, InvObj(FightCaves.FIRE_CAPE))
 
-            talk(master, listOf(GAMBLE, SACRIFICE)) { player.inv[1] = InvObj("obj.jad_pet") }
+            talk(master, listOf(GAMBLE, SACRIFICE)) { player.inv.set(1, InvObj("obj.jad_pet"))}
 
             assertEquals(1, player.inv.count(FightCaves.FIRE_CAPE))
             assertEquals(1, player.inv.count("obj.jad_pet"))
@@ -145,7 +146,7 @@ class FightCavesItemsTest {
                 )
             for (choices in backOuts) {
                 player.clearInv()
-                player.inv[0] = InvObj(FightCaves.FIRE_CAPE)
+                player.inv.set(0, InvObj(FightCaves.FIRE_CAPE))
                 talk(master, choices)
 
                 assertEquals(1, player.inv.count(FightCaves.FIRE_CAPE))
@@ -158,7 +159,7 @@ class FightCavesItemsTest {
         runExchangeTest { master ->
             for (choices in listOf(listOf(SELL, EXCHANGE), listOf(GAMBLE, SACRIFICE))) {
                 player.clearInv()
-                player.inv[0] = InvObj(FightCaves.FIRE_CAPE)
+                player.inv.set(0, InvObj(FightCaves.FIRE_CAPE))
                 talk(master, choices) { player.clearInv() }
 
                 assertEquals(0, player.inv.count(FightCaves.TOKKUL))
@@ -169,8 +170,8 @@ class FightCavesItemsTest {
     @Test
     fun GameTestState.`selling a cape takes one and pays once`() =
         runExchangeTest { master ->
-            player.inv[0] = InvObj(FightCaves.FIRE_CAPE)
-            player.inv[1] = InvObj(FightCaves.FIRE_CAPE)
+            player.inv.set(0, InvObj(FightCaves.FIRE_CAPE))
+            player.inv.set(1, InvObj(FightCaves.FIRE_CAPE))
 
             talk(master, listOf(SELL, EXCHANGE))
 
@@ -192,7 +193,7 @@ class FightCavesItemsTest {
         val restored =
             registerPlayer(player = Player().apply { vars.backing.putAll(save.account.varps) })
         for ((slot, obj, count) in savedInventory(save)) {
-            restored.inv[slot] = InvObj(obj, count)
+            restored.inv.set(slot, InvObj(obj, count))
         }
         eventBus.publish(SessionStateEvent.Login(restored))
         advance(10)

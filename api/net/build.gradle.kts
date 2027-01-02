@@ -24,6 +24,7 @@ dependencies {
     implementation(libs.netty.transport)
     implementation(libs.rsprot.api)
     implementation(libs.rsprot.shared)
+    implementation(projects.api.analytics)
     implementation(projects.api.account)
     implementation(projects.api.db)
     implementation(projects.api.dbGateway)
@@ -57,6 +58,7 @@ dependencies {
     integrationImplementation(projects.api.account)
     integrationImplementation(projects.api.db)
     integrationImplementation(projects.api.invPlugin)
+    integrationImplementation(projects.api.invtx)
     integrationImplementation(projects.api.realm)
     integrationImplementation(projects.api.registry)
 }

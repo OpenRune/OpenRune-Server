@@ -2,6 +2,7 @@ package org.rsmod.content.minigames.giantsfoundry
 
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.table.QuestRow
 import org.rsmod.game.entity.Player
 
@@ -51,4 +52,11 @@ internal fun Player.advanceTutorial(value: Int) {
     if (sleepingGiantsTutorial < value) {
         sleepingGiantsTutorial = value
     }
+}
+
+internal suspend fun Dialogue.kovacFirst() {
+    chatPlayer(
+        quiz,
+        "Maybe I should talk with Kovac first before messing around with anything.",
+    )
 }

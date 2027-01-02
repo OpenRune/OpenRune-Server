@@ -10,6 +10,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 class DusuriShopTest {
     @Test
@@ -19,8 +20,8 @@ class DusuriShopTest {
             val dusuri = spawnNpc(CoordGrid(3022, 3342, 0), type)
             player.teleport(dusuri.coords.translateZ(-1))
             player.fillInv()
-            player.inv[0] = InvObj(RING)
-            player.inv[1] = InvObj(FOREIGN_PACK)
+            player.inv.set(0, InvObj(RING))
+            player.inv.set(1, InvObj(FOREIGN_PACK))
             player.opNpc3(dusuri)
             advanceUntil({ player.ui.containsModal("interface.shopmain") }, timeoutTicks = 5)
             val stock = checkNotNull(player.openedShop).inv

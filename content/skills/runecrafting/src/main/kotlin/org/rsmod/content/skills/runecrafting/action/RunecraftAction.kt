@@ -13,6 +13,7 @@ import org.rsmod.api.player.skilling.consumeSkillingInputs
 import org.rsmod.api.player.stat.baseRunecraftingLvl
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.ComboruneRecipeRow
+import org.rsmod.api.table.SkillFeaturesRow
 import org.rsmod.api.table.runecrafting.RunecraftingRunesRow
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch
 import org.rsmod.content.skills.runecrafting.items.BindingNecklace.consumeChargeAfterCombo
@@ -30,6 +31,7 @@ object RunecraftAction {
     private const val DAEYALT_ESSENCE = EssencePouch.DAEYALT_ESSENCE
     private const val GUARDIAN_ESSENCE = EssencePouch.GUARDIAN_ESSENCE
     private const val DARK_ESSENCE = EssencePouch.DARK_ESSENCE_FRAGMENT
+    private const val SUNFIRE_RUNE = "obj.sunfirerune"
     private const val DAEYALT_XP_MULTIPLIER = 1.5
     private const val OURANIA_XP_MULTIPLIER = 1.7
     private const val CORE_RUNE_MULTIPLIER = 11
@@ -71,7 +73,7 @@ object RunecraftAction {
         val acceptsDaeyalt = PURE_ESSENCE in validEssence
         val daeyaltEssCount =
             if (acceptsDaeyalt) {
-                inv.physicalCount(DAEYALT_ESSENCE)
+                minOf(inv.physicalCount(DAEYALT_ESSENCE), essenceLimit(rune))
             } else {
                 0
             }
@@ -118,20 +120,17 @@ object RunecraftAction {
         validEssence: Set<String>,
         ouraniaAltar: Boolean,
     ) {
-        val runeEssCount = if (RUNE_ESSENCE in validEssence) inv.physicalCount(RUNE_ESSENCE) else 0
-        val pureEssCount = if (PURE_ESSENCE in validEssence) inv.physicalCount(PURE_ESSENCE) else 0
-        val guardianEssCount =
-            if (PURE_ESSENCE in validEssence) {
-                inv.physicalCount(GUARDIAN_ESSENCE)
-            } else {
-                0
-            }
-        val darkEssCount =
-            if (DARK_ESSENCE in validEssence) {
-                inv.physicalCount(DARK_ESSENCE)
-            } else {
-                0
-            }
+        var limit = essenceLimit(rune)
+        fun essenceToUse(essence: String, accepted: Boolean): Int {
+            val count = if (accepted) minOf(inv.physicalCount(essence), limit) else 0
+            limit -= count
+            return count
+        }
+
+        val pureEssCount = essenceToUse(PURE_ESSENCE, PURE_ESSENCE in validEssence)
+        val guardianEssCount = essenceToUse(GUARDIAN_ESSENCE, PURE_ESSENCE in validEssence)
+        val darkEssCount = essenceToUse(DARK_ESSENCE, DARK_ESSENCE in validEssence)
+        val runeEssCount = essenceToUse(RUNE_ESSENCE, RUNE_ESSENCE in validEssence)
         val totalEssence = runeEssCount + pureEssCount + guardianEssCount + darkEssCount
         if (totalEssence <= 0) {
             return
@@ -170,6 +169,10 @@ object RunecraftAction {
         )
     }
 
+    /** Every essence takes one of each reagent, and a craft stops with the first that runs out. */
+    private fun ProtectedAccess.essenceLimit(rune: RunecraftingRunesRow): Int =
+        rune.reagents.minOfOrNull { inv.physicalCount(it.internalName) } ?: Int.MAX_VALUE
+
     private fun ProtectedAccess.finishEssenceCraft(
         rune: RunecraftingRunesRow,
         inputs: List<SkillingInput>,
@@ -179,18 +182,26 @@ object RunecraftAction {
         producedRunes: Int,
     ) {
         val essenceCount = inputs.sumOf { it.count }
+        val output = rune.output.internalName
         val extract = rune.extract.internalName
-        val usedExtracts = minOf(essenceCount, inv.count(extract))
+        val extractsPerEssence =
+            if (output == SUNFIRE_RUNE) {
+                getBonusMultiplier(output, player.baseRunecraftingLvl).toInt()
+            } else {
+                1
+            }
+        val usedExtracts = minOf(essenceCount * extractsPerEssence, inv.count(extract))
         var totalRunes = producedRunes
+        val ingredients =
+            inputs + rune.reagents.map { SkillingInput(it.internalName, essenceCount) }
         val craftInputs =
             if (usedExtracts > 0) {
                 totalRunes += usedExtracts * NamedEnums.runecrafting_extract_bonus.getValue(rune.extract)
-                inputs + SkillingInput(extract, usedExtracts)
+                ingredients + SkillingInput(extract, usedExtracts)
             } else {
-                inputs
+                ingredients
             }
 
-        val output = rune.output.internalName
         val source = SkillingProductSource.Runecrafting(rune, ouraniaAltar)
         if (!awardRunecraftProduct(output, totalRunes, xp, xpMods, source, craftInputs)) {
             return
@@ -269,6 +280,14 @@ object RunecraftAction {
             return false
         }
 
+        val missing = rune.reagents.firstOrNull { inv.physicalCount(it.internalName) == 0 }
+        if (missing != null) {
+            // UNVERIFIED: the wording.
+            val reagent = missing.name.lowercase().removeSuffix("s")
+            mesbox("You do not have any ${reagent}s to bind.")
+            return false
+        }
+
         return true
     }
 
@@ -304,7 +323,10 @@ object RunecraftAction {
         }
     }
 
-    /** One award per rolled rune type: a type's essence is taken only if its runes fit. */
+    /**
+     * One award per rolled rune type: a type's essence is taken only if its runes fit. This altar
+     * gives one rune per essence, whatever the player's level gives at the rune's own altar.
+     */
     private fun ProtectedAccess.craftOuraniaBatch(
         essenceCount: Int,
         xpMultiplier: Double,
@@ -316,8 +338,7 @@ object RunecraftAction {
 
         for ((output, rolled) in rolls.groupBy { it.output.internalName }) {
             val rune = rolled.first()
-            val multiplier = getBonusMultiplier(output, level).toInt()
-            val produced = rolled.sumOf { applyBonus(multiplier) }
+            val produced = rolled.sumOf { applyBonus(1) }
             val xp = rolled.size * rune.experience * xpMultiplier
             val source = SkillingProductSource.Runecrafting(rune, ourania = true)
             val inputs = essenceInputs(rolled.size)
@@ -419,9 +440,20 @@ object RunecraftAction {
         return eligible.randomOrNull() ?: RunecraftingRunesRow.all().first { it.output.internalName == "obj.airrune" }
     }
 
+    private lateinit var sunfireMultiplierLevels: List<Int>
+
+    fun loadSunfireMultiplierLevels() {
+        sunfireMultiplierLevels =
+            listOf(
+                    "dbrow.skill_feature_runecraft_2sunfirerune",
+                    "dbrow.skill_feature_runecraft_3sunfirerune",
+                )
+                .map { SkillFeaturesRow.getRow(it).skill[1] }
+    }
+
     private val ouraniaExcludedRunes =
         setOf(
-            "obj.sunfirerune",
+            SUNFIRE_RUNE,
             "obj.wrathrune",
             "obj.aetherrune",
             "obj.soulrune",
@@ -434,10 +466,14 @@ object RunecraftAction {
             "obj.waterrune" -> floor(level / 19.0) + 1
             "obj.earthrune" -> floor(level / 26.0) + 1
             "obj.firerune" -> floor(level / 35.0) + 1
+            SUNFIRE_RUNE -> 1.0 + sunfireMultiplierLevels.count { level >= it }
             "obj.bodyrune" -> floor(level / 46.0) + 1
             "obj.cosmicrune" -> floor(level / 59.0) + 1
             "obj.chaosrune" -> floor(level / 74.0) + 1
+            "obj.astralrune" -> floor(level / 82.0) + 1
             "obj.naturerune" -> floor(level / 91.0) + 1
+            "obj.lawrune" -> floor(level / 95.0) + 1
+            "obj.deathrune" -> floor(level / 99.0) + 1
             else -> 1.0
         }
 

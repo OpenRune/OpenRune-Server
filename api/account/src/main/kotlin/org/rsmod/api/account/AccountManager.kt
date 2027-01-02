@@ -37,6 +37,11 @@ constructor(
         pendingSaves.clear()
     }
 
+    /** Captures [player] right away instead of at the end of the tick. Game thread only. */
+    public fun saveNow(player: Player) {
+        saver.queue(capture(player, AccountSaveCallback.None))
+    }
+
     /**
      * Saves both sides of a finished exchange in one transaction. Must be called on the game thread,
      * once neither player has any part of the exchange left to settle.

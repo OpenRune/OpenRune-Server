@@ -10,6 +10,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.isType
 import org.rsmod.utils.bits.getBits
 import org.rsmod.utils.bits.withBits
+import org.rsmod.api.invtx.set
 
 // UNVERIFIED: that a bucket of another milk doesn't count as a bucket of milk for quests and cats
 // (the wiki lists those uses without saying which milk).
@@ -70,14 +71,14 @@ public object MilkSources {
         if (left == 0) {
             empty(inv, slot)
         } else {
-            inv[slot] = bucket.copy(vars = bucket.vars.withBits(usesBits, left))
+            inv.set(slot, bucket.copy(vars = bucket.vars.withBits(usesBits, left)))
         }
         return true
     }
 
     public fun empty(inv: Inventory, slot: Int) {
         charges.removeAllCharges(inv, slot, USES)
-        inv[slot] = inv[slot]?.copy(vars = 0)
+        inv.set(slot, inv[slot]?.copy(vars = 0))
     }
 
     private fun bucketSlot(inv: Inventory, milk: String): Int? {

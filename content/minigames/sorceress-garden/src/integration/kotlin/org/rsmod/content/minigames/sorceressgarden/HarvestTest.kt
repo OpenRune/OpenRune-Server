@@ -10,6 +10,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class HarvestTest {
@@ -47,7 +48,7 @@ class HarvestTest {
     private lateinit var garden: SorceressGardenRow
 
     private fun GameTestScope.fillInv(freeSlots: Int) {
-        for (slot in freeSlots until player.inv.size) player.inv[slot] = InvObj("obj.beer_glass")
+        for (slot in freeSlots until player.inv.size) player.inv.set(slot, InvObj("obj.beer_glass"))
     }
 
     private fun GameTestScope.pick(plant: String) {

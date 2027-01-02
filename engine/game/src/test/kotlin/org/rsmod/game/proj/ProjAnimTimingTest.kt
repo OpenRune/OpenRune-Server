@@ -1,8 +1,11 @@
 package org.rsmod.game.proj
 
+import dev.openrune.types.NpcServerType
 import dev.openrune.types.ProjAnimType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 
 class ProjAnimTimingTest {
@@ -34,6 +37,23 @@ class ProjAnimTimingTest {
         for ((endTime, ticks) in recorded) {
             assertEquals(ticks + 1, projAnim(endTime, roundImpactUp = false).serverCycles, "$endTime")
         }
+    }
+
+    /** A wyrm covers three tiles, so its nearest edge is two tiles closer to the east than the west. */
+    @Test
+    fun `a projectile measured from its origin ignores the size of the npc`() {
+        val fromEdge = ProjAnimType(delay = 30, lengthAdjustment = 16, stepMultiplier = 3)
+        val fromOrigin = fromEdge.copy(originDistance = true)
+        val wyrm = Npc(NpcServerType(id = 1, name = "Wyrm", size = 3), CoordGrid(3200, 3200))
+
+        fun flights(type: ProjAnimType): List<Int> =
+            listOf(CoordGrid(3195, 3200), CoordGrid(3205, 3200)).map { coords ->
+                val target = Player().apply { this.coords = coords }
+                ProjAnim.fromNpcToPlayer(wyrm, target, spotanim = 0, type).endTime
+            }
+
+        assertEquals(listOf(61, 55), flights(fromEdge))
+        assertEquals(listOf(61, 61), flights(fromOrigin))
     }
 
     private fun ProjAnimType.end(distance: Int): Int = ProjAnim.calculateEndTime(this, distance)

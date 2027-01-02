@@ -9,6 +9,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(projects.api.areaChecker)
     implementation(projects.api.combatAccuracy)
     implementation(projects.api.combatMaxhit)
     implementation(projects.api.combat.combatCommons)
@@ -24,5 +25,6 @@ dependencies {
     implementation(projects.engine.plugin)
     integrationImplementation(projects.api.combat.combatCommons)
     integrationImplementation(projects.api.combat.combatWeapon)
+    integrationImplementation(projects.api.invtx)
     testImplementation(projects.engine.annotations)
 }

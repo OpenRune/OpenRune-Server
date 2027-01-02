@@ -30,6 +30,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 internal fun farmingSiteAccess(): FarmingSiteAccess {
     val previous = QuestRequirements.activePolicy()
@@ -153,8 +154,8 @@ class FarmingSiteAccessTest {
             processedMapClock = 100
             inv = Inventory("inv.inv", 28)
             worn = Inventory("inv.worn", 14)
-            inv[0] = InvObj("obj.potato_seed", 3)
-            inv[1] = InvObj(DIBBER)
+            inv.set(0, InvObj("obj.potato_seed", 3))
+            inv.set(1, InvObj(DIBBER))
             set(this, "varp.farming_clock", Int.MAX_VALUE)
             set(this, patch.varp, PatchState(weeds = 3).pack())
             statMap.setBaseLevel("stat.farming", 99)

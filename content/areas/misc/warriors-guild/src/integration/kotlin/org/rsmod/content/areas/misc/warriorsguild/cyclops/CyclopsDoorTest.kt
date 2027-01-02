@@ -24,6 +24,7 @@ import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class CyclopsDoorTest {
@@ -37,7 +38,7 @@ class CyclopsDoorTest {
 
     private fun GameTestState.topFloorExit(clickRight: Boolean) =
         runGameTest(CyclopsRoomScript::class) {
-            player.inv[0] = InvObj(TOKENS, 100)
+            player.inv.set(0, InvObj(TOKENS, 100))
             val left = placeMapLoc(TOP_LEFT, "loc.warguild_door_armour_l", LocShape.WallStraight)
             val right =
                 placeMapLoc(TOP_LEFT.translateZ(1), "loc.warguild_door_armour_r", LocShape.WallStraight)
@@ -261,7 +262,7 @@ class CyclopsDoorTest {
             val door = prepareBasementDoor(DOOR)
             player.opLoc1(door)
             advanceUntil({ player.isDelayed }, timeoutTicks = 5) { describeEntry() }
-            player.inv[0] = InvObj(TOKENS, 99)
+            player.inv.set(0, InvObj(TOKENS, 99))
             advance()
             assertUnpaidEntry(DOOR, tokens = 99)
         }
@@ -279,7 +280,7 @@ class CyclopsDoorTest {
         player.placeAt(from)
         player.setCurrentLevel("stat.hitpoints", 10)
         player.setVarBit("varbit.warguild_basement_unlocked", 1)
-        player.inv[0] = InvObj(TOKENS, 100)
+        player.inv.set(0, InvObj(TOKENS, 100))
         return placeMapLoc(DOOR, "loc.warguild_basement_door", LocShape.WallStraight, LocAngle.East)
     }
 

@@ -3,6 +3,7 @@ package org.rsmod.content.skills.mining.scripts
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.skilling.SkillingProductPrepareEvent
 import org.rsmod.api.player.events.skilling.SkillingProductSource
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.random.GameRandom
@@ -90,6 +91,7 @@ class MiningProductPrepareScript @Inject constructor(private val random: GameRan
         val smithXp = BAR_SMITH_XP[bar] ?: return
         product.item = bar
         product.count = 1
+        TrainingXpSource.note(product.player, "smithing:infernal:$bar")
         product.player.statAdvance("stat.smithing", smithXp)
     }
 

@@ -15,6 +15,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class PuzzleDoorTest {
@@ -69,7 +70,7 @@ class PuzzleDoorTest {
     private fun GameTestScope.openMosaicDoor(tile: String) {
         val door = door(MOSAIC_DOOR, "loc.roguesden_puzzle_door_mosaic", LocAngle.East)
         startAt(MOSAIC_DOOR)
-        player.inv[0] = InvObj(tile)
+        player.inv.set(0, InvObj(tile))
         player.opLoc1(door)
         advance()
         assertTrue(player.ui.containsModal("interface.roguesden_mosaic"))

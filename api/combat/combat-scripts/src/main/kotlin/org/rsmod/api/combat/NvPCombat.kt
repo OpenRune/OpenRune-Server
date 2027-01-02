@@ -321,7 +321,8 @@ constructor(
             npc.visType.paramOrNull(params.proj_travel) ?: return NO_PROJECTILE_DURATION
         val projType = npc.visType.paramOrNull(params.proj_type) ?: DEFAULT_PROJECTILE_TYPE
         val proj = ProjAnim.fromNpcToPlayer(npc, target, travelSpot.id, projType)
-        worldRepo.projAnim(proj)
+        val startsAtOrigin = npc.visType.param(params.proj_start_at_origin)
+        worldRepo.projAnim(if (startsAtOrigin) proj.copy(startCoord = npc.coords) else proj)
         return proj.durations
     }
 

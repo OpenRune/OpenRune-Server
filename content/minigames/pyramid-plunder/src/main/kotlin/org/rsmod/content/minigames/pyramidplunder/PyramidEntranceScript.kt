@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpLoc1
@@ -57,6 +58,7 @@ constructor(
             return
         }
         spam("You find a door! You open it successfully.")
+        TrainingXpSource.note(player, "thieving:pyramid_entrance")
         statAdvance(THIEVING, ENTRANCE_XP)
         player.setPyramidDoor(door, PYRAMID_DOOR_OPEN)
         telejump(GUARDIAN_CHAMBER, TeleportType.Exempt)

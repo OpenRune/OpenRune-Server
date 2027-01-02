@@ -2,6 +2,7 @@ package org.rsmod.content.bosses.doom
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeld3
 import org.rsmod.api.script.onOpHeldU
@@ -54,7 +55,9 @@ class AvernicTreadsUpgrade @Inject constructor(private val objRepo: ObjRepositor
             return
         }
         invAddOrDrop(objRepo, upgraded.obj, 1)
+        TrainingXpSource.note(player, "avernic_treads")
         statAdvance("stat.magic", XP)
+        TrainingXpSource.note(player, "avernic_treads")
         statAdvance("stat.runecrafting", XP)
         mes("You add the ${boots.display} boots to the Avernic treads.")
     }

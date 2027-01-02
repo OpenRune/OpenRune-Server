@@ -22,6 +22,7 @@ import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.registry.obj.ObjRegistry
 import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.api.table.prayer.SkillPrayerRow
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
@@ -115,7 +116,7 @@ class GroundBuryBonesScriptTest {
             player.activeCoroutine = coroutine
             val access = ProtectedAccess(player, coroutine, context)
             val body: suspend () -> Unit = {
-                with(script) { access.bury(bones, GIANT_BONES_XP.toDouble()) }
+                with(script) { access.bury(bones, SkillPrayerRow.getRow("dbrow.giantbones")) }
             }
             body.startCoroutine(
                 object : Continuation<Unit> {

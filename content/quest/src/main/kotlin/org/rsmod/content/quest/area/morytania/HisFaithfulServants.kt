@@ -3,6 +3,7 @@ package org.rsmod.content.quest.area.morytania
 import kotlin.random.Random
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
@@ -333,6 +334,7 @@ class HisFaithfulServants :
             val claim = choice2("Yes.", true, "No.", false, title = "Use the lamp to receive ${xp.formatAmount} Prayer experience?")
             if (!claim || access.invDel(access.inv, "obj.hfs_reward_lamp").failure) return@startDialogue
             player.lampClaimed = true
+            TrainingXpSource.note(access.player, "lamp")
             val gained = access.statAdvance("stat.prayer", LAMP_XP)
             access.soundSynth("synth.found_gem")
             mesbox("<col=0000ff>Your wish has been granted!</col><br>You have been awarded ${gained.formatAmount} Prayer experience!")

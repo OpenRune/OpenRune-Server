@@ -17,6 +17,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.objtx.TransactionResult
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -45,7 +46,7 @@ class RisingSunBuybackTest {
     fun `a full inventory uses the glass slot for payment`() {
         val player = playerWithGlass()
         for (slot in 1 until player.inv.size) {
-            player.inv[slot] = InvObj("obj.spade")
+            player.inv.set(slot, InvObj("obj.spade"))
         }
 
         assertNull(player.sellBeerGlasses(1))
@@ -68,8 +69,8 @@ class RisingSunBuybackTest {
     @OptIn(InternalApi::class)
     private fun playerWithGlass(coins: Int = 0): Player = Player().apply {
         inv = Inventory("inv.inv")
-        inv[0] = InvObj(GLASS)
-        if (coins > 0) inv[1] = InvObj(COINS, coins)
+        inv.set(0, InvObj(GLASS))
+        if (coins > 0) inv.set(1, InvObj(COINS, coins))
     }
 
     private companion object {

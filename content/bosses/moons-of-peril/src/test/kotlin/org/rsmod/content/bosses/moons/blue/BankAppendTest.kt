@@ -13,6 +13,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.content.interfaces.bank.bankAppend
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -23,7 +24,7 @@ class BankAppendTest {
     @Test
     fun `appends to the end of an empty main tab and grows it`() {
         val f = BlueFixture()
-        f.holding[0] = InvObj(scimitar, 1)
+        f.holding.set(0, InvObj(scimitar, 1))
         assertTrue(f.player.bankAppend(f.holding, 0))
         assertEquals(InvObj(scimitar, 1), f.bank[0])
         assertEquals(1, f.player.bankMainSize)
@@ -33,9 +34,9 @@ class BankAppendTest {
     @Test
     fun `appends after existing main tab entries`() {
         val f = BlueFixture()
-        f.bank[0] = InvObj("obj.bronze_sword", 1)
+        f.bank.set(0, InvObj("obj.bronze_sword", 1))
         f.player.bankMainSize = 1
-        f.holding[0] = InvObj(scimitar, 1)
+        f.holding.set(0, InvObj(scimitar, 1))
         assertTrue(f.player.bankAppend(f.holding, 0))
         assertEquals(InvObj(scimitar, 1), f.bank[1])
         assertEquals(2, f.player.bankMainSize)
@@ -44,9 +45,9 @@ class BankAppendTest {
     @Test
     fun `stacks onto an existing entry without growing the tab`() {
         val f = BlueFixture()
-        f.bank[0] = InvObj("obj.bronze_dart", 10)
+        f.bank.set(0, InvObj("obj.bronze_dart", 10))
         f.player.bankMainSize = 1
-        f.holding[0] = InvObj("obj.bronze_dart", 5)
+        f.holding.set(0, InvObj("obj.bronze_dart", 5))
         assertTrue(f.player.bankAppend(f.holding, 0))
         assertEquals(InvObj("obj.bronze_dart", 15), f.bank[0])
         assertEquals(1, f.player.bankMainSize)
@@ -57,7 +58,7 @@ class BankAppendTest {
     fun `refuses and moves nothing when the bank is full`() {
         val f = BlueFixture()
         f.player.bankCapacityVar = 0
-        f.holding[0] = InvObj(scimitar, 1)
+        f.holding.set(0, InvObj(scimitar, 1))
         assertFalse(f.player.bankAppend(f.holding, 0))
         assertEquals(InvObj(scimitar, 1), f.holding[0])
         assertEquals(0, f.player.bankMainSize)
@@ -68,9 +69,9 @@ class BankAppendTest {
     fun `placeholder entry is reused`() {
         val f = BlueFixture()
         val placeholder = "obj.placeholder_dragon_scimitar".asRSCM()
-        f.bank[0] = InvObj(placeholder, 0)
+        f.bank.set(0, InvObj(placeholder, 0))
         f.player.bankMainSize = 1
-        f.holding[0] = InvObj(scimitar, 1)
+        f.holding.set(0, InvObj(scimitar, 1))
         assertTrue(f.player.bankAppend(f.holding, 0))
         assertEquals(1, f.bank.count { it != null })
         assertEquals(1L, f.total(scimitar))

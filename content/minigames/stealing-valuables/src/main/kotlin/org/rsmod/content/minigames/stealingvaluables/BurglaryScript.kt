@@ -14,6 +14,7 @@ import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onAreaExit
@@ -100,6 +101,7 @@ constructor(
         telejump(house.door, TeleportType.Exempt)
         resetAnim()
         soundSynth("synth.unlock")
+        TrainingXpSource.note(player, "thieving:burglary")
         statAdvance(THIEVING, DOOR_XP)
         softTimer(SHINE_TIMER, random.of(SHINE_INTERVAL))
     }
@@ -191,6 +193,7 @@ constructor(
         if (!invAdd(inv, VALUABLE, valuables).success) return false
         player.recordValuables(valuables)
         soundSynth("synth.pick2")
+        TrainingXpSource.note(player, "thieving:burglary")
         statAdvance(THIEVING, valuables * VALUABLE_XP)
         pets.rollSkillingPet(player, "obj.skillpetthieving", THIEVING, ROCKY_BASE_CHANCE)
         return true

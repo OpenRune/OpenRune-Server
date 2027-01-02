@@ -63,7 +63,7 @@ public class CombatMagicAttributeCollector {
 
         val hasImprovedAhrimPassive =
             EquipmentChecks.isAhrimSet(helm, body, legs, weapon) &&
-                amulet.isType("obj.damned_amulet")
+                EquipmentChecks.isDamnedAmulet(amulet)
 
         if (hasImprovedAhrimPassive && random.randomBoolean(4)) {
             attributes += CombatSpellAttributes.AhrimPassive
@@ -125,9 +125,9 @@ public class CombatMagicAttributeCollector {
 
         if (amulet.isType("obj.wild_cave_amulet")) {
             attributes += CombatSpellAttributes.AmuletOfAvarice
-        } else if (amulet.isType("obj.nzone_salve_amulet_e")) {
+        } else if (EquipmentChecks.isSalveAmuletEi(amulet)) {
             attributes += CombatSpellAttributes.SalveAmuletEi
-        } else if (amulet.isType("obj.nzone_salve_amulet")) {
+        } else if (EquipmentChecks.isSalveAmuletI(amulet)) {
             attributes += CombatSpellAttributes.SalveAmuletI
         }
 
@@ -212,9 +212,9 @@ public class CombatMagicAttributeCollector {
         val amulet = player.front
         if (amulet.isType("obj.wild_cave_amulet")) {
             attributes += CombatStaffAttributes.AmuletOfAvarice
-        } else if (amulet.isType("obj.nzone_salve_amulet_e")) {
+        } else if (EquipmentChecks.isSalveAmuletEi(amulet)) {
             attributes += CombatStaffAttributes.SalveAmuletEi
-        } else if (amulet.isType("obj.nzone_salve_amulet")) {
+        } else if (EquipmentChecks.isSalveAmuletI(amulet)) {
             attributes += CombatStaffAttributes.SalveAmuletI
         }
 

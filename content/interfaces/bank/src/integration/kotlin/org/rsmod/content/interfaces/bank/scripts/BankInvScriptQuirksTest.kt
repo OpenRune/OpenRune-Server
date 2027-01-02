@@ -9,6 +9,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 /* Obj transaction system is not thread-safe. */
 /*
@@ -25,11 +26,11 @@ class BankInvScriptQuirksTest {
         runBankTest {
             val stackable = firstObjType { it.isStackable && !it.isCert }
             val bank = openBank(player)
-            bank[0] = InvObj(stackable, 1000)
+            bank.set(0, InvObj(stackable, 1000))
             player.bankTabSizeMain = 1
 
             player.clearInv()
-            player.inv[0] = InvObj(stackable, Int.MAX_VALUE)
+            player.inv.set(0, InvObj(stackable, Int.MAX_VALUE))
 
             player.ifButton(ServerCacheManager.fromComponent("component.bankside:items"), comsub = 0, op = SIDE_INV_DEPOSIT_ALL)
             advance()
@@ -62,7 +63,7 @@ class BankInvScriptQuirksTest {
                 )
 
             val combined = (tab1 + tab2).toTypedArray()
-            combined.copyInto(bank.objs)
+            combined.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.bankTabSize2 = tab2.size
 
@@ -128,7 +129,7 @@ class BankInvScriptQuirksTest {
                 )
 
             val combined = (tab1 + tab2).toTypedArray()
-            combined.copyInto(bank.objs)
+            combined.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.bankTabSize2 = tab2.size
 
@@ -188,7 +189,7 @@ class BankInvScriptQuirksTest {
                     InvObj(6, 1),
                 )
 
-            tab1.toTypedArray().copyInto(bank.objs)
+            tab1.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
 
             // As we are going to inspect the client input in the later assertions, we need
@@ -244,7 +245,7 @@ class BankInvScriptQuirksTest {
                 )
 
             val combined = (tab1 + tab2).toTypedArray()
-            combined.copyInto(bank.objs)
+            combined.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.bankTabSize2 = tab2.size
             player.insertMode = true
@@ -301,7 +302,7 @@ class BankInvScriptQuirksTest {
                 )
 
             val combined = (tab1 + tab2).toTypedArray()
-            combined.copyInto(bank.objs)
+            combined.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.bankTabSize2 = tab2.size
             player.insertMode = true
@@ -357,7 +358,7 @@ class BankInvScriptQuirksTest {
                     InvObj(6, 1),
                 )
 
-            tab1.toTypedArray().copyInto(bank.objs)
+            tab1.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.insertMode = true
 
@@ -402,7 +403,7 @@ class BankInvScriptQuirksTest {
                     InvObj(6, 1),
                 )
 
-            tab1.toTypedArray().copyInto(bank.objs)
+            tab1.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.insertMode = true
 
@@ -432,7 +433,7 @@ class BankInvScriptQuirksTest {
         runBankTest {
             val nonCert = firstObjType { !it.isCert }
             val bank = openBank(player)
-            player.inv[0] = InvObj(nonCert)
+            player.inv.set(0, InvObj(nonCert))
 
             check(bank.isEmpty())
 
@@ -450,7 +451,7 @@ class BankInvScriptQuirksTest {
                 listOf(InvObj(7, 1), null, InvObj(8, 1), InvObj(9, 1), null, null, InvObj(10, 1))
 
             val combined = (tab1 + mainTab).toTypedArray()
-            combined.copyInto(bank.objs)
+            combined.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.bankTabSizeMain = mainTab.size
 
@@ -478,7 +479,7 @@ class BankInvScriptQuirksTest {
         runBankTest {
             val nonCert = firstObjType { !it.isCert }
             val bank = openBank(player)
-            player.inv[0] = InvObj(nonCert)
+            player.inv.set(0, InvObj(nonCert))
 
             check(bank.isEmpty())
 
@@ -497,7 +498,7 @@ class BankInvScriptQuirksTest {
             val mainTab = listOf(InvObj(7, 1), InvObj(8, 1), InvObj(9, 1), InvObj(10, 1))
 
             val combined = (tab1 + mainTab).toTypedArray()
-            combined.copyInto(bank.objs)
+            combined.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.bankTabSizeMain = mainTab.size
 
@@ -524,7 +525,7 @@ class BankInvScriptQuirksTest {
 
             val tab1 = listOf(InvObj(1, 1), null, null, null, null, InvObj(2, 1), InvObj(3, 1))
 
-            tab1.toTypedArray().copyInto(bank.objs)
+            tab1.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.insertMode = true
 
@@ -569,7 +570,7 @@ class BankInvScriptQuirksTest {
                     InvObj(4, 1),
                 )
 
-            mainTab.toTypedArray().copyInto(bank.objs)
+            mainTab.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSizeMain = mainTab.size
             player.insertMode = true
 

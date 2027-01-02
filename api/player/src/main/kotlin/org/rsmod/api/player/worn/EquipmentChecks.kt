@@ -79,6 +79,12 @@ public object EquipmentChecks {
             top.isType("obj.obsidian_platebody") &&
             legs.isType("obj.obsidian_platelegs")
 
+    public fun isSalveAmuletI(obj: InvObj?): Boolean =
+        obj.isAnyType("obj.nzone_salve_amulet", "obj.sw_salve_amulet", "obj.pvpa_salve_amulet")
+
+    public fun isSalveAmuletEi(obj: InvObj?): Boolean =
+        obj.isAnyType("obj.nzone_salve_amulet_e", "obj.sw_salve_amulet_e", "obj.pvpa_salve_amulet_e")
+
     public fun isVirtusMask(obj: InvObj?): Boolean =
         obj.isAnyType("obj.virtus_mask", "obj.virtus_mask_ornament")
 
@@ -171,6 +177,9 @@ public object EquipmentChecks {
                 "obj.barrows_dharok_weapon_50",
                 "obj.barrows_dharok_weapon_25",
             )
+
+    public fun isDamnedAmulet(obj: InvObj?): Boolean =
+        obj.isAnyType("obj.damned_amulet", "obj.damned_amulet_degraded")
 
     public fun isToragSet(helm: InvObj?, top: InvObj?, legs: InvObj?, weapon: InvObj?): Boolean =
         helm.isAnyType(

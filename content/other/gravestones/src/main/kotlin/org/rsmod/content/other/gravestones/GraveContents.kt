@@ -5,6 +5,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
+import org.rsmod.api.invtx.set
 
 /**
  * Adds [items] to [grave] and sorts it by value, most valuable first, the order the client's fee
@@ -12,8 +13,11 @@ import org.rsmod.game.type.getInvObj
  * what doesn't fit: the part of a stack past `Int.MAX_VALUE`, and the least
  * valuable slots past the grave's size.
  */
-internal fun storeInGrave(grave: Inventory, items: List<InvObj>, value: (InvObj) -> Long): List<InvObj> =
-    storeStacked(grave, items) { stacks -> stacks.sortedByDescending(value) }
+internal fun storeInGrave(
+    grave: Inventory,
+    items: List<InvObj>,
+    value: (InvObj) -> Long,
+): List<InvObj> = storeStacked(grave, items) { stacks -> stacks.sortedByDescending(value) }
 
 /**
  * Adds [items], lost on [player]'s death, to a retrieval service's [storage] in the order they were
@@ -60,7 +64,7 @@ private fun storeStacked(
             unheld += obj
             continue
         }
-        storage[slot] = obj
+        storage.set(slot, obj)
     }
     return unheld
 }

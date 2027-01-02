@@ -1,32 +1,56 @@
 package org.rsmod.content.generic.locs.passage
 
 import dev.openrune.types.ObjectServerType
+import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.forcedWalk
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /**
- * Large gates and doors with no open model of their own, such as the Tree Gnome Stronghold's main
- * gate and the Grand Tree's doors: opening one walks the player through to the far side.
+ * Large doors that open for one crossing, such as the Grand Tree's: opening a leaf walks the player
+ * through its inner lane to the far side before it shuts again.
  */
-class PassageGateScript : PluginScript() {
+class PassageGateScript @Inject constructor(private val locRepo: LocRepository) : PluginScript() {
     override fun ScriptContext.startup() {
-        for (loc in PASSAGES) {
-            onOpLoc1(loc) { passThrough(it.loc, it.type) }
+        for (leaf in LEAVES) {
+            onOpLoc1(leaf.closed) { passThrough(it.loc, it.type, leaf) }
         }
     }
 
-    private suspend fun ProtectedAccess.passThrough(loc: BoundLocInfo, type: ObjectServerType) {
+    private suspend fun ProtectedAccess.passThrough(
+        loc: BoundLocInfo,
+        type: ObjectServerType,
+        leaf: Leaf,
+    ) {
+        val near = coords.copy(x = loc.coords.x + leaf.lane)
         val dest =
-            PassageCrossing.across(coords, loc.coords, type.width, type.length, loc.angleId)
+            PassageCrossing.across(near, loc.coords, type.width, type.length, loc.angleId)
                 ?: return
-        arriveDelay()
-        teleport(dest)
+        if (coords != near) {
+            walk(near)
+            delay(1)
+        }
+        locRepo.change(loc, leaf.open, OPEN_TICKS)
+        soundSynth("synth.door_open")
+        delay(1)
+        if (coords != near) return
+        forcedWalk(dest, near.chebyshevDistance(dest))
     }
 
+    private class Leaf(val closed: String, val open: String, val lane: Int)
+
     private companion object {
-        val PASSAGES = listOf("loc.gnome_areagate", "loc.treedoorl", "loc.treedoorr")
+        // A timed loc is gone one tick before its duration is up.
+        const val OPEN_TICKS = 6
+
+        val LEAVES =
+            listOf(
+                Leaf("loc.treedoorl", "loc.treedoorl_open", lane = 1),
+                Leaf("loc.treedoorr", "loc.treedoorr_open", lane = 0),
+            )
     }
 }

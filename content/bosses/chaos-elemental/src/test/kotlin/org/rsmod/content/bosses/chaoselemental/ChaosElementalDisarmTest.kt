@@ -10,16 +10,17 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.random.SequenceRandom
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 class ChaosElementalDisarmTest {
 
     @Test
     fun `right hand weapon is unequipped first`() {
         val worn = inventory()
-        worn[Wearpos.Hat.slot] = InvObj(1, 1)
-        worn[Wearpos.Front.slot] = InvObj(2, 1)
-        worn[Wearpos.RightHand.slot] = InvObj(3, 1)
-        worn[Wearpos.Torso.slot] = InvObj(4, 1)
+        worn.set(Wearpos.Hat.slot, InvObj(1, 1))
+        worn.set(Wearpos.Front.slot, InvObj(2, 1))
+        worn.set(Wearpos.RightHand.slot, InvObj(3, 1))
+        worn.set(Wearpos.Torso.slot, InvObj(4, 1))
 
         val random = SequenceRandom().apply { next = 1 }
 
@@ -29,10 +30,10 @@ class ChaosElementalDisarmTest {
     @Test
     fun `random count up to four is honoured`() {
         val worn = inventory()
-        worn[Wearpos.Hat.slot] = InvObj(1, 1)
-        worn[Wearpos.Front.slot] = InvObj(2, 1)
-        worn[Wearpos.RightHand.slot] = InvObj(3, 1)
-        worn[Wearpos.Torso.slot] = InvObj(4, 1)
+        worn.set(Wearpos.Hat.slot, InvObj(1, 1))
+        worn.set(Wearpos.Front.slot, InvObj(2, 1))
+        worn.set(Wearpos.RightHand.slot, InvObj(3, 1))
+        worn.set(Wearpos.Torso.slot, InvObj(4, 1))
 
         val random =
             SequenceRandom().apply {
@@ -51,7 +52,7 @@ class ChaosElementalDisarmTest {
     fun `at most four items are unequipped`() {
         val worn = inventory()
         for (wearpos in Wearpos.entries) {
-            worn[wearpos.slot] = InvObj(wearpos.slot, 1)
+            worn.set(wearpos.slot, InvObj(wearpos.slot, 1))
         }
 
         val random =
@@ -73,9 +74,9 @@ class ChaosElementalDisarmTest {
     @Test
     fun `client only slots are ignored`() {
         val worn = inventory()
-        worn[Wearpos.Arms.slot] = InvObj(1, 1)
-        worn[Wearpos.Hair.slot] = InvObj(2, 1)
-        worn[Wearpos.Jaw.slot] = InvObj(3, 1)
+        worn.set(Wearpos.Arms.slot, InvObj(1, 1))
+        worn.set(Wearpos.Hair.slot, InvObj(2, 1))
+        worn.set(Wearpos.Jaw.slot, InvObj(3, 1))
 
         assertEquals(emptyList<Int>(), madnessUnequipSlots(worn, SequenceRandom()))
     }

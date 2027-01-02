@@ -11,6 +11,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @ResourceLock("ServerCacheManager")
 class LootingBagDropChecksTest {
@@ -19,7 +20,7 @@ class LootingBagDropChecksTest {
         for (bag in listOf("obj.looting_bag", "obj.looting_bag_open")) {
             for (container in listOf("inv.inv", "inv.bank", "inv.worn")) {
                 val player = wildernessPlayer()
-                player.invMap.getOrPut(container)[0] = InvObj(bag, 1)
+                player.invMap.getOrPut(container).set(0, InvObj(bag, 1))
 
                 assertFalse(player.shouldDropLootingBag(), "$bag in $container")
             }

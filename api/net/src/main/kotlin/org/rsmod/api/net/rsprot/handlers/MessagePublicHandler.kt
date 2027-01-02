@@ -1,10 +1,15 @@
 package org.rsmod.api.net.rsprot.handlers
 
+import jakarta.inject.Inject
 import net.rsprot.protocol.game.incoming.messaging.MessagePublic
+import org.rsmod.api.analytics.ChatCapturedEvent
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.PublicMessage
 
-class MessagePublicHandler : MessageHandler<MessagePublic> {
+class MessagePublicHandler
+@Inject
+constructor(private val eventBus: EventBus) : MessageHandler<MessagePublic> {
     override fun handle(player: Player, message: MessagePublic) {
         /*
          * TODO(social): Ignore list currently blocks ignored public chat from the
@@ -28,5 +33,6 @@ class MessagePublicHandler : MessageHandler<MessagePublic> {
                 pattern = message.pattern?.asByteArray(),
             )
         player.publicMessage = publicMessage
+        eventBus.publish(ChatCapturedEvent(player, "public", message.message))
     }
 }

@@ -16,6 +16,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 var Player.wearPrevent by intVarBit("varbit.pmoon_boss_blue_wearprevent")
 var Player.bankCapacityVar by intVarBit("varbit.bank_capacity")
@@ -80,14 +81,14 @@ class BlueFixture {
     fun protectWorn() {
         val wornType = player.worn.type.let { it.copy(flags = it.flags or dev.openrune.types.InventoryServerType.PROTECT_FLAG) }
         val objs = player.worn.objs
-        player.worn = Inventory(wornType, objs)
+        player.worn = Inventory(wornType, objs.copyOf())
         player.ui.modals.backing.put(1, 1)
     }
 
     fun type(name: String): ItemServerType = checkNotNull(ServerCacheManager.getItem(name))
 
     fun fillInv(name: String = "obj.black_bead") {
-        for (slot in 0 until 28) player.inv[slot] = InvObj(name, 1)
+        for (slot in 0 until 28) player.inv.set(slot, InvObj(name, 1))
     }
 
     fun total(name: String): Long {

@@ -67,6 +67,7 @@ constructor(
     private val bones: HunterBones,
     private val objRepo: ObjRepository,
     private val lootTracker: HunterLootTracker,
+    private val rumours: HunterRumours,
 ) : PluginScript() {
     private val kebbits: List<Kebbit> = HunterFalconryRow.all().map(::Kebbit)
     private val rules = HunterFalconryRulesRow.getRow("dbrow.hunter_falconry_rules")
@@ -497,6 +498,7 @@ constructor(
         npcRepo.despawn(falcon, rules.kebbitRespawnTicks)
         collect(flight.kebbit)
         player.pointArrow()
+        rumours.onCatch(player, flight.kebbit.npc)
     }
 
     private fun ProtectedAccess.collect(kebbit: Kebbit) {
@@ -518,6 +520,7 @@ constructor(
         )
         lootTracker.track(player, LOOT_SOURCE, listed)
         soundSynth(RETRIEVE_SYNTH)
+        noteHunterXp(kebbit.npc)
         statAdvance(HUNTER, kebbit.xp.toDouble())
     }
 

@@ -2,6 +2,7 @@ package org.rsmod.content.minigames.pyramidplunder
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpLoc1
@@ -61,6 +62,7 @@ constructor(
         player.sarcophagusState = SARCOPHAGUS_OPENING
         anim("seq.ntk_tomb_open")
         soundArea(worldRepo, coords, "synth.ntk_sarcophagus_open")
+        TrainingXpSource.note(player, "strength:pyramid_sarcophagus")
         statAdvance(STRENGTH, room.sarcophagusXp.toDouble())
         delay(OPEN_TICKS)
         player.sarcophagusState = SARCOPHAGUS_OPEN

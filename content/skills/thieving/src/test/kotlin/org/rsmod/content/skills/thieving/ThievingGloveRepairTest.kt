@@ -19,6 +19,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -51,7 +52,7 @@ class ThievingGloveRepairTest {
         Player().apply {
             val type = checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM()))
             inv = Inventory(type, arrayOfNulls(28))
-            objs.forEachIndexed { slot, obj -> inv[slot] = obj }
+            objs.forEachIndexed { slot, obj -> inv.set(slot, obj)}
         }
 
     companion object {

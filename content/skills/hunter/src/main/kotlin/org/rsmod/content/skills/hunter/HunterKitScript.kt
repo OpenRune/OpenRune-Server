@@ -13,6 +13,7 @@ import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.spells.MagicSpellRegistry
@@ -51,6 +52,7 @@ constructor(
         // UNVERIFIED: the sound of the cast (Leagues capture only).
         soundSynth(CAST_SYNTH)
         // UNVERIFIED: the runes, XP and kit on the tick of the cast (Leagues capture only).
+        TrainingXpSource.note(player, "spell:${spell.obj.internalName}")
         statAdvance(MAGIC, spell.castXp)
         invAdd(inv, KIT)
         delay(CAST_TICKS)

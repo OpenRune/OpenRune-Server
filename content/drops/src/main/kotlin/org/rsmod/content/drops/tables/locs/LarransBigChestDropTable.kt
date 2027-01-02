@@ -7,7 +7,7 @@ import dtx.rs.locs
 import kotlin.random.Random
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
-import org.rsmod.api.droptable.rsPlayerTertiaryTable
+import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.game.entity.Player
@@ -17,7 +17,7 @@ import org.rsmod.game.entity.Player
 public val larransBigChestDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Larran's Big Chest",
     locs = locs("loc.slayer_larran_chest_big_closed"),
-    tertiaries = rsPlayerTertiaryTable {
+    preRoll = rsPlayerPrerollTable {
         1 outOf 256 weight "obj.dagonhai_hat" count 1
         1 outOf 256 weight "obj.dagonhai_robe_top" count 1
         1 outOf 256 weight "obj.dagonhai_robe_bottom" count 1

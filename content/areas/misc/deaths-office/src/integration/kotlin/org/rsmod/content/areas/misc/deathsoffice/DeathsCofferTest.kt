@@ -14,6 +14,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.other.gravestones.deathCoffer
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 /* Obj transaction system is not thread-safe. */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -21,9 +22,9 @@ class DeathsCofferTest {
     @Test
     fun GameTestState.`sacrificing credits 105 percent and removes the objs`() =
         runCofferTest {
-            player.inv[0] = InvObj(valuable, 1)
-            player.inv[1] = InvObj(valuable, 1)
-            player.inv[2] = InvObj(valuable, 1)
+            player.inv.set(0, InvObj(valuable, 1))
+            player.inv.set(1, InvObj(valuable, 1))
+            player.inv.set(2, InvObj(valuable, 1))
             openCoffer()
 
             player.ifButton(component(SIDE_ITEMS), comsub = 1)
@@ -40,7 +41,7 @@ class DeathsCofferTest {
     @Test
     fun GameTestState.`an obj under 10,000 is refused and kept`() =
         runCofferTest {
-            player.inv[0] = InvObj(cheap, 1)
+            player.inv.set(0, InvObj(cheap, 1))
             openCoffer()
 
             player.ifButton(component(SIDE_ITEMS), comsub = 0)
@@ -55,7 +56,7 @@ class DeathsCofferTest {
     @Test
     fun GameTestState.`an Old school bond is refused and kept`() =
         runCofferTest {
-            player.inv[0] = InvObj(untradeable, 1)
+            player.inv.set(0, InvObj(untradeable, 1))
             openCoffer()
 
             player.ifButton(component(SIDE_ITEMS), comsub = 0)
@@ -71,7 +72,7 @@ class DeathsCofferTest {
     fun GameTestState.`an untradeable obj is refused and kept`() =
         runCofferTest {
             val staff = checkNotNull(ServerCacheManager.getItem("obj.ibanstaff"))
-            player.inv[0] = InvObj(staff, 1)
+            player.inv.set(0, InvObj(staff, 1))
             openCoffer()
 
             player.ifButton(component(SIDE_ITEMS), comsub = 0)
@@ -86,7 +87,7 @@ class DeathsCofferTest {
     @Test
     fun GameTestState.`two confirms in a tick credit once`() =
         runCofferTest {
-            player.inv[0] = InvObj(valuable, 1)
+            player.inv.set(0, InvObj(valuable, 1))
             openCoffer()
 
             player.ifButton(component(SIDE_ITEMS), comsub = 0)
@@ -102,7 +103,7 @@ class DeathsCofferTest {
     @Test
     fun GameTestState.`credit past MAX_VALUE is refused and the objs kept`() =
         runCofferTest {
-            player.inv[0] = InvObj(valuable, 1)
+            player.inv.set(0, InvObj(valuable, 1))
             player.deathCoffer = Int.MAX_VALUE - 1
             openCoffer()
 

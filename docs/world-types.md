@@ -121,7 +121,7 @@ client change.
 | 1. Guard | game | Refused whenever a **logout** would be refused |
 | 2. Save | saver service | Current mode written out |
 | 3. Load | loader service | Target mode read back (pinned, no re-negotiation) |
-| 4. Swap | game | State replaced, client resynced, login events re-fired |
+| 4. Swap | game | Current mode saved again, state replaced, client resynced, login events re-fired |
 
 **The guard is shared with logout.** Both call `Player.isLogoutBlocked()`, because a switch discards
 exactly the state a logout would — so they cannot drift apart. It is `preventLogoutUntil` **or**
@@ -136,13 +136,14 @@ already landed, and that is the mode they stay on.
 
 In order, on the game thread (`WorldTypeSwitchService.applySwitch`):
 
-1. Suspend autosave (`Player.persistenceSuspended`).
-2. Clear the mode-scoped state.
-3. Apply the loaded save.
-4. Set `Player.worldType`, and mark the save new if this is a first visit.
-5. Telejump through the engine, force a scene rebuild.
-6. Publish `PrepareLogin` → `Initialize` → `Login` → `EngineLogin`.
-7. Publish `WorldTypeChangedEvent(from, to)`.
+1. Capture the outgoing mode and queue its final save (`AccountManager.saveNow`).
+2. Suspend autosave (`Player.persistenceSuspended`).
+3. Clear the mode-scoped state.
+4. Apply the loaded save.
+5. Set `Player.worldType`, and mark the save new if this is a first visit.
+6. Telejump through the engine, force a scene rebuild.
+7. Publish `PrepareLogin` → `Initialize` → `Login` → `EngineLogin`.
+8. Publish `WorldTypeChangedEvent(from, to)`.
 
 Re-publishing the login events is what makes it seamless — their handlers already do a full client
 resync (`VarpReset` and retransmit, inventory retransmit, stats, run energy, camera). Nothing new
@@ -157,6 +158,9 @@ had to be written for the client.
 
 Each one is load-bearing; removing it reintroduces a bug that was fixed once already.
 
+- **Save again before clearing.** The player keeps playing while steps 2–3 of the switch run, so the
+  first save can be older than the state being cleared. Without the final save they return to an
+  earlier position, and an item dropped in that window exists twice.
 - **Suspend autosave.** Clearing and re-applying mutates attrs and inventories, and those mutations
   are themselves autosave triggers. `AccountSaveRequest` holds the player *live*, so an autosave
   queued mid-swap would persist the half-built state.
@@ -175,7 +179,8 @@ Each one is load-bearing; removing it reintroduces a bug that was fixed once alr
   client keeps showing the world of the mode being left.
 
 If the swap throws, the player is force-disconnected rather than left holding a mix of two saves.
-The outgoing mode was written out before the load began, so nothing is lost.
+The outgoing mode's final state was captured before anything was cleared, so nothing is lost once
+that save is written. If it fails after all retries, the last successful save stays in place.
 
 ## Where data lives
 

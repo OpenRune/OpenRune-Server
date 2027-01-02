@@ -174,6 +174,10 @@ object BossCombat {
         onCombatTick: (suspend StandardNpcAccess.(Player) -> Unit)?,
     ) {
         if (!npc.isAliveInWorld() || deps.encounterRegistry.of(npc).spec.ambient) return
+        if (!deps.singleWay.mayAttack(npc, target)) {
+            resetMode()
+            return
+        }
         onCombatTick?.invoke(this, target)
         tickEncounter(npc, this, target, deps)
     }
@@ -219,6 +223,7 @@ object BossCombat {
         if (priority != null) {
             val effect = spec.abilities[priority] ?: return
             encounter.startAttack(priority, tick)
+            if (target != null) deps.singleWay.recordAttack(npc, target)
             EffectInterpreter(npc, target, spec, encounter, deps).run(access, effect)
             return
         }
@@ -228,6 +233,7 @@ object BossCombat {
         val effect = spec.abilities[abilityName] ?: return
 
         encounter.startAttack(abilityName, tick)
+        if (target != null) deps.singleWay.recordAttack(npc, target)
 
         val interpreter = EffectInterpreter(npc, target, spec, encounter, deps)
         interpreter.run(access, effect)

@@ -12,6 +12,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class MazeVisitTest {
@@ -35,7 +36,7 @@ class MazeVisitTest {
         finishDialogue()
 
         player.withProtectedAccess { vars[ACCESS] = 1 }
-        player.inv[0] = InvObj("obj.bones")
+        player.inv.set(0, InvObj("obj.bones"))
         openDoor()
         assertEquals(DOOR, player.coords)
         finishDialogue()
@@ -54,7 +55,7 @@ class MazeVisitTest {
     fun GameTestState.`leaving pays for the drained levels and undoes the maze`() = runMazeTest {
         val halfway = CoordGrid(3050, 5050, 1)
         enterMaze(halfway)
-        player.inv[1] = InvObj(RoguesDen.FLASH_POWDER, 5)
+        player.inv.set(1, InvObj(RoguesDen.FLASH_POWDER, 5))
         player.setCurrentLevel(AGILITY, 70)
         player.setCurrentLevel(THIEVING, 75)
         val thieving = player.statMap.getXP(THIEVING)
@@ -86,7 +87,7 @@ class MazeVisitTest {
     @Test
     fun GameTestState.`the jewel cannot be dropped in the maze`() = runMazeTest {
         enterMaze(CoordGrid(3050, 5050, 1))
-        player.inv[1] = InvObj("obj.bones")
+        player.inv.set(1, InvObj("obj.bones"))
 
         player.withProtectedAccess { invDrop(0) }
         assertEquals(1, player.inv.count(RoguesDen.JEWEL))
@@ -100,7 +101,7 @@ class MazeVisitTest {
     private fun GameTestScope.enterMaze(coords: CoordGrid) {
         allocZoneCollision(RoguesDen.LOBBY)
         allocZoneCollision(coords)
-        player.inv[0] = InvObj(RoguesDen.JEWEL)
+        player.inv.set(0, InvObj(RoguesDen.JEWEL))
         player.teleport(coords)
         advance(ticks = 2)
         player.setCurrentLevel(PRAYER, 0)

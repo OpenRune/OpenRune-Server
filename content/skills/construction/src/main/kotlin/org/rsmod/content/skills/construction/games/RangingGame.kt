@@ -15,6 +15,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.quiver
 import org.rsmod.api.player.righthand
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.ui.ifCloseOverlay
 import org.rsmod.api.player.ui.ifOpenOverlay
 import org.rsmod.api.player.ui.ifSetText
@@ -206,6 +207,7 @@ constructor(
         }
         val hit = if (isHoop) "synth.poh_stick_on_hoop" else "synth.poh_dart_land"
         soundArea(worldRepo, player, hit)
+        TrainingXpSource.note(player, "construction:ranging_game")
         statAdvance("stat.ranged", target.row.xpTenths / 10.0)
         strike(loc.coords, target.row)
     }

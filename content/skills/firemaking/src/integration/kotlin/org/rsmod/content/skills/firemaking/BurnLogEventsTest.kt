@@ -30,6 +30,7 @@ import org.rsmod.game.seq.EntitySeq
 import org.rsmod.game.stat.PlayerStatMap
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 /* Obj transaction system is not thread-safe. */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -40,8 +41,8 @@ class BurnLogEventsTest {
         runInjectedGameTest(Deps::class, null, BurnLogEvents::class) { (objs, locs) ->
             player.fillInv()
             seedBurner()
-            player.inv[1] = InvObj("obj.logs")
-            player.inv[2] = InvObj("obj.logs")
+            player.inv.set(1, InvObj("obj.logs"))
+            player.inv.set(2, InvObj("obj.logs"))
             val xpBefore = firemakingXp()
 
             lightInventoryLog(slot = 2)
@@ -93,8 +94,8 @@ class BurnLogEventsTest {
     fun `relight timing depends on when its log drops`(offset: Int, state: GameTestState) =
         state.runInjectedGameTest(Deps::class, null, BurnLogEvents::class) { (objs, locs) ->
             seedBurner()
-            player.inv[1] = InvObj("obj.logs")
-            player.inv[2] = InvObj("obj.logs")
+            player.inv.set(1, InvObj("obj.logs"))
+            player.inv.set(2, InvObj("obj.logs"))
             lightInventoryLog(slot = 1)
             advance(ticks = 5)
             val tile = player.coords
@@ -130,8 +131,8 @@ class BurnLogEventsTest {
     fun GameTestState.`failed fast roll starts the animation and retries without another drop`() =
         runInjectedGameTest(Deps::class, null, BurnLogEvents::class) { (objs, locs, events) ->
             seedBurner()
-            player.inv[1] = InvObj("obj.logs")
-            player.inv[2] = InvObj("obj.logs")
+            player.inv.set(1, InvObj("obj.logs"))
+            player.inv.set(2, InvObj("obj.logs"))
             lightInventoryLog(slot = 1)
             advance(ticks = 5)
             val tile = player.coords
@@ -178,8 +179,8 @@ class BurnLogEventsTest {
     fun `buffered relight rechecks the click before dropping its log`(interruption: String, state: GameTestState) =
         state.runInjectedGameTest(Deps::class, null, BurnLogEvents::class) { (objs, locs) ->
             seedBurner()
-            player.inv[1] = InvObj("obj.logs")
-            player.inv[2] = InvObj("obj.logs")
+            player.inv.set(1, InvObj("obj.logs"))
+            player.inv.set(2, InvObj("obj.logs"))
             lightInventoryLog(slot = 1)
             advance(ticks = 4)
             player.clearPendingAction()
@@ -191,8 +192,8 @@ class BurnLogEventsTest {
             when (interruption) {
                 "click" -> player.clearPendingAction()
                 "blocked tile" -> placeMapLoc(tile, "loc.fire")
-                "replacement" -> player.inv[2] = InvObj("obj.logs")
-                "missing tinderbox" -> player.inv[0] = null
+                "replacement" -> player.inv.set(2, InvObj("obj.logs"))
+                "missing tinderbox" -> player.inv.set(0, null)
             }
             advance()
             if (interruption == "blocked tile") {
@@ -238,7 +239,7 @@ class BurnLogEventsTest {
     fun `interrupted inventory burn leaves its log and grants no experience`(interruption: String, state: GameTestState) =
         state.runInjectedGameTest(Deps::class, null, BurnLogEvents::class) { (objs, locs) ->
             seedBurner()
-            player.inv[1] = InvObj("obj.logs")
+            player.inv.set(1, InvObj("obj.logs"))
             val xpBefore = firemakingXp()
             lightInventoryLog(slot = 1)
             val log = objs.findAll(TILE).single()
@@ -253,7 +254,7 @@ class BurnLogEventsTest {
                         player.queueDeath()
                     }
                     "disconnect" -> player.clientDisconnected.set(true)
-                    "missing tinderbox" -> player.inv[0] = null
+                    "missing tinderbox" -> player.inv.set(0, null)
                 }
             }
 
@@ -269,7 +270,7 @@ class BurnLogEventsTest {
         player.observerUUID = 1L
         player.setCurrentLevel("stat.firemaking", 50)
         player.xpRate = 1.0
-        player.inv[0] = InvObj("obj.tinderbox")
+        player.inv.set(0, InvObj("obj.tinderbox"))
     }
 
     private fun GameTestScope.lightInventoryLog(slot: Int) {

@@ -10,6 +10,7 @@ import org.rsmod.api.player.stat.statRestoreAll
 import org.rsmod.api.player.ui.PlayerInterfaceUpdates
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.game.entity.Player
+import org.rsmod.api.invtx.set
 
 internal var Player.holdingInventory by boolVarBit("varbit.holding_inventory_location")
 
@@ -23,10 +24,10 @@ internal object GauntletHolding {
         check(holding.size >= WORN_OFFSET + player.worn.size) { "Holding inv is too small." }
         if (player.holdingInventory) return
         for (slot in 0 until player.inv.size) {
-            holding[slot] = player.inv[slot]
+            holding.set(slot, player.inv[slot])
         }
         for (slot in 0 until player.worn.size) {
-            holding[WORN_OFFSET + slot] = player.worn[slot]
+            holding.set(WORN_OFFSET + slot, player.worn[slot])
         }
         player.inv.fillNulls()
         player.worn.fillNulls()
@@ -40,10 +41,10 @@ internal object GauntletHolding {
         player.inv.fillNulls()
         player.worn.fillNulls()
         for (slot in 0 until player.inv.size) {
-            player.inv[slot] = holding[slot]
+            player.inv.set(slot, holding[slot])
         }
         for (slot in 0 until player.worn.size) {
-            player.worn[slot] = holding[WORN_OFFSET + slot]
+            player.worn.set(slot, holding[WORN_OFFSET + slot])
         }
         holding.fillNulls()
         player.holdingInventory = false

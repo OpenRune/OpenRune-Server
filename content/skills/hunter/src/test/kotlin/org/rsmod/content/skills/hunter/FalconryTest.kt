@@ -22,6 +22,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @OptIn(InternalApi::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -41,6 +42,7 @@ class FalconryTest {
             HunterBones(emptySet(), mockk()),
             ObjRepository(MapClock(100), registry),
             HunterLootTracker(),
+            mockk(relaxed = true),
         )
     private val flights: HashMap<PlayerUid, MutableList<FalconryScript.Flight>> = f.field(script, "flights")
     private val kebbits: List<FalconryScript.Kebbit> = f.field(script, "kebbits")
@@ -78,7 +80,7 @@ class FalconryTest {
 
     @Test
     fun `two falcons each give their catch once and leave one glove`() {
-        f.player.worn[Wearpos.RightHand.slot] = InvObj(FalconryScript.EMPTY_GLOVE, 1)
+        f.player.worn.set(Wearpos.RightHand.slot, InvObj(FalconryScript.EMPTY_GLOVE, 1))
         val falcons = listOf(catch(), catch())
         repeat(2) { for (falcon in falcons) f.call(script, "retrieve", falcon) }
         assertEquals(2 * (spotted.loot.size + 1L), held(spotted))
@@ -104,7 +106,7 @@ class FalconryTest {
 
     @Test
     fun `investing twice takes the coins once`() {
-        f.player.inv[0] = InvObj(FalconryScript.COINS, fees.investment * 2)
+        f.player.inv.set(0, InvObj(FalconryScript.COINS, fees.investment * 2))
         f.call(script, "payInvestment")
         f.call(script, "payInvestment")
         assertEquals(fees.investment.toLong(), f.total(FalconryScript.COINS))
@@ -113,7 +115,7 @@ class FalconryTest {
 
     @Test
     fun `too few coins invest nothing`() {
-        f.player.inv[0] = InvObj(FalconryScript.COINS, fees.investment - 1)
+        f.player.inv.set(0, InvObj(FalconryScript.COINS, fees.investment - 1))
         f.call(script, "payInvestment")
         assertEquals(fees.investment - 1L, f.total(FalconryScript.COINS))
         assertEquals(0, f.player.vars[FalconryScript.INVESTED])
@@ -121,7 +123,7 @@ class FalconryTest {
 
     @Test
     fun `a falcon hired twice takes one fee and gives one glove`() {
-        f.player.inv[0] = InvObj(FalconryScript.COINS, fees.fee * 2)
+        f.player.inv.set(0, InvObj(FalconryScript.COINS, fees.fee * 2))
         f.call(script, "takeFalcon", fees.fee)
         f.call(script, "takeFalcon", fees.fee)
         assertEquals(fees.fee.toLong(), f.total(FalconryScript.COINS))
@@ -137,8 +139,8 @@ class FalconryTest {
 
     @Test
     fun `a hire moves the wielded weapon to the inventory`() {
-        f.player.inv[0] = InvObj(FalconryScript.COINS, fees.fee)
-        f.player.worn[Wearpos.RightHand.slot] = InvObj(DAGGER, 1)
+        f.player.inv.set(0, InvObj(FalconryScript.COINS, fees.fee))
+        f.player.worn.set(Wearpos.RightHand.slot, InvObj(DAGGER, 1))
         f.call(script, "quickFalcon")
         assertEquals(1, f.player.inv.count(DAGGER))
         assertEquals(1L, f.total(DAGGER))
@@ -148,8 +150,8 @@ class FalconryTest {
 
     @Test
     fun `a full inventory hires nothing and keeps the wielded weapon`() {
-        f.player.inv[0] = InvObj(FalconryScript.COINS, fees.fee)
-        f.player.worn[Wearpos.RightHand.slot] = InvObj(DAGGER, 1)
+        f.player.inv.set(0, InvObj(FalconryScript.COINS, fees.fee))
+        f.player.worn.set(Wearpos.RightHand.slot, InvObj(DAGGER, 1))
         f.fill()
         f.call(script, "quickFalcon")
         assertEquals(fees.fee.toLong(), f.total(FalconryScript.COINS))

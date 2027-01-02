@@ -9,6 +9,7 @@ import org.rsmod.api.player.lefthand
 import org.rsmod.api.player.output.UpdateRun
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.baseStrengthLvl
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.world.WorldRepository
@@ -54,7 +55,10 @@ constructor(
         anim("seq.human_push")
         mes("The doors creak slowly open - you rush through before they close behind you.")
         val xp = if (north) northDoorXp() else southDoorXp()
-        if (xp > 0) statAdvance("stat.strength", xp.toDouble())
+        if (xp > 0) {
+            TrainingXpSource.note(player, "warriors_guild:shot_put")
+            statAdvance("stat.strength", xp.toDouble())
+        }
         doors.pass(this, door, openLoc)
     }
 
@@ -128,6 +132,7 @@ constructor(
         val landing = lane.throwFrom.translateX(distance)
         worldRepo.projAnim(ProjAnim.fromCoordToCoord(coords, landing, SHOT_SPOTANIM, SHOT_PROJANIM))
         delay(FLIGHT_TICKS)
+        TrainingXpSource.note(player, "warriors_guild:shot_put")
         statAdvance("stat.strength", ShotPutFormula.xp(power))
         TokenLedger.credit(player, ShotPutFormula.tokens(distance, lane.baseTokens))
         val yards = if (distance == 1) "1 yard" else "$distance yards"

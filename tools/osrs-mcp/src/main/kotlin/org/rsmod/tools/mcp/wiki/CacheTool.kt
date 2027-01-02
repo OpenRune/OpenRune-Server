@@ -158,8 +158,7 @@ class CacheTool {
             }
             val cachePath = root.resolve(".data").resolve("cache").resolve(cacheKind.name)
             require(Files.isDirectory(cachePath)) { "Unable to find cache directory at: $cachePath" }
-            CacheVarLiteral.registerExternal(253, '[', name = "PROJANIM")
-            CacheVarLiteral.registerExternal(254, ']', name = "VARBIT")
+            registerServerLiterals()
             val cache = Cache.load(cachePath)
             try {
                 val provider = OsrsCacheProvider(cache, revision)
@@ -174,6 +173,23 @@ class CacheTool {
                 cache.close()
             }
         }
+    }
+
+    /**
+     * The registry is shared with the game server this tool can run inside. The server keeps hold of
+     * the literals it registered and compares them by identity, so replacing one breaks every later
+     * read of a column with that type.
+     */
+    internal fun registerServerLiterals() {
+        registerIfMissing(253, '[', "PROJANIM")
+        registerIfMissing(254, ']', "VARBIT")
+    }
+
+    private fun registerIfMissing(id: Int, char: Char, name: String) {
+        if (CacheVarLiteral.mappedIds[id]?.name == name) {
+            return
+        }
+        CacheVarLiteral.registerExternal(id, char, name = name)
     }
 
     private fun indexType(provider: OsrsCacheProvider, type: CacheSearchType): List<IndexedHit> =

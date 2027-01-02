@@ -215,13 +215,11 @@ constructor(
                 if (!vent.isSlotAssigned) return@add
                 vent.spotanim(GAS_VENT_IDLE_SPOTANIM)
                 deps.worldRepo.soundArea(centre, GAS_VENT_SYNTH, radius = GAS_VENT_SYNTH_RADIUS)
+                if (npc.isFightingDuke()) strikeGas(npc, centre)
             }
         }
         deps.worldQueues.add(GAS_VENT_DESPAWN_TICKS) {
             if (vent.isSlotAssigned) vent.spotanim(GAS_VENT_DESPAWN_SPOTANIM)
-        }
-        for (tick in GAS_VENT_IDLE_TICKS..GAS_VENT_DESPAWN_TICKS) {
-            deps.worldQueues.add(tick) { if (npc.isFightingDuke()) strikeGas(npc, centre) }
         }
     }
 
@@ -236,8 +234,7 @@ constructor(
                 }
             player.statSub("stat.prayer", drain, 0)
             npc.spoilPerfectKill()
-            val range = if (npc.isAwakenedDuke()) GAS_DAMAGE_AWAKENED else GAS_DAMAGE
-            val damage = deps.random.of(range)
+            val damage = deps.random.rollDukeGas(npc, player)
             player.finishNpcHit(npc, GAS_HIT_DELAY, EngineHitType.Typeless, damage, deps.playerHitModifier)
         }
     }
@@ -523,8 +520,6 @@ constructor(
         private const val WARD_PRAYER_DRAIN_PERCENT = 67
         private const val WARD_OF_ARCEUUS_VARBIT = "varbit.ward_of_arceuus_active"
         private const val GAS_HIT_DELAY = 1
-        private val GAS_DAMAGE = 0..12
-        private val GAS_DAMAGE_AWAKENED = 0..27
 
         private val VENT_OFFSETS: List<Pair<Int, Int>> =
             buildList {

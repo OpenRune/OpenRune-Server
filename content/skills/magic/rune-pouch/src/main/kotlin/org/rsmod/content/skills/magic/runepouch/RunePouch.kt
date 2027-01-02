@@ -1,8 +1,11 @@
 package org.rsmod.content.skills.magic.runepouch
 
 import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.enums.RuneEnums.rune_compact_ids
+import org.rsmod.api.inv.storage.VirtualStorage
+import org.rsmod.api.inv.storage.mutate
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 
@@ -11,7 +14,7 @@ import org.rsmod.game.entity.Player
  * id, enum `rune_compact_ids`) and `rune_pouch_quantity_n`: the pouch interface (190) draws them,
  * spells cast from them and RuneLite's Rune Pouch plugin reads them.
  */
-object RunePouch {
+object RunePouch : VirtualStorage {
     const val CAPACITY = 16_000
 
     val regularPouches = listOf("obj.bh_rune_pouch", "obj.bh_rune_pouch_trouver")
@@ -51,6 +54,10 @@ object RunePouch {
     }
 
     fun setSlot(player: Player, slot: Int, rune: String?, amount: Int) {
+        mutate(player) { writeSlot(player, slot, rune, amount) }
+    }
+
+    private fun writeSlot(player: Player, slot: Int, rune: String?, amount: Int) {
         val empty = rune == null || amount <= 0
         val type = if (empty) 0 else compactIds.getValue(rune!!)
         VarPlayerIntMapSetter.set(player, typeVarbits[slot], type)
@@ -59,6 +66,16 @@ object RunePouch {
 
     fun storedAmount(player: Player, rune: String): Int =
         (0 until 4).sumOf { i -> slot(player, i)?.takeIf { it.first == rune }?.second ?: 0 }
+
+    override fun snapshot(player: Player): Map<Int, Int> {
+        val totals = LinkedHashMap<Int, Int>()
+        for (i in 0 until 4) {
+            val held = slot(player, i) ?: continue
+            val id = held.first.asRSCM(RSCMType.OBJ)
+            totals[id] = (totals[id] ?: 0) + held.second
+        }
+        return totals
+    }
 
     /** The slot that holds [rune], else the first free one, else null (no free type slot). */
     fun slotFor(player: Player, rune: String, slots: Int = slotCount(player)): Int? {
@@ -84,10 +101,16 @@ object RunePouch {
         return removed
     }
 
+    fun clearSlot(player: Player, slot: Int) {
+        setSlot(player, slot, null, 0)
+    }
+
     fun swap(player: Player, from: Int, into: Int) {
-        val a = slot(player, from)
-        val b = slot(player, into)
-        setSlot(player, from, b?.first, b?.second ?: 0)
-        setSlot(player, into, a?.first, a?.second ?: 0)
+        mutate(player) {
+            val a = slot(player, from)
+            val b = slot(player, into)
+            writeSlot(player, from, b?.first, b?.second ?: 0)
+            writeSlot(player, into, a?.first, a?.second ?: 0)
+        }
     }
 }

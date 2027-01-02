@@ -15,6 +15,7 @@ import org.rsmod.api.player.righthand
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -29,7 +30,7 @@ class WoodcuttingToolTest {
             statMap.setCurrentLevel("stat.woodcutting", 60)
         }
         val tool = InvObj("obj.infernal_axe")
-        if (worn) player.righthand = tool else player.inv[0] = tool
+        if (worn) player.righthand = tool else player.inv.set(0, tool)
 
         assertNull(Woodcutting.findAxe(player, checkNotNull(ServerCacheManager.getObject("loc.tree"))))
         player.statMap.setCurrentLevel("stat.woodcutting", 61)

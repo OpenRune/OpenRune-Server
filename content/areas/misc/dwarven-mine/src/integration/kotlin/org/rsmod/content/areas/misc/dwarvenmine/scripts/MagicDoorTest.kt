@@ -32,6 +32,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class MagicDoorTest {
@@ -45,7 +46,7 @@ class MagicDoorTest {
                 player.placeAt(WEST)
                 player.setVarBit("varbit.dragon_slayer_progress", STAGE_TASK)
                 for ((slot, item) in MAGIC_DOOR_ITEMS.withIndex()) {
-                    player.inv[slot] = InvObj(item, 1)
+                    player.inv.set(slot, InvObj(item, 1))
                     useOnDoor(door, locUses, item, slot)
                     advance()
                 }
@@ -122,8 +123,8 @@ class MagicDoorTest {
                 player.fillInv(InvObj("obj.black_bead"))
                 val bomb = InvObj(MIND_BOMB)
                 val glass = InvObj("obj.beer_glass")
-                player.inv[0] = bomb
-                player.inv[12] = bomb
+                player.inv.set(0, bomb)
+                player.inv.set(12, bomb)
                 val expected = List(player.inv.size) { if (it == 12) glass else player.inv[it] }
 
                 useOnDoor(door, locUses, MIND_BOMB, slot = 12)
@@ -147,8 +148,8 @@ class MagicDoorTest {
             player.secretTold = 1
             unlockDoor(player)
             player.usedMindBomb = 0
-            player.inv[0] = InvObj(MIND_BOMB)
-            player.inv[12] = InvObj("obj.black_bead")
+            player.inv.set(0, InvObj(MIND_BOMB))
+            player.inv.set(12, InvObj("obj.black_bead"))
             val before = List(player.inv.size) { player.inv[it] }
 
             player.withProtectedAccess {

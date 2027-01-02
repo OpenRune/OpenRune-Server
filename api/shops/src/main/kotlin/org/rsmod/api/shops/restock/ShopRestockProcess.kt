@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.game.MapClock
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 public class ShopRestockProcess @Inject constructor(private val mapClock: MapClock) {
     public val modifiedShops: MutableSet<Inventory> = hashSetOf()
@@ -59,9 +60,9 @@ public class ShopRestockProcess @Inject constructor(private val mapClock: MapClo
             val newCount = if (excess > 0) obj.count - decrement else obj.count + 1
             val deleteObj = newCount == 0 && stockObj == null
             if (deleteObj) {
-                this[i] = null
+                this.set(i, null)
             } else {
-                this[i] = obj.copy(count = newCount)
+                this.set(i, obj.copy(count = newCount))
             }
 
             if (newCount != initialStock) {

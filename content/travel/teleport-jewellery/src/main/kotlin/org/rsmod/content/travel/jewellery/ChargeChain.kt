@@ -1,6 +1,7 @@
 package org.rsmod.content.travel.jewellery
 
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 internal class ChargeChain(
     val charged: List<Int>,
@@ -27,10 +28,10 @@ internal class ChargeChain(
         }
         val remaining = charged.size - index - 1
         if (remaining == 0) {
-            container[slot] = (spent ?: remains)?.let { current.copy(id = it) }
+            container.set(slot, (spent ?: remains)?.let { current.copy(id = it) })
             return SpendResult.Depleted
         }
-        container[slot] = current.copy(id = charged[index + 1])
+        container.set(slot, current.copy(id = charged[index + 1]))
         return SpendResult.Remaining(remaining)
     }
 }

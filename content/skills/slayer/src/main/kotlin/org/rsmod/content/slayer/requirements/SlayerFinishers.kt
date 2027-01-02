@@ -56,7 +56,7 @@ object SlayerFinishers {
         return secondary.id in finishingItemIds(finisher)
     }
 
-    fun wears(worn: Array<InvObj?>, item: ItemServerType?): Boolean =
+    fun wears(worn: Iterable<InvObj?>, item: ItemServerType?): Boolean =
         item != null && worn.any { it != null && it.id == item.id }
 
     fun hasUnlock(player: Player, finisher: SlayerFinishersRow): Boolean =

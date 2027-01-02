@@ -11,6 +11,7 @@ import org.rsmod.api.invtx.select
 import org.rsmod.api.player.chatMesColorTag
 import org.rsmod.api.player.output.projAnimSpecific
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.npc.NpcRepository
@@ -195,6 +196,7 @@ constructor(
         if (handIn.ordersFilled > 0) {
             soundSynth(FILLED_SYNTH, delay = FILLED_SYNTH_DELAY)
         }
+        TrainingXpSource.note(player, "herblore:mixology_order")
         statAdvance("stat.herblore", handIn.xp)
         showChatter(commit.gained)
         for (hook in hooks) {

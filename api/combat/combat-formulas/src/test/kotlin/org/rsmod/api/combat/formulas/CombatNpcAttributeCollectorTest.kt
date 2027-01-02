@@ -1,6 +1,7 @@
 package org.rsmod.api.combat.formulas
 
 import dev.openrune.ServerCacheManager
+import io.mockk.mockk
 import java.nio.file.Files
 import java.nio.file.Path
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -22,7 +23,7 @@ class CombatNpcAttributeCollectorTest {
         expected: Boolean,
     ) {
         val type = checkNotNull(ServerCacheManager.getNpc("npc.bob"))
-        val attributes = CombatNpcAttributeCollector().collect(type, null, currentHp, maxHp, false)
+        val attributes = CombatNpcAttributeCollector(mockk()).collect(type, null, currentHp, maxHp, false)
         assertEquals(expected, CombatNpcAttributes.QuarterHealth in attributes)
     }
 

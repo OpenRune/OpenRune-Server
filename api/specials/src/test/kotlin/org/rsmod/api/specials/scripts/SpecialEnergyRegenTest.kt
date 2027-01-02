@@ -26,11 +26,13 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.InventoryBackingAccess
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
+@OptIn(InventoryBackingAccess::class)
 class SpecialEnergyRegenTest {
     private val events = EventBus()
     private val clock = MapClock()
@@ -65,7 +67,7 @@ class SpecialEnergyRegenTest {
         login()
         wearLightbearer()
         advance(10)
-        player.worn[Wearpos.Ring.slot] = null
+        player.worn.restoreSlot(Wearpos.Ring.slot, null)
         events.publish(PlayerWornEvents.Unequip(player, lightbearer, Wearpos.Ring))
 
         expectGainAfter(50, 100)
@@ -73,7 +75,7 @@ class SpecialEnergyRegenTest {
 
     @Test
     fun `login with the ring worn starts a 25-tick timer`() {
-        player.worn[Wearpos.Ring.slot] = InvObj(lightbearer)
+        player.worn.restoreSlot(Wearpos.Ring.slot, InvObj(lightbearer))
         login()
 
         expectGainAfter(25, 100)
@@ -85,7 +87,7 @@ class SpecialEnergyRegenTest {
         login()
         wearLightbearer()
         advance(10)
-        if (!retained) player.worn[Wearpos.Ring.slot] = null
+        if (!retained) player.worn.restoreSlot(Wearpos.Ring.slot, null)
         player.resetPrayersAndTimersOnDeath()
         script.cleanup(player)
 
@@ -109,7 +111,7 @@ class SpecialEnergyRegenTest {
     }
 
     private fun wearLightbearer() {
-        player.worn[Wearpos.Ring.slot] = InvObj(lightbearer)
+        player.worn.restoreSlot(Wearpos.Ring.slot, InvObj(lightbearer))
         events.publish(PlayerWornEvents.Equip(player, lightbearer, Wearpos.Ring))
     }
 

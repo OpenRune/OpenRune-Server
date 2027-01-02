@@ -9,6 +9,7 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.QuestRow
@@ -250,6 +251,7 @@ private fun ProtectedAccess.fletchOnce(recipe: FletchingRecipe, xpMods: XpModifi
         player.spoolStrings -= fromSpool
     }
 
+    TrainingXpSource.note(player, "fletching:${recipe.output.internalName}")
     statAdvance("stat.fletching", recipe.xpFor(made) * xpMods.get(player, "stat.fletching"))
     if (recipe.message.isNotEmpty()) {
         mes(recipe.message.replace("{count}", made.toString()), ChatType.Spam)

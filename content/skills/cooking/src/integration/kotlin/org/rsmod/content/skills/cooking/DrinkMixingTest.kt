@@ -13,6 +13,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class DrinkMixingTest {
@@ -22,7 +23,7 @@ class DrinkMixingTest {
             fill("obj.nettles_picked", "obj.bowl_water", "obj.chinacup_empty", "obj.bucket_milk")
             use(uses, 0, 1)
             assertEquals("obj.bowl_nettlewater", held(1))
-            player.inv[0] = InvObj("obj.spade")
+            player.inv.set(0, InvObj("obj.spade"))
 
             val fire = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), "loc.fire_cook")
             player.placeAt(fire.coords.translateX(-1))
@@ -88,7 +89,7 @@ class DrinkMixingTest {
     private fun GameTestScope.fill(vararg items: String) {
         player.clearInv()
         player.fillInv(InvObj("obj.spade"))
-        items.forEachIndexed { slot, item -> player.inv[slot] = InvObj(item) }
+        items.forEachIndexed { slot, item -> player.inv.set(slot, InvObj(item))}
     }
 
     private fun GameTestScope.held(slot: Int): String? =

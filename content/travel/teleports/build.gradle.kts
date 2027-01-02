@@ -9,6 +9,7 @@ dependencies {
 
     testImplementation(projects.api.invPlugin)
     testImplementation(projects.api.invStorage)
+    integrationImplementation(projects.api.music)
     integrationImplementation(projects.api.net)
     integrationImplementation(projects.api.generated)
     integrationImplementation(projects.content.quest)

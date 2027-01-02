@@ -14,6 +14,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.herblore.decanting.PotionDecanter.Result
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class PotionDecanterTest {
@@ -199,7 +200,7 @@ class PotionDecanterTest {
 
     private fun GameTestScope.carry(objs: List<InvObj?>) {
         player.clearInv()
-        objs.forEachIndexed { slot, obj -> player.inv[slot] = obj }
+        objs.forEachIndexed { slot, obj -> player.inv.set(slot, obj)}
     }
 
     private fun type(obj: String) = checkNotNull(ServerCacheManager.getItem(obj))

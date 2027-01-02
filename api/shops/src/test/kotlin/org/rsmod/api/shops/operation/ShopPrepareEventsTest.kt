@@ -34,6 +34,7 @@ import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.game.shop.Shop
 import org.rsmod.game.type.cert
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -41,7 +42,7 @@ class ShopPrepareEventsTest {
     @Test
     fun `no subscriber charges the normal price and depletes stock`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(COINS_ID, 1000)
+        f.player.inv.set(0, InvObj(COINS_ID, 1000))
         val coinsBefore = f.coins()
 
         f.buy(request = 2)
@@ -66,7 +67,7 @@ class ShopPrepareEventsTest {
     @Test
     fun `free leaves coins already held untouched`() {
         val f = Fixture { free = true }
-        f.player.inv[0] = InvObj(COINS_ID, 500)
+        f.player.inv.set(0, InvObj(COINS_ID, 500))
 
         f.buy(request = 1)
 
@@ -120,7 +121,7 @@ class ShopPrepareEventsTest {
             free = true
             item = cert(DAGGER)
         }
-        f.player.inv[0] = InvObj(cert(DAGGER).id, Int.MAX_VALUE)
+        f.player.inv.set(0, InvObj(cert(DAGGER).id, Int.MAX_VALUE))
 
         f.buy(request = 5)
 
@@ -132,7 +133,7 @@ class ShopPrepareEventsTest {
     @Test
     fun `undepleted stock stays while the player still pays`() {
         val f = Fixture { depletesStock = false }
-        f.player.inv[0] = InvObj(COINS_ID, 1000)
+        f.player.inv.set(0, InvObj(COINS_ID, 1000))
 
         f.buy(request = 2)
 
@@ -170,7 +171,7 @@ class ShopPrepareEventsTest {
     @Test
     fun `a refused purchase moves nothing`() {
         val f = Fixture { refusal = "No." }
-        f.player.inv[0] = InvObj(COINS_ID, 1000)
+        f.player.inv.set(0, InvObj(COINS_ID, 1000))
 
         f.buy(request = 1)
 
@@ -182,7 +183,7 @@ class ShopPrepareEventsTest {
     @Test
     fun `a refused sale keeps the item and pays nothing`() {
         val f = Fixture(onSell = { refusal = "The shop won't buy that." })
-        f.player.inv[0] = InvObj(DAGGER_ID, 1)
+        f.player.inv.set(0, InvObj(DAGGER_ID, 1))
 
         f.ops.invSell(f.player, f.player.inv, f.shop, 0, request = 1)
 
@@ -195,7 +196,7 @@ class ShopPrepareEventsTest {
     @Test
     fun `a sale reports the unnoted item when notes are sold`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(cert(DAGGER).id, 3)
+        f.player.inv.set(0, InvObj(cert(DAGGER).id, 3))
 
         f.ops.invSell(f.player, f.player.inv, f.shop, 0, request = 3)
 
@@ -210,7 +211,7 @@ class ShopPrepareEventsTest {
     @Test
     fun `a zero base cost sale takes the item for no coins`() {
         val f = Fixture(onSell = { baseCost = 0 })
-        f.player.inv[0] = InvObj(DAGGER_ID, 1)
+        f.player.inv.set(0, InvObj(DAGGER_ID, 1))
 
         f.ops.invSell(f.player, f.player.inv, f.shop, 0, request = 1)
 
@@ -232,7 +233,7 @@ class ShopPrepareEventsTest {
                     Inventory(
                         InventoryServerType(size = 10, stack = InvStackType.Always),
                         arrayOfNulls(10),
-                    ).also { it[0] = InvObj(DAGGER_ID, STOCK) },
+                    ).also { it.set(0, InvObj(DAGGER_ID, STOCK)) },
                 currency = "currency.standard_gp",
                 buyPercentage = 60.0,
                 sellPercentage = 100.0,
@@ -265,7 +266,7 @@ class ShopPrepareEventsTest {
 
         fun fillInv(leaveFree: Int) {
             for (slot in 0 until player.inv.size - leaveFree) {
-                player.inv[slot] = InvObj(FILLER_ID, 1)
+                player.inv.set(slot, InvObj(FILLER_ID, 1))
             }
         }
     }

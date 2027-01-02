@@ -46,6 +46,7 @@ import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -54,7 +55,7 @@ class FoundryLifecycleTest {
     @Test
     fun `actual death captures items only after storing tutorial preform`() {
         val f = Fixture()
-        repeat(4) { f.player.inv[it] = InvObj("obj.dragon_scimitar", 1) }
+        repeat(4) { f.player.inv.set(it, InvObj("obj.dragon_scimitar", 1))}
         val dropped = mutableListOf<Obj>()
         val repo = mockk<ObjRepository>()
         every { repo.add(capture(dropped), any(), any()) } returns true
@@ -121,8 +122,8 @@ class FoundryLifecycleTest {
     fun `committed weapon and shield replacements never strand a pocket preform`() {
         for (replacement in listOf("obj.bronze_sword", "obj.bronze_2h_sword", "obj.wooden_shield")) {
             val f = Fixture()
-            f.player.inv[0] = InvObj(replacement, 1)
-            for (slot in 1 until 28) f.player.inv[slot] = InvObj("obj.black_bead", 1)
+            f.player.inv.set(0, InvObj(replacement, 1))
+            for (slot in 1 until 28) f.player.inv.set(slot, InvObj("obj.black_bead", 1))
             val result = HeldEquipOp(f.events, emptySet()).equip(f.player, 0, f.player.inv)
             assertTrue(result is HeldEquipResult.Success, "$replacement: $result")
             f.assertStored()
@@ -134,9 +135,9 @@ class FoundryLifecycleTest {
     @Test
     fun `rejected two hand replacement preserves preform and every inventory item`() {
         val f = Fixture()
-        f.player.worn[Wearpos.LeftHand.slot] = InvObj("obj.wooden_shield", 1)
-        f.player.inv[0] = InvObj("obj.bronze_2h_sword", 1)
-        for (slot in 1 until 28) f.player.inv[slot] = InvObj("obj.black_bead", 1)
+        f.player.worn.set(Wearpos.LeftHand.slot, InvObj("obj.wooden_shield", 1))
+        f.player.inv.set(0, InvObj("obj.bronze_2h_sword", 1))
+        for (slot in 1 until 28) f.player.inv.set(slot, InvObj("obj.black_bead", 1))
         val before = f.player.inv.objs.toList()
         assertTrue(HeldEquipOp(f.events, emptySet()).equip(f.player, 0, f.player.inv) is HeldEquipResult.Fail.NotEnoughInvSpace)
         f.assertCarried()
@@ -148,7 +149,7 @@ class FoundryLifecycleTest {
     fun `movement and equipment for players without preforms do not create storage`() {
         val f = Fixture()
         f.player.worn.fillNulls()
-        f.player.inv[0] = InvObj("obj.bronze_sword", 1)
+        f.player.inv.set(0, InvObj("obj.bronze_sword", 1))
         HeldEquipOp(f.events, emptySet()).equip(f.player, 0, f.player.inv)
         f.player.coords = FOUNDRY_OUTSIDE
         f.player.pendingTelejump = true
@@ -168,7 +169,7 @@ class FoundryLifecycleTest {
             lastKnownNormalCoord = coords
             inv = Inventory("inv.inv", 28)
             worn = Inventory("inv.worn", 14)
-            worn[Wearpos.RightHand.slot] = InvObj(PREFORM, 1)
+            worn.set(Wearpos.RightHand.slot, InvObj(PREFORM, 1))
             sleepingGiantsTutorial = SleepingGiants.TUTORIAL_PREFORM_TAKEN
             preformQuality = 120
             preformCompletion = 420

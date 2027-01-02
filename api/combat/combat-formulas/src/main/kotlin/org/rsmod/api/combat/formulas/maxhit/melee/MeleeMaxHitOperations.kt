@@ -97,7 +97,7 @@ public object MeleeMaxHitOperations {
                 }
         }
 
-        if (MeleeAttr.LeafBladed in meleeAttributes && NpcAttr.Leafy in npcAttributes) {
+        if (MeleeAttr.LeafBladedBattleaxe in meleeAttributes && NpcAttr.Leafy in npcAttributes) {
             modified = scale(modified, multiplier = 47, divisor = 40)
         }
 

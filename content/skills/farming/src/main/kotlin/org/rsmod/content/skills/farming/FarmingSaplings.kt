@@ -14,6 +14,7 @@ import org.rsmod.content.interfaces.bank.util.BankTransforms
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 internal data class SaplingChain(
     val seed: ItemServerType,
@@ -73,7 +74,7 @@ object FarmingSaplings {
         for (slot in inventory.indices) {
             val obj = inventory[slot] ?: continue
             val chain = wet[obj.id] ?: continue
-            inventory[slot] = InvObj(chain.sapling, obj.count)
+            inventory.set(slot, InvObj(chain.sapling, obj.count))
         }
     }
 
