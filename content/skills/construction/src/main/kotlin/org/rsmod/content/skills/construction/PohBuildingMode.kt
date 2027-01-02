@@ -26,6 +26,7 @@ import org.rsmod.content.skills.construction.rooms.JewelleryBox
 import org.rsmod.content.skills.construction.rooms.PetHouseLimits
 import org.rsmod.content.skills.construction.rooms.Trophies
 import org.rsmod.content.skills.construction.rooms.TrophyMenu
+import org.rsmod.content.skills.construction.rooms.TrophyMenu.RemovalChoice
 import org.rsmod.content.skills.construction.rooms.storedCostumesRefusal
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
@@ -120,7 +121,13 @@ class PohBuildingMode @Inject constructor(
         val remove =
             // UNVERIFIED: whether live asks this way without any trophy mounted
             if (trophyMount != null && Trophies.hasAny(player, trophyMount)) {
-                with(trophyMenu) { confirmRemoval(event.loc.coords) }
+                val canUpgrade = Trophies.upgradeOf(foundFurniture) != null
+                val choice = with(trophyMenu) { chooseRemoval(event.loc.coords, canUpgrade) }
+                if (choice == RemovalChoice.Upgrade) {
+                    upgradeFurniture(event.loc)
+                    return
+                }
+                choice == RemovalChoice.Remove
             } else {
                 choice2(
                     choice1 = "Yes.",

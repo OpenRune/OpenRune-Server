@@ -10,6 +10,7 @@ import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.repo.loc.LocRepository
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.api.table.construction.ConstructionTrophyRow
 import org.rsmod.content.skills.construction.PohBuildingMode
@@ -25,7 +26,11 @@ import org.rsmod.map.CoordGrid
 @Singleton
 class TrophyMenu
 @Inject
-constructor(private val pohInstance: PohInstance, private val locRepo: LocRepository) {
+constructor(
+    private val pohInstance: PohInstance,
+    private val locRepo: LocRepository,
+    private val worldRepo: WorldRepository,
+) {
     private var Player.openDisplay: Int by intVarp("varp.poh_trophy_display")
 
     private class Standing(
@@ -56,14 +61,15 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
 
     fun ProtectedAccess.examineTrophy(comsub: Int) {
         val furniture = Trophies.byLine(comsub - TROPHY_SUBS.first)?.furniture?.first() ?: return
-        mes("${furniture.name}: Requires level ${furniture.level} Construction.")
+        mes("${furniture.modelObj.name}: Requires level ${furniture.level} Construction.")
     }
 
-    fun ProtectedAccess.displayTrophy(comsub: Int) {
+    suspend fun ProtectedAccess.displayTrophy(comsub: Int) {
         val standing = standingAt(player, CoordGrid(player.openDisplay)) ?: return
         val trophy = Trophies.byLine(comsub - TROPHY_SUBS.first) ?: return
         if (!Trophies.has(player, trophy) || !fits(standing, trophy)) return
         show(standing, trophy)
+        delay(1)
         ifClose()
     }
 
@@ -97,32 +103,58 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
         val current = standingAt(player, coords) ?: return
         if (!Trophies.mount(player, inv, trophy, obj)) return
         show(current, trophy)
-        statAdvance("stat.construction", trophy.constructionXp.toDouble())
         if (takesStatXp) {
             for (stat in trophy.statGamevals) statAdvance(stat, trophy.statXp.toDouble())
         }
+        statAdvance("stat.construction", trophy.constructionXp.toDouble())
         delay(REOPEN_TICKS)
         openTrophies(coords)
     }
 
-    suspend fun ProtectedAccess.confirmRemoval(coords: CoordGrid): Boolean {
-        mesbox(
-            "Rather than removing the display, you could view the Trophies menu to browse your " +
-                "mounted trophies, and to mount more items."
-        )
-        when (choice3("Remove the display", 1, "View trophies", 2, "Cancel", 3)) {
-            1 -> {}
-            2 -> {
-                openTrophies(coords)
-                return false
-            }
-            else -> return false
-        }
+    suspend fun ProtectedAccess.chooseRemoval(
+        coords: CoordGrid,
+        canUpgrade: Boolean,
+    ): RemovalChoice {
+        val choice = if (canUpgrade) askToUpgrade() else askToRemove()
+        if (choice == RemovalChoice.ViewTrophies) openTrophies(coords)
+        if (choice != RemovalChoice.Remove) return choice
         mesbox(
             "Your trophy collection will remain safe when you remove the display, but you won't " +
                 "be able to see it again until you build another display."
         )
-        return choice2("Proceed", true, "Cancel", false)
+        return choice2("Proceed", RemovalChoice.Remove, "Cancel", RemovalChoice.Keep)
+    }
+
+    private suspend fun ProtectedAccess.askToUpgrade(): RemovalChoice {
+        mesbox(
+            "You could upgrade that display rather than removing it. Alternatively, view the " +
+                "Trophies menu to browse your mounted trophies, and to mount more items."
+        )
+        return choice4(
+            "Remove the display",
+            RemovalChoice.Remove,
+            "Upgrade the display",
+            RemovalChoice.Upgrade,
+            "View trophies",
+            RemovalChoice.ViewTrophies,
+            "Cancel",
+            RemovalChoice.Keep,
+        )
+    }
+
+    private suspend fun ProtectedAccess.askToRemove(): RemovalChoice {
+        mesbox(
+            "Rather than removing the display, you could view the Trophies menu to browse your " +
+                "mounted trophies, and to mount more items."
+        )
+        return choice3(
+            "Remove the display",
+            RemovalChoice.Remove,
+            "View trophies",
+            RemovalChoice.ViewTrophies,
+            "Cancel",
+            RemovalChoice.Keep,
+        )
     }
 
     private suspend fun ProtectedAccess.choosesCombatXp(trophy: ConstructionTrophyRow): Boolean? {
@@ -162,6 +194,7 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
         val loc = PohDefinitions.resolveBuiltLoc(furniture) ?: return
         anim("seq.reach_forward_high")
         locRepo.change(standing.loc, loc, Int.MAX_VALUE)
+        soundArea(worldRepo, standing.loc.coords, "synth.poh_cloth", delay = 10, radius = 4)
         val room = standing.room
         PohBuildingMode.saveFurniture(
             player,
@@ -189,6 +222,13 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
 
     private val FurnitureRow.level: Int
         get() = levelRequirement.firstOrNull()?.t1 ?: 1
+
+    enum class RemovalChoice {
+        Remove,
+        Upgrade,
+        ViewTrophies,
+        Keep,
+    }
 
     internal companion object {
         private const val REOPEN_TICKS = 2

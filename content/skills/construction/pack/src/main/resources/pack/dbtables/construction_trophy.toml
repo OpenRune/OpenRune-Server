@@ -98,7 +98,7 @@ mount = "dbrow.construction_trophy_mount_head"
 stuffed = ["obj.poh_trophydrop_kbd_stuffed"]
 furniture = ["dbrow.poh_trophy_kbd"]
 construction_xp = 223
-stat = ["stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic"]
+stat = ["stat.attack", "stat.defence", "stat.strength", "stat.ranged", "stat.magic"]
 stat_xp = 200
 chathead = ["npc.poh_mounted_kbd_middle"]
 
@@ -111,7 +111,7 @@ stuffed = [
 ]
 furniture = ["dbrow.poh_trophy_kalphitequeen"]
 construction_xp = 223
-stat = ["stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic"]
+stat = ["stat.attack", "stat.defence", "stat.strength", "stat.ranged", "stat.magic"]
 stat_xp = 200
 chathead = ["npc.poh_mounted_kq"]
 
@@ -121,7 +121,7 @@ mount = "dbrow.construction_trophy_mount_head"
 stuffed = ["obj.vorkath_head_stuffed"]
 furniture = ["dbrow.poh_trophy_vorkath"]
 construction_xp = 223
-stat = ["stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic"]
+stat = ["stat.attack", "stat.defence", "stat.strength", "stat.ranged", "stat.magic"]
 stat_xp = 200
 chathead = ["npc.poh_mounted_vorkath"]
 
@@ -131,7 +131,7 @@ mount = "dbrow.construction_trophy_mount_head"
 stuffed = ["obj.poh_alchemical_hydra_head_stuffed"]
 furniture = ["dbrow.poh_trophy_alchemical_hydra_head"]
 construction_xp = 223
-stat = ["stat.attack", "stat.strength", "stat.defence", "stat.ranged", "stat.magic"]
+stat = ["stat.attack", "stat.defence", "stat.strength", "stat.ranged", "stat.magic"]
 stat_xp = 200
 chathead = ["npc.poh_mounted_hydra"]
 
