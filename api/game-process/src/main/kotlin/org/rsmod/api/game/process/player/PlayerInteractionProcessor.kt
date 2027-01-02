@@ -130,6 +130,13 @@ constructor(
             player.clearMapFlag()
         }
 
+        // A walk scripted by the interaction starts at once: a door swings open and lets its player
+        // through on the same tick.
+        val scriptedWalk = interaction != null && interaction.interacted && player.forcedRoute
+        if (scriptedWalk && !player.hasMovedThisCycle) {
+            movement.process(player)
+        }
+
         // Important that this uses the most up-to-date `interaction` reference and not the one
         // stored locally in this function. This allows for newly set interactions to not get
         // cleared if the local reference has "completed."

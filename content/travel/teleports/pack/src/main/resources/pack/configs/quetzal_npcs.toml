@@ -81,3 +81,27 @@ id = "npc.quetzal_kastori"
 inherit = "npc.quetzal_kastori"
 moveRestrict = "NoMove"
 wanderRange = 0
+
+[[npc]]
+id = "npc.vmq2_quetzal_varrock"
+inherit = "npc.vmq2_quetzal_varrock"
+moveRestrict = "NoMove"
+wanderRange = 0
+respawnDir = "East"
+
+[[npc]]
+id = "npc.vmq2_quetzal_fortis"
+inherit = "npc.vmq2_quetzal_fortis"
+moveRestrict = "NoMove"
+wanderRange = 0
+respawnDir = "South"
+
+[[npc]]
+id = "npc.vmq2_quetzal_keeper_varrock"
+inherit = "npc.vmq2_quetzal_keeper_varrock"
+wanderRange = 1
+
+[[npc]]
+id = "npc.vmq2_quetzal_keeper_fortis"
+inherit = "npc.vmq2_quetzal_keeper_fortis"
+wanderRange = 1

@@ -183,3 +183,17 @@ objs = "obj.aluft_seed_pod"
 network = "grand_seed_pod"
 label = "seed pod"
 teleport_type = "MemberLevel30"
+
+[[dbrow.teleport_item_mythical_cape]]
+objs = "obj.mythical_cape"
+network = "mythical_cape"
+label = "cape"
+teleport_type = "Standard"
+unlimited = true
+
+[[dbrow.teleport_item_quest_point_cape]]
+objs = ["obj.skillcape_qp", "obj.skillcape_qp_trimmed"]
+network = "quest_point_cape"
+label = "cape"
+teleport_type = "Standard"
+unlimited = true

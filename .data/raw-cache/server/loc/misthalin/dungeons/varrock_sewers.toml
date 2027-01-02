@@ -1,8 +1,8 @@
-# TODO: Not sure how best to implement handling manholes atm so just put climb on closed loc
 [[object]] # Varrock manhole
 id = "loc.manholeclosed"
 inherit = "loc.manholeclosed"
-contentGroup = "content.dungeonladder_down"
+contentGroup = "content.auto_trapdoor_closed"
+"param.next_loc_stage" = "loc.manholeopen"
 
 [[object]]
 id = "loc.fai_varrock_manhole_ladder"

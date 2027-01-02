@@ -20,7 +20,7 @@ public class WildernessTeleportHook @Inject constructor() : PlayerTeleportValida
         }
 
         if (type == TeleportType.Chronicle) {
-            return "The Chronicle doesn't work in the Wilderness."
+            return "The book's powers do not work in the Wilderness."
         }
 
         if (type == TeleportType.Minigame) {

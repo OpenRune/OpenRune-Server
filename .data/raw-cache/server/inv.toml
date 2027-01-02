@@ -36,6 +36,14 @@ protect = false
 
 [[inventory]]
 isServerOnly = true
+id = "inv.canoe_axe"
+inherit = "inv.canoe_axe"
+
+scope = "Perm"
+protect = false
+
+[[inventory]]
+isServerOnly = true
 id = "inv.tradeoffer"
 inherit = "inv.tradeoffer"
 size = 28

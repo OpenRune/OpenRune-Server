@@ -1,0 +1,103 @@
+[[dbtable.recorded_passage]]
+isServerOnly = true
+
+[columns]
+origin = "COORDGRID"
+destination = "COORDGRID"
+menu = "STRING"
+loc = "LOC"
+skill = "STAT"
+skill_level = "INT"
+duration = { type = "INT", default = 1 }
+
+[[dbrow.recorded_passage_isle_of_souls_enter]]
+origin = [2310, 2919, 0]
+destination = [2167, 9308, 0]
+menu = "Enter Cave"
+loc = "loc.sw_dungeon_entrance"
+
+[[dbrow.recorded_passage_isle_of_souls_exit]]
+origin = [2167, 9308, 0]
+destination = [2310, 2919, 0]
+menu = "Exit Opening"
+loc = "loc.sw_dungeon_exit"
+
+[[dbrow.recorded_passage_slayer_cave_tunnel_in]]
+origin = [2429, 9807, 0]
+destination = [2435, 9807, 0]
+menu = "Enter Tunnel"
+loc = "loc.slayer_cave_tunnel_left"
+skill = "stat.agility"
+skill_level = 72
+
+[[dbrow.recorded_passage_slayer_cave_tunnel_out]]
+origin = [2435, 9806, 0]
+destination = [2429, 9806, 0]
+menu = "Enter Tunnel"
+loc = "loc.slayer_cave_tunnel_left"
+
+[[dbrow.recorded_passage_quetzacalli_gate_in]]
+origin = [1512, 3243, 0]
+destination = [1518, 3248, 0]
+menu = "Pass-through Gate"
+loc = "loc.quetzacalli_gate_out"
+
+[[dbrow.recorded_passage_quetzacalli_gate_out]]
+origin = [1518, 3248, 0]
+destination = [1513, 3243, 0]
+menu = "Pass-through Gate"
+loc = "loc.quetzacalli_gate_in"
+
+[[dbrow.recorded_passage_carnillean_ladder_down]]
+origin = [2570, 3268, 0]
+destination = [2544, 9695, 0]
+menu = "Climb-down Ladder"
+loc = "loc.carnillean_ladder_down"
+
+[[dbrow.recorded_passage_carnillean_ladder_up]]
+origin = [2544, 9695, 0]
+destination = [2570, 3268, 0]
+menu = "Climb-up Ladder"
+loc = "loc.carnillean_ladder_up"
+
+[[dbrow.recorded_passage_hosidius_basement_down]]
+origin = [1788, 3521, 0]
+destination = [1749, 9933, 0]
+menu = "Climb-down Ladder"
+loc = "loc.hosidius_basement_ladder_entry"
+
+[[dbrow.recorded_passage_hosidius_basement_up]]
+origin = [1749, 9933, 0]
+destination = [1788, 3521, 0]
+menu = "Climb-up Ladder"
+loc = "loc.hosidius_basement_ladder_exit"
+
+[[dbrow.recorded_passage_hunter_guild_rope]]
+origin = [1559, 3046, 0]
+destination = [1556, 3046, 2]
+menu = "Climb-up Rope"
+loc = "loc.hunterguild_rope_up01"
+
+[[dbrow.recorded_passage_phasmatys_brewery_down]]
+origin = [3681, 3497, 0]
+destination = [3682, 9961, 0]
+menu = "Climb-down Trapdoor"
+loc = "loc.phasmatys_brewery_trapdoor_open"
+
+[[dbrow.recorded_passage_phasmatys_brewery_up]]
+origin = [3682, 9961, 0]
+destination = [3681, 3497, 0]
+menu = "Climb-up Ladder"
+loc = "loc.phasmatys_brewery_ladder"
+
+[[dbrow.recorded_passage_plague_manhole_down]]
+origin = [2529, 3304, 0]
+destination = [2514, 9739, 0]
+menu = "Climb-down Manhole"
+loc = "loc.plaguemanholeopen"
+
+[[dbrow.recorded_passage_plague_mud_pile]]
+origin = [2518, 9759, 0]
+destination = [2566, 3331, 0]
+menu = "Climb Mud pile"
+loc = "loc.plaguemudpile"

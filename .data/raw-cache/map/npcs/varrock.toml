@@ -1267,3 +1267,13 @@ coords = "0_50_52_60_55"
 [[spawn]]
 npc = "npc.man2"
 coords = "0_50_52_48_58"
+
+## Varrock Quetzal Landing Site
+
+[[spawn]]
+npc = "npc.vmq2_quetzal_varrock"
+coords = "0_51_53_13_19"
+
+[[spawn]]
+npc = "npc.vmq2_quetzal_keeper_varrock"
+coords = "0_51_53_17_21"

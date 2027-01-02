@@ -1,0 +1,92 @@
+[[dbtable.trapdoors]]
+isServerOnly = true
+
+[columns]
+closed = "LOC"
+opened = "LOC"
+open_message = "STRING"
+open_message_filtered = { type = "BOOLEAN", default = false }
+close_message = "STRING"
+open_sound = "SYNTH"
+close_sound = "SYNTH"
+by_hand = { type = "BOOLEAN", default = false }
+
+[[dbrow.trapdoor_cellar]]
+closed = "loc.trapdoor"
+opened = "loc.trapdoor_open"
+open_message = "The trapdoor opens..."
+open_message_filtered = true
+close_message = "You close the trapdoor."
+open_sound = "synth.door_open"
+close_sound = "synth.door_close"
+
+[[dbrow.trapdoor_manhole]]
+closed = "loc.manholeclosed"
+opened = "loc.manholeopen"
+open_message = "You pull back the cover from over the manhole."
+open_message_filtered = true
+close_message = "You place the cover back over the manhole."
+open_sound = "synth.coffin_open"
+
+[[dbrow.trapdoor_piscarilius_manhole]]
+closed = "loc.piscquest_manhole_closed"
+opened = "loc.piscquest_manhole_open"
+open_message = "You pull back the cover from over the manhole."
+open_message_filtered = true
+close_message = "You place the cover back over the manhole."
+open_sound = "synth.coffin_open"
+close_sound = "synth.coffin_close"
+
+[[dbrow.trapdoor_myreque_hideout]]
+closed = "loc.myq4_hideout_trapdoor"
+opened = "loc.myq4_hideout_trapdoor_open"
+open_message = "You open the trapdoor."
+open_message_filtered = true
+close_message = "You close the trapdoor."
+open_sound = "synth.door_open"
+close_sound = "synth.door_close"
+
+[[dbrow.trapdoor_werewolf_agility]]
+closed = "loc.waa_trapdoor"
+opened = "loc.waa_trapdoor_open"
+open_message = "The trapdoor opens..."
+close_message = "You close the trapdoor."
+open_sound = "synth.trapdoor_open"
+close_sound = "synth.trapdoor_close"
+
+[[dbrow.trapdoor_champions_guild]]
+closed = "loc.champions_trap_door_closed"
+opened = "loc.champions_trap_door_open"
+open_sound = "synth.trapdoor_open"
+close_sound = "synth.trapdoor_close"
+
+[[dbrow.trapdoor_paterdomus_east]]
+closed = "loc.pipeastsidetrapdoor"
+opened = "loc.pipeastsidetrapdoor_open"
+open_sound = "synth.trapdoor_open"
+close_sound = "synth.trapdoor_close"
+
+[[dbrow.trapdoor_draynor_sewer]]
+closed = "loc.vampire_trap1"
+opened = "loc.vampire_trap2"
+open_message = "You open the trapdoor."
+open_sound = "synth.trapdoor_open"
+by_hand = true
+
+[[dbrow.trapdoor_ectofuntus]]
+closed = "loc.ahoy_trapdoor"
+opened = "loc.ahoy_trapdoor_open"
+open_message = "The trapdoor opens..."
+close_message = "You close the trapdoor."
+open_sound = "synth.trapdoor_open"
+close_sound = "synth.trapdoor_close"
+by_hand = true
+
+[[dbrow.trapdoor_port_phasmatys_brewery]]
+closed = "loc.phasmatys_brewery_trapdoor"
+opened = "loc.phasmatys_brewery_trapdoor_open"
+open_message = "The trapdoor opens..."
+close_message = "You close the trapdoor."
+open_sound = "synth.door_open"
+close_sound = "synth.door_close"
+by_hand = true

@@ -6,12 +6,19 @@ import org.rsmod.map.CoordGrid
 data class MapTransport(
     val origin: CoordGrid,
     val destination: CoordGrid,
-    val option: String,
+    val menu: String,
     val loc: String,
     val skills: List<Pair<String, Int>>,
     val duration: Int,
     val teleportType: TeleportType = TeleportType.Exempt,
-)
+) {
+    /**
+     * The menu text is the option followed by the loc's name, and options can hold spaces. The
+     * tables hyphenate some of those.
+     */
+    fun hasOption(option: String): Boolean =
+        listOf(option, option.replace(' ', '-')).any { "$menu ".startsWith("$it ", ignoreCase = true) }
+}
 
 /**
  * Reads the Shortest Path plugin's transport tables: tab-separated rows whose columns are named
@@ -44,7 +51,7 @@ object MapTransports {
             MapTransport(
                 origin = from,
                 destination = to,
-                option = words.first(),
+                menu = words.dropLast(1).joinToString(" "),
                 loc = loc,
                 skills = skillsOf(cells.getOrNull(skills)),
                 duration = cells.getOrNull(duration)?.trim()?.toIntOrNull() ?: 1,
