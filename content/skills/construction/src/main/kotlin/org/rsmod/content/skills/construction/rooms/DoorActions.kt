@@ -32,8 +32,8 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
                 onOpLoc2(closed) { pickLock(door, it.loc) }
                 onOpLoc3(closed) { force(door, it.loc) }
             }
-            onOpLoc1(door.openL) { swing(door, it.loc, Int.MAX_VALUE) }
-            onOpLoc1(door.openR) { swing(door, it.loc, Int.MAX_VALUE) }
+            onOpLoc1(door.openL) { swing(door, it.loc) }
+            onOpLoc1(door.openR) { swing(door, it.loc) }
         }
     }
 
@@ -44,7 +44,7 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         if (inChallenge() && !pohInstance.isOwner(player)) {
             mes("The door is locked.")
         } else {
-            swing(door, loc, DOOR_TICKS)
+            swing(door, loc)
         }
     }
 
@@ -54,20 +54,17 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
     ): Boolean {
         if (inChallenge()) return false
         mes("The door is not locked.")
-        swing(door, loc, DOOR_TICKS)
+        swing(door, loc)
         return true
     }
 
     private fun ProtectedAccess.inChallenge(): Boolean =
         pohInstance.sessionOf(player)?.challenge != null
 
-    private fun ProtectedAccess.swing(
-        door: ConstructionDungeonDoorRow,
-        loc: BoundLocInfo,
-        duration: Int,
-    ) {
+    private fun ProtectedAccess.swing(door: ConstructionDungeonDoorRow, loc: BoundLocInfo) {
+        val region = pohInstance.sessionOf(player)?.region ?: return
         soundSynth(SynthType(door.sound))
-        doors.toggle(LocInfo(loc.layer, loc.coords, loc.entity), duration)
+        doors.toggleForNow(LocInfo(loc.layer, loc.coords, loc.entity), region)
     }
 
     private fun ProtectedAccess.open(loc: BoundLocInfo, type: ObjectServerType) {
@@ -86,7 +83,7 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
     }
 
     private fun ProtectedAccess.toggle(loc: BoundLocInfo) {
-        val duration = if (pohInstance.isInHouse(player)) Int.MAX_VALUE else DOOR_TICKS
+        val duration = if (pohInstance.isInHouse(player)) Int.MAX_VALUE else WORLD_DOOR_TICKS
         doors.toggle(LocInfo(loc.layer, loc.coords, loc.entity), duration)
     }
 
@@ -110,7 +107,7 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         soundSynth("synth.pick_lock", delay = 5)
         soundSynth("synth.unlock")
         statAdvance(THIEVING, door.experience.toDouble())
-        swing(door, loc, DOOR_TICKS)
+        swing(door, loc)
     }
 
     // UNVERIFIED: wording and sounds, taken from the cage door
@@ -130,7 +127,7 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         soundSynth("synth.poh_forcedoor")
         soundSynth("synth.unlock")
         statAdvance(STRENGTH, door.experience.toDouble())
-        swing(door, loc, DOOR_TICKS)
+        swing(door, loc)
     }
 
     private fun ProtectedAccess.refusedInBuildingMode(): Boolean {
@@ -146,6 +143,6 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         const val PICK_ANIM = "seq.human_picklock_cagedoor"
         const val FORCE_ANIM = "seq.human_forcelock_cagedoor"
         const val ATTEMPT_TICKS = 1
-        const val DOOR_TICKS = 500
+        const val WORLD_DOOR_TICKS = 500
     }
 }

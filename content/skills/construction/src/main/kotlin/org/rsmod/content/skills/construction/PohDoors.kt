@@ -4,12 +4,15 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ObjectServerType
 import jakarta.inject.Inject
+import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.table.construction.ConstructionDungeonDoorRow
 import org.rsmod.api.table.construction.ConstructionHouseStyleRow
 import org.rsmod.content.generic.locs.doors.DoorTranslations
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.queue.WorldQueueList
+import org.rsmod.game.region.Region
 import org.rsmod.map.CoordGrid
 
 /** One leaf of a double door. The partner of a [clockwise] leaf stands one tile clockwise. */
@@ -46,7 +49,13 @@ internal class DoorLeaf(
         }
 }
 
-internal class PohDoors @Inject constructor(private val locRepo: LocRepository) {
+internal class PohDoors
+@Inject
+constructor(
+    private val locRepo: LocRepository,
+    private val regions: RegionRegistry,
+    private val worldQueues: WorldQueueList,
+) {
     /**
      * Swings every leaf of the doorway [clicked] belongs to. Neighbouring rooms each bring their
      * own pair, and an open leaf stands on the tile of the pair behind it, so all four move at
@@ -70,7 +79,25 @@ internal class PohDoors @Inject constructor(private val locRepo: LocRepository) 
         }
     }
 
+    /**
+     * Swings a doorway that falls shut by itself. Closing it by hand starts the time as well, so a
+     * door that is opened again soon after does not stay open for the full time.
+     */
+    fun toggleForNow(clicked: LocInfo, region: Region) {
+        val leaf = LEAVES[clicked.id] ?: return
+        val open = if (leaf.isClosed(clicked)) leaf.open(clicked) else clicked
+        toggle(clicked, Int.MAX_VALUE)
+        worldQueues.add(SHUT_TICKS) {
+            val sameHouse = regions.isValid(region.slot, region.uid)
+            if (sameHouse && locRepo.findExact(open.coords, open.shape) == open) {
+                toggle(open, Int.MAX_VALUE)
+            }
+        }
+    }
+
     companion object {
+        private const val SHUT_TICKS = 499
+
         val LEFT_HOTSPOTS: Set<Int> =
             listOf(
                     "loc.poh_hotspot_doorl_rimmington",

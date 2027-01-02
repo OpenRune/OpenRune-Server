@@ -32,5 +32,5 @@ internal fun LocRepository.delBuilt(loc: LocInfo, duration: Int) {
     findAll(loc.coords)
         .filter { it.layer == loc.layer && PohInstance.isMarker(it) }
         .toList()
-        .forEach { del(it, Int.MAX_VALUE) }
+        .forEach { del(it, duration) }
 }
