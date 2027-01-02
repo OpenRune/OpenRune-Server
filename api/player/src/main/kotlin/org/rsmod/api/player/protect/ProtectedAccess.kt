@@ -3344,12 +3344,12 @@ public class ProtectedAccess(
         Cinematic.closeToplevelTabs(player, context.eventBus)
     }
 
-    public fun closeTopLevelTabsLenient() {
-        Cinematic.closeToplevelTabsLenient(player, context.eventBus)
+    public fun closeTopLevelTabsLenient(beforeSideTabs: () -> Unit = {}) {
+        Cinematic.closeToplevelTabsLenient(player, context.eventBus, beforeSideTabs)
     }
 
-    public fun openTopLevelTabs() {
-        Cinematic.openTopLevelTabs(player, context.eventBus)
+    public fun openTopLevelTabs(beforeSideTabs: () -> Unit = {}) {
+        Cinematic.openTopLevelTabs(player, context.eventBus, beforeSideTabs)
     }
 
     public fun fadeOverlay(

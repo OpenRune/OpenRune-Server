@@ -16,6 +16,7 @@ import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.cinematic.MinimapState
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.isValidTarget
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.output.CamShakeAxis
 import org.rsmod.api.player.output.ClientScripts.highlightingOff
 import org.rsmod.api.player.output.ClientScripts.highlightingOn
@@ -34,6 +35,7 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onPlayerCoordsChanged
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
+import org.rsmod.api.table.MusicRow
 import org.rsmod.content.quest.area.misthalin.SceneRegion
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest.Companion.SILVERLIGHT
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest.Companion.WORDS
@@ -72,6 +74,7 @@ constructor(
     private val aiPlayerInteractions: AiPlayerInteractions,
     private val playerList: PlayerList,
     private val worldQueues: WorldQueueList,
+    private val musicPlayer: MusicPlayer,
 ) : PluginScript() {
 
     private class Session(val player: Player, val region: Region) {
@@ -83,8 +86,10 @@ constructor(
     }
 
     private val sessions = HashMap<Long, Session>()
+    private lateinit var fightMusic: MusicRow
 
     override fun ScriptContext.startup() {
+        fightMusic = MusicRow.getRow("dbrow.music_delrith_summoning")
         onPlayerCoordsChanged { onMoved(player, lastKnownCoords) }
         onEvent<SessionStateEvent.PrepareLogin> { restoreLogin(player) }
         onPlayerLogin { scenes.releaseLeakedRegion(player) }
@@ -148,14 +153,14 @@ constructor(
             coords.x in region.southWest.x..region.northEast.x &&
                 coords.z in region.southWest.z..region.northEast.z
         if (!inside) {
-            end(player)
+            abandon(player)
             return
         }
         val static = StoneCircle.toStatic(region, coords)
         if (static.chebyshev(StoneCircle.Table) <= EXIT_RADIUS) {
             return
         }
-        end(player)
+        abandon(player)
         launcher.launch(player) { telejump(static) }
     }
 
@@ -195,10 +200,9 @@ constructor(
                 npc.anim("seq.qip_ds_dark_wizard_chanting")
             }
             camShakeResetAll()
-            closeTopLevelTabsLenient()
-            syncDrawDistance()
+            closeTopLevelTabsLenient(beforeSideTabs = ::syncDrawDistance)
             highlightingOff(player)
-            midiSong("midi.delrith_summoning")
+            musicPlay(fightMusic)
             minimapHideMap()
             delay(2)
             faceSquare(r[StoneCircle.Table])
@@ -211,14 +215,14 @@ constructor(
                 for (npc in wizards + denath) npc.say("Arise, Delrith!")
                 chatNpcSpecific("Dark wizards", "npc.qip_ds_young_dark_wizard2", happy, "Arise, Delrith!")
             }
-            mesboxNp("The wizards cast an evil spell...")
             val table = r[StoneCircle.Table]
             locRepo.add(table, "loc.qip_ds_stone_table_explosion", SCENE_TICKS, LocAngle.West,
                 LocShape.CentrepieceStraight)
             soundSynth("synth.summon_npc")
-            soundSynth("synth.ds_table_explosion")
+            mesboxNp("The wizards cast an evil spell...")
             camLookAt(table, 100, 232, 232)
             camMoveTo(r[CoordGrid(3227, 3365)], 500, 232, 232)
+            soundSynth("synth.ds_table_explosion")
             delay(1)
             locRepo.findAll(table).firstOrNull()?.let {
                 worldRepo.locAnim(it, "seq.qip_ds_table_explosion")
@@ -292,7 +296,7 @@ constructor(
                 player.delay = player.processedMapClock
                 if (sessions[uuid] === session) {
                     telejump(start, TeleportType.Exempt)
-                    end(player)
+                    abandon(player)
                 }
             }
         }
@@ -311,10 +315,12 @@ constructor(
     private fun ProtectedAccess.restoreSummoning() {
         showEntityOps()
         restorePresentation(player)
-        openTopLevelTabs()
-        syncDrawDistance()
-        camUnlock(false)
-        camReset()
+        ifOpenOverlay("interface.orbs", "component.toplevel_osrs_stretch:orbs")
+        openTopLevelTabs {
+            syncDrawDistance()
+            camUnlock(false)
+            camReset()
+        }
         highlightingOn(player)
         minimapReset()
     }
@@ -409,9 +415,12 @@ constructor(
             // Keep the stage and rewards together across autosave, logout and cancellation.
             completed = quest.commitBanishing(this)
             telejump(BANISHMENT_EXIT, TeleportType.Exempt)
-            if (completed && !continued) quest.presentBanishing(this)
+            if (completed && !continued) presentCompletion()
         }
-        if (!completed) return
+        if (!completed) {
+            musicPlayer.exitPlace(player, fightMusic)
+            return
+        }
 
         var scrollOwnsFade = false
         fadeOverlay(0, FADE_CLEAR, 0, FADE_BLACK, EXIT_FADE_CYCLES)
@@ -423,12 +432,19 @@ constructor(
             anim("seq.qip_ds_recieving_silverlight")
             spotanim("spotanim.qip_ds_sword_glint_spotanim")
             soundSynth("synth.equip_silverlight")
-            quest.presentBanishing(this)
+            presentCompletion()
             player.questScrollClosesFade = true
             scrollOwnsFade = true
         } finally {
             if (!scrollOwnsFade) closeFadeOverlayNow()
         }
+    }
+
+    private fun ProtectedAccess.presentCompletion() {
+        quest.presentBanishing(this)
+        musicPlayer.exitPlace(player, fightMusic)
+        // The quest jingle leaves silence behind, so the area's track has to be sent again.
+        musicPlayer.resume(player)
     }
 
     private fun ProtectedAccess.reviveDelrith(session: Session, weakened: Npc) {
@@ -449,6 +465,11 @@ constructor(
 
     private fun Session.wizards(): List<Npc> =
         npcs.filter { npc -> npc.isSlotAssigned && WIZARDS.any { npc.isType(it.first) } }
+
+    private fun abandon(player: Player) {
+        end(player)
+        musicPlayer.exitPlace(player, fightMusic)
+    }
 
     private fun end(player: Player) {
         val session = player.uuid?.let(sessions::remove) ?: return

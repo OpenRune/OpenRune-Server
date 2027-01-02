@@ -35,6 +35,7 @@ import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.hook.PlayerTeleportValidator
 import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.interact.NpcInteractions
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.protect.clearPendingAction
@@ -426,11 +427,13 @@ class DelrithFightTest {
             normal, collision, storage, npcRegistry, ControllerRegistry(clock, ControllerList()),
             ZonePlayerActivityBitSet())
         val regionRepo = RegionRepository(regions)
+        private val musicPlayer = mockk<MusicPlayer>(relaxed = true)
         private val context = ProtectedAccessContextFactory.empty().copy(
             getEventBus = { events }, getAlignment = { TextAlignment() },
             getCollision = { collision }, getNpcList = { npcs },
             getTeleportValidator = { PlayerTeleportValidator(emptySet()) },
             getAreaChecker = { AreaChecker(regions, AreaIndex()) },
+            getMusicPlayer = { musicPlayer },
         )
         private val factory = mockk<ProtectedAccessContextFactory> { every { create() } returns context }
         private val quest = DemonSlayerQuest(mockk(), mockk())
@@ -444,7 +447,7 @@ class DelrithFightTest {
             NpcRepository(clock, npcRegistry, npcs),
             LocRepository(clock, LocRegistry(storage, normal, LocRegistryRegion(updates, collision, storage, regions)), regions),
             WorldRepository(updates), ProtectedAccessLauncher(factory), AiPlayerInteractions(events, players), players,
-            worldQueues)
+            worldQueues, musicPlayer)
         private val movement = PlayerMovementProcessor(collision, RouteFactory(collision), StepFactory(collision), events)
 
         @Suppress("UNCHECKED_CAST")
