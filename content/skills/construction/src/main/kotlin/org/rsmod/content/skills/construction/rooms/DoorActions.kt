@@ -68,7 +68,7 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         if (refusedInBuildingMode()) return
         player.spam("You attempt to pick the lock...")
         anim(PICK_ANIM)
-        delay(PICK_TICKS)
+        delay(ATTEMPT_TICKS)
         val hasLockpick = LOCKPICK in inv
         val low = if (hasLockpick) door.lockpickLow else door.pickLow
         val high = if (hasLockpick) door.lockpickHigh else door.pickHigh
@@ -78,26 +78,29 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
             return
         }
         player.spam("You pick the lock and the door opens.")
+        soundSynth("synth.pick_lock", delay = 5)
         soundSynth("synth.unlock")
         statAdvance(THIEVING, door.experience.toDouble())
         open(loc, type)
     }
 
-    // UNVERIFIED: animation and wording
+    // UNVERIFIED: wording and sounds, taken from the cage door
     private suspend fun ProtectedAccess.force(
         door: ConstructionDungeonDoorRow,
         loc: BoundLocInfo,
         type: ObjectServerType,
     ) {
         if (refusedInBuildingMode()) return
-        mes("You attempt to force the door.")
+        player.spam("You attempt to force the lock...")
         anim(FORCE_ANIM)
         delay(ATTEMPT_TICKS)
         if (!statRandom(STRENGTH, door.forceLow, door.forceHigh, invisibleBoost = 0)) {
-            mes("You fail to force the door.")
+            player.spam("You fail to force the lock.")
             return
         }
-        mes("You force the door open.")
+        player.spam("You force the lock and the door opens.")
+        soundSynth("synth.poh_forcedoor")
+        soundSynth("synth.unlock")
         statAdvance(STRENGTH, door.experience.toDouble())
         open(loc, type)
     }
@@ -113,9 +116,8 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         const val STRENGTH = "stat.strength"
         const val LOCKPICK = "obj.lockpick"
         const val PICK_ANIM = "seq.human_picklock_cagedoor"
-        const val FORCE_ANIM = "seq.human_unarmedkick"
-        const val PICK_TICKS = 1
-        const val ATTEMPT_TICKS = 3
+        const val FORCE_ANIM = "seq.human_forcelock_cagedoor"
+        const val ATTEMPT_TICKS = 1
         const val WORLD_DOOR_TICKS = 500
     }
 }

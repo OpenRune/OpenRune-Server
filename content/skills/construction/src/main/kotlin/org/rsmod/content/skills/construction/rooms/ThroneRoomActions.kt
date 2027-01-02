@@ -123,7 +123,6 @@ constructor(
         if (!floors.isUndecided(floor)) return
         val caught = floors.trapped(floor)
         sendOff(lever, floor, caught)
-        // UNVERIFIED: live opened the cage once and kept it once, an empty cage explains both
         if (caught.isEmpty()) floors.openCage(floor) else floors.settle(floor)
         soundArea(worldRepo, player.coords, "synth.poh_teleport")
         for (guest in caught) {
@@ -131,7 +130,6 @@ constructor(
         }
     }
 
-    // UNVERIFIED: live moves the lever twice or the lever and one floor tile, not why
     private fun ProtectedAccess.sendOff(
         lever: BoundLocInfo,
         floor: ThroneFloor,
@@ -169,14 +167,22 @@ constructor(
         mes("The trapdoor opens!")
         moveLever(lever, pulls)
         soundArea(worldRepo, lever.coords, "synth.trapdoor_open")
-        repeat(random.of(PIT_SOUNDS)) { soundSynth(PIT_SOUND, delay = PIT_SOUND_DELAY) }
-        // UNVERIFIED: a drop from the greater cage was also recorded without any
-        val echoes = if (floor.trap == ThroneTrap.Trapdoor) 2 else 3
-        for (victim in caught) {
-            repeat(echoes) { victim.soundSynth(PIT_SOUND, delay = PIT_SOUND_DELAY) }
-            victim.strongQueue(FALL_QUEUE, 1)
-        }
+        soundPit(floor, caught)
+        for (victim in caught) victim.strongQueue(FALL_QUEUE, 1)
         floors.openPit(floor)
+    }
+
+    /**
+     * Live plays the sound eight times: four times at the lever, then once per tile, and those go
+     * to the last player found on an earlier tile instead of the one at the lever.
+     */
+    private fun ProtectedAccess.soundPit(floor: ThroneFloor, caught: List<Player>) {
+        repeat(floor.tiles.size) { soundSynth(PIT_SOUND, delay = PIT_SOUND_DELAY) }
+        var listener = player
+        for (tile in floor.tiles) {
+            listener.soundSynth(PIT_SOUND, delay = PIT_SOUND_DELAY)
+            listener = caught.lastOrNull { it.coords == tile.coords } ?: listener
+        }
     }
 
     private suspend fun ProtectedAccess.fall() {
@@ -267,7 +273,6 @@ constructor(
         const val LEVER_ANIM = "seq.poh_lever_pull"
         const val PIT_SOUND = "synth.pitfall2"
         const val PIT_SOUND_DELAY = 8
-        val PIT_SOUNDS = 5..8
         const val NO_OUBLIETTE =
             "You must build an oubliette below your throne room for the trapdoor to function."
 

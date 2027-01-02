@@ -83,6 +83,7 @@ constructor(
             templates
                 .locsIn(room.row, pohInstance.houseStyle(host), room.zone, room.rotation)
                 .filter { PohDefinitions.hotspotMarkers[it.id] == FLOOR_HOTSPOT }
+                .sortedBy { (it.angleId - room.rotation + 1) and 3 }
         if (tiles.isEmpty()) return null
         val built = PohBuildingMode.getSavedFurniture(host)[room.furnitureKey(FLOOR_HOTSPOT)]
         val furniture = built?.let { FurnitureRow.getRow(it) }
