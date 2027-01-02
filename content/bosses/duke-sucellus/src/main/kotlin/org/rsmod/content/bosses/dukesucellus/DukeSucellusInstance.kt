@@ -10,6 +10,7 @@ import java.util.Collections
 import java.util.IdentityHashMap
 import kotlin.math.abs
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.bossbar.plugin.BossHpBarScript
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.suppressAttacks
 import org.rsmod.api.combat.commons.player.finishNpcHit
@@ -80,6 +81,7 @@ constructor(
     private val locRepo: LocRepository,
     private val aiPlayerInteractions: AiPlayerInteractions,
     private val npcDeath: NpcDeath,
+    private val hpBar: BossHpBarScript,
 ) : InstanceScript(registry) {
 
     private val pendingAwakened = HashSet<Player>()
@@ -153,6 +155,7 @@ constructor(
             val npc = manager.npcsForInstance(instanceId).firstOrNull() ?: return@onInstancePlayerJoin
             val session = manager.sessionForId(instanceId) ?: return@onInstancePlayerJoin
             startHazards(npc, session)
+            deps.worldQueues.add(POISON_BAR_DELAY) { showPoisonBar(npc) }
         }
         onInstancePlayerLeave {
             manager.npcsForInstance(instanceId).forEach(hazardsActive::remove)
@@ -196,7 +199,7 @@ constructor(
     internal fun ProtectedAccess.feed(npc: Npc) {
         if (!npc.isVisType(SLEEP_NPC)) return
         val instanceId = manager.instanceForNpc(npc) ?: return
-        val tolerance = if (npc.isAwakenedDuke()) AWAKENED_POISON_TOLERANCE else POISON_TOLERANCE
+        val tolerance = npc.poisonTolerance()
         val poisoned = feedProgress[instanceId] ?: 0
         if (poisoned >= tolerance) return
         if (invDel(inv, POISON_ITEM, 1, ignoreVirtualStorage = true).failure) {
@@ -209,12 +212,26 @@ constructor(
         anim(FEED_SEQ)
         player.soundSynth(FEED_SYNTH, delay = CYCLES_PER_TICK)
         npc.showPoison(poisoned, progress, tolerance)
+        showPoisonBar(npc)
         if (progress < tolerance) return
         npc.hideAllOps()
         hazardsActive.remove(npc)
         mes(WAKING_MESSAGE)
         val target = player
         deps.worldQueues.add(WAKE_DELAY) { wake(npc, target) }
+    }
+
+    private fun Npc.poisonTolerance(): Int =
+        if (isAwakenedDuke()) AWAKENED_POISON_TOLERANCE else POISON_TOLERANCE
+
+    /** While he sleeps, the health bar counts the poison he was fed. */
+    private fun showPoisonBar(npc: Npc) {
+        if (!npc.isSlotAssigned || !npc.isVisType(SLEEP_NPC)) return
+        val session = sessionOf(npc) ?: return
+        val fed = feedProgress[session.id] ?: 0
+        for (player in instancePlayers(session)) {
+            hpBar.onUpdate(player, npc, fed, npc.poisonTolerance())
+        }
     }
 
     private fun Npc.showPoison(from: Int, to: Int, tolerance: Int) {
@@ -254,6 +271,7 @@ constructor(
             npc.apPlayer2(target, aiPlayerInteractions)
         }
         val session = sessionOf(npc) ?: return
+        instancePlayers(session).forEach { hpBar.onUpdate(it, npc) }
         session.bestTimeKey = if (awakened) AWAKENED_TIME_KEY else session.key
         manager.startBossFight(npc)
         animateAllEyes(session, EYE_WAKE_SEQ)
@@ -320,6 +338,8 @@ constructor(
         showAllOps()
         anim(DEATH_RESET_SEQ)
         val session = sessionOf(npc) ?: return
+        instancePlayers(session).forEach { hpBar.onOpen(it, npc) }
+        showPoisonBar(npc)
         startHazards(
             npc,
             session,
@@ -550,11 +570,12 @@ constructor(
     }
 
     private fun instancePlayersNear(session: InstanceSession, tile: CoordGrid, radius: Int): List<Player> =
-        deps.playerList.filter {
-            it.coords.level == tile.level &&
-                tile.chebyshevDistance(it.coords) <= radius &&
-                manager.sessionForPlayer(it)?.id == session.id
+        instancePlayers(session).filter {
+            it.coords.level == tile.level && tile.chebyshevDistance(it.coords) <= radius
         }
+
+    private fun instancePlayers(session: InstanceSession): List<Player> =
+        deps.playerList.filter { manager.sessionForPlayer(it)?.id == session.id }
 
     private fun scheduleFallingIce(npc: Npc, session: InstanceSession, delay: Int = ICE_INTERVAL) {
         deps.worldQueues.add(delay) {
@@ -692,6 +713,7 @@ constructor(
 
         private const val POISON_DAMAGE = 125
         private const val POISON_TOLERANCE = 200
+        private const val POISON_BAR_DELAY = 1
         private const val AWAKENED_POISON_TOLERANCE = 370
         private const val POISON_HEADBAR = "headbar.standard_poison_160"
         private const val FEED_SEQ = "seq.human_pickuptable_walkmerge"
