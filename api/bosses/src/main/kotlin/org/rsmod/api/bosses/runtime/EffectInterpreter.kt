@@ -426,7 +426,8 @@ class EffectInterpreter internal constructor(
             val damage = roll.damage
             if (roll.showsSpotanim) showHitSpotanim(hit, t, hit.spotanimDelay ?: 0)
             if (hit.hazard) {
-                t.queueHit(npc, delay, hit.type.toEngine(), damage, deps.playerHitModifier)
+                val queued = t.queueHit(npc, delay, hit.type.toEngine(), damage, deps.playerHitModifier)
+                scheduleLanding(access, hit, t, roll, queued.damage, delay, clientDelay = 0)
                 continue
             }
             if (hit.resolveOnImpact) {
