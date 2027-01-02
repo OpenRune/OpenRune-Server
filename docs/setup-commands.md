@@ -1,7 +1,7 @@
 # Setup commands
 
 Admin commands that get a test character ready for a fight in one step. They need administrator
-rights. `::dmgmod` is off by default and ends at logout.
+rights. `::dmgmod` and `::invincible` are off by default and end at logout.
 
 | Command | Effect |
 |---|---|
@@ -12,6 +12,7 @@ rights. `::dmgmod` is off by default and ends at logout.
 | `::dmgmod 1.25` | Multiplies the damage you deal to npcs, from `0` to `100` |
 | `::dmgmod 1` | Back to normal damage |
 | `::dmgmod` | Shows the current value |
+| `::invincible` | Toggles constant hitpoints, prayer and special energy. Hits still land and show |
 
 ## Order
 
@@ -28,11 +29,14 @@ changes.
 - `Gear set vorkath 1 ready: ...` or `Gear set vorkath 1 not ready: ...` with the reason.
 - `There is no gear set called '...'` or `There is no set ...` after a wrong name or number.
 - `Damage modifier: 1.25.` or `Damage modifier: 1.0 (normal).`
+- `Invincibility enabled.` or `Invincibility disabled.` The command toggles, so read the message
+  instead of assuming the state.
 
 ## Rules for testing
 
 - Measure damage, hit chances and kill times without `::dmgmod`.
-- Play at least one whole fight without `::god` and `::dmgmod` before calling a boss tested.
+- Play at least one whole fight without `::god`, `::invincible` and `::dmgmod` before calling a boss
+  tested.
 
 `::dmgmod` applies before the npc's own rules, so damage caps, shields and phases still hold. A rule
 that sets the damage itself wins: the giant rats of Scurrius always take your max hit. A hit that did
