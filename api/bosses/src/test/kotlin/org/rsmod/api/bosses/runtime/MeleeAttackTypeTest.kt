@@ -95,22 +95,12 @@ class MeleeAttackTypeTest {
                     triggers = emptyList(),
                 )
             val clock = MapClock()
-            val deps =
-                BossDeps(
-                    random = SequenceRandom(),
-                    worldRepo = mockk(relaxed = true),
-                    npcRepo = mockk(),
-                    locRepo = mockk(),
-                    playerList = mockk(),
-                    mapClock = clock,
-                    worldQueues = mockk(relaxed = true),
-                    collision = mockk(),
-                    encounterRegistry = mockk { every { isActive(any()) } returns true },
-                    extensionRegistry = mockk(),
-                    accuracy = accuracy,
-                    maxHit = maxHit,
-                    playerHitModifier = NoopPlayerHitModifier,
-                )
+            val deps = mockk<BossDeps>(relaxed = true)
+            every { deps.encounterRegistry.isActive(any()) } returns true
+            every { deps.random } returns SequenceRandom()
+            every { deps.accuracy } returns accuracy
+            every { deps.maxHit } returns maxHit
+            every { deps.playerHitModifier } returns NoopPlayerHitModifier
             val effect =
                 hit {
                     damage(damage)
