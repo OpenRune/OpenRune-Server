@@ -3,6 +3,7 @@ package org.rsmod.content.areas.misc.deathsoffice
 import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.ItemServerType
 import dev.openrune.types.aconverted.interf.IfButtonOp
 import dev.openrune.types.aconverted.interf.IfSubType
 import jakarta.inject.Inject
@@ -86,7 +87,9 @@ constructor(
         onPlayerQueue(DeathTutorial.QUEUE) { tutorialIntroduction() }
         onPlayerQueue(RETURN_QUEUE) { approachAfterLogin() }
         onPlayerQueueWithArgs<PendingDrop>(DROP_QUEUE) { dropWarning(it.args) }
-        onDropTrigger(DeathsOffices.DROP_TRIGGER) { warnBeforeDrop(player, dropSlot, obj) }
+        onDropTrigger(DeathsOffices.DROP_TRIGGER) {
+            warnBeforeDrop(player, PendingDrop(dropSlot, obj, dropAs))
+        }
         onPlayerLogin { returnToOffice(player) }
         onPlayerLogout { offices.logout(player) }
         for (row in DeathOfficeEntrancesRow.all()) {
@@ -164,11 +167,11 @@ constructor(
      * Dropping something in the office asks first; once the player puts something down, later drops
      * in that visit don't.
      */
-    private fun warnBeforeDrop(player: Player, slot: Int, obj: InvObj) {
+    private fun warnBeforeDrop(player: Player, pending: PendingDrop) {
         player.dropTrigger(DeathsOffices.DROP_TRIGGER)
         // Each click replaces the pending warning, so it asks about the latest slot only.
         player.clearQueue(DROP_QUEUE)
-        player.queue(DROP_QUEUE, 1, PendingDrop(slot, obj))
+        player.queue(DROP_QUEUE, 1, pending)
     }
 
     private suspend fun ProtectedAccess.dropWarning(pending: PendingDrop) {
@@ -184,10 +187,10 @@ constructor(
         if (player.dropTrigger == DeathsOffices.DROP_TRIGGER) {
             player.clearDropTrigger(DeathsOffices.DROP_TRIGGER)
         }
-        held.drop(this, inv, pending.slot)
+        held.drop(this, inv, pending.slot, pending.dropAs)
     }
 
-    private data class PendingDrop(val slot: Int, val obj: InvObj)
+    private data class PendingDrop(val slot: Int, val obj: InvObj, val dropAs: ItemServerType?)
 
     /** The player kneels into the portal, then walks up to Death's desk, where he greets them. */
     private suspend fun ProtectedAccess.enter(row: DeathOfficeEntrancesRow) {

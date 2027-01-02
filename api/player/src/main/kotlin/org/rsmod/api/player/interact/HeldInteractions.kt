@@ -445,7 +445,8 @@ constructor(
         val trigger = player.dropTrigger
         if (trigger != null) {
             player.clearDropTrigger(trigger)
-            val event = HeldDropEvents.Trigger(player, dropSlot, obj, type, trigger)
+            val event =
+                HeldDropEvents.Trigger(player, dropSlot, obj, type, trigger, dropAs = dropAs)
             eventBus.publish(event)
         }
 

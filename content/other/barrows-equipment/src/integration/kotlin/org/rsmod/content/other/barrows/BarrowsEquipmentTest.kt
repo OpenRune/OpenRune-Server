@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.invtx.set
 import org.rsmod.api.player.interact.HeldInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
@@ -34,6 +35,7 @@ class BarrowsEquipmentTest {
         player.clearInv()
         player.worn.fillNulls()
         for (stage in BarrowsStage.all) stage.setWear(player, 0)
+        player.withProtectedAccess { vars["varp.tracking_coins_lost"] = 0 }
     }
 
     private fun GameTestScope.floor(deps: Deps, obj: String): Int {
@@ -56,7 +58,7 @@ class BarrowsEquipmentTest {
             val wear = BarrowsWearScript(deps.events)
             for (pristine in BarrowsStage.all.filter { it.isPristine }) {
                 reset()
-                player.worn[hand] = InvObj(pristine.type)
+                player.worn.set(hand, InvObj(pristine.type))
                 wear.wearDown(player)
                 val seen = mutableListOf(checkNotNull(player.worn[hand]).id)
                 assertEquals(1, BarrowsStage.of(player.worn[hand])?.lostPoints(player))
@@ -80,15 +82,16 @@ class BarrowsEquipmentTest {
         runInjectedGameTest(Deps::class) {
             reset()
             val worn = BarrowsStage.all.filterNot { it.isPristine }.take(27)
-            worn.forEachIndexed { slot, stage -> player.inv[slot] = InvObj(stage.type) }
-            player.inv[27] = InvObj(COINS, 5_000_000)
+            worn.forEachIndexed { slot, stage -> player.inv.set(slot, InvObj(stage.type)) }
+            player.inv.set(27, InvObj(COINS, 5_000_000))
 
             onRepair { access ->
                 with(access) {
                     val offer = offer(inv.indices.toList(), atStand = false)
-                    assertEquals(27, offer.items.size)
+                    assertEquals(27, offer.repairs.size)
                     assertTrue(repair(offer))
                     assertEquals(5_000_000 - offer.price, player.inv.count(COINS))
+                    assertEquals(offer.price, player.vars["varp.tracking_coins_lost"])
                     for (slot in worn.indices) {
                         assertEquals(worn[slot].pristine.id, player.inv[slot]?.id)
                     }
@@ -96,6 +99,7 @@ class BarrowsEquipmentTest {
                     val before = player.inv.toList()
                     assertFalse(repair(offer))
                     assertEquals(before, player.inv.toList())
+                    assertEquals(offer.price, player.vars["varp.tracking_coins_lost"])
                 }
             }
         }
@@ -104,10 +108,10 @@ class BarrowsEquipmentTest {
     fun GameTestState.`a repair without enough coins or without the item changes nothing`() =
         runInjectedGameTest(Deps::class) {
             reset()
-            player.inv[0] = InvObj(AXE_BROKEN)
-            player.inv[1] = InvObj(HELM_50)
-            player.inv[2] = InvObj(COINS, 99_999)
-            player.inv[3] = InvObj(AXE_100)
+            player.inv.set(0, InvObj(AXE_BROKEN))
+            player.inv.set(1, InvObj(HELM_50))
+            player.inv.set(2, InvObj(COINS, 99_999))
+            player.inv.set(3, InvObj(AXE_100))
             checkNotNull(BarrowsStage.of(player.inv[3])).setWear(player, 1)
             onRepair { access ->
                 with(access) {
@@ -118,8 +122,8 @@ class BarrowsEquipmentTest {
                     assertEquals(99_999, player.inv.count(COINS))
                     assertTrue(player.inv[0].isType(AXE_BROKEN))
 
-                    player.inv[2] = InvObj(COINS, 1_000_000)
-                    player.inv[0] = null
+                    player.inv.set(2, InvObj(COINS, 1_000_000))
+                    player.inv.set(0, null)
                     assertFalse(repair(offer))
                     assertEquals(1_000_000, player.inv.count(COINS))
                     assertEquals(null, player.inv[0])
@@ -129,16 +133,27 @@ class BarrowsEquipmentTest {
         }
 
     @Test
-    fun GameTestState.`the armour stand is cheaper with a higher smithing level`() =
+    fun GameTestState.`the armour stand rounds each discounted price and gives experience`() =
         runInjectedGameTest(Deps::class) {
             reset()
-            player.inv[0] = InvObj(AXE_BROKEN)
+            player.inv.set(0, InvObj(HAMMERS_100))
+            player.inv.set(1, InvObj(HAMMERS_100))
+            player.inv.set(2, InvObj(COINS, 1_000))
+            checkNotNull(BarrowsStage.of(player.inv[0])).setWear(player, 1)
             player.setBaseLevel("stat.smithing", 99)
             player.setCurrentLevel("stat.smithing", 99)
+            val xp = player.statMap.getXP("stat.smithing")
             onRepair { access ->
                 with(access) {
-                    assertEquals(50_500, offer(listOf(0), atStand = true).price)
-                    assertEquals(100_000, offer(listOf(0), atStand = false).price)
+                    assertEquals(51, offer(listOf(0), atStand = true).price)
+                    assertEquals(100, offer(listOf(0), atStand = false).price)
+                    val both = offer(listOf(0, 1), atStand = true)
+                    assertEquals(102, both.price)
+
+                    assertTrue(repair(both))
+                    assertEquals(1_000 - 102, player.inv.count(COINS))
+                    assertEquals(102, player.vars["varp.tracking_coins_lost"])
+                    assertEquals(xp + 50, player.statMap.getXP("stat.smithing"))
                 }
             }
         }
@@ -149,8 +164,8 @@ class BarrowsEquipmentTest {
             reset()
             player.observerUUID = 1
             val stage = checkNotNull(BarrowsStage.of(InvObj(AXE_75)))
-            player.inv[3] = InvObj(AXE_75)
-            player.inv[4] = InvObj(HELM_50)
+            player.inv.set(3, InvObj(AXE_75))
+            player.inv.set(4, InvObj(HELM_50))
             repeat(2) { dropBroken(deps, slot = 3, stage) }
             assertEquals(1, floor(deps, AXE_BROKEN))
             assertEquals(0, floor(deps, AXE_75))
@@ -166,6 +181,7 @@ class BarrowsEquipmentTest {
         const val AXE_100 = "obj.barrows_dharok_weapon_100"
         const val AXE_75 = "obj.barrows_dharok_weapon_75"
         const val AXE_BROKEN = "obj.barrows_dharok_weapon_broken"
+        const val HAMMERS_100 = "obj.barrows_torag_weapon_100"
         const val HELM_50 = "obj.barrows_dharok_head_50"
     }
 }

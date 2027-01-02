@@ -947,9 +947,13 @@ public class ProtectedAccess(
      *
      * @see [HeldInteractions.drop]
      */
-    public suspend fun invDrop(invSlot: Int, inv: Inventory = player.inv) {
+    public suspend fun invDrop(
+        invSlot: Int,
+        inv: Inventory = player.inv,
+        dropAs: ItemServerType? = null,
+    ) {
         checkOpHeldCallLimit()
-        context.heldInteractions.drop(this, inv, invSlot)
+        context.heldInteractions.drop(this, inv, invSlot, dropAs)
     }
 
     /**

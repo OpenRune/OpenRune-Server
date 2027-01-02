@@ -7,6 +7,7 @@ import dev.openrune.definition.type.widget.IfEvent
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
+import jakarta.inject.Inject
 import net.rsprot.protocol.game.incoming.resumed.ResumePauseButton
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import net.rsprot.protocol.util.CombinedId
@@ -17,8 +18,10 @@ import org.rsmod.api.death.DeathGrave
 import org.rsmod.api.death.PlayerRespawnHook
 import org.rsmod.api.death.PlayerRespawnPoint
 import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
+import org.rsmod.api.player.interact.HeldInteractions
 import org.rsmod.api.player.ui.ifOpenMainModal
 import org.rsmod.api.player.ui.ifSetEvents
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.api.utils.format.formatAmount
@@ -345,6 +348,41 @@ class DeathsOfficeTest {
             assertTrue(player.graveDuration in 1 until 1500)
         }
 
+    @Test
+    fun GameTestState.`a confirmed drop leaves only the replacement on the floor`() =
+        runInjectedGameTest(DropDeps::class, RespawnHooks(), DeathsOfficeScript::class) { deps ->
+            player.placeAt(CoordGrid(3171, 5726))
+            player.clearAllInvs()
+            player.observerUUID = 1
+            player.dropTrigger("droptrigger.death_office")
+            val (dropped, replacement) = cheap to other
+            player.inv.set(0, InvObj(dropped, 1))
+
+            player.withProtectedAccess { deps.held.drop(this, inv, 0, dropAs = replacement) }
+            advance(ticks = 2)
+            assertEquals(1, player.inv.count(dropped.internalName))
+
+            resume("component.messagebox:continue", sub = -1)
+            resume("component.chatmenu:options", sub = 1)
+            val floor = deps.objRepo.findAll(player.coords).map { it.type }.toList()
+            assertEquals(listOf(replacement.id), floor)
+            assertEquals(0, player.inv.count(dropped.internalName))
+        }
+
+    private class DropDeps
+    @Inject
+    constructor(val held: HeldInteractions, val objRepo: ObjRepository)
+
+    private fun GameTestScope.resume(component: String, sub: Int) {
+        val packed = component.asRSCM(RSCMType.COMPONENT)
+        ResumePauseButtonHandler()
+            .handle(
+                player,
+                ResumePauseButton(CombinedId(packed ushr 16, packed and 0xffff), sub),
+            )
+        advance()
+    }
+
     private fun GameTestState.runExpiryTest(
         body: GameTestScope.(Gravestones, ItemServerType) -> Unit,
     ) =
@@ -383,12 +421,7 @@ class DeathsOfficeTest {
     }
 
     private fun GameTestScope.payTakeAll() {
-        val packed = "component.chatmenu:options".asRSCM(RSCMType.COMPONENT)
-        ResumePauseButtonHandler().handle(
-            player,
-            ResumePauseButton(CombinedId(packed ushr 16, packed and 0xffff), 1),
-        )
-        advance()
+        resume("component.chatmenu:options", sub = 1)
     }
 
     private fun GameTestState.runOfficeTest(body: GameTestScope.() -> Unit) =

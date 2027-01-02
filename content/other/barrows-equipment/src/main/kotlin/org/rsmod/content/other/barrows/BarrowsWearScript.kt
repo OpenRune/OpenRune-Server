@@ -2,16 +2,17 @@ package org.rsmod.content.other.barrows
 
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
-import org.rsmod.api.invtx.invTransaction
-import org.rsmod.api.invtx.select
+import org.rsmod.api.invtx.set
 import org.rsmod.api.player.events.interact.HeldEquipEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.ui.PlayerInterfaceUpdates
 import org.rsmod.api.player.vars.intVarp
+import org.rsmod.api.player.vars.resyncVar
 import org.rsmod.api.script.onPlayerAttackImpact
 import org.rsmod.api.script.onPlayerHit
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
+import org.rsmod.game.inv.InvObj
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -55,7 +56,7 @@ class BarrowsWearScript @Inject constructor(private val events: EventBus) : Plug
             return
         }
 
-        if (!replaceWorn(player, slot, stage)) {
+        if (!player.worn.set(slot, InvObj(stage.next)).success) {
             return
         }
         // The hit that turns a pristine item into its first form already costs a point.
@@ -69,30 +70,13 @@ class BarrowsWearScript @Inject constructor(private val events: EventBus) : Plug
             events.publish(HeldEquipEvents.WearposChange(player, wearpos, stage.broken))
         } else {
             player.mes("<col=ef1020>${stage.wearSubject} degraded slightly.</col>")
-        }
-        if (slot == Wearpos.RightHand.slot) {
-            PlayerInterfaceUpdates.updateCombatTab(player)
+            if (slot == Wearpos.RightHand.slot) {
+                player.resyncVar("varp.com_mode")
+                player.resyncVar("varp.sa_attack")
+                PlayerInterfaceUpdates.updateCombatTab(player)
+            }
         }
     }
-
-    private fun replaceWorn(player: Player, slot: Int, stage: BarrowsStage): Boolean =
-        player
-            .invTransaction(player.worn) {
-                val worn = select(player.worn)
-                delete {
-                    from = worn
-                    obj = stage.type.id
-                    strictCount = 1
-                    strictSlot = slot
-                }
-                insert {
-                    into = worn
-                    obj = stage.next.id
-                    strictCount = 1
-                    strictSlot = slot
-                }
-            }
-            .success
 
     private companion object {
         const val WEAR_INTERVAL = 90
