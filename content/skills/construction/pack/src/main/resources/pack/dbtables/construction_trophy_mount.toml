@@ -1,0 +1,43 @@
+[[dbtable.construction_trophy_mount]]
+isServerOnly = true
+
+[columns]
+# What the trophy menu reads to know whose trophies it shows.
+kind = "INT"
+hotspot = "DBROW"
+noun = "STRING"
+# The displays from the cheapest to the best, and what upgrading to the next one costs.
+material = "STRING"
+display = "DBROW"
+upgrade = "DBROW"
+
+[[dbrow.construction_trophy_mount_head]]
+kind = 2
+hotspot = "dbrow.monster_trophy_hotspot"
+noun = "head"
+material = ["teak", "mahogany", "gilded"]
+display = [
+  "dbrow.poh_trophy_head_blank_teak",
+  "dbrow.poh_trophy_head_blank_mahogany",
+  "dbrow.poh_trophy_head_blank_gilded",
+]
+upgrade = [
+  "dbrow.poh_trophy_head_blank_upgradetomahogany",
+  "dbrow.poh_trophy_head_blank_upgradetogilded",
+]
+
+[[dbrow.construction_trophy_mount_fish]]
+kind = 4
+hotspot = "dbrow.fish_trophy_hotspot"
+# UNVERIFIED: recordings only show the wording for heads.
+noun = "fish"
+material = ["oak", "teak", "mahogany"]
+display = [
+  "dbrow.poh_trophy_fish_blank_oak",
+  "dbrow.poh_trophy_fish_blank_teak",
+  "dbrow.poh_trophy_fish_blank_mahogany",
+]
+upgrade = [
+  "dbrow.poh_trophy_fish_blank_upgradetoteak",
+  "dbrow.poh_trophy_fish_blank_upgradetomahogany",
+]

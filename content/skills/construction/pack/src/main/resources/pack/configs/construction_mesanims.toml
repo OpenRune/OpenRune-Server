@@ -1,0 +1,69 @@
+[[mesanim]]
+id = "mesanim.crawling_hand"
+len1 = "seq.chathand1"
+len2 = "seq.chathand2"
+len3 = "seq.chathand3"
+len4 = "seq.chathand4"
+
+[[mesanim]]
+id = "mesanim.poh_kbd_happy"
+len1 = "seq.lore_lizard_chat_happy"
+len2 = "seq.lore_lizard_chat_happy"
+len3 = "seq.lore_lizard_chat_happy"
+len4 = "seq.lore_lizard_chat_happy"
+
+[[mesanim]]
+id = "mesanim.poh_kbd_sad"
+len1 = "seq.lore_lizard_chat_sad"
+len2 = "seq.lore_lizard_chat_sad"
+len3 = "seq.lore_lizard_chat_sad"
+len4 = "seq.lore_lizard_chat_sad"
+
+[[mesanim]]
+id = "mesanim.poh_kbd_quizzical"
+len1 = "seq.lore_lizard_chat_quizzical"
+len2 = "seq.lore_lizard_chat_quizzical"
+len3 = "seq.lore_lizard_chat_quizzical"
+len4 = "seq.lore_lizard_chat_quizzical"
+
+[[mesanim]]
+id = "mesanim.poh_kbd_idle"
+len1 = "seq.lore_lizard_chat_idle"
+len2 = "seq.lore_lizard_chat_idle"
+len3 = "seq.lore_lizard_chat_idle"
+len4 = "seq.lore_lizard_chat_idle"
+
+[[mesanim]]
+id = "mesanim.poh_kq_angry"
+len1 = "seq.kalphite_queen_angry"
+len2 = "seq.kalphite_queen_angry"
+len3 = "seq.kalphite_queen_angry"
+len4 = "seq.kalphite_queen_angry"
+
+[[mesanim]]
+id = "mesanim.poh_kq_laugh"
+len1 = "seq.kalphite_queen_laugh"
+len2 = "seq.kalphite_queen_laugh"
+len3 = "seq.kalphite_queen_laugh"
+len4 = "seq.kalphite_queen_laugh"
+
+[[mesanim]]
+id = "mesanim.poh_kq_happy"
+len1 = "seq.kalphite_queen_happy"
+len2 = "seq.kalphite_queen_happy"
+len3 = "seq.kalphite_queen_happy"
+len4 = "seq.kalphite_queen_happy"
+
+[[mesanim]]
+id = "mesanim.poh_kq_idle"
+len1 = "seq.kalphite_queen_idle"
+len2 = "seq.kalphite_queen_idle"
+len3 = "seq.kalphite_queen_idle"
+len4 = "seq.kalphite_queen_idle"
+
+[[mesanim]]
+id = "mesanim.poh_hydra_talk"
+len1 = "seq.hydra_chathead_talk"
+len2 = "seq.hydra_chathead_talk"
+len3 = "seq.hydra_chathead_talk"
+len4 = "seq.hydra_chathead_talk"
