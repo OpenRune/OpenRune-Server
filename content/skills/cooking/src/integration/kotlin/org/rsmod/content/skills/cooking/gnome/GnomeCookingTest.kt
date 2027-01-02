@@ -19,6 +19,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class GnomeCookingTest {
@@ -90,7 +91,7 @@ class GnomeCookingTest {
             assertEquals(0, count("obj.aluft_half_baked_toad_crunchy"))
 
             player.setCurrentLevel("stat.cooking", 10)
-            player.inv[slotOf("obj.toads_legs")] = null
+            player.inv.set(slotOf("obj.toads_legs"), null)
             open("obj.half_baked_crunchy")
             create()
             assertEquals(1, count("obj.half_baked_crunchy"))
@@ -176,7 +177,7 @@ class GnomeCookingTest {
     private fun GnomeCookingCocktailsRow.totalXp() = pourXp + (heatXp ?: 0) + (topXp ?: 0)
 
     private fun GameTestScope.give(vararg objs: String) {
-        for (obj in objs) player.inv[player.inv.objs.indexOfFirst { it == null }] = InvObj(obj)
+        for (obj in objs) player.inv.set(player.inv.objs.indexOfFirst { it == null }, InvObj(obj))
     }
 
     private fun GameTestScope.count(obj: String) = player.inv.count(obj)

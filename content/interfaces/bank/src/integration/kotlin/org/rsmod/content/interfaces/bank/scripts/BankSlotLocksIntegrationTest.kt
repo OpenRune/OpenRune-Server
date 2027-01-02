@@ -24,6 +24,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.placeholder
 import org.rsmod.game.type.uncert
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @OptIn(UncheckedType::class)
@@ -32,7 +33,7 @@ class BankSlotLocksIntegrationTest {
     fun GameTestState.`popup toggles and bankside op10 obey disabled state`() =
         runSlotLockTest {
             openBank(player)
-            player.inv[0] = InvObj("obj.oak_logs", 1)
+            player.inv.set(0, InvObj("obj.oak_logs", 1))
 
             click("component.bankmain:locks", op = IfButtonOp.Op2)
             advance()
@@ -72,10 +73,10 @@ class BankSlotLocksIntegrationTest {
             runSlotLockTest {
                 val bank = openBank(player)
                 setupTab(player, bank, tab)
-                player.inv[0] = InvObj("obj.oak_logs", 1)
-                player.inv[1] = InvObj("obj.willow_logs", 1)
-                player.inv[2] = InvObj("obj.coins", 500)
-                player.inv[3] = InvObj("obj.spade", 1)
+                player.inv.set(0, InvObj("obj.oak_logs", 1))
+                player.inv.set(1, InvObj("obj.willow_logs", 1))
+                player.inv.set(2, InvObj("obj.coins", 500))
+                player.inv.set(3, InvObj("obj.spade", 1))
                 setLocks(player, slots = listOf(0, 2))
                 val before = totals(player, bank)
 
@@ -101,8 +102,8 @@ class BankSlotLocksIntegrationTest {
             runSlotLockTest {
                 val bank = openBank(player)
                 setupTab(player, bank, tab)
-                player.inv[0] = InvObj("obj.oak_logs", 1)
-                player.inv[1] = InvObj("obj.coins", 100)
+                player.inv.set(0, InvObj("obj.oak_logs", 1))
+                player.inv.set(1, InvObj("obj.coins", 100))
                 setLocks(player, slots = listOf(0, 1))
                 val invBefore = player.inv.objs.toList()
                 val bankBefore = bank.objs.toList()
@@ -126,9 +127,9 @@ class BankSlotLocksIntegrationTest {
                     }
                 val bank = openBank(player)
                 setupTab(player, bank, tab)
-                player.inv[0] = InvObj("obj.oak_logs", 1)
-                player.inv[1] = InvObj(noBank, 1)
-                player.inv[2] = InvObj("obj.spade", 1)
+                player.inv.set(0, InvObj("obj.oak_logs", 1))
+                player.inv.set(1, InvObj(noBank, 1))
+                player.inv.set(2, InvObj("obj.spade", 1))
                 setLocks(player, slots = listOf(0))
                 val before = totals(player, bank)
 
@@ -153,9 +154,9 @@ class BankSlotLocksIntegrationTest {
                 val logsPlaceholder = placeholder(logs)
                 val bank = openBank(player)
                 setupTab(player, bank, tab, extraBankItem = InvObj(logsPlaceholder, 1))
-                player.inv[0] = InvObj("obj.oak_logs", 1)
-                player.inv[1] = InvObj("obj.oak_logs", 1)
-                player.inv[2] = InvObj("obj.cert_oak_logs", 5)
+                player.inv.set(0, InvObj("obj.oak_logs", 1))
+                player.inv.set(1, InvObj("obj.oak_logs", 1))
+                player.inv.set(2, InvObj("obj.cert_oak_logs", 5))
                 setLocks(player, slots = listOf(0))
                 val before = totals(player, bank)
 
@@ -177,8 +178,8 @@ class BankSlotLocksIntegrationTest {
             runSlotLockTest {
                 val bank = openBank(player)
                 player.bankCapacity = 2
-                bank[0] = InvObj("obj.hammer", 1)
-                bank[1] = InvObj("obj.chisel", 1)
+                bank.set(0, InvObj("obj.hammer", 1))
+                bank.set(1, InvObj("obj.chisel", 1))
                 if (tab == BankTab.Tab1) {
                     player.bankTabSize1 = 1
                     player.bankTabSizeMain = 1
@@ -186,9 +187,9 @@ class BankSlotLocksIntegrationTest {
                     player.bankTabSizeMain = 2
                 }
                 player.selectedTab = tab
-                player.inv[0] = InvObj("obj.oak_logs", 1)
-                player.inv[1] = InvObj("obj.spade", 1)
-                player.inv[2] = InvObj("obj.hammer", 1)
+                player.inv.set(0, InvObj("obj.oak_logs", 1))
+                player.inv.set(1, InvObj("obj.spade", 1))
+                player.inv.set(2, InvObj("obj.hammer", 1))
                 setLocks(player, slots = listOf(0))
                 val before = totals(player, bank)
 
@@ -210,9 +211,9 @@ class BankSlotLocksIntegrationTest {
             runSlotLockTest {
                 val bank = openBank(player)
                 setupTab(player, bank, tab, extraBankItem = InvObj("obj.coins", Int.MAX_VALUE))
-                player.inv[0] = InvObj("obj.oak_logs", 1)
-                player.inv[1] = InvObj("obj.coins", 500)
-                player.inv[2] = InvObj("obj.spade", 1)
+                player.inv.set(0, InvObj("obj.oak_logs", 1))
+                player.inv.set(1, InvObj("obj.coins", 500))
+                player.inv.set(2, InvObj("obj.spade", 1))
                 setLocks(player, slots = listOf(0))
                 val before = totals(player, bank)
 
@@ -233,8 +234,8 @@ class BankSlotLocksIntegrationTest {
     fun GameTestState.`locks disabled deposits slots even when lock bits are set`() =
         runSlotLockTest {
             val bank = openBank(player)
-            player.inv[0] = InvObj("obj.oak_logs", 1)
-            player.inv[1] = InvObj("obj.spade", 1)
+            player.inv.set(0, InvObj("obj.oak_logs", 1))
+            player.inv.set(1, InvObj("obj.spade", 1))
             setLocks(player, slots = listOf(0, 1), disabled = true)
             val before = totals(player, bank)
 
@@ -251,8 +252,8 @@ class BankSlotLocksIntegrationTest {
     fun GameTestState.`same tick deposit inventory clicks deposit unlocked items once`() =
         runSlotLockTest {
             val bank = openBank(player)
-            player.inv[0] = InvObj("obj.oak_logs", 1)
-            player.inv[1] = InvObj("obj.spade", 1)
+            player.inv.set(0, InvObj("obj.oak_logs", 1))
+            player.inv.set(1, InvObj("obj.spade", 1))
             setLocks(player, slots = listOf(0))
             val before = totals(player, bank)
 
@@ -270,8 +271,8 @@ class BankSlotLocksIntegrationTest {
     fun GameTestState.`deposit worn ignores inventory slot lock bits`() =
         runSlotLockTest {
             val bank = openBank(player)
-            player.worn[0] = InvObj("obj.bronze_med_helm", 1)
-            player.inv[0] = InvObj("obj.oak_logs", 1)
+            player.worn.set(0, InvObj("obj.bronze_med_helm", 1))
+            player.inv.set(0, InvObj("obj.oak_logs", 1))
             setLocks(player, slots = (0 until 28).toList())
             val before = totals(player, bank)
 
@@ -288,8 +289,8 @@ class BankSlotLocksIntegrationTest {
     fun GameTestState.`bankside wornops op9 refuses locked slots`() =
         runSlotLockTest {
             val bank = openBank(player)
-            player.inv[0] = InvObj("obj.coins", 500)
-            player.inv[1] = InvObj("obj.oak_logs", 1)
+            player.inv.set(0, InvObj("obj.coins", 500))
+            player.inv.set(1, InvObj("obj.oak_logs", 1))
             setLocks(player, slots = listOf(0, 1))
             val before = totals(player, bank)
 
@@ -309,9 +310,9 @@ class BankSlotLocksIntegrationTest {
         runSlotLockTest {
             val bank = openBank(player)
             setupTab(player, bank, BankTab.Tab1)
-            player.inv[0] = InvObj("obj.oak_logs", 1)
-            player.inv[1] = InvObj("obj.oak_logs", 1)
-            player.inv[2] = InvObj("obj.oak_logs", 1)
+            player.inv.set(0, InvObj("obj.oak_logs", 1))
+            player.inv.set(1, InvObj("obj.oak_logs", 1))
+            player.inv.set(2, InvObj("obj.oak_logs", 1))
             setLocks(player, slots = listOf(0))
             val before = totals(player, bank)
 
@@ -350,20 +351,20 @@ class BankSlotLocksIntegrationTest {
         extraBankItem: InvObj? = null,
     ) {
         if (tab == BankTab.Tab1) {
-            bank[0] = InvObj("obj.hammer", 1)
+            bank.set(0, InvObj("obj.hammer", 1))
             if (extraBankItem != null) {
-                bank[1] = extraBankItem
-                bank[2] = InvObj("obj.chisel", 1)
+                bank.set(1, extraBankItem)
+                bank.set(2, InvObj("obj.chisel", 1))
                 player.bankTabSize1 = 2
             } else {
-                bank[1] = InvObj("obj.chisel", 1)
+                bank.set(1, InvObj("obj.chisel", 1))
                 player.bankTabSize1 = 1
             }
             player.bankTabSizeMain = 1
         } else {
-            bank[0] = InvObj("obj.chisel", 1)
+            bank.set(0, InvObj("obj.chisel", 1))
             if (extraBankItem != null) {
-                bank[1] = extraBankItem
+                bank.set(1, extraBankItem)
                 player.bankTabSizeMain = 2
             } else {
                 player.bankTabSizeMain = 1

@@ -35,6 +35,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -57,7 +58,7 @@ class FletchingKnifeEquipTest {
         val f = Fixture()
         f.fillWithSpades()
         f.give(7, KNIFE)
-        f.player.worn[f.offhand] = InvObj(SHIELD)
+        f.player.worn.set(f.offhand, InvObj(SHIELD))
         f.interact(7, HeldOp.Op4)
         assertEquals(SHIELD.asRSCM(), f.player.inv[7]?.id)
         assertEquals(KNIFE.asRSCM(), f.player.worn[f.offhand]?.id)
@@ -91,7 +92,7 @@ class FletchingKnifeEquipTest {
         val f = Fixture()
         f.fillWithSpades()
         f.give(4, KNIFE)
-        f.player.worn[WEAPON_SLOT] = InvObj(TWO_HANDED)
+        f.player.worn.set(WEAPON_SLOT, InvObj(TWO_HANDED))
         f.interact(4, HeldOp.Op4)
         assertEquals(TWO_HANDED.asRSCM(), f.player.inv[4]?.id)
         assertEquals(KNIFE.asRSCM(), f.player.worn[f.offhand]?.id)
@@ -104,14 +105,14 @@ class FletchingKnifeEquipTest {
         val f = Fixture()
         f.fillWithSpades()
         f.give(3, TWO_HANDED)
-        f.player.worn[WEAPON_SLOT] = InvObj(SWORD)
-        f.player.worn[f.offhand] = InvObj(KNIFE)
+        f.player.worn.set(WEAPON_SLOT, InvObj(SWORD))
+        f.player.worn.set(f.offhand, InvObj(KNIFE))
         val before = f.snapshot()
         f.interact(3, HeldOp.Op2)
         assertEquals(before, f.snapshot())
 
         // One free slot is enough: the sword takes the clicked slot, the knife the free one.
-        f.player.inv[10] = null
+        f.player.inv.set(10, null)
         f.interact(3, HeldOp.Op2)
         assertEquals(TWO_HANDED.asRSCM(), f.player.worn[WEAPON_SLOT]?.id)
         assertEquals(null, f.player.worn[f.offhand])
@@ -137,11 +138,11 @@ class FletchingKnifeEquipTest {
         val offhand: Int = item(KNIFE).wearpos1
 
         fun give(slot: Int, obj: String) {
-            player.inv[slot] = InvObj(obj)
+            player.inv.set(slot, InvObj(obj))
         }
 
         fun fillWithSpades() {
-            for (slot in player.inv.indices) player.inv[slot] = InvObj(SPADE)
+            for (slot in player.inv.indices) player.inv.set(slot, InvObj(SPADE))
         }
 
         fun count(obj: String) = player.inv.count(obj)

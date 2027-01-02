@@ -12,6 +12,7 @@ dependencies {
     api(projects.api.config)
     api(projects.api.controller)
     api(projects.api.npc)
+    api(projects.api.invtx)
     api(projects.api.player)
     api(projects.api.playerOutput)
     api(projects.api.random)

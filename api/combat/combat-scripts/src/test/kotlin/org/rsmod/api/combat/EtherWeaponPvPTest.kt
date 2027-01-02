@@ -12,6 +12,7 @@ import java.nio.file.Path
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.startCoroutine
+import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
@@ -25,6 +26,8 @@ import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.combat.commons.CombatStance
 import org.rsmod.api.combat.manager.PlayerAttackManager
 import org.rsmod.api.death.PvPSkullHook
+import org.rsmod.api.inv.storage.PlayerItemStorage
+import org.rsmod.api.invtx.InvTransactionsScript
 import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.player.events.PlayerAttackEvents
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -38,11 +41,15 @@ import org.rsmod.content.other.special.weapons.melee.EtherChainmaceWeapons
 import org.rsmod.content.other.special.weapons.ranged.EtherBowWeapons
 import org.rsmod.coroutine.GameCoroutine
 import org.rsmod.events.EventBus
+import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.proj.ProjAnim
+import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
+import org.rsmod.plugin.scripts.ScriptContext
 
 @OptIn(InternalApi::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -190,6 +197,7 @@ class EtherWeaponPvPTest {
         private const val WEBWEAVER_BOW = "obj.wild_cave_webweaver_charged"
         private const val VIGGORAS_CHAINMACE = "obj.wild_cave_chainmace_charged"
         private const val URSINE_CHAINMACE = "obj.wild_cave_ursine_charged"
+        private val restoreTransactions = mutableListOf<() -> Unit>()
 
         @JvmStatic
         @BeforeAll
@@ -205,6 +213,26 @@ class EtherWeaponPvPTest {
                     .substringBefore('.')
                     .toInt()
             ServerCacheManager.init(revision).close()
+            for ((owner, name) in listOf(
+                "org.rsmod.api.invtx.InvTransactionsScriptKt" to "cachedInventoryTransactions",
+                "org.rsmod.api.invtx.VirtualInvTransactionsKt" to "cachedPlayerItemStorage",
+            )) {
+                val field = Class.forName(owner).getDeclaredField(name).apply { isAccessible = true }
+                val previous = field.get(null)
+                restoreTransactions += { field.set(null, previous) }
+            }
+            val storage = InvVirtualStorageHolder.instance
+            restoreTransactions += { InvVirtualStorageHolder.instance = storage }
+            with(InvTransactionsScript(PlayerItemStorage(emptySet()))) {
+                ScriptContext(EventBus(), CheatCommandMap(), EngineQueueCache()).startup()
+            }
+        }
+
+        @JvmStatic
+        @AfterAll
+        fun restoreTransactions() {
+            restoreTransactions.asReversed().forEach { it() }
+            restoreTransactions.clear()
         }
     }
 }

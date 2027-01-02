@@ -9,6 +9,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class CivilianTest {
@@ -55,9 +56,9 @@ class CivilianTest {
         player.setVarBit("varbit.ardougne_diary_easy_complete", diary)
         player.clearInv()
         player.fillInv(InvObj("obj.kebab", 1))
-        player.inv[0] = InvObj(CAT, 1)
-        player.inv[1] = InvObj(CAT, 1)
-        if (deathRunes > 0) player.inv[2] = InvObj(DEATH_RUNE, deathRunes)
+        player.inv.set(0, InvObj(CAT, 1))
+        player.inv.set(1, InvObj(CAT, 1))
+        if (deathRunes > 0) player.inv.set(2, InvObj(DEATH_RUNE, deathRunes))
     }
 
     private fun GameTestScope.sellCat() {

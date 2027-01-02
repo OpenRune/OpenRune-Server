@@ -13,6 +13,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -56,9 +57,9 @@ class DeadfallTest {
     @Test
     fun `meat goes into an open pouch when the inventory holds only the rest`() {
         val meat = creature.loot.single { HunterPouch.of(it) != null }
-        f.player.inv[0] = InvObj("obj.hg_meatpouch_small_open", 1)
+        f.player.inv.set(0, InvObj("obj.hg_meatpouch_small_open", 1))
         f.fill()
-        for (slot in 1 until creature.loot.size) f.player.inv[slot] = null
+        for (slot in 1 until creature.loot.size) f.player.inv.set(slot, null)
         val trap = place()
         f.run(script, "check", trap)
         f.run(script, "check", trap)
@@ -81,14 +82,14 @@ class DeadfallTest {
     @Test
     fun `a log dropped while setting lays no trap, and a second set takes no second log`() {
         val bound = BoundLocInfo(boulder.coords, boulder.entity, boulder.layer, 1, 1, 0)
-        f.player.inv[0] = InvObj(DeadfallScript.KNIVES.first(), 1)
-        f.player.inv[1] = InvObj(LOG, 1)
+        f.player.inv.set(0, InvObj(DeadfallScript.KNIVES.first(), 1))
+        f.player.inv.set(1, InvObj(LOG, 1))
         f.call(script, "set", bound)
-        f.player.inv[1] = null
+        f.player.inv.set(1, null)
         f.finish()
         assertEquals(0, traps.size)
-        f.player.inv[1] = InvObj(LOG, 1)
-        f.player.inv[2] = InvObj(LOG, 1)
+        f.player.inv.set(1, InvObj(LOG, 1))
+        f.player.inv.set(2, InvObj(LOG, 1))
         f.run(script, "set", bound)
         f.run(script, "set", bound)
         assertEquals(1, traps.size)

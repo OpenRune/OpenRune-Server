@@ -31,6 +31,7 @@ import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @ResourceLock("ServerCacheManager")
 class MysteriousStrangerExchangeTest {
@@ -51,7 +52,7 @@ class MysteriousStrangerExchangeTest {
     fun `full inventory pays into an existing stack and dismisses the follower once`() {
         val f = Fixture()
         f.followers.spawn(f.player, f.dog.form)
-        f.player.inv[0] = InvObj(BLOOD_RUNE, 7)
+        f.player.inv.set(0, InvObj(BLOOD_RUNE, 7))
 
         assertTrue(f.sell())
         assertFalse(f.sell())
@@ -65,7 +66,7 @@ class MysteriousStrangerExchangeTest {
     @Test
     fun `carried dog is exchanged for runes in the slot it frees`() {
         val f = Fixture()
-        f.player.inv[4] = InvObj(f.dog.obj, 1)
+        f.player.inv.set(4, InvObj(f.dog.obj, 1))
 
         assertTrue(f.sell())
         assertFalse(f.sell())
@@ -79,8 +80,8 @@ class MysteriousStrangerExchangeTest {
     @Test
     fun `rune stack overflow rolls back the carried dog exchange`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(BLOOD_RUNE, Int.MAX_VALUE - 1)
-        f.player.inv[4] = InvObj(f.dog.obj, 1)
+        f.player.inv.set(0, InvObj(BLOOD_RUNE, Int.MAX_VALUE - 1))
+        f.player.inv.set(4, InvObj(f.dog.obj, 1))
 
         assertFalse(f.sell())
 

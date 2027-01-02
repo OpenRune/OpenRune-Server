@@ -20,6 +20,7 @@ import org.rsmod.api.registry.zone.ZoneUpdateMap
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.MapClock
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -48,7 +49,7 @@ class BirdHouseTest {
     @Test
     fun `one bird house built twice places one house`() {
         levels()
-        f.player.inv[0] = InvObj(tier.item.internalName, 1)
+        f.player.inv.set(0, InvObj(tier.item.internalName, 1))
         f.call(script, "build", space, tier)
         VarPlayerIntMapSetter.set(f.player, space.transmitVarp, 0)
         f.call(script, "build", space, tier)
@@ -60,7 +61,7 @@ class BirdHouseTest {
     fun `seeds added twice take ten seeds`() {
         levels()
         VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.bareState)
-        f.player.inv[0] = InvObj(BARLEY, 25)
+        f.player.inv.set(0, InvObj(BARLEY, 25))
         f.run(script, "addSeeds", space, type(BARLEY))
         f.run(script, "addSeeds", space, type(BARLEY))
         assertEquals(15L, f.total(BARLEY))
@@ -70,8 +71,8 @@ class BirdHouseTest {
     @Test
     fun `five ranarr seeds or a mix fill a house and no seed is taken in excess`() {
         VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.bareState)
-        f.player.inv[0] = InvObj(BARLEY, 7)
-        f.player.inv[1] = InvObj(RANARR, 4)
+        f.player.inv.set(0, InvObj(BARLEY, 7))
+        f.player.inv.set(1, InvObj(RANARR, 4))
         f.run(script, "addSeeds", space, type(BARLEY))
         f.run(script, "addSeeds", space, type(RANARR))
         assertEquals(0L, f.total(BARLEY))
@@ -83,10 +84,10 @@ class BirdHouseTest {
     fun `valuable seeds dropped during the warning are not used`() {
         VarPlayerIntMapSetter.set(f.player, space.transmitVarp, tier.bareState)
         VarPlayerIntMapSetter.set(f.player, "varbit.settings_birdhouse_seed_warning_enabled", 1)
-        f.player.inv[0] = InvObj(RANARR, 5)
+        f.player.inv.set(0, InvObj(RANARR, 5))
         f.call(script, "addSeeds", space, type(RANARR))
         assertEquals(5L, f.total(RANARR))
-        f.player.inv[0] = InvObj(RANARR, 4)
+        f.player.inv.set(0, InvObj(RANARR, 4))
         f.finish()
         assertEquals(4L, f.total(RANARR))
         assertEquals(tier.bareState, state())
@@ -119,7 +120,7 @@ class BirdHouseTest {
     fun `a full feather stack drops the feathers`() {
         levels()
         seeded()
-        f.player.inv[0] = InvObj(BirdHouseScript.FEATHER, Int.MAX_VALUE)
+        f.player.inv.set(0, InvObj(BirdHouseScript.FEATHER, Int.MAX_VALUE))
         f.call(script, "empty", space)
         assertEquals(Int.MAX_VALUE.toLong(), f.total(BirdHouseScript.FEATHER))
         assertTrue(ground(BirdHouseScript.FEATHER) > 0)
@@ -130,9 +131,9 @@ class BirdHouseTest {
     fun `a reset uses the emptied clockwork and one log`() {
         levels()
         seeded()
-        f.player.inv[0] = InvObj(HAMMER, 1)
-        f.player.inv[1] = InvObj(CHISEL, 1)
-        f.player.inv[2] = InvObj(tier.logs.internalName, 1)
+        f.player.inv.set(0, InvObj(HAMMER, 1))
+        f.player.inv.set(1, InvObj(CHISEL, 1))
+        f.player.inv.set(2, InvObj(tier.logs.internalName, 1))
         f.run(script, "reset", space)
         f.run(script, "reset", space)
         assertEquals(0L, f.total(CLOCKWORK))
@@ -141,11 +142,11 @@ class BirdHouseTest {
     }
 
     private fun materials() {
-        f.player.inv[0] = InvObj(HAMMER, 1)
-        f.player.inv[1] = InvObj(CHISEL, 1)
-        f.player.inv[2] = InvObj(tier.logs.internalName, 1)
-        f.player.inv[3] = InvObj(tier.logs.internalName, 1)
-        f.player.inv[4] = InvObj(CLOCKWORK, 1)
+        f.player.inv.set(0, InvObj(HAMMER, 1))
+        f.player.inv.set(1, InvObj(CHISEL, 1))
+        f.player.inv.set(2, InvObj(tier.logs.internalName, 1))
+        f.player.inv.set(3, InvObj(tier.logs.internalName, 1))
+        f.player.inv.set(4, InvObj(CLOCKWORK, 1))
     }
 
     @Test
@@ -165,9 +166,9 @@ class BirdHouseTest {
     fun `logs dropped while building keep the clockwork`() {
         levels()
         materials()
-        f.player.inv[3] = null
+        f.player.inv.set(3, null)
         f.call(script, "buildFromLogs", space)
-        f.player.inv[2] = null
+        f.player.inv.set(2, null)
         f.finish()
         assertEquals(1L, f.total(CLOCKWORK))
         assertEquals(0L, f.total(tier.item.internalName))

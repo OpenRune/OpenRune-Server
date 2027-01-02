@@ -15,6 +15,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 internal object ToaRetrieval {
     const val INV = "inv.toa_retrieval"
@@ -55,7 +56,7 @@ internal object ToaRetrieval {
             player.worn.fillNulls()
             for (obj in result.kept) {
                 val slot = player.inv.objs.indexOfFirst { it == null }
-                if (slot >= 0) player.inv[slot] = obj
+                if (slot >= 0) player.inv.set(slot, obj)
             }
         }
         DeathInventoryNet.publishNet(player, before)
@@ -102,8 +103,8 @@ internal object ToaRetrieval {
         if (player.hasGrave() && player.retrievalLocked == 0) return
         val chest = player.retrievalChest
         for (slot in legacy.indices) {
-            chest[slot] = legacy[slot]
-            legacy[slot] = null
+            chest.set(slot, legacy[slot])
+            legacy.set(slot, null)
         }
     }
 

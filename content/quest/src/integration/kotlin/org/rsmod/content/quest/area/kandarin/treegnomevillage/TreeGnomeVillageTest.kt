@@ -7,6 +7,7 @@ import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.invtx.set
 import org.rsmod.api.npc.owner.ownedBy
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.input.ResumePauseButtonInput
@@ -227,7 +228,7 @@ class TreeGnomeVillageTest {
         get() = !isAccessProtected && CONTINUE_BUTTONS.keys.none { ui.containsModal(it) }
 
     private fun Player.carry(vararg items: String) {
-        items.forEachIndexed { slot, item -> inv[slot] = InvObj(item, 1) }
+        items.forEachIndexed { slot, item -> inv.set(slot, InvObj(item, 1)) }
     }
 
     private fun GameTestScope.npc(npc: String): Npc =

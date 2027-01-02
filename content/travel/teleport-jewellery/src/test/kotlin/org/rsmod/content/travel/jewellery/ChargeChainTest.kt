@@ -14,6 +14,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -61,7 +62,7 @@ class ChargeChainTest {
     @Test
     fun `nothing is spent when the piece left the slot before the teleport landed`() {
         val emptied = inventory("obj.amulet_of_glory_4")
-        emptied[0] = null
+        emptied.set(0, null)
         assertEquals(SpendResult.Vanished, glory().spend(emptied, 0, id("obj.amulet_of_glory_4")))
         assertNull(emptied[0])
 
@@ -119,7 +120,7 @@ class ChargeChainTest {
     private fun inventory(vararg objs: String): Inventory {
         val type = checkNotNull(ServerCacheManager.getInventory("inv.inv"))
         val inv = Inventory(type, arrayOfNulls(28))
-        objs.forEachIndexed { slot, obj -> inv[slot] = InvObj(obj) }
+        objs.forEachIndexed { slot, obj -> inv.set(slot, InvObj(obj))}
         return inv
     }
 

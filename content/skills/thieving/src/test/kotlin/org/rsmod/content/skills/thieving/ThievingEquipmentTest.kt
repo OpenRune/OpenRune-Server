@@ -13,6 +13,7 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 private var Player.glovesFailures by intVarp("varp.gloves_of_silence_failures")
 private var Player.dodgyUses by intVarp("varp.dodgy_necklace_uses")
@@ -111,7 +112,7 @@ class ThievingEquipmentTest {
         Player().apply {
             val type = checkNotNull(ServerCacheManager.getInventory("inv.worn".asRSCM()))
             this.worn = Inventory(type, arrayOfNulls(type.size))
-            worn.forEachIndexed { slot, obj -> this.worn[slot] = InvObj(obj, 1) }
+            worn.forEachIndexed { slot, obj -> this.worn.set(slot, InvObj(obj, 1))}
         }
 
     companion object {

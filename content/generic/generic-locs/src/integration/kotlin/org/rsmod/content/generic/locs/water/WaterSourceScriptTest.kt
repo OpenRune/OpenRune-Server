@@ -31,6 +31,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -74,8 +75,8 @@ class WaterSourceScriptTest {
     fun GameTestState.`watering can continuation refills each actual mixed-dose can`() =
         runInjectedGameTest(LocUInteractions::class, null, WaterSourceScript::class) { interactions ->
             player.clearInv()
-            player.inv[7] = InvObj(id("obj.watering_can_3"), 1)
-            player.inv[20] = InvObj(id("obj.watering_can_7"), 1)
+            player.inv.set(7, InvObj(id("obj.watering_can_3"), 1))
+            player.inv.set(20, InvObj(id("obj.watering_can_7"), 1))
             use(interactions, "loc.fountain", "obj.watering_can_0", 0)
             assertMessageSent("You fill the watering can from the fountain.")
             advance(1)
@@ -93,7 +94,7 @@ class WaterSourceScriptTest {
     fun GameTestState.`well refills shared Gricoller tank and full copies do not keep the refill queue alive`() =
         runInjectedGameTest(LocUInteractions::class, null, WaterSourceScript::class) { interactions ->
             player.clearInv()
-            player.inv[12] = InvObj(id("obj.zeah_wateringcan"), 1)
+            player.inv.set(12, InvObj(id("obj.zeah_wateringcan"), 1))
             VarPlayerIntMapSetter.set(player, "varbit.zeah_wateringcan_charges", 0)
             use(interactions, "loc.well", "obj.zeah_wateringcan", 6)
             advance(1)
@@ -110,7 +111,7 @@ class WaterSourceScriptTest {
     fun GameTestState.`buckets do not automatically continue`() =
         runInjectedGameTest(LocUInteractions::class, null, WaterSourceScript::class) { interactions ->
             player.clearInv()
-            player.inv[7] = InvObj(id("obj.bucket_empty"), 1)
+            player.inv.set(7, InvObj(id("obj.bucket_empty"), 1))
             use(interactions, "loc.fountain", "obj.bucket_empty", 0)
             advance(9)
             assertEquals(id("obj.bucket_water"), player.inv[0]?.id)
@@ -135,7 +136,7 @@ class WaterSourceScriptTest {
     fun GameTestState.`walking interrupts watering can continuation`() =
         runInjectedGameTest(LocUInteractions::class, null, WaterSourceScript::class) { interactions ->
             player.clearInv()
-            player.inv[7] = InvObj(id("obj.watering_can_0"), 1)
+            player.inv.set(7, InvObj(id("obj.watering_can_0"), 1))
             use(interactions, "loc.fountain", "obj.watering_can_0", 0)
             player.moveGameClick(COORDS.translateZ(-4))
             advance(9)
@@ -155,8 +156,8 @@ class WaterSourceScriptTest {
         ) { interactions ->
             player.clearInv()
             player.setCurrentLevel("stat.hitpoints", 5)
-            player.inv[7] = InvObj(id("obj.watering_can_0"), 1)
-            player.inv[20] = InvObj(id("obj.watering_can_0"), 1)
+            player.inv.set(7, InvObj(id("obj.watering_can_0"), 1))
+            player.inv.set(20, InvObj(id("obj.watering_can_0"), 1))
             use(interactions, "loc.fountain", "obj.watering_can_0", 0)
             player.queueHit(1, HitType.Typeless, 5, NoopPlayerHitModifier)
             advance(1)
@@ -186,7 +187,7 @@ class WaterSourceScriptTest {
     fun GameTestState.`stale clicked slot refills nothing and starts no continuation`() =
         runInjectedGameTest(LocUInteractions::class, null, WaterSourceScript::class) { interactions ->
             player.clearInv()
-            player.inv[10] = InvObj(id("obj.watering_can_0"), 1)
+            player.inv.set(10, InvObj(id("obj.watering_can_0"), 1))
             use(interactions, "loc.well", "obj.watering_can_0", 6, held = "obj.logs")
             advance(5)
             assertEquals(id("obj.logs"), player.inv[6]?.id)
@@ -228,7 +229,7 @@ class WaterSourceScriptTest {
     fun GameTestState.`pump keeps cans in place and continues with source-free message`() =
         runInjectedGameTest(LocUInteractions::class, null, WaterSourceScript::class) { interactions ->
             player.clearInv()
-            player.inv[10] = InvObj(id("obj.watering_can_0"), 1)
+            player.inv.set(10, InvObj(id("obj.watering_can_0"), 1))
             use(interactions, "loc.fai_falador_waterpump", "obj.watering_can_0", 11)
             assertMessageSent("You fill the watering can.")
             advance(1)
@@ -263,7 +264,7 @@ class WaterSourceScriptTest {
         val loc = placeMapLoc(COORDS, source)
         player.teleport(COORDS.translateZ(-1))
         val type = checkNotNull(ServerCacheManager.getItem(id(item)))
-        player.inv[slot] = InvObj(id(held), 1)
+        player.inv.set(slot, InvObj(id(held), 1))
         player.withProtectedAccess {
             interactions.interactOp(this, loc, loc, checkNotNull(ServerCacheManager.getObject(loc.id)), type, inv, slot)
         }

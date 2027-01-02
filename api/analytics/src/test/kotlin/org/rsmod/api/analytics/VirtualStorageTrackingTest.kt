@@ -11,10 +11,12 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.inv.storage.VirtualStorage
 import org.rsmod.api.inv.storage.VirtualStorageTracking
+import org.rsmod.api.inv.storage.mutate
 import org.rsmod.api.inv.storage.virtualStorageName
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
 import org.rsmod.game.entity.Player
+import org.rsmod.game.entity.PlayerVarMutationObserverHolder
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scan.PluginClasspathScan
 import org.rsmod.plugin.scripts.ScriptContext
@@ -25,8 +27,10 @@ class VirtualStorageTrackingTest {
     @AfterEach
     fun tearDown() {
         VirtualStorageTracker.listener = null
+        VirtualStorageTracking.listener = null
         VirtualStorageTracker.forget(1)
         FishBarrelStore.counts = mapOf(383 to 4)
+        FishBarrelStore.extra = emptyMap()
     }
 
     @Test
@@ -71,7 +75,7 @@ class VirtualStorageTrackingTest {
     fun `snapshot diffs report store gains and losses`() {
         val moved = ArrayList<Triple<String, Int, Int>>()
         VirtualStorageTracker.listener =
-            VirtualStorageListener { _, store, itemId, delta ->
+            VirtualStorageListener { _, store, itemId, delta, _ ->
                 moved += Triple(store, itemId, delta)
             }
         VirtualStorageTracker.register(FishBarrelStore)
@@ -89,6 +93,66 @@ class VirtualStorageTrackingTest {
         )
     }
 
+    @Test
+    fun `mutate records store changes immediately`() {
+        val moved = ArrayList<Triple<String, Int, Int>>()
+        VirtualStorageTracker.listener =
+            VirtualStorageListener { _, store, itemId, delta, _ ->
+                moved += Triple(store, itemId, delta)
+            }
+        VirtualStorageTracker.register(FishBarrelStore)
+        val player = player()
+        VirtualStorageTracker.capture(player)
+
+        FishBarrelStore.mutate(player) { FishBarrelStore.counts = mapOf(383 to 6) }
+        FishBarrelStore.mutate(player) { FishBarrelStore.counts = mapOf(383 to 4) }
+        VirtualStorageTracker.diff(player)
+
+        assertEquals(
+            listOf(Triple("fish_barrel_store", 383, 2), Triple("fish_barrel_store", 383, -2)),
+            moved,
+        )
+    }
+
+    @Test
+    fun `var writes that skip mutate record on flush`() {
+        val moved = ArrayList<Triple<String, Int, Int>>()
+        VirtualStorageTracker.listener =
+            VirtualStorageListener { _, store, itemId, delta, _ ->
+                moved += Triple(store, itemId, delta)
+            }
+        VirtualStorageTracker.register(FishBarrelStore)
+        val player = player()
+        VirtualStorageTracker.capture(player)
+
+        FishBarrelStore.counts = mapOf(383 to 6)
+        PlayerVarMutationObserverHolder.notify(player)
+        VirtualStorageTracker.flushDirty(player)
+        VirtualStorageTracker.diff(player)
+
+        assertEquals(listOf(Triple("fish_barrel_store", 383, 2)), moved)
+    }
+
+    @Test
+    fun `one store diff shares an action id across item changes`() {
+        val actionIds = ArrayList<Long>()
+        VirtualStorageTracker.listener =
+            VirtualStorageListener { _, _, _, _, actionId ->
+                actionIds += actionId
+            }
+        VirtualStorageTracker.register(FishBarrelStore)
+        val player = player()
+        VirtualStorageTracker.capture(player)
+
+        FishBarrelStore.mutate(player) {
+            FishBarrelStore.counts = mapOf(383 to 3)
+            FishBarrelStore.extra = mapOf(1511 to 1)
+        }
+
+        assertEquals(2, actionIds.size)
+        assertEquals(actionIds[0], actionIds[1])
+    }
+
     private fun player(): Player = Player().also { it.characterId = 1 }
 
     private fun forgetDiscovery() {
@@ -100,6 +164,7 @@ class VirtualStorageTrackingTest {
 
 internal object FishBarrelStore : VirtualStorage {
     var counts: Map<Int, Int> = mapOf(383 to 4)
+    var extra: Map<Int, Int> = emptyMap()
 
-    override fun snapshot(player: Player): Map<Int, Int> = counts
+    override fun snapshot(player: Player): Map<Int, Int> = counts + extra
 }

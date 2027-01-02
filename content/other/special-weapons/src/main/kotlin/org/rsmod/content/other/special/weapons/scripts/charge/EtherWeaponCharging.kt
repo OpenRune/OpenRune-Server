@@ -3,6 +3,7 @@ package org.rsmod.content.other.special.weapons.scripts.charge
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import kotlin.math.min
+import org.rsmod.api.invtx.set
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
 import org.rsmod.api.repo.obj.ObjRepository
@@ -138,7 +139,7 @@ constructor(private val ether: EtherCharges, private val objRepo: ObjRepository)
         if (!staff.isType(from)) {
             return
         }
-        inventory[slot] = InvObj(to, vars = staff.vars)
+        inventory.set(slot, InvObj(to, vars = staff.vars))
         if (inventory === worn) {
             // UNVERIFIED: Appearance packet on a worn sceptre style change (cache variants).
             rebuildAppearance()
@@ -171,10 +172,10 @@ constructor(private val ether: EtherCharges, private val objRepo: ObjRepository)
         }
         val components = weapon.components
         if (components == null) {
-            inventory[slot] = null
+            inventory.set(slot, null)
             invAddOrDrop(objRepo, ETHER, DISMANTLED_ETHER)
         } else {
-            inventory[slot] = InvObj(components.weapon)
+            inventory.set(slot, InvObj(components.weapon))
             invAddOrDrop(objRepo, components.upgrade)
         }
     }

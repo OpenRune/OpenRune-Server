@@ -15,6 +15,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.shop.Shop
+import org.rsmod.api.invtx.set
 
 @OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -47,7 +48,7 @@ class GeneralStoreSaleTest {
 
     private fun GameTestScope.openShop(shops: Shops, inv: String): Shop {
         player.clearInv()
-        player.inv[0] = InvObj(BRONZE_BAR.asRSCM(RSCMType.OBJ), 1)
+        player.inv.set(0, InvObj(BRONZE_BAR.asRSCM(RSCMType.OBJ), 1))
         shops.open(
             player = player,
             title = "",

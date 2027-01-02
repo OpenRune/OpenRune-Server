@@ -13,6 +13,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.runecrafting.altar.ComboEvents
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("PlayerSkillXP.eventBus")
@@ -37,9 +38,9 @@ class TalismanOnAltarTest {
     private fun GameTestScope.useOnAltar(altar: RunecraftingAltarsRow, used: String, usedSlot: Int) {
         val talisman = checkNotNull(altar.talisman)
         player.inv.fillNulls()
-        player.inv[3] = InvObj("obj.tiara")
-        player.inv[5] = InvObj(talisman)
-        player.inv[9] = InvObj(talisman)
+        player.inv.set(3, InvObj("obj.tiara"))
+        player.inv.set(5, InvObj(talisman))
+        player.inv.set(9, InvObj(talisman))
 
         val type = altar.altarObject
         val loc = placeMapLoc(player.coords.translateX(2), type)

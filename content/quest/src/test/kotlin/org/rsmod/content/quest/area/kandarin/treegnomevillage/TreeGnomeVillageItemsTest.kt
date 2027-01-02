@@ -13,6 +13,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.invtx.set
 import org.rsmod.content.quest.area.kandarin.treegnomevillage.TreeGnomeVillageItems.AMULET
 import org.rsmod.content.quest.area.kandarin.treegnomevillage.TreeGnomeVillageItems.LOGS
 import org.rsmod.content.quest.area.kandarin.treegnomevillage.TreeGnomeVillageItems.ORB
@@ -61,7 +62,7 @@ class TreeGnomeVillageItemsTest {
 
     private fun fullPlayer(vararg items: Pair<String, Int>) =
         player(*items).apply {
-            for (slot in items.size until 28) inv[slot] = InvObj(BONES, 1)
+            for (slot in items.size until 28) inv.set(slot, InvObj(BONES, 1))
         }
 
     @OptIn(InternalApi::class)
@@ -69,7 +70,7 @@ class TreeGnomeVillageItemsTest {
         Player().apply {
             inv = Inventory("inv.inv", 28)
             worn = Inventory("inv.worn", 14)
-            items.forEachIndexed { slot, (item, count) -> inv[slot] = InvObj(item, count) }
+            items.forEachIndexed { slot, (item, count) -> inv.set(slot, InvObj(item, count)) }
         }
 
     companion object {

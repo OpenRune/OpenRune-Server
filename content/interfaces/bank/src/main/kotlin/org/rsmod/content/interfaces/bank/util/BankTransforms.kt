@@ -1,6 +1,7 @@
 package org.rsmod.content.interfaces.bank.util
 
 import dev.openrune.types.ItemServerType
+import org.rsmod.api.invtx.setAll
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.game.entity.Player
@@ -19,24 +20,28 @@ object BankTransforms {
                     (obj.id == result.id ||
                         (result.placeholderLink > 0 && obj.id == result.placeholderLink))
             }
+        val next = bank.objs.copyOf()
         if (target != null) {
-            val existing = checkNotNull(bank[target])
+            val existing = checkNotNull(next[target])
             val count = source.count.toLong() + if (existing.id == result.id) existing.count else 0
             if (count > Int.MAX_VALUE) return false
-            bank[target] = InvObj(result, count.toInt())
-            removeSlot(player, bank, slot)
+            next[target] = InvObj(result, count.toInt())
+            shrinkTab(player, slot)
+            shiftLeft(next, slot)
         } else {
-            removeSlot(player, bank, slot)
-            val last = bank.objs.indexOfLast { it != null }
-            bank[last + 1] = InvObj(result, source.count)
+            shrinkTab(player, slot)
+            shiftLeft(next, slot)
+            val last = next.indexOfLast { it != null }
+            next[last + 1] = InvObj(result, source.count)
         }
+        bank.setAll(next.indices.map { it to next[it] })
         val customSlots = BankTab.tabs.sumOf { player.vars[it.sizeVarBit] }
         val mainSlots = bank.objs.indexOfLast { it != null } + 1 - customSlots
         VarPlayerIntMapSetter.set(player, BankTab.Main.sizeVarBit, mainSlots)
         return true
     }
 
-    private fun removeSlot(player: Player, bank: Inventory, slot: Int) {
+    private fun shrinkTab(player: Player, slot: Int) {
         var end = 0
         for (tab in BankTab.tabs) {
             val size = player.vars[tab.sizeVarBit]
@@ -63,8 +68,11 @@ object BankTransforms {
             }
             break
         }
-        val last = bank.objs.indexOfLast { it != null }
-        for (next in slot until last) bank[next] = bank[next + 1]
-        bank[last] = null
+    }
+
+    private fun shiftLeft(slots: Array<InvObj?>, slot: Int) {
+        val last = slots.indexOfLast { it != null }
+        for (next in slot until last) slots[next] = slots[next + 1]
+        if (last >= 0) slots[last] = null
     }
 }

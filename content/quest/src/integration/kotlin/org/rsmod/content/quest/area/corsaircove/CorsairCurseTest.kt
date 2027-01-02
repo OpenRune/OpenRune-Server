@@ -30,6 +30,7 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class CorsairCurseTest {
@@ -47,7 +48,7 @@ class CorsairCurseTest {
         assertEquals(CurseArsen.RELIC_TAKEN, player.curseArsen)
         assertEquals(1, player.inv.count(OGRE_RELIC))
 
-        player.inv[5] = InvObj(OGRE_RELIC, 1)
+        player.inv.set(5, InvObj(OGRE_RELIC, 1))
         talkThrough(player, TESS)
         assertEquals(CurseArsen.RELIC_RETURNED, player.curseArsen)
         assertEquals(1, player.inv.count(OGRE_RELIC))

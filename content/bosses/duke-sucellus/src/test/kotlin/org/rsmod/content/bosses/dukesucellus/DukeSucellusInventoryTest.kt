@@ -55,6 +55,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -76,8 +77,8 @@ class DukeSucellusInventoryTest {
             processedMapClock = 100
         }
         fill(player)
-        player.inv[0] = InvObj(ORB, 1)
-        player.inv[1] = InvObj(ORB, 1)
+        player.inv.set(0, InvObj(ORB, 1))
+        player.inv.set(1, InvObj(ORB, 1))
         val before = player.inv.objs.toList()
         val clock = MapClock(100)
         val events = EventBus()
@@ -148,8 +149,8 @@ class DukeSucellusInventoryTest {
         }
         val prompt = openPrompt()
         if (entry == Entry.OrbRemovedDuringPrompt) {
-            player.inv[0] = null
-            player.inv[1] = null
+            player.inv.set(0, null)
+            player.inv.set(1, null)
         }
         answer(prompt, 1)
         if (rejection != null) {
@@ -204,7 +205,7 @@ class DukeSucellusInventoryTest {
 
             with(script) { access.feed(npc) }
             fill(player)
-            player.inv[0] = InvObj(POISON, required + 2)
+            player.inv.set(0, InvObj(POISON, required + 2))
             repeat(required - 1) { with(script) { access.feed(npc) } }
             assertEquals(3, player.inv.count(POISON))
             assertEquals(0, queues.size)
@@ -250,7 +251,7 @@ class DukeSucellusInventoryTest {
         for ((mushroom, powder) in MUSHROOMS) {
             val player = player()
             fill(player)
-            player.inv[0] = InvObj(mushroom, 2)
+            player.inv.set(0, InvObj(mushroom, 2))
             val before = player.inv.objs.toList()
 
             grind(player, mushroom, powder)
@@ -264,8 +265,8 @@ class DukeSucellusInventoryTest {
         for ((mushroom, powder) in MUSHROOMS) {
             val player = player()
             fill(player)
-            player.inv[0] = InvObj(mushroom, 2)
-            player.inv[1] = InvObj(powder, 10)
+            player.inv.set(0, InvObj(mushroom, 2))
+            player.inv.set(1, InvObj(powder, 10))
 
             grind(player, mushroom, powder)
 
@@ -280,7 +281,7 @@ class DukeSucellusInventoryTest {
         for ((mushroom, powder) in MUSHROOMS) {
             val player = player()
             fill(player)
-            player.inv[0] = InvObj(mushroom, 1)
+            player.inv.set(0, InvObj(mushroom, 1))
 
             grind(player, mushroom, powder)
 
@@ -294,8 +295,8 @@ class DukeSucellusInventoryTest {
     fun `powder overflow rolls back the mushroom consumption`() {
         for ((mushroom, powder) in MUSHROOMS) {
             val player = player()
-            player.inv[0] = InvObj(mushroom, 2)
-            player.inv[1] = InvObj(powder, Int.MAX_VALUE)
+            player.inv.set(0, InvObj(mushroom, 2))
+            player.inv.set(1, InvObj(powder, Int.MAX_VALUE))
             val before = player.inv.objs.toList()
 
             grind(player, mushroom, powder)
@@ -308,7 +309,7 @@ class DukeSucellusInventoryTest {
     fun `repeated grinding cannot produce powder after the mushrooms run out`() {
         for ((mushroom, powder) in MUSHROOMS) {
             val player = player()
-            player.inv[0] = InvObj(mushroom, 1)
+            player.inv.set(0, InvObj(mushroom, 1))
 
             repeat(2) { grind(player, mushroom, powder) }
 
@@ -318,7 +319,7 @@ class DukeSucellusInventoryTest {
     }
 
     private fun fill(player: Player) {
-        for (slot in 0 until INV_SIZE) player.inv[slot] = InvObj(FILLER, 1)
+        for (slot in 0 until INV_SIZE) player.inv.set(slot, InvObj(FILLER, 1))
     }
 
     @OptIn(InternalApi::class)

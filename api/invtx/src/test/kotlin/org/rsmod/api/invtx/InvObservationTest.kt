@@ -1,4 +1,4 @@
-@file:OptIn(UncheckedType::class)
+@file:OptIn(UncheckedType::class, InventoryBackingAccess::class)
 
 package org.rsmod.api.invtx
 
@@ -15,6 +15,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.InventoryBackingAccess
 import org.rsmod.game.inv.InventoryMutationObserver
 import org.rsmod.game.inv.InventoryMutationObserverHolder
 
@@ -44,20 +45,20 @@ class InvObservationTest {
         InventoryMutationObserverHolder.instance =
             object : InventoryMutationObserver {
                 override fun onCleared(
-                    owner: org.rsmod.game.entity.Player,
+                    player: Player,
                     inventory: Inventory,
                     removed: List<InvObj>,
                 ) {
-                    owner.publishInventoryCleared(inventory, removed)
+                    player.publishInventoryCleared(inventory, removed)
                 }
 
                 override fun onVarsChanged(
-                    owner: org.rsmod.game.entity.Player,
+                    player: Player,
                     inventory: Inventory,
                     obj: InvObj,
                     previousVars: Int,
                 ) {
-                    owner.publishInventoryVarsChanged(inventory, obj, previousVars)
+                    player.publishInventoryVarsChanged(inventory, obj, previousVars)
                 }
             }
     }
@@ -83,20 +84,26 @@ class InvObservationTest {
     }
 
     @Test
-    fun `direct slot writes are not observed`() {
+    fun `set publishes quantity changes`() {
         val inv = ownedInventory()
-        inv[0] = InvObj(ORE, 1)
-        inv[0] = null
+        player.inv = inv
+        player.invMap.backing[inv.type.id] = inv
+        inv.set(0, InvObj(ORE, 1))
+        inv.set(0, null)
 
-        assertTrue(events.isEmpty())
+        assertEquals(2, events.size)
+        assertEquals(listOf(InvDelta(inv, ORE, 1)), events[0].deltas)
+        assertEquals(listOf(InvDelta(inv, ORE, -1)), events[1].deltas)
         assertTrue(varsEvents.isEmpty())
     }
 
     @Test
     fun `charge-only vars updates are recorded`() {
         val inv = ownedInventory()
-        inv.objs[0] = InvObj(ORE, 1, vars = 4)
-        inv[0] = InvObj(ORE, 1, vars = 3)
+        player.inv = inv
+        player.invMap.backing[inv.type.id] = inv
+        inv.restoreSlot(0, InvObj(ORE, 1, vars = 4))
+        inv.set(0, InvObj(ORE, 1, vars = 3))
 
         assertTrue(events.isEmpty())
         assertEquals(1, varsEvents.size)
@@ -107,10 +114,10 @@ class InvObservationTest {
     fun `login restore slot writes are not item creation`() {
         val inv = ownedInventory()
         InventoryMutationObserverHolder.withoutObservation {
-            inv[0] = InvObj(ORE, 1)
-            inv[1] = InvObj(COINS, 50)
+            inv.restoreSlot(0, InvObj(ORE, 1))
+            inv.restoreSlot(1, InvObj(COINS, 50))
         }
-        inv[2] = InvObj(ORE, 3)
+        inv.restoreSlot(2, InvObj(ORE, 3))
 
         assertTrue(events.isEmpty())
         assertTrue(varsEvents.isEmpty())
@@ -131,6 +138,25 @@ class InvObservationTest {
     }
 
     @Test
+    fun `owned inventory transactions publish without invMap lookup`() {
+        val inv = ownedInventory()
+
+        val result = inv.add(ORE, 2)
+        assertTrue(result.success)
+        assertEquals(1, events.size)
+        assertEquals(listOf(InvDelta(inv, ORE, 2)), events.single().deltas)
+    }
+
+    @Test
+    fun `unowned inventory transactions are not player item creation`() {
+        val inv = Inventory(InventoryServerType(size = 4), arrayOfNulls(4))
+        inv.set(0, InvObj(ORE, 1))
+
+        assertTrue(events.isEmpty())
+        assertEquals(InvObj(ORE, 1), inv[0])
+    }
+
+    @Test
     fun `suppressed fillNulls is not recorded`() {
         val inv = ownedInventory(ORE to 1)
         InventoryMutationObserverHolder.withoutObservation { inv.fillNulls() }
@@ -141,7 +167,7 @@ class InvObservationTest {
 
     private fun ownedInventory(vararg objs: Pair<Int, Int>): Inventory {
         val inv = Inventory(InventoryServerType(size = 4), arrayOfNulls(4))
-        objs.forEachIndexed { slot, (id, count) -> inv.objs[slot] = InvObj(id, count) }
+        objs.forEachIndexed { slot, (id, count) -> inv.restoreSlot(slot, InvObj(id, count)) }
         inv.owner = player
         return inv
     }

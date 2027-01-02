@@ -38,6 +38,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -46,8 +47,8 @@ class FarmingAgelusShopTest {
     fun `native quantity buttons buy exactly the quoted gp and stock delta`() {
         val quantity = 5
         val f = Fixture()
-        f.player.inv[0] = InvObj(COINS, 100_000)
-        f.player.inv[1] = InvObj(LOGS, 7)
+        f.player.inv.set(0, InvObj(COINS, 100_000))
+        f.player.inv.set(1, InvObj(LOGS, 7))
         f.select(quantity)
         val cost = f.buyQuote(RAKE, 10, quantity)
         f.buy(RAKE)
@@ -61,7 +62,7 @@ class FarmingAgelusShopTest {
     @Test
     fun `value mode and repeated clicks never spend beyond the committed quantity`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(COINS, 100_000)
+        f.player.inv.set(0, InvObj(COINS, 100_000))
         f.select(0)
         val before = f.snapshot()
         f.buy(RAKE)
@@ -77,7 +78,7 @@ class FarmingAgelusShopTest {
     @Test
     fun `oversized request is capped by stock and the sold out slot refuses further buys`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(COINS, 1_000_000)
+        f.player.inv.set(0, InvObj(COINS, 1_000_000))
         f.select(50)
         val cost = f.buyQuote(SPADE, 10, 10)
         f.buy(SPADE)
@@ -92,7 +93,7 @@ class FarmingAgelusShopTest {
     @Test
     fun `permanently empty crop slots refuse every quantity without side effects`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(COINS, 1_000_000)
+        f.player.inv.set(0, InvObj(COINS, 1_000_000))
         val before = f.snapshot()
         for (quantity in listOf(0, 1, 5, 10, 50)) {
             f.select(quantity)
@@ -105,7 +106,7 @@ class FarmingAgelusShopTest {
     fun `insufficient gp buys only the affordable prefix or nothing`() {
         val f = Fixture()
         val first = f.buyQuote(RAKE, 10, 1)
-        f.player.inv[0] = InvObj(COINS, first - 1)
+        f.player.inv.set(0, InvObj(COINS, first - 1))
         f.select(5)
         val broke = f.snapshot()
         f.buy(RAKE)
@@ -113,7 +114,7 @@ class FarmingAgelusShopTest {
 
         val two = f.buyQuote(RAKE, 10, 2)
         val three = f.buyQuote(RAKE, 10, 3)
-        f.player.inv[0] = InvObj(COINS, three - 1)
+        f.player.inv.set(0, InvObj(COINS, three - 1))
         f.buy(RAKE)
         assertEquals(three - 1 - two, f.count(COINS))
         assertEquals(2, f.count(RAKE))
@@ -125,13 +126,13 @@ class FarmingAgelusShopTest {
         val f = Fixture()
         f.select(1)
         val price = f.buyQuote(RAKE, 10, 1)
-        for (slot in f.player.inv.indices) f.player.inv[slot] = InvObj(LOGS)
-        f.player.inv[0] = InvObj(COINS, price + 5)
+        for (slot in f.player.inv.indices) f.player.inv.set(slot, InvObj(LOGS))
+        f.player.inv.set(0, InvObj(COINS, price + 5))
         val full = f.snapshot()
         f.buy(RAKE)
         assertEquals(full, f.snapshot())
 
-        f.player.inv[0] = InvObj(COINS, price)
+        f.player.inv.set(0, InvObj(COINS, price))
         f.buy(RAKE)
         assertEquals(0, f.count(COINS))
         assertEquals(1, f.count(RAKE))
@@ -142,9 +143,9 @@ class FarmingAgelusShopTest {
     @Test
     fun `mismatched client item and non shop items are refused`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(COINS, 10_000)
-        f.player.inv[1] = InvObj(LOGS, 5)
-        f.player.inv[2] = InvObj(SPADE)
+        f.player.inv.set(0, InvObj(COINS, 10_000))
+        f.player.inv.set(1, InvObj(LOGS, 5))
+        f.player.inv.set(2, InvObj(SPADE))
         f.select(1)
         val before = f.snapshot()
         f.button("component.shopmain:items", f.slot(RAKE) + 1, DIBBER, IfButtonOp.Op1)
@@ -158,13 +159,13 @@ class FarmingAgelusShopTest {
     fun `selling pays the quoted gp and raises stock by the committed quantity`() {
         val quantity = 10
         val f = Fixture()
-        f.player.inv[0] = InvObj(COINS, 50)
-        f.player.inv[1] = InvObj(SPADE, 1)
-        f.player.inv[2] = InvObj(SPADE, 1)
-        f.player.inv[3] = InvObj(SPADE, 1)
-        f.player.inv[4] = InvObj(SPADE, 1)
-        f.player.inv[5] = InvObj(SPADE, 1)
-        f.player.inv[6] = InvObj(LOGS, 3)
+        f.player.inv.set(0, InvObj(COINS, 50))
+        f.player.inv.set(1, InvObj(SPADE, 1))
+        f.player.inv.set(2, InvObj(SPADE, 1))
+        f.player.inv.set(3, InvObj(SPADE, 1))
+        f.player.inv.set(4, InvObj(SPADE, 1))
+        f.player.inv.set(5, InvObj(SPADE, 1))
+        f.player.inv.set(6, InvObj(LOGS, 3))
         f.select(quantity)
         f.sell(1, SPADE)
         // Non-stackable sales draw from every spade slot, capped by the selected quantity.
@@ -180,8 +181,8 @@ class FarmingAgelusShopTest {
     @Test
     fun `repeated sales and a buy back conserve gp stock and items exactly`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(COINS, 1_000)
-        for (slot in 1..3) f.player.inv[slot] = InvObj(SPADE)
+        f.player.inv.set(0, InvObj(COINS, 1_000))
+        for (slot in 1..3) f.player.inv.set(slot, InvObj(SPADE))
         f.select(1)
         var expectedCoins = 1_000
         for (i in 0 until 3) {
@@ -202,8 +203,8 @@ class FarmingAgelusShopTest {
     @Test
     fun `gp overflow sale is rolled back leaving item and stock untouched`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(COINS, Int.MAX_VALUE)
-        f.player.inv[1] = InvObj(SPADE)
+        f.player.inv.set(0, InvObj(COINS, Int.MAX_VALUE))
+        f.player.inv.set(1, InvObj(SPADE))
         f.select(1)
         val before = f.snapshot()
         f.sell(1, SPADE)

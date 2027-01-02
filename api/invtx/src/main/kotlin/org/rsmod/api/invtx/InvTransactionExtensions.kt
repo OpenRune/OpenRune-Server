@@ -9,6 +9,7 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.InventoryBackingAccess
 import org.rsmod.game.obj.Obj
 import org.rsmod.map.CoordGrid
 import org.rsmod.objtx.Transaction
@@ -561,18 +562,21 @@ public fun Player.invCompress(
     }
 }
 
+@OptIn(InventoryBackingAccess::class)
 public fun Transaction<InvObj>.select(inv: Inventory): TransactionInventory<InvObj> =
     select(inv, trackModifiedSlots = true)
 
+@OptIn(InventoryBackingAccess::class)
 public fun Transaction<InvObj>.select(
     inv: Inventory,
     trackModifiedSlots: Boolean,
 ): TransactionInventory<InvObj> {
-    val image = Array(inv.objs.size) { input(inv.objs[it]) }
+    val slots = inv.backingArray()
+    val image = Array(slots.size) { input(slots[it]) }
     val stack = inv.type.stack.toTransactionStackType()
     val modifiedSlots = if (trackModifiedSlots) inv.modifiedSlots else null
     val transformed =
-        TransactionInventory(stack, inv.objs, image, inv.type.placeholders, modifiedSlots)
+        TransactionInventory(stack, slots, image, inv.type.placeholders, modifiedSlots, inv)
     register(transformed)
     return transformed
 }
@@ -586,7 +590,7 @@ public fun Player.invTransaction(
     if (denyProtectedAccess(from) || into != null && denyProtectedAccess(into)) {
         return protectedAccessException()
     }
-    val result = transactions.transaction(autoCommit, invChangeInterceptor()) { transaction() }
+    val result = inventoryTransactions().transaction(autoCommit) { transaction() }
     return result
 }
 
@@ -602,7 +606,7 @@ private fun Player.denyProtectedAccess(inv: Inventory): Boolean =
 
 private fun Player.protectedAccessException(): TransactionResultList<InvObj> {
     val exception = TransactionResult.Exception("Player does not have protected access: $this")
-    return transactions.transaction(autoCommit = true) { execute { exception } }
+    return inventoryTransactions().transaction(autoCommit = true) { execute { exception } }
 }
 
 private fun InvStackType.toTransactionStackType(): TransactionInventory.StackType =
@@ -611,6 +615,3 @@ private fun InvStackType.toTransactionStackType(): TransactionInventory.StackTyp
         InvStackType.Always -> TransactionInventory.AlwaysStack
         InvStackType.Never -> TransactionInventory.NeverStack
     }
-
-private val transactions: InvTransactions
-    get() = cachedInventoryTransactions

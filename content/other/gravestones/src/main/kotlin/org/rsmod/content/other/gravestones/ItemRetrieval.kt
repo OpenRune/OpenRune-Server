@@ -223,7 +223,7 @@ class ItemRetrieval @Inject constructor(private val prices: MarketPrices) {
     }
 
     private fun ProtectedAccess.sendItems(storage: Inventory) {
-        UpdateInventory.updateInvFull(player, clientView(storage.objs))
+        UpdateInventory.updateInvFull(player, clientView(storage.objs.copyOf()))
     }
 
     private fun ProtectedAccess.sendInfo(storage: Inventory) {

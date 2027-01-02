@@ -12,6 +12,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -20,7 +21,7 @@ class BrotherJeredSaleTest {
     fun GameTestState.`buying the cape takes the price and gives cape and hood`() =
         runGameTest {
             player.clearInv()
-            player.inv[0] = obj(COINS, PRAYER_CAPE_PRICE + 7)
+            player.inv.set(0, obj(COINS, PRAYER_CAPE_PRICE + 7))
             var bought = false
             player.withProtectedAccess { bought = buyPrayerCape() }
             assertTrue(bought)
@@ -33,7 +34,7 @@ class BrotherJeredSaleTest {
     fun GameTestState.`exact coins with a full pack keeps the coins rather than losing the hood`() =
         runGameTest {
             player.clearInv()
-            player.inv[0] = obj(COINS, PRAYER_CAPE_PRICE)
+            player.inv.set(0, obj(COINS, PRAYER_CAPE_PRICE))
             fillAllBut(freeSlots = 0)
             var bought = true
             player.withProtectedAccess { bought = buyPrayerCape() }
@@ -47,7 +48,7 @@ class BrotherJeredSaleTest {
     fun GameTestState.`exact coins and one free slot fits cape and hood`() =
         runGameTest {
             player.clearInv()
-            player.inv[0] = obj(COINS, PRAYER_CAPE_PRICE)
+            player.inv.set(0, obj(COINS, PRAYER_CAPE_PRICE))
             fillAllBut(freeSlots = 1)
             var bought = false
             player.withProtectedAccess { bought = buyPrayerCape() }
@@ -61,7 +62,7 @@ class BrotherJeredSaleTest {
     fun GameTestState.`one coin short buys nothing`() =
         runGameTest {
             player.clearInv()
-            player.inv[0] = obj(COINS, PRAYER_CAPE_PRICE - 1)
+            player.inv.set(0, obj(COINS, PRAYER_CAPE_PRICE - 1))
             var bought = true
             player.withProtectedAccess { bought = buyPrayerCape() }
             assertFalse(bought)
@@ -73,8 +74,8 @@ class BrotherJeredSaleTest {
     fun GameTestState.`blessing swaps exactly one symbol`() =
         runGameTest {
             player.clearInv()
-            player.inv[0] = obj(UNBLESSED_SYMBOL, 1)
-            player.inv[1] = obj(UNBLESSED_SYMBOL, 1)
+            player.inv.set(0, obj(UNBLESSED_SYMBOL, 1))
+            player.inv.set(1, obj(UNBLESSED_SYMBOL, 1))
             var blessed = false
             player.withProtectedAccess { blessed = blessHolySymbol() }
             assertTrue(blessed)
@@ -96,7 +97,7 @@ class BrotherJeredSaleTest {
 
     private fun GameTestScope.fillAllBut(freeSlots: Int) {
         for (slot in 1 until player.inv.size - freeSlots) {
-            player.inv[slot] = obj(FILLER, 1)
+            player.inv.set(slot, obj(FILLER, 1))
         }
     }
 

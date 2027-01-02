@@ -15,6 +15,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 class IronmanTutorScriptTest {
     @Test
@@ -26,7 +27,7 @@ class IronmanTutorScriptTest {
             player.gamemode = PlayerGamemode.ULTIMATE_IRONMAN
             val inv = player.inv
             player.fillInv(InvObj("obj.bronze_dagger", 1))
-            inv[0] = null
+            inv.set(0, null)
             val before = inv.objs.toList()
 
             requestArmour(tutor)
@@ -34,8 +35,8 @@ class IronmanTutorScriptTest {
             assertTutorText("I'd give you some armour but you don't have enough room in your inventory.")
             continueChat("component.chat_left:continue")
 
-            inv[1] = null
-            inv[2] = null
+            inv.set(1, null)
+            inv.set(2, null)
             requestArmour(tutor)
             assertTutorText("There you go. Wear it with pride.")
             assertEquals(1, inv.count("obj.ultimate_ironman_helm"))

@@ -34,6 +34,7 @@ import org.rsmod.api.db.DatabaseConfig
 import org.rsmod.api.db.DatabaseConnection
 import org.rsmod.api.game.process.GameCycle
 import org.rsmod.api.inv.map.InvMapInit
+import org.rsmod.api.invtx.set
 import org.rsmod.api.market.DefaultMarketPrices
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.net.rsprot.handlers.If3ButtonHandler
@@ -342,7 +343,7 @@ constructor(
     }
 
     public fun Player.fillInv(with: InvObj = InvObj(testItem("obj.beer")), inv: Inventory = this.inv) {
-        repeat(inv.size) { inv[it] = InvObj(with) }
+        repeat(inv.size) { inv.set(it, InvObj(with)) }
     }
 
     public fun Player.count(obj: ItemServerType, inv: Inventory = this.inv): Int =

@@ -20,6 +20,7 @@ import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.ui.UserInterface
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class DepthsOfDespairTest {
@@ -29,8 +30,8 @@ class DepthsOfDespairTest {
             player.placeAt(HOUSE)
             player.clearAllInvs()
             player.setVarBit(STAGE, 10)
-            for (slot in player.inv.indices) player.inv[slot] = InvObj("obj.bucket_empty")
-            player.inv[3] = InvObj(ACCORD)
+            for (slot in player.inv.indices) player.inv.set(slot, InvObj("obj.bucket_empty"))
+            player.inv.set(3, InvObj(ACCORD))
 
             talkToLord()
             assertEquals(11, player.vars[STAGE])
@@ -38,7 +39,7 @@ class DepthsOfDespairTest {
             assertEquals(1, player.inv.count(PAGE))
             assertEquals(0, player.inv.count(COINS))
 
-            player.inv[0] = null
+            player.inv.set(0, null)
             repeat(3) { talkToLord() }
             assertEquals(4000, player.inv.count(COINS))
             assertEquals(1, player.inv.count(PAGE))

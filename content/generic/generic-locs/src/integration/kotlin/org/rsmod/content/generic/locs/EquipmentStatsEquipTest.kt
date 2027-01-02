@@ -18,6 +18,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.interfaces.equipment.stats.EquipmentStats
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -25,8 +26,8 @@ class EquipmentStatsEquipTest {
     @Test
     fun GameTestState.`equip button wields op4 knife into offhand swapping shield with full inventory`() =
         statsTest {
-            player.inv[2] = InvObj(id(KNIFE), 1)
-            player.worn[offhand] = InvObj(id(SHIELD), 1)
+            player.inv.set(2, InvObj(id(KNIFE), 1))
+            player.worn.set(offhand, InvObj(id(SHIELD), 1))
             equipButton(2)
 
             assertEquals(id(SHIELD), player.inv[2]?.id)
@@ -36,7 +37,7 @@ class EquipmentStatsEquipTest {
 
     @Test
     fun GameTestState.`equip button wields normal op2 item`() = statsTest {
-        player.inv[5] = InvObj(id(SHIELD), 1)
+        player.inv.set(5, InvObj(id(SHIELD), 1))
         equipButton(5)
 
         assertNull(player.inv[5])
@@ -53,7 +54,7 @@ class EquipmentStatsEquipTest {
         ) {
             player.clearAllInvs()
             for (slot in 0 until player.inv.size) {
-                player.inv[slot] = InvObj(id(SPADE), 1)
+                player.inv.set(slot, InvObj(id(SPADE), 1))
             }
             player.ifOpenOverlay("interface.wornitems", "component.toplevel_osrs_stretch:side4")
             body()

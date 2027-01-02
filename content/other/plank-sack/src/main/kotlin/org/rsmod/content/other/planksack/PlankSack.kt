@@ -3,6 +3,7 @@ package org.rsmod.content.other.planksack
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.inv.storage.VirtualStorage
+import org.rsmod.api.inv.storage.mutate
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 
@@ -41,19 +42,21 @@ object PlankSack : VirtualStorage {
 
     fun freeSpace(player: Player): Int = (CAPACITY - total(player)).coerceAtLeast(0)
 
-    fun add(player: Player, plank: Plank, amount: Int): Int {
-        val added = minOf(amount, freeSpace(player))
-        if (added > 0) {
-            VarPlayerIntMapSetter.set(player, plank.varbit, stored(player, plank) + added)
+    fun add(player: Player, plank: Plank, amount: Int): Int =
+        mutate(player) {
+            val added = minOf(amount, freeSpace(player))
+            if (added > 0) {
+                VarPlayerIntMapSetter.set(player, plank.varbit, stored(player, plank) + added)
+            }
+            added.coerceAtLeast(0)
         }
-        return added.coerceAtLeast(0)
-    }
 
-    fun remove(player: Player, plank: Plank, amount: Int): Int {
-        val removed = minOf(amount, stored(player, plank)).coerceAtLeast(0)
-        if (removed > 0) {
-            VarPlayerIntMapSetter.set(player, plank.varbit, stored(player, plank) - removed)
+    fun remove(player: Player, plank: Plank, amount: Int): Int =
+        mutate(player) {
+            val removed = minOf(amount, stored(player, plank)).coerceAtLeast(0)
+            if (removed > 0) {
+                VarPlayerIntMapSetter.set(player, plank.varbit, stored(player, plank) - removed)
+            }
+            removed
         }
-        return removed
-    }
 }

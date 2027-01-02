@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.enums.RuneEnums.rune_compact_ids
 import org.rsmod.api.inv.storage.VirtualStorage
+import org.rsmod.api.inv.storage.mutate
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 
@@ -53,6 +54,10 @@ object RunePouch : VirtualStorage {
     }
 
     fun setSlot(player: Player, slot: Int, rune: String?, amount: Int) {
+        mutate(player) { writeSlot(player, slot, rune, amount) }
+    }
+
+    private fun writeSlot(player: Player, slot: Int, rune: String?, amount: Int) {
         val empty = rune == null || amount <= 0
         val type = if (empty) 0 else compactIds.getValue(rune!!)
         VarPlayerIntMapSetter.set(player, typeVarbits[slot], type)
@@ -101,9 +106,11 @@ object RunePouch : VirtualStorage {
     }
 
     fun swap(player: Player, from: Int, into: Int) {
-        val a = slot(player, from)
-        val b = slot(player, into)
-        setSlot(player, from, b?.first, b?.second ?: 0)
-        setSlot(player, into, a?.first, a?.second ?: 0)
+        mutate(player) {
+            val a = slot(player, from)
+            val b = slot(player, into)
+            writeSlot(player, from, b?.first, b?.second ?: 0)
+            writeSlot(player, into, a?.first, a?.second ?: 0)
+        }
     }
 }

@@ -16,6 +16,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class GodwarsRoomEntryTest {
@@ -68,7 +69,7 @@ class GodwarsRoomEntryTest {
         runDoorTest { deps, door ->
             prepare(killcount = 0, keys = 1)
             openPrivateMenu(door)
-            player.inv[0] = null
+            player.inv.set(0, null)
             createPrivateRoom()
             assertNull(deps.manager.sessionForPlayer(player))
             assertNull(deps.manager.sessionForOwner(checkNotNull(player.uuid)))
@@ -89,7 +90,7 @@ class GodwarsRoomEntryTest {
 
     private fun GameTestScope.prepare(killcount: Int, keys: Int) {
         player.clearInv()
-        repeat(keys) { player.inv[it] = InvObj(KEY, 1) }
+        repeat(keys) { player.inv.set(it, InvObj(KEY, 1))}
         player.setVarBit(COUNTER, killcount)
         player.setVarBit("varbit.godwars_entrance", PRIVATE_OPTION)
     }

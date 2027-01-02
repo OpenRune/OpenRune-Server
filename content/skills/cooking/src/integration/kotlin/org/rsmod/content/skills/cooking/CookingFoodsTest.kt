@@ -13,6 +13,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class CookingFoodsTest {
@@ -22,8 +23,8 @@ class CookingFoodsTest {
             player.clearInv()
             setCooking(99)
             wearCookingCape()
-            player.inv[0] = InvObj("obj.raw_beef")
-            player.inv[1] = InvObj("obj.raw_beef")
+            player.inv.set(0, InvObj("obj.raw_beef"))
+            player.inv.set(1, InvObj("obj.raw_beef"))
             click("loc.range")
             assertModalOpen("interface.skillmulti")
             choose("component.skillmulti:a", 1)
@@ -38,7 +39,7 @@ class CookingFoodsTest {
         runGameTest(CookingEvents::class) {
             player.clearInv()
             setCooking(99)
-            player.inv[0] = InvObj("obj.giant_seaweed")
+            player.inv.set(0, InvObj("obj.giant_seaweed"))
             val xp = player.statMap.getFineXP("stat.cooking")
             click("loc.fire_cook")
             advance(ticks = 2)
@@ -53,7 +54,7 @@ class CookingFoodsTest {
             player.clearInv()
             player.fillInv(InvObj("obj.bucket_empty"))
             setCooking(99)
-            player.inv[0] = InvObj("obj.giant_seaweed")
+            player.inv.set(0, InvObj("obj.giant_seaweed"))
             click("loc.fire_cook")
             advance(ticks = 2)
             assertEquals(1, player.inv.count("obj.giant_seaweed"))
@@ -67,7 +68,7 @@ class CookingFoodsTest {
             player.clearInv()
             setCooking(99)
             wearCookingCape()
-            player.inv[0] = InvObj("obj.uncooked_cake")
+            player.inv.set(0, InvObj("obj.uncooked_cake"))
             click("loc.fire_cook")
             advance(ticks = 2)
             assertEquals(1, player.inv.count("obj.uncooked_cake"))
@@ -88,7 +89,7 @@ class CookingFoodsTest {
     }
 
     private fun GameTestScope.wearCookingCape() {
-        player.worn[Wearpos.Back.slot] = InvObj("obj.skillcape_cooking")
+        player.worn.set(Wearpos.Back.slot, InvObj("obj.skillcape_cooking"))
     }
 
     /** Stands on the east side, the only one a range can be used from. */

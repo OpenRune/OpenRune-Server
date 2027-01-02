@@ -45,7 +45,15 @@ public class InvTransactions(
             /* cancellation is normal */
         }
         val results = transaction.results()
-        results.commitInterceptor = commitInterceptor
+        results.commitInterceptor = { inventories, commit ->
+            trackInventoryCommit(inventories) {
+                if (commitInterceptor == null) {
+                    commit()
+                } else {
+                    commitInterceptor(inventories, commit)
+                }
+            }
+        }
         if (results.success && transaction.autoCommit) {
             results.commitAll()
         }

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.invtx.set
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
@@ -35,9 +36,9 @@ class EtherWeaponChargingTest {
     private fun GameTestScope.hold(deps: Deps, weapon: String, stored: Int, loose: Int) {
         player.clearInv()
         player.worn.fillNulls()
-        player.inv[SLOT] = InvObj(weapon)
+        player.inv.set(SLOT, InvObj(weapon))
         deps.ether.store(player.inv, SLOT, stored)
-        if (loose > 0) player.inv[1] = InvObj(ETHER, loose)
+        if (loose > 0) player.inv.set(1, InvObj(ETHER, loose))
     }
 
     private fun GameTestScope.floor(deps: Deps, obj: String): Long {
@@ -110,7 +111,7 @@ class EtherWeaponChargingTest {
         runInjectedGameTest(Deps::class) { deps ->
             player.observerUUID = 1L
             hold(deps, CHARGED, stored = 5_000, loose = 0)
-            for (slot in 1 until player.inv.size) player.inv[slot] = InvObj("obj.bones")
+            for (slot in 1 until player.inv.size) player.inv.set(slot, InvObj("obj.bones"))
             onWeapon(deps) { it.removeEther(player.inv, SLOT) }
             assertEquals(5_000L, floor(deps, ETHER))
             assertEquals(5_000L, allEther(deps))
@@ -151,7 +152,7 @@ class EtherWeaponChargingTest {
     @Test
     fun GameTestState.`attacks use one ether each and never touch the deposit`() =
         runInjectedGameTest(Deps::class) { deps ->
-            player.worn[RIGHT_HAND] = InvObj(CHARGED)
+            player.worn.set(RIGHT_HAND, InvObj(CHARGED))
             deps.ether.store(player.worn, RIGHT_HAND, 1_002)
 
             val attacks = mutableListOf<Boolean>()
@@ -171,7 +172,7 @@ class EtherWeaponChargingTest {
         runInjectedGameTest(Deps::class) { deps ->
             val death = EtherWeaponDeath(deps.ether)
             hold(deps, CHARGED, stored = 5_000, loose = 300)
-            player.worn[RIGHT_HAND] = InvObj("obj.wild_cave_ursine_charged")
+            player.worn.set(RIGHT_HAND, InvObj("obj.wild_cave_ursine_charged"))
             deps.ether.store(player.worn, RIGHT_HAND, 17_000)
 
             player.setVarBit("varbit.inside_wilderness", 0)

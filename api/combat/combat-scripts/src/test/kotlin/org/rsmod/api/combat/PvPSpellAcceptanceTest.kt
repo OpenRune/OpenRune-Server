@@ -76,6 +76,7 @@ import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @OptIn(InternalApi::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -102,7 +103,7 @@ class PvPSpellAcceptanceTest {
     fun `missing runes do not start a PvP attack`() {
         val fixture = Fixture("obj.01_wind_strike")
         fixture.stockRunes()
-        fixture.caster.inv[0] = null
+        fixture.caster.inv.set(0, null)
         val inventory = fixture.caster.inv.toList()
 
         fixture.cast()
@@ -212,7 +213,7 @@ class PvPSpellAcceptanceTest {
 
         fun stockRunes() {
             for ((slot, req) in spell.objReqs.withIndex()) {
-                caster.inv[slot] = InvObj(req.obj, req.count + EXTRA_RUNES)
+                caster.inv.set(slot, InvObj(req.obj, req.count + EXTRA_RUNES))
             }
         }
 

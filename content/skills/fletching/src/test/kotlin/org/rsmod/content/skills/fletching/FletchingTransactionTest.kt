@@ -37,6 +37,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.game.queue.PlayerQueueList
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -289,24 +290,24 @@ class FletchingTransactionTest {
 
         fun give(slot: Int, obj: String, count: Int = 1) {
             if (count == 1) {
-                player.inv[slot] = InvObj(obj)
+                player.inv.set(slot, InvObj(obj))
             } else {
-                repeat(count) { player.inv[slot + it] = InvObj(obj) }
+                repeat(count) { player.inv.set(slot + it, InvObj(obj))}
             }
         }
 
         fun giveStack(slot: Int, obj: String, count: Int) {
-            player.inv[slot] = InvObj(obj, count)
+            player.inv.set(slot, InvObj(obj, count))
         }
 
         fun fillRemaining(obj: String) {
             for (slot in player.inv.indices) {
-                if (player.inv[slot] == null) player.inv[slot] = InvObj(obj)
+                if (player.inv[slot] == null) player.inv.set(slot, InvObj(obj))
             }
         }
 
         fun remove(obj: String) {
-            player.inv[player.inv.indices.first { player.inv[it]?.id == obj.asRSCM() }] = null
+            player.inv.set(player.inv.indices.first { player.inv[it]?.id == obj.asRSCM() }, null)
         }
 
         fun snapshot() =

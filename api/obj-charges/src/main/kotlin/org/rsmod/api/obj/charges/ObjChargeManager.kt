@@ -13,6 +13,7 @@ import org.rsmod.game.type.getInvObj
 import org.rsmod.utils.bits.bitMask
 import org.rsmod.utils.bits.getBits
 import org.rsmod.utils.bits.withBits
+import org.rsmod.api.invtx.set
 
 public class ObjChargeManager {
     public fun getCharges(obj: InvObj?, internal: String): Int {
@@ -31,7 +32,7 @@ public class ObjChargeManager {
             "`value` ($value) must be within range [0..${varobj.bits.bitMask}]. (var=$varobj)"
         }
         val obj = inventory[slot] ?: return
-        inventory[slot] = obj.copy(vars = obj.vars.withBits(varobj.bits, value))
+        inventory.set(slot, obj.copy(vars = obj.vars.withBits(varobj.bits, value)))
     }
 
     /**
@@ -84,11 +85,11 @@ public class ObjChargeManager {
                 val message = "Obj missing `charged_variant` param: $obj (type=${getInvObj(obj)})"
                 throw IllegalStateException(message)
             }
-            inventory[slot] = InvObj(charged, vars = updatedVar)
+            inventory.set(slot, InvObj(charged, vars = updatedVar))
             return Charge.Success.AddChangeObj(added = added, total = total, charged = charged)
         }
 
-        inventory[slot] = obj.copy(vars = updatedVar)
+        inventory.set(slot, obj.copy(vars = updatedVar))
         return Charge.Success.AddSameObj(added = added, total = total)
     }
 
@@ -126,7 +127,7 @@ public class ObjChargeManager {
         val currentCharges = obj.vars.getBits(varobj.bits)
         if (currentCharges < decrement) {
             if (currentCharges == 0) {
-                player.worn[wearpos.slot] = InvObj(uncharged, vars = obj.vars)
+                player.worn.set(wearpos.slot, InvObj(uncharged, vars = obj.vars))
                 player.rebuildAppearance()
             }
             return Uncharge.Failure.NotEnoughCharges
@@ -136,10 +137,10 @@ public class ObjChargeManager {
         val decrementedPackedVars = obj.vars.withBits(varobj.bits, decrementedCharges)
 
         if (decrementedCharges == 0) {
-            player.worn[wearpos.slot] = InvObj(uncharged, vars = decrementedPackedVars)
+            player.worn.set(wearpos.slot, InvObj(uncharged, vars = decrementedPackedVars))
             player.rebuildAppearance()
         } else {
-            player.worn[wearpos.slot] = obj.copy(vars = decrementedPackedVars)
+            player.worn.set(wearpos.slot, obj.copy(vars = decrementedPackedVars))
         }
 
         return Uncharge.Success(chargesLeft = decrementedCharges)
@@ -177,7 +178,7 @@ public class ObjChargeManager {
         val previousCharges = obj.vars.getBits(varobj.bits)
 
         val resetVarValue = obj.vars.withBits(varobj.bits, 0)
-        inventory[slot] = InvObj(uncharged, vars = resetVarValue)
+        inventory.set(slot, InvObj(uncharged, vars = resetVarValue))
 
         return previousCharges
     }

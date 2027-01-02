@@ -22,6 +22,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.ui.UserInterface
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class ValeTotemsQuestTest {
@@ -49,7 +50,7 @@ class ValeTotemsQuestTest {
     fun GameTestState.`only the broken totem can be built during the miniquest`() =
         runQuestTest { valley ->
             val (first, second) = valley.sites.all
-            player.inv[0] = InvObj("obj.oak_logs", 2)
+            player.inv.set(0, InvObj("obj.oak_logs", 2))
 
             player.placeAt(first.row.offeringsTile.translateZ(-1))
             player.opLoc1(placeMapLoc(first.row.totem, first.row.baseGameval))
@@ -84,7 +85,7 @@ class ValeTotemsQuestTest {
     @Test
     fun GameTestState.`Ranulph takes uniques back only after the miniquest`() =
         runQuestTest {
-            player.inv[0] = InvObj("obj.fletching_knife")
+            player.inv.set(0, InvObj("obj.fletching_knife"))
 
             offer(slot = 0)
             clickUntil { idle() }

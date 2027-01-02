@@ -34,6 +34,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @OptIn(InternalApi::class)
 @ResourceLock("ServerCacheManager")
@@ -51,7 +52,7 @@ class DeathOfficeCapacityTest {
     }
 
     @Test fun takeEverythingSharesCapacityAcrossRepeatedOfficeSlotsAndChargesOnlyMovedUnits() {
-        val f = Fixture(true); f.nearlyFull(); f.player.deathOffice[0] = InvObj(NOTE, 20); f.player.deathOffice[1] = InvObj(NOTE, 20)
+        val f = Fixture(true); f.nearlyFull(); f.player.deathOffice.set(0, InvObj(NOTE, 20)); f.player.deathOffice.set(1, InvObj(NOTE, 20))
         f.player.deathCoffer = 1_000_000; f.click("takeall"); f.confirm(true)
         assertEquals(Int.MAX_VALUE, f.player.inv.count(NOTE)); assertEquals(30, f.player.deathOffice.filterNotNull { it.id == NOTE.asRSCM() }.sumOf { it.count }); assertEquals(10, f.player.deathOffice[0]?.count)
         assertEquals(1_000_000 - f.feeEach * 10, f.player.deathCoffer); assertEquals(26, f.player.inv.count("obj.black_bead"))
@@ -59,7 +60,7 @@ class DeathOfficeCapacityTest {
 
     @Test fun alreadyFullStackCannotChargeEitherSelectedOrWholeOfficeReclaim() {
         for (all in listOf(false, true)) {
-            val f = Fixture(); f.nearlyFull(); f.player.inv[0] = InvObj(NOTE, Int.MAX_VALUE); f.player.deathCoffer = 1_000_000
+            val f = Fixture(); f.nearlyFull(); f.player.inv.set(0, InvObj(NOTE, Int.MAX_VALUE)); f.player.deathCoffer = 1_000_000
             val before = f.snapshot()
             if (all) { f.click("takeall"); f.confirm(true) } else { f.click("items", 0); f.click("all") }
             assertEquals(before, f.snapshot())
@@ -78,7 +79,7 @@ class DeathOfficeCapacityTest {
     @Test fun inventoryAndBankPaymentChargeOnlyTheQuantityThatFits() {
         for (bank in listOf(false, true)) {
             val f = Fixture(true); f.nearlyFull(); val cash = if (bank)f.player.invMap.getOrPut("inv.bank")else f.player.inv
-            cash[if (bank)0 else 27] = InvObj("obj.coins", 1_000_000)
+            cash.set(if (bank)0 else 27, InvObj("obj.coins", 1_000_000))
             f.click("items", 0); f.click("all")
             assertEquals(1_000_000 - f.feeEach * 10, cash.count("obj.coins")); assertEquals(30, f.player.deathOffice.count(NOTE)); assertEquals(Int.MAX_VALUE, f.player.inv.count(NOTE))
             assertEquals(0, f.player.deathCoffer)
@@ -87,18 +88,18 @@ class DeathOfficeCapacityTest {
 
     @Test fun capacityIsRecomputedAfterWholeOfficeConfirmation() {
         val f = Fixture(); f.nearlyFull(); f.player.deathCoffer = 1_000_000; f.click("takeall")
-        f.player.inv[0] = InvObj(NOTE, Int.MAX_VALUE); val before = f.snapshot(); f.confirm(true)
+        f.player.inv.set(0, InvObj(NOTE, Int.MAX_VALUE)); val before = f.snapshot(); f.confirm(true)
         assertEquals(before, f.snapshot())
     }
 
     @Test fun freeCoinsAlsoReclaimOnlyTheirRemainingStackCapacity() {
-        val f = Fixture(); f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 10); f.player.deathOffice[0] = InvObj("obj.coins", 40)
+        val f = Fixture(); f.player.inv.set(0, InvObj("obj.coins", Int.MAX_VALUE - 10)); f.player.deathOffice.set(0, InvObj("obj.coins", 40))
         val before = f.player.deathCoffer; f.click("items", 0)
         assertEquals(Int.MAX_VALUE, f.player.inv.count("obj.coins")); assertEquals(30, f.player.deathOffice.count("obj.coins")); assertEquals(before, f.player.deathCoffer)
     }
 
     @Test fun wholeOfficeCanSkipAFullStackAndStillReclaimAnotherAffordableItem() {
-        val f = Fixture(); f.nearlyFull(); f.player.inv[0] = InvObj(NOTE, Int.MAX_VALUE); f.player.deathOffice[1] = InvObj("obj.black_bead", 1); f.player.deathCoffer = 1_000_000
+        val f = Fixture(); f.nearlyFull(); f.player.inv.set(0, InvObj(NOTE, Int.MAX_VALUE)); f.player.deathOffice.set(1, InvObj("obj.black_bead", 1)); f.player.deathCoffer = 1_000_000
         f.click("takeall"); f.confirm(true)
         assertEquals(40, f.player.deathOffice.count(NOTE)); assertEquals(27, f.player.inv.count("obj.black_bead")); assertEquals(0, f.player.deathOffice.count("obj.black_bead")); assertEquals(1_000_000, f.player.deathCoffer)
     }
@@ -120,8 +121,8 @@ class DeathOfficeCapacityTest {
             }
         }
         fun nearlyFull() {
-            player.inv[0] = InvObj(NOTE, Int.MAX_VALUE - 10); player.deathOffice[0] = InvObj(NOTE, 40)
-            for (slot in 1..26)player.inv[slot] = InvObj("obj.black_bead", 1)
+            player.inv.set(0, InvObj(NOTE, Int.MAX_VALUE - 10)); player.deathOffice.set(0, InvObj(NOTE, 40))
+            for (slot in 1..26)player.inv.set(slot, InvObj("obj.black_bead", 1))
         }
         fun click(component: String, slot: Int = 0) {
             ProtectedAccessLauncher.withProtectedAccess(player, context) {

@@ -7,8 +7,11 @@ handler.
 
 ## How tracking works
 
-Item quantity changes are recorded when they go through inventory transactions,
-`fillNulls()`, charge/`vars` updates, or a `VirtualStorage` snapshot. Same-tick
+Item quantity changes are recorded by the inventory transaction commit itself,
+plus `fillNulls()`, charge/`vars` updates, and `VirtualStorage.mutate`. Content
+does not opt in. A var write that skips `mutate` is recorded after the current
+player actions. Snapshot diffs each cycle still catch a store write that skipped
+both. Same-tick
 inventory, virtual storage, ground, and trade deltas are paired into transfers
 when the action, transaction, or pickup recipient is known. Ambiguous quantity
 matches stay unpaired. Death restore records the net inventory change, so kept
@@ -43,7 +46,8 @@ Login restore is not item creation. Login writes snapshots instead.
 Tracked containers include backpack, equipment, bank, trade offer, gravestone,
 Death's Office, STASH, tackle box, hunter and mixology storage, POH storage, and
 retrieval inventories. Virtual stores include coal bag, plank sack, fish barrel,
-gem bag and pouches, herb sack, rune pouches, essence pouches, and Death's Coffer.
+gem bag and pouches, herb sack, rune pouches, essence pouches, mixology potion
+storage, and Death's Coffer.
 
 Shop buy/sell is tracked. Shop restock is world stock and is not player provenance.
 Map boot items, map respawns, and unowned server spawns are not recorded as ground
@@ -103,7 +107,6 @@ the action that granted it. If neither is known, the source is `unknown`.
 
 ## Not tracked
 
-- Direct slot writes (`inv[slot] = ...`) until those paths become transactions
 - Login restore as item creation
 - Display-only inventories
 - Ground item `vars`
@@ -112,8 +115,11 @@ the action that granted it. If neither is known, the source is `unknown`.
 
 ## Adding coverage
 
-Move items with `api/invtx` transactions. Store extra items in a `VirtualStorage`
-with a snapshot reader. Note XP sources with `TrainingXpSource.note`. Call the
-existing tracker for a known activity. Add a new tracker only when no current
-event fits, then record it in `TrackingScript` and expose it on the Central
-Analytics tab.
+Move items with `api/invtx` transactions (`inv.add`, `inv.del`, `inv.swap`, `inv.set`).
+Store extra items in a `VirtualStorage` with a snapshot reader, and change those
+stores through `storage.mutate(player) { ... }`. Keep the backing varbits or
+attrs private to that store. Mixology potion storage snapshots vial items so
+deposits and withdrawals pair with inventory. Note XP sources with
+`TrainingXpSource.note`. Call the existing tracker for a known activity. Add a new
+tracker only when no current event fits, then record it in `TrackingScript` and
+expose it on the Central Analytics tab.

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -61,12 +62,12 @@ class GoatPitTest {
     fun `a pit lined twice takes one set of spikes, and none once they are gone`() {
         goats(0)
         quest()
-        f.player.inv[0] = InvObj(GoatPitScript.SPIKES, 1)
+        f.player.inv.set(0, InvObj(GoatPitScript.SPIKES, 1))
         f.call(script, "line")
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.finish()
         assertEquals(GoatPitScript.EMPTY, f.player.vars[GoatPitScript.STATE])
-        repeat(2) { f.player.inv[it] = InvObj(GoatPitScript.SPIKES, 1) }
+        repeat(2) { f.player.inv.set(it, InvObj(GoatPitScript.SPIKES, 1))}
         repeat(2) { f.run(script, "line") }
         assertEquals(1L, f.total(GoatPitScript.SPIKES))
     }
@@ -77,7 +78,7 @@ class GoatPitTest {
         f.fill()
         f.run(script, "takeSpikes", 5)
         assertEquals(0L, f.total(GoatPitScript.SPIKES))
-        f.player.inv.indices.forEach { f.player.inv[it] = null }
+        f.player.inv.indices.forEach { f.player.inv.set(it, null)}
         repeat(2) { f.run(script, "takeSpikes", 5) }
         assertEquals(10L, f.total(GoatPitScript.SPIKES))
     }
@@ -88,11 +89,11 @@ class GoatPitTest {
         f.fill()
         f.run(script, "takeProd")
         assertEquals(0L, f.total(GoatPitScript.PROD))
-        f.player.inv.indices.forEach { f.player.inv[it] = null }
+        f.player.inv.indices.forEach { f.player.inv.set(it, null)}
         repeat(2) { f.run(script, "takeProd") }
         assertEquals(1L, f.total(GoatPitScript.PROD))
-        f.player.inv.indices.forEach { f.player.inv[it] = null }
-        f.player.worn[3] = InvObj(GoatPitScript.PROD, 1)
+        f.player.inv.indices.forEach { f.player.inv.set(it, null)}
+        f.player.worn.set(3, InvObj(GoatPitScript.PROD, 1))
         f.run(script, "takeProd")
         assertEquals(1L, f.total(GoatPitScript.PROD))
     }

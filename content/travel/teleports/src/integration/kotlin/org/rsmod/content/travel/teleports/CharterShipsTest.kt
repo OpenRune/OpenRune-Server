@@ -17,6 +17,7 @@ import org.rsmod.content.quest.manager.QuestRequirementPolicy
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class CharterShipsTest {
@@ -50,7 +51,7 @@ class CharterShipsTest {
             runGameTest(CharterShipScript::class) {
                 prepare(1600)
                 selectDestination("Brimhaven")
-                player.inv[0] = InvObj("obj.coins", 1599)
+                player.inv.set(0, InvObj("obj.coins", 1599))
                 confirm()
                 advance(ticks = 7)
                 assertEquals(1599, player.inv.count("obj.coins"))
@@ -75,7 +76,7 @@ class CharterShipsTest {
                 QuestRequirements.install(QuestRequirementPolicy(mode))
                 runGameTest(CharterShipScript::class) {
                     prepare(fare)
-                    if (ring != null) player.worn[Wearpos.Ring.slot] = InvObj(ring)
+                    if (ring != null) player.worn.set(Wearpos.Ring.slot, InvObj(ring))
                     selectDestination("Brimhaven")
                     confirm()
                     advance(ticks = 7)
@@ -109,7 +110,7 @@ class CharterShipsTest {
         player.teleport(PORT_SARIM)
         player.clearAllInvs()
         player.fillInv(InvObj("obj.kebab"))
-        player.inv[0] = InvObj("obj.coins", coins)
+        player.inv.set(0, InvObj("obj.coins", coins))
         player.withProtectedAccess { vars["varbit.chartering_previous_destination"] = 0 }
     }
 

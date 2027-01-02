@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.invtx.set
 import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
@@ -45,8 +46,8 @@ class SpecialStaffChargingTest {
     fun GameTestState.`eye of ayak charged with demon tears takes one tear a charge`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[1] = InvObj("obj.demon_tear", 100)
-            player.inv[SLOT] = InvObj("obj.eye_of_ayak_uncharged")
+            player.inv.set(1, InvObj("obj.demon_tear", 100))
+            player.inv.set(SLOT, InvObj("obj.eye_of_ayak_uncharged"))
 
             ayakCharge(deps, requested = 40, runes = false)
 
@@ -60,9 +61,9 @@ class SpecialStaffChargingTest {
     fun GameTestState.`eye of ayak charged with runes takes two death and a chaos a charge`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[1] = InvObj("obj.deathrune", 100)
-            player.inv[2] = InvObj("obj.chaosrune", 50)
-            player.inv[SLOT] = InvObj("obj.eye_of_ayak_uncharged")
+            player.inv.set(1, InvObj("obj.deathrune", 100))
+            player.inv.set(2, InvObj("obj.chaosrune", 50))
+            player.inv.set(SLOT, InvObj("obj.eye_of_ayak_uncharged"))
 
             ayakCharge(deps, requested = 30, runes = true)
 
@@ -75,8 +76,8 @@ class SpecialStaffChargingTest {
     fun GameTestState.`eye of ayak charged with runes refuses demon tears`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[1] = InvObj("obj.demon_tear", 100)
-            player.inv[SLOT] = InvObj("obj.eye_of_ayak_uncharged")
+            player.inv.set(1, InvObj("obj.demon_tear", 100))
+            player.inv.set(SLOT, InvObj("obj.eye_of_ayak_uncharged"))
             deps.charges.addCharges(player.inv, SLOT, 10, AYAK_CHARGES, 50_000)
             deps.charges.setValue(player.inv, SLOT, AYAK_RUNE_MODE, 1)
 
@@ -90,8 +91,8 @@ class SpecialStaffChargingTest {
     fun GameTestState.`eye of ayak charging past the maximum takes nothing`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[1] = InvObj("obj.demon_tear", 100)
-            player.inv[SLOT] = InvObj("obj.eye_of_ayak_uncharged")
+            player.inv.set(1, InvObj("obj.demon_tear", 100))
+            player.inv.set(SLOT, InvObj("obj.eye_of_ayak_uncharged"))
             deps.charges.addCharges(player.inv, SLOT, 49_990, AYAK_CHARGES, 50_000)
 
             ayakCharge(deps, requested = 11, runes = false)
@@ -104,7 +105,7 @@ class SpecialStaffChargingTest {
     fun GameTestState.`eye of ayak uncharging returns the runes it was charged with`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[SLOT] = InvObj("obj.eye_of_ayak_uncharged")
+            player.inv.set(SLOT, InvObj("obj.eye_of_ayak_uncharged"))
             deps.charges.addCharges(player.inv, SLOT, 25, AYAK_CHARGES, 50_000)
             deps.charges.setValue(player.inv, SLOT, AYAK_RUNE_MODE, 1)
 
@@ -121,8 +122,8 @@ class SpecialStaffChargingTest {
     fun GameTestState.`bone staff charging takes chaos runes and uncharging returns them`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[1] = InvObj("obj.chaosrune", 300)
-            player.inv[SLOT] = InvObj("obj.rat_bone_staff")
+            player.inv.set(1, InvObj("obj.chaosrune", 300))
+            player.inv.set(SLOT, InvObj("obj.rat_bone_staff"))
 
             boneCharge(deps, requested = 200)
 
@@ -134,7 +135,7 @@ class SpecialStaffChargingTest {
     fun GameTestState.`bone staff uncharging returns every rune`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[SLOT] = InvObj("obj.rat_bone_staff")
+            player.inv.set(SLOT, InvObj("obj.rat_bone_staff"))
             deps.charges.setValue(player.inv, SLOT, ETHER_VAROBJ, 750)
 
             boneUncharge(deps)

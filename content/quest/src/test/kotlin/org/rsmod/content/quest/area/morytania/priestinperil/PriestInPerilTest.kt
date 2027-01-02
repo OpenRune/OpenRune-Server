@@ -54,6 +54,7 @@ import org.rsmod.game.loc.LocShape
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @OptIn(InternalApi::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -62,17 +63,17 @@ class PriestInPerilTest {
     @Test
     fun `mixed essence hand-ins take only unnoted essence up to the outstanding count`() {
         val f = Fixture(PriestInPeril.ESSENCE_START)
-        for (i in 0..9) f.player.inv[i] = InvObj(RUNE, 1)
-        for (i in 10..19) f.player.inv[i] = InvObj(PURE, 1)
-        f.player.inv[20] = InvObj("obj.cert_blankrune", 500)
+        for (i in 0..9) f.player.inv.set(i, InvObj(RUNE, 1))
+        for (i in 10..19) f.player.inv.set(i, InvObj(PURE, 1))
+        f.player.inv.set(20, InvObj("obj.cert_blankrune", 500))
         assertEquals(20, f.script.takeEssence(f.access))
         assertEquals(30, f.stage)
         assertEquals(0, f.player.inv.count(RUNE) + f.player.inv.count(PURE))
         assertEquals(500, f.player.inv.count("obj.cert_blankrune"))
-        for (i in 0..27) f.player.inv[i] = InvObj(PURE, 1)
+        for (i in 0..27) f.player.inv.set(i, InvObj(PURE, 1))
         assertEquals(28, f.script.takeEssence(f.access))
         assertEquals(58, f.stage)
-        for (i in 0..4) f.player.inv[i] = InvObj(RUNE, 1)
+        for (i in 0..4) f.player.inv.set(i, InvObj(RUNE, 1))
         assertEquals(2, f.script.takeEssence(f.access))
         assertEquals(3, f.player.inv.count(RUNE))
         assertEquals(PriestInPeril.COMPLETE - 1, f.stage)
@@ -86,7 +87,7 @@ class PriestInPerilTest {
     @Test
     fun `using essence on Drezel hands in everything held and leaves the rest to bring`() {
         val f = Fixture(32)
-        for (i in 0 until 22) f.player.inv[i] = InvObj(PURE, 1)
+        for (i in 0 until 22) f.player.inv.set(i, InvObj(PURE, 1))
         assertEquals(22, f.script.takeEssence(f.access))
         assertEquals(0, f.player.inv.count(PURE))
         assertEquals(54, f.stage)
@@ -98,15 +99,15 @@ class PriestInPerilTest {
     @Test
     fun `notes banked essence and the wrong stage never move any item`() {
         val f = Fixture(PriestInPeril.ESSENCE_START)
-        f.player.inv[0] = InvObj("obj.cert_blankrune", 50)
-        f.player.inv[1] = InvObj("obj.cert_blankrune_high", 50)
-        f.player.invMap.getOrPut("inv.bank")[0] = InvObj(RUNE, 50)
+        f.player.inv.set(0, InvObj("obj.cert_blankrune", 50))
+        f.player.inv.set(1, InvObj("obj.cert_blankrune_high", 50))
+        f.player.invMap.getOrPut("inv.bank").set(0, InvObj(RUNE, 50))
         val before = f.snapshot()
         assertEquals(0, f.script.takeEssence(f.access))
         assertEquals(before, f.snapshot())
         for (stage in 0 until PriestInPeril.ESSENCE_START) {
             val g = Fixture(stage)
-            g.player.inv[0] = InvObj(RUNE, 1)
+            g.player.inv.set(0, InvObj(RUNE, 1))
             val unchanged = g.snapshot()
             assertEquals(0, g.script.takeEssence(g.access))
             assertEquals(unchanged, g.snapshot())
@@ -116,15 +117,15 @@ class PriestInPerilTest {
     @Test
     fun `reward is granted exactly once and a full inventory keeps the delivered essence`() {
         val f = Fixture(PriestInPeril.ESSENCE_START)
-        for (i in 0 until 28) f.player.inv[i] = InvObj(RUNE, 1)
+        for (i in 0 until 28) f.player.inv.set(i, InvObj(RUNE, 1))
         assertEquals(28, f.script.takeEssence(f.access))
-        for (i in 0 until 28) f.player.inv[i] = InvObj(RUNE, 1)
+        for (i in 0 until 28) f.player.inv.set(i, InvObj(RUNE, 1))
         assertEquals(22, f.script.takeEssence(f.access))
         f.fill()
         val full = f.snapshot()
         assertFalse(f.script.quest.completeQuest(f.access))
         assertEquals(full, f.snapshot())
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         assertTrue(f.script.quest.completeQuest(f.access))
         assertEquals(PriestInPeril.COMPLETE, f.stage)
         assertEquals(1, f.player.inv.count(PriestInPeril.WOLFBANE))
@@ -189,7 +190,7 @@ class PriestInPerilTest {
                 "obj.lobster",
                 PriestInPeril.IRON_KEY,
             )
-        for ((slot, obj) in carried.withIndex()) f.player.inv[slot] = InvObj(obj, 1)
+        for ((slot, obj) in carried.withIndex()) f.player.inv.set(slot, InvObj(obj, 1))
         val travel = mockk<PriestInPerilTravel>()
         every { travel.isGuardianInstance(f.player) } returns true
         val context = f.death(pvp, uim)
@@ -301,12 +302,12 @@ class PriestInPerilTest {
         assertTrue(kills.drops(f.player, leader).isEmpty())
         assertTrue(f.objs.del(ground))
         for (key in listOf(PriestInPeril.GOLDEN_KEY, PriestInPeril.IRON_KEY)) {
-            f.player.inv[0] = InvObj(key, 1)
+            f.player.inv.set(0, InvObj(key, 1))
             assertTrue(kills.drops(f.player, leader).isEmpty())
-            f.player.inv[0] = null
-            f.player.invMap.getOrPut("inv.bank")[0] = InvObj(key, 1)
+            f.player.inv.set(0, null)
+            f.player.invMap.getOrPut("inv.bank").set(0, InvObj(key, 1))
             assertTrue(kills.drops(f.player, leader).isEmpty())
-            f.player.invMap.getOrPut("inv.bank")[0] = null
+            f.player.invMap.getOrPut("inv.bank").set(0, null)
         }
         assertEquals(1, kills.drops(f.player, leader).size)
         VarPlayerIntMapSetter.set(f.player, PriestInPeril.PROGRESS, PriestInPeril.CELL_UNLOCKED)
@@ -346,7 +347,7 @@ class PriestInPerilTest {
             get() = script.quest.getQuestStage(player)
 
         fun fill() {
-            for (i in 0 until 28) player.inv[i] = InvObj("obj.black_bead", 1)
+            for (i in 0 until 28) player.inv.set(i, InvObj("obj.black_bead", 1))
         }
 
         fun snapshot() =

@@ -51,6 +51,7 @@ import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.game.ui.Component
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -78,7 +79,7 @@ class XMarksTheSpotInteractionTest {
         f.talkToVeos()
         f.finish(listOf(2, 1, 1))
         assertEquals(1, f.stage())
-        f.player.inv[27] = null
+        f.player.inv.set(27, null)
         f.talkToVeos()
         f.finish()
         assertEquals(2, f.stage())
@@ -129,7 +130,7 @@ class XMarksTheSpotInteractionTest {
 
     @Test fun `delivering the casket completes the quest with every reward once`() {
         val f = Fixture(6)
-        f.player.inv[0] = InvObj(Casket, 1)
+        f.player.inv.set(0, InvObj(Casket, 1))
         f.talkToVeosAtSarim()
         f.finish()
         f.assertReward()
@@ -146,7 +147,7 @@ class XMarksTheSpotInteractionTest {
     @Test fun `the casket is kept when there is no room for the reward`() {
         val f = Fixture(6)
         f.fillInventory()
-        f.player.inv[0] = InvObj(Casket, 1)
+        f.player.inv.set(0, InvObj(Casket, 1))
         f.talkToVeosAtSarim()
         f.finish()
         assertEquals(6, f.stage())
@@ -155,8 +156,8 @@ class XMarksTheSpotInteractionTest {
 
     @Test fun `coin overflow must not complete the quest without paying the reward`() {
         val f = Fixture(6)
-        f.player.inv[0] = InvObj(Casket, 1)
-        f.player.inv[1] = InvObj("obj.coins", Int.MAX_VALUE)
+        f.player.inv.set(0, InvObj(Casket, 1))
+        f.player.inv.set(1, InvObj("obj.coins", Int.MAX_VALUE))
         f.talkToVeosAtSarim()
         f.finish()
         assertEquals(6, f.stage())
@@ -168,8 +169,8 @@ class XMarksTheSpotInteractionTest {
 
     @Test fun `the coin reward can fill the stack exactly without being paid twice`() {
         val f = Fixture(6)
-        f.player.inv[0] = InvObj(Casket, 1)
-        f.player.inv[1] = InvObj("obj.coins", Int.MAX_VALUE - XMarksTheSpotQuest.COIN_REWARD)
+        f.player.inv.set(0, InvObj(Casket, 1))
+        f.player.inv.set(1, InvObj("obj.coins", Int.MAX_VALUE - XMarksTheSpotQuest.COIN_REWARD))
         f.talkToVeosAtSarim()
         f.finish()
         assertEquals(8, f.stage())
@@ -185,13 +186,13 @@ class XMarksTheSpotInteractionTest {
 
     @Test fun `an overflowing reward after casket delivery remains claimable`() {
         val f = Fixture(7)
-        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - XMarksTheSpotQuest.COIN_REWARD + 1)
+        f.player.inv.set(0, InvObj("obj.coins", Int.MAX_VALUE - XMarksTheSpotQuest.COIN_REWARD + 1))
         f.talkToVeosAtSarim()
         f.finish()
         assertEquals(7, f.stage())
         assertEquals(0, f.player.inv.count(Lamp))
         assertEquals(0, f.player.vars["varp.qp"])
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.talkToVeosAtSarim()
         f.finish()
         f.assertReward()
@@ -216,8 +217,8 @@ class XMarksTheSpotInteractionTest {
 
     @Test fun `an owned scroll box is not given twice but can be claimed once later`() {
         val f = Fixture(6)
-        f.player.inv[0] = InvObj(Casket, 1)
-        f.player.inv[1] = InvObj(ScrollBox, 1)
+        f.player.inv.set(0, InvObj(Casket, 1))
+        f.player.inv.set(1, InvObj(ScrollBox, 1))
         f.talkToVeosAtSarim()
         f.finish()
         assertEquals(8, f.stage())
@@ -226,12 +227,12 @@ class XMarksTheSpotInteractionTest {
         assertEquals(1, f.player.vars["varbit.cluequest_coin_reward"])
         f.talkToVeosAtSarim(expectQuestDialogue = false)
         f.finish()
-        f.player.inv[1] = null
+        f.player.inv.set(1, null)
         f.talkToVeosAtSarim()
         f.finish()
         assertEquals(1, f.player.inv.count(ScrollBox))
         assertEquals(1, f.player.vars["varbit.cluequest_clue_reward"])
-        f.player.inv[1] = null
+        f.player.inv.set(1, null)
         f.talkToVeosAtSarim(expectQuestDialogue = false)
         f.finish()
         assertEquals(0, f.player.inv.count(ScrollBox))
@@ -288,7 +289,7 @@ class XMarksTheSpotInteractionTest {
     @Test fun `confirming without the antique lamp awards no experience`() {
         val f = Fixture(8)
         f.startHeld(Lamp)
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.clickPause("component.xpreward:universe", 18)
         f.flushQueuedCloses()
 
@@ -346,7 +347,7 @@ class XMarksTheSpotInteractionTest {
         fun access() = ProtectedAccess(player, coroutine, context)
 
         fun fillInventory() {
-            for (slot in 0 until 28) player.inv[slot] = InvObj("obj.bronze_dagger", 1)
+            for (slot in 0 until 28) player.inv.set(slot, InvObj("obj.bronze_dagger", 1))
         }
 
         fun talkToVeos() = start {
@@ -371,7 +372,7 @@ class XMarksTheSpotInteractionTest {
 
         fun startHeld(obj: String) {
             val slot = (0 until 28).firstOrNull { player.inv[it]?.id == obj.asRSCM() } ?: 0
-            if (player.inv[slot] == null) player.inv[slot] = InvObj(obj, 1)
+            if (player.inv[slot] == null) player.inv.set(slot, InvObj(obj, 1))
             val type = checkNotNull(ServerCacheManager.getItem(obj))
             start {
                 val event = HeldObjEvents.Op1(slot, checkNotNull(inv[slot]), type, inv)

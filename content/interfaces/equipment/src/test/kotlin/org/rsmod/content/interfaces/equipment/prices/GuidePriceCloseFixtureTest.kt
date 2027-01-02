@@ -26,6 +26,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -59,7 +60,7 @@ class GuidePriceCloseFixtureTest {
     fun `an empty checker closes with a full player inventory`() {
         val f = Fixture()
         val checker = f.openChecker()
-        f.player.inv.indices.forEach { f.player.inv[it] = InvObj("obj.logs") }
+        f.player.inv.indices.forEach { f.player.inv.set(it, InvObj("obj.logs"))}
         val before = f.player.inv.toList()
 
         assertDoesNotThrow { f.closeChecker() }
@@ -72,11 +73,11 @@ class GuidePriceCloseFixtureTest {
     fun `nonempty closure returns stacks and loose items exactly once`() {
         val f = Fixture()
         val checker = f.openChecker()
-        f.player.inv[0] = InvObj("obj.coins", 37)
-        checker[0] = InvObj("obj.coins", 13)
-        checker[1] = InvObj("obj.bronze_axe")
-        checker[2] = InvObj("obj.logs")
-        checker[3] = InvObj("obj.logs")
+        f.player.inv.set(0, InvObj("obj.coins", 37))
+        checker.set(0, InvObj("obj.coins", 13))
+        checker.set(1, InvObj("obj.bronze_axe"))
+        checker.set(2, InvObj("obj.logs"))
+        checker.set(3, InvObj("obj.logs"))
         val before = f.totals(checker)
 
         assertDoesNotThrow {
@@ -99,8 +100,8 @@ class GuidePriceCloseFixtureTest {
     fun `a full destination keeps every item in the checker`() {
         val f = Fixture()
         val checker = f.openChecker()
-        f.player.inv.indices.forEach { f.player.inv[it] = InvObj("obj.logs") }
-        checker[0] = InvObj("obj.bronze_axe")
+        f.player.inv.indices.forEach { f.player.inv.set(it, InvObj("obj.logs"))}
+        checker.set(0, InvObj("obj.bronze_axe"))
         val before = f.totals(checker)
         val heldBefore = f.player.inv.toList()
         val checkerBefore = checker.toList()
@@ -116,9 +117,9 @@ class GuidePriceCloseFixtureTest {
     fun `running out of space during return keeps every item in the checker`() {
         val f = Fixture()
         val checker = f.openChecker()
-        (0 until f.player.inv.size - 1).forEach { f.player.inv[it] = InvObj("obj.logs") }
-        checker[0] = InvObj("obj.bronze_axe")
-        checker[1] = InvObj("obj.logs")
+        (0 until f.player.inv.size - 1).forEach { f.player.inv.set(it, InvObj("obj.logs"))}
+        checker.set(0, InvObj("obj.bronze_axe"))
+        checker.set(1, InvObj("obj.logs"))
         val before = f.totals(checker)
         val heldBefore = f.player.inv.toList()
         val checkerBefore = checker.toList()
@@ -134,8 +135,8 @@ class GuidePriceCloseFixtureTest {
     fun `stack overflow keeps the coins in the checker without wrapping`() {
         val f = Fixture()
         val checker = f.openChecker()
-        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE)
-        checker[0] = InvObj("obj.coins", 1)
+        f.player.inv.set(0, InvObj("obj.coins", Int.MAX_VALUE))
+        checker.set(0, InvObj("obj.coins", 1))
         val before = f.totals(checker)
 
         assertDoesNotThrow { f.closeChecker() }

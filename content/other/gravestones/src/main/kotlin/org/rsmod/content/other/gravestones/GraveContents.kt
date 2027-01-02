@@ -5,6 +5,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
+import org.rsmod.api.invtx.set
 
 /**
  * Adds [items] to [grave] and sorts it by value, most valuable first, the order the client's fee
@@ -63,7 +64,7 @@ private fun storeStacked(
             unheld += obj
             continue
         }
-        storage[slot] = obj
+        storage.set(slot, obj)
     }
     return unheld
 }

@@ -3,6 +3,7 @@ package org.rsmod.content.other.special.weapons.ether
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import kotlin.math.max
+import org.rsmod.api.invtx.set
 import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
@@ -22,7 +23,7 @@ class EtherCharges @Inject constructor(private val charges: ObjChargeManager) {
         val obj = inventory[slot] ?: return
         val form = EtherWeapon.formOf(obj) ?: return
         val type = if (ether == 0) form.uncharged else form.charged
-        inventory[slot] = InvObj(type, vars = obj.vars)
+        inventory.set(slot, InvObj(type, vars = obj.vars))
         charges.setValue(inventory, slot, ETHER_VAROBJ, ether)
     }
 
