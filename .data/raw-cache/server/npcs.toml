@@ -3141,6 +3141,7 @@ respawnRate = 15
 id = "npc.kourend_banshee"
 inherit = "npc.kourend_banshee"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=25
 "param.killcount_varp"="varp.kc_banshee"
@@ -3224,6 +3225,7 @@ inherit = "npc.kourend_spectre"
 respawnRate = 15
 attackRange = 7
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.killcount_varp"="varp.kc_aberrant_spectre"
@@ -3258,6 +3260,12 @@ inherit = "npc.lotr_terror_dog_small"
 "param.killcount_notify"=false
 "param.defend_anim"="seq.lotr_terror_dog_defend"
 "param.attack_anim"="seq.lotr_terror_dog_attack"
+
+[[npc]]
+id = "npc.lotr_tran_razorlor_ghost"
+inherit = "npc.lotr_tran_razorlor_ghost"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.mature_custodian_stalker"
@@ -3569,6 +3577,7 @@ inherit = "npc.slayer_abberant_spectre_1"
 respawnRate = 15
 attackRange = 7
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_aberrant_spectre"
@@ -3592,6 +3601,7 @@ inherit = "npc.slayer_abberant_spectre_2"
 respawnRate = 15
 attackRange = 7
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_aberrant_spectre"
@@ -3615,6 +3625,7 @@ inherit = "npc.slayer_abberant_spectre_3"
 respawnRate = 15
 attackRange = 7
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_aberrant_spectre"
@@ -3638,6 +3649,7 @@ inherit = "npc.slayer_abberant_spectre_4"
 respawnRate = 15
 attackRange = 7
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_aberrant_spectre"
@@ -3661,6 +3673,7 @@ inherit = "npc.slayer_aberrantspectre_1_strongholdcave"
 respawnRate = 12
 attackRange = 7
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_aberrant_spectre"
@@ -3684,6 +3697,7 @@ inherit = "npc.slayer_aberrantspectre_2_strongholdcave"
 respawnRate = 12
 attackRange = 7
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_aberrant_spectre"
@@ -3750,6 +3764,7 @@ id = "npc.slayer_banshee_1"
 inherit = "npc.slayer_banshee_1"
 respawnRate = 15
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.killcount_varp"="varp.kc_banshee"
@@ -3919,6 +3934,7 @@ id = "npc.slayer_crawling_hand_1"
 inherit = "npc.slayer_crawling_hand_1"
 respawnRate = 15
 [npc.params]
+"param.undead"=1
 "param.killcount_varp"="varp.kc_crawling_hand"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.crawlinghand_attack"
@@ -3930,6 +3946,7 @@ respawnRate = 15
 id = "npc.slayer_crawling_hand_2"
 inherit = "npc.slayer_crawling_hand_2"
 [npc.params]
+"param.undead"=1
 "param.killcount_varp"="varp.kc_crawling_hand"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.crawlinghand_attack"
@@ -3941,6 +3958,7 @@ inherit = "npc.slayer_crawling_hand_2"
 id = "npc.slayer_crawling_hand_3"
 inherit = "npc.slayer_crawling_hand_3"
 [npc.params]
+"param.undead"=1
 "param.killcount_varp"="varp.kc_crawling_hand"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.crawlinghand_attack"
@@ -3952,6 +3970,7 @@ inherit = "npc.slayer_crawling_hand_3"
 id = "npc.slayer_crawling_hand_4"
 inherit = "npc.slayer_crawling_hand_4"
 [npc.params]
+"param.undead"=1
 "param.killcount_varp"="varp.kc_crawling_hand"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.crawlinghand_attack"
@@ -3963,6 +3982,7 @@ inherit = "npc.slayer_crawling_hand_4"
 id = "npc.slayer_crawling_hand_5"
 inherit = "npc.slayer_crawling_hand_5"
 [npc.params]
+"param.undead"=1
 "param.killcount_varp"="varp.kc_crawling_hand"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.crawlinghand_attack"
@@ -3975,6 +3995,7 @@ id = "npc.slayer_crawling_hand_big_1"
 inherit = "npc.slayer_crawling_hand_big_1"
 respawnRate = 15
 [npc.params]
+"param.undead"=1
 "param.killcount_varp"="varp.kc_crawling_hand"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.crawlinghand_attack"
@@ -3987,6 +4008,7 @@ id = "npc.slayer_crawling_hand_big_2"
 inherit = "npc.slayer_crawling_hand_big_2"
 respawnRate = 15
 [npc.params]
+"param.undead"=1
 "param.killcount_varp"="varp.kc_crawling_hand"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.crawlinghand_attack"
@@ -3998,6 +4020,7 @@ respawnRate = 15
 id = "npc.slayer_crawling_hand_big_3"
 inherit = "npc.slayer_crawling_hand_big_3"
 [npc.params]
+"param.undead"=1
 "param.killcount_varp"="varp.kc_crawling_hand"
 "param.killcount_notify"=false
 
@@ -4005,6 +4028,7 @@ inherit = "npc.slayer_crawling_hand_big_3"
 id = "npc.slayer_crawling_hand_big_4"
 inherit = "npc.slayer_crawling_hand_big_4"
 [npc.params]
+"param.undead"=1
 "param.killcount_varp"="varp.kc_crawling_hand"
 "param.killcount_notify"=false
 
@@ -4012,6 +4036,7 @@ inherit = "npc.slayer_crawling_hand_big_4"
 id = "npc.slayer_crawling_hand_big_5"
 inherit = "npc.slayer_crawling_hand_big_5"
 [npc.params]
+"param.undead"=1
 "param.killcount_varp"="varp.kc_crawling_hand"
 "param.killcount_notify"=false
 
@@ -4711,6 +4736,7 @@ id = "npc.superior_abberant_spectre"
 inherit = "npc.superior_abberant_spectre"
 attackRange = 7
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_superior_monster"
@@ -4770,6 +4796,7 @@ maxRange = 20
 id = "npc.superior_banshee"
 inherit = "npc.superior_banshee"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.killcount_varp"="varp.kc_superior_monster"
@@ -4869,6 +4896,7 @@ inherit = "npc.superior_cockatrice"
 id = "npc.superior_crawling_hand"
 inherit = "npc.superior_crawling_hand"
 [npc.params]
+"param.undead"=1
 "param.killcount_varp"="varp.kc_superior_monster"
 "param.killcount_notify"=false
 "param.attack_anim"="seq.crawlinghand_attack"
@@ -4984,6 +5012,7 @@ inherit = "npc.superior_jelly"
 id = "npc.superior_kourend_banshee"
 inherit = "npc.superior_kourend_banshee"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.killcount_varp"="varp.kc_superior_monster"
@@ -5025,6 +5054,7 @@ id = "npc.superior_kourend_spectre"
 inherit = "npc.superior_kourend_spectre"
 attackRange = 7
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.killcount_varp"="varp.kc_superior_monster"
@@ -5451,6 +5481,12 @@ inherit = "npc.wild_cave_jelly_5"
 "param.death_anim"="seq.jelly_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
 "param.deathanim_delay"=2
+
+[[npc]]
+id = "npc.wild_cave_superior"
+inherit = "npc.wild_cave_superior"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.wild_cave_nechryael"
@@ -6472,6 +6508,18 @@ defaultMode = "Wander"
 "param.boss_hp_bar_mode"=1
 
 [[npc]]
+id = "npc.vetion"
+inherit = "npc.vetion"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.vetion_2"
+inherit = "npc.vetion_2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
 id = "npc.callisto"
 inherit = "npc.callisto"
 huntMode = 1
@@ -6500,6 +6548,18 @@ defaultMode = "Wander"
 "param.death_anim"="seq.npc_callisto_death01"
 "param.killcount_varp"="varp.total_artio_kills"
 "param.boss_hp_bar_mode"=1
+
+[[npc]]
+id = "npc.vetion_single"
+inherit = "npc.vetion_single"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.vetion_2_single"
+inherit = "npc.vetion_2_single"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.muspah"
@@ -6923,6 +6983,7 @@ defaultMode = "None"
 id = "npc.zombie_unarmed"
 inherit = "npc.zombie_unarmed"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -6933,6 +6994,7 @@ inherit = "npc.zombie_unarmed"
 id = "npc.zombie_unarmed2"
 inherit = "npc.zombie_unarmed2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -6943,6 +7005,7 @@ inherit = "npc.zombie_unarmed2"
 id = "npc.zombie_unarmed3"
 inherit = "npc.zombie_unarmed3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -6953,6 +7016,7 @@ inherit = "npc.zombie_unarmed3"
 id = "npc.zombie_unarmed4"
 inherit = "npc.zombie_unarmed4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -6963,6 +7027,7 @@ inherit = "npc.zombie_unarmed4"
 id = "npc.zombie_unarmed5"
 inherit = "npc.zombie_unarmed5"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -6973,6 +7038,7 @@ inherit = "npc.zombie_unarmed5"
 id = "npc.zombie_unarmed6"
 inherit = "npc.zombie_unarmed6"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -6983,6 +7049,7 @@ inherit = "npc.zombie_unarmed6"
 id = "npc.zombie_unarmed_city1"
 inherit = "npc.zombie_unarmed_city1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7000,6 +7067,7 @@ inherit = "npc.zombie_unarmed_city2"
 id = "npc.zombie_unarmed_city3"
 inherit = "npc.zombie_unarmed_city3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7024,6 +7092,7 @@ inherit = "npc.zombie_unarmed_city5"
 id = "npc.zombie_unarmed_city6"
 inherit = "npc.zombie_unarmed_city6"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7035,6 +7104,7 @@ id = "npc.zombie_unarmed_sewer1"
 inherit = "npc.zombie_unarmed_sewer1"
 respawnRate = 35
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7045,6 +7115,7 @@ respawnRate = 35
 id = "npc.zombie_unarmed_sewer2"
 inherit = "npc.zombie_unarmed_sewer2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7056,6 +7127,7 @@ id = "npc.zombie_unarmed_sewer3"
 inherit = "npc.zombie_unarmed_sewer3"
 respawnRate = 35
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7066,6 +7138,7 @@ respawnRate = 35
 id = "npc.zombie_unarmed_sewer4"
 inherit = "npc.zombie_unarmed_sewer4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7076,6 +7149,7 @@ inherit = "npc.zombie_unarmed_sewer4"
 id = "npc.zombie2"
 inherit = "npc.zombie2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.zombie_update_defend_dragging"
@@ -7086,6 +7160,7 @@ inherit = "npc.zombie2"
 id = "npc.zombie2_b"
 inherit = "npc.zombie2_b"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7097,6 +7172,7 @@ inherit = "npc.zombie2_b"
 id = "npc.zombie2_c"
 inherit = "npc.zombie2_c"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7108,6 +7184,7 @@ inherit = "npc.zombie2_c"
 id = "npc.zombie2_rural1"
 inherit = "npc.zombie2_rural1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7119,6 +7196,7 @@ inherit = "npc.zombie2_rural1"
 id = "npc.zombie2_rural2"
 inherit = "npc.zombie2_rural2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7130,6 +7208,7 @@ inherit = "npc.zombie2_rural2"
 id = "npc.zombie2_rural3"
 inherit = "npc.zombie2_rural3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7141,6 +7220,7 @@ inherit = "npc.zombie2_rural3"
 id = "npc.zombie2_rural4"
 inherit = "npc.zombie2_rural4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7152,6 +7232,7 @@ inherit = "npc.zombie2_rural4"
 id = "npc.zombie_armed"
 inherit = "npc.zombie_armed"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7163,6 +7244,7 @@ inherit = "npc.zombie_armed"
 id = "npc.zombie_armed2"
 inherit = "npc.zombie_armed2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7174,6 +7256,7 @@ inherit = "npc.zombie_armed2"
 id = "npc.zombie_armed3"
 inherit = "npc.zombie_armed3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.zombie_update_defend_dragging"
@@ -7184,6 +7267,7 @@ inherit = "npc.zombie_armed3"
 id = "npc.zombie_armed_city1"
 inherit = "npc.zombie_armed_city1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7195,6 +7279,7 @@ inherit = "npc.zombie_armed_city1"
 id = "npc.zombie_armed_city2"
 inherit = "npc.zombie_armed_city2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.npc_attack_type"="category.attacktype_slash"
@@ -7203,6 +7288,7 @@ inherit = "npc.zombie_armed_city2"
 id = "npc.zombie_armed_city3"
 inherit = "npc.zombie_armed_city3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7215,6 +7301,7 @@ id = "npc.zombie_armed_sewer1"
 inherit = "npc.zombie_armed_sewer1"
 respawnRate = 35
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attackrate"=5
@@ -7228,6 +7315,7 @@ respawnRate = 35
 id = "npc.zombie_armed_sewer2"
 inherit = "npc.zombie_armed_sewer2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -7240,6 +7328,7 @@ id = "npc.zombie_armed_sewer3"
 inherit = "npc.zombie_armed_sewer3"
 respawnRate = 35
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attackrate"=5
@@ -7253,6 +7342,7 @@ respawnRate = 35
 id = "npc.zombie_armed_sewer4"
 inherit = "npc.zombie_armed_sewer4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.zombie_update_defend_dragging"
@@ -7263,6 +7353,7 @@ inherit = "npc.zombie_armed_sewer4"
 id = "npc.zombie_armed_rural1"
 inherit = "npc.zombie_armed_rural1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attackrate"=5
@@ -7275,6 +7366,7 @@ inherit = "npc.zombie_armed_rural1"
 id = "npc.zombie_armed_rural2"
 inherit = "npc.zombie_armed_rural2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7286,6 +7378,7 @@ inherit = "npc.zombie_armed_rural2"
 id = "npc.zombie_armed_rural3"
 inherit = "npc.zombie_armed_rural3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7297,6 +7390,7 @@ inherit = "npc.zombie_armed_rural3"
 id = "npc.zombie_armed_rural4"
 inherit = "npc.zombie_armed_rural4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7308,6 +7402,7 @@ inherit = "npc.zombie_armed_rural4"
 id = "npc.zombie_armed_rural5"
 inherit = "npc.zombie_armed_rural5"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7320,6 +7415,7 @@ id = "npc.zombie_entranan"
 inherit = "npc.zombie_entranan"
 respawnRate = 35
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7332,6 +7428,7 @@ id = "npc.zombie_entranan2"
 inherit = "npc.zombie_entranan2"
 respawnRate = 35
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7343,6 +7440,7 @@ respawnRate = 35
 id = "npc.zombie_entranan3"
 inherit = "npc.zombie_entranan3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7354,6 +7452,7 @@ inherit = "npc.zombie_entranan3"
 id = "npc.zombie_entranan4"
 inherit = "npc.zombie_entranan4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7365,6 +7464,7 @@ inherit = "npc.zombie_entranan4"
 id = "npc.zombie_entranan5"
 inherit = "npc.zombie_entranan5"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -7376,6 +7476,7 @@ inherit = "npc.zombie_entranan5"
 id = "npc.summonedzombie"
 inherit = "npc.summonedzombie"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -7384,6 +7485,7 @@ id = "npc.skeleton_unarmed"
 inherit = "npc.skeleton_unarmed"
 respawnRate = 70
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -7395,6 +7497,7 @@ id = "npc.skeleton_unarmed2"
 inherit = "npc.skeleton_unarmed2"
 respawnRate = 70
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -7406,6 +7509,7 @@ id = "npc.skeleton_unarmed3"
 inherit = "npc.skeleton_unarmed3"
 respawnRate = 70
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -7417,6 +7521,7 @@ id = "npc.skeleton_unarmed4"
 inherit = "npc.skeleton_unarmed4"
 respawnRate = 70
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -7428,6 +7533,7 @@ id = "npc.skeleton_unagressive"
 inherit = "npc.skeleton_unagressive"
 respawnRate = 35
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.defend_anim"="seq.skeleton_update_defend"
@@ -7437,6 +7543,7 @@ respawnRate = 35
 id = "npc.skeleton_unagressive2"
 inherit = "npc.skeleton_unagressive2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -7447,6 +7554,7 @@ inherit = "npc.skeleton_unagressive2"
 id = "npc.skeleton_unagressive3"
 inherit = "npc.skeleton_unagressive3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -7457,6 +7565,7 @@ inherit = "npc.skeleton_unagressive3"
 id = "npc.skeleton_armed"
 inherit = "npc.skeleton_armed"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.defend_anim"="seq.skeleton_update_defend"
@@ -7467,6 +7576,7 @@ inherit = "npc.skeleton_armed"
 id = "npc.skeleton_armed2"
 inherit = "npc.skeleton_armed2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.defend_anim"="seq.skeleton_update_defend"
@@ -7477,6 +7587,7 @@ inherit = "npc.skeleton_armed2"
 id = "npc.skeleton_armed3"
 inherit = "npc.skeleton_armed3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.defend_anim"="seq.skeleton_update_defend"
@@ -7487,6 +7598,7 @@ inherit = "npc.skeleton_armed3"
 id = "npc.skeleton_armed4"
 inherit = "npc.skeleton_armed4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.defend_anim"="seq.skeleton_update_defend"
@@ -7497,6 +7609,7 @@ inherit = "npc.skeleton_armed4"
 id = "npc.skeleton_armed5"
 inherit = "npc.skeleton_armed5"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -7508,6 +7621,7 @@ inherit = "npc.skeleton_armed5"
 id = "npc.giantskeleton"
 inherit = "npc.giantskeleton"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.defend_anim"="seq.skeleton_update_giant_defend"
@@ -7518,6 +7632,7 @@ inherit = "npc.giantskeleton"
 id = "npc.giantskeleton2"
 inherit = "npc.giantskeleton2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.npc_attack_type"="category.attacktype_slash"
@@ -7526,6 +7641,7 @@ inherit = "npc.giantskeleton2"
 id = "npc.skeletonmage"
 inherit = "npc.skeletonmage"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -7536,6 +7652,7 @@ inherit = "npc.skeletonmage"
 id = "npc.ghost"
 inherit = "npc.ghost"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_tendrill_attack"
@@ -7547,6 +7664,7 @@ id = "npc.ghost2"
 inherit = "npc.ghost2"
 respawnRate = 40
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -7558,6 +7676,7 @@ id = "npc.ghost3"
 inherit = "npc.ghost3"
 respawnRate = 40
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -7569,6 +7688,7 @@ id = "npc.ghost4"
 inherit = "npc.ghost4"
 respawnRate = 40
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -7580,6 +7700,7 @@ id = "npc.ghost5"
 inherit = "npc.ghost5"
 respawnRate = 40
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -7591,6 +7712,7 @@ id = "npc.ghost6"
 inherit = "npc.ghost6"
 respawnRate = 40
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -7601,6 +7723,7 @@ respawnRate = 40
 id = "npc.ghost7"
 inherit = "npc.ghost7"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -7611,6 +7734,7 @@ inherit = "npc.ghost7"
 id = "npc.ghost8"
 inherit = "npc.ghost8"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -7621,6 +7745,7 @@ inherit = "npc.ghost8"
 id = "npc.ghost_unaggressive"
 inherit = "npc.ghost_unaggressive"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_tendrill_attack"
@@ -7638,6 +7763,7 @@ inherit = "npc.ghost2_unaggressive"
 id = "npc.ghost3_unaggressive"
 inherit = "npc.ghost3_unaggressive"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -7655,6 +7781,7 @@ inherit = "npc.ghost4_unaggressive"
 id = "npc.ghost5_unaggressive"
 inherit = "npc.ghost5_unaggressive"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -7672,6 +7799,7 @@ inherit = "npc.ghost6_unaggressive"
 id = "npc.ghost7_unaggressive"
 inherit = "npc.ghost7_unaggressive"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -8234,6 +8362,7 @@ inherit = "npc.slayer_basilisk_baby"
 id = "npc.ghost8_unaggressive"
 inherit = "npc.ghost8_unaggressive"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -8245,6 +8374,7 @@ id = "npc.house_ghost"
 inherit = "npc.house_ghost"
 respawnRate = 40
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -8256,6 +8386,7 @@ id = "npc.house_ghost2"
 inherit = "npc.house_ghost2"
 respawnRate = 40
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -8289,6 +8420,7 @@ id = "npc.house_ghost3"
 inherit = "npc.house_ghost3"
 respawnRate = 40
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -8299,6 +8431,7 @@ respawnRate = 40
 id = "npc.house_ghost4"
 inherit = "npc.house_ghost4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -8309,6 +8442,7 @@ inherit = "npc.house_ghost4"
 id = "npc.house_ghost5"
 inherit = "npc.house_ghost5"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -8329,6 +8463,7 @@ inherit = "npc.deathwing"
 id = "npc.brain_zombie_pirate_1"
 inherit = "npc.brain_zombie_pirate_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.brain_zombie_pirate_wanderers_death"
@@ -8338,6 +8473,7 @@ inherit = "npc.brain_zombie_pirate_1"
 id = "npc.brain_zombie_pirate_underwater_1"
 inherit = "npc.brain_zombie_pirate_underwater_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_wanderers_defend"
@@ -8347,6 +8483,7 @@ inherit = "npc.brain_zombie_pirate_underwater_1"
 id = "npc.brain_zombie_pirate_2"
 inherit = "npc.brain_zombie_pirate_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.brain_zombie_pirate_wanderers_death"
@@ -8356,6 +8493,7 @@ inherit = "npc.brain_zombie_pirate_2"
 id = "npc.brain_zombie_pirate_underwater_2"
 inherit = "npc.brain_zombie_pirate_underwater_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_wanderers_defend"
@@ -8365,6 +8503,7 @@ inherit = "npc.brain_zombie_pirate_underwater_2"
 id = "npc.brain_zombie_pirate_3"
 inherit = "npc.brain_zombie_pirate_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.brain_zombie_pirate_wanderers_death"
@@ -8374,6 +8513,7 @@ inherit = "npc.brain_zombie_pirate_3"
 id = "npc.brain_zombie_pirate_4"
 inherit = "npc.brain_zombie_pirate_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.brain_zombie_pirate_wanderers_death"
@@ -8383,6 +8523,7 @@ inherit = "npc.brain_zombie_pirate_4"
 id = "npc.brain_zombie_pirate_5"
 inherit = "npc.brain_zombie_pirate_5"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_wanderers_defend"
@@ -8392,6 +8533,7 @@ inherit = "npc.brain_zombie_pirate_5"
 id = "npc.brain_zombie_pirate_underwater_5"
 inherit = "npc.brain_zombie_pirate_underwater_5"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_wanderers_defend"
@@ -8401,6 +8543,7 @@ inherit = "npc.brain_zombie_pirate_underwater_5"
 id = "npc.brain_zombie_pirate_6"
 inherit = "npc.brain_zombie_pirate_6"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_drag_feet_defend"
@@ -8410,6 +8553,7 @@ inherit = "npc.brain_zombie_pirate_6"
 id = "npc.brain_zombie_pirate_7"
 inherit = "npc.brain_zombie_pirate_7"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.brain_zombie_pirate_drag_feet_death"
@@ -8419,6 +8563,7 @@ inherit = "npc.brain_zombie_pirate_7"
 id = "npc.brain_zombie_pirate_8"
 inherit = "npc.brain_zombie_pirate_8"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_drag_feet_defend"
@@ -8428,6 +8573,7 @@ inherit = "npc.brain_zombie_pirate_8"
 id = "npc.brain_zombie_pirate_9"
 inherit = "npc.brain_zombie_pirate_9"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_drag_feet_defend"
@@ -8437,6 +8583,7 @@ inherit = "npc.brain_zombie_pirate_9"
 id = "npc.brain_zombie_pirate_10"
 inherit = "npc.brain_zombie_pirate_10"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_drag_feet_defend"
@@ -8446,6 +8593,7 @@ inherit = "npc.brain_zombie_pirate_10"
 id = "npc.brain_zombie_pirate_11"
 inherit = "npc.brain_zombie_pirate_11"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.brain_zombie_pirate_drag_feet_death"
@@ -8455,6 +8603,7 @@ inherit = "npc.brain_zombie_pirate_11"
 id = "npc.brain_zombie_pirate_12"
 inherit = "npc.brain_zombie_pirate_12"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -8462,6 +8611,7 @@ inherit = "npc.brain_zombie_pirate_12"
 id = "npc.brain_zombie_pirate_13"
 inherit = "npc.brain_zombie_pirate_13"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_limpers_defend"
@@ -8471,6 +8621,7 @@ inherit = "npc.brain_zombie_pirate_13"
 id = "npc.brain_zombie_pirate_14"
 inherit = "npc.brain_zombie_pirate_14"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -8478,6 +8629,7 @@ inherit = "npc.brain_zombie_pirate_14"
 id = "npc.brain_zombie_pirate_15"
 inherit = "npc.brain_zombie_pirate_15"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_limpers_defend"
@@ -8487,6 +8639,7 @@ inherit = "npc.brain_zombie_pirate_15"
 id = "npc.brain_zombie_pirate_16"
 inherit = "npc.brain_zombie_pirate_16"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_boney_defend"
@@ -8495,6 +8648,7 @@ inherit = "npc.brain_zombie_pirate_16"
 id = "npc.brain_zombie_pirate_17"
 inherit = "npc.brain_zombie_pirate_17"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -8502,6 +8656,7 @@ inherit = "npc.brain_zombie_pirate_17"
 id = "npc.brain_zombie_pirate_underwater_17"
 inherit = "npc.brain_zombie_pirate_underwater_17"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_boney_defend"
@@ -8510,6 +8665,7 @@ inherit = "npc.brain_zombie_pirate_underwater_17"
 id = "npc.brain_zombie_pirate_18"
 inherit = "npc.brain_zombie_pirate_18"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_boney_defend"
@@ -8518,6 +8674,7 @@ inherit = "npc.brain_zombie_pirate_18"
 id = "npc.brain_zombie_pirate_underwater_18"
 inherit = "npc.brain_zombie_pirate_underwater_18"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_boney_defend"
@@ -8526,6 +8683,7 @@ inherit = "npc.brain_zombie_pirate_underwater_18"
 id = "npc.brain_zombie_pirate_19"
 inherit = "npc.brain_zombie_pirate_19"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -8533,6 +8691,7 @@ inherit = "npc.brain_zombie_pirate_19"
 id = "npc.brain_zombie_pirate_underwater_19"
 inherit = "npc.brain_zombie_pirate_underwater_19"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_boney_defend"
@@ -8541,6 +8700,7 @@ inherit = "npc.brain_zombie_pirate_underwater_19"
 id = "npc.brain_zombie_pirate_20"
 inherit = "npc.brain_zombie_pirate_20"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -8548,6 +8708,7 @@ inherit = "npc.brain_zombie_pirate_20"
 id = "npc.brain_zombie_pirate_underwater_20"
 inherit = "npc.brain_zombie_pirate_underwater_20"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_boney_defend"
@@ -8556,6 +8717,7 @@ inherit = "npc.brain_zombie_pirate_underwater_20"
 id = "npc.brain_zombie_pirate_21"
 inherit = "npc.brain_zombie_pirate_21"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_cutters_defend"
@@ -8564,6 +8726,7 @@ inherit = "npc.brain_zombie_pirate_21"
 id = "npc.brain_zombie_pirate_underwater_21"
 inherit = "npc.brain_zombie_pirate_underwater_21"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_cutters_defend"
@@ -8572,6 +8735,7 @@ inherit = "npc.brain_zombie_pirate_underwater_21"
 id = "npc.brain_zombie_pirate_22"
 inherit = "npc.brain_zombie_pirate_22"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_cutters_defend"
@@ -8580,6 +8744,7 @@ inherit = "npc.brain_zombie_pirate_22"
 id = "npc.brain_zombie_pirate_23"
 inherit = "npc.brain_zombie_pirate_23"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_cutters_defend"
@@ -8588,6 +8753,7 @@ inherit = "npc.brain_zombie_pirate_23"
 id = "npc.brain_zombie_pirate_underwater_23"
 inherit = "npc.brain_zombie_pirate_underwater_23"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_cutters_defend"
@@ -8596,6 +8762,7 @@ inherit = "npc.brain_zombie_pirate_underwater_23"
 id = "npc.brain_zombie_pirate_24"
 inherit = "npc.brain_zombie_pirate_24"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_cutters_defend"
@@ -8604,6 +8771,7 @@ inherit = "npc.brain_zombie_pirate_24"
 id = "npc.brain_zombie_pirate_underwater_24"
 inherit = "npc.brain_zombie_pirate_underwater_24"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_cutters_defend"
@@ -8612,6 +8780,7 @@ inherit = "npc.brain_zombie_pirate_underwater_24"
 id = "npc.brain_zombie_pirate_25"
 inherit = "npc.brain_zombie_pirate_25"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -8619,6 +8788,7 @@ inherit = "npc.brain_zombie_pirate_25"
 id = "npc.brain_zombie_pirate_underwater_25"
 inherit = "npc.brain_zombie_pirate_underwater_25"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_cutters_defend"
@@ -8627,6 +8797,7 @@ inherit = "npc.brain_zombie_pirate_underwater_25"
 id = "npc.brain_zombie_pirate_26"
 inherit = "npc.brain_zombie_pirate_26"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_cutters_defend"
@@ -8635,6 +8806,7 @@ inherit = "npc.brain_zombie_pirate_26"
 id = "npc.deal_zombie_pirates_1"
 inherit = "npc.deal_zombie_pirates_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_wanderers_defend"
@@ -8644,6 +8816,7 @@ inherit = "npc.deal_zombie_pirates_1"
 id = "npc.deal_zombie_pirates_2"
 inherit = "npc.deal_zombie_pirates_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_drag_feet_defend"
@@ -8653,6 +8826,7 @@ inherit = "npc.deal_zombie_pirates_2"
 id = "npc.deal_zombie_pirates_3"
 inherit = "npc.deal_zombie_pirates_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_drag_feet_defend"
@@ -8662,6 +8836,7 @@ inherit = "npc.deal_zombie_pirates_3"
 id = "npc.deal_zombie_pirates_4"
 inherit = "npc.deal_zombie_pirates_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.brain_zombie_pirate_drag_feet_death"
@@ -8671,6 +8846,7 @@ inherit = "npc.deal_zombie_pirates_4"
 id = "npc.deal_zombie_pirates_5"
 inherit = "npc.deal_zombie_pirates_5"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_wanderers_defend"
@@ -8680,6 +8856,7 @@ inherit = "npc.deal_zombie_pirates_5"
 id = "npc.deal_zombie_pirates_6"
 inherit = "npc.deal_zombie_pirates_6"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_wanderers_defend"
@@ -8689,6 +8866,7 @@ inherit = "npc.deal_zombie_pirates_6"
 id = "npc.deal_pirate_a"
 inherit = "npc.deal_pirate_a"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.brain_zombie_pirate_wanderers_death"
@@ -8698,6 +8876,7 @@ inherit = "npc.deal_pirate_a"
 id = "npc.deal_pirate_b"
 inherit = "npc.deal_pirate_b"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_sawbones_defend"
@@ -8707,6 +8886,7 @@ inherit = "npc.deal_pirate_b"
 id = "npc.deal_pirate_c"
 inherit = "npc.deal_pirate_c"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_drag_feet_defend"
@@ -8716,6 +8896,7 @@ inherit = "npc.deal_pirate_c"
 id = "npc.deal_pirate_d"
 inherit = "npc.deal_pirate_d"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_zombie_pirate_drag_feet_defend"
@@ -8725,6 +8906,7 @@ inherit = "npc.deal_pirate_d"
 id = "npc.deal_pirate_e"
 inherit = "npc.deal_pirate_e"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.brain_zombie_pirate_wanderers_death"
@@ -8734,6 +8916,7 @@ inherit = "npc.deal_pirate_e"
 id = "npc.deal_pirate_f"
 inherit = "npc.deal_pirate_f"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.brain_sawbones_defend"
@@ -9216,11 +9399,96 @@ inherit = "npc.peng_icelord_warrior04"
 "param.elemental_weakness_percent"=30
 
 [[npc]]
+id = "npc.zogre_1"
+inherit = "npc.zogre_1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.zogre_2"
+inherit = "npc.zogre_2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.zogre_3"
+inherit = "npc.zogre_3"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.zogre_4"
+inherit = "npc.zogre_4"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.zogre_5"
+inherit = "npc.zogre_5"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.zogre_6"
+inherit = "npc.zogre_6"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.zogre_skele_dance"
+inherit = "npc.zogre_skele_dance"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.zogre_dance_1"
+inherit = "npc.zogre_dance_1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.zogre_dance_2"
+inherit = "npc.zogre_dance_2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.zogre_dance_3"
+inherit = "npc.zogre_dance_3"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.zogre_dance_4"
+inherit = "npc.zogre_dance_4"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.zogre_drummer1"
+inherit = "npc.zogre_drummer1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.zogre_drummer2"
+inherit = "npc.zogre_drummer2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
 id = "npc.zogre_human_brentle_vahn"
 inherit = "npc.zogre_human_brentle_vahn"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
+
+[[npc]]
+id = "npc.zogre_slash_bash"
+inherit = "npc.zogre_slash_bash"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.agrith_naar"
@@ -9819,6 +10087,7 @@ inherit = "npc.lathastrainingogre"
 id = "npc.tree_spirit"
 inherit = "npc.tree_spirit"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=35
 
@@ -9865,34 +10134,63 @@ inherit = "npc.rag_vulture_flying"
 id = "npc.shade_level1"
 inherit = "npc.shade_level1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+
+[[npc]]
+id = "npc.shadeshadow_level2"
+inherit = "npc.shadeshadow_level2"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.shade_level2"
 inherit = "npc.shade_level2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+
+[[npc]]
+id = "npc.shadeshadow_level3"
+inherit = "npc.shadeshadow_level3"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.shade_level3"
 inherit = "npc.shade_level3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+
+[[npc]]
+id = "npc.shadeshadow_level4"
+inherit = "npc.shadeshadow_level4"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.shade_level4"
 inherit = "npc.shade_level4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+
+[[npc]]
+id = "npc.shadeshadow_level5"
+inherit = "npc.shadeshadow_level5"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.shade_level5"
 inherit = "npc.shade_level5"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 
@@ -9992,6 +10290,7 @@ inherit = "npc.mm_demon"
 id = "npc.brut_skeleton1"
 inherit = "npc.brut_skeleton1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 
@@ -9999,6 +10298,7 @@ inherit = "npc.brut_skeleton1"
 id = "npc.brut_skeleton2"
 inherit = "npc.brut_skeleton2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 
@@ -10006,6 +10306,7 @@ inherit = "npc.brut_skeleton2"
 id = "npc.brut_skeleton3"
 inherit = "npc.brut_skeleton3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.barrow_dharok_crush"
@@ -10015,6 +10316,7 @@ inherit = "npc.brut_skeleton3"
 id = "npc.brut_skeleton5"
 inherit = "npc.brut_skeleton5"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 
@@ -10022,6 +10324,7 @@ inherit = "npc.brut_skeleton5"
 id = "npc.brut_skeleton6"
 inherit = "npc.brut_skeleton6"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 
@@ -10924,6 +11227,7 @@ inherit = "npc.hosdun_druid"
 respawnRate = 50
 attackRange = 10
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -11477,6 +11781,7 @@ inherit = "npc.sos_fam_fleshcrawler3"
 id = "npc.sos_fam_zombie_unarmed"
 inherit = "npc.sos_fam_zombie_unarmed"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -11488,6 +11793,7 @@ inherit = "npc.sos_fam_zombie_unarmed"
 id = "npc.sos_fam_zombie_unarmed2"
 inherit = "npc.sos_fam_zombie_unarmed2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -11499,6 +11805,7 @@ inherit = "npc.sos_fam_zombie_unarmed2"
 id = "npc.sos_fam_zombie_unarmed3"
 inherit = "npc.sos_fam_zombie_unarmed3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -11510,6 +11817,7 @@ inherit = "npc.sos_fam_zombie_unarmed3"
 id = "npc.sos_fam_zombie2"
 inherit = "npc.sos_fam_zombie2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -11521,6 +11829,7 @@ inherit = "npc.sos_fam_zombie2"
 id = "npc.sos_fam_zombie2_b"
 inherit = "npc.sos_fam_zombie2_b"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -11532,6 +11841,7 @@ inherit = "npc.sos_fam_zombie2_b"
 id = "npc.sos_fam_zombie2_c"
 inherit = "npc.sos_fam_zombie2_c"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -11543,6 +11853,7 @@ inherit = "npc.sos_fam_zombie2_c"
 id = "npc.sos_fam_zombie_armed"
 inherit = "npc.sos_fam_zombie_armed"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.zombie_update_defend_dragging"
@@ -11553,6 +11864,7 @@ inherit = "npc.sos_fam_zombie_armed"
 id = "npc.sos_fam_zombie_armed2"
 inherit = "npc.sos_fam_zombie_armed2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.zombie_update_defend_dragging"
@@ -11563,6 +11875,7 @@ inherit = "npc.sos_fam_zombie_armed2"
 id = "npc.sos_fam_zombie_armed3"
 inherit = "npc.sos_fam_zombie_armed3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -11574,6 +11887,7 @@ inherit = "npc.sos_fam_zombie_armed3"
 id = "npc.sos_death_ankou"
 inherit = "npc.sos_death_ankou"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.defend_anim"="seq.human_unarmed_def"
@@ -11582,6 +11896,7 @@ inherit = "npc.sos_death_ankou"
 id = "npc.sos_death_ankou2"
 inherit = "npc.sos_death_ankou2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.defend_anim"="seq.human_unarmed_def"
@@ -11590,6 +11905,7 @@ inherit = "npc.sos_death_ankou2"
 id = "npc.sos_death_ankou3"
 inherit = "npc.sos_death_ankou3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.defend_anim"="seq.human_unarmed_def"
@@ -11599,6 +11915,7 @@ id = "npc.sos_death_ankou_strongholdcave"
 inherit = "npc.sos_death_ankou_strongholdcave"
 respawnRate = 16
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.defend_anim"="seq.human_unarmed_def"
@@ -11608,6 +11925,7 @@ id = "npc.sos_death_ankou_strongholdcave_2"
 inherit = "npc.sos_death_ankou_strongholdcave_2"
 respawnRate = 16
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.defend_anim"="seq.human_unarmed_def"
@@ -11617,6 +11935,7 @@ id = "npc.sos_death_ankou_strongholdcave_3"
 inherit = "npc.sos_death_ankou_strongholdcave_3"
 respawnRate = 16
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.defend_anim"="seq.human_unarmed_def"
@@ -11625,6 +11944,7 @@ respawnRate = 16
 id = "npc.sos_death_ghost"
 inherit = "npc.sos_death_ghost"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_tendrill_attack"
@@ -11635,6 +11955,7 @@ inherit = "npc.sos_death_ghost"
 id = "npc.sos_death_ghost_b"
 inherit = "npc.sos_death_ghost_b"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -11645,6 +11966,7 @@ inherit = "npc.sos_death_ghost_b"
 id = "npc.sos_death_ghost_c"
 inherit = "npc.sos_death_ghost_c"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -11655,6 +11977,7 @@ inherit = "npc.sos_death_ghost_c"
 id = "npc.sos_death_ghost_d"
 inherit = "npc.sos_death_ghost_d"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -11665,6 +11988,7 @@ inherit = "npc.sos_death_ghost_d"
 id = "npc.sos_death_ghost2"
 inherit = "npc.sos_death_ghost2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -11675,6 +11999,7 @@ inherit = "npc.sos_death_ghost2"
 id = "npc.sos_death_ghost2_b"
 inherit = "npc.sos_death_ghost2_b"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 
@@ -11682,6 +12007,7 @@ inherit = "npc.sos_death_ghost2_b"
 id = "npc.sos_death_ghost2_c"
 inherit = "npc.sos_death_ghost2_c"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 
@@ -11689,6 +12015,7 @@ inherit = "npc.sos_death_ghost2_c"
 id = "npc.sos_death_ghost2_d"
 inherit = "npc.sos_death_ghost2_d"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 
@@ -11970,6 +12297,7 @@ id = "npc.ahoy_undead_cow"
 inherit = "npc.ahoy_undead_cow"
 respawnRate = 5
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.cow_update_defend"
@@ -11981,6 +12309,7 @@ id = "npc.ahoy_undead_chicken"
 inherit = "npc.ahoy_undead_chicken"
 respawnRate = 25
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.lore_chicken_attack"
@@ -12393,6 +12722,7 @@ inherit = "npc.champions_lesserdemon"
 id = "npc.champions_skeleton"
 inherit = "npc.champions_skeleton"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=35
 
@@ -12460,6 +12790,7 @@ inherit = "npc.icediamond_icewarrior"
 id = "npc.draynor_skeleton"
 inherit = "npc.draynor_skeleton"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.death_anim"="seq.skeleton_update_death"
@@ -12487,6 +12818,7 @@ inherit = "npc.tol_spidine"
 id = "npc.hauntedmine_boss_ghost"
 inherit = "npc.hauntedmine_boss_ghost"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=25
 
@@ -12501,6 +12833,7 @@ inherit = "npc.hauntedmine_boss_ghost_faded"
 id = "npc.hauntedmine_suprise_ghost"
 inherit = "npc.hauntedmine_suprise_ghost"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 
@@ -12579,6 +12912,7 @@ inherit = "npc.viking_wolf"
 id = "npc.viking_draugen"
 inherit = "npc.viking_draugen"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 
@@ -13086,6 +13420,7 @@ inherit = "npc.swan_seatroll_queen"
 id = "npc.swan_skeleton_training"
 inherit = "npc.swan_skeleton_training"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -13121,6 +13456,7 @@ inherit = "npc.anma_cow_cutscene"
 id = "npc.olaf2_undead_viking_lvl40"
 inherit = "npc.olaf2_undead_viking_lvl40"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.npc_attack_type"="category.attacktype_slash"
@@ -13129,6 +13465,7 @@ inherit = "npc.olaf2_undead_viking_lvl40"
 id = "npc.olaf2_undead_viking_lvl40_b"
 inherit = "npc.olaf2_undead_viking_lvl40_b"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.npc_attack_type"="category.attacktype_slash"
@@ -13137,6 +13474,7 @@ inherit = "npc.olaf2_undead_viking_lvl40_b"
 id = "npc.olaf2_undead_viking_lvl40_c"
 inherit = "npc.olaf2_undead_viking_lvl40_c"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.npc_attack_type"="category.attacktype_slash"
@@ -13145,6 +13483,7 @@ inherit = "npc.olaf2_undead_viking_lvl40_c"
 id = "npc.olaf2_undead_viking_lvl50"
 inherit = "npc.olaf2_undead_viking_lvl50"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.npc_attack_type"="category.attacktype_slash"
@@ -13153,6 +13492,7 @@ inherit = "npc.olaf2_undead_viking_lvl50"
 id = "npc.olaf2_undead_viking_lvl50_b"
 inherit = "npc.olaf2_undead_viking_lvl50_b"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.npc_attack_type"="category.attacktype_slash"
@@ -13161,6 +13501,7 @@ inherit = "npc.olaf2_undead_viking_lvl50_b"
 id = "npc.olaf2_undead_viking_lvl50_c"
 inherit = "npc.olaf2_undead_viking_lvl50_c"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.npc_attack_type"="category.attacktype_slash"
@@ -13169,6 +13510,7 @@ inherit = "npc.olaf2_undead_viking_lvl50_c"
 id = "npc.olaf2_undead_viking_lvl60"
 inherit = "npc.olaf2_undead_viking_lvl60"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.npc_attack_type"="category.attacktype_slash"
@@ -13177,6 +13519,7 @@ inherit = "npc.olaf2_undead_viking_lvl60"
 id = "npc.olaf2_undead_viking_lvl60_b"
 inherit = "npc.olaf2_undead_viking_lvl60_b"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.npc_attack_type"="category.attacktype_slash"
@@ -13185,9 +13528,16 @@ inherit = "npc.olaf2_undead_viking_lvl60_b"
 id = "npc.olaf2_undead_viking_lvl60_c"
 inherit = "npc.olaf2_undead_viking_lvl60_c"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.npc_attack_type"="category.attacktype_slash"
+
+[[npc]]
+id = "npc.olaf2_ulfric"
+inherit = "npc.olaf2_ulfric"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.olaf2_giant_bat"
@@ -13419,6 +13769,7 @@ inherit = "npc.mm_jungle_spider"
 id = "npc.mm_zombie_monkey_large"
 inherit = "npc.mm_zombie_monkey_large"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.m_monkey_block_bow"
@@ -13429,6 +13780,7 @@ inherit = "npc.mm_zombie_monkey_large"
 id = "npc.mm_zombie_monkey_large_guard"
 inherit = "npc.mm_zombie_monkey_large_guard"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.m_zombie_attack"
@@ -13439,6 +13791,7 @@ inherit = "npc.mm_zombie_monkey_large_guard"
 id = "npc.mm_zombie_monkey_small"
 inherit = "npc.mm_zombie_monkey_small"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.m_zombie_attack"
@@ -13531,6 +13884,7 @@ inherit = "npc.cave_goblin_miner4_mining"
 id = "npc.zqskeleton_armed"
 inherit = "npc.zqskeleton_armed"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -13542,6 +13896,7 @@ inherit = "npc.zqskeleton_armed"
 id = "npc.zqskeleton_armed2"
 inherit = "npc.zqskeleton_armed2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.skeleton_update_attack_sword"
@@ -13553,6 +13908,7 @@ inherit = "npc.zqskeleton_armed2"
 id = "npc.zqzombie_armed"
 inherit = "npc.zqzombie_armed"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -13564,6 +13920,7 @@ inherit = "npc.zqzombie_armed"
 id = "npc.zqzombie_armed2"
 inherit = "npc.zqzombie_armed2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.zombie_update_defend_weapon"
@@ -13575,6 +13932,7 @@ inherit = "npc.zqzombie_armed2"
 id = "npc.zqzombie_armed3"
 inherit = "npc.zqzombie_armed3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.zombie_update_defend_weapon"
@@ -13586,6 +13944,7 @@ inherit = "npc.zqzombie_armed3"
 id = "npc.zq_mainzombie1"
 inherit = "npc.zq_mainzombie1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=40
 "param.npc_attack_type"="category.attacktype_slash"
@@ -13594,6 +13953,7 @@ inherit = "npc.zq_mainzombie1"
 id = "npc.zq_mainzombie2"
 inherit = "npc.zq_mainzombie2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=40
 "param.npc_attack_type"="category.attacktype_slash"
@@ -13602,6 +13962,7 @@ inherit = "npc.zq_mainzombie2"
 id = "npc.zq_mainzombie3"
 inherit = "npc.zq_mainzombie3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=20
 "param.npc_attack_type"="category.attacktype_slash"
@@ -13610,6 +13971,7 @@ inherit = "npc.zq_mainzombie3"
 id = "npc.zamorakghost"
 inherit = "npc.zamorakghost"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_tendrill_attack"
@@ -13720,9 +14082,22 @@ inherit = "npc.templetrek_giantsnail_3"
 "param.elemental_weakness_percent"=45
 
 [[npc]]
+id = "npc.templetrek_shade_1"
+inherit = "npc.templetrek_shade_1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.templetrek_shade_2"
+inherit = "npc.templetrek_shade_2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
 id = "npc.templetrek_shade_3"
 inherit = "npc.templetrek_shade_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 
@@ -13730,6 +14105,7 @@ inherit = "npc.templetrek_shade_3"
 id = "npc.templetrek_zombie"
 inherit = "npc.templetrek_zombie"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -13741,6 +14117,7 @@ inherit = "npc.templetrek_zombie"
 id = "npc.ttrek2_zombie_diff_1_ver_1_1"
 inherit = "npc.ttrek2_zombie_diff_1_ver_1_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13748,6 +14125,7 @@ inherit = "npc.ttrek2_zombie_diff_1_ver_1_1"
 id = "npc.ttrek2_zombie_diff_1_ver_1_2"
 inherit = "npc.ttrek2_zombie_diff_1_ver_1_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13755,6 +14133,7 @@ inherit = "npc.ttrek2_zombie_diff_1_ver_1_2"
 id = "npc.ttrek2_zombie_diff_1_ver_1_3"
 inherit = "npc.ttrek2_zombie_diff_1_ver_1_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13762,6 +14141,7 @@ inherit = "npc.ttrek2_zombie_diff_1_ver_1_3"
 id = "npc.ttrek2_zombie_diff_1_ver_1_4"
 inherit = "npc.ttrek2_zombie_diff_1_ver_1_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13769,6 +14149,7 @@ inherit = "npc.ttrek2_zombie_diff_1_ver_1_4"
 id = "npc.ttrek2_zombie_diff_1_ver_2_1"
 inherit = "npc.ttrek2_zombie_diff_1_ver_2_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13776,6 +14157,7 @@ inherit = "npc.ttrek2_zombie_diff_1_ver_2_1"
 id = "npc.ttrek2_zombie_diff_1_ver_2_2"
 inherit = "npc.ttrek2_zombie_diff_1_ver_2_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13783,6 +14165,7 @@ inherit = "npc.ttrek2_zombie_diff_1_ver_2_2"
 id = "npc.ttrek2_zombie_diff_1_ver_2_3"
 inherit = "npc.ttrek2_zombie_diff_1_ver_2_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13790,6 +14173,7 @@ inherit = "npc.ttrek2_zombie_diff_1_ver_2_3"
 id = "npc.ttrek2_zombie_diff_1_ver_2_4"
 inherit = "npc.ttrek2_zombie_diff_1_ver_2_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13797,6 +14181,7 @@ inherit = "npc.ttrek2_zombie_diff_1_ver_2_4"
 id = "npc.ttrek2_zombie_diff_2_ver_1_1"
 inherit = "npc.ttrek2_zombie_diff_2_ver_1_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13804,6 +14189,7 @@ inherit = "npc.ttrek2_zombie_diff_2_ver_1_1"
 id = "npc.ttrek2_zombie_diff_2_ver_1_2"
 inherit = "npc.ttrek2_zombie_diff_2_ver_1_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13811,6 +14197,7 @@ inherit = "npc.ttrek2_zombie_diff_2_ver_1_2"
 id = "npc.ttrek2_zombie_diff_2_ver_1_3"
 inherit = "npc.ttrek2_zombie_diff_2_ver_1_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13818,6 +14205,7 @@ inherit = "npc.ttrek2_zombie_diff_2_ver_1_3"
 id = "npc.ttrek2_zombie_diff_2_ver_1_4"
 inherit = "npc.ttrek2_zombie_diff_2_ver_1_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13825,6 +14213,7 @@ inherit = "npc.ttrek2_zombie_diff_2_ver_1_4"
 id = "npc.ttrek2_zombie_diff_2_ver_2_1"
 inherit = "npc.ttrek2_zombie_diff_2_ver_2_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13832,6 +14221,7 @@ inherit = "npc.ttrek2_zombie_diff_2_ver_2_1"
 id = "npc.ttrek2_zombie_diff_2_ver_2_2"
 inherit = "npc.ttrek2_zombie_diff_2_ver_2_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13839,6 +14229,7 @@ inherit = "npc.ttrek2_zombie_diff_2_ver_2_2"
 id = "npc.ttrek2_zombie_diff_2_ver_2_3"
 inherit = "npc.ttrek2_zombie_diff_2_ver_2_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13846,6 +14237,7 @@ inherit = "npc.ttrek2_zombie_diff_2_ver_2_3"
 id = "npc.ttrek2_zombie_diff_2_ver_2_4"
 inherit = "npc.ttrek2_zombie_diff_2_ver_2_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13853,6 +14245,7 @@ inherit = "npc.ttrek2_zombie_diff_2_ver_2_4"
 id = "npc.ttrek2_zombie_diff_3_ver_1_1"
 inherit = "npc.ttrek2_zombie_diff_3_ver_1_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13860,6 +14253,7 @@ inherit = "npc.ttrek2_zombie_diff_3_ver_1_1"
 id = "npc.ttrek2_zombie_diff_3_ver_1_2"
 inherit = "npc.ttrek2_zombie_diff_3_ver_1_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13867,6 +14261,7 @@ inherit = "npc.ttrek2_zombie_diff_3_ver_1_2"
 id = "npc.ttrek2_zombie_diff_3_ver_1_3"
 inherit = "npc.ttrek2_zombie_diff_3_ver_1_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13874,6 +14269,7 @@ inherit = "npc.ttrek2_zombie_diff_3_ver_1_3"
 id = "npc.ttrek2_zombie_diff_3_ver_1_4"
 inherit = "npc.ttrek2_zombie_diff_3_ver_1_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13881,6 +14277,7 @@ inherit = "npc.ttrek2_zombie_diff_3_ver_1_4"
 id = "npc.ttrek2_zombie_diff_3_ver_2_1"
 inherit = "npc.ttrek2_zombie_diff_3_ver_2_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13888,6 +14285,7 @@ inherit = "npc.ttrek2_zombie_diff_3_ver_2_1"
 id = "npc.ttrek2_zombie_diff_3_ver_2_2"
 inherit = "npc.ttrek2_zombie_diff_3_ver_2_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13895,6 +14293,7 @@ inherit = "npc.ttrek2_zombie_diff_3_ver_2_2"
 id = "npc.ttrek2_zombie_diff_3_ver_2_3"
 inherit = "npc.ttrek2_zombie_diff_3_ver_2_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13902,6 +14301,7 @@ inherit = "npc.ttrek2_zombie_diff_3_ver_2_3"
 id = "npc.ttrek2_zombie_diff_3_ver_2_4"
 inherit = "npc.ttrek2_zombie_diff_3_ver_2_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13909,6 +14309,7 @@ inherit = "npc.ttrek2_zombie_diff_3_ver_2_4"
 id = "npc.ttrek2_zombie_diff_4_ver_1_1"
 inherit = "npc.ttrek2_zombie_diff_4_ver_1_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13916,6 +14317,7 @@ inherit = "npc.ttrek2_zombie_diff_4_ver_1_1"
 id = "npc.ttrek2_zombie_diff_4_ver_1_2"
 inherit = "npc.ttrek2_zombie_diff_4_ver_1_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13923,6 +14325,7 @@ inherit = "npc.ttrek2_zombie_diff_4_ver_1_2"
 id = "npc.ttrek2_zombie_diff_4_ver_1_3"
 inherit = "npc.ttrek2_zombie_diff_4_ver_1_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13930,6 +14333,7 @@ inherit = "npc.ttrek2_zombie_diff_4_ver_1_3"
 id = "npc.ttrek2_zombie_diff_4_ver_1_4"
 inherit = "npc.ttrek2_zombie_diff_4_ver_1_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13937,6 +14341,7 @@ inherit = "npc.ttrek2_zombie_diff_4_ver_1_4"
 id = "npc.ttrek2_zombie_diff_4_ver_2_1"
 inherit = "npc.ttrek2_zombie_diff_4_ver_2_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13944,6 +14349,7 @@ inherit = "npc.ttrek2_zombie_diff_4_ver_2_1"
 id = "npc.ttrek2_zombie_diff_4_ver_2_2"
 inherit = "npc.ttrek2_zombie_diff_4_ver_2_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13951,6 +14357,7 @@ inherit = "npc.ttrek2_zombie_diff_4_ver_2_2"
 id = "npc.ttrek2_zombie_diff_4_ver_2_3"
 inherit = "npc.ttrek2_zombie_diff_4_ver_2_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13958,6 +14365,7 @@ inherit = "npc.ttrek2_zombie_diff_4_ver_2_3"
 id = "npc.ttrek2_zombie_diff_4_ver_2_4"
 inherit = "npc.ttrek2_zombie_diff_4_ver_2_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13965,6 +14373,7 @@ inherit = "npc.ttrek2_zombie_diff_4_ver_2_4"
 id = "npc.ttrek2_zombie_diff_5_ver_1_1"
 inherit = "npc.ttrek2_zombie_diff_5_ver_1_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13972,6 +14381,7 @@ inherit = "npc.ttrek2_zombie_diff_5_ver_1_1"
 id = "npc.ttrek2_zombie_diff_5_ver_1_2"
 inherit = "npc.ttrek2_zombie_diff_5_ver_1_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13979,6 +14389,7 @@ inherit = "npc.ttrek2_zombie_diff_5_ver_1_2"
 id = "npc.ttrek2_zombie_diff_5_ver_1_3"
 inherit = "npc.ttrek2_zombie_diff_5_ver_1_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13986,6 +14397,7 @@ inherit = "npc.ttrek2_zombie_diff_5_ver_1_3"
 id = "npc.ttrek2_zombie_diff_5_ver_1_4"
 inherit = "npc.ttrek2_zombie_diff_5_ver_1_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -13993,6 +14405,7 @@ inherit = "npc.ttrek2_zombie_diff_5_ver_1_4"
 id = "npc.ttrek2_zombie_diff_5_ver_2_1"
 inherit = "npc.ttrek2_zombie_diff_5_ver_2_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14000,6 +14413,7 @@ inherit = "npc.ttrek2_zombie_diff_5_ver_2_1"
 id = "npc.ttrek2_zombie_diff_5_ver_2_2"
 inherit = "npc.ttrek2_zombie_diff_5_ver_2_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14007,6 +14421,7 @@ inherit = "npc.ttrek2_zombie_diff_5_ver_2_2"
 id = "npc.ttrek2_zombie_diff_5_ver_2_3"
 inherit = "npc.ttrek2_zombie_diff_5_ver_2_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14014,6 +14429,7 @@ inherit = "npc.ttrek2_zombie_diff_5_ver_2_3"
 id = "npc.ttrek2_zombie_diff_5_ver_2_4"
 inherit = "npc.ttrek2_zombie_diff_5_ver_2_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14021,6 +14437,7 @@ inherit = "npc.ttrek2_zombie_diff_5_ver_2_4"
 id = "npc.ttrek2_zombie_diff_6_ver_1_1"
 inherit = "npc.ttrek2_zombie_diff_6_ver_1_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14028,6 +14445,7 @@ inherit = "npc.ttrek2_zombie_diff_6_ver_1_1"
 id = "npc.ttrek2_zombie_diff_6_ver_1_2"
 inherit = "npc.ttrek2_zombie_diff_6_ver_1_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14035,6 +14453,7 @@ inherit = "npc.ttrek2_zombie_diff_6_ver_1_2"
 id = "npc.ttrek2_zombie_diff_6_ver_1_3"
 inherit = "npc.ttrek2_zombie_diff_6_ver_1_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14042,6 +14461,7 @@ inherit = "npc.ttrek2_zombie_diff_6_ver_1_3"
 id = "npc.ttrek2_zombie_diff_6_ver_1_4"
 inherit = "npc.ttrek2_zombie_diff_6_ver_1_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14049,6 +14469,7 @@ inherit = "npc.ttrek2_zombie_diff_6_ver_1_4"
 id = "npc.ttrek2_zombie_diff_6_ver_2_1"
 inherit = "npc.ttrek2_zombie_diff_6_ver_2_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14056,6 +14477,7 @@ inherit = "npc.ttrek2_zombie_diff_6_ver_2_1"
 id = "npc.ttrek2_zombie_diff_6_ver_2_2"
 inherit = "npc.ttrek2_zombie_diff_6_ver_2_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14063,6 +14485,7 @@ inherit = "npc.ttrek2_zombie_diff_6_ver_2_2"
 id = "npc.ttrek2_zombie_diff_6_ver_2_3"
 inherit = "npc.ttrek2_zombie_diff_6_ver_2_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14070,6 +14493,7 @@ inherit = "npc.ttrek2_zombie_diff_6_ver_2_3"
 id = "npc.ttrek2_zombie_diff_6_ver_2_4"
 inherit = "npc.ttrek2_zombie_diff_6_ver_2_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14077,6 +14501,7 @@ inherit = "npc.ttrek2_zombie_diff_6_ver_2_4"
 id = "npc.ttrek2_zombie_diff_7_ver_1_1"
 inherit = "npc.ttrek2_zombie_diff_7_ver_1_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14084,6 +14509,7 @@ inherit = "npc.ttrek2_zombie_diff_7_ver_1_1"
 id = "npc.ttrek2_zombie_diff_7_ver_1_2"
 inherit = "npc.ttrek2_zombie_diff_7_ver_1_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14091,6 +14517,7 @@ inherit = "npc.ttrek2_zombie_diff_7_ver_1_2"
 id = "npc.ttrek2_zombie_diff_7_ver_1_3"
 inherit = "npc.ttrek2_zombie_diff_7_ver_1_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14098,6 +14525,7 @@ inherit = "npc.ttrek2_zombie_diff_7_ver_1_3"
 id = "npc.ttrek2_zombie_diff_7_ver_1_4"
 inherit = "npc.ttrek2_zombie_diff_7_ver_1_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14105,6 +14533,7 @@ inherit = "npc.ttrek2_zombie_diff_7_ver_1_4"
 id = "npc.ttrek2_zombie_diff_7_ver_2_1"
 inherit = "npc.ttrek2_zombie_diff_7_ver_2_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14112,6 +14541,7 @@ inherit = "npc.ttrek2_zombie_diff_7_ver_2_1"
 id = "npc.ttrek2_zombie_diff_7_ver_2_2"
 inherit = "npc.ttrek2_zombie_diff_7_ver_2_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14119,6 +14549,7 @@ inherit = "npc.ttrek2_zombie_diff_7_ver_2_2"
 id = "npc.ttrek2_zombie_diff_7_ver_2_3"
 inherit = "npc.ttrek2_zombie_diff_7_ver_2_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14126,6 +14557,7 @@ inherit = "npc.ttrek2_zombie_diff_7_ver_2_3"
 id = "npc.ttrek2_zombie_diff_7_ver_2_4"
 inherit = "npc.ttrek2_zombie_diff_7_ver_2_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14133,6 +14565,7 @@ inherit = "npc.ttrek2_zombie_diff_7_ver_2_4"
 id = "npc.ttrek2_zombie_diff_8_ver_1_1"
 inherit = "npc.ttrek2_zombie_diff_8_ver_1_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14140,6 +14573,7 @@ inherit = "npc.ttrek2_zombie_diff_8_ver_1_1"
 id = "npc.ttrek2_zombie_diff_8_ver_1_2"
 inherit = "npc.ttrek2_zombie_diff_8_ver_1_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14147,6 +14581,7 @@ inherit = "npc.ttrek2_zombie_diff_8_ver_1_2"
 id = "npc.ttrek2_zombie_diff_8_ver_1_3"
 inherit = "npc.ttrek2_zombie_diff_8_ver_1_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14154,6 +14589,7 @@ inherit = "npc.ttrek2_zombie_diff_8_ver_1_3"
 id = "npc.ttrek2_zombie_diff_8_ver_1_4"
 inherit = "npc.ttrek2_zombie_diff_8_ver_1_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14161,6 +14597,7 @@ inherit = "npc.ttrek2_zombie_diff_8_ver_1_4"
 id = "npc.ttrek2_zombie_diff_8_ver_2_1"
 inherit = "npc.ttrek2_zombie_diff_8_ver_2_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14168,6 +14605,7 @@ inherit = "npc.ttrek2_zombie_diff_8_ver_2_1"
 id = "npc.ttrek2_zombie_diff_8_ver_2_2"
 inherit = "npc.ttrek2_zombie_diff_8_ver_2_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14175,6 +14613,7 @@ inherit = "npc.ttrek2_zombie_diff_8_ver_2_2"
 id = "npc.ttrek2_zombie_diff_8_ver_2_3"
 inherit = "npc.ttrek2_zombie_diff_8_ver_2_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14182,6 +14621,7 @@ inherit = "npc.ttrek2_zombie_diff_8_ver_2_3"
 id = "npc.ttrek2_zombie_diff_8_ver_2_4"
 inherit = "npc.ttrek2_zombie_diff_8_ver_2_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14189,6 +14629,7 @@ inherit = "npc.ttrek2_zombie_diff_8_ver_2_4"
 id = "npc.ttrek2_zombie_diff_9_ver_1_1"
 inherit = "npc.ttrek2_zombie_diff_9_ver_1_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14196,6 +14637,7 @@ inherit = "npc.ttrek2_zombie_diff_9_ver_1_1"
 id = "npc.ttrek2_zombie_diff_9_ver_1_2"
 inherit = "npc.ttrek2_zombie_diff_9_ver_1_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14203,6 +14645,7 @@ inherit = "npc.ttrek2_zombie_diff_9_ver_1_2"
 id = "npc.ttrek2_zombie_diff_9_ver_1_3"
 inherit = "npc.ttrek2_zombie_diff_9_ver_1_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14210,6 +14653,7 @@ inherit = "npc.ttrek2_zombie_diff_9_ver_1_3"
 id = "npc.ttrek2_zombie_diff_9_ver_1_4"
 inherit = "npc.ttrek2_zombie_diff_9_ver_1_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14217,6 +14661,7 @@ inherit = "npc.ttrek2_zombie_diff_9_ver_1_4"
 id = "npc.ttrek2_zombie_diff_9_ver_2_1"
 inherit = "npc.ttrek2_zombie_diff_9_ver_2_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14224,6 +14669,7 @@ inherit = "npc.ttrek2_zombie_diff_9_ver_2_1"
 id = "npc.ttrek2_zombie_diff_9_ver_2_2"
 inherit = "npc.ttrek2_zombie_diff_9_ver_2_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14231,6 +14677,7 @@ inherit = "npc.ttrek2_zombie_diff_9_ver_2_2"
 id = "npc.ttrek2_zombie_diff_9_ver_2_3"
 inherit = "npc.ttrek2_zombie_diff_9_ver_2_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14238,6 +14685,7 @@ inherit = "npc.ttrek2_zombie_diff_9_ver_2_3"
 id = "npc.ttrek2_zombie_diff_9_ver_2_4"
 inherit = "npc.ttrek2_zombie_diff_9_ver_2_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -14785,6 +15233,7 @@ inherit = "npc.lotr_steel_armour"
 id = "npc.lotr_zombie1_lvl_53"
 inherit = "npc.lotr_zombie1_lvl_53"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_dragging"
@@ -14795,6 +15244,7 @@ inherit = "npc.lotr_zombie1_lvl_53"
 id = "npc.lotr_zombie2_lvl_53"
 inherit = "npc.lotr_zombie2_lvl_53"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.zombie_update_defend_dragging"
@@ -14805,6 +15255,7 @@ inherit = "npc.lotr_zombie2_lvl_53"
 id = "npc.lotr_zombie3_lvl_53"
 inherit = "npc.lotr_zombie3_lvl_53"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_dragging"
@@ -14815,6 +15266,7 @@ inherit = "npc.lotr_zombie3_lvl_53"
 id = "npc.lotr_zombie1_lvl_44"
 inherit = "npc.lotr_zombie1_lvl_44"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_dragging"
@@ -14825,6 +15277,7 @@ inherit = "npc.lotr_zombie1_lvl_44"
 id = "npc.lotr_zombie2_lvl_44"
 inherit = "npc.lotr_zombie2_lvl_44"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.zombie_update_death_dragging"
@@ -14835,6 +15288,7 @@ inherit = "npc.lotr_zombie2_lvl_44"
 id = "npc.lotr_zombie3_lvl_44"
 inherit = "npc.lotr_zombie3_lvl_44"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_dragging"
@@ -14845,6 +15299,7 @@ inherit = "npc.lotr_zombie3_lvl_44"
 id = "npc.lotr_zombie1_lvl_30"
 inherit = "npc.lotr_zombie1_lvl_30"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -14855,6 +15310,7 @@ inherit = "npc.lotr_zombie1_lvl_30"
 id = "npc.lotr_zombie2_lvl_30"
 inherit = "npc.lotr_zombie2_lvl_30"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -14865,6 +15321,7 @@ inherit = "npc.lotr_zombie2_lvl_30"
 id = "npc.lotr_zombie3_lvl_30"
 inherit = "npc.lotr_zombie3_lvl_30"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -14876,6 +15333,7 @@ id = "npc.lotr_zombie1_lvl_25"
 inherit = "npc.lotr_zombie1_lvl_25"
 respawnRate = 50
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -14886,6 +15344,7 @@ respawnRate = 50
 id = "npc.lotr_zombie2_lvl_25"
 inherit = "npc.lotr_zombie2_lvl_25"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.zombie_update_defend_weapon"
@@ -14896,6 +15355,7 @@ inherit = "npc.lotr_zombie2_lvl_25"
 id = "npc.lotr_zombie3_lvl_25"
 inherit = "npc.lotr_zombie3_lvl_25"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.zombie_update_defend_weapon"
@@ -14906,6 +15366,7 @@ inherit = "npc.lotr_zombie3_lvl_25"
 id = "npc.lotr_zombie1_lvl_24"
 inherit = "npc.lotr_zombie1_lvl_24"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -14916,6 +15377,7 @@ inherit = "npc.lotr_zombie1_lvl_24"
 id = "npc.lotr_zombie2_lvl_24"
 inherit = "npc.lotr_zombie2_lvl_24"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.death_anim"="seq.zombie_update_death_weapon"
@@ -14926,6 +15388,7 @@ inherit = "npc.lotr_zombie2_lvl_24"
 id = "npc.lotr_zombie3_lvl_24"
 inherit = "npc.lotr_zombie3_lvl_24"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -14936,6 +15399,7 @@ inherit = "npc.lotr_zombie3_lvl_24"
 id = "npc.lotr_zombie1_lvl_18"
 inherit = "npc.lotr_zombie1_lvl_18"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -14947,6 +15411,7 @@ id = "npc.lotr_zombie2_lvl_18"
 inherit = "npc.lotr_zombie2_lvl_18"
 respawnRate = 50
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -14957,11 +15422,24 @@ respawnRate = 50
 id = "npc.lotr_zombie3_lvl_18"
 inherit = "npc.lotr_zombie3_lvl_18"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
 "param.death_anim"="seq.zombie_update_death_weapon"
 "param.defend_anim"="seq.zombie_update_defend_weapon"
+
+[[npc]]
+id = "npc.lotr_skeleton_possesed_1"
+inherit = "npc.lotr_skeleton_possesed_1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.lotr_skeleton_possesed_2"
+inherit = "npc.lotr_skeleton_possesed_2"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.lotr_possessed_spade"
@@ -15108,6 +15586,7 @@ inherit = "npc.wilderness_ent"
 id = "npc.wilderness_zombie"
 inherit = "npc.wilderness_zombie"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.zombie_update_defend_dragging"
@@ -15118,6 +15597,7 @@ inherit = "npc.wilderness_zombie"
 id = "npc.wilderness_zombie2"
 inherit = "npc.wilderness_zombie2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -15129,6 +15609,7 @@ inherit = "npc.wilderness_zombie2"
 id = "npc.wilderness_zombie3"
 inherit = "npc.wilderness_zombie3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -15147,6 +15628,7 @@ inherit = "npc.wilderness_rune_golem"
 id = "npc.wilderness_ankou"
 inherit = "npc.wilderness_ankou"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.defend_anim"="seq.human_unarmed_def"
@@ -15155,8 +15637,15 @@ inherit = "npc.wilderness_ankou"
 id = "npc.vetion_hellhound_jnr"
 inherit = "npc.vetion_hellhound_jnr"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=30
+
+[[npc]]
+id = "npc.vetion_hellhound_snr"
+inherit = "npc.vetion_hellhound_snr"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.scorpia"
@@ -15261,6 +15750,7 @@ inherit = "npc.fairy2_rivertrollguardian_6"
 id = "npc.macro_shade"
 inherit = "npc.macro_shade"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 
@@ -15268,6 +15758,7 @@ inherit = "npc.macro_shade"
 id = "npc.macro_zombie"
 inherit = "npc.macro_zombie"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -15500,6 +15991,7 @@ id = "npc.kourend_ankou"
 inherit = "npc.kourend_ankou"
 respawnRate = 50
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.defend_anim"="seq.human_unarmed_def"
@@ -15508,6 +16000,7 @@ respawnRate = 50
 id = "npc.kourend_shade"
 inherit = "npc.kourend_shade"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.attack_anim"="seq.shade_attack"
@@ -15571,6 +16064,7 @@ respawnRate = 30
 id = "npc.kourend_ghost1"
 inherit = "npc.kourend_ghost1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -15581,6 +16075,7 @@ inherit = "npc.kourend_ghost1"
 id = "npc.kourend_ghost2"
 inherit = "npc.kourend_ghost2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -15592,6 +16087,7 @@ id = "npc.kourend_skeleton"
 inherit = "npc.kourend_skeleton"
 respawnRate = 70
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -15681,6 +16177,7 @@ respawnDir = "South"
 id = "npc.kourend_zombie1"
 inherit = "npc.kourend_zombie1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -15692,6 +16189,7 @@ inherit = "npc.kourend_zombie1"
 id = "npc.kourend_zombie2"
 inherit = "npc.kourend_zombie2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_dragging"
@@ -15703,6 +16201,7 @@ inherit = "npc.kourend_zombie2"
 id = "npc.kourend_zombie3"
 inherit = "npc.kourend_zombie3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -15714,6 +16213,7 @@ inherit = "npc.kourend_zombie3"
 id = "npc.kourend_zombie4"
 inherit = "npc.kourend_zombie4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -16058,6 +16558,7 @@ inherit = "npc.wild_cave_black_dragon3"
 id = "npc.wild_cave_ankou"
 inherit = "npc.wild_cave_ankou"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 "param.defend_anim"="seq.human_unarmed_def"
@@ -16253,6 +16754,7 @@ inherit = "npc.wild_cave_icegiant3"
 id = "npc.wild_cave_imp"
 inherit = "npc.wild_cave_imp"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.attack_anim"="seq.imp_attack"
@@ -16322,6 +16824,7 @@ inherit = "npc.hosidiusquest_snake"
 id = "npc.wild_cave_goblin"
 inherit = "npc.wild_cave_goblin"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.attack_anim"="seq.slice_surface_goblin_squat_unarmed_attack"
@@ -16333,6 +16836,7 @@ inherit = "npc.wild_cave_goblin"
 id = "npc.wild_cave_pyrefiend"
 inherit = "npc.wild_cave_pyrefiend"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.attack_anim"="seq.pyrefiend_attack"
@@ -16343,6 +16847,7 @@ inherit = "npc.wild_cave_pyrefiend"
 id = "npc.wild_cave_hobgoblin"
 inherit = "npc.wild_cave_hobgoblin"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.death_anim"="seq.hobgoblin_death"
@@ -16354,6 +16859,7 @@ inherit = "npc.wild_cave_hobgoblin"
 id = "npc.wild_cave_cyclops"
 inherit = "npc.wild_cave_cyclops"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.attack_anim"="seq.giant_update_basic_attack"
@@ -16364,6 +16870,7 @@ inherit = "npc.wild_cave_cyclops"
 id = "npc.wild_cave_hellhound"
 inherit = "npc.wild_cave_hellhound"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.npc_attack_type"="category.attacktype_stab"
@@ -16372,6 +16879,7 @@ inherit = "npc.wild_cave_hellhound"
 id = "npc.wild_cave_demon"
 inherit = "npc.wild_cave_demon"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.attack_anim"="seq.demon_attack"
@@ -16381,6 +16889,7 @@ inherit = "npc.wild_cave_demon"
 id = "npc.wild_cave_ork"
 inherit = "npc.wild_cave_ork"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.attack_anim"="seq.ork_update_double_grip_attack"
@@ -16392,6 +16901,7 @@ inherit = "npc.wild_cave_ork"
 id = "npc.wild_cave_darkbeast"
 inherit = "npc.wild_cave_darkbeast"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 
@@ -16399,6 +16909,7 @@ inherit = "npc.wild_cave_darkbeast"
 id = "npc.wild_cave_knight"
 inherit = "npc.wild_cave_knight"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.npc_attack_type"="category.attacktype_slash"
@@ -16407,6 +16918,7 @@ inherit = "npc.wild_cave_knight"
 id = "npc.wild_cave_dragon"
 inherit = "npc.wild_cave_dragon"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.attack_anim"="seq.dragon_attack"
@@ -16511,6 +17023,7 @@ inherit = "npc.elvarg_alive"
 id = "npc.vorkath_quest"
 inherit = "npc.vorkath_quest"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=40
 "param.npc_attack_type"="category.attacktype_slash"
@@ -16522,6 +17035,12 @@ inherit = "npc.vorkath"
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=40
 "param.npc_attack_type"="category.attacktype_slash"
+
+[[npc]]
+id = "npc.vorkath_spawn_quest"
+inherit = "npc.vorkath_spawn_quest"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.ds2_golem_melee"
@@ -16548,6 +17067,7 @@ inherit = "npc.ds2_golem_magic"
 id = "npc.ds2_zombie_melee"
 inherit = "npc.ds2_zombie_melee"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.defend_anim"="seq.zombie_update_defend_dragging"
@@ -16558,6 +17078,7 @@ inherit = "npc.ds2_zombie_melee"
 id = "npc.ds2_zombie_ranged"
 inherit = "npc.ds2_zombie_ranged"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_weapon"
@@ -16568,6 +17089,7 @@ inherit = "npc.ds2_zombie_ranged"
 id = "npc.ds2_zombie_magic"
 inherit = "npc.ds2_zombie_magic"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.zombie_update_attack_normal"
@@ -16952,6 +17474,12 @@ inherit = "npc.nylocas_boss_ranged"
 "param.npc_attack_type"="category.attacktype_stab"
 
 [[npc]]
+id = "npc.tob_bloat"
+inherit = "npc.tob_bloat"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
 id = "npc.maiden_elemental"
 inherit = "npc.maiden_elemental"
 [npc.params]
@@ -17061,8 +17589,15 @@ inherit = "npc.arcquest_soul"
 id = "npc.nzone_arceuusquest_soul_normal"
 inherit = "npc.nzone_arceuusquest_soul_normal"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=15
+
+[[npc]]
+id = "npc.nzone_arceuusquest_soul_hard"
+inherit = "npc.nzone_arceuusquest_soul_hard"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.molch_tree_frog"
@@ -17295,6 +17830,7 @@ inherit = "npc.soul_wars_tut_wolf"
 id = "npc.soul_wars_tut_soul_weak_1"
 inherit = "npc.soul_wars_tut_soul_weak_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.npc_attack_type"="category.attacktype_slash"
@@ -17303,6 +17839,7 @@ inherit = "npc.soul_wars_tut_soul_weak_1"
 id = "npc.soul_wars_tut_soul_weak_2"
 inherit = "npc.soul_wars_tut_soul_weak_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.npc_attack_type"="category.attacktype_slash"
@@ -17311,6 +17848,7 @@ inherit = "npc.soul_wars_tut_soul_weak_2"
 id = "npc.soul_wars_tut_soul_strong_1"
 inherit = "npc.soul_wars_tut_soul_strong_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.npc_attack_type"="category.attacktype_slash"
@@ -17319,6 +17857,7 @@ inherit = "npc.soul_wars_tut_soul_strong_1"
 id = "npc.soul_wars_tut_soul_strong_2"
 inherit = "npc.soul_wars_tut_soul_strong_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.npc_attack_type"="category.attacktype_slash"
@@ -17335,6 +17874,7 @@ inherit = "npc.soul_wars_wolf"
 id = "npc.soul_wars_soul_weak_1"
 inherit = "npc.soul_wars_soul_weak_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.npc_attack_type"="category.attacktype_slash"
@@ -17343,6 +17883,7 @@ inherit = "npc.soul_wars_soul_weak_1"
 id = "npc.soul_wars_soul_weak_2"
 inherit = "npc.soul_wars_soul_weak_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.npc_attack_type"="category.attacktype_slash"
@@ -17351,6 +17892,7 @@ inherit = "npc.soul_wars_soul_weak_2"
 id = "npc.soul_wars_soul_strong_1"
 inherit = "npc.soul_wars_soul_strong_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.npc_attack_type"="category.attacktype_slash"
@@ -17359,6 +17901,7 @@ inherit = "npc.soul_wars_soul_strong_1"
 id = "npc.soul_wars_soul_strong_2"
 inherit = "npc.soul_wars_soul_strong_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.npc_attack_type"="category.attacktype_slash"
@@ -17375,6 +17918,7 @@ inherit = "npc.sw_bird_blue"
 id = "npc.sw_tower_ghost1"
 inherit = "npc.sw_tower_ghost1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -17385,6 +17929,7 @@ inherit = "npc.sw_tower_ghost1"
 id = "npc.sw_tower_ghost2"
 inherit = "npc.sw_tower_ghost2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.ghost_update_normal_attack"
@@ -17395,6 +17940,7 @@ inherit = "npc.sw_tower_ghost2"
 id = "npc.shade_level6"
 inherit = "npc.shade_level6"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
 
@@ -17462,6 +18008,7 @@ id = "npc.skeleton_armed_shortrange"
 inherit = "npc.skeleton_armed_shortrange"
 respawnRate = 60
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -17473,6 +18020,7 @@ id = "npc.skeleton_armed2_shortrange"
 inherit = "npc.skeleton_armed2_shortrange"
 respawnRate = 60
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -17484,6 +18032,7 @@ id = "npc.skeleton_armed3_shortrange"
 inherit = "npc.skeleton_armed3_shortrange"
 respawnRate = 60
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_sword"
@@ -17495,6 +18044,7 @@ id = "npc.skeleton_armed4_shortrange"
 inherit = "npc.skeleton_armed4_shortrange"
 respawnRate = 60
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_sword"
@@ -17506,6 +18056,7 @@ id = "npc.skeleton_armed5_shortrange"
 inherit = "npc.skeleton_armed5_shortrange"
 respawnRate = 60
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
@@ -17845,6 +18396,18 @@ inherit = "npc.nylocas_boss_ranged_hard"
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=15
 "param.npc_attack_type"="category.attacktype_stab"
+
+[[npc]]
+id = "npc.tob_bloat_story"
+inherit = "npc.tob_bloat_story"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.tob_bloat_hard"
+inherit = "npc.tob_bloat_hard"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.maiden_elemental_story"
@@ -18437,8 +19000,15 @@ inherit = "npc.arena_scorpion_cutscene"
 id = "npc.vetion_hellhound_jnr_singles"
 inherit = "npc.vetion_hellhound_jnr_singles"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=30
+
+[[npc]]
+id = "npc.vetion_hellhound_snr_singles"
+inherit = "npc.vetion_hellhound_snr_singles"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.osb10_toa_warden_tumeken_phase1_cutscene"
@@ -19363,6 +19933,7 @@ inherit = "npc.green_dragon_myth_guild_2"
 id = "npc.wildy_zombie_pirate_1"
 inherit = "npc.wildy_zombie_pirate_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -19370,6 +19941,7 @@ inherit = "npc.wildy_zombie_pirate_1"
 id = "npc.wildy_zombie_pirate_2"
 inherit = "npc.wildy_zombie_pirate_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -19378,6 +19950,7 @@ id = "npc.wildy_zombie_pirate_3"
 inherit = "npc.wildy_zombie_pirate_3"
 respawnRate = 27
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -19385,6 +19958,7 @@ respawnRate = 27
 id = "npc.wildy_zombie_pirate_4"
 inherit = "npc.wildy_zombie_pirate_4"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -19393,6 +19967,7 @@ id = "npc.wildy_zombie_pirate_5"
 inherit = "npc.wildy_zombie_pirate_5"
 respawnRate = 27
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=50
 
@@ -19699,6 +20274,24 @@ inherit = "npc.coa_scarab"
 "param.death_anim"="seq.mom2_scarab_death"
 
 [[npc]]
+id = "npc.coa_arrav_combat"
+inherit = "npc.coa_arrav_combat"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.coa_armoured_zombie_arrav_1"
+inherit = "npc.coa_armoured_zombie_arrav_1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.coa_armoured_zombie_arrav_2"
+inherit = "npc.coa_armoured_zombie_arrav_2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
 id = "npc.black_dragon_echokbd"
 inherit = "npc.black_dragon_echokbd"
 [npc.params]
@@ -19799,6 +20392,7 @@ inherit = "npc.giant_rockcrab_crypt_of_tonali"
 id = "npc.crypt_of_tonali_skeleton_1"
 inherit = "npc.crypt_of_tonali_skeleton_1"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=35
 
@@ -19806,6 +20400,7 @@ inherit = "npc.crypt_of_tonali_skeleton_1"
 id = "npc.crypt_of_tonali_skeleton_2"
 inherit = "npc.crypt_of_tonali_skeleton_2"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=35
 
@@ -19813,6 +20408,7 @@ inherit = "npc.crypt_of_tonali_skeleton_2"
 id = "npc.crypt_of_tonali_skeleton_3"
 inherit = "npc.crypt_of_tonali_skeleton_3"
 [npc.params]
+"param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=35
 
@@ -20742,9 +21338,46 @@ inherit = "npc.vampyre_snail"
 "param.elemental_weakness_percent"=5
 
 [[npc]]
+id = "npc.rag3_shade"
+inherit = "npc.rag3_shade"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.graveyard_fremennik_captains_minions_1"
+inherit = "npc.graveyard_fremennik_captains_minions_1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.graveyard_fremennik_captains_minions_2"
+inherit = "npc.graveyard_fremennik_captains_minions_2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.graveyard_fremennik_captains_minions_3"
+inherit = "npc.graveyard_fremennik_captains_minions_3"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.graveyard_fremennik_captains_minions_4"
+inherit = "npc.graveyard_fremennik_captains_minions_4"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.graveyard_fremennik_captains_minions_volf"
+inherit = "npc.graveyard_fremennik_captains_minions_volf"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
 id = "npc.barrows_skeleton_unarmed"
 inherit = "npc.barrows_skeleton_unarmed"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -20754,6 +21387,7 @@ inherit = "npc.barrows_skeleton_unarmed"
 id = "npc.barrows_skeleton_unarmed2"
 inherit = "npc.barrows_skeleton_unarmed2"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -20763,6 +21397,7 @@ inherit = "npc.barrows_skeleton_unarmed2"
 id = "npc.barrows_skeleton_armed"
 inherit = "npc.barrows_skeleton_armed"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_sword"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -20772,6 +21407,7 @@ inherit = "npc.barrows_skeleton_armed"
 id = "npc.barrows_skeleton_armed2"
 inherit = "npc.barrows_skeleton_armed2"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_sword"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -20970,6 +21606,12 @@ inherit = "npc.cata_boss_altar_open_w"
 "param.demon"=1
 
 [[npc]]
+id = "npc.cata_boss_ankou"
+inherit = "npc.cata_boss_ankou"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
 id = "npc.nzone_grandtree_blackdemon_hard"
 inherit = "npc.nzone_grandtree_blackdemon_hard"
 [npc.params]
@@ -21109,6 +21751,24 @@ id = "npc.raids_icedemon_combat"
 inherit = "npc.raids_icedemon_combat"
 [npc.params]
 "param.demon"=1
+
+[[npc]]
+id = "npc.raids_skeletonmystic_a"
+inherit = "npc.raids_skeletonmystic_a"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.raids_skeletonmystic_b"
+inherit = "npc.raids_skeletonmystic_b"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.raids_skeletonmystic_c"
+inherit = "npc.raids_skeletonmystic_c"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.raids_icedemon_noncombat"
@@ -21750,6 +22410,8 @@ respawnRate = 8
 id = "npc.shadeshadow_level1"
 inherit = "npc.shadeshadow_level1"
 respawnRate = 35
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.mort_afflicted_man"
@@ -21994,6 +22656,7 @@ id = "npc.ahoy_tortured_soul"
 inherit = "npc.ahoy_tortured_soul"
 respawnRate = 50
 [npc.params]
+"param.undead"=1
 "param.defend_anim"="seq.human_unarmed_def"
 
 [[npc]]
@@ -22350,6 +23013,7 @@ id = "npc.lotr_skeleton_lvl_25"
 inherit = "npc.lotr_skeleton_lvl_25"
 respawnRate = 50
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_sword"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -22359,6 +23023,7 @@ id = "npc.lotr_skeleton_lvl_22"
 inherit = "npc.lotr_skeleton_lvl_22"
 respawnRate = 50
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_sword"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -22368,6 +23033,7 @@ id = "npc.lotr_skeleton_lvl_13"
 inherit = "npc.lotr_skeleton_lvl_13"
 respawnRate = 50
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -22491,6 +23157,18 @@ attackRange = 10
 "param.deathanim_delay"=6
 
 [[npc]]
+id = "npc.nzone_ga_beast_hard"
+inherit = "npc.nzone_ga_beast_hard"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.nzone_ga_beast_normal"
+inherit = "npc.nzone_ga_beast_normal"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
 id = "npc.gim_boar"
 inherit = "npc.gim_boar"
 respawnRate = 25
@@ -22604,26 +23282,156 @@ respawnRate = 50
 id = "npc.dov_armoured_zombie_melee_1"
 inherit = "npc.dov_armoured_zombie_melee_1"
 respawnRate = 10
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.dov_armoured_zombie_melee_2"
 inherit = "npc.dov_armoured_zombie_melee_2"
 respawnRate = 10
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.dov_armoured_zombie_melee_3"
 inherit = "npc.dov_armoured_zombie_melee_3"
 respawnRate = 10
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.dov_armoured_zombie_melee_4"
 inherit = "npc.dov_armoured_zombie_melee_4"
 respawnRate = 10
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.dov_armoured_zombie_melee_5"
 inherit = "npc.dov_armoured_zombie_melee_5"
 respawnRate = 10
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_ranged_1"
+inherit = "npc.dov_armoured_zombie_ranged_1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_ranged_2"
+inherit = "npc.dov_armoured_zombie_ranged_2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_ranged_3"
+inherit = "npc.dov_armoured_zombie_ranged_3"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_ranged_4"
+inherit = "npc.dov_armoured_zombie_ranged_4"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_ranged_5"
+inherit = "npc.dov_armoured_zombie_ranged_5"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_melee_1"
+inherit = "npc.dov_armoured_zombie_varrock_melee_1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_melee_2"
+inherit = "npc.dov_armoured_zombie_varrock_melee_2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_melee_3"
+inherit = "npc.dov_armoured_zombie_varrock_melee_3"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_melee_4"
+inherit = "npc.dov_armoured_zombie_varrock_melee_4"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_melee_5"
+inherit = "npc.dov_armoured_zombie_varrock_melee_5"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_ranged_1"
+inherit = "npc.dov_armoured_zombie_varrock_ranged_1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_ranged_2"
+inherit = "npc.dov_armoured_zombie_varrock_ranged_2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_ranged_4"
+inherit = "npc.dov_armoured_zombie_varrock_ranged_4"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_ranged_5"
+inherit = "npc.dov_armoured_zombie_varrock_ranged_5"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_melee_1_huntplayer"
+inherit = "npc.dov_armoured_zombie_varrock_melee_1_huntplayer"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_melee_3_huntplayer"
+inherit = "npc.dov_armoured_zombie_varrock_melee_3_huntplayer"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_melee_4_huntplayer"
+inherit = "npc.dov_armoured_zombie_varrock_melee_4_huntplayer"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_ranged_2_huntplayer"
+inherit = "npc.dov_armoured_zombie_varrock_ranged_2_huntplayer"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_ranged_4_huntplayer"
+inherit = "npc.dov_armoured_zombie_varrock_ranged_4_huntplayer"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.dov_armoured_zombie_varrock_ranged_5_huntplayer"
+inherit = "npc.dov_armoured_zombie_varrock_ranged_5_huntplayer"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.elite_black_knight_1"
@@ -22690,10 +23498,35 @@ inherit = "npc.elite_dark_mage_2"
 respawnRate = 35
 
 [[npc]]
+id = "npc.wgs_skeleton_1"
+inherit = "npc.wgs_skeleton_1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.wgs_skeleton_2"
+inherit = "npc.wgs_skeleton_2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.wgs_skeleton_3"
+inherit = "npc.wgs_skeleton_3"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.wgs_skeleton_4"
+inherit = "npc.wgs_skeleton_4"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
 id = "npc.wildy_agility_skeleton_2"
 inherit = "npc.wildy_agility_skeleton_2"
 respawnRate = 15
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -22704,6 +23537,7 @@ id = "npc.wildy_agility_skeleton_4"
 inherit = "npc.wildy_agility_skeleton_4"
 respawnRate = 15
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_sword"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -22714,6 +23548,7 @@ id = "npc.wildy_agility_skeleton_1_longhunt"
 inherit = "npc.wildy_agility_skeleton_1_longhunt"
 respawnRate = 15
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -22724,6 +23559,7 @@ id = "npc.wildy_agility_skeleton_2_longhunt"
 inherit = "npc.wildy_agility_skeleton_2_longhunt"
 respawnRate = 15
 [npc.params]
+"param.undead"=1
 "param.npc_attack_type"="category.attacktype_slash"
 
 [[npc]]
@@ -22993,6 +23829,7 @@ id = "npc.lotr_mage_skeleton"
 inherit = "npc.lotr_mage_skeleton"
 attackRange = 10
 [npc.params]
+"param.undead"=1
 "param.death_anim"="seq.skeleton_update_death"
 "param.attack_anim"="seq.skeleton_update_mage_casting"
 "param.defend_anim"="seq.skeleton_update_defend"
@@ -23425,6 +24262,7 @@ inherit = "npc.death_white_knight"
 id = "npc.zqskeleton_unarmed2"
 inherit = "npc.zqskeleton_unarmed2"
 [npc.params]
+"param.undead"=1
 "param.death_anim"="seq.skeleton_update_death"
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
@@ -23667,6 +24505,7 @@ inherit = "npc.shayzien_soldier_m3"
 id = "npc.sos_death_skeleton_unarmed"
 inherit = "npc.sos_death_skeleton_unarmed"
 [npc.params]
+"param.undead"=1
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
 
@@ -23713,6 +24552,7 @@ attackRange = 7
 id = "npc.zqzombie_unarmed2"
 inherit = "npc.zqzombie_unarmed2"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.zombie_update_attack_normal"
 "param.defend_anim"="seq.zombie_update_defend_normal"
 "param.death_anim"="seq.zombie_update_death_normal"
@@ -23932,6 +24772,7 @@ inherit = "npc.hos_town_guard_04"
 id = "npc.ds2_skeleton_ranged"
 inherit = "npc.ds2_skeleton_ranged"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -23954,6 +24795,7 @@ inherit = "npc.shayzien_woman_1"
 id = "npc.zogre_skele"
 inherit = "npc.zogre_skele"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.ogre_attack"
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
@@ -23963,6 +24805,7 @@ inherit = "npc.zogre_skele"
 id = "npc.ds2_skeleton_magic"
 inherit = "npc.ds2_skeleton_magic"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -24014,6 +24857,7 @@ inherit = "npc.warrior_man"
 id = "npc.lotr_skeleton_miner1"
 inherit = "npc.lotr_skeleton_miner1"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -24022,6 +24866,7 @@ inherit = "npc.lotr_skeleton_miner1"
 id = "npc.ds2_skeleton_melee"
 inherit = "npc.ds2_skeleton_melee"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -24224,6 +25069,7 @@ inherit = "npc.fris_trollm_pc"
 id = "npc.sos_death_skeleton_unarmed4"
 inherit = "npc.sos_death_skeleton_unarmed4"
 [npc.params]
+"param.undead"=1
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
 
@@ -24231,6 +25077,7 @@ inherit = "npc.sos_death_skeleton_unarmed4"
 id = "npc.sos_death_skeleton_armed3"
 inherit = "npc.sos_death_skeleton_armed3"
 [npc.params]
+"param.undead"=1
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
 
@@ -24333,6 +25180,7 @@ inherit = "npc.zeah_pirate2"
 id = "npc.lotr_skeleton_lvl_45"
 inherit = "npc.lotr_skeleton_lvl_45"
 [npc.params]
+"param.undead"=1
 "param.death_anim"="seq.skeleton_update_death"
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
@@ -24418,6 +25266,7 @@ inherit = "npc.burgh_vampire_juve_4"
 id = "npc.sos_death_skeleton_unarmed3"
 inherit = "npc.sos_death_skeleton_unarmed3"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -24426,6 +25275,7 @@ inherit = "npc.sos_death_skeleton_unarmed3"
 id = "npc.sos_death_skeleton_armed2"
 inherit = "npc.sos_death_skeleton_armed2"
 [npc.params]
+"param.undead"=1
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
 
@@ -24468,6 +25318,7 @@ inherit = "npc.giantrat3"
 id = "npc.sos_death_skeleton_armed"
 inherit = "npc.sos_death_skeleton_armed"
 [npc.params]
+"param.undead"=1
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
 
@@ -24516,6 +25367,7 @@ inherit = "npc.fai_barbarian_goblin_armed_2"
 id = "npc.sos_death_skeleton_unarmed2"
 inherit = "npc.sos_death_skeleton_unarmed2"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -24662,6 +25514,7 @@ inherit = "npc.mcannonguard2"
 id = "npc.zqskeleton_unarmed"
 inherit = "npc.zqskeleton_unarmed"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -24801,6 +25654,7 @@ inherit = "npc.shayzien_soldier_m2"
 id = "npc.zqzombie_unarmed3"
 inherit = "npc.zqzombie_unarmed3"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.zombie_update_attack_normal"
 "param.defend_anim"="seq.zombie_update_defend_normal"
 "param.death_anim"="seq.zombie_update_death_normal"
@@ -25251,6 +26105,7 @@ inherit = "npc.sang_myq3_female_flying_ns_vyrewatch_4"
 id = "npc.brain_sawbones_2"
 inherit = "npc.brain_sawbones_2"
 [npc.params]
+"param.undead"=1
 "param.defend_anim"="seq.brain_sawbones_defend"
 "param.death_anim"="seq.brain_zombie_pirate_captain_death"
 
@@ -25440,6 +26295,12 @@ inherit = "npc.darkskinned_gnome"
 "param.deathanim_delay"=2
 
 [[npc]]
+id = "npc.shadeshadow_level6"
+inherit = "npc.shadeshadow_level6"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
 id = "npc.favour_guard_long_beard"
 inherit = "npc.favour_guard_long_beard"
 [npc.params]
@@ -25450,6 +26311,7 @@ inherit = "npc.favour_guard_long_beard"
 id = "npc.sword_skeleton_3b"
 inherit = "npc.sword_skeleton_3b"
 [npc.params]
+"param.undead"=1
 "param.defend_anim"="seq.skeleton_update_giant_defend"
 "param.attack_anim"="seq.skeleton_update_giant_attack"
 
@@ -25656,6 +26518,7 @@ inherit = "npc.w_ardoungecitizenlady4"
 id = "npc.zqzombie_unarmed"
 inherit = "npc.zqzombie_unarmed"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.zombie_update_attack_normal"
 "param.defend_anim"="seq.zombie_update_defend_normal"
 "param.death_anim"="seq.zombie_update_death_normal"
@@ -25704,6 +26567,7 @@ inherit = "npc.shadow_dog_wild"
 id = "npc.sword_skeleton_3"
 inherit = "npc.sword_skeleton_3"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_giant_attack"
 "param.defend_anim"="seq.skeleton_update_giant_defend"
 
@@ -25810,6 +26674,7 @@ inherit = "npc.battlefield_khazard_troop_spearmen"
 id = "npc.lotr_giant_skeleton"
 inherit = "npc.lotr_giant_skeleton"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_giant_attack"
 "param.defend_anim"="seq.skeleton_update_giant_defend"
 
@@ -25817,6 +26682,7 @@ inherit = "npc.lotr_giant_skeleton"
 id = "npc.lotr_skeleton_lvl_77"
 inherit = "npc.lotr_skeleton_lvl_77"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_sword"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -25899,6 +26765,7 @@ inherit = "npc.regicide_old_camp_guard"
 id = "npc.ga_beast"
 inherit = "npc.ga_beast"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.bear_headless_beast_attack"
 "param.defend_anim"="seq.bear_headless_beast_defend"
 "param.death_anim"="seq.bear_rework_death"
@@ -25973,6 +26840,7 @@ inherit = "npc.ardougne_guard_f_variant01"
 id = "npc.brain_sawbones_1"
 inherit = "npc.brain_sawbones_1"
 [npc.params]
+"param.undead"=1
 "param.defend_anim"="seq.brain_sawbones_defend"
 "param.death_anim"="seq.brain_zombie_pirate_captain_death"
 
@@ -26020,6 +26888,7 @@ inherit = "npc.ardougne_guard_f"
 id = "npc.lotr_skeleton_lvl_21"
 inherit = "npc.lotr_skeleton_lvl_21"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -26321,6 +27190,7 @@ inherit = "npc.canafis_man6"
 id = "npc.mm_skeleton"
 inherit = "npc.mm_skeleton"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_gorilla_attack"
 "param.npc_attack_type"="category.attacktype_slash"
 
@@ -26553,6 +27423,36 @@ inherit = "npc.pog_mutated_terrorbird_boss_3"
 "param.death_anim"="seq.pog_mutant_terror_bird_death"
 
 [[npc]]
+id = "npc.league_superior_crawling_hand"
+inherit = "npc.league_superior_crawling_hand"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.league_superior_banshee"
+inherit = "npc.league_superior_banshee"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.league_superior_kourend_banshee"
+inherit = "npc.league_superior_kourend_banshee"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.league_superior_abberant_spectre"
+inherit = "npc.league_superior_abberant_spectre"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.league_superior_kourend_spectre"
+inherit = "npc.league_superior_kourend_spectre"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
 id = "npc.superior_aquanite_nolure"
 inherit = "npc.superior_aquanite_nolure"
 [npc.params]
@@ -26733,6 +27633,7 @@ inherit = "npc.wilderness_rogue"
 id = "npc.wildy_agility_skeleton_1"
 inherit = "npc.wildy_agility_skeleton_1"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -26741,6 +27642,7 @@ inherit = "npc.wildy_agility_skeleton_1"
 id = "npc.wildy_agility_skeleton_3"
 inherit = "npc.wildy_agility_skeleton_3"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_sword"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -26749,6 +27651,7 @@ inherit = "npc.wildy_agility_skeleton_3"
 id = "npc.wildy_agility_skeleton_5"
 inherit = "npc.wildy_agility_skeleton_5"
 [npc.params]
+"param.undead"=1
 "param.attack_anim"="seq.skeleton_update_attack_weapon"
 "param.defend_anim"="seq.skeleton_update_defend"
 "param.death_anim"="seq.skeleton_update_death"
@@ -27236,6 +28139,66 @@ inherit = "npc.blue_dragon_tapoyauik_2"
 "param.defend_anim"="seq.dragon_block"
 "param.attack_anim"="seq.dragon_attack"
 "param.npc_attack_type"="category.attacktype_slash"
+
+[[npc]]
+id = "npc.coa_armoured_zombie_melee_1"
+inherit = "npc.coa_armoured_zombie_melee_1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.coa_armoured_zombie_melee_2"
+inherit = "npc.coa_armoured_zombie_melee_2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.coa_armoured_zombie_melee_3"
+inherit = "npc.coa_armoured_zombie_melee_3"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.coa_armoured_zombie_melee_4"
+inherit = "npc.coa_armoured_zombie_melee_4"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.coa_armoured_zombie_melee_5"
+inherit = "npc.coa_armoured_zombie_melee_5"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.coa_armoured_zombie_ranged_1"
+inherit = "npc.coa_armoured_zombie_ranged_1"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.coa_armoured_zombie_ranged_2"
+inherit = "npc.coa_armoured_zombie_ranged_2"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.coa_armoured_zombie_ranged_3"
+inherit = "npc.coa_armoured_zombie_ranged_3"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.coa_armoured_zombie_ranged_4"
+inherit = "npc.coa_armoured_zombie_ranged_4"
+[npc.params]
+"param.undead"=1
+
+[[npc]]
+id = "npc.coa_armoured_zombie_ranged_5"
+inherit = "npc.coa_armoured_zombie_ranged_5"
+[npc.params]
+"param.undead"=1
 
 [[npc]]
 id = "npc.brutal_blue_dragon_tapoyauik"

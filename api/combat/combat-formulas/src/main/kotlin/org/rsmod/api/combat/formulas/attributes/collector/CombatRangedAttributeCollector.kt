@@ -72,9 +72,9 @@ public class CombatRangedAttributeCollector {
         val amulet = player.front
         if (amulet.isType("obj.wild_cave_amulet")) {
             attributes += CombatRangedAttributes.AmuletOfAvarice
-        } else if (amulet.isType("obj.nzone_salve_amulet_e")) {
+        } else if (EquipmentChecks.isSalveAmuletEi(amulet)) {
             attributes += CombatRangedAttributes.SalveAmuletEi
-        } else if (amulet.isType("obj.nzone_salve_amulet")) {
+        } else if (EquipmentChecks.isSalveAmuletI(amulet)) {
             attributes += CombatRangedAttributes.SalveAmuletI
         }
 
