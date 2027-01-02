@@ -11,6 +11,7 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.forcedWalk
+import org.rsmod.api.player.vars.varMoveSpeed
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
@@ -25,6 +26,7 @@ import org.rsmod.content.quest.util.swingThrough
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
@@ -74,7 +76,11 @@ constructor(
                 "remains..."
         )
         if (coords != near) {
-            forcedWalk(listOf(CoordGrid(coords.x, near.z, near.level), near), 2)
+            player.cachedMoveSpeed = MoveSpeed.Walk
+            forcedWalk(CoordGrid(coords.x, near.z, near.level), 1)
+            player.cachedMoveSpeed = player.varMoveSpeed
+            forcedWalk(near, 1)
+            faceLoc(wall)
             delay(1)
         }
         anim("seq.human_walk_crumbledwall", delay = CLIMB_START)
