@@ -109,7 +109,8 @@ constructor(
 
         if (!handling.safe) {
             val emptied = storageHooks.flatMap { it.empty(player, context.isPvpDeath) }
-            val result = drops.withLost(drops.selectDrops(player, context, handling), emptied)
+            val selected = drops.selectDrops(player, context, handling, storageHooks)
+            val result = drops.withLost(selected, emptied)
             drops.applyDrops(player, result, handling, deathCoords)
             drops.spawnRemains(deathCoords, handling)
         }
