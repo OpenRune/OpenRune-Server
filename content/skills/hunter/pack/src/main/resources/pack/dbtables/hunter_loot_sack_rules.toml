@@ -1,0 +1,16 @@
+[[dbtable.hunter_loot_sack_rules]]
+isServerOnly = true
+
+[columns]
+enhanced_milestone = "INT"
+perfected_milestone = "INT"
+unique_rate = "INT"
+pet_rate = "INT"
+pet_rate_max_xp = "INT"
+
+[[dbrow.hunter_loot_sack_rules]]
+enhanced_milestone = 100
+perfected_milestone = 250
+unique_rate = 50
+pet_rate = 1000
+pet_rate_max_xp = 67

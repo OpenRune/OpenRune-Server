@@ -10,6 +10,7 @@ dependencies {
     implementation(projects.api.repo)
     implementation(projects.api.weapons)
 
+    integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.objCharges)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.repo)

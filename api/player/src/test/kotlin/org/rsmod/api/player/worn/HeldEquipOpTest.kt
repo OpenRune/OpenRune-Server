@@ -24,13 +24,14 @@ import org.rsmod.game.entity.player.PlayerEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
 class HeldEquipOpTest {
     @Test
     fun `equip standard obj into empty wearpos`() = withPlayerInit {
-        inv[4] = InvObj("obj.rune_axe")
+        inv.set(4, InvObj("obj.rune_axe"))
 
         setMaxLevels(this)
 
@@ -45,7 +46,7 @@ class HeldEquipOpTest {
     @Test
     fun `equip standard obj into occupied wearpos`() = withPlayerInit {
         righthand = InvObj("obj.crystal_axe", vars = 32)
-        inv[4] = InvObj("obj.rune_axe")
+        inv.set(4, InvObj("obj.rune_axe"))
 
         setMaxLevels(this)
 
@@ -61,8 +62,8 @@ class HeldEquipOpTest {
     @Test
     fun `equip standard obj into occupied wearpos and full inv`() = withPlayerInit {
         righthand = InvObj("obj.crystal_axe", vars = 32)
-        repeat(inv.size) { inv[it] = InvObj("obj.beer") }
-        inv[4] = InvObj("obj.rune_axe")
+        repeat(inv.size) { inv.set(it, InvObj("obj.beer"))}
+        inv.set(4, InvObj("obj.rune_axe"))
 
         setMaxLevels(this)
 
@@ -79,7 +80,7 @@ class HeldEquipOpTest {
     fun `equip stackable obj into occupied wearpos`() = withPlayerInit {
         val arrows = InvObj("obj.rune_arrow", count = 50)
         quiver = arrows
-        inv[4] = arrows
+        inv.set(4, arrows)
 
         setMaxLevels(this)
 
@@ -99,7 +100,7 @@ class HeldEquipOpTest {
     @Test
     fun `equip overflowing stackable obj into occupied wearpos`() = withPlayerInit {
         quiver = InvObj("obj.rune_arrow", count = Int.MAX_VALUE - 5)
-        inv[4] = InvObj("obj.rune_arrow", count = 10)
+        inv.set(4, InvObj("obj.rune_arrow", count = 10))
 
         setMaxLevels(this)
 
@@ -115,7 +116,7 @@ class HeldEquipOpTest {
     @Test
     fun `equip stackable obj into fully occupied wearpos`() = withPlayerInit {
         quiver = InvObj("obj.rune_arrow", count = Int.MAX_VALUE)
-        inv[4] = InvObj("obj.rune_arrow", count = 10)
+        inv.set(4, InvObj("obj.rune_arrow", count = 10))
 
         setMaxLevels(this)
 
@@ -130,7 +131,7 @@ class HeldEquipOpTest {
     fun `swap stackable obj with fully occupied wearpos`() = withPlayerInit {
         val arrows = InvObj("obj.rune_arrow", count = Int.MAX_VALUE)
         quiver = arrows
-        inv[4] = InvObj("obj.adamant_arrow", count = Int.MAX_VALUE)
+        inv.set(4, InvObj("obj.adamant_arrow", count = Int.MAX_VALUE))
 
         setMaxLevels(this)
 
@@ -156,8 +157,8 @@ class HeldEquipOpTest {
     @Test
     fun `fail swap stackable obj with fully occupied wearpos`() = withPlayerInit {
         quiver = InvObj("obj.rune_arrow", count = Int.MAX_VALUE)
-        inv[3] = InvObj("obj.rune_arrow", count = 50)
-        inv[4] = InvObj("obj.adamant_arrow", count = Int.MAX_VALUE)
+        inv.set(3, InvObj("obj.rune_arrow", count = 50))
+        inv.set(4, InvObj("obj.adamant_arrow", count = Int.MAX_VALUE))
 
         setMaxLevels(this)
 
@@ -173,7 +174,7 @@ class HeldEquipOpTest {
     fun `equip two-handed obj into occupied left and right hand`() = withPlayerInit {
         righthand = InvObj("obj.abyssal_whip")
         lefthand = InvObj("obj.crystal_shield", vars = 24)
-        inv[4] = InvObj("obj.dragon_claws")
+        inv.set(4, InvObj("obj.dragon_claws"))
 
         setMaxLevels(this)
 
@@ -191,8 +192,8 @@ class HeldEquipOpTest {
     fun `equip two-handed obj into occupied left and right hand with full inv`() = withPlayerInit {
         righthand = InvObj("obj.abyssal_whip")
         lefthand = InvObj("obj.crystal_shield", vars = 24)
-        repeat(inv.size) { inv[it] = InvObj("obj.beer") }
-        inv[4] = InvObj("obj.dragon_claws")
+        repeat(inv.size) { inv.set(it, InvObj("obj.beer"))}
+        inv.set(4, InvObj("obj.dragon_claws"))
 
         setMaxLevels(this)
 
@@ -208,9 +209,9 @@ class HeldEquipOpTest {
     fun `equip two-handed obj into occupied left and right hand with 1 inv space`() = withPlayerInit {
         righthand = InvObj("obj.abyssal_whip")
         lefthand = InvObj("obj.crystal_shield", vars = 24)
-        repeat(inv.size) { inv[it] = InvObj("obj.beer") }
-        inv[4] = InvObj("obj.dragon_claws")
-        inv[3] = null
+        repeat(inv.size) { inv.set(it, InvObj("obj.beer"))}
+        inv.set(4, InvObj("obj.dragon_claws"))
+        inv.set(3, null)
 
         setMaxLevels(this)
 

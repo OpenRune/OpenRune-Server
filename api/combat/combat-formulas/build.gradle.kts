@@ -25,5 +25,6 @@ dependencies {
     implementation(projects.engine.plugin)
     integrationImplementation(projects.api.combat.combatCommons)
     integrationImplementation(projects.api.combat.combatWeapon)
+    integrationImplementation(projects.api.invtx)
     testImplementation(projects.engine.annotations)
 }

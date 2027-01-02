@@ -20,6 +20,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 class PoweredStaffCharging
 @Inject
@@ -215,7 +216,7 @@ constructor(private val charges: ObjChargeManager, private val objRepo: ObjRepos
 
         val refunded =
             if (fullUncharged != null) {
-                inventory[invSlot] = InvObj(fullUncharged)
+                inventory.set(invSlot, InvObj(fullUncharged))
                 type.maxCharges
             } else {
                 charges.removeAllCharges(inventory, invSlot, varobj)

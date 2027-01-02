@@ -7,6 +7,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(projects.api.invtx)
     implementation(projects.api.objCharges)
     implementation(projects.api.player)
     implementation(projects.engine.game)

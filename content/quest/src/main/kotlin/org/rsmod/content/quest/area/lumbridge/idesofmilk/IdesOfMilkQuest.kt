@@ -5,6 +5,7 @@ import org.rsmod.api.config.refs.done.hitmark_groups
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.ironman.isAnyIronman
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.random.GameRandom
@@ -798,6 +799,7 @@ constructor(private val npcRepo: NpcRepository, private val random: GameRandom) 
             return
         }
         player.lampUsed = true
+        TrainingXpSource.note(player, "lamp")
         statAdvance(stat.first, LAMP_XP)
         soundSynth("synth.found_gem")
         mesbox(

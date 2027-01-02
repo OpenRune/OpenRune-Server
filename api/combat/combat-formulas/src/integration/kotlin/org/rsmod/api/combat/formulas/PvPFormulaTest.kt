@@ -31,6 +31,7 @@ import org.rsmod.api.testing.params.testArgsOfSingleParam
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 class PvPFormulaTest {
     @TestWithArgs(MatchupProvider::class)
@@ -498,17 +499,17 @@ class PvPFormulaTest {
         player.setCurrentLevel("stat.magic", matchup.magicLvl)
         player.setCurrentLevel("stat.hitpoints", matchup.hitpoints)
 
-        player.worn[Wearpos.Hat.slot] = matchup.helm?.let(::InvObj)
-        player.worn[Wearpos.Back.slot] = matchup.cape?.let(::InvObj)
-        player.worn[Wearpos.Front.slot] = matchup.amulet?.let(::InvObj)
-        player.worn[Wearpos.Quiver.slot] = matchup.ammo?.let(::InvObj)
-        player.worn[Wearpos.RightHand.slot] = matchup.weapon?.let(::InvObj)
-        player.worn[Wearpos.Torso.slot] = matchup.body?.let(::InvObj)
-        player.worn[Wearpos.LeftHand.slot] = matchup.shield?.let(::InvObj)
-        player.worn[Wearpos.Legs.slot] = matchup.legs?.let(::InvObj)
-        player.worn[Wearpos.Hands.slot] = matchup.gloves?.let(::InvObj)
-        player.worn[Wearpos.Feet.slot] = matchup.feet?.let(::InvObj)
-        player.worn[Wearpos.Ring.slot] = matchup.ring?.let(::InvObj)
+        player.worn.set(Wearpos.Hat.slot, matchup.helm?.let(::InvObj))
+        player.worn.set(Wearpos.Back.slot, matchup.cape?.let(::InvObj))
+        player.worn.set(Wearpos.Front.slot, matchup.amulet?.let(::InvObj))
+        player.worn.set(Wearpos.Quiver.slot, matchup.ammo?.let(::InvObj))
+        player.worn.set(Wearpos.RightHand.slot, matchup.weapon?.let(::InvObj))
+        player.worn.set(Wearpos.Torso.slot, matchup.body?.let(::InvObj))
+        player.worn.set(Wearpos.LeftHand.slot, matchup.shield?.let(::InvObj))
+        player.worn.set(Wearpos.Legs.slot, matchup.legs?.let(::InvObj))
+        player.worn.set(Wearpos.Hands.slot, matchup.gloves?.let(::InvObj))
+        player.worn.set(Wearpos.Feet.slot, matchup.feet?.let(::InvObj))
+        player.worn.set(Wearpos.Ring.slot, matchup.ring?.let(::InvObj))
 
         for ((varbit, value) in matchup.vars) {
             VarPlayerIntMapSetter.set(player, varbit, value)

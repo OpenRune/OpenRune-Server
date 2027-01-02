@@ -10,6 +10,7 @@ import org.rsmod.api.config.refs.done.hitmark_groups
 import org.rsmod.api.death.PvPPlayerHitHook
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
@@ -117,6 +118,7 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
             return
         }
 
+        TrainingXpSource.note(player, "spell:${magicSpell.obj.internalName}")
         statAdvance("stat.magic", magicSpell.castXp)
         anim(Corruption.CAST_ANIM)
         spotanim(spell.spotanim)
@@ -163,6 +165,11 @@ internal fun Player.clearCorruption() {
     corruptionTargetIterations = 0
     corruptionBaseDrain = 0
     corruptionFast = false
+}
+
+public fun Player.cureCorruption() {
+    clearCorruption()
+    clearTimer(Corruption.TIMER)
 }
 
 public class CorruptionStrike

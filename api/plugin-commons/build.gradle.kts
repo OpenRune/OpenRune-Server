@@ -6,6 +6,7 @@ dependencies {
     api(libs.guice)
     api(libs.kotlin.inline.logger)
     runtimeOnly(libs.logback.classic)
+    api(projects.api.analytics)
     api(projects.api.areaChecker)
     api(projects.api.cache)
     api(projects.api.cheat)

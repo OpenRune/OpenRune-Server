@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.invtx.set
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.game.inv.InvObj
 
@@ -34,9 +35,9 @@ class RunePouchScriptTest {
     fun GameTestState.`store and withdraw move runes without losing any`() =
         runInjectedGameTest(RunePouchScript::class, null, RunePouchScript::class) { script ->
             player.clearInv()
-            player.inv[0] = InvObj("obj.bh_rune_pouch".asRSCM(RSCMType.OBJ), 1)
-            player.inv[1] = InvObj("obj.airrune".asRSCM(RSCMType.OBJ), 100)
-            player.inv[2] = InvObj("obj.firerune".asRSCM(RSCMType.OBJ), 20)
+            player.inv.set(0, InvObj("obj.bh_rune_pouch".asRSCM(RSCMType.OBJ), 1))
+            player.inv.set(1, InvObj("obj.airrune".asRSCM(RSCMType.OBJ), 100))
+            player.inv.set(2, InvObj("obj.firerune".asRSCM(RSCMType.OBJ), 20))
             with(script) {
                 player.withProtectedAccess {
                     assertEquals(30, store("obj.airrune", 30))
@@ -66,10 +67,10 @@ class RunePouchScriptTest {
     fun GameTestState.`a regular pouch holds three rune types up to 16000 each`() =
         runInjectedGameTest(RunePouchScript::class, null, RunePouchScript::class) { script ->
             player.clearInv()
-            player.inv[0] = InvObj("obj.bh_rune_pouch".asRSCM(RSCMType.OBJ), 1)
+            player.inv.set(0, InvObj("obj.bh_rune_pouch".asRSCM(RSCMType.OBJ), 1))
             val runes = listOf("obj.airrune", "obj.waterrune", "obj.earthrune", "obj.firerune")
             runes.forEachIndexed { i, rune ->
-                player.inv[i + 1] = InvObj(rune.asRSCM(RSCMType.OBJ), 20_000)
+                player.inv.set(i + 1, InvObj(rune.asRSCM(RSCMType.OBJ), 20_000))
             }
             with(script) {
                 player.withProtectedAccess {
@@ -89,11 +90,11 @@ class RunePouchScriptTest {
     fun GameTestState.`withdrawing into a full inventory keeps the runes in the pouch`() =
         runInjectedGameTest(RunePouchScript::class, null, RunePouchScript::class) { script ->
             player.clearInv()
-            player.inv[0] = InvObj("obj.divine_rune_pouch".asRSCM(RSCMType.OBJ), 1)
-            player.inv[1] = InvObj("obj.lawrune".asRSCM(RSCMType.OBJ), 50)
+            player.inv.set(0, InvObj("obj.divine_rune_pouch".asRSCM(RSCMType.OBJ), 1))
+            player.inv.set(1, InvObj("obj.lawrune".asRSCM(RSCMType.OBJ), 50))
             with(script) { player.withProtectedAccess { store("obj.lawrune", 50) } }
             for (slot in 1 until player.inv.size) {
-                player.inv[slot] = InvObj("obj.bronze_dagger".asRSCM(RSCMType.OBJ), 1)
+                player.inv.set(slot, InvObj("obj.bronze_dagger".asRSCM(RSCMType.OBJ), 1))
             }
             with(script) { player.withProtectedAccess { assertEquals(0, withdraw(0, 50)) } }
             assertEquals(50, RunePouch.storedAmount(player, "obj.lawrune"))

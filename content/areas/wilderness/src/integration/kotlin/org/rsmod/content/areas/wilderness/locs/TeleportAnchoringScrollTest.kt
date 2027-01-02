@@ -19,6 +19,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class TeleportAnchoringScrollTest {
@@ -27,8 +28,8 @@ class TeleportAnchoringScrollTest {
         withScrollScript { accounts ->
             val reader = player
             reader.fillInv(InvObj("obj.bones"))
-            reader.inv[0] = InvObj(SCROLL)
-            reader.inv[1] = InvObj(SCROLL)
+            reader.inv.set(0, InvObj(SCROLL))
+            reader.inv.set(1, InvObj(SCROLL))
             openConfirmation()
             resume(OPTIONS, 1)
             assertTrue(reader.ui.containsModal("interface.objectbox"))
@@ -43,7 +44,7 @@ class TeleportAnchoringScrollTest {
                 uuid = uuid,
             )
             assertEquals(1, restored.vars[UNLOCK])
-            restored.inv[1] = InvObj(SCROLL)
+            restored.inv.set(1, InvObj(SCROLL))
             restored.withProtectedAccess { opHeld1(1) }
             assertTrue(restored.ui.containsModal("interface.objectbox"))
             resume(OBJECTBOX, 0, restored)
@@ -54,9 +55,9 @@ class TeleportAnchoringScrollTest {
     @Test
     fun GameTestState.`confirming after the scroll disappears cannot grant the unlock`() =
         withScrollScript {
-            player.inv[0] = InvObj(SCROLL)
+            player.inv.set(0, InvObj(SCROLL))
             openConfirmation()
-            player.inv[0] = null
+            player.inv.set(0, null)
             resume(OPTIONS, 1)
             assertFalse(player.ui.containsModal("interface.objectbox"))
             assertEquals(0, player.vars[UNLOCK])
@@ -65,7 +66,7 @@ class TeleportAnchoringScrollTest {
     @Test
     fun GameTestState.`cancel or close before confirmation keeps the scroll unused`() =
         withScrollScript {
-            player.inv[0] = InvObj(SCROLL)
+            player.inv.set(0, InvObj(SCROLL))
             openConfirmation()
             resume(OPTIONS, 2)
             assertEquals(1, player.inv.count(SCROLL))

@@ -10,6 +10,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.inv.storage.VirtualStorageMutationListener
+import org.rsmod.api.inv.storage.VirtualStorageTracking
+import org.rsmod.api.invtx.set
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
@@ -48,8 +51,8 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `depositing potions stores every dose and one vial per potion`() {
         val player = newPlayer()
-        for (slot in 0 until 3) player.inv[slot] = InvObj(AGILITY_4, 1)
-        player.inv[3] = InvObj(AGILITY_2, 1)
+        for (slot in 0 until 3) player.inv.set(slot, InvObj(AGILITY_4, 1))
+        player.inv.set(3, InvObj(AGILITY_2, 1))
         assertTrue(player.storePotion(store, player.inv, 0, Int.MAX_VALUE))
         assertTrue(player.storePotion(store, player.inv, 3, 1))
         assertEquals(0, player.heldDoses())
@@ -61,7 +64,7 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `potions in locked slots are neither stored nor lost`() {
         val player = newPlayer()
-        for (slot in 0 until 4) player.inv[slot] = InvObj(AGILITY_4, 1)
+        for (slot in 0 until 4) player.inv.set(slot, InvObj(AGILITY_4, 1))
         val locked = setOf(0, 2)
         assertFalse(player.storePotion(store, player.inv, 0, 1, locked))
         assertTrue(player.storePotion(store, player.inv, 1, Int.MAX_VALUE, locked))
@@ -76,7 +79,7 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `noted potions are stored by count`() {
         val player = newPlayer()
-        player.inv[0] = InvObj("obj.cert_4dose1agility", 25)
+        player.inv.set(0, InvObj("obj.cert_4dose1agility", 25))
         assertTrue(player.storePotion(store, player.inv, 0, 10))
         assertEquals(15, player.inv.count("obj.cert_4dose1agility"))
         assertEquals(40, player.doses(agility))
@@ -87,7 +90,7 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
     fun `a deposit that would overflow the doses is refused and keeps the potion`() {
         val player = newPlayer()
         VarPlayerIntMapSetter.set(player, agility.doses, Int.MAX_VALUE - 3)
-        player.inv[0] = InvObj(AGILITY_4, 1)
+        player.inv.set(0, InvObj(AGILITY_4, 1))
         assertFalse(player.storePotion(store, player.inv, 0, 1))
         assertEquals(1, player.inv.count(AGILITY_4))
         assertEquals(Int.MAX_VALUE - 3, player.doses(agility))
@@ -97,8 +100,8 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `empty vials are stored as vials only`() {
         val player = newPlayer()
-        player.inv[0] = InvObj(PotionStore.VIAL, 1)
-        player.inv[1] = InvObj(PotionStore.VIAL, 1)
+        player.inv.set(0, InvObj(PotionStore.VIAL, 1))
+        player.inv.set(1, InvObj(PotionStore.VIAL, 1))
         assertTrue(player.storePotion(store, player.inv, 0, Int.MAX_VALUE))
         assertEquals(0, player.inv.count(PotionStore.VIAL))
         assertEquals(2, player.storedVials())
@@ -107,7 +110,7 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `items that are not storable are left for the bank`() {
         val player = newPlayer()
-        player.inv[0] = InvObj("obj.spade", 1)
+        player.inv.set(0, InvObj("obj.spade", 1))
         assertFalse(player.storePotion(store, player.inv, 0, 1))
         assertEquals(1, player.inv.count("obj.spade"))
     }
@@ -116,7 +119,7 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
     fun `withdrawing without vials takes nothing`() {
         val player = newPlayer()
         VarPlayerIntMapSetter.set(player, agility.doses, 8)
-        assertEquals(WithdrawResult.NoVials, player.withdrawPotion(agility, 2))
+        assertEquals(WithdrawResult.NoVials, player.withdrawPotion(store, agility, 2))
         assertEquals(8, player.doses(agility))
         assertEquals(0, player.heldDoses())
     }
@@ -124,13 +127,13 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `withdrawing decants to the vial size and finishes with a smaller potion`() {
         val player = newPlayer()
-        player.inv[0] = InvObj(AGILITY_4, 1)
-        player.inv[1] = InvObj(AGILITY_3, 1)
-        player.inv[2] = InvObj(AGILITY_4, 1)
+        player.inv.set(0, InvObj(AGILITY_4, 1))
+        player.inv.set(1, InvObj(AGILITY_3, 1))
+        player.inv.set(2, InvObj(AGILITY_4, 1))
         player.depositAll(AGILITY_4)
         player.depositAll(AGILITY_3)
         assertEquals(11, player.doses(agility))
-        assertEquals(WithdrawResult.Withdrawn, player.withdrawPotion(agility, Int.MAX_VALUE))
+        assertEquals(WithdrawResult.Withdrawn, player.withdrawPotion(store, agility, Int.MAX_VALUE))
         assertEquals(2, player.inv.count(AGILITY_4))
         assertEquals(1, player.inv.count(AGILITY_3))
         assertEquals(0, player.doses(agility))
@@ -143,7 +146,7 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
         VarPlayerIntMapSetter.set(player, agility.doses, 40)
         player.setVialSize(agility, 4)
         player.setVials(3)
-        assertEquals(WithdrawResult.Withdrawn, player.withdrawPotion(agility, 10))
+        assertEquals(WithdrawResult.Withdrawn, player.withdrawPotion(store, agility, 10))
         assertEquals(3, player.inv.count(AGILITY_4))
         assertEquals(28, player.doses(agility))
         assertEquals(0, player.storedVials())
@@ -155,7 +158,7 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
         VarPlayerIntMapSetter.set(player, agility.doses, 8)
         player.setVials(2)
         player.fillWith("obj.spade")
-        assertEquals(WithdrawResult.NoSpace, player.withdrawPotion(agility, 2))
+        assertEquals(WithdrawResult.NoSpace, player.withdrawPotion(store, agility, 2))
         assertEquals(8, player.doses(agility))
         assertEquals(2, player.storedVials())
     }
@@ -167,7 +170,7 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
         player.setVialSize(agility, 4)
         player.setVials(10)
         player.fillWith("obj.spade", from = 3)
-        assertEquals(WithdrawResult.PartlyWithdrawn, player.withdrawPotion(agility, 10))
+        assertEquals(WithdrawResult.PartlyWithdrawn, player.withdrawPotion(store, agility, 10))
         assertEquals(3, player.inv.count(AGILITY_4))
         assertEquals(40, player.doses(agility) + player.heldDoses())
         assertEquals(7, player.storedVials())
@@ -176,11 +179,11 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `unfinished potions round-trip one vial each`() {
         val player = newPlayer()
-        player.inv[0] = InvObj(GUAM_UNF, 1)
-        player.inv[1] = InvObj(GUAM_UNF, 1)
+        player.inv.set(0, InvObj(GUAM_UNF, 1))
+        player.inv.set(1, InvObj(GUAM_UNF, 1))
         player.depositAll(GUAM_UNF)
         assertEquals(2, player.doses(guam))
-        assertEquals(WithdrawResult.Withdrawn, player.withdrawPotion(guam, 5))
+        assertEquals(WithdrawResult.Withdrawn, player.withdrawPotion(store, guam, 5))
         assertEquals(2, player.inv.count(GUAM_UNF))
         assertEquals(0, player.doses(guam))
         assertEquals(0, player.storedVials())
@@ -189,10 +192,10 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `a repeated withdraw after emptying the store does nothing`() {
         val player = newPlayer()
-        player.inv[0] = InvObj(AGILITY_4, 1)
+        player.inv.set(0, InvObj(AGILITY_4, 1))
         player.depositAll(AGILITY_4)
-        assertEquals(WithdrawResult.Withdrawn, player.withdrawPotion(agility, 1))
-        assertEquals(WithdrawResult.NothingStored, player.withdrawPotion(agility, 1))
+        assertEquals(WithdrawResult.Withdrawn, player.withdrawPotion(store, agility, 1))
+        assertEquals(WithdrawResult.NothingStored, player.withdrawPotion(store, agility, 1))
         assertEquals(1, player.inv.count(AGILITY_4))
     }
 
@@ -203,6 +206,58 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
         assertEquals(4, player.vialSize(agility))
         player.setVialSize(guam, 3)
         assertEquals(1, player.vialSize(guam))
+    }
+
+    @Test
+    fun `snapshot records stored potions as vial items`() {
+        val player = newPlayer()
+        player.inv.set(0, InvObj(AGILITY_4, 1))
+        player.inv.set(1, InvObj(AGILITY_2, 1))
+        player.depositAll(AGILITY_4)
+        player.depositAll(AGILITY_2)
+        assertEquals(
+            mapOf(id(AGILITY_4) to 1, id(AGILITY_2) to 1),
+            store.snapshot(player),
+        )
+    }
+
+    @Test
+    fun `snapshot counts leftover empty vials once`() {
+        val player = newPlayer()
+        player.inv.set(0, InvObj(PotionStore.VIAL, 1))
+        player.inv.set(1, InvObj(PotionStore.VIAL, 1))
+        player.inv.set(2, InvObj(AGILITY_4, 1))
+        player.depositAll(PotionStore.VIAL)
+        player.depositAll(AGILITY_4)
+        assertEquals(
+            mapOf(id(AGILITY_4) to 1, store.vial to 2),
+            store.snapshot(player),
+        )
+    }
+
+    @Test
+    fun `deposit and withdrawal emit one stored potion each`() {
+        val player = newPlayer()
+        player.characterId = 11
+        val moves = ArrayList<Pair<Int, Int>>()
+        val previous = VirtualStorageTracking.listener
+        VirtualStorageTracking.listener =
+            VirtualStorageMutationListener { _, _, itemId, delta, _ ->
+                moves += itemId to delta
+            }
+        try {
+            VirtualStorageTracking.register(store)
+            VirtualStorageTracking.capture(player)
+            player.inv.set(0, InvObj(AGILITY_4, 1))
+            player.depositAll(AGILITY_4)
+            assertEquals(listOf(id(AGILITY_4) to 1), moves.toList())
+            moves.clear()
+            assertEquals(WithdrawResult.Withdrawn, player.withdrawPotion(store, agility, 1))
+            assertEquals(listOf(id(AGILITY_4) to -1), moves.toList())
+        } finally {
+            VirtualStorageTracking.listener = previous
+            VirtualStorageTracking.forget(player.characterId)
+        }
     }
 
     @Test

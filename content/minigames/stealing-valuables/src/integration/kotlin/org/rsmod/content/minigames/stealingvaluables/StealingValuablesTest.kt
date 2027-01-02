@@ -25,6 +25,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class StealingValuablesTest {
@@ -75,14 +76,14 @@ class StealingValuablesTest {
         runHouseTest { deps ->
             val house = breakIn(deps, keys = 1, valuables = 0)
             assertEquals(0, player.inv.count(HOUSE_KEY))
-            for (slot in 0 until player.inv.size) player.inv[slot] = InvObj("obj.beer_glass")
+            for (slot in 0 until player.inv.size) player.inv.set(slot, InvObj("obj.beer_glass"))
             val chest = placeMapLoc(house.spots.first(), CHEST)
             player.opLoc1(chest)
             advance(ticks = 12)
             assertEquals(0, player.haul)
 
-            player.inv[5] = null
-            player.inv[6] = null
+            player.inv.set(5, null)
+            player.inv.set(6, null)
             player.shiningSpot = 1
             player.opLoc1(chest)
             advance(ticks = 2)
@@ -103,7 +104,7 @@ class StealingValuablesTest {
     @Test
     fun GameTestState.`valuables and coins always change hands together`() =
         runHouseTest {
-            player.inv[0] = InvObj(VALUABLE, 100)
+            player.inv.set(0, InvObj(VALUABLE, 100))
             assertEquals(40, player.sellValuables(requested = 40, price = 55))
             assertEquals(60, player.inv.count(VALUABLE))
             assertEquals(2_200, player.inv.count(OrianaScript.COINS))
@@ -112,13 +113,13 @@ class StealingValuablesTest {
             assertEquals(0, player.inv.count(VALUABLE))
             assertEquals(5_500, player.inv.count(OrianaScript.COINS))
 
-            player.inv[0] = InvObj(VALUABLE, 100)
-            player.inv[1] = InvObj(OrianaScript.COINS, Int.MAX_VALUE - 150)
+            player.inv.set(0, InvObj(VALUABLE, 100))
+            player.inv.set(1, InvObj(OrianaScript.COINS, Int.MAX_VALUE - 150))
             assertEquals(2, player.sellValuables(requested = 100, price = 55))
             assertEquals(98, player.inv.count(VALUABLE))
             assertEquals(Int.MAX_VALUE - 40, player.inv.count(OrianaScript.COINS))
 
-            for (slot in 1 until player.inv.size) player.inv[slot] = InvObj("obj.beer_glass")
+            for (slot in 1 until player.inv.size) player.inv.set(slot, InvObj("obj.beer_glass"))
             assertNull(player.sellValuables(requested = 10, price = 55))
             assertEquals(98, player.inv.count(VALUABLE))
             assertEquals(98, player.sellValuables(requested = 98, price = 55))
@@ -160,8 +161,8 @@ class StealingValuablesTest {
 
         player.setBaseLevel(THIEVING, 99)
         player.setCurrentLevel(THIEVING, 99)
-        player.inv[0] = InvObj(HOUSE_KEY, keys)
-        if (valuables > 0) player.inv[1] = InvObj(VALUABLE, valuables)
+        player.inv.set(0, InvObj(HOUSE_KEY, keys))
+        if (valuables > 0) player.inv.set(1, InvObj(VALUABLE, valuables))
         player.placeAt(house.outside)
         val door = locAt(house.door, HouseCycle.LOCKED_DOOR)
         player.opLoc1(door)

@@ -19,6 +19,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.seq.EntitySeq
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class ThievingFailedLootTest {
@@ -31,7 +32,7 @@ class ThievingFailedLootTest {
 
             player.opLoc2(stall)
             advanceUntil({ player.isAccessProtected })
-            player.inv[SLOT_COUNT - 1] = InvObj(BONES, 1)
+            player.inv.set(SLOT_COUNT - 1, InvObj(BONES, 1))
             advanceUntil({ !player.isAccessProtected })
 
             assertMessageSent(NO_SPACE)
@@ -68,7 +69,7 @@ class ThievingFailedLootTest {
 
             player.opNpc3(man)
             advanceUntil({ player.isAccessProtected })
-            player.inv[SLOT_COUNT - 1] = InvObj(BONES, 1)
+            player.inv.set(SLOT_COUNT - 1, InvObj(BONES, 1))
             advanceUntil({ !player.isAccessProtected })
 
             assertMessageSent(NO_SPACE)
@@ -80,9 +81,9 @@ class ThievingFailedLootTest {
     @Test
     fun GameTestState.`opening one pouch of a stack with no room for coins changes nothing`() =
         runThievingTest {
-            player.inv[0] = InvObj(CITIZEN_POUCH, 2)
+            player.inv.set(0, InvObj(CITIZEN_POUCH, 2))
             for (slot in 1 until SLOT_COUNT) {
-                player.inv[slot] = InvObj(BONES, 1)
+                player.inv.set(slot, InvObj(BONES, 1))
             }
 
             openPouch(slot = 0, all = false)
@@ -95,8 +96,8 @@ class ThievingFailedLootTest {
     @Test
     fun GameTestState.`opening a pouch whose coins overflow the stack changes nothing`() =
         runThievingTest {
-            player.inv[0] = InvObj(CITIZEN_POUCH, 1)
-            player.inv[1] = InvObj(COINS, Int.MAX_VALUE)
+            player.inv.set(0, InvObj(CITIZEN_POUCH, 1))
+            player.inv.set(1, InvObj(COINS, Int.MAX_VALUE))
 
             openPouch(slot = 0, all = true)
 
@@ -108,9 +109,9 @@ class ThievingFailedLootTest {
     @Test
     fun GameTestState.`opening the last pouch turns it into coins in its own slot`() =
         runThievingTest {
-            player.inv[0] = InvObj(CITIZEN_POUCH, 1)
+            player.inv.set(0, InvObj(CITIZEN_POUCH, 1))
             for (slot in 1 until SLOT_COUNT) {
-                player.inv[slot] = InvObj(BONES, 1)
+                player.inv.set(slot, InvObj(BONES, 1))
             }
 
             openPouch(slot = 0, all = true)
@@ -121,8 +122,8 @@ class ThievingFailedLootTest {
     @Test
     fun GameTestState.`opening all of a pouch stack pays every pouch onto the coin stack`() =
         runThievingTest {
-            player.inv[0] = InvObj(CITIZEN_POUCH, 5)
-            player.inv[1] = InvObj(COINS, 100)
+            player.inv.set(0, InvObj(CITIZEN_POUCH, 5))
+            player.inv.set(1, InvObj(COINS, 100))
 
             openPouch(slot = 0, all = true)
 
@@ -223,7 +224,7 @@ class ThievingFailedLootTest {
 
     private fun GameTestScope.fillAllButOneSlot() {
         for (slot in 0 until SLOT_COUNT - 1) {
-            player.inv[slot] = InvObj(BONES, 1)
+            player.inv.set(slot, InvObj(BONES, 1))
         }
     }
 

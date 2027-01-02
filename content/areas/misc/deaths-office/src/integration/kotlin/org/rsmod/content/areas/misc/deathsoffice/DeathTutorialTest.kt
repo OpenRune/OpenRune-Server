@@ -30,6 +30,7 @@ import org.rsmod.content.other.gravestones.inDeathTutorial
 import org.rsmod.content.other.gravestones.metDeath
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 /* Obj transaction system is not thread-safe. */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -65,7 +66,7 @@ class DeathTutorialTest {
 
     private fun GameTestScope.dieWithLostItems() {
         for (slot in 0 until 5) {
-            player.inv[slot] = InvObj(item, 1)
+            player.inv.set(slot, InvObj(item, 1))
         }
         player.queueDeath()
         advance(ticks = 12)

@@ -28,6 +28,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -44,8 +45,8 @@ class QuestCompletionTest {
                 assertEquals(before, f.snapshot(), "$entry native=$native")
                 assertFalse(f.player.ui.containsModal("interface.questscroll"))
 
-                f.player.inv[25] = null
-                f.player.inv[26] = null
+                f.player.inv.set(25, null)
+                f.player.inv.set(26, null)
                 assertTrue(entry.complete(f))
                 f.assertCompleted()
                 GEMS.forEach { assertEquals(1, f.player.inv.count(it)) }
@@ -65,23 +66,23 @@ class QuestCompletionTest {
         f.fillLeaving(4)
         assertFalse(f.quest.canReceiveItemRewards(f.access))
 
-        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 499)
+        f.player.inv.set(0, InvObj("obj.coins", Int.MAX_VALUE - 499))
         assertFalse(f.quest.canReceiveItemRewards(f.access))
 
-        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 500)
+        f.player.inv.set(0, InvObj("obj.coins", Int.MAX_VALUE - 500))
         f.player.inv.clearModifiedSlots()
         val before = f.snapshot()
         assertTrue(f.quest.canReceiveItemRewards(f.access))
         assertEquals(before, f.snapshot())
         assertFalse(f.player.inv.hasModifiedSlots())
 
-        f.player.inv[24] = InvObj("obj.black_bead", 1)
+        f.player.inv.set(24, InvObj("obj.black_bead", 1))
         val reduced = f.snapshot()
         assertFalse(f.quest.canReceiveItemRewards(f.access))
         assertFalse(f.quest.completeQuest(f.access))
         assertEquals(reduced, f.snapshot())
 
-        f.player.inv[24] = null
+        f.player.inv.set(24, null)
         assertTrue(f.quest.completeQuest(f.access))
         f.assertCompleted()
         assertEquals(4, f.player.inv.count("obj.mba_lamp"))
@@ -96,13 +97,13 @@ class QuestCompletionTest {
     @Test
     fun `coin overflow rolls back the whole bundle even with ample empty slots`() {
         val f = Fixture(items = GEMS.map { it to 1 } + ("obj.coins" to 50))
-        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 49)
+        f.player.inv.set(0, InvObj("obj.coins", Int.MAX_VALUE - 49))
         val before = f.snapshot()
 
         assertFalse(f.quest.completeQuest(f.access))
         assertEquals(before, f.snapshot())
 
-        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 50)
+        f.player.inv.set(0, InvObj("obj.coins", Int.MAX_VALUE - 50))
         assertTrue(f.quest.completeQuest(f.access))
         f.assertCompleted()
         assertEquals(Int.MAX_VALUE, f.player.inv.count("obj.coins"))
@@ -116,7 +117,7 @@ class QuestCompletionTest {
     fun `an existing coin stack accepts the exact limit without an empty slot`() {
         val f = Fixture(items = listOf("obj.coins" to 50))
         f.fillLeaving(0)
-        f.player.inv[13] = InvObj("obj.coins", Int.MAX_VALUE - 50)
+        f.player.inv.set(13, InvObj("obj.coins", Int.MAX_VALUE - 50))
 
         assertTrue(f.quest.completeQuest(f.access))
         f.assertCompleted()
@@ -139,7 +140,7 @@ class QuestCompletionTest {
 
                 assertFalse(complete())
                 assertEquals(before, f.snapshot())
-                for (slot in 23 until 28) f.player.inv[slot] = null
+                for (slot in 23 until 28) f.player.inv.set(slot, null)
                 assertTrue(complete())
                 f.assertCompleted()
                 GEMS.forEach { assertEquals(1, f.player.inv.count(it)) }
@@ -206,8 +207,8 @@ class QuestCompletionTest {
             assertFalse(f.quest.completeDeferredQuest(f.access, PENDING_VARP))
             assertEquals(pending, f.snapshot())
             assertEquals(1, f.player.vars[PENDING_VARP])
-            f.player.inv[25] = null
-            f.player.inv[26] = null
+            f.player.inv.set(25, null)
+            f.player.inv.set(26, null)
             assertTrue(f.quest.completeDeferredQuest(f.access, PENDING_VARP))
             f.assertCompleted()
             GEMS.forEach { assertEquals(1, f.player.inv.count(it)) }
@@ -294,7 +295,7 @@ class QuestCompletionTest {
         }
 
         fun fillLeaving(freeSlots: Int) {
-            for (slot in 0 until 28 - freeSlots) player.inv[slot] = InvObj("obj.black_bead", 1)
+            for (slot in 0 until 28 - freeSlots) player.inv.set(slot, InvObj("obj.black_bead", 1))
         }
 
         @OptIn(InternalApi::class)

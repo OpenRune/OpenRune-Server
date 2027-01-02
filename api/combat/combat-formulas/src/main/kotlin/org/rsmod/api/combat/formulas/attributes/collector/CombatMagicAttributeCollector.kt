@@ -63,7 +63,7 @@ public class CombatMagicAttributeCollector {
 
         val hasImprovedAhrimPassive =
             EquipmentChecks.isAhrimSet(helm, body, legs, weapon) &&
-                amulet.isType("obj.damned_amulet")
+                EquipmentChecks.isDamnedAmulet(amulet)
 
         if (hasImprovedAhrimPassive && random.randomBoolean(4)) {
             attributes += CombatSpellAttributes.AhrimPassive

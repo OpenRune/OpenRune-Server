@@ -9,6 +9,7 @@ import org.rsmod.api.player.events.interact.HeldObjEvents
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class RogueRewardsTest {
@@ -46,7 +47,7 @@ class RogueRewardsTest {
     fun GameTestState.`a kit turns into one of four tools`() =
         runGameTest(RogueRewardsScript::class) {
             player.clearAllInvs()
-            player.inv[0] = InvObj(KIT, 5)
+            player.inv.set(0, InvObj(KIT, 5))
             val tools = listOf("obj.spade", "obj.chisel", "obj.rope", "obj.tinderbox")
             for ((choice, tool) in tools.withIndex()) {
                 use(KIT, choice + 1)
@@ -58,13 +59,13 @@ class RogueRewardsTest {
     @Test
     fun GameTestState.`building needs room unless it is the last kit`() =
         runGameTest(RogueRewardsScript::class) {
-            for (slot in player.inv.indices) player.inv[slot] = InvObj("obj.bones")
-            player.inv[0] = InvObj(KIT, 2)
+            for (slot in player.inv.indices) player.inv.set(slot, InvObj("obj.bones"))
+            player.inv.set(0, InvObj(KIT, 2))
             use(KIT, 3)
             assertMessageSent("You don't have enough inventory space.")
             assertEquals(2, player.inv.count(KIT))
 
-            player.inv[0] = InvObj(KIT, 1)
+            player.inv.set(0, InvObj(KIT, 1))
             use(KIT, 3)
             assertEquals(1, player.inv.count("obj.rope"))
         }
@@ -72,7 +73,7 @@ class RogueRewardsTest {
     private fun GameTestState.assertFound(obj: String, message: String, vararg choices: Int) =
         runGameTest(RogueRewardsScript::class) {
             player.clearAllInvs()
-            player.inv[0] = InvObj(CRATE)
+            player.inv.set(0, InvObj(CRATE))
             use(CRATE, *choices)
             assertMessageSent(message)
             assertEquals(1, player.inv.count(obj))

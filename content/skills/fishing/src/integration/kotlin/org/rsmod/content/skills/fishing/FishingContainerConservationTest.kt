@@ -5,7 +5,6 @@ import dev.openrune.types.ItemServerType
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.events.interact.HeldBanksideEvents
 import org.rsmod.api.player.events.interact.HeldObjEvents
@@ -15,6 +14,7 @@ import org.rsmod.content.skills.fishing.scripts.FishBarrelScript
 import org.rsmod.content.skills.fishing.scripts.TackleBoxScript
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 /* Obj transaction system is not thread-safe. */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -24,7 +24,7 @@ class FishingContainerConservationTest {
         runGameTest(FishBarrelScript::class) {
             seedBarrel(28)
             player.clearInv()
-            player.inv[0] = InvObj(BARREL, 1)
+            player.inv.set(0, InvObj(BARREL, 1))
 
             emptyIntoInventory()
 
@@ -37,14 +37,14 @@ class FishingContainerConservationTest {
         runGameTest(FishBarrelScript::class) {
             seedBarrel(28)
             player.clearInv()
-            player.inv[0] = InvObj(BARREL, 1)
+            player.inv.set(0, InvObj(BARREL, 1))
 
             emptyIntoInventory()
             emptyIntoInventory()
             assertEquals(27, player.inv.count(SHARK))
             assertEquals(1, stored())
 
-            for (slot in 1..27) player.inv[slot] = null
+            for (slot in 1..27) player.inv.set(slot, null)
             emptyIntoInventory()
 
             assertEquals(1, player.inv.count(SHARK))
@@ -55,8 +55,8 @@ class FishingContainerConservationTest {
     fun GameTestState.`with a full inventory an aerial fish fills an open barrel once, then is refused`() =
         runGameTest(FishBarrelScript::class) {
             seedBarrel(27)
-            for (slot in player.inv.indices) player.inv[slot] = InvObj(HARPOON, 1)
-            player.inv[0] = InvObj(BARREL, 1)
+            for (slot in player.inv.indices) player.inv.set(slot, InvObj(HARPOON, 1))
+            player.inv.set(0, InvObj(BARREL, 1))
 
             assertTrue(player.invAdd(player.inv, EEL).success)
             assertTrue(player.invAdd(player.inv, EEL).failure)
@@ -71,7 +71,7 @@ class FishingContainerConservationTest {
         runGameTest(FishBarrelScript::class) {
             seedBarrel(27)
             player.clearInv()
-            player.inv[0] = InvObj(BARREL, 1)
+            player.inv.set(0, InvObj(BARREL, 1))
 
             repeat(2) { assertTrue(player.invAdd(player.inv, EEL).success) }
 
@@ -97,7 +97,7 @@ class FishingContainerConservationTest {
         runGameTest(FishBarrelScript::class) {
             seedBarrel(10)
             val bank = smallBank(tabMain = 1)
-            bank[0] = InvObj(SHARK, Int.MAX_VALUE - 4)
+            bank.set(0, InvObj(SHARK, Int.MAX_VALUE - 4))
 
             emptyIntoBank()
             emptyIntoBank()
@@ -126,15 +126,15 @@ class FishingContainerConservationTest {
         runGameTest(FishBarrelScript::class) {
             seedBarrel(10)
             player.clearInv()
-            player.inv[0] = InvObj(BARREL, 1)
-            for (slot in 1..3) player.inv[slot] = InvObj(TUNA, 1)
+            player.inv.set(0, InvObj(BARREL, 1))
+            for (slot in 1..3) player.inv.set(slot, InvObj(TUNA, 1))
             player.withProtectedAccess { opHeld1(0) }
             advance()
             check(stored() == 10 && storedOf(TUNA) == 3) { "Barrel not seeded with sharks then tuna." }
             player.setVarBit("varbit.bank_capacity", 1)
             player.setVarBit("varbit.bank_tab_main", 1)
             val bank = player.invMap.getOrPut("inv.bank")
-            bank[0] = InvObj(TUNA, 10)
+            bank.set(0, InvObj(TUNA, 10))
 
             emptyIntoBank()
             emptyIntoBank()
@@ -149,8 +149,8 @@ class FishingContainerConservationTest {
     fun GameTestState.`empty into a full inventory moves nothing`() =
         runGameTest(TackleBoxScript::class) {
             openBox(freeSlots = 0)
-            box[0] = InvObj(BAIT, 50)
-            box[1] = InvObj(HARPOON, 1)
+            box.set(0, InvObj(BAIT, 50))
+            box.set(1, InvObj(HARPOON, 1))
 
             repeat(2) { press(EMPTY) }
 
@@ -164,10 +164,10 @@ class FishingContainerConservationTest {
     fun GameTestState.`empty into a partly full inventory conserves every item`() =
         runGameTest(TackleBoxScript::class) {
             openBox(freeSlots = 1)
-            box[0] = InvObj(HARPOON, 1)
-            box[1] = InvObj(ROD, 1)
-            box[2] = InvObj(POT, 1)
-            box[3] = InvObj(BAIT, 50)
+            box.set(0, InvObj(HARPOON, 1))
+            box.set(1, InvObj(ROD, 1))
+            box.set(2, InvObj(POT, 1))
+            box.set(3, InvObj(BAIT, 50))
 
             repeat(2) { press(EMPTY) }
 
@@ -181,9 +181,9 @@ class FishingContainerConservationTest {
     fun GameTestState.`empty into a full inventory still merges a stack behind a blocked item`() =
         runGameTest(TackleBoxScript::class) {
             openBox(freeSlots = 0)
-            player.inv[1] = InvObj(BAIT, 10)
-            box[0] = InvObj(HARPOON, 1)
-            box[1] = InvObj(BAIT, 50)
+            player.inv.set(1, InvObj(BAIT, 10))
+            box.set(0, InvObj(HARPOON, 1))
+            box.set(1, InvObj(BAIT, 50))
 
             repeat(2) { press(EMPTY) }
 
@@ -198,14 +198,14 @@ class FishingContainerConservationTest {
         runGameTest(TackleBoxScript::class) {
             openBox(freeSlots = 0)
             val chunks = "obj.fish_chunks"
-            box[0] = InvObj(chunks, 5)
+            box.set(0, InvObj(chunks, 5))
 
             press(EMPTY)
 
             assertEquals(5, box.count(chunks))
             assertEquals(0, player.inv.count(chunks))
 
-            player.inv[1] = null
+            player.inv.set(1, null)
             repeat(2) { press(EMPTY) }
 
             assertEquals(0, box.count(chunks))
@@ -216,10 +216,10 @@ class FishingContainerConservationTest {
     fun GameTestState.`fill moves supported items into a box with room`() =
         runGameTest(TackleBoxScript::class) {
             openBox(freeSlots = 27)
-            player.inv[1] = InvObj(ROD, 1)
-            player.inv[2] = InvObj(BAIT, 20)
+            player.inv.set(1, InvObj(ROD, 1))
+            player.inv.set(2, InvObj(BAIT, 20))
             val offcuts = "obj.brut_fish_cuts"
-            player.inv[3] = InvObj(offcuts, 3)
+            player.inv.set(3, InvObj(offcuts, 3))
 
             press(FILL)
 
@@ -234,10 +234,10 @@ class FishingContainerConservationTest {
         runGameTest(TackleBoxScript::class) {
             openBox(freeSlots = 27)
             check(box.size > DISTINCT_LIMIT) { "Tackle box smaller than its distinct limit." }
-            box[0] = InvObj(FEATHER, 5)
-            fillerTypes(DISTINCT_LIMIT - 1).forEachIndexed { i, type -> box[i + 1] = InvObj(type, 1) }
-            player.inv[1] = InvObj(FEATHER, 7)
-            player.inv[2] = InvObj(BAIT, 100)
+            box.set(0, InvObj(FEATHER, 5))
+            fillerTypes(DISTINCT_LIMIT - 1).forEachIndexed { i, type -> box.set(i + 1, InvObj(type, 1)) }
+            player.inv.set(1, InvObj(FEATHER, 7))
+            player.inv.set(2, InvObj(BAIT, 100))
 
             repeat(2) { press(FILL) }
 
@@ -251,8 +251,8 @@ class FishingContainerConservationTest {
     fun GameTestState.`fill past a full stack conserves the overflow`() =
         runGameTest(TackleBoxScript::class) {
             openBox(freeSlots = 27)
-            box[0] = InvObj(BAIT, Int.MAX_VALUE - 5)
-            player.inv[1] = InvObj(BAIT, 10)
+            box.set(0, InvObj(BAIT, Int.MAX_VALUE - 5))
+            player.inv.set(1, InvObj(BAIT, 10))
 
             repeat(2) { press(FILL) }
 
@@ -265,8 +265,8 @@ class FishingContainerConservationTest {
         while (remaining > 0) {
             val round = minOf(remaining, 27)
             player.clearInv()
-            player.inv[0] = InvObj(BARREL, 1)
-            for (slot in 1..round) player.inv[slot] = InvObj(SHARK, 1)
+            player.inv.set(0, InvObj(BARREL, 1))
+            for (slot in 1..round) player.inv.set(slot, InvObj(SHARK, 1))
             player.withProtectedAccess { opHeld1(0) }
             advance()
             remaining -= round
@@ -274,18 +274,16 @@ class FishingContainerConservationTest {
         check(stored() == count) { "Barrel seeded with ${stored()} instead of $count." }
     }
 
-    private fun GameTestScope.stored(): Int =
-        player.attr.getOrPut(BARREL_ATTR) { mutableMapOf() }[SHARK] ?: 0
+    private fun GameTestScope.stored(): Int = FishBarrel.contents(player)[SHARK] ?: 0
 
-    private fun GameTestScope.storedOf(name: String): Int =
-        player.attr.getOrPut(BARREL_ATTR) { mutableMapOf() }[name] ?: 0
+    private fun GameTestScope.storedOf(name: String): Int = FishBarrel.contents(player)[name] ?: 0
 
     private fun GameTestScope.fullBank(): Inventory {
         val bank = player.invMap.getOrPut("inv.bank")
         check(bank.size > BANK_CAPACITY) { "Bank has no physical slots beyond the logical capacity." }
         player.setVarBit("varbit.bank_capacity", BANK_CAPACITY)
         player.setVarBit("varbit.bank_tab_main", BANK_CAPACITY)
-        fillerTypes(BANK_CAPACITY).forEachIndexed { i, type -> bank[i] = InvObj(type, 1) }
+        fillerTypes(BANK_CAPACITY).forEachIndexed { i, type -> bank.set(i, InvObj(type, 1))}
         return bank
     }
 
@@ -322,9 +320,9 @@ class FishingContainerConservationTest {
 
     private fun GameTestScope.openBox(freeSlots: Int) {
         player.clearAllInvs()
-        player.inv[0] = InvObj("obj.tackle_box", 1)
+        player.inv.set(0, InvObj("obj.tackle_box", 1))
         val junk = firstObjType { !it.isStackable && !it.isCert && it.internalName !in SUPPORTED }
-        for (slot in 1 until 28 - freeSlots) player.inv[slot] = InvObj(junk, 1)
+        for (slot in 1 until 28 - freeSlots) player.inv.set(slot, InvObj(junk, 1))
         player.withProtectedAccess { opHeld1(0) }
         advance()
     }
@@ -352,6 +350,5 @@ class FishingContainerConservationTest {
         const val FILL = "component.tackle_box_main:fill"
         const val EMPTY = "component.tackle_box_main:empty"
         val SUPPORTED = setOf(BAIT, FEATHER, HARPOON, ROD, POT)
-        val BARREL_ATTR = AttributeKey<MutableMap<String, Int>>(persistenceKey = "fish_barrel")
     }
 }

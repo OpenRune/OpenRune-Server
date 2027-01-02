@@ -18,9 +18,11 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.InventoryBackingAccess
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
+@OptIn(InventoryBackingAccess::class)
 class DragonfireProtectionTest {
     @Test
     fun `an unprotected player is not protected`() {
@@ -30,7 +32,7 @@ class DragonfireProtectionTest {
     @Test
     fun `an anti-dragon shield alone protects`() {
         val player = player()
-        player.worn[Wearpos.LeftHand.slot] = InvObj("obj.antidragonbreathshield")
+        player.worn.restoreSlot(Wearpos.LeftHand.slot, InvObj("obj.antidragonbreathshield"))
         assertTrue(DragonfireProtection.isProtected(player))
     }
 

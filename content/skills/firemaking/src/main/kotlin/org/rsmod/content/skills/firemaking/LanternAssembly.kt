@@ -5,6 +5,7 @@ import dev.openrune.types.ItemServerType
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.baseCraftingLvl
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.firemakingLvl
@@ -54,6 +55,7 @@ class LanternAssembly : PluginScript() {
         val framed = item(lantern)
         onOpHeldU(lamp, "obj.oil_lantern_frame") {
             if (hasLevel(player.craftingLvl, OIL_LANTERN_LEVEL) && fit(it, framed, freed = null)) {
+                TrainingXpSource.note(player, "crafting:$lantern")
                 statAdvance("stat.crafting", OIL_LANTERN_XP)
             }
         }

@@ -17,6 +17,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.stat.PlayerStatMap
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -26,9 +27,9 @@ class GildedAltarEventsTest {
     fun GameTestState.`repeated uses replace the offering and consume each bone once at 250 percent XP`() =
         runInjectedGameTest(LocUInteractions::class, null, GildedAltarEvents::class) { interactions ->
             player.clearInv()
-            repeat(28) { player.inv[it] = InvObj("obj.bronze_dagger".asRSCM(RSCMType.OBJ), 1) }
-            player.inv[5] = InvObj("obj.dragon_bones".asRSCM(RSCMType.OBJ), 1)
-            player.inv[6] = InvObj("obj.dragon_bones".asRSCM(RSCMType.OBJ), 1)
+            repeat(28) { player.inv.set(it, InvObj("obj.bronze_dagger".asRSCM(RSCMType.OBJ), 1))}
+            player.inv.set(5, InvObj("obj.dragon_bones".asRSCM(RSCMType.OBJ), 1))
+            player.inv.set(6, InvObj("obj.dragon_bones".asRSCM(RSCMType.OBJ), 1))
             val before = player.statMap.getFineXP("stat.prayer")
             val altar = placeMapLoc(CoordGrid(3308, 3492, 0), "loc.poh_altar_saradomin_7")
             player.teleport(altar.coords.translateZ(-1))
@@ -51,13 +52,13 @@ class GildedAltarEventsTest {
     fun GameTestState.`bone removed before the queued offering grants no XP`() =
         runInjectedGameTest(LocUInteractions::class, null, GildedAltarEvents::class) { interactions ->
             player.clearInv()
-            player.inv[5] = InvObj("obj.dragon_bones".asRSCM(RSCMType.OBJ), 1)
+            player.inv.set(5, InvObj("obj.dragon_bones".asRSCM(RSCMType.OBJ), 1))
             val before = player.statMap.getFineXP("stat.prayer")
             val altar = placeMapLoc(CoordGrid(3308, 3492, 0), "loc.poh_altar_saradomin_7")
             player.teleport(altar.coords.translateZ(-1))
 
             use(interactions, altar)
-            player.inv[5] = null
+            player.inv.set(5, null)
             advance(12)
 
             assertEquals(before, player.statMap.getFineXP("stat.prayer"))
@@ -68,7 +69,7 @@ class GildedAltarEventsTest {
     fun GameTestState.`walking away before the offering retains the bone without XP`() =
         runInjectedGameTest(LocUInteractions::class, null, GildedAltarEvents::class) { interactions ->
             player.clearInv()
-            player.inv[5] = InvObj("obj.dragon_bones".asRSCM(RSCMType.OBJ), 1)
+            player.inv.set(5, InvObj("obj.dragon_bones".asRSCM(RSCMType.OBJ), 1))
             val before = player.statMap.getFineXP("stat.prayer")
             val altar = placeMapLoc(CoordGrid(3308, 3492, 0), "loc.poh_altar_saradomin_7")
             player.teleport(altar.coords.translateZ(-1))
@@ -85,7 +86,7 @@ class GildedAltarEventsTest {
     fun GameTestState.`chaos offering retains 350 percent XP whether or not the bone is saved`() =
         runInjectedGameTest(ChaosDependencies::class, null, GildedAltarEvents::class) { dependencies ->
             player.clearInv()
-            player.inv[5] = InvObj("obj.dragon_bones".asRSCM(RSCMType.OBJ), 1)
+            player.inv.set(5, InvObj("obj.dragon_bones".asRSCM(RSCMType.OBJ), 1))
             val before = player.statMap.getFineXP("stat.prayer")
             val altar = placeMapLoc(CoordGrid(2955, 3821, 0), "loc.chaosaltar")
             player.teleport(altar.coords.translateZ(-1))

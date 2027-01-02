@@ -17,6 +17,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -70,15 +71,15 @@ class MonkeyTrapTest {
         f.player.statMap.setBaseLevel("stat.hunter", 99)
         f.player.statMap.setCurrentLevel("stat.hunter", 99)
         f.field<HashSet<PlayerUid>>(script, "mounted").add(f.player.uid)
-        f.player.worn[3] = InvObj(MonkeyTrapScript.GREEGREE, 1)
+        f.player.worn.set(3, InvObj(MonkeyTrapScript.GREEGREE, 1))
         VarPlayerIntMapSetter.set(f.player, MonkeyTrapScript.MM2_PROGRESS, MonkeyTrapScript.MM2_COMPLETE)
-        f.player.inv[0] = InvObj(MonkeyTrapScript.BANANA, 1)
+        f.player.inv.set(0, InvObj(MonkeyTrapScript.BANANA, 1))
         f.call(script, "set", bound)
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.finish()
         assertEquals(0, traps.size)
-        f.player.inv[0] = InvObj(MonkeyTrapScript.BANANA, 1)
-        f.player.inv[1] = InvObj(MonkeyTrapScript.BANANA, 1)
+        f.player.inv.set(0, InvObj(MonkeyTrapScript.BANANA, 1))
+        f.player.inv.set(1, InvObj(MonkeyTrapScript.BANANA, 1))
         f.run(script, "set", bound)
         f.run(script, "set", bound)
         assertEquals(1, traps.size)

@@ -37,6 +37,7 @@ import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -208,9 +209,9 @@ class NexItemConservationTest {
         fun give(vararg objs: Pair<String, Int>) {
             for ((obj, count) in objs) {
                 if (type(obj).isStackable) {
-                    player.inv[player.inv.indexOfFirst { it == null }] = InvObj(obj, count)
+                    player.inv.set(player.inv.indexOfFirst { it == null }, InvObj(obj, count))
                 } else {
-                    repeat(count) { player.inv[player.inv.indexOfFirst { it == null }] = InvObj(obj, 1) }
+                    repeat(count) { player.inv.set(player.inv.indexOfFirst { it == null }, InvObj(obj, 1))}
                 }
             }
         }
@@ -222,7 +223,7 @@ class NexItemConservationTest {
         fun remove(obj: String, count: Int) {
             val slot = slotOf(obj)
             val left = player.inv[slot]!!.count - count
-            player.inv[slot] = if (left > 0) InvObj(obj, left) else null
+            player.inv.set(slot, if (left > 0) InvObj(obj, left) else null)
         }
 
         fun counts(): Map<String, Int> =

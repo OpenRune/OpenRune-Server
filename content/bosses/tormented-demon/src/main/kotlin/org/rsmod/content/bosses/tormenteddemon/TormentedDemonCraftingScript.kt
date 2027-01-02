@@ -1,6 +1,7 @@
 package org.rsmod.content.bosses.tormenteddemon
 
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.fletchingLvl
 import org.rsmod.api.player.stat.smithingLvl
@@ -58,6 +59,7 @@ class TormentedDemonCraftingScript : PluginScript() {
 
         if (invDel(inv, "obj.tormented_synapse", 1).success && invDel(inv, "obj.arclight", 1).success) {
             invAdd(inv, "obj.emberlight", 1)
+            TrainingXpSource.note(player, "tormented_synapse")
             statAdvance("stat.smithing", 730.0)
             objbox("obj.emberlight", "The synapse fuses with the blade, and Emberlight is complete.")
         }
@@ -84,7 +86,9 @@ class TormentedDemonCraftingScript : PluginScript() {
                 invDel(inv, "obj.battlestaff", 1).success
         if (consumed) {
             invAdd(inv, "obj.purging_staff", 1)
+            TrainingXpSource.note(player, "tormented_synapse")
             statAdvance("stat.crafting", 730.0)
+            TrainingXpSource.note(player, "tormented_synapse")
             statAdvance("stat.smithing", 13.0)
             objbox("obj.purging_staff", "The synapse fuses with the staff, and it starts to purge.")
         }
@@ -109,6 +113,7 @@ class TormentedDemonCraftingScript : PluginScript() {
             invDel(inv, "obj.unstrung_magic_longbow", 1).success
         ) {
             invAdd(inv, "obj.scorching_bow", 1)
+            TrainingXpSource.note(player, "tormented_synapse")
             statAdvance("stat.fletching", 730.0)
             objbox("obj.scorching_bow", "The synapse fuses with the bow, and it starts to smoulder.")
         }

@@ -10,6 +10,7 @@ import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.farmingLvl
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -458,6 +459,9 @@ constructor(
     private fun ProtectedAccess.award(patch: PatchDef, xp: Double) = awardPatchXp(player, patch, xp)
 
     fun awardPatchXp(player: Player, patch: PatchDef, xp: Double) {
+        val crop = state(player, patch).crop
+        val source = if (crop != null) "farming:${crop.seed}" else "farming:${patch.kind.name.lowercase()}:${patch.site}"
+        TrainingXpSource.note(player, source)
         val bonus = 1 + FarmingPatches.xpBonusPercent(player, patch) / 100.0
         player.statAdvance(STAT_FARMING, xp * bonus * xpMods.get(player, STAT_FARMING))
     }

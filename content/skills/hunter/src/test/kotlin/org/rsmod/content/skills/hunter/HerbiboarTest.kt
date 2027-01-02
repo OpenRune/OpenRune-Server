@@ -19,6 +19,7 @@ import org.rsmod.api.table.HerbiboarHerbsRow
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -35,6 +36,7 @@ class HerbiboarTest {
             ObjRepository(MapClock(100), registry),
             mockk(relaxed = true),
             fixed,
+            mockk(relaxed = true),
             mockk(relaxed = true),
             HunterLootTracker(),
         )
@@ -99,7 +101,7 @@ class HerbiboarTest {
     @Test
     fun `herbs from twenty harvests are all held or dropped`() {
         f.fill()
-        for (slot in 0 until 5) f.player.inv[slot] = null
+        for (slot in 0 until 5) f.player.inv.set(slot, null)
         repeat(20) {
             caught()
             f.run(script, "harvest", npc)
@@ -111,7 +113,7 @@ class HerbiboarTest {
 
     @Test
     fun `the horn of plenty doubles the herbs from each proc on and spends its charges once`() {
-        f.player.worn[5] = InvObj(HerbiboarScript.HORN_OF_PLENTY, 1)
+        f.player.worn.set(5, InvObj(HerbiboarScript.HORN_OF_PLENTY, 1))
         VarPlayerIntMapSetter.set(f.player, HerbiboarScript.HORN_CHARGES, 2)
         caught()
         f.run(script, "harvest", npc)
@@ -125,7 +127,7 @@ class HerbiboarTest {
     @Test
     fun `a full numulite stack and inventory drop every fossil`() {
         f.fill()
-        f.player.inv[0] = InvObj("obj.fossil_numulite", Int.MAX_VALUE)
+        f.player.inv.set(0, InvObj("obj.fossil_numulite", Int.MAX_VALUE))
         repeat(50) { f.call(script, "giveFossil", DropRollItem("obj.fossil_numulite", 5..24)) }
         assertEquals(Int.MAX_VALUE.toLong(), f.total("obj.fossil_numulite"))
         assertEquals(1, f.player.inv.count { it != null && it.id in fossils })

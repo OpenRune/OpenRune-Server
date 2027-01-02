@@ -15,6 +15,7 @@ import org.rsmod.content.other.special.weapons.magic.PoweredStaffTypes
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -23,10 +24,10 @@ class PoweredStaffChargingTest {
 
     private fun GameTestScope.stock(death: Int, chaos: Int, fire: Int, coins: Int) {
         player.clearInv()
-        player.inv[1] = InvObj("obj.deathrune", death)
-        player.inv[2] = InvObj("obj.chaosrune", chaos)
-        player.inv[3] = InvObj("obj.firerune", fire)
-        player.inv[4] = InvObj("obj.coins", coins)
+        player.inv.set(1, InvObj("obj.deathrune", death))
+        player.inv.set(2, InvObj("obj.chaosrune", chaos))
+        player.inv.set(3, InvObj("obj.firerune", fire))
+        player.inv.set(4, InvObj("obj.coins", coins))
     }
 
     private fun GameTestScope.total(obj: String) = player.inv.count(obj)
@@ -52,11 +53,11 @@ class PoweredStaffChargingTest {
     fun GameTestState.`swamp trident charging takes scales instead of coins`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[1] = InvObj("obj.deathrune", 10)
-            player.inv[2] = InvObj("obj.chaosrune", 10)
-            player.inv[3] = InvObj("obj.firerune", 50)
-            player.inv[4] = InvObj("obj.snakeboss_scale", 10)
-            player.inv[TRIDENT_SLOT] = InvObj("obj.toxic_tots_uncharged")
+            player.inv.set(1, InvObj("obj.deathrune", 10))
+            player.inv.set(2, InvObj("obj.chaosrune", 10))
+            player.inv.set(3, InvObj("obj.firerune", 50))
+            player.inv.set(4, InvObj("obj.snakeboss_scale", 10))
+            player.inv.set(TRIDENT_SLOT, InvObj("obj.toxic_tots_uncharged"))
 
             charge(deps, requested = 10, type = SWAMP)
 
@@ -73,7 +74,7 @@ class PoweredStaffChargingTest {
     fun GameTestState.`swamp trident uncharging returns the scales`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[TRIDENT_SLOT] = InvObj("obj.toxic_tots_uncharged")
+            player.inv.set(TRIDENT_SLOT, InvObj("obj.toxic_tots_uncharged"))
             deps.charges.addCharges(
                 player.inv,
                 TRIDENT_SLOT,
@@ -95,7 +96,7 @@ class PoweredStaffChargingTest {
     fun GameTestState.`enhanced trident holds more than a regular trident`() =
         runInjectedGameTest(Deps::class) { deps ->
             stock(death = 5_000, chaos = 5_000, fire = 25_000, coins = 50_000)
-            player.inv[TRIDENT_SLOT] = InvObj("obj.tots_i_uncharged")
+            player.inv.set(TRIDENT_SLOT, InvObj("obj.tots_i_uncharged"))
 
             charge(deps, requested = 5_000, type = SEAS_E)
 
@@ -110,8 +111,8 @@ class PoweredStaffChargingTest {
     fun GameTestState.`sanguinesti staff takes two blood runes a charge`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[1] = InvObj("obj.bloodrune", 21)
-            player.inv[TRIDENT_SLOT] = InvObj("obj.sanguinesti_staff_uncharged")
+            player.inv.set(1, InvObj("obj.bloodrune", 21))
+            player.inv.set(TRIDENT_SLOT, InvObj("obj.sanguinesti_staff_uncharged"))
 
             charge(deps, requested = 10, type = SANG)
 
@@ -123,7 +124,7 @@ class PoweredStaffChargingTest {
     fun GameTestState.`sanguinesti staff uncharging refunds every blood rune`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[TRIDENT_SLOT] = InvObj("obj.sanguinesti_staff_uncharged")
+            player.inv.set(TRIDENT_SLOT, InvObj("obj.sanguinesti_staff_uncharged"))
             deps.charges.addCharges(
                 player.inv,
                 TRIDENT_SLOT,
@@ -142,9 +143,9 @@ class PoweredStaffChargingTest {
     fun GameTestState.`warped sceptre charging past the materials takes nothing`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[1] = InvObj("obj.chaosrune", 20)
-            player.inv[2] = InvObj("obj.earthrune", 49)
-            player.inv[TRIDENT_SLOT] = InvObj("obj.warped_sceptre_uncharged")
+            player.inv.set(1, InvObj("obj.chaosrune", 20))
+            player.inv.set(2, InvObj("obj.earthrune", 49))
+            player.inv.set(TRIDENT_SLOT, InvObj("obj.warped_sceptre_uncharged"))
 
             charge(deps, requested = 10, type = WARPED)
 
@@ -157,7 +158,7 @@ class PoweredStaffChargingTest {
     fun GameTestState.`charging takes exactly the materials for the charges added`() =
         runInjectedGameTest(Deps::class) { deps ->
             stock(death = 20, chaos = 20, fire = 100, coins = 200)
-            player.inv[TRIDENT_SLOT] = InvObj("obj.tots_uncharged")
+            player.inv.set(TRIDENT_SLOT, InvObj("obj.tots_uncharged"))
 
             charge(deps, requested = 5)
 
@@ -172,7 +173,7 @@ class PoweredStaffChargingTest {
     fun GameTestState.`charging more than the materials allow takes nothing`() =
         runInjectedGameTest(Deps::class) { deps ->
             stock(death = 3, chaos = 3, fire = 100, coins = 200)
-            player.inv[TRIDENT_SLOT] = InvObj("obj.tots_uncharged")
+            player.inv.set(TRIDENT_SLOT, InvObj("obj.tots_uncharged"))
 
             charge(deps, requested = 4)
 
@@ -187,7 +188,7 @@ class PoweredStaffChargingTest {
     fun GameTestState.`charging past the maximum takes nothing`() =
         runInjectedGameTest(Deps::class) { deps ->
             stock(death = 10, chaos = 10, fire = 50, coins = 100)
-            player.inv[TRIDENT_SLOT] = InvObj("obj.tots")
+            player.inv.set(TRIDENT_SLOT, InvObj("obj.tots"))
 
             charge(deps, requested = 1)
 
@@ -214,8 +215,8 @@ class PoweredStaffChargingTest {
     fun GameTestState.`charging with the materials gone since the prompt takes nothing`() =
         runInjectedGameTest(Deps::class) { deps ->
             stock(death = 10, chaos = 10, fire = 50, coins = 100)
-            player.inv[TRIDENT_SLOT] = InvObj("obj.tots_uncharged")
-            player.inv[4] = null
+            player.inv.set(TRIDENT_SLOT, InvObj("obj.tots_uncharged"))
+            player.inv.set(4, null)
 
             charge(deps, requested = 5)
 
@@ -229,7 +230,7 @@ class PoweredStaffChargingTest {
     fun GameTestState.`uncharging a charged trident returns every rune`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[TRIDENT_SLOT] = InvObj("obj.tots_uncharged")
+            player.inv.set(TRIDENT_SLOT, InvObj("obj.tots_uncharged"))
             deps.charges.addCharges(player.inv, TRIDENT_SLOT, 10, CHARGE_VAROBJ, MAX_CHARGES)
 
             uncharge(deps)
@@ -244,7 +245,7 @@ class PoweredStaffChargingTest {
     fun GameTestState.`uncharging a full trident returns the maximum charges worth of runes`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[TRIDENT_SLOT] = InvObj("obj.tots")
+            player.inv.set(TRIDENT_SLOT, InvObj("obj.tots"))
 
             uncharge(deps)
 
@@ -271,7 +272,7 @@ class PoweredStaffChargingTest {
         runInjectedGameTest(Deps::class) { deps ->
             val slot = Wearpos.RightHand.slot
             val uncharged = InvObj("obj.tots_uncharged")
-            player.worn[slot] = uncharged
+            player.worn.set(slot, uncharged)
             deps.charges.addCharges(player.worn, slot, 2, CHARGE_VAROBJ, MAX_CHARGES)
             val inventoryBefore = player.inv.toList()
             player.appearance.clearRebuildFlag()
@@ -296,7 +297,7 @@ class PoweredStaffChargingTest {
     fun GameTestState.`a worn charged variant with no charges still updates appearance`() =
         runInjectedGameTest(Deps::class) { deps ->
             val slot = Wearpos.RightHand.slot
-            player.worn[slot] = InvObj("obj.tots_charged")
+            player.worn.set(slot, InvObj("obj.tots_charged"))
             player.appearance.clearRebuildFlag()
 
             assertEquals(

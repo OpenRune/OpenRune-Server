@@ -24,6 +24,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -39,7 +40,7 @@ class KrystiliaRespawnTest {
             music.load()
             val type = checkNotNull(ServerCacheManager.getNpc("npc.slayer_master_7".asRSCM(RSCMType.NPC)))
             val krystilia = spawnNpc(CoordGrid(0, 1, 1, 5, 5), type)
-            player.inv[0] = InvObj("obj.coins", 5_000_000)
+            player.inv.set(0, InvObj("obj.coins", 5_000_000))
 
             openRespawnMenu(krystilia)
             resume(CHOICE, 1)

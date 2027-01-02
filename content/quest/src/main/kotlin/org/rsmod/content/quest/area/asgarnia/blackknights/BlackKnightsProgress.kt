@@ -4,6 +4,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.types.InvScope
 import org.rsmod.api.invtx.*
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.content.quest.manager.Quest
 import org.rsmod.game.entity.Player
@@ -73,6 +74,7 @@ internal object BlackKnightsProgress {
             p.invTransaction(p.inv, autoCommit = false) { delete(select(p.inv), LAMP.asRSCM(), 1) }
         if (tx.failure) return false
         tx.commitAll()
+        TrainingXpSource.note(p, "lamp")
         p.statAdvance(stat, LAMP_XP)
         return true
     }

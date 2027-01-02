@@ -18,6 +18,7 @@ import org.rsmod.content.raids.toa.raid.encounter.ToaEncounter
 import org.rsmod.content.raids.toa.raid.encounter.ToaStage
 import org.rsmod.content.raids.toa.raid.supplies.ToaSupply
 import org.rsmod.game.entity.Player
+import org.rsmod.api.invtx.set
 
 object ToaRaidManager {
 
@@ -180,10 +181,10 @@ object ToaRaidManager {
     fun removeRaidItems(player: Player) {
         for (slot in player.inv.indices) {
             val obj = player.inv[slot] ?: continue
-            if (obj.id in RAID_ITEM_IDS) player.inv[slot] = null
+            if (obj.id in RAID_ITEM_IDS) player.inv.set(slot, null)
         }
         val bag = player.invMap[SUPPLY_BAG_INV] ?: return
-        for (slot in bag.indices) bag[slot] = null
+        for (slot in bag.indices) bag.set(slot, null)
     }
 
     private const val SUPPLY_BAG_INV = "inv.toa_midraidloot_bag"

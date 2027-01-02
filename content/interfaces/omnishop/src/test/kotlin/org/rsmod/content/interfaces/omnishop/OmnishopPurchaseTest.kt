@@ -32,6 +32,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -39,9 +40,9 @@ class OmnishopPurchaseTest {
     @Test
     fun `repeated purchases only spend what is owned across every currency`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj("obj.forestry_currency", 40)
-        f.player.inv[1] = InvObj("obj.cert_oak_logs", 20)
-        f.player.inv[2] = InvObj("obj.cert_willow_logs", 10)
+        f.player.inv.set(0, InvObj("obj.forestry_currency", 40))
+        f.player.inv.set(1, InvObj("obj.cert_oak_logs", 20))
+        f.player.inv.set(2, InvObj("obj.cert_willow_logs", 10))
         f.buy(BLADE, 4)
         assertEquals(2, f.count("obj.forestry_secateurs_blade"))
         assertEquals(0, f.count("obj.forestry_currency"))
@@ -54,13 +55,13 @@ class OmnishopPurchaseTest {
     @Test
     fun `full inventory keeps every item and partial space buys only what fits`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj("obj.forestry_currency", 10000)
+        f.player.inv.set(0, InvObj("obj.forestry_currency", 10000))
         f.fill(28)
         val before = f.player.inv.objs.toList()
         f.buy(CAPE_POUCH, 3)
         assertEquals(before, f.player.inv.objs.toList())
-        f.player.inv[26] = null
-        f.player.inv[27] = null
+        f.player.inv.set(26, null)
+        f.player.inv.set(27, null)
         f.buy(CAPE_POUCH, 3)
         assertEquals(2, f.count("obj.forestry_cape_pouch"))
         assertEquals(5000, f.count("obj.forestry_currency"))
@@ -69,11 +70,11 @@ class OmnishopPurchaseTest {
     @Test
     fun `object currency can be paid with noted and unnoted logs in one purchase`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj("obj.forestry_currency", 20)
-        f.player.inv[1] = InvObj("obj.cert_oak_logs", 8)
-        f.player.inv[2] = InvObj("obj.oak_logs")
-        f.player.inv[3] = InvObj("obj.oak_logs")
-        f.player.inv[4] = InvObj("obj.cert_willow_logs", 5)
+        f.player.inv.set(0, InvObj("obj.forestry_currency", 20))
+        f.player.inv.set(1, InvObj("obj.cert_oak_logs", 8))
+        f.player.inv.set(2, InvObj("obj.oak_logs"))
+        f.player.inv.set(3, InvObj("obj.oak_logs"))
+        f.player.inv.set(4, InvObj("obj.cert_willow_logs", 5))
         f.fill(28)
         f.buy(BLADE, 1)
         assertEquals(1, f.count("obj.forestry_secateurs_blade"))
@@ -89,8 +90,8 @@ class OmnishopPurchaseTest {
         val f = Fixture()
         val coins = f.type("obj.coins")
         val logs = f.type("obj.oak_logs")
-        f.player.inv[0] = InvObj(checkNotNull(ServerCacheManager.getItem(logs.certlink)), 4)
-        f.player.inv[1] = InvObj(coins, 30)
+        f.player.inv.set(0, InvObj(checkNotNull(ServerCacheManager.getItem(logs.certlink)), 4))
+        f.player.inv.set(1, InvObj(coins, 30))
         f.fill(28)
         assertEquals(3, f.purchase(listOf(OmnishopPayment(listOf(coins), 10)), logs, requested = 3, cert = true))
         assertEquals(7, f.player.inv[0]?.count)
@@ -102,9 +103,9 @@ class OmnishopPurchaseTest {
     @Test
     fun `wrong shop closed shop invalid index and unavailable option cannot spend anything`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj("obj.forestry_currency", 300)
-        f.player.inv[1] = InvObj("obj.cert_oak_logs", 300)
-        f.player.inv[2] = InvObj("obj.cert_willow_logs", 300)
+        f.player.inv.set(0, InvObj("obj.forestry_currency", 300))
+        f.player.inv.set(1, InvObj("obj.cert_oak_logs", 300))
+        f.player.inv.set(2, InvObj("obj.cert_willow_logs", 300))
         val before = f.player.inv.objs.toList()
         f.buy(-1, 1)
         f.buy(100, 1)
@@ -124,12 +125,12 @@ class OmnishopPurchaseTest {
         val coins = f.type("obj.coins")
         val spade = f.type("obj.spade")
         val payments = listOf(OmnishopPayment(listOf(coins), 25))
-        f.player.inv[0] = InvObj(coins, 100)
+        f.player.inv.set(0, InvObj(coins, 100))
         f.fill(28)
         val before = f.player.inv.objs.toList()
         assertEquals(0, f.purchase(payments, spade))
         assertEquals(before, f.player.inv.objs.toList())
-        f.player.inv[0] = InvObj(coins, 25)
+        f.player.inv.set(0, InvObj(coins, 25))
         assertEquals(1, f.purchase(payments, spade))
         assertEquals(0, f.count("obj.coins"))
         assertEquals(28, f.count("obj.spade"))
@@ -139,7 +140,7 @@ class OmnishopPurchaseTest {
     fun `unaffordable second payment leaves the first currency untouched`() {
         val f = Fixture()
         val coins = f.type("obj.coins")
-        f.player.inv[0] = InvObj(coins, 100)
+        f.player.inv.set(0, InvObj(coins, 100))
         val payments = listOf(
             OmnishopPayment(listOf(coins), 25),
             OmnishopPayment(listOf(f.type("obj.oak_logs")), 1),
@@ -154,14 +155,14 @@ class OmnishopPurchaseTest {
         val f = Fixture()
         val coins = f.type("obj.coins")
         val logs = f.type("obj.oak_logs")
-        f.player.inv[0] = InvObj(coins, Int.MAX_VALUE - 2)
-        f.player.inv[1] = InvObj(logs, 5)
+        f.player.inv.set(0, InvObj(coins, Int.MAX_VALUE - 2))
+        f.player.inv.set(1, InvObj(logs, 5))
         assertEquals(0, f.purchase(listOf(OmnishopPayment(listOf(logs), 1)), coins, multiplier = 3))
         assertEquals(Int.MAX_VALUE - 2, f.count("obj.coins"))
         assertEquals(5, f.count("obj.oak_logs"))
         assertEquals(0, f.purchase(listOf(OmnishopPayment(listOf(logs), Int.MAX_VALUE.toLong() + 1)), coins))
         assertEquals(5, f.count("obj.oak_logs"))
-        f.player.inv[0] = InvObj(coins, Int.MAX_VALUE - 3)
+        f.player.inv.set(0, InvObj(coins, Int.MAX_VALUE - 3))
         assertEquals(1, f.purchase(listOf(OmnishopPayment(listOf(logs), 1)), coins, multiplier = 3, requested = 50))
         assertEquals(Int.MAX_VALUE, f.count("obj.coins"))
         assertEquals(4, f.count("obj.oak_logs"))
@@ -172,12 +173,12 @@ class OmnishopPurchaseTest {
     @Test
     fun `sale rolls back without output space and can use its freed source slot`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj("obj.forestry_pheasant_feathers", 2)
+        f.player.inv.set(0, InvObj("obj.forestry_pheasant_feathers", 2))
         f.fill(28)
         f.sell("obj.forestry_pheasant_feathers", 1)
         assertEquals(2, f.count("obj.forestry_pheasant_feathers"))
         assertEquals(0, f.count("obj.forestry_currency"))
-        f.player.inv[0] = InvObj("obj.forestry_pheasant_feathers")
+        f.player.inv.set(0, InvObj("obj.forestry_pheasant_feathers"))
         f.sell("obj.forestry_pheasant_feathers", 1)
         assertEquals(0, f.count("obj.forestry_pheasant_feathers"))
         assertEquals(5, f.count("obj.forestry_currency"))
@@ -187,9 +188,9 @@ class OmnishopPurchaseTest {
     @Test
     fun `sale cannot overflow the currency stack or sell an item the shop does not take`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj("obj.forestry_currency", Int.MAX_VALUE - 4)
-        f.player.inv[1] = InvObj("obj.forestry_pheasant_feathers", 3)
-        f.player.inv[2] = InvObj("obj.forestry_kit")
+        f.player.inv.set(0, InvObj("obj.forestry_currency", Int.MAX_VALUE - 4))
+        f.player.inv.set(1, InvObj("obj.forestry_pheasant_feathers", 3))
+        f.player.inv.set(2, InvObj("obj.forestry_kit"))
         f.sell("obj.forestry_pheasant_feathers", 3)
         assertEquals(Int.MAX_VALUE - 4, f.count("obj.forestry_currency"))
         assertEquals(3, f.count("obj.forestry_pheasant_feathers"))
@@ -254,14 +255,14 @@ class OmnishopPurchaseTest {
         val payments = listOf(OmnishopPayment(listOf(coins), 25))
         val varPayments = listOf(OmnishopVarPayment(MOX, 100))
         f.setVar(MOX, 100)
-        f.player.inv[0] = InvObj(coins, 100)
+        f.player.inv.set(0, InvObj(coins, 100))
         f.fill(28)
-        f.player.inv[1] = InvObj("obj.spade")
+        f.player.inv.set(1, InvObj("obj.spade"))
         val before = f.player.inv.objs.toList()
         assertEquals(0, f.purchase(payments, logs, varPayments = varPayments))
         assertEquals(before, f.player.inv.objs.toList())
         assertEquals(100, f.varOf(MOX))
-        f.player.inv[1] = null
+        f.player.inv.set(1, null)
         assertEquals(1, f.purchase(payments, logs, varPayments = varPayments))
         assertEquals(75, f.count("obj.coins"))
         assertEquals(1, f.count("obj.oak_logs"))
@@ -278,7 +279,7 @@ class OmnishopPurchaseTest {
             varPayments = listOf(OmnishopVarPayment(MOX, 100))))
         assertEquals(50, f.varOf(MOX))
         assertEquals(2, f.count("obj.oak_logs"))
-        f.player.inv[5] = InvObj(coins, Int.MAX_VALUE - 2)
+        f.player.inv.set(5, InvObj(coins, Int.MAX_VALUE - 2))
         assertEquals(0, f.purchase(emptyList(), coins, multiplier = 3,
             varPayments = listOf(OmnishopVarPayment(MOX, 10))))
         assertEquals(50, f.varOf(MOX))
@@ -294,13 +295,13 @@ class OmnishopPurchaseTest {
     @Test
     fun `varp sale refunds forty percent of the buy price and rolls back when it cannot be credited`() {
         val f = Fixture(shopName = MIXOLOGY_SHOP)
-        f.player.inv[0] = InvObj("obj.mm_potion_pack_low")
+        f.player.inv.set(0, InvObj("obj.mm_potion_pack_low"))
         f.sell("obj.mm_potion_pack_low", 1)
         assertEquals(0, f.count("obj.mm_potion_pack_low"))
         assertEquals(168, f.varOf(MOX))
         assertEquals(28, f.varOf(AGA))
         assertEquals(12, f.varOf(LYE))
-        f.player.inv[0] = InvObj("obj.mm_potion_pack_low")
+        f.player.inv.set(0, InvObj("obj.mm_potion_pack_low"))
         f.setVar(MOX, Int.MAX_VALUE - 100)
         f.sell("obj.mm_potion_pack_low", 1)
         assertEquals(1, f.count("obj.mm_potion_pack_low"))
@@ -406,7 +407,7 @@ class OmnishopPurchaseTest {
         fun type(obj: String) = checkNotNull(ServerCacheManager.getItem(obj))
         fun count(obj: String) = player.inv.physicalCount(obj)
         fun fill(count: Int) {
-            for (slot in 0 until count) if (player.inv[slot] == null) player.inv[slot] = InvObj("obj.spade")
+            for (slot in 0 until count) if (player.inv[slot] == null) player.inv.set(slot, InvObj("obj.spade"))
         }
         fun setVar(variable: String, value: Int) = VarPlayerIntMapSetter.set(player, variable, value)
         fun varOf(variable: String) = player.vars[variable]

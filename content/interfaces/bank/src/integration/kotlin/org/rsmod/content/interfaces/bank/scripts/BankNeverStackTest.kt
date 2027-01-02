@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class BankNeverStackTest {
@@ -14,8 +15,8 @@ class BankNeverStackTest {
     fun GameTestState.`depositing bases one at a time grows the main tab per base`() =
         runBankTest {
             val bank = openBank(player)
-            player.inv[0] = InvObj(BASE)
-            player.inv[1] = InvObj(BASE)
+            player.inv.set(0, InvObj(BASE))
+            player.inv.set(1, InvObj(BASE))
 
             val side = ServerCacheManager.fromComponent("component.bankside:items")
             player.ifButton(side, comsub = 0, op = SIDE_INV_DEPOSIT_1)
@@ -40,13 +41,13 @@ class BankNeverStackTest {
     fun GameTestState.`depositing bases one at a time into a tab keeps them inside it`() =
         runBankTest {
             val bank = openBank(player)
-            bank[0] = InvObj("obj.bronze_sword")
-            bank[1] = InvObj("obj.bronze_dagger")
+            bank.set(0, InvObj("obj.bronze_sword"))
+            bank.set(1, InvObj("obj.bronze_dagger"))
             player.bankTabSize1 = 1
             player.bankTabSizeMain = 1
             player.selectedTab = BankTab.Tab1
-            player.inv[0] = InvObj(BASE)
-            player.inv[1] = InvObj(BASE)
+            player.inv.set(0, InvObj(BASE))
+            player.inv.set(1, InvObj(BASE))
 
             val side = ServerCacheManager.fromComponent("component.bankside:items")
             player.ifButton(side, comsub = 0, op = SIDE_INV_DEPOSIT_1)
@@ -66,14 +67,14 @@ class BankNeverStackTest {
     fun GameTestState.`depositing inventory into a tab makes room for every base`() =
         runBankTest {
             val bank = openBank(player)
-            bank[0] = InvObj("obj.bronze_sword")
-            bank[1] = InvObj(BASE)
-            bank[2] = InvObj("obj.bronze_dagger")
+            bank.set(0, InvObj("obj.bronze_sword"))
+            bank.set(1, InvObj(BASE))
+            bank.set(2, InvObj("obj.bronze_dagger"))
             player.bankTabSize1 = 2
             player.bankTabSizeMain = 1
             player.selectedTab = BankTab.Tab1
-            player.inv[0] = InvObj(BASE)
-            player.inv[1] = InvObj(BASE)
+            player.inv.set(0, InvObj(BASE))
+            player.inv.set(1, InvObj(BASE))
 
             player.ifButton(ServerCacheManager.fromComponent("component.bankmain:depositinv"))
             advance()
@@ -92,10 +93,10 @@ class BankNeverStackTest {
     fun GameTestState.`withdraw 5 with room for one base moves one`() =
         runBankTest {
             val bank = openBank(player)
-            repeat(3) { bank[it] = InvObj(BASE) }
+            repeat(3) { bank.set(it, InvObj(BASE))}
             player.bankTabSizeMain = 3
             for (slot in 1 until player.inv.size) {
-                player.inv[slot] = InvObj("obj.bronze_sword")
+                player.inv.set(slot, InvObj("obj.bronze_sword"))
             }
 
             val main = ServerCacheManager.fromComponent("component.bankmain:items")
@@ -111,13 +112,13 @@ class BankNeverStackTest {
     fun GameTestState.`withdraw 5 spanning tabs shrinks every emptied tab`() =
         runBankTest {
             val bank = openBank(player)
-            repeat(3) { bank[it] = InvObj(BASE) }
+            repeat(3) { bank.set(it, InvObj(BASE))}
             player.bankTabSize1 = 1
             player.bankTabSize2 = 1
             player.bankTabSizeMain = 1
             player.selectedTab = BankTab.Tab1
             for (slot in 2 until player.inv.size) {
-                player.inv[slot] = InvObj("obj.bronze_sword")
+                player.inv.set(slot, InvObj("obj.bronze_sword"))
             }
 
             val main = ServerCacheManager.fromComponent("component.bankmain:items")
@@ -137,10 +138,10 @@ class BankNeverStackTest {
     fun GameTestState.`emptying an earlier tab keeps the selection on the surviving tab`() =
         runBankTest {
             val bank = openBank(player)
-            bank[0] = InvObj(BASE)
-            bank[1] = InvObj(BASE)
-            bank[2] = InvObj("obj.bronze_sword")
-            bank[3] = InvObj("obj.bronze_dagger")
+            bank.set(0, InvObj(BASE))
+            bank.set(1, InvObj(BASE))
+            bank.set(2, InvObj("obj.bronze_sword"))
+            bank.set(3, InvObj("obj.bronze_dagger"))
             player.bankTabSize1 = 1
             player.bankTabSize2 = 2
             player.bankTabSize3 = 1
@@ -160,7 +161,7 @@ class BankNeverStackTest {
             assertEquals(0, player.bankTabSize3)
             assertEquals(BankTab.Tab1, player.selectedTab)
 
-            player.inv[2] = InvObj("obj.lobster")
+            player.inv.set(2, InvObj("obj.lobster"))
             val side = ServerCacheManager.fromComponent("component.bankside:items")
             player.ifButton(side, comsub = 2, op = SIDE_INV_DEPOSIT_1)
             advance()
@@ -178,11 +179,11 @@ class BankNeverStackTest {
         runBankTest {
             val charged = InvObj(AMULET, vars = 7)
             val bank = openBank(player)
-            bank[0] = InvObj(AMULET, 6)
-            bank[1] = charged
+            bank.set(0, InvObj(AMULET, 6))
+            bank.set(1, charged)
             player.bankTabSizeMain = 2
             for (slot in 2 until player.inv.size) {
-                player.inv[slot] = InvObj("obj.bronze_sword")
+                player.inv.set(slot, InvObj("obj.bronze_sword"))
             }
 
             val main = ServerCacheManager.fromComponent("component.bankmain:items")
@@ -193,7 +194,7 @@ class BankNeverStackTest {
             assertEquals(listOf(InvObj(AMULET, 4), charged), bank.toList().take(2))
 
             for (slot in 2 until player.inv.size) {
-                player.inv[slot] = null
+                player.inv.set(slot, null)
             }
             player.ifButton(main, comsub = 0, op = MAIN_INV_WITHDRAW_5)
             advance()

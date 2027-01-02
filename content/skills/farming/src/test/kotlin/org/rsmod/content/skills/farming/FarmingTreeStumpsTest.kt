@@ -18,6 +18,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -53,7 +54,7 @@ class FarmingTreeStumpsTest {
         assertEquals(StumpDig.NO_ROOM, f.finish(99))
         assertEquals(0, f.roots())
         assertEquals(stump, f.state())
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         assertEquals(StumpDig.DONE, f.finish(99))
         assertEquals(4, f.roots())
         assertEquals(1, f.cleared.size)
@@ -144,9 +145,9 @@ class FarmingTreeStumpsTest {
         fun finish(level: Int, expected: PatchState = state()) =
             farming.finishStumpDig(player, patch, expected, level)
         fun roots(): Int = player.inv.physicalCount("obj.maple_roots")
-        fun clearInv() = player.inv.indices.forEach { player.inv[it] = null }
+        fun clearInv() = player.inv.indices.forEach { player.inv.set(it, null)}
         fun fillWith(obj: String, free: Int = 0) {
-            for (slot in 0 until player.inv.size - free) player.inv[slot] = InvObj(obj)
+            for (slot in 0 until player.inv.size - free) player.inv.set(slot, InvObj(obj))
         }
     }
 

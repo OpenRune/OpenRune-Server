@@ -61,6 +61,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -84,11 +85,11 @@ class IdesOfMilkInteractionTest {
         f.run { with(f.script) { searchShelf() } }
         assertEquals(0, f.player.inv.count(BOOK))
 
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         repeat(2) { f.run { with(f.script) { searchShelf() } } }
         assertEquals(1, f.player.inv.count(BOOK))
 
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         VarPlayerIntMapSetter.set(f.player, "varbit.cowquest", STAGE_BOOK_GIVEN)
         f.run { with(f.script) { searchShelf() } }
         assertEquals(0, f.player.inv.count(BOOK))
@@ -96,8 +97,8 @@ class IdesOfMilkInteractionTest {
 
     @Test fun `Cassius takes every copy of the book for one sample`() {
         val f = Fixture(STAGE_RESEARCHED)
-        f.player.inv[0] = InvObj(BOOK, 1)
-        f.player.inv[4] = InvObj(BOOK, 1)
+        f.player.inv.set(0, InvObj(BOOK, 1))
+        f.player.inv.set(4, InvObj(BOOK, 1))
         f.talk(CASSIUS)
         assertEquals(0, f.player.inv.count(BOOK))
         assertEquals(1, f.player.inv.count(MILK_SAMPLE_1))
@@ -106,10 +107,10 @@ class IdesOfMilkInteractionTest {
 
     @Test fun `a book that vanishes mid-dialogue does not advance the quest`() {
         val f = Fixture(STAGE_RESEARCHED)
-        f.player.inv[0] = InvObj(BOOK, 1)
+        f.player.inv.set(0, InvObj(BOOK, 1))
         f.talk(CASSIUS) {
             f.until { f.client.messages.any { it.toString().contains("Hand it here, quickly!") } }
-            f.player.inv[0] = null
+            f.player.inv.set(0, null)
         }
         assertEquals(STAGE_RESEARCHED, f.stage())
         assertEquals(0, f.player.inv.count(MILK_SAMPLE_1))
@@ -126,7 +127,7 @@ class IdesOfMilkInteractionTest {
             assertEquals(0, f.player.inv.count(sample))
             assertEquals(stage, f.stage())
 
-            f.player.inv[0] = null
+            f.player.inv.set(0, null)
             repeat(2) { f.talk(CASSIUS) }
             assertEquals(1, f.player.inv.count(sample))
             assertEquals(stage, f.stage())
@@ -135,8 +136,8 @@ class IdesOfMilkInteractionTest {
 
     @Test fun `drinking the first sample uses it up once`() {
         val f = Fixture(STAGE_FIRST_SAMPLE)
-        f.player.inv[0] = InvObj(MILK_SAMPLE_1, 1)
-        f.player.inv[1] = InvObj(MILK_SAMPLE_1, 1)
+        f.player.inv.set(0, InvObj(MILK_SAMPLE_1, 1))
+        f.player.inv.set(1, InvObj(MILK_SAMPLE_1, 1))
         repeat(2) { f.run { with(f.script) { drinkFirstSample() } } }
         assertEquals(1, f.player.inv.count(MILK_SAMPLE_1))
         assertEquals(STAGE_FIRST_SAMPLE_DRUNK, f.stage())
@@ -158,12 +159,12 @@ class IdesOfMilkInteractionTest {
         assertEquals(0, f.player.inv.count(LAMP))
         assertEquals(0, f.player.vars["varbit.cowquest_reward"])
 
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.talk(GILLIE)
         assertEquals(1, f.player.inv.count(COWBELL_AMULET_EMPTY))
         assertEquals(0, f.player.inv.count(LAMP))
 
-        f.player.inv[1] = null
+        f.player.inv.set(1, null)
         repeat(2) { f.talk(GILLIE) }
         assertEquals(1, f.player.inv.count(LAMP))
         assertEquals(1, f.player.inv.count(COWBELL_AMULET_EMPTY))
@@ -172,7 +173,7 @@ class IdesOfMilkInteractionTest {
     @Test fun `the lamp is conserved when declined and consumed once for its reward`() {
         val f = Fixture(STAGE_COMPLETE)
         VarPlayerIntMapSetter.set(f.player, "varbit.cowquest_reward", 1)
-        f.player.inv[0] = InvObj(LAMP, 1)
+        f.player.inv.set(0, InvObj(LAMP, 1))
         f.run(listOf(ATTACK_OPTION, DECLINE_OPTION)) { with(f.script) { rubLamp() } }
         assertEquals(1, f.player.inv.count(LAMP))
         assertEquals(0, f.player.statMap.getXP("stat.attack"))
@@ -245,7 +246,7 @@ class IdesOfMilkInteractionTest {
         fun stage() = script.stage(player)
 
         fun fill(slots: Int) {
-            for (slot in 0 until slots) player.inv[slot] = InvObj("obj.coins", 1)
+            for (slot in 0 until slots) player.inv.set(slot, InvObj("obj.coins", 1))
         }
 
         fun talk(npcType: String, beforeFinish: () -> Unit = {}) {

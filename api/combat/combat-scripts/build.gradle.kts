@@ -41,8 +41,10 @@ dependencies {
     testImplementation(projects.engine.routefinder)
     testImplementation(projects.api.invStorage)
     testImplementation(projects.api.invtx)
+    testImplementation(projects.api.objCharges)
     testImplementation(projects.api.spellsRunes)
     testImplementation(projects.api.testing.testCapture)
     testImplementation(projects.content.areas.wilderness)
+    testImplementation(projects.content.other.specialWeapons)
     testImplementation(projects.content.skills.magic.spellAttacks)
 }

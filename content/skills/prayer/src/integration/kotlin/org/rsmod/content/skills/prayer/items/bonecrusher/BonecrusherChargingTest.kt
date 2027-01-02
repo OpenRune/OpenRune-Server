@@ -9,6 +9,7 @@ import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class BonecrusherChargingTest {
@@ -71,7 +72,7 @@ class BonecrusherChargingTest {
     fun GameTestState.`failed token removal preserves stored charges and inventory`() =
         runGameTest(BonecrusherScript::class) {
             seed("obj.bonecrusher", charges = 17, tokens = 10)
-            player.inv[2] = InvObj("obj.coins", 1)
+            player.inv.set(2, InvObj("obj.coins", 1))
             charge(tokenSlot = 2)
             assertEquals(17, player.vars[CHARGES])
             assertEquals(10, player.inv.count(TOKENS))
@@ -83,8 +84,8 @@ class BonecrusherChargingTest {
         advance()
         player.clearInv()
         player.setVarBit(CHARGES, charges)
-        player.inv[0] = InvObj(item, 1)
-        player.inv[1] = InvObj(TOKENS, tokens)
+        player.inv.set(0, InvObj(item, 1))
+        player.inv.set(1, InvObj(TOKENS, tokens))
     }
 
     private fun GameTestScope.charge(tokenSlot: Int = 1) {

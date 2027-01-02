@@ -38,13 +38,14 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
 class CooksAssistantInteractionTest {
     @Test fun `a partial hand-in keeps progress and records each ingredient`() {
         val f = Fixture(stage = 1)
-        f.player.inv[0] = InvObj("obj.bucket_milk", 1)
+        f.player.inv.set(0, InvObj("obj.bucket_milk", 1))
         f.talk()
         f.finish()
         assertEquals(0, f.player.inv.count("obj.bucket_milk"))
@@ -52,8 +53,8 @@ class CooksAssistantInteractionTest {
         assertEquals(0, f.player.vars["varbit.cooks_assistant_egg"])
         assertEquals(1, f.script.quest.getQuestStage(f.player))
 
-        f.player.inv[0] = InvObj("obj.egg", 1)
-        f.player.inv[1] = InvObj("obj.pot_flour", 1)
+        f.player.inv.set(0, InvObj("obj.egg", 1))
+        f.player.inv.set(1, InvObj("obj.pot_flour", 1))
         f.talk()
         f.finish()
         f.assertReward()
@@ -61,7 +62,7 @@ class CooksAssistantInteractionTest {
 
     @Test fun `a bottomless milk bucket gives one use instead of a bucket of milk`() {
         val f = Fixture(stage = 1)
-        f.player.inv[0] = bottomless(28)
+        f.player.inv.set(0, bottomless(28))
         f.talk()
         f.finish()
         assertEquals(27, ObjChargeManager().getCharges(f.player.inv[0], MilkSources.USES))
@@ -70,8 +71,8 @@ class CooksAssistantInteractionTest {
 
     @Test fun `a bucket of milk goes before the bottomless milk bucket`() {
         val f = Fixture(stage = 1)
-        f.player.inv[0] = bottomless(28)
-        f.player.inv[1] = InvObj("obj.bucket_milk", 1)
+        f.player.inv.set(0, bottomless(28))
+        f.player.inv.set(1, InvObj("obj.bucket_milk", 1))
         f.talk()
         f.finish()
         assertEquals(0, f.player.inv.count("obj.bucket_milk"))
@@ -81,8 +82,8 @@ class CooksAssistantInteractionTest {
     @Test fun `milk already handed in leaves the bottomless milk bucket alone`() {
         val f = Fixture(stage = 1)
         VarPlayerIntMapSetter.set(f.player, "varbit.cooks_assistant_milk", 1)
-        f.player.inv[0] = bottomless(28)
-        f.player.inv[1] = InvObj("obj.egg", 1)
+        f.player.inv.set(0, bottomless(28))
+        f.player.inv.set(1, InvObj("obj.egg", 1))
         f.talk()
         f.finish(listOf(1, 1, 1, 1, 1, 1))
         assertEquals(28, ObjChargeManager().getCharges(f.player.inv[0], MilkSources.USES))
@@ -90,7 +91,7 @@ class CooksAssistantInteractionTest {
 
     private fun bottomless(uses: Int): InvObj {
         val inv = Inventory("inv.inv", 28)
-        inv[0] = InvObj(MilkSources.BUCKET_EMPTY)
+        inv.set(0, InvObj(MilkSources.BUCKET_EMPTY))
         ObjChargeManager().addCharges(inv, 0, uses, MilkSources.USES, MilkSources.MAX_USES)
         return checkNotNull(inv[0])
     }
@@ -106,8 +107,8 @@ class CooksAssistantInteractionTest {
     @Test fun `an ingredient already handed in is not taken again`() {
         val f = Fixture(stage = 1)
         VarPlayerIntMapSetter.set(f.player, "varbit.cooks_assistant_egg", 1)
-        f.player.inv[0] = InvObj("obj.egg", 1)
-        f.player.inv[1] = InvObj("obj.pot_flour", 1)
+        f.player.inv.set(0, InvObj("obj.egg", 1))
+        f.player.inv.set(1, InvObj("obj.pot_flour", 1))
         f.talk()
         f.finish()
         assertEquals(1, f.player.inv.count("obj.egg"))
@@ -118,7 +119,7 @@ class CooksAssistantInteractionTest {
     @Test fun `an ingredient gone before the hand-over box continues takes nothing`() {
         val f = Fixture()
         f.ingredients()
-        f.onBox = { f.player.inv[1] = null }
+        f.onBox = { f.player.inv.set(1, null)}
         f.talk()
         f.finish(listOf(1, 1))
         assertEquals(1, f.player.inv.count("obj.bucket_milk"))
@@ -204,9 +205,9 @@ class CooksAssistantInteractionTest {
         private fun access() = ProtectedAccess(player, coroutine, context)
 
         fun ingredients() {
-            player.inv[0] = InvObj("obj.bucket_milk", 1)
-            player.inv[1] = InvObj("obj.egg", 1)
-            player.inv[2] = InvObj("obj.pot_flour", 1)
+            player.inv.set(0, InvObj("obj.bucket_milk", 1))
+            player.inv.set(1, InvObj("obj.egg", 1))
+            player.inv.set(2, InvObj("obj.pot_flour", 1))
         }
 
         fun talk() {

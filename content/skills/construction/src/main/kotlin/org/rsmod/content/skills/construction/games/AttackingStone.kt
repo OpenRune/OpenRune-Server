@@ -14,6 +14,7 @@ import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onApNpc1
@@ -141,6 +142,7 @@ constructor(
 
     private fun awardStoneXp(player: Player, dmg: Int) {
         val style = attackStyles.get(player) ?: return
+        TrainingXpSource.note(player, "construction:attacking_stone")
         val base = dmg.toDouble() * DUMMY_XP_RATE
         when (style) {
             AttackStyle.AccurateMelee -> player.statAdvance("stat.attack", base * 4.0)

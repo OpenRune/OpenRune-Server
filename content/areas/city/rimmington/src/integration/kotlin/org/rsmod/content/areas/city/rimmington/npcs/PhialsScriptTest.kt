@@ -11,6 +11,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class PhialsScriptTest {
@@ -76,7 +77,7 @@ class PhialsScriptTest {
                     prepareInventory(coins = 10, notes = 2, freeSlots = 2)
                     useNotes()
                     choose(4)
-                    player.inv[slot] = if (replace) InvObj("obj.kebab", 1) else null
+                    player.inv.set(slot, if (replace) InvObj("obj.kebab", 1) else null)
                     val before = player.inv.objs.toList()
                     player.activeCoroutine!!.resumeWith(ResumePCountDialogInput(2))
                     assertEquals(before, player.inv.objs.toList())
@@ -102,9 +103,9 @@ class PhialsScriptTest {
         player.clearInv()
         player.fillInv(InvObj("obj.kebab", 1))
         val item = checkNotNull(ServerCacheManager.getItem("obj.plank_oak"))
-        player.inv[0] = InvObj("obj.coins", coins)
-        player.inv[1] = InvObj(checkNotNull(ServerCacheManager.getItem(item.certlink)), notes)
-        for (slot in 28 - freeSlots until 28) player.inv[slot] = null
+        player.inv.set(0, InvObj("obj.coins", coins))
+        player.inv.set(1, InvObj(checkNotNull(ServerCacheManager.getItem(item.certlink)), notes))
+        for (slot in 28 - freeSlots until 28) player.inv.set(slot, null)
     }
 
     private fun GameTestScope.useNotes() {

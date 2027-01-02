@@ -11,6 +11,7 @@ import org.rsmod.api.enums.NamedEnums
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onIfClose
@@ -90,6 +91,7 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
         if (!runes.canCastSpell(player, spell, Spellbook.Standard)) return
         if (!exchange(player, inv, listOf(some(CLAY)), listOf(some(task.tablet)))) return
         runes.attemptCast(player, spell, Spellbook.Standard)
+        TrainingXpSource.note(player, "spell:${spell.obj.internalName}")
         statAdvance("stat.magic", spell.castXp)
         if (task.left > 1 && CLAY in inv) {
             val next = TabletTask(task.tablet, task.left - 1)

@@ -11,6 +11,7 @@ import org.rsmod.api.inv.InvOpenScript
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 class HeldInventoryDragTest {
     @Test
@@ -23,8 +24,8 @@ class HeldInventoryDragTest {
             val shark = checkNotNull(ServerCacheManager.getItem("obj.shark"))
             val blank = checkNotNull(ServerCacheManager.getItem("obj.blankobject"))
             val inventory = player.inv
-            inventory[0] = InvObj(salmon)
-            inventory[1] = InvObj(shark)
+            inventory.set(0, InvObj(salmon))
+            inventory.set(1, InvObj(shark))
 
             // The client sends the item IDs from the redrawn inventory slots.
             client.queue(handler, IfButtonD(component, 0, shark.id, component, 1, salmon.id))
@@ -49,8 +50,8 @@ class HeldInventoryDragTest {
             val items = ServerCacheManager.fromComponent("component.inventory:items")
             val salmon = InvObj("obj.salmon")
             val shark = InvObj("obj.shark")
-            player.inv[0] = salmon
-            player.inv[1] = shark
+            player.inv.set(0, salmon)
+            player.inv.set(1, shark)
 
             player.ifButton(items, comsub = 0, op = IfButtonOp.Op7, obj = salmon.id)
             advance()

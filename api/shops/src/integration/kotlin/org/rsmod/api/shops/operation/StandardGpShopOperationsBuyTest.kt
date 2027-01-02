@@ -12,6 +12,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.shop.Shop
+import org.rsmod.api.invtx.set
 
 class StandardGpShopOperationsBuyTest {
     @Test
@@ -19,8 +20,8 @@ class StandardGpShopOperationsBuyTest {
         runGameTest(ShopScript::class) {
             val shop = openGeneralShop()
 
-            player.inv[0] = InvObj("obj.coins", 5)
-            shop.inv[0] = InvObj("obj.newcomer_map", 5)
+            player.inv.set(0, InvObj("obj.coins", 5))
+            shop.inv.set(0, InvObj("obj.newcomer_map", 5))
 
             buyStock(shop, "obj.newcomer_map", OP_BUY1)
 
@@ -34,7 +35,7 @@ class StandardGpShopOperationsBuyTest {
     fun GameTestState.`buy obj fails with no currency`() =
         runGameTest(ShopScript::class) {
             val shop = openGeneralShop()
-            shop.inv[0] = InvObj("obj.newcomer_map", 5)
+            shop.inv.set(0, InvObj("obj.newcomer_map", 5))
             buyStock(shop, "obj.newcomer_map", OP_BUY1)
             assertMessageSent("You don't have enough coins.")
         }
@@ -43,7 +44,7 @@ class StandardGpShopOperationsBuyTest {
     fun GameTestState.`buy obj fails with no currency or stock available`() =
         runGameTest(ShopScript::class) {
             val shop = openGeneralShop()
-            shop.inv[0] = InvObj("obj.newcomer_map", 0)
+            shop.inv.set(0, InvObj("obj.newcomer_map", 0))
             buyStock(shop, "obj.newcomer_map", OP_BUY1)
             assertMessageSent("That item is currently out of stock.")
         }
@@ -54,9 +55,9 @@ class StandardGpShopOperationsBuyTest {
             val shop = openGeneralShop()
 
             player.fillInv()
-            player.inv[0] = null
-            player.inv[1] = InvObj("obj.coins", 2)
-            shop.inv[0] = InvObj("obj.newcomer_map", 5)
+            player.inv.set(0, null)
+            player.inv.set(1, InvObj("obj.coins", 2))
+            shop.inv.set(0, InvObj("obj.newcomer_map", 5))
 
             buyStock(shop, "obj.newcomer_map", OP_BUY5)
 
@@ -71,13 +72,13 @@ class StandardGpShopOperationsBuyTest {
             val shop = openGeneralShop()
 
             player.fillInv()
-            player.inv[0] = null
-            player.inv[1] = null
-            player.inv[2] = null
-            player.inv[3] = null
-            player.inv[4] = null
-            player.inv[5] = InvObj("obj.coins", 5)
-            shop.inv[0] = InvObj("obj.newcomer_map", 5)
+            player.inv.set(0, null)
+            player.inv.set(1, null)
+            player.inv.set(2, null)
+            player.inv.set(3, null)
+            player.inv.set(4, null)
+            player.inv.set(5, InvObj("obj.coins", 5))
+            shop.inv.set(0, InvObj("obj.newcomer_map", 5))
 
             buyStock(shop, "obj.newcomer_map", OP_BUY50)
 
@@ -93,10 +94,10 @@ class StandardGpShopOperationsBuyTest {
 
             player.fillInv()
             for (slot in 0 until 5) {
-                player.inv[slot] = null
+                player.inv.set(slot, null)
             }
-            player.inv[5] = InvObj("obj.coins", 25)
-            shop.inv[0] = InvObj("obj.bronze_dagger", 10)
+            player.inv.set(5, InvObj("obj.coins", 25))
+            shop.inv.set(0, InvObj("obj.bronze_dagger", 10))
 
             buyStock(shop, "obj.bronze_dagger", OP_BUY50)
 
@@ -113,8 +114,8 @@ class StandardGpShopOperationsBuyTest {
             val shop = openGeneralShop()
 
             player.fillInv()
-            player.inv[5] = InvObj("obj.coins", 2)
-            shop.inv[0] = InvObj("obj.sos_security_book", 5)
+            player.inv.set(5, InvObj("obj.coins", 2))
+            shop.inv.set(0, InvObj("obj.sos_security_book", 5))
 
             buyStock(shop, "obj.sos_security_book", OP_BUY50)
 
@@ -128,8 +129,8 @@ class StandardGpShopOperationsBuyTest {
         runGameTest(ShopScript::class) {
             val shop = openGeneralShop()
 
-            player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE)
-            shop.inv[0] = InvObj("obj.newcomer_map", 5)
+            player.inv.set(0, InvObj("obj.coins", Int.MAX_VALUE))
+            shop.inv.set(0, InvObj("obj.newcomer_map", 5))
 
             buyStock(shop, "obj.newcomer_map", OP_BUY50)
 

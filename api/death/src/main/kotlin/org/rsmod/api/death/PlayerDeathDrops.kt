@@ -18,6 +18,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Singleton
 public class PlayerDeathDrops
@@ -34,12 +35,13 @@ constructor(
         player: Player,
         context: PlayerDeathContext,
         handling: PlayerDeathHandling,
-    ): DeathDropResult =
-        selectDrops(
-            carried = sortedCarriedObjs(player),
-            rules = DeathDropRules(isUIM = context.isUIM, isPvpDeath = context.isPvpDeath),
-            handling = handling,
-        )
+        storageHooks: Collection<PlayerDeathStorageHook> = emptyList(),
+    ): DeathDropResult {
+        val carried = sortedCarriedObjs(player).toMutableList()
+        val dropped = storageHooks.flatMap { it.takeLost(carried, context) }
+        val rules = DeathDropRules(isUIM = context.isUIM, isPvpDeath = context.isPvpDeath)
+        return selectDrops(carried, rules, handling).copy(dropped = dropped)
+    }
 
     public fun selectDrops(
         carried: List<InvObj>,
@@ -175,29 +177,40 @@ constructor(
             retrieval?.store(player, lost) ?: storeInGrave(player, coords, handling, lost)
         val dropAt = handling.dropCoords ?: coords
 
-        val kept =
-            if (result.kept.size > player.inv.size) {
-                retainWornOverflow(player.worn, result.kept, player.inv.size)
-            } else {
-                player.worn.fillNulls()
-                result.kept
+        val before = DeathInventoryNet.snapshot(player)
+        DeathInventoryNet.unobserved {
+            val restored =
+                if (result.kept.size > player.inv.size) {
+                    retainWornOverflow(player.worn, result.kept, player.inv.size)
+                } else {
+                    player.worn.fillNulls()
+                    result.kept
+                }
+            player.inv.fillNulls()
+            for (slot in 0 until minOf(restored.size, player.inv.size)) {
+                player.inv.set(slot, restored[slot])
             }
-        player.inv.fillNulls()
-        for (slot in 0 until minOf(kept.size, player.inv.size)) {
-            player.inv[slot] = kept[slot]
         }
+        DeathInventoryNet.publishNet(player, before)
 
         for (item in result.supplyPile) {
             dropItem(player, item, dropAt, handling, player, reveal = Int.MAX_VALUE)
         }
 
-        for (item in dropped) {
+        for (item in dropped + result.dropped) {
             dropItem(player, item, dropAt, handling, handling.dropReceiver)
         }
 
         if (handling.untradeableHandling == UntradeableHandling.COINS && result.coinsForKiller > 0) {
             val count = result.coinsForKiller.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             dropItem(player, InvObj(COINS_OBJ, count), dropAt, handling, handling.dropReceiver)
+        }
+
+        DeathLossTracker.lost(player, result.deleted, "deleted")
+        DeathLossTracker.lost(player, result.supplyPile, "ground")
+        DeathLossTracker.lost(player, dropped, "ground")
+        if (retrieval != null || usesGrave(handling)) {
+            DeathLossTracker.lost(player, DeathLossTracker.stored(lost, dropped), "grave")
         }
     }
 
@@ -274,7 +287,7 @@ constructor(
 
         for (slot in worn.indices) {
             if (!reserved[slot] && worn[slot] != null) {
-                worn[slot] = null
+                worn.set(slot, null)
             }
         }
         return kept
@@ -339,6 +352,8 @@ constructor(
         val lostUntradeable: List<InvObj>,
         val deleted: List<InvObj>,
         val coinsForKiller: Long,
+        /** Falls to the ground even where a gravestone or retrieval service holds the rest. */
+        val dropped: List<InvObj> = emptyList(),
     ) {
         val kept: List<InvObj> = alwaysKept + protectedItems
     }

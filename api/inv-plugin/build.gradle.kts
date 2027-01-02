@@ -24,4 +24,5 @@ dependencies {
     implementation(projects.engine.module)
     implementation(projects.engine.objtx)
     implementation(projects.engine.plugin)
+    testImplementation(projects.api.invtx)
 }

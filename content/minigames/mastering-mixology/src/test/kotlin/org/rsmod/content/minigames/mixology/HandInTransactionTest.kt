@@ -11,6 +11,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -55,9 +56,9 @@ class HandInTransactionTest : MixologyTransactionTestBase() {
         val player = newPlayer()
         val rate = MixologyPotions.ratesOf(POTION)
         player.setOrders(Order(POTION, 1), Order(POTION, 2), Order(OTHER, 1))
-        player.inv[0] = finished(POTION, 3)
-        player.inv[1] = finished(POTION, 1)
-        player.inv[2] = finished(POTION, 2)
+        player.inv.set(0, finished(POTION, 3))
+        player.inv.set(1, finished(POTION, 1))
+        player.inv.set(2, finished(POTION, 2))
         val before = player.potionCount()
 
         val plan = checkNotNull(player.planHandIn())
@@ -78,8 +79,8 @@ class HandInTransactionTest : MixologyTransactionTestBase() {
     fun `a modifier matching no order sends only the first potion in unordered`() {
         val player = newPlayer()
         player.setOrders(Order(POTION, 1), Order(POTION, 1), Order(POTION, 1))
-        player.inv[0] = finished(POTION, 2)
-        player.inv[1] = finished(POTION, 3)
+        player.inv.set(0, finished(POTION, 2))
+        player.inv.set(1, finished(POTION, 3))
         val plan = checkNotNull(player.planHandIn())
         assertEquals(0, plan.handIn.ordersFilled)
         assertEquals(1, plan.potions.size)
@@ -91,9 +92,9 @@ class HandInTransactionTest : MixologyTransactionTestBase() {
         val player = newPlayer()
         val rate = MixologyPotions.ratesOf(POTION)
         player.setOrders(Order(OTHER, 1), Order(OTHER, 2), Order(OTHER, 3))
-        player.inv[3] = finished(POTION, 2)
-        player.inv[5] = finished(POTION, 2)
-        player.inv[6] = finished(POTION, 3)
+        player.inv.set(3, finished(POTION, 2))
+        player.inv.set(5, finished(POTION, 2))
+        player.inv.set(6, finished(POTION, 3))
         val before = player.potionCount()
 
         val commit = checkNotNull(player.commitHandIn(checkNotNull(player.planHandIn())))
@@ -110,7 +111,7 @@ class HandInTransactionTest : MixologyTransactionTestBase() {
     fun `no finished potion gives no plan and changes nothing`() {
         val player = newPlayer()
         player.setOrders(Order(POTION, 1), Order(POTION, 2), Order(POTION, 3))
-        player.inv[0] = InvObj("obj.bronze_dagger", 1)
+        player.inv.set(0, InvObj("obj.bronze_dagger", 1))
         val before = player.snapshot()
         assertNull(player.planHandIn())
         assertEquals(before, player.snapshot())
@@ -120,10 +121,10 @@ class HandInTransactionTest : MixologyTransactionTestBase() {
     fun `a potion vanishing between the click and the commit changes nothing`() {
         val player = newPlayer()
         player.setOrders(Order(POTION, 1), Order(POTION, 2), Order(OTHER, 3))
-        player.inv[0] = finished(POTION, 1)
-        player.inv[1] = finished(POTION, 2)
+        player.inv.set(0, finished(POTION, 1))
+        player.inv.set(1, finished(POTION, 2))
         val plan = checkNotNull(player.planHandIn())
-        player.inv[1] = null
+        player.inv.set(1, null)
         val before = player.snapshot()
 
         assertNull(player.commitHandIn(plan))
@@ -135,9 +136,9 @@ class HandInTransactionTest : MixologyTransactionTestBase() {
     fun `a swapped in potion with other varobjs is not consumed`() {
         val player = newPlayer()
         player.setOrders(Order(POTION, 1), Order(OTHER, 2), Order(OTHER, 3))
-        player.inv[0] = finished(POTION, 1)
+        player.inv.set(0, finished(POTION, 1))
         val plan = checkNotNull(player.planHandIn())
-        player.inv[0] = finished(POTION, 3)
+        player.inv.set(0, finished(POTION, 3))
         val before = player.snapshot()
 
         assertNull(player.commitHandIn(plan))
@@ -148,7 +149,7 @@ class HandInTransactionTest : MixologyTransactionTestBase() {
     fun `a repeated commit of the same plan pays only once`() {
         val player = newPlayer()
         player.setOrders(Order(POTION, 1), Order(OTHER, 2), Order(OTHER, 3))
-        player.inv[0] = finished(POTION, 1)
+        player.inv.set(0, finished(POTION, 1))
         val plan = checkNotNull(player.planHandIn())
         assertNotNull(player.commitHandIn(plan))
         val after = player.snapshot()
@@ -163,7 +164,7 @@ class HandInTransactionTest : MixologyTransactionTestBase() {
         player.setOrders(Order(POTION, 1), Order(OTHER, 2), Order(OTHER, 3))
         player.setResin(Int.MAX_VALUE, Int.MAX_VALUE - 1, 0)
         player.setMixologyVar(HandIns.TOTAL_ORDERS_VARP, Int.MAX_VALUE)
-        player.inv[0] = finished(POTION, 1)
+        player.inv.set(0, finished(POTION, 1))
 
         checkNotNull(player.commitHandIn(checkNotNull(player.planHandIn())))
 
@@ -185,7 +186,7 @@ class HandInTransactionTest : MixologyTransactionTestBase() {
         val player = newPlayer()
         val rate = MixologyPotions.ratesOf(POTION)
         player.setOrders(Order(POTION, 1), Order(OTHER, 2), Order(OTHER, 3))
-        player.inv[0] = finished(POTION, 1, digweed = true)
+        player.inv.set(0, finished(POTION, 1, digweed = true))
         val commit = checkNotNull(player.commitHandIn(checkNotNull(player.planHandIn())))
         assertEquals(rate.resin.doubledIf(true), commit.gained)
         assertEquals(0, player.potionCount())

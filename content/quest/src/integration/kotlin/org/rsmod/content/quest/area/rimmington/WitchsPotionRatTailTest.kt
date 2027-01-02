@@ -28,6 +28,7 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.obj.Obj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class WitchsPotionRatTailTest {
@@ -88,7 +89,7 @@ class WitchsPotionRatTailTest {
             assertEquals(0, player.inv.count(TAIL))
             assertEquals(1, tails().sumOf { it.count })
 
-            player.inv[0] = null
+            player.inv.set(0, null)
             deps.take(player, nextDrop)
             advance(3)
             deps.take(player, nextDrop)

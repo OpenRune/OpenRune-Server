@@ -14,6 +14,7 @@ import org.rsmod.game.interact.HeldOp
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.utils.bits.withBits
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class XericTalismanScriptTest {
@@ -27,7 +28,7 @@ class XericTalismanScriptTest {
             val container = if (worn) player.worn else player.inv
             val slot = if (worn) Wearpos.Front.slot else 3
             val obj = charged(4)
-            container[slot] = obj
+            container.set(slot, obj)
             player.withProtectedAccess {
                 if (worn) {
                     eventBus.publish(this, WornObjEvents.Op6(slot, obj))
@@ -48,11 +49,11 @@ class XericTalismanScriptTest {
             player.teleport(START)
             player.clearInv()
             player.withProtectedAccess { vars[UNLOCK] = 0 }
-            for (slot in 0 until player.inv.size) player.inv[slot] = InvObj("obj.coins", Int.MAX_VALUE)
+            for (slot in 0 until player.inv.size) player.inv.set(slot, InvObj("obj.coins", Int.MAX_VALUE))
             val target = if (talisman == CHARGED) charged(4) else InvObj(INERT)
-            player.inv[3] = target
-            player.inv[7] = InvObj(TABLET)
-            player.inv[9] = InvObj(TABLET)
+            player.inv.set(3, target)
+            player.inv.set(7, InvObj(TABLET))
+            player.inv.set(9, InvObj(TABLET))
             val use = HeldUEvents.Type(item(talisman), 3, item(TABLET), 7)
             player.withProtectedAccess { eventBus.publish(this, use) }
             assertEquals(1, player.vars[UNLOCK])
@@ -60,7 +61,7 @@ class XericTalismanScriptTest {
             assertEquals(InvObj(TABLET), player.inv[9])
             assertEquals(target, player.inv[3])
             player.clearPendingAction()
-            player.inv[7] = InvObj(TABLET)
+            player.inv.set(7, InvObj(TABLET))
             player.withProtectedAccess { eventBus.publish(this, use) }
             assertEquals(2, player.inv.count(TABLET))
             assertEquals(1, player.vars[UNLOCK])
@@ -75,11 +76,11 @@ class XericTalismanScriptTest {
             player.teleport(START)
             player.clearInv()
             player.withProtectedAccess { vars[UNLOCK] = 0 }
-            player.inv[3] = charged(4)
-            player.inv[7] = InvObj(TABLET)
-            player.inv[9] = InvObj(TABLET)
+            player.inv.set(3, charged(4))
+            player.inv.set(7, InvObj(TABLET))
+            player.inv.set(9, InvObj(TABLET))
             val use = HeldUEvents.Type(item(CHARGED), 3, item(TABLET), 7)
-            player.inv[missingSlot] = InvObj("obj.coins", 1)
+            player.inv.set(missingSlot, InvObj("obj.coins", 1))
             val before = player.inv.count(TABLET)
             player.withProtectedAccess { eventBus.publish(this, use) }
             assertEquals(0, player.vars[UNLOCK])
@@ -99,7 +100,7 @@ class XericTalismanScriptTest {
             val container = if (worn) player.worn else player.inv
             val slot = if (worn) Wearpos.Front.slot else 3
             val obj = charged(1)
-            container[slot] = obj
+            container.set(slot, obj)
             player.withProtectedAccess {
                 if (worn) {
                     eventBus.publish(this, WornObjEvents.Op6(slot, obj))
@@ -128,7 +129,7 @@ class XericTalismanScriptTest {
             player.clearInv()
             player.withProtectedAccess { vars[UNLOCK] = 0 }
             val obj = charged(2)
-            player.inv[3] = obj
+            player.inv.set(3, obj)
             player.withProtectedAccess {
                 eventBus.publish(this, HeldSubOpEvent(3, obj, item(CHARGED), inv, HeldOp.Op3, index))
             }

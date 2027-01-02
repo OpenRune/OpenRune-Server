@@ -26,6 +26,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -62,7 +63,7 @@ class ChaosFanaticDisarmTransferTest {
     @Test
     fun `full inventory with a matching stack leaves the thrown weapon equipped`() {
         val player = player(InvObj(THROWN_WEAPON, 50), freeSlots = 0)
-        player.inv[0] = InvObj(THROWN_WEAPON, 10)
+        player.inv.set(0, InvObj(THROWN_WEAPON, 10))
 
         assertNothingMoves(player)
     }
@@ -70,7 +71,7 @@ class ChaosFanaticDisarmTransferTest {
     @Test
     fun `stack overflow with a free slot leaves the thrown weapon equipped`() {
         val player = player(InvObj(THROWN_WEAPON, 50), freeSlots = 1)
-        player.inv[0] = InvObj(THROWN_WEAPON, Int.MAX_VALUE)
+        player.inv.set(0, InvObj(THROWN_WEAPON, Int.MAX_VALUE))
 
         assertNothingMoves(player)
     }
@@ -100,9 +101,9 @@ class ChaosFanaticDisarmTransferTest {
             statMap.setCurrentLevel("stat.hitpoints", 99)
             inv = inventory("inv.inv", INV_SIZE)
             worn = inventory("inv.worn", WORN_SIZE)
-            worn[Wearpos.RightHand.slot] = weapon
+            worn.set(Wearpos.RightHand.slot, weapon)
             for (slot in 0 until INV_SIZE - freeSlots) {
-                inv[slot] = InvObj(FILLER, 1)
+                inv.set(slot, InvObj(FILLER, 1))
             }
         }
 

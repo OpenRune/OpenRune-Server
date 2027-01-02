@@ -14,12 +14,14 @@ import org.rsmod.game.client.NoopClientCycle
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.InventoryBackingAccess
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.obj.ObjEntity
 import org.rsmod.game.obj.ObjScope
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 
+@OptIn(InventoryBackingAccess::class)
 class PostTickDeliveryTest {
     @Test
     @ResourceLock("ServerCacheManager")
@@ -36,7 +38,7 @@ class PostTickDeliveryTest {
             }
         }
 
-        inventory[0] = InvObj("obj.bucket_milk")
+        inventory.restoreSlot(0, InvObj("obj.bucket_milk"))
         player.afterInventoryUpdates { client.write(afterInventory) }
         f.tick()
         val relevantPackets = client.outgoing.filter {
@@ -62,7 +64,7 @@ class PostTickDeliveryTest {
             }
         }
 
-        inventory[0] = InvObj("obj.bucket_milk")
+        inventory.restoreSlot(0, InvObj("obj.bucket_milk"))
         f.tick(expectedFailures = 1)
 
         val partial = f.clients.single().outgoing.filterIsInstance<UpdateInvPartial>().single()

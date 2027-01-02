@@ -612,7 +612,7 @@ constructor(
             if (!pay) {
                 return
             }
-            if (!quotedStock.contentEquals(office.objs)) {
+            if (!office.objs.contentEquals(quotedStock)) {
                 // UNVERIFIED: reopening without payment after a stale quote (wiki description).
                 openOffice()
                 return

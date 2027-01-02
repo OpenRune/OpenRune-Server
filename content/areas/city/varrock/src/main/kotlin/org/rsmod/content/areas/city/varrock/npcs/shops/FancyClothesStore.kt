@@ -1,6 +1,5 @@
 package org.rsmod.content.areas.city.varrock.npcs.shops
 
-import dev.openrune.definition.type.widget.IfEvent
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -8,6 +7,7 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
 import org.rsmod.api.script.onOpNpc4
 import org.rsmod.api.shops.Shops
+import org.rsmod.content.skills.hunter.openFurClothing
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
@@ -19,11 +19,6 @@ class FancyClothesStore @Inject constructor(private val shops: Shops) : PluginSc
         onOpNpc1("npc.tailorp") { shopDialogue(it.npc) }
         onOpNpc3("npc.tailorp") { player.openFancyClothesStore(it.npc) }
         onOpNpc4("npc.tailorp") { openFurClothing() }
-    }
-
-    private fun ProtectedAccess.openFurClothing() {
-        ifOpenMainModal("interface.hunting_customfurs")
-        ifSetEvents("component.hunting_customfurs:choices_items", 0..19, IfEvent.Op1, IfEvent.Op2, IfEvent.Op3, IfEvent.Op4, IfEvent.Op5)
     }
 
     private fun Player.openFancyClothesStore(npc: Npc) {

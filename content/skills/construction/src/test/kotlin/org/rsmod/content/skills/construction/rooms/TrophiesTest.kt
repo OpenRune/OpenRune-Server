@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.invtx.set
 import org.rsmod.api.table.construction.ConstructionTrophyRow
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
@@ -27,8 +28,8 @@ class TrophiesTest {
 
     @Test
     fun `mounting takes one head for each time and keeps the trophy`() {
-        backpack[2] = InvObj(HEAD)
-        backpack[7] = InvObj(HEAD)
+        backpack.set(2, InvObj(HEAD))
+        backpack.set(7, InvObj(HEAD))
         val (trophy, obj) = trophyOf(HEAD)
 
         assertTrue(Trophies.mount(player, backpack, trophy, obj))
@@ -42,7 +43,7 @@ class TrophiesTest {
 
     @Test
     fun `a head that is gone by the time it is mounted gives nothing`() {
-        backpack[0] = InvObj(OTHER_HEAD)
+        backpack.set(0, InvObj(OTHER_HEAD))
         val (trophy, obj) = trophyOf(HEAD)
 
         assertFalse(Trophies.mount(player, backpack, trophy, obj))

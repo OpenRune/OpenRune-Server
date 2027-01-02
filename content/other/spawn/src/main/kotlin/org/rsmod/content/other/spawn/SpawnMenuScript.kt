@@ -31,6 +31,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 private const val INTERFACE = "interface.spawn_menu"
 private const val RESULT_INV = "inv.spawn_results"
@@ -227,7 +228,7 @@ class SpawnMenuScript @Inject constructor(private val protectedAccess: Protected
 
         sendLabels(matches)
         for (slot in matches.indices) {
-            results[slot] = InvObj(matches[slot], 1)
+            results.set(slot, InvObj(matches[slot], 1))
         }
     }
 

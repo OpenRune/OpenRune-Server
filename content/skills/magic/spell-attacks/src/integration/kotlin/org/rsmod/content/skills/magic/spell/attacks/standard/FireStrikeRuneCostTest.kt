@@ -29,6 +29,7 @@ import org.rsmod.api.spells.runes.unlimited.UnlimitedRuneScript
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 class FireStrikeRuneCostTest {
     @Test
@@ -68,10 +69,10 @@ class FireStrikeRuneCostTest {
         player.setBaseLevel(MAGIC, 13)
         player.setCurrentLevel(MAGIC, 13)
         player.clearInv()
-        player.inv[0] = InvObj(if (smokeInPouch) POUCH else SMOKE)
-        player.inv[1] = InvObj(AIR)
-        player.inv[2] = InvObj(FIRE, fireCount)
-        player.inv[3] = InvObj(MIND)
+        player.inv.set(0, InvObj(if (smokeInPouch) POUCH else SMOKE))
+        player.inv.set(1, InvObj(AIR))
+        player.inv.set(2, InvObj(FIRE, fireCount))
+        player.inv.set(3, InvObj(MIND))
         if (smokeInPouch) {
             player.setVarBit("varbit.rune_pouch_type_1", checkNotNull(deps.compact[item(SMOKE)]))
             player.setVarBit(POUCH_COUNT, 1)
