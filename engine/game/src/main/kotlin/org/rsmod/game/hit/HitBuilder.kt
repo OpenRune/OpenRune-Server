@@ -20,7 +20,7 @@ public class HitBuilder(
     private val zeroDamageHitmarkTint: Int?,
     private val maxDamageHitmarkLit: Int?,
     private val targetMaxDamageThreshold: Int,
-    private val sourceMaxDamageThreshold: Int,
+    public var sourceMaxDamageThreshold: Int,
 ) {
     /**
      * Percentage (0-100) of a protection prayer's damage block that this hit ignores. `0` (the

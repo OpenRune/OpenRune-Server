@@ -494,6 +494,7 @@ Baseline numbers, taken from this repo's `spawn_menu.if3` and the OSRS client:
 access gates), `instances.md`, `ironman.md`, `boss-hp-bar.md`, `quirks.md` (known OSRS
 deviations), `external-plugins.md` (loading/hot-loading plugins from outside this repo's build),
 `mcp.md` (game server MCP, osrs-mcp and client MCP: tools, dashboards, evidence order),
+`setup-commands.md` (admin commands for test gear and damage),
 `analytics-item-coverage.md` (inventory, virtual storage, and activity analytics coverage),
 `RELEASE_CI.md` (release zip CI). Central activity logs and ingest live in
 [OpenRune-Central-Server](https://github.com/OpenRune/OpenRune-Central-Server).
@@ -611,6 +612,11 @@ When verifying server content in-game, prefer these tools over asking the user t
 test manually. The plugin self-updates from GitHub releases on client startup.
 The game server MCP on port 7770 adds live world tools and the same evidence catalog;
 see [docs/mcp.md](docs/mcp.md).
+
+Get a test character ready with `::master` and `::gear <boss or style>` (`::gear` lists the sets)
+instead of spawning items one by one. `::dmgmod 3` shortens long fights. Read
+[docs/setup-commands.md](docs/setup-commands.md) first: it has the messages scripts can wait for
+and says which tests must run without `::dmgmod`.
 
 ### Install / connect (one-time)
 

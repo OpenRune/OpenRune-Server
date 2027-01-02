@@ -1,0 +1,1801 @@
+[[dbtable.admin_gear_set]]
+isServerOnly = true
+
+[columns]
+name = "STRING"
+number = "INT"
+label = "STRING"
+aliases = "STRING"
+boss = { type = "BOOLEAN", default = false }
+spellbook = "INT"
+worn = "OBJ"
+ammo = ["OBJ", "INT"]
+inv = ["OBJ", "INT"]
+pouch = ["OBJ", "INT"]
+
+[[dbrow.admin_gear_melee_1]]
+name = "melee"
+number = 1
+label = "Torva and Scythe"
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.osmumtens_fang", 1],
+    ["obj.inquisitors_mace", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.crystal_halberd", 1],
+    ["obj.dragon_claws", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.anglerfish", 10],
+]
+
+[[dbrow.admin_gear_melee_2]]
+name = "melee"
+number = 2
+label = "Bandos and Abyssal tentacle"
+worn = [
+    "obj.neitiznot_faceguard",
+    "obj.bandos_chestplate",
+    "obj.bandos_skirt",
+    "obj.zenyte_amulet_enchanted",
+    "obj.tzhaar_cape_fire",
+    "obj.hundred_gauntlets_level_10",
+    "obj.primordial_boots",
+    "obj.nzone_berzerker_ring",
+    "obj.abyssal_tentacle",
+    "obj.dragon_parryingdagger",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.ghrazi_rapier", 1],
+    ["obj.dragon_claws", 1],
+    ["obj.4dose2combat", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 2],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.shark", 14],
+]
+
+[[dbrow.admin_gear_melee_3]]
+name = "melee"
+number = 3
+label = "Fighter torso and Abyssal whip"
+worn = [
+    "obj.fris_kingly_helm",
+    "obj.barbassault_penance_fighter_torso",
+    "obj.dragon_platelegs",
+    "obj.enchanted_onyx_amulet",
+    "obj.tzhaar_cape_fire",
+    "obj.hundred_gauntlets_level_10",
+    "obj.dragon_boots",
+    "obj.berzerker_ring",
+    "obj.abyssal_whip",
+    "obj.dragon_parryingdagger",
+]
+ammo = ["obj.blessing_bandos", 1]
+inv = [
+    ["obj.dragon_dagger_p++", 1],
+    ["obj.4dose2combat", 1],
+    ["obj.4doseprayerrestore", 4],
+    ["obj.shark", 22],
+]
+
+[[dbrow.admin_gear_melee_4]]
+name = "melee"
+number = 4
+label = "Rune and Dragon scimitar"
+worn = [
+    "obj.rune_full_helm",
+    "obj.rune_platebody",
+    "obj.rune_platelegs",
+    "obj.amulet_of_glory_4",
+    "obj.tzhaar_cape_obsidian",
+    "obj.rune_armoured_boots",
+    "obj.berzerker_ring",
+    "obj.dragon_scimitar",
+    "obj.rune_parryingdagger",
+]
+inv = [
+    ["obj.dragon_dagger_p++", 1],
+    ["obj.4dose2attack", 1],
+    ["obj.4dose2strength", 1],
+    ["obj.4dose2defense", 1],
+    ["obj.4doseprayerrestore", 2],
+    ["obj.shark", 22],
+]
+
+[[dbrow.admin_gear_ranged_1]]
+name = "ranged"
+number = 1
+label = "Masori and Twisted bow"
+aliases = ["range"]
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.masori_chaps_fortified",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.twisted_bow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.zaryte_xbow", 1],
+    ["obj.twisted_buckler", 1],
+    ["obj.dragon_bolts_enchanted_ruby", 2000],
+    ["obj.dragon_bolts_enchanted_diamond", 2000],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.anglerfish", 11],
+]
+
+[[dbrow.admin_gear_ranged_2]]
+name = "ranged"
+number = 2
+label = "Armadyl and Armadyl crossbow"
+worn = [
+    "obj.armadyl_helmet",
+    "obj.armadyl_chestplate",
+    "obj.armadyl_skirt",
+    "obj.zenyte_necklace_enchanted",
+    "obj.avas_assembler",
+    "obj.hundred_gauntlets_level_10",
+    "obj.pegasian_boots",
+    "obj.nzone_ranger_ring",
+    "obj.acb",
+    "obj.dragonfire_ward",
+]
+ammo = ["obj.xbows_crossbow_bolts_adamantite_tipped_diamond_enchanted", 2000]
+inv = [
+    ["obj.xbows_crossbow_bolts_adamantite_tipped_ruby_enchanted", 2000],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 2],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.shark", 15],
+]
+
+[[dbrow.admin_gear_ranged_3]]
+name = "ranged"
+number = 3
+label = "Black d'hide and Rune crossbow"
+worn = [
+    "obj.barrows_karil_head",
+    "obj.black_dragonhide_body",
+    "obj.black_dragonhide_chaps",
+    "obj.enchanted_onyx_amulet",
+    "obj.anma_50_reward",
+    "obj.black_dragon_vambraces",
+    "obj.snakeskin_boots",
+    "obj.ranger_ring",
+    "obj.xbows_crossbow_runite",
+    "obj.odium_ward",
+]
+ammo = ["obj.xbows_crossbow_bolts_adamantite_tipped_diamond_enchanted", 2000]
+inv = [
+    ["obj.xbows_crossbow_bolts_adamantite_tipped_ruby_enchanted", 2000],
+    ["obj.4doserangerspotion", 2],
+    ["obj.4doseprayerrestore", 4],
+    ["obj.shark", 21],
+]
+
+[[dbrow.admin_gear_ranged_4]]
+name = "ranged"
+number = 4
+label = "Green d'hide and Magic shortbow (i)"
+worn = [
+    "obj.viking_helmet_range",
+    "obj.dragonhide_body",
+    "obj.dragonhide_chaps",
+    "obj.amulet_of_glory_4",
+    "obj.anma_50_reward",
+    "obj.dragon_vambraces",
+    "obj.snakeskin_boots",
+    "obj.ranger_ring",
+    "obj.magic_shortbow_i",
+]
+ammo = ["obj.rune_arrow", 2000]
+inv = [
+    ["obj.4doserangerspotion", 2],
+    ["obj.4doseprayerrestore", 2],
+    ["obj.shark", 24],
+]
+
+[[dbrow.admin_gear_magic_1]]
+name = "magic"
+number = 1
+label = "Ancestral and Tumeken's shadow"
+aliases = ["mage"]
+spellbook = 1
+worn = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.confliction_gauntlets",
+    "obj.avernic_treads_max",
+    "obj.magus_ring",
+    "obj.tumekens_shadow",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.kodai_wand", 1],
+    ["obj.elidinis_ward_fortified", 1],
+    ["obj.divine_rune_pouch", 1],
+    ["obj.4dosedivinebattlemage", 2],
+    ["obj.4dose2restore", 5],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.anglerfish", 11],
+]
+pouch = [
+    ["obj.waterrune", 16000],
+    ["obj.deathrune", 16000],
+    ["obj.bloodrune", 16000],
+    ["obj.soulrune", 16000],
+]
+
+[[dbrow.admin_gear_magic_2]]
+name = "magic"
+number = 2
+label = "Virtus and Sanguinesti staff"
+spellbook = 1
+worn = [
+    "obj.virtus_mask",
+    "obj.virtus_top",
+    "obj.virtus_legs",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.zenyte_bracelet_enchanted",
+    "obj.eternal_boots",
+    "obj.nzone_seer_ring",
+    "obj.sanguinesti_staff",
+    "obj.arcane",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.ancient_sceptre", 1],
+    ["obj.divine_rune_pouch", 1],
+    ["obj.4dose1magic", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 2],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.shark", 14],
+]
+pouch = [
+    ["obj.waterrune", 16000],
+    ["obj.deathrune", 16000],
+    ["obj.bloodrune", 16000],
+    ["obj.soulrune", 16000],
+]
+
+[[dbrow.admin_gear_magic_3]]
+name = "magic"
+number = 3
+label = "Ahrim's and Trident of the swamp"
+spellbook = 1
+worn = [
+    "obj.barrows_ahrim_head",
+    "obj.barrows_ahrim_body",
+    "obj.barrows_ahrim_legs",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.zenyte_bracelet_enchanted",
+    "obj.magictraining_infinityboots",
+    "obj.nzone_seer_ring",
+    "obj.toxic_tots_charged",
+    "obj.magictraining_bookofmagic",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.staff_of_zaros", 1],
+    ["obj.divine_rune_pouch", 1],
+    ["obj.4dose1magic", 2],
+    ["obj.4doseprayerrestore", 4],
+    ["obj.shark", 20],
+]
+pouch = [
+    ["obj.waterrune", 16000],
+    ["obj.deathrune", 16000],
+    ["obj.bloodrune", 16000],
+    ["obj.soulrune", 16000],
+]
+
+[[dbrow.admin_gear_magic_4]]
+name = "magic"
+number = 4
+label = "Mystic and Smoke battlestaff for Fire Surge"
+spellbook = 0
+worn = [
+    "obj.mystic_hat",
+    "obj.mystic_robe_top",
+    "obj.mystic_robe_bottom",
+    "obj.amulet_of_glory_4",
+    "obj.saradomin_cape",
+    "obj.mystic_gloves",
+    "obj.mystic_boots",
+    "obj.seer_ring",
+    "obj.smoke_battlestaff",
+    "obj.tome_of_fire",
+]
+ammo = ["obj.blessing_saradomin", 1]
+inv = [
+    ["obj.divine_rune_pouch", 1],
+    ["obj.4dose1magic", 2],
+    ["obj.4doseprayerrestore", 3],
+    ["obj.shark", 22],
+]
+pouch = [
+    ["obj.firerune", 16000],
+    ["obj.airrune", 16000],
+    ["obj.wrathrune", 16000],
+]
+
+[[dbrow.admin_gear_amoxliatl_1]]
+name = "amoxliatl"
+number = 1
+label = "Inquisitor's and Scythe"
+aliases = ["amox"]
+boss = true
+worn = [
+    "obj.inquisitors_helm",
+    "obj.inquisitors_body",
+    "obj.inquisitors_skirt",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.inquisitors_mace", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.dragon_claws", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.anglerfish", 12],
+]
+
+[[dbrow.admin_gear_araxxor_1]]
+name = "araxxor"
+number = 1
+label = "Inquisitor's and Scythe"
+aliases = ["arax"]
+boss = true
+worn = [
+    "obj.inquisitors_helm",
+    "obj.inquisitors_body",
+    "obj.inquisitors_skirt",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.noxious_halberd", 1],
+    ["obj.dragon_claws", 1],
+    ["obj.extended_antivenom+4", 2],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.anglerfish", 11],
+]
+
+[[dbrow.admin_gear_barrows_1]]
+name = "barrows"
+number = 1
+label = "Shadow, Twisted bow and Fang"
+boss = true
+spellbook = 1
+worn = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.confliction_gauntlets",
+    "obj.avernic_treads_max",
+    "obj.magus_ring",
+    "obj.tumekens_shadow",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.torva_chest", 1],
+    ["obj.torva_legs", 1],
+    ["obj.osmumtens_fang", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.masori_body_fortified", 1],
+    ["obj.masori_chaps_fortified", 1],
+    ["obj.twisted_bow", 1],
+    ["obj.dragon_arrow", 5000],
+    ["obj.spade", 1],
+    ["obj.divine_rune_pouch", 1],
+    ["obj.4dosedivinecombat", 1],
+    ["obj.4dosedivinerange", 1],
+    ["obj.4doseprayerrestore", 5],
+    ["obj.shark", 11],
+]
+pouch = [
+    ["obj.waterrune", 16000],
+    ["obj.deathrune", 16000],
+    ["obj.bloodrune", 16000],
+    ["obj.soulrune", 16000],
+]
+
+[[dbrow.admin_gear_brutus_1]]
+name = "brutus"
+number = 1
+label = "Torva and Scythe"
+boss = true
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.inquisitors_mace", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4doseprayerrestore", 2],
+    ["obj.shark", 22],
+]
+
+[[dbrow.admin_gear_callisto_1]]
+name = "callisto"
+number = 1
+label = "Masori and Twisted bow"
+aliases = ["artio"]
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.black_dragonhide_chaps",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.twisted_bow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.zaryte_xbow", 1],
+    ["obj.twisted_buckler", 1],
+    ["obj.dragon_bolts_enchanted_ruby", 2000],
+    ["obj.4dosestamina", 1],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.tbwt_cooked_karambwan", 5],
+    ["obj.mantaray", 10],
+]
+
+[[dbrow.admin_gear_cerberus_1]]
+name = "cerberus"
+number = 1
+label = "Inquisitor's and Scythe"
+aliases = ["cerb"]
+boss = true
+worn = [
+    "obj.inquisitors_helm",
+    "obj.inquisitors_body",
+    "obj.inquisitors_skirt",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.emberlight", 1],
+    ["obj.spectral", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4dose2restore", 7],
+    ["obj.4dosepotionofsaradomin", 2],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.anglerfish", 10],
+]
+
+[[dbrow.admin_gear_chaoselemental_1]]
+name = "chaoselemental"
+number = 1
+label = "Masori and Twisted bow"
+aliases = ["chaosele"]
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.black_dragonhide_chaps",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.twisted_bow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.extended_antivenom+4", 1],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 2],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.mantaray", 15],
+]
+
+[[dbrow.admin_gear_chaosfanatic_1]]
+name = "chaosfanatic"
+number = 1
+label = "Masori and Twisted bow"
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.black_dragonhide_chaps",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.twisted_bow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 5],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.mantaray", 17],
+]
+
+[[dbrow.admin_gear_crazyarchaeologist_1]]
+name = "crazyarchaeologist"
+number = 1
+label = "Ancestral and Sanguinesti staff"
+aliases = ["crazyarch"]
+boss = true
+worn = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.confliction_gauntlets",
+    "obj.avernic_treads_max",
+    "obj.magus_ring",
+    "obj.sanguinesti_staff",
+    "obj.elidinis_ward_fortified",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.4dosestamina", 1],
+    ["obj.4dosedivinebattlemage", 1],
+    ["obj.4dose2restore", 4],
+    ["obj.mantaray", 22],
+]
+
+[[dbrow.admin_gear_derangedarchaeologist_1]]
+name = "derangedarchaeologist"
+number = 1
+label = "Ancestral and Tumeken's shadow"
+aliases = ["derangedarch"]
+boss = true
+worn = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.confliction_gauntlets",
+    "obj.avernic_treads_max",
+    "obj.magus_ring",
+    "obj.tumekens_shadow",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.4dose2antipoison", 1],
+    ["obj.4dosedivinebattlemage", 1],
+    ["obj.4doseprayerrestore", 4],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.shark", 18],
+]
+
+[[dbrow.admin_gear_demonicgorilla_1]]
+name = "demonicgorilla"
+number = 1
+label = "Emberlight and Scorching bow"
+aliases = ["gorilla", "gorillas", "demonicgorillas"]
+boss = true
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.emberlight",
+    "obj.infernal_defender",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.scorching_bow", 1],
+    ["obj.dragon_arrow", 5000],
+    ["obj.masori_body_fortified", 1],
+    ["obj.masori_chaps_fortified", 1],
+    ["obj.necklace_of_rupture", 1],
+    ["obj.dizanas_quiver_charged", 1],
+    ["obj.zaryte_vambraces", 1],
+    ["obj.dragon_claws", 1],
+    ["obj.4dosedivinecombat", 1],
+    ["obj.4dosedivinerange", 1],
+    ["obj.4dose2restore", 5],
+    ["obj.4dosepotionofsaradomin", 2],
+    ["obj.tbwt_cooked_karambwan", 2],
+    ["obj.anglerfish", 9],
+]
+
+[[dbrow.admin_gear_doom_1]]
+name = "doom"
+number = 1
+label = "Twisted bow, Eye of Ayak and Scythe"
+aliases = ["mokhaiotl", "doomofmokhaiotl"]
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.masori_chaps_fortified",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.twisted_bow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.scythe_of_vitur", 1],
+    ["obj.eye_of_ayak", 1],
+    ["obj.elidinis_ward_fortified", 1],
+    ["obj.noxious_halberd", 1],
+    ["obj.emberlight", 1],
+    ["obj.extended_antivenom+4", 1],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 5],
+    ["obj.4dosepotionofsaradomin", 7],
+    ["obj.tbwt_cooked_karambwan", 2],
+    ["obj.anglerfish", 6],
+]
+
+[[dbrow.admin_gear_duke_1]]
+name = "duke"
+number = 1
+label = "Oathplate and Scythe"
+aliases = ["dukesucellus"]
+boss = true
+worn = [
+    "obj.oathplate_helm",
+    "obj.oathplate_chest",
+    "obj.oathplate_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.bellator_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.emberlight", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.dragon_claws", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.tbwt_cooked_karambwan", 5],
+    ["obj.anglerfish", 11],
+]
+
+[[dbrow.admin_gear_gemstonecrab_1]]
+name = "gemstonecrab"
+number = 1
+label = "Torva and Scythe"
+aliases = ["gemcrab", "crab"]
+boss = true
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.osmumtens_fang", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.4dosedivinecombat", 8],
+    ["obj.shark", 18],
+]
+
+[[dbrow.admin_gear_graardor_1]]
+name = "graardor"
+number = 1
+label = "Torva and Osmumten's fang"
+aliases = ["bandos", "generalgraardor"]
+boss = true
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.osmumtens_fang",
+    "obj.infernal_defender",
+]
+ammo = ["obj.blessing_zamorak", 1]
+inv = [
+    ["obj.scythe_of_vitur", 1],
+    ["obj.elysian", 1],
+    ["obj.hammer", 1],
+    ["obj.dragon_claws", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4dose2restore", 5],
+    ["obj.4dosepotionofsaradomin", 5],
+    ["obj.tbwt_cooked_karambwan", 2],
+    ["obj.anglerfish", 10],
+]
+
+[[dbrow.admin_gear_graardor_2]]
+name = "graardor"
+number = 2
+label = "Ancestral and Tumeken's shadow"
+boss = true
+spellbook = 1
+worn = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.confliction_gauntlets",
+    "obj.avernic_treads_max",
+    "obj.magus_ring",
+    "obj.tumekens_shadow",
+]
+ammo = ["obj.blessing_bandos", 1]
+inv = [
+    ["obj.kodai_wand", 1],
+    ["obj.elidinis_ward_fortified", 1],
+    ["obj.divine_rune_pouch", 1],
+    ["obj.hammer", 1],
+    ["obj.4dosestamina", 1],
+    ["obj.4dosedivinebattlemage", 2],
+    ["obj.4dose2restore", 9],
+    ["obj.4dosepotionofsaradomin", 4],
+    ["obj.anglerfish", 8],
+]
+pouch = [
+    ["obj.waterrune", 16000],
+    ["obj.deathrune", 16000],
+    ["obj.bloodrune", 16000],
+    ["obj.soulrune", 16000],
+]
+
+[[dbrow.admin_gear_kbd_1]]
+name = "kbd"
+number = 1
+label = "Dragon hunter lance"
+aliases = ["kingblackdragon"]
+boss = true
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.dragonhunter_lance",
+    "obj.dragonfire_shield",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.infernal_defender", 1],
+    ["obj.antidote++4", 1],
+    ["obj.4dose4antidragon", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.shark", 19],
+]
+
+[[dbrow.admin_gear_kbd_2]]
+name = "kbd"
+number = 2
+label = "Dragon hunter crossbow"
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.masori_chaps_fortified",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.dragonhunter_xbow",
+    "obj.dragonfire_ward",
+]
+ammo = ["obj.dragon_bolts_enchanted_diamond", 2000]
+inv = [
+    ["obj.antidote++4", 1],
+    ["obj.4dose4antidragon", 1],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.shark", 20],
+]
+
+[[dbrow.admin_gear_kraken_1]]
+name = "kraken"
+number = 1
+label = "Ancestral and Tumeken's shadow"
+boss = true
+worn = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.confliction_gauntlets",
+    "obj.avernic_treads_max",
+    "obj.magus_ring",
+    "obj.tumekens_shadow",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.toxic_tots_charged", 1],
+    ["obj.elidinis_ward_fortified", 1],
+    ["obj.fishing_explosive", 200],
+    ["obj.4dosedivinebattlemage", 2],
+    ["obj.4doseprayerrestore", 7],
+    ["obj.shark", 16],
+]
+
+[[dbrow.admin_gear_kreearra_1]]
+name = "kreearra"
+number = 1
+label = "Masori and Twisted bow"
+aliases = ["kree", "armadyl", "arma"]
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.masori_chaps_fortified",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.nzone_zenyte_ring_enchanted_recoil",
+    "obj.twisted_bow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.zaryte_xbow", 1],
+    ["obj.elysian", 1],
+    ["obj.dragon_bolts_enchanted_diamond", 2000],
+    ["obj.xbows_grapple_tip_bolt_mithril_rope", 1],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 6],
+    ["obj.4dosepotionofsaradomin", 6],
+    ["obj.tbwt_cooked_karambwan", 2],
+    ["obj.anglerfish", 8],
+]
+
+[[dbrow.admin_gear_kril_1]]
+name = "kril"
+number = 1
+label = "Torva and Emberlight"
+aliases = ["zamorak", "zammy", "kriltsutsaroth"]
+boss = true
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.bellator_ring",
+    "obj.emberlight",
+    "obj.infernal_defender",
+]
+ammo = ["obj.blessing_zamorak", 1]
+inv = [
+    ["obj.elysian", 1],
+    ["obj.dragon_claws", 1],
+    ["obj.extended_antivenom+4", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4dose2restore", 6],
+    ["obj.4dosepotionofsaradomin", 5],
+    ["obj.tbwt_cooked_karambwan", 2],
+    ["obj.anglerfish", 10],
+]
+
+[[dbrow.admin_gear_kril_2]]
+name = "kril"
+number = 2
+label = "Masori and Scorching bow"
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.masori_chaps_fortified",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.scorching_bow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.zaryte_xbow", 1],
+    ["obj.twisted_buckler", 1],
+    ["obj.dragon_bolts_enchanted_ruby", 2000],
+    ["obj.4dosestamina", 1],
+    ["obj.extended_antivenom+4", 1],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 9],
+    ["obj.4dosepotionofsaradomin", 4],
+    ["obj.anglerfish", 8],
+]
+
+[[dbrow.admin_gear_leviathan_1]]
+name = "leviathan"
+number = 1
+label = "Masori and Zaryte crossbow"
+aliases = ["levi"]
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.masori_chaps_fortified",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.zaryte_xbow",
+    "obj.twisted_buckler",
+]
+ammo = ["obj.dragon_bolts_enchanted_ruby", 2000]
+inv = [
+    ["obj.dragon_bolts_enchanted_diamond", 2000],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.4dose2restore", 2],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.anglerfish", 12],
+]
+
+[[dbrow.admin_gear_leviathan_2]]
+name = "leviathan"
+number = 2
+label = "Ancestral and Tumeken's shadow"
+boss = true
+worn = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.confliction_gauntlets",
+    "obj.avernic_treads_max",
+    "obj.magus_ring",
+    "obj.tumekens_shadow",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.4dosedivinebattlemage", 2],
+    ["obj.4dose2restore", 5],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.4dose2restore", 1],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.anglerfish", 13],
+]
+
+[[dbrow.admin_gear_madangel_1]]
+name = "madangel"
+number = 1
+label = "Inquisitor's mace"
+boss = true
+worn = [
+    "obj.inquisitors_helm",
+    "obj.inquisitors_body",
+    "obj.inquisitors_skirt",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.inquisitors_mace",
+    "obj.infernal_defender",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.scythe_of_vitur", 1],
+    ["obj.elder_maul", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4doseprayerrestore", 7],
+    ["obj.tbwt_cooked_karambwan", 2],
+    ["obj.anglerfish", 15],
+]
+
+[[dbrow.admin_gear_moons_1]]
+name = "moons"
+number = 1
+label = "Scythe, Rapier and Mace"
+aliases = ["moonsofperil", "moon"]
+boss = true
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.ghrazi_rapier", 1],
+    ["obj.inquisitors_mace", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.dual_macuahuitl", 1],
+    ["obj.pestle_and_mortar", 1],
+    ["obj.rope", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.shark", 12],
+]
+
+[[dbrow.admin_gear_muspah_1]]
+name = "muspah"
+number = 1
+label = "Masori and Twisted bow"
+aliases = ["phantommuspah"]
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.masori_chaps_fortified",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.twisted_bow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.zaryte_xbow", 1],
+    ["obj.twisted_buckler", 1],
+    ["obj.dragon_bolts_enchanted_sapphire", 1000],
+    ["obj.dragon_bolts_enchanted_ruby", 2000],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.anglerfish", 11],
+]
+
+[[dbrow.admin_gear_muspah_2]]
+name = "muspah"
+number = 2
+label = "Ancestral and Tumeken's shadow"
+boss = true
+worn = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.confliction_gauntlets",
+    "obj.avernic_treads_max",
+    "obj.magus_ring",
+    "obj.tumekens_shadow",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.zaryte_xbow", 1],
+    ["obj.elidinis_ward_fortified", 1],
+    ["obj.dragon_bolts_enchanted_sapphire", 1000],
+    ["obj.4dosedivinebattlemage", 2],
+    ["obj.4dose2restore", 5],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.anglerfish", 11],
+]
+
+[[dbrow.admin_gear_nex_1]]
+name = "nex"
+number = 1
+label = "Masori and Zaryte crossbow"
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.masori_chaps_fortified",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.zaryte_xbow",
+    "obj.twisted_buckler",
+]
+ammo = ["obj.dragon_bolts_enchanted_ruby", 2000]
+inv = [
+    ["obj.twisted_bow", 1],
+    ["obj.dragon_arrow", 5000],
+    ["obj.dragon_bolts_enchanted_diamond", 2000],
+    ["obj.4dosedivinerange", 2],
+    ["obj.sanfew_salve_4_dose", 1],
+    ["obj.4dose2restore", 8],
+    ["obj.4dosepotionofsaradomin", 10],
+    ["obj.anglerfish", 4],
+]
+
+[[dbrow.admin_gear_nex_2]]
+name = "nex"
+number = 2
+label = "Torva and Scythe"
+boss = true
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.blessing_zaros", 1]
+inv = [
+    ["obj.osmumtens_fang", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.zaryte_xbow", 1],
+    ["obj.dragon_bolts_enchanted_ruby", 2000],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.sanfew_salve_4_dose", 1],
+    ["obj.4dose2restore", 8],
+    ["obj.4dosepotionofsaradomin", 10],
+    ["obj.anglerfish", 3],
+]
+
+[[dbrow.admin_gear_nightmare_1]]
+name = "nightmare"
+number = 1
+label = "Inquisitor's, Scythe and Shadow"
+aliases = ["thenightmare", "nm"]
+boss = true
+worn = [
+    "obj.inquisitors_helm",
+    "obj.inquisitors_body",
+    "obj.inquisitors_skirt",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.inquisitors_mace", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.tumekens_shadow", 1],
+    ["obj.ancestral_hat", 1],
+    ["obj.ancestral_robe_top", 1],
+    ["obj.ancestral_robe_bottom", 1],
+    ["obj.occult_necklace", 1],
+    ["obj.ma2_saradomin_cape", 1],
+    ["obj.confliction_gauntlets", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.sanfew_salve_4_dose", 4],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 2],
+    ["obj.anglerfish", 7],
+]
+
+[[dbrow.admin_gear_phosani_1]]
+name = "phosani"
+number = 1
+label = "Inquisitor's, Mace and Shadow"
+aliases = ["phosanisnightmare", "pnm"]
+boss = true
+worn = [
+    "obj.inquisitors_helm",
+    "obj.inquisitors_body",
+    "obj.inquisitors_skirt",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.inquisitors_mace",
+    "obj.infernal_defender",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.scythe_of_vitur", 1],
+    ["obj.tumekens_shadow", 1],
+    ["obj.ancestral_hat", 1],
+    ["obj.ancestral_robe_top", 1],
+    ["obj.ancestral_robe_bottom", 1],
+    ["obj.occult_necklace", 1],
+    ["obj.ma2_saradomin_cape", 1],
+    ["obj.confliction_gauntlets", 1],
+    ["obj.magus_ring", 1],
+    ["obj.abyssal_tentacle", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.sanfew_salve_4_dose", 3],
+    ["obj.4dose2restore", 4],
+    ["obj.anglerfish", 9],
+]
+
+[[dbrow.admin_gear_obor_1]]
+name = "obor"
+number = 1
+label = "Torva and Scythe"
+boss = true
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.inquisitors_mace", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.4dosedivinecombat", 1],
+    ["obj.4doseprayerrestore", 3],
+    ["obj.shark", 22],
+]
+
+[[dbrow.admin_gear_sarachnis_1]]
+name = "sarachnis"
+number = 1
+label = "Inquisitor's and Scythe"
+boss = true
+worn = [
+    "obj.inquisitors_helm",
+    "obj.inquisitors_body",
+    "obj.inquisitors_skirt",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.inquisitors_mace", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4doseprayerrestore", 5],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.shark", 15],
+]
+
+[[dbrow.admin_gear_scorpia_1]]
+name = "scorpia"
+number = 1
+label = "Ancestral and Sanguinesti staff"
+boss = true
+worn = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.confliction_gauntlets",
+    "obj.avernic_treads_max",
+    "obj.magus_ring",
+    "obj.sanguinesti_staff",
+    "obj.elidinis_ward_fortified",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.extended_antivenom+4", 2],
+    ["obj.4dosestamina", 1],
+    ["obj.4dosedivinebattlemage", 1],
+    ["obj.4dose2restore", 6],
+    ["obj.4dosepotionofsaradomin", 4],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.mantaray", 10],
+]
+
+[[dbrow.admin_gear_scurrius_1]]
+name = "scurrius"
+number = 1
+label = "Torva and Scythe"
+boss = true
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.rat_bone_mace", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4doseprayerrestore", 4],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.shark", 16],
+]
+
+[[dbrow.admin_gear_tormenteddemon_1]]
+name = "tormenteddemon"
+number = 1
+label = "Emberlight, Scorching bow and Purging staff"
+aliases = ["td", "tds", "tormenteddemons"]
+boss = true
+spellbook = 3
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.emberlight",
+    "obj.infernal_defender",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.scorching_bow", 1],
+    ["obj.dragon_arrow", 5000],
+    ["obj.masori_body_fortified", 1],
+    ["obj.masori_chaps_fortified", 1],
+    ["obj.necklace_of_rupture", 1],
+    ["obj.dizanas_quiver_charged", 1],
+    ["obj.zaryte_vambraces", 1],
+    ["obj.purging_staff", 1],
+    ["obj.divine_rune_pouch", 1],
+    ["obj.dragon_claws", 1],
+    ["obj.4dosedivinecombat", 1],
+    ["obj.4dosedivinerange", 1],
+    ["obj.4dose2restore", 5],
+    ["obj.4dosepotionofsaradomin", 2],
+    ["obj.tbwt_cooked_karambwan", 2],
+    ["obj.anglerfish", 7],
+]
+pouch = [
+    ["obj.firerune", 16000],
+    ["obj.soulrune", 16000],
+    ["obj.cosmicrune", 16000],
+]
+
+[[dbrow.admin_gear_vardorvis_1]]
+name = "vardorvis"
+number = 1
+label = "Oathplate and Scythe"
+aliases = ["vard"]
+boss = true
+worn = [
+    "obj.oathplate_helm",
+    "obj.oathplate_chest",
+    "obj.oathplate_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.bellator_ring",
+    "obj.scythe_of_vitur",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.blade_of_saeldor", 1],
+    ["obj.infernal_defender", 1],
+    ["obj.dragon_claws", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.tbwt_cooked_karambwan", 5],
+    ["obj.anglerfish", 11],
+]
+
+[[dbrow.admin_gear_venenatis_1]]
+name = "venenatis"
+number = 1
+label = "Inquisitor's mace"
+aliases = ["spindel"]
+boss = true
+worn = [
+    "obj.inquisitors_helm",
+    "obj.inquisitors_body",
+    "obj.inquisitors_skirt",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.inquisitors_mace",
+    "obj.infernal_defender",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.dinhs_bulwark", 1],
+    ["obj.extended_antivenom+4", 1],
+    ["obj.4dosestamina", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4dose2restore", 5],
+    ["obj.4dosepotionofsaradomin", 3],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.mantaray", 11],
+]
+
+[[dbrow.admin_gear_venenatis_2]]
+name = "venenatis"
+number = 2
+label = "Masori and Twisted bow"
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.masori_chaps_fortified",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.twisted_bow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.zaryte_xbow", 1],
+    ["obj.dinhs_bulwark", 1],
+    ["obj.dragon_bolts_enchanted_ruby", 2000],
+    ["obj.extended_antivenom+4", 1],
+    ["obj.4dosestamina", 1],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 5],
+    ["obj.4dosepotionofsaradomin", 4],
+    ["obj.tbwt_cooked_karambwan", 2],
+    ["obj.mantaray", 10],
+]
+
+[[dbrow.admin_gear_vorkath_1]]
+name = "vorkath"
+number = 1
+label = "Dragon hunter crossbow"
+aliases = ["vork"]
+boss = true
+spellbook = 0
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.masori_chaps_fortified",
+    "obj.nzone_salve_amulet_e",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.dragonhunter_xbow",
+    "obj.dragonfire_ward",
+]
+ammo = ["obj.dragon_bolts_enchanted_ruby", 2000]
+inv = [
+    ["obj.slayer_staff", 1],
+    ["obj.divine_rune_pouch", 1],
+    ["obj.dragon_bolts_enchanted_diamond", 2000],
+    ["obj.4dose4antidragon", 1],
+    ["obj.extended_antivenom+4", 1],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 3],
+    ["obj.tbwt_cooked_karambwan", 5],
+    ["obj.anglerfish", 13],
+]
+pouch = [
+    ["obj.earthrune", 16000],
+    ["obj.airrune", 16000],
+    ["obj.chaosrune", 16000],
+]
+
+[[dbrow.admin_gear_vorkath_2]]
+name = "vorkath"
+number = 2
+label = "Dragon hunter lance"
+boss = true
+spellbook = 0
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.nzone_salve_amulet_e",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.dragonhunter_lance",
+    "obj.infernal_defender",
+]
+ammo = ["obj.zeah_blessing_elite", 1]
+inv = [
+    ["obj.slayer_staff", 1],
+    ["obj.divine_rune_pouch", 1],
+    ["obj.dragonfire_shield", 1],
+    ["obj.dragon_claws", 1],
+    ["obj.4dose4antidragon", 1],
+    ["obj.extended_antivenom+4", 1],
+    ["obj.4dosedivinecombat", 2],
+    ["obj.4dose2restore", 3],
+    ["obj.tbwt_cooked_karambwan", 5],
+    ["obj.anglerfish", 12],
+]
+pouch = [
+    ["obj.earthrune", 16000],
+    ["obj.airrune", 16000],
+    ["obj.chaosrune", 16000],
+]
+
+[[dbrow.admin_gear_whisperer_1]]
+name = "whisperer"
+number = 1
+label = "Ancestral and Tumeken's shadow"
+aliases = ["whisp", "thewhisperer"]
+boss = true
+worn = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.confliction_gauntlets",
+    "obj.avernic_treads_max",
+    "obj.magus_ring",
+    "obj.tumekens_shadow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.venator_bow", 1],
+    ["obj.blackstone_fragment", 1],
+    ["obj.4dosedivinebattlemage", 2],
+    ["obj.4dose2restore", 11],
+    ["obj.tbwt_cooked_karambwan", 3],
+    ["obj.anglerfish", 10],
+]
+
+[[dbrow.admin_gear_zilyana_1]]
+name = "zilyana"
+number = 1
+label = "Masori and Twisted bow"
+aliases = ["zily", "saradomin", "sara", "commanderzilyana"]
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.masori_chaps_fortified",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.twisted_bow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.zaryte_xbow", 1],
+    ["obj.twisted_buckler", 1],
+    ["obj.dragon_bolts_enchanted_diamond", 2000],
+    ["obj.rope", 2],
+    ["obj.4dosestamina", 1],
+    ["obj.4dosedivinerange", 2],
+    ["obj.4dose2restore", 7],
+    ["obj.4dosepotionofsaradomin", 5],
+    ["obj.anglerfish", 8],
+]
+
+[[dbrow.admin_gear_zilyana_2]]
+name = "zilyana"
+number = 2
+label = "Ancestral and Tumeken's shadow"
+boss = true
+spellbook = 1
+worn = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.confliction_gauntlets",
+    "obj.avernic_treads_max",
+    "obj.magus_ring",
+    "obj.tumekens_shadow",
+]
+ammo = ["obj.blessing_zamorak", 1]
+inv = [
+    ["obj.kodai_wand", 1],
+    ["obj.elidinis_ward_fortified", 1],
+    ["obj.divine_rune_pouch", 1],
+    ["obj.rope", 2],
+    ["obj.4dosestamina", 1],
+    ["obj.4dosedivinebattlemage", 2],
+    ["obj.4dose2restore", 8],
+    ["obj.4dosepotionofsaradomin", 5],
+    ["obj.anglerfish", 7],
+]
+pouch = [
+    ["obj.waterrune", 16000],
+    ["obj.deathrune", 16000],
+    ["obj.bloodrune", 16000],
+    ["obj.soulrune", 16000],
+]
+
+[[dbrow.admin_gear_zulrah_1]]
+name = "zulrah"
+number = 1
+label = "Shadow and Twisted bow"
+boss = true
+worn = [
+    "obj.ancestral_hat",
+    "obj.ancestral_robe_top",
+    "obj.ancestral_robe_bottom",
+    "obj.occult_necklace",
+    "obj.ma2_saradomin_cape",
+    "obj.confliction_gauntlets",
+    "obj.avernic_treads_max",
+    "obj.nzone_zenyte_ring_enchanted_recoil",
+    "obj.tumekens_shadow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.twisted_bow", 1],
+    ["obj.masori_body_fortified", 1],
+    ["obj.masori_chaps_fortified", 1],
+    ["obj.necklace_of_rupture", 1],
+    ["obj.dizanas_quiver_charged", 1],
+    ["obj.zaryte_vambraces", 1],
+    ["obj.magus_ring", 1],
+    ["obj.extended_antivenom+4", 1],
+    ["obj.4dosedivinebattlemage", 1],
+    ["obj.4dosedivinerange", 1],
+    ["obj.4dose2restore", 4],
+    ["obj.tbwt_cooked_karambwan", 4],
+    ["obj.anglerfish", 10],
+]
+
+[[dbrow.admin_gear_fightcaves_1]]
+name = "fightcaves"
+number = 1
+label = "Masori and Twisted bow"
+aliases = ["jad", "fightcave", "tztokjad"]
+boss = true
+worn = [
+    "obj.masori_mask_fortified",
+    "obj.masori_body_fortified",
+    "obj.masori_chaps_fortified",
+    "obj.necklace_of_rupture",
+    "obj.dizanas_quiver_charged",
+    "obj.zaryte_vambraces",
+    "obj.avernic_treads_max",
+    "obj.venator_ring",
+    "obj.twisted_bow",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.zaryte_xbow", 1],
+    ["obj.twisted_buckler", 1],
+    ["obj.dragon_bolts_enchanted_ruby", 2000],
+    ["obj.4dosedivinerange", 3],
+    ["obj.4dose2restore", 11],
+    ["obj.4dosepotionofsaradomin", 8],
+    ["obj.anglerfish", 3],
+]
+
+[[dbrow.admin_gear_toa_1]]
+name = "toa"
+number = 1
+label = "Fang, Twisted bow and Shadow"
+aliases = ["tombsofamascut"]
+boss = true
+worn = [
+    "obj.torva_helm",
+    "obj.torva_chest",
+    "obj.torva_legs",
+    "obj.amulet_of_rancour",
+    "obj.infernal_cape",
+    "obj.ferocious_gloves",
+    "obj.avernic_treads_max",
+    "obj.ultor_ring",
+    "obj.osmumtens_fang",
+    "obj.infernal_defender",
+]
+ammo = ["obj.dragon_arrow", 5000]
+inv = [
+    ["obj.tumekens_shadow", 1],
+    ["obj.ancestral_robe_top", 1],
+    ["obj.ancestral_robe_bottom", 1],
+    ["obj.occult_necklace", 1],
+    ["obj.ma2_saradomin_cape", 1],
+    ["obj.confliction_gauntlets", 1],
+    ["obj.twisted_bow", 1],
+    ["obj.masori_body_fortified", 1],
+    ["obj.masori_chaps_fortified", 1],
+    ["obj.necklace_of_rupture", 1],
+    ["obj.dizanas_quiver_charged", 1],
+    ["obj.zaryte_vambraces", 1],
+    ["obj.keris_partisan_breach", 1],
+    ["obj.4dosedivinecombat", 1],
+    ["obj.4dosedivinerange", 1],
+    ["obj.4dose2restore", 4],
+    ["obj.4dosepotionofsaradomin", 4],
+    ["obj.sanfew_salve_4_dose", 1],
+    ["obj.anglerfish", 4],
+]

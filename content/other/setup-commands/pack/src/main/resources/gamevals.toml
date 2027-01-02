@@ -1,0 +1,77 @@
+[gamevals.varp]
+admin_setup = 61300
+
+[gamevals.varbit]
+admin_damage_modified = 61302
+admin_damage_percent = 61303
+
+[gamevals.dbtable]
+admin_gear_set = 61300
+admin_gear_charge = 61301
+
+[gamevals.dbrow]
+admin_gear_charge_tumekens_shadow = 61300
+admin_gear_charge_sanguinesti_staff = 61301
+admin_gear_charge_toxic_tots_charged = 61302
+admin_gear_charge_eye_of_ayak = 61303
+admin_gear_charge_venator_bow = 61304
+admin_gear_melee_1 = 61320
+admin_gear_melee_2 = 61321
+admin_gear_melee_3 = 61322
+admin_gear_melee_4 = 61323
+admin_gear_ranged_1 = 61324
+admin_gear_ranged_2 = 61325
+admin_gear_ranged_3 = 61326
+admin_gear_ranged_4 = 61327
+admin_gear_magic_1 = 61328
+admin_gear_magic_2 = 61329
+admin_gear_magic_3 = 61330
+admin_gear_magic_4 = 61331
+admin_gear_amoxliatl_1 = 61332
+admin_gear_araxxor_1 = 61333
+admin_gear_barrows_1 = 61334
+admin_gear_brutus_1 = 61335
+admin_gear_callisto_1 = 61336
+admin_gear_cerberus_1 = 61337
+admin_gear_chaoselemental_1 = 61338
+admin_gear_chaosfanatic_1 = 61339
+admin_gear_crazyarchaeologist_1 = 61340
+admin_gear_derangedarchaeologist_1 = 61341
+admin_gear_demonicgorilla_1 = 61342
+admin_gear_doom_1 = 61343
+admin_gear_duke_1 = 61344
+admin_gear_gemstonecrab_1 = 61345
+admin_gear_graardor_1 = 61346
+admin_gear_graardor_2 = 61347
+admin_gear_kbd_1 = 61348
+admin_gear_kbd_2 = 61349
+admin_gear_kraken_1 = 61350
+admin_gear_kreearra_1 = 61351
+admin_gear_kril_1 = 61352
+admin_gear_kril_2 = 61353
+admin_gear_leviathan_1 = 61354
+admin_gear_leviathan_2 = 61355
+admin_gear_madangel_1 = 61356
+admin_gear_moons_1 = 61357
+admin_gear_muspah_1 = 61358
+admin_gear_muspah_2 = 61359
+admin_gear_nex_1 = 61360
+admin_gear_nex_2 = 61361
+admin_gear_nightmare_1 = 61362
+admin_gear_phosani_1 = 61363
+admin_gear_obor_1 = 61364
+admin_gear_sarachnis_1 = 61365
+admin_gear_scorpia_1 = 61366
+admin_gear_scurrius_1 = 61367
+admin_gear_tormenteddemon_1 = 61368
+admin_gear_vardorvis_1 = 61369
+admin_gear_venenatis_1 = 61370
+admin_gear_venenatis_2 = 61371
+admin_gear_vorkath_1 = 61372
+admin_gear_vorkath_2 = 61373
+admin_gear_whisperer_1 = 61374
+admin_gear_zilyana_1 = 61375
+admin_gear_zilyana_2 = 61376
+admin_gear_zulrah_1 = 61377
+admin_gear_fightcaves_1 = 61378
+admin_gear_toa_1 = 61379
