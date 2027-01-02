@@ -28,13 +28,17 @@ internal const val SceneFadeDuration = 50
 
 private const val OVERLAPPING_EXIT_FADE_TICKS = 3
 
-/** How long a scene holds each fade, and the black screen between them, on its way in and out. */
+/**
+ * How long a scene holds each fade, and the black screen between them, on its way in and out. With
+ * [keepEntryOverlay] the scene's body closes the entry fade's overlay itself.
+ */
 class SceneTiming(
     val fadeOutTicks: Int = SceneFadeTicks,
     val blackTicks: Int = 1,
     val exitFadeOutTicks: Int = SceneFadeTicks,
     val exitBlackTicks: Int = 0,
     val exitFadeInTicks: Int = SceneFadeTicks,
+    val keepEntryOverlay: Boolean = false,
 )
 
 suspend fun ProtectedAccess.lockedScene(
@@ -150,7 +154,7 @@ internal suspend fun ProtectedAccess.beginScene(
 
     if (!overlapFades) {
         delay(SceneFadeTicks)
-        closeFadeOverlayNow()
+        if (!timing.keepEntryOverlay) closeFadeOverlayNow()
     }
 }
 

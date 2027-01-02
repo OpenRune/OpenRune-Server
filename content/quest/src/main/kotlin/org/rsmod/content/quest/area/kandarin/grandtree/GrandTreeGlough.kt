@@ -169,8 +169,10 @@ constructor(
             startDialogue(summoned, faceFar = true) { chatNpc(angry, "Come with me!") }
             ifCloseChat()
             delay(ARREST_TICKS)
-            if (!isWithinDistance(summoned, 1)) stroll(summoned.coords.translateX(1))
-            delay(ARREST_TICKS)
+            playerWalk(BESIDE_LADDER)
+            delay(2)
+            faceSquare(LADDER)
+            delay(1)
             anim("seq.human_reachforladder")
             delay(1)
             if (tree.stage(player) != STAGE_FOUND_JOURNAL) return
@@ -249,5 +251,7 @@ constructor(
         private const val CHEST_TICKS = 4
 
         private val GUARD_ARRIVAL = CoordGrid(2477, 3462, 1)
+        private val BESIDE_LADDER = CoordGrid(2477, 3463, 1)
+        private val LADDER = CoordGrid(2475, 3463, 1)
     }
 }

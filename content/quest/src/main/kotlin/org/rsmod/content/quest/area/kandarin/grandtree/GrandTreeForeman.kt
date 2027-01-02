@@ -75,12 +75,12 @@ constructor(
     private suspend fun ProtectedAccess.goToOffice(guide: Npc) {
         ifCloseChat()
         guide.noneMode()
-        guide.walk(DOCKS_EXIT)
         val foreman = Npc(FOREMAN, OFFICE_DOOR)
         try {
             delay(2)
             fadeOverlay(0, FADE_CLEAR, 0, FADE_BLACK, FADE_CYCLES)
             stroll(DOCKS_EXIT)
+            guide.walk(DOCKS_EXIT)
             delay(3)
             telejump(OFFICE)
             stroll(OFFICE_SIDE)

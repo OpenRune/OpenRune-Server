@@ -172,7 +172,10 @@ constructor(
             fadeOverlay(SKY, FADE_CLEAR, SKY, FADE_FULL, FADE_CYCLES)
             delay(1)
             telejump(CRASH_SITE)
-            delay(2)
+            val attacked = provokeJogre()
+            delay(1)
+            if (attacked) ifClose()
+            delay(1)
             fadeOverlay(SKY, FADE_FULL, SKY, FADE_CLEAR, FADE_CYCLES)
             delay(1)
             landed = true
@@ -182,18 +185,18 @@ constructor(
             if (!landed) closeFadeOverlayNow()
         }
         closeFadeOverlayNow()
-        provokeJogre()
         val errdo = npcSearch.find(CRASH_SITE, ERRDO, NEARBY, HuntVis.Off) ?: return
         startDialogue(errdo, faceFar = true) { surveyWreck() }
     }
 
-    private fun ProtectedAccess.provokeJogre() {
+    private fun ProtectedAccess.provokeJogre(): Boolean {
         val jogre =
-            npcSearch
-                .findAll(coords, "npc.jogre", JOGRE_RANGE, HuntVis.Off)
-                .minByOrNull { it.coords.chebyshevDistance(coords) } ?: return
-        jogre.say("Ug!")
+            npcSearch.findAll(CRASH_SITE, "npc.jogre", JOGRE_RANGE, HuntVis.Off).firstOrNull {
+                it.isWithinDistance(CRASH_SITE, 1)
+            } ?: return false
+        if (player.combatLevel > jogre.type.combatLevel * 2) return false
         jogre.opPlayer2(player, aiPlayerInteractions)
+        return true
     }
 
     private suspend fun Dialogue.surveyWreck() {
@@ -261,7 +264,7 @@ constructor(
         const val FADE_CYCLES = 20
 
         const val NEARBY = 10
-        const val JOGRE_RANGE = 8
+        const val JOGRE_RANGE = 3
 
         val TREE_TOP = CoordGrid(2464, 3501, 3)
         val CRASH_SITE = CoordGrid(2918, 3057, 0)

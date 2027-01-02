@@ -127,6 +127,7 @@ constructor(
         delay(3)
         snapCamera(scene.map(CONFRONT_CAMERA))
         stroll(scene[GLOUGH_FRONT].translateX(1))
+        closeFadeOverlayNow()
         startDialogue(glough, faceFar = true) {
             chatPlayer(quiz, "Glough?")
             chatNpc(
@@ -238,6 +239,7 @@ constructor(
                 exitFadeOutTicks = 3,
                 exitBlackTicks = 2,
                 exitFadeInTicks = 1,
+                keepEntryOverlay = true,
             )
 
         val TUNNEL: RegionTemplate =
