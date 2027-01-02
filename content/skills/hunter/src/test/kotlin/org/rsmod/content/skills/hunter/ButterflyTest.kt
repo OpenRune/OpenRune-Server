@@ -25,7 +25,14 @@ import org.rsmod.api.invtx.set
 class ButterflyTest {
     private val f = HunterFixture(random = mockk { every { of(any<Int>()) } returns 0 })
     private val script =
-        ButterflyScript(mockk(relaxed = true), mockk(relaxed = true), WorldQueueList(), mockk(relaxed = true), HunterLootTracker())
+        ButterflyScript(
+            mockk(relaxed = true),
+            mockk(relaxed = true),
+            WorldQueueList(),
+            mockk(relaxed = true),
+            mockk(relaxed = true),
+            HunterLootTracker(),
+        )
     private val row = HunterButterfliesRow.getRow("dbrow.hunter_butterfly_ruby_harvest")
     private val jar = row.jar.internalName
     private val meat = row.mixMeats.first().internalName

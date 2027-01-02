@@ -30,6 +30,7 @@ class KebbitTrackingTest {
             f.random,
             HunterBones(emptySet(), mockk()),
             HunterLootTracker(),
+            mockk(relaxed = true),
         )
     private val area = f.field<List<KebbitTrackingScript.Area>>(script, "areas").single { it.name == "polar kebbit" }
     private val trails: HashMap<PlayerUid, KebbitTrackingScript.Trail> = f.field(script, "trails")

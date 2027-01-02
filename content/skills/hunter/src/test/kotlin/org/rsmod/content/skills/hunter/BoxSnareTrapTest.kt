@@ -40,6 +40,7 @@ class BoxSnareTrapTest {
             f.random,
             MapClock(100),
             mockk(relaxed = true),
+            mockk(relaxed = true),
             HunterTrapLimits(),
             places,
             mockk(relaxed = true),

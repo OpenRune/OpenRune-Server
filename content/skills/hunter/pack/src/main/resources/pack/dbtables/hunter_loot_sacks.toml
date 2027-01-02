@@ -1,0 +1,46 @@
+[[dbtable.hunter_loot_sacks]]
+isServerOnly = true
+
+[columns]
+sack = "OBJ"
+rolls = "INT"
+uniques = "BOOLEAN"
+expert_uniques = "BOOLEAN"
+torn_perfected = "BOOLEAN"
+
+[[dbrow.hunter_loot_sack_basic]]
+sack = "obj.hg_lootsack_t0"
+rolls = 5
+uniques = false
+expert_uniques = false
+torn_perfected = false
+
+[[dbrow.hunter_loot_sack_adept]]
+sack = "obj.hg_lootsack_t1"
+rolls = 7
+uniques = true
+expert_uniques = false
+# UNVERIFIED: the torn perfected blueprint in it (four wiki pages say so, one says expert and master only)
+torn_perfected = true
+
+[[dbrow.hunter_loot_sack_expert]]
+sack = "obj.hg_lootsack_t2"
+rolls = 9
+uniques = true
+expert_uniques = true
+torn_perfected = true
+
+[[dbrow.hunter_loot_sack_master]]
+sack = "obj.hg_lootsack_t3"
+rolls = 11
+uniques = true
+expert_uniques = true
+torn_perfected = true
+
+[[dbrow.hunter_loot_sack_supplies]]
+sack = "obj.hg_lootsack_trade"
+rolls = 11
+uniques = false
+expert_uniques = false
+# UNVERIFIED: the torn perfected blueprint in it (four wiki pages say so, one says expert and master only)
+torn_perfected = true

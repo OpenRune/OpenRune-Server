@@ -57,6 +57,7 @@ constructor(
     private val random: GameRandom,
     private val clock: MapClock,
     private val npcList: NpcList,
+    private val rumours: HunterRumours,
     private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
     private val traps = HashMap<CoordGrid, Deadfall>()
@@ -184,10 +185,11 @@ constructor(
         lootTracker.track(player, LOOT_SOURCE, creature.loot.map { it to 1 })
         noteHunterXp(creature.npc)
         statAdvance(HUNTER, creature.xp)
-        // UNVERIFIED: the sound (Leagues captures only; normal worlds have it for a snare)
-        soundSynth(CHECK_SYNTH)
         // UNVERIFIED: the two lines (Leagues captures only, normal worlds have the first for a snare; a guess for the wild, barb-tailed and prickly kebbits)
         mes("You dismantle the trap.", ChatType.Spam)
+        // UNVERIFIED: the sound (Leagues captures only; normal worlds have it for a snare)
+        soundSynth(CHECK_SYNTH)
+        rumours.onCatch(player, creature.npc)
         mes("You've caught ${creature.article} ${creature.name}.", ChatType.Spam)
     }
 

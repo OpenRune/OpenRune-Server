@@ -32,6 +32,7 @@ class PitfallTest {
             f.random,
             MapClock(100),
             mockk(relaxed = true),
+            mockk(relaxed = true),
             HunterTrapLimits(),
             mockk(relaxed = true),
             mockk(relaxed = true),

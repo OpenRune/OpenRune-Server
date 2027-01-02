@@ -31,6 +31,7 @@ class DeadfallTest {
             MapClock(100),
             mockk(relaxed = true),
             mockk(relaxed = true),
+            mockk(relaxed = true),
         )
     private val traps: HashMap<CoordGrid, DeadfallScript.Deadfall> = f.field(script, "traps")
     private val creature = f.field<List<DeadfallScript.Creature>>(script, "creatures").first { it.name == "wild kebbit" }
