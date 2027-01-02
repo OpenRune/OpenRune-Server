@@ -7,9 +7,9 @@ import kotlin.math.abs
 import org.rsmod.api.instances.InstanceAttributes
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.vars.intVarp
+import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.region.RegionRepository
-import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout

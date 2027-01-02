@@ -228,6 +228,7 @@ constructor(
                 "obj.macro_digger_coffin_object_4",
                 "obj.macro_digger_coffin_object_5",
             )
+
         /** The headstone picture of each trade, in the order of the professions enum. */
         private val STONE_MODELS =
             listOf(

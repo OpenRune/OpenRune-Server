@@ -5,8 +5,8 @@ import dev.openrune.types.NpcMode
 import dev.openrune.types.enums.enum
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
-import org.rsmod.api.instances.InstanceAttributes
 import kotlin.math.abs
+import org.rsmod.api.instances.InstanceAttributes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.repo.npc.NpcRepository
