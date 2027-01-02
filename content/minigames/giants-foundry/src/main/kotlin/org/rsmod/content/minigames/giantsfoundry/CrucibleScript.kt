@@ -64,12 +64,7 @@ constructor(private val alignment: TextAlignment) : PluginScript() {
         ) {
             return false
         }
-        startDialogue {
-            chatPlayer(
-                quiz,
-                "Maybe I should talk with Kovac first before messing around with anything.",
-            )
-        }
+        startDialogue { kovacFirst() }
         return true
     }
 
