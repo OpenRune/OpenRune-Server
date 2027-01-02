@@ -427,7 +427,10 @@ class DelrithFightTest {
             normal, collision, storage, npcRegistry, ControllerRegistry(clock, ControllerList()),
             ZonePlayerActivityBitSet())
         val regionRepo = RegionRepository(regions)
-        private val musicPlayer = mockk<MusicPlayer>(relaxed = true)
+        private val musicPlayer =
+            mockk<MusicPlayer>(relaxed = true) {
+                every { enterScene(any(), any(), any()) } answers { thirdArg<() -> Unit>()() }
+            }
         private val context = ProtectedAccessContextFactory.empty().copy(
             getEventBus = { events }, getAlignment = { TextAlignment() },
             getCollision = { collision }, getNpcList = { npcs },
@@ -459,7 +462,7 @@ class DelrithFightTest {
             VarPlayerIntMapSetter.set(player, DemonSlayerQuest.SILVERLIGHT_CASE, 1)
             val scripts = ScriptContext(events, CheatCommandMap(), EngineQueueCache())
             with(fight) { scripts.startup() }
-            with(QuestScrollScript(events)) { scripts.startup() }
+            with(QuestScrollScript(events, musicPlayer)) { scripts.startup() }
             for (x in 3200..3255 step 8) for (z in 3344..3399 step 8) collision.allocateIfAbsent(x, z, 0)
             Cinematic.openTopLevelTabs(player, events)
         }

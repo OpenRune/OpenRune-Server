@@ -477,7 +477,7 @@ class TheRestlessGhostInteractionTest {
                 AiPlayerInteractions(events, PlayerList()))) { scripts.register() }
             with(TheRestlessGhostDialogue(quest)) { scripts.register() }
             with(QuestEvents()) { scripts.startup() }
-            with(QuestScrollScript(events)) { scripts.startup() }
+            with(QuestScrollScript(events, mockk(relaxed = true))) { scripts.startup() }
             val locU = LocUInteractions::class.java.getDeclaredConstructor(EventBus::class.java)
                 .apply { isAccessible = true }.newInstance(events)
             val bridge = LocUOpScript::class.java.getDeclaredConstructor(LocUInteractions::class.java)

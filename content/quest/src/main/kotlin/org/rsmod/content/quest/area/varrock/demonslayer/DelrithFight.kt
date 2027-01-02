@@ -199,10 +199,11 @@ constructor(
                 npc.faceSquare(r[StoneCircle.Table], 2, 2)
                 npc.anim("seq.qip_ds_dark_wizard_chanting")
             }
-            camShakeResetAll()
-            closeTopLevelTabsLenient(beforeSideTabs = ::syncDrawDistance)
-            highlightingOff(player)
-            musicPlay(fightMusic)
+            musicPlayer.enterScene(player, fightMusic) {
+                camShakeResetAll()
+                closeTopLevelTabsLenient(beforeSideTabs = ::syncDrawDistance)
+                highlightingOff(player)
+            }
             minimapHideMap()
             delay(2)
             faceSquare(r[StoneCircle.Table])
@@ -415,10 +416,10 @@ constructor(
             // Keep the stage and rewards together across autosave, logout and cancellation.
             completed = quest.commitBanishing(this)
             telejump(BANISHMENT_EXIT, TeleportType.Exempt)
-            if (completed && !continued) presentCompletion()
+            if (completed && !continued) quest.presentBanishing(this)
         }
         if (!completed) {
-            musicPlayer.exitPlace(player, fightMusic)
+            musicPlayer.exitScene(player)
             return
         }
 
@@ -432,19 +433,12 @@ constructor(
             anim("seq.qip_ds_recieving_silverlight")
             spotanim("spotanim.qip_ds_sword_glint_spotanim")
             soundSynth("synth.equip_silverlight")
-            presentCompletion()
+            quest.presentBanishing(this)
             player.questScrollClosesFade = true
             scrollOwnsFade = true
         } finally {
             if (!scrollOwnsFade) closeFadeOverlayNow()
         }
-    }
-
-    private fun ProtectedAccess.presentCompletion() {
-        quest.presentBanishing(this)
-        musicPlayer.exitPlace(player, fightMusic)
-        // The quest jingle leaves silence behind, so the area's track has to be sent again.
-        musicPlayer.resume(player)
     }
 
     private fun ProtectedAccess.reviveDelrith(session: Session, weakened: Npc) {
@@ -468,7 +462,7 @@ constructor(
 
     private fun abandon(player: Player) {
         end(player)
-        musicPlayer.exitPlace(player, fightMusic)
+        musicPlayer.exitScene(player)
     }
 
     private fun end(player: Player) {
