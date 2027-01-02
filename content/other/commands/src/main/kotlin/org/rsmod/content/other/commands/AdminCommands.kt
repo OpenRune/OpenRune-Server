@@ -28,6 +28,8 @@ import org.rsmod.api.mechanics.toxins.impl.PlayerVenom
 import org.rsmod.api.player.cheat.adminGodMode
 import org.rsmod.api.player.cheat.adminMaxHit
 import org.rsmod.api.player.debug.componentClickDebug
+import org.rsmod.api.player.events.AttackKind
+import org.rsmod.api.player.events.PlayerAttackEvents
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.player.ironman.setGamemode
@@ -45,10 +47,12 @@ import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.player.ui.PlayerInterfaceUpdates
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.player.vars.resyncVar
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.script.onPlayerAttackResult
 import org.rsmod.api.spells.autocast.MagicSpellbookManager
 import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.api.utils.format.levenshteinSimilarity
@@ -76,6 +80,8 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.loc.LocLayerConstants
 
+private const val MAX_ATTACK_SPEED = 100
+
 class AdminCommands
 @Inject
 constructor(
@@ -94,8 +100,10 @@ constructor(
     private val logger = InlineLogger()
 
     private var Player.insideWilderness by boolVarBit("varbit.inside_wilderness")
+    private var Player.attackSpeedOverride by intVarp("varp.admin_attack_speed")
 
     override fun ScriptContext.startup() {
+        onPlayerAttackResult { overrideAttackDelay() }
         onCommand("master", "Max out all stats", ::master)
         onCommand("reset", "Reset all stats", ::reset)
         onCommand("mypos", "Get current coordinates", ::mypos)
@@ -235,6 +243,13 @@ constructor(
             ::componentDebug,
         )
         onCommand("maxhit", "Toggle always max hit", ::maxhit)
+        onCommand(
+            "attackspeed",
+            "Override attack speed in ticks (no args to reset)",
+            ::attackSpeed,
+        ) {
+            invalidArgs = "Use as ::attackspeed ticks (ex: ::attackspeed 1) or ::attackspeed to reset"
+        }
         onCommand("openbank", "Open the bank", ::bank)
         onCommand("transmog", "Transmog player to NPC appearance (no args to reset)", ::transmog) {
             invalidArgs = "Use as ::transmog npcNameOrId (ex: goblin or 126) or ::transmog to reset"
@@ -331,6 +346,26 @@ constructor(
         with(cheat) {
             player.adminMaxHit = !player.adminMaxHit
             player.mes("Max hit ${if (player.adminMaxHit) "enabled" else "disabled"}.")
+        }
+
+    private fun PlayerAttackEvents.AttackResult.overrideAttackDelay() {
+        val ticks = player.attackSpeedOverride
+        if (ticks > 0 && kind != AttackKind.Instant) {
+            player.actionDelay += ticks - cycles
+        }
+    }
+
+    private fun attackSpeed(cheat: Cheat) =
+        with(cheat) {
+            val ticks = args.firstOrNull()?.toInt() ?: 0
+            if (ticks !in 0..MAX_ATTACK_SPEED) {
+                player.mes("Attack speed must be between 1 and $MAX_ATTACK_SPEED ticks.")
+                return
+            }
+            player.attackSpeedOverride = ticks
+            player.mes(
+                if (ticks == 0) "Attack speed reset." else "Attack speed set to $ticks tick(s)."
+            )
         }
 
     private fun componentDebug(cheat: Cheat) =
