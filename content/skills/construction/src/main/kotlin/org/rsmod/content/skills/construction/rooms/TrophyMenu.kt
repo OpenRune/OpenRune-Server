@@ -127,8 +127,9 @@ constructor(
 
     private suspend fun ProtectedAccess.askToUpgrade(): RemovalChoice {
         mesbox(
-            "You could upgrade that display rather than removing it. Alternatively, view the " +
-                "Trophies menu to browse your mounted trophies, and to mount more items."
+            "You could upgrade that display rather than removing it.<br>" +
+                "Alternatively, view the Trophies menu to browse your mounted<br>" +
+                "trophies, and to mount more items."
         )
         return choice4(
             "Remove the display",
