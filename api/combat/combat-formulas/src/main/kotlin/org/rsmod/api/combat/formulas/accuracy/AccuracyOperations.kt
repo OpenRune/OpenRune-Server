@@ -145,9 +145,9 @@ public object AccuracyOperations {
 
         val currHitpoints = player.hitpoints
         val maxHitpoints = player.baseHitpointsLvl
-        val missingPercent = (maxHitpoints - currHitpoints).toDouble() / maxHitpoints
+        val missingHitpoints = (maxHitpoints - currHitpoints).coerceAtLeast(0)
 
-        return 1.0 + missingPercent
+        return 1.0 + missingHitpoints.toDouble() / maxHitpoints
     }
 
     internal fun defensiveStyleBonus(attackStyle: AttackStyle?): Int =
