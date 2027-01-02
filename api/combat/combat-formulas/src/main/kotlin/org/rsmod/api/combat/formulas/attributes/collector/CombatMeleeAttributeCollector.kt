@@ -37,9 +37,9 @@ public class CombatMeleeAttributeCollector {
         val amulet = player.front
         if (amulet.isType("obj.wild_cave_amulet")) {
             attributes += CombatMeleeAttributes.AmuletOfAvarice
-        } else if (amulet.isAnyType("obj.lotr_crystalshard_necklace_upgrade", "obj.nzone_salve_amulet_e")) {
+        } else if (amulet.isType("obj.lotr_crystalshard_necklace_upgrade") || EquipmentChecks.isSalveAmuletEi(amulet)) {
             attributes += CombatMeleeAttributes.SalveAmuletE
-        } else if (amulet.isAnyType("obj.crystalshard_necklace", "obj.nzone_salve_amulet")) {
+        } else if (amulet.isType("obj.crystalshard_necklace") || EquipmentChecks.isSalveAmuletI(amulet)) {
             attributes += CombatMeleeAttributes.SalveAmulet
         }
 
@@ -113,12 +113,8 @@ public class CombatMeleeAttributeCollector {
                     CombatMeleeAttributes.Silverlight
                 }
 
-                weapon.isAnyType(
-                    "obj.leafbladed_sword",
-                    "obj.slayer_leafbladed_spear",
-                    "obj.leafbladed_battleaxe",
-                ) -> {
-                    CombatMeleeAttributes.LeafBladed
+                weapon.isType("obj.leafbladed_battleaxe") -> {
+                    CombatMeleeAttributes.LeafBladedBattleaxe
                 }
 
                 weapon.isType("obj.giants_foundry_colossal_blade") -> {

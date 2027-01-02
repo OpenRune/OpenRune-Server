@@ -132,6 +132,7 @@ class ProjectileAccuracyGraphicTest {
                 accuracy = accuracy,
                 maxHit = mockk(),
                 playerHitModifier = NoopPlayerHitModifier,
+                singleWay = mockk(),
             )
 
         fun fire(flight: Int = FLIGHT) {

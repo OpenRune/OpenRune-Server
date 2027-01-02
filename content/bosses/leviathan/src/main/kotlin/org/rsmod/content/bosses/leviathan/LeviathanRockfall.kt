@@ -135,6 +135,7 @@ internal object LeviathanRockfall {
                     damage(BOULDER_DAMAGE).roll()
                     type(Typeless)
                     hazard()
+                    onHit(SPOIL_PERFECT_KILL)
                 },
                 if (stays) onEach(playersOn(CurrentTile), knockback(KNOCKBACK_SEQ, ARENA)) else null,
             )

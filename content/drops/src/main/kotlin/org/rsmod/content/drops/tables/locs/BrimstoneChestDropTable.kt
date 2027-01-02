@@ -7,7 +7,7 @@ import dtx.rs.locs
 import kotlin.random.Random
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
-import org.rsmod.api.droptable.rsPlayerTertiaryTable
+import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.game.entity.Player
@@ -17,7 +17,7 @@ import org.rsmod.game.entity.Player
 public val brimstoneChestDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Brimstone Chest",
     locs = locs("loc.brimstone_konar_chest_closed"),
-    tertiaries = rsPlayerTertiaryTable {
+    preRoll = rsPlayerPrerollTable {
         1 outOf 100 chance rsPlayerWeightedTable(total = 10) {
             5 weight "obj.broken_dragon_hasta" count 1
             1 weight "obj.mystic_hat_dusk" count 1

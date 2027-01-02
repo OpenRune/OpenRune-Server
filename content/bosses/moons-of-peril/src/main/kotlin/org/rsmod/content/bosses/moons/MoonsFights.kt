@@ -48,9 +48,9 @@ interface BlueHooks {
 }
 
 class MoonsFight(val player: Player, val moon: Moon) {
-    var burn: Int
+    var burns: Int
         get() = player.vars[BURN]
-        set(value) = VarPlayerIntMapSetter.set(player, BURN, value)
+        set(value) = VarPlayerIntMapSetter.set(player, BURN, value.coerceAtMost(BURNS_MAX))
 
     var subdued: Boolean
         get() = player.vars[SUBDUED] == 1
@@ -68,25 +68,25 @@ class MoonsFight(val player: Player, val moon: Moon) {
         get() = player.vars[FREEZE_TARGET] - 1
         set(value) = VarPlayerIntMapSetter.set(player, FREEZE_TARGET, value + 1)
 
-    val chainActive: Boolean
-        get() = player.timerActive(CHAIN_TIMER)
+    val burnCooling: Boolean
+        get() = player.timerActive(BURN_TIMER)
 
     val parryActive: Boolean
         get() = player.timerActive(PARRY_TIMER)
 
-    fun startChain(ticks: Int) = player.softTimer(CHAIN_TIMER, ticks)
+    fun startBurnCooldown(ticks: Int) = player.softTimer(BURN_TIMER, ticks)
 
     fun startParry(window: Int) = player.softTimer(PARRY_TIMER, window + 1)
 
     fun clearParry() = player.clearSoftTimer(PARRY_TIMER)
 
     init {
-        burn = BURN_START
+        burns = 0
         subdued = false
         coldLocked = false
         relightSide = NONE
         freezeTarget = NONE
-        player.clearSoftTimer(CHAIN_TIMER)
+        player.clearSoftTimer(BURN_TIMER)
         player.clearSoftTimer(PARRY_TIMER)
     }
 
@@ -97,10 +97,9 @@ class MoonsFight(val player: Player, val moon: Moon) {
     }
 
     companion object {
-        const val BURN_START = 1
-        const val BURN_MAX = 16
+        const val BURNS_MAX = 8
         const val NONE = -1
-        const val CHAIN_TIMER = "timer.pmoon_chain"
+        const val BURN_TIMER = "timer.pmoon_burn"
         const val PARRY_TIMER = "timer.pmoon_parry"
         const val BURN = "varbit.pmoon_fight_burn"
         const val SUBDUED = "varbit.pmoon_fight_subdued"
@@ -236,7 +235,6 @@ constructor(
     fun standardAttack(npc: Npc, player: Player) {
         val fight = fights[player]
         if (fight == null || fight.subdued) return
-        fight.startChain(CHAIN_MAX_HITS.size)
         val chain = HitChain()
         chainHit(fight, npc, 0, chain)
         for (index in 1 until CHAIN_MAX_HITS.size) {
@@ -244,93 +242,198 @@ constructor(
         }
     }
 
-    private class HitChain(
-        var missed: Boolean = false,
-        var attempted: Boolean = false,
-        var messaged: Boolean = false,
-    )
+    private class HitChain(var missed: Boolean = false, var messaged: Boolean = false)
 
     private fun chainHit(fight: MoonsFight, npc: Npc, index: Int, chain: HitChain) {
         val player = fight.player
         val moon = fight.moon
         if (fights[player] !== fight || fight.subdued) return
-        val last = index == CHAIN_MAX_HITS.lastIndex
-        val onGlyph = moon.onGlyph(focus(moon), player.coords)
-        if (!onGlyph || chain.missed) {
-            player.finishNpcHit(npc, 1, HitType.Typeless, 0, deps.playerHitModifier)
-        } else {
-            chain.attempted = true
-            val landed = deps.accuracy.rollMeleeAccuracy(npc, player, MeleeAttackType.Slash, deps.random)
-            val damage = if (landed) deps.random.of(0, CHAIN_MAX_HITS[index]) else 0
-            val hit = player.finishNpcHit(npc, 1, HitType.Typeless, damage, deps.playerHitModifier)
-            if (landed) {
-                addCondition(fight, moon.chainCurse(index, hit.damage))
-                if (!chain.messaged) {
-                    chain.messaged = true
-                    moon.attackMessage?.let { player.mes(it) }
-                }
-                if (moon == Moon.Blood) {
-                    val heal =
-                        if (last) deps.random.of(BLOOD_FINAL_HEAL.first, BLOOD_FINAL_HEAL.last)
-                        else hit.damage * (index + 1)
-                    deps.worldQueues.add(1) {
-                        if (fights[player] === fight) bloodHeal(fight, npc, heal, last)
-                    }
-                }
-            } else {
-                chain.missed = true
+        if (!moon.onGlyph(focus(moon), player.coords)) return
+        val landed =
+            !chain.missed && deps.accuracy.rollMeleeAccuracy(npc, player, MeleeAttackType.Slash, deps.random)
+        chain.missed = !landed
+        val damage = if (landed) deps.random.of(1, CHAIN_MAX_HITS[index]) else 0
+        val hit = player.finishNpcHit(npc, CHAIN_HIT_DELAY, HitType.Typeless, damage, deps.playerHitModifier)
+        if (landed) {
+            addCondition(fight, moon.chainCurse(index, hit.damage))
+            if (!chain.messaged) {
+                chain.messaged = true
+                moon.attackMessage?.let(player::spam)
+            }
+            if (moon == Moon.Blood) {
+                val last = index == CHAIN_MAX_HITS.lastIndex
+                val heal = if (last) BLOOD_FINAL_HEAL + deps.random.of(0, hit.damage) else hit.damage * (index + 1)
+                bloodHeal(fight, npc, heal, last)
             }
         }
-        val tracker = tracker(moon) ?: return
-        val hitpoints = tracker.of(player)?.hitpoints ?: return
-        when (moon.selfDamage) {
-            Moon.SelfDamage.OnePerSwing ->
-                if (onGlyph) tracker.set(player, (hitpoints - 1).coerceAtLeast(1))
-            Moon.SelfDamage.PerChainHit ->
-                if (onGlyph) {
-                    val cost = Math.round(hitpoints / SELF_DAMAGE_DIVISOR.toDouble()).toInt()
-                    tracker.set(player, (hitpoints - cost.coerceAtLeast(1)).coerceAtLeast(1))
-                }
-            Moon.SelfDamage.PerAttack ->
-                if (last && chain.attempted) {
-                    val cost = (hitpoints / SELF_DAMAGE_DIVISOR).coerceAtLeast(1)
-                    tracker.set(player, (hitpoints - cost).coerceAtLeast(1))
-                }
-        }
+        strain(fight, CHAIN_STRAIN)
     }
+
+    /** What an attack costs the Moon itself: its remaining health divided by [divisor], at least 1. */
+    fun strain(fight: MoonsFight, divisor: Int) {
+        val tracker = tracker(fight.moon) ?: return
+        val hitpoints = tracker.of(fight.player)?.hitpoints ?: return
+        val cost = (hitpoints / divisor).coerceAtLeast(1)
+        tracker.set(fight.player, (hitpoints - cost).coerceAtLeast(1))
+    }
+
+    fun strainAll(moon: Moon, divisor: Int) {
+        for (fight in active(moon)) strain(fight, divisor)
+    }
+
+    private fun active(moon: Moon): List<MoonsFight> =
+        fights.values.filter { it.moon == moon && !it.subdued }
 
     private fun bloodHeal(fight: MoonsFight, npc: Npc, amount: Int, scream: Boolean) {
         if (fight.subdued || amount <= 0) return
         val player = fight.player
         tracker(fight.moon)?.heal(player, amount)
         player.soundSynth(BLOOD_HEAL_SYNTH)
-        player.projAnimSpecific(healProjectile(player, npc, BLOOD_HEAL_SPOTANIM, 60, 350, 60, 135, 0))
+        val centre = fight.moon.centre
+        val target = if (player.vars["varbit.pmoon_boss_hide_npc"] == 1) 0 else npc.slotId + 1
+        player.projAnimSpecific(bloodProjectile(player.coords, centre, target, 60, 350, 60, 135))
         if (scream) {
-            player.projAnimSpecific(healProjectile(player, npc, BLOOD_SCREAM_SPOTANIM, 12, 12, 40, 0, 50))
-        }
-        showHeal(fight, npc, amount)
-    }
-
-    fun showHeal(fight: MoonsFight, npc: Npc, amount: Int) {
-        val player = fight.player
-        val hitmark = HEAL_HITMARK.asRSCM(RSCMType.HITMARK)
-        deps.worldQueues.add(HEAL_HITSPLAT_DELAY) {
-            if (fights[player] !== fight || !npc.isValidTarget()) return@add
-            npc.showHitmark(
-                Hitmark.fromPlayerSource(hitmark, hitmark, null, amount, 0, player.slotId)
+            player.projAnimSpecific(
+                bloodProjectile(player.coords, centre, target, 12, 12, 40, 0, BLOOD_SCREAM_SPOTANIM, progress = 50)
             )
         }
+        deps.worldQueues.add(HEAL_HITSPLAT_DELAY) {
+            if (fights[player] !== fight || !npc.isValidTarget()) return@add
+            showHeal(player, npc, amount)
+            player.soundSynth(HEAL_SYNTH)
+        }
     }
 
-    private fun healProjectile(
-        player: Player,
-        npc: Npc,
-        spotanim: String,
+    fun showHeal(player: Player, npc: Npc, amount: Int) {
+        val hitmark = HEAL_HITMARK.asRSCM(RSCMType.HITMARK)
+        npc.showHitmark(Hitmark.fromPlayerSource(hitmark, hitmark, null, amount, 0, player.slotId))
+    }
+
+    /**
+     * Burns [player] every other tick for standing off the active glyph. The damage doubles with every
+     * second burn of the fight, from 1 up to 16, and does not start over on the glyph.
+     */
+    fun burnOffGlyph(npc: Npc, player: Player) {
+        val fight = fights[player] ?: return
+        if (fight.subdued || fight.burnCooling) return
+        val moon = fight.moon
+        if (moon.onGlyph(player.vars[CURRENT_FOCUS], player.coords)) return
+        if (deps.mapClock.cycle - focusChangedAt(moon) < BURN_GRACE) return
+        val damage = 1 shl (fight.burns / 2)
+        val hit = player.queueHit(npc, 1, HitType.Typeless, damage, deps.playerHitModifier)
+        fight.burns++
+        fight.startBurnCooldown(BURN_PERIOD)
+        addCondition(fight, moon.chainCurse(0, hit.damage))
+        if (moon == Moon.Blood) bloodHeal(fight, npc, hit.damage, scream = false)
+    }
+
+    private fun focusChangedAt(moon: Moon): Int = focusSince[moon] ?: 0
+
+    private fun bloodStrike(fight: MoonsFight, npc: Npc, damage: IntRange, heal: Int, hitDelay: Int = 1) {
+        val hit =
+            fight.player.finishNpcHit(
+                npc,
+                hitDelay,
+                HitType.Typeless,
+                deps.random.of(damage),
+                deps.playerHitModifier,
+            )
+        bloodHeal(fight, npc, hit.damage * heal, scream = false)
+    }
+
+    /** Hurts everyone on [pools] who is not in [struck] yet: a wave of pools hits a player once. */
+    fun poolHit(pools: Set<CoordGrid>, damage: IntRange, hitDelay: Int, struck: MutableSet<Player>) {
+        val npc = npcs[Moon.Blood] ?: return
+        for (fight in active(Moon.Blood)) {
+            if (fight.player.coords !in pools || !struck.add(fight.player)) continue
+            bloodStrike(fight, npc, damage, POOL_HEAL_MULTIPLIER, hitDelay)
+        }
+    }
+
+    fun sap(npc: Npc) {
+        val moon = moonOf(npc) ?: return
+        for (fight in active(moon)) {
+            val player = fight.player
+            player.finishNpcHit(npc, 1, HitType.Typeless, SAP_DAMAGE, deps.playerHitModifier)
+            val jaguar = jaguarAt(moon, player.vars[CURRENT_FOCUS]) ?: continue
+            val body = jaguar.coords.translate(1, 1)
+            player.projAnimSpecific(bloodProjectile(player.coords, body, jaguar.slotId + 1, 70, 50, 50, 160))
+        }
+    }
+
+    fun jaguarSpawned(moon: Moon, jaguar: Npc) {
+        jaguars.getOrPut(moon) { mutableListOf() } += jaguar
+        jaguar.ignoreCombatInteractions = true
+        jaguar.anim(JAGUAR_SPAWN_SEQ)
+        deps.worldQueues.add(JAGUAR_SPAWN_TICKS) { if (jaguar.isValidTarget()) jaguar.anim(JAGUAR_IDLE_SEQ) }
+        jaguar.faceSquare(moon.centre)
+    }
+
+    private fun jaguarAt(moon: Moon, index: Int): Npc? {
+        val (dx, dz) = Moon.JAGUAR_OFFSETS[index]
+        val coords = moon.southWest.translate(dx, dz)
+        return liveJaguars(moon).firstOrNull { it.coords == coords }
+    }
+
+    private fun liveJaguars(moon: Moon): List<Npc> {
+        val live = jaguars[moon]?.filter { it.isValidTarget() }.orEmpty()
+        jaguars[moon] = live.toMutableList()
+        return live
+    }
+
+    /** The jaguars swing together; whoever still stands in front of one when it lands is hit. */
+    fun jaguarAttack(npc: Npc) {
+        val moon = moonOf(npc) ?: return
+        liveJaguars(moon).forEach { it.anim(JAGUAR_MELEE_SEQ) }
+        deps.worldQueues.add(1) {
+            for (fight in active(moon)) {
+                fight.player.soundSynth(JAGUAR_ATTACK_SYNTH)
+                val reached = Moon.JAGUAR_OFFSETS.indices.any { fight.player.coords in moon.jaguarReach(it) }
+                if (reached) bloodStrike(fight, npc, JAGUAR_DAMAGE, JAGUAR_HEAL_MULTIPLIER)
+            }
+        }
+    }
+
+    fun jaguarsLeave(npc: Npc) {
+        val leaving = moonOf(npc)?.let(::liveJaguars) ?: return
+        for (jaguar in leaving) {
+            jaguar.hideAllOps()
+            jaguar.anim(JAGUAR_LEAVE_SEQ)
+        }
+        deps.worldQueues.add(1) { leaving.filter { it.isValidTarget() }.forEach { it.anim(JAGUAR_MELEE_SEQ) } }
+    }
+
+    /**
+     * Hurting a jaguar costs the Moon nothing. The one made from [player]'s blood gives a fifth of the
+     * damage back, until all of the sapped blood has returned.
+     */
+    fun jaguarHit(jaguar: Npc, player: Player, damage: Int) {
+        val fight = fights[player] ?: return
+        val sapped = player.vars[AD_HP]
+        if (jaguarAt(fight.moon, player.vars[CURRENT_FOCUS]) !== jaguar || sapped <= 0) {
+            player.mes(NO_BLOOD_MESSAGE)
+            return
+        }
+        if (damage <= 0) return
+        val back = (damage / JAGUAR_BLOOD_DIVISOR).coerceIn(1, sapped)
+        player.set(AD_HP, sapped - back)
+        player.statHeal("stat.hitpoints", back, 0)
+        val hitmark = HEAL_HITMARK.asRSCM(RSCMType.HITMARK)
+        player.showHitmark(Hitmark.fromNoSource(hitmark, hitmark, hitmark, back, delay = 0))
+        val target = -(player.slotId + 1)
+        player.projAnimSpecific(bloodProjectile(jaguar.coords, player.coords, target, 30, 70, 30, 135))
+    }
+
+    private fun bloodProjectile(
+        from: CoordGrid,
+        to: CoordGrid,
+        targetIndex: Int,
         startHeight: Int,
         endHeight: Int,
         endTime: Int,
         angle: Int,
-        progress: Int,
+        spotanim: String = BLOOD_HEAL_SPOTANIM,
+        progress: Int = 0,
     ) =
         ProjAnim(
             spotanim = spotanim.asRSCM(RSCMType.SPOTANIM),
@@ -341,117 +444,14 @@ constructor(
             angle = angle,
             progress = progress,
             sourceIndex = 0,
-            targetIndex = if (player.vars["varbit.pmoon_boss_hide_npc"] == 1) 0 else npc.slotId + 1,
-            startCoord = player.coords,
-            endCoord = moonOf(npc)?.centre ?: npc.coords,
+            targetIndex = targetIndex,
+            startCoord = from,
+            endCoord = to,
         )
-
-    /** Burns [player] for standing off the active glyph: 1, doubling each tick up to 16. */
-    fun burnOffGlyph(npc: Npc, player: Player) {
-        val fight = fights[player] ?: return
-        if (fight.subdued) return
-        val moon = fight.moon
-        if (moon.onGlyph(focus(moon), player.coords)) {
-            fight.burn = MoonsFight.BURN_START
-            return
-        }
-        if (fight.chainActive) {
-            return
-        }
-        if (deps.mapClock.cycle - focusChangedAt(moon) <= BURN_GRACE) {
-            return
-        }
-        val hit = player.queueHit(npc, 1, HitType.Typeless, fight.burn, deps.playerHitModifier)
-        fight.burn = (fight.burn * 2).coerceAtMost(MoonsFight.BURN_MAX)
-        addCondition(fight, 1)
-        if (moon == Moon.Blood) {
-            val dealt = hit.damage
-            deps.worldQueues.add(1) { if (fights[player] === fight) bloodHeal(fight, npc, dealt, false) }
-        }
-    }
-
-    private fun focusChangedAt(moon: Moon): Int = focusSince[moon] ?: 0
-
-    private fun bloodStrike(fight: MoonsFight, npc: Npc, maxHit: Int, healMultiplier: Int) {
-        val player = fight.player
-        val dealt =
-            player
-                .finishNpcHit(npc, 1, HitType.Typeless, deps.random.of(0, maxHit), deps.playerHitModifier)
-                .damage
-        if (dealt <= 0 || healMultiplier <= 0) return
-        deps.worldQueues.add(1) {
-            if (fights[player] === fight) bloodHeal(fight, npc, dealt * healMultiplier, false)
-        }
-    }
-
-    fun poolHit(npc: Npc, player: Player, maxHit: Int) {
-        val fight = fights[player] ?: return
-        if (fight.subdued) return
-        bloodStrike(fight, npc, maxHit, POOL_HEAL_MULTIPLIER)
-    }
-
-    fun sap(npc: Npc) {
-        val moon = moonOf(npc) ?: return
-        for (fight in fights.values.filter { it.moon == moon && !it.subdued }) {
-            bloodStrike(fight, npc, SAP_MAX_HIT, 1)
-        }
-    }
-
-    fun jaguarSpawned(moon: Moon, jaguar: Npc) {
-        jaguars.getOrPut(moon) { mutableListOf() } += jaguar
-        jaguar.ignoreCombatInteractions = true
-        jaguar.anim(JAGUAR_SPAWN_SEQ)
-        jaguar.faceSquare(moon.centre)
-    }
-
-    fun jaguarAttack(npc: Npc) {
-        val moon = moonOf(npc) ?: return
-        val live = jaguars[moon]?.filter { it.isValidTarget() }.orEmpty()
-        jaguars[moon] = live.toMutableList()
-        live.forEach { it.anim(JAGUAR_MELEE_SEQ) }
-        for (fight in fights.values.filter { it.moon == moon && !it.subdued }) {
-            if (struckByJaguar(moon, fight.player)) bloodStrike(fight, npc, JAGUAR_MAX_HIT, JAGUAR_HEAL_MULTIPLIER)
-        }
-    }
-
-    /**
-     * Jaguars are hitpoints-locked, so a hit only shows its splat; the damage comes off [player]'s
-     * Moon pool instead, and hitting the safe jaguar also returns hitpoints sapped from them.
-     */
-    fun jaguarHit(jaguar: Npc, player: Player, damage: Int): Int {
-        val fight = fights[player] ?: return damage
-        val moon = fight.moon
-        if (damage > 0 && !fight.subdued && tracker(moon)?.damage(player, damage) == true) subdue(player)
-        val index =
-            Moon.JAGUAR_OFFSETS.indexOfFirst { (dx, dz) ->
-                moon.southWest.translate(dx, dz) == jaguar.coords
-            }
-        val sapped = player.vars[AD_HP]
-        if (index != player.vars[CURRENT_FOCUS] || sapped <= 0) {
-            player.mes(NO_BLOOD_MESSAGE)
-            return damage
-        }
-        val back = minOf(damage, sapped)
-        if (back <= 0) return damage
-        player.set(AD_HP, sapped - back)
-        player.statHeal("stat.hitpoints", back, 0)
-        return damage
-    }
-
-    private fun struckByJaguar(moon: Moon, player: Player): Boolean {
-        val safe = player.vars[CURRENT_FOCUS]
-        return Moon.JAGUAR_OFFSETS.indices.any { index ->
-            if (index == safe) return@any false
-            val (dx, dz) = Moon.JAGUAR_OFFSETS[index]
-            val (fx, fz) = Moon.JAGUAR_FACING[index]
-            val origin = moon.southWest.translate(dx, dz)
-            (1..JAGUAR_REACH).any { step -> origin.translate(fx * step, fz * step) == player.coords }
-        }
-    }
 
     fun rainThrow(npc: Npc) {
         val moon = moonOf(npc) ?: return
-        for (fight in fights.values.filter { it.moon == moon && !it.subdued }) {
+        for (fight in active(moon)) {
             val player = fight.player
             val from = player.coords
             val dest =
@@ -462,7 +462,7 @@ constructor(
                             deps.random.of(-THROW_RANGE, THROW_RANGE),
                         )
                     }
-                    .firstOrNull { it != from && moon.inArena(it) && !deps.collision.isWalkBlocked(it) }
+                    .firstOrNull { it != from && moon.inRain(it) && !deps.collision.isWalkBlocked(it) }
                     ?: continue
             throwTo(player, dest)
         }
@@ -471,7 +471,7 @@ constructor(
     fun throwTo(player: Player, dest: CoordGrid) {
         val from = player.coords
         player.anim(THROW_SEQ)
-        player.spotanim(THROW_SPOTANIM, height = THROW_SPOTANIM_HEIGHT)
+        player.spotanim(THROW_SPOTANIM, height = THROW_SPOTANIM_HEIGHT, slot = THROW_SPOTANIM_SLOT)
         player.soundSynth(THROW_SYNTH)
         PathingEntityCommon.teleport(player, deps.collision, dest)
         player.pendingExactMove =
@@ -482,15 +482,13 @@ constructor(
                 deltaZ2 = 0,
                 clientDelay1 = 0,
                 clientDelay2 = THROW_CLIENT_CYCLES,
-                direction = Angles.bearing(dest, from),
+                direction = Angles.bearing(from, dest),
             )
     }
 
     fun throwToOffset(moon: Moon, offset: Pair<Int, Int>) {
         val dest = moon.southWest.translate(offset.first, offset.second)
-        for (fight in fights.values.filter { it.moon == moon && !it.subdued }) {
-            throwTo(fight.player, dest)
-        }
+        for (fight in active(moon)) throwTo(fight.player, dest)
     }
 
     fun arrival(moon: Moon): CoordGrid = moon.landing(focus(moon))
@@ -563,33 +561,42 @@ constructor(
             listOf("npc.pmoon_boss_icicle_1", "npc.pmoon_boss_icicle_2", "npc.pmoon_boss_icicle_3")
         const val AD_HP = "varbit.pmoon_boss_ad_hp"
         const val NO_BLOOD_MESSAGE = "This jaguar doesn't possess any of your blood!"
-        const val SAP_MAX_HIT = 15
-        const val JAGUAR_MAX_HIT = 9
-        const val JAGUAR_REACH = 2
+        const val SAP_DAMAGE = 15
+        const val JAGUAR_BLOOD_DIVISOR = 5
         const val JAGUAR_HEAL_MULTIPLIER = 3
         const val POOL_HEAL_MULTIPLIER = 2
         const val JAGUAR_SPAWN_SEQ = "seq.npc_lynx_combat_spawn"
+        const val JAGUAR_SPAWN_TICKS = 2
+        const val JAGUAR_IDLE_SEQ = "seq.npc_lynx_combat_idle"
         const val JAGUAR_MELEE_SEQ = "seq.blood_jaguar_combat_melee"
+        const val JAGUAR_LEAVE_SEQ = "seq.blood_jaguar_combat_death"
+        const val JAGUAR_ATTACK_SYNTH = "synth.jaguar_attack_01"
         const val THROW_SEQ = "seq.human_troll_flyback_merge"
         const val THROW_SPOTANIM = "spotanim.stunned_thieving"
         const val THROW_SPOTANIM_HEIGHT = 124
+        const val THROW_SPOTANIM_SLOT = 2
         const val THROW_SYNTH = "synth.myarm_flyback"
-        const val THROW_RANGE = 3
+
+        // UNVERIFIED: the longest of twelve recorded throws.
+        const val THROW_RANGE = 7
         const val THROW_ATTEMPTS = 12
         const val THROW_CLIENT_CYCLES = 60
         const val MAX_CONDITION = 127
-        const val SELF_DAMAGE_DIVISOR = 125
+        const val CHAIN_STRAIN = 100
+        const val CHAIN_HIT_DELAY = 2
+        const val HEAL_SYNTH = "synth.varl_pm_blood_heal_04"
         const val BLOOD_HEAL_SYNTH = "synth.varl_pm_blood_healing_projectiles_05"
         const val BLOOD_HEAL_SPOTANIM = "spotanim.fx_wardens_charging01"
         const val BLOOD_SCREAM_SPOTANIM = "spotanim.banshee_scream"
         const val HEAL_HITMARK = "hitmark.heal"
         const val HEAL_HITSPLAT_DELAY = 3
         const val BURN_GRACE = 3
+        const val BURN_PERIOD = 2
+        const val BLOOD_FINAL_HEAL = 30
         const val LEAVE_SOUND_DELAY = 5
         const val LEAVE_DELAY = 7
         val CHAIN_MAX_HITS = listOf(4, 8, 20)
-        val CHAIN_CONDITION = listOf(2, 4, 10)
-        val BLOOD_FINAL_HEAL = 30..50
+        val JAGUAR_DAMAGE = 5..9
 
         fun Player.isSubdued(moon: Moon): Boolean = vars[moon.deadVarbit] != 0
 

@@ -101,7 +101,7 @@ class DukeSucellusInventoryTest {
         )
         val registry = BossInstanceRegistry()
         val deps = mockk<BossDeps> { every { worldQueues } returns WorldQueueList() }
-        val script = DukeSucellusInstance(registry, deps, mockk(relaxed = true), mockk(), mockk())
+        val script = DukeSucellusInstance(registry, deps, mockk(relaxed = true), mockk(), mockk(), mockk(relaxed = true))
         Guice.createInjector(Module { binder ->
             binder.bind(InstanceManager::class.java).toInstance(manager)
             binder.bind(MapClock::class.java).toInstance(clock)
@@ -196,7 +196,7 @@ class DukeSucellusInventoryTest {
             val instanceId = InstanceId(1)
             every { manager.instanceForNpc(npc) } returns instanceId
             every { manager.sessionForId(instanceId) } returns null
-            val script = DukeSucellusInstance(mockk(), deps, mockk(), mockk(), mockk(relaxed = true))
+            val script = DukeSucellusInstance(mockk(), deps, mockk(), mockk(), mockk(relaxed = true), mockk(relaxed = true))
             InstanceScript::class.java.getDeclaredField("manager").apply { isAccessible = true }
                 .set(script, manager)
             val access = ProtectedAccess(player, GameCoroutine(), ProtectedAccessContextFactory.empty())
@@ -332,7 +332,7 @@ class DukeSucellusInventoryTest {
     }
 
     private fun grind(player: Player, mushroom: String, powder: String) {
-        val script = DukeSucellusInstance(mockk(), mockk(), mockk(), mockk(), mockk())
+        val script = DukeSucellusInstance(mockk(), mockk(), mockk(), mockk(), mockk(), mockk())
         val access = ProtectedAccess(player, GameCoroutine(), ProtectedAccessContextFactory.empty())
         val method = DukeSucellusInstance::class.java.getDeclaredMethod(
             "grind", ProtectedAccess::class.java, String::class.java, String::class.java, String::class.java,

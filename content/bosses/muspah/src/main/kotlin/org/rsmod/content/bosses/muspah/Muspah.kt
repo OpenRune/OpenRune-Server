@@ -22,6 +22,7 @@ import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.bosses.spec.ImpactRounding
 import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.combat.commons.player.finishNpcHit
+import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.config.refs.done.hitmark_groups
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.npc.heal
@@ -103,7 +104,7 @@ constructor(
             val stillBonus = (stillTicks * MELEE_STILL_DAMAGE_PER_TICK).coerceAtMost(MELEE_STILL_DAMAGE_CAP)
             val penetration =
                 (stillTicks * MELEE_STILL_PENETRATION_PER_TICK).coerceAtMost(MELEE_STILL_PENETRATION_CAP)
-            val lands = deps.accuracy.rollMeleeAccuracy(npc, target, null, deps.random)
+            val lands = deps.accuracy.rollMeleeAccuracy(npc, target, MeleeAttackType.Stab, deps.random)
             val damage = if (lands) deps.random.of(MELEE_MAX_HIT + stillBonus + 1) else 0
             target.finishNpcHit(npc, MELEE_HIT_DELAY, HitType.Melee, damage, deps.playerHitModifier, penetration)
         }
