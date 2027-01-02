@@ -34,6 +34,7 @@ import org.rsmod.api.player.cheat.adminMaxHit
 import org.rsmod.api.player.debug.componentClickDebug
 import org.rsmod.api.player.events.AttackKind
 import org.rsmod.api.player.events.PlayerAttackEvents
+import org.rsmod.api.player.events.PlayerHitpointsChangedEvent
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.player.ironman.setGamemode
@@ -48,17 +49,21 @@ import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.stat.XpSource
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statAdvance
+import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.player.ui.PlayerInterfaceUpdates
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.boolVarBit
+import org.rsmod.api.player.vars.boolVarp
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.player.vars.resyncVar
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onPlayerAttackResult
+import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.spells.autocast.MagicSpellbookManager
 import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.api.utils.format.levenshteinSimilarity
@@ -87,6 +92,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.loc.LocLayerConstants
 
 private const val MAX_ATTACK_SPEED = 100
+private const val INVINCIBLE_TIMER = "timer.admin_invincible"
 
 private val HEALED_STATS =
     listOf(
@@ -120,9 +126,16 @@ constructor(
     private var Player.insideWilderness by boolVarBit("varbit.inside_wilderness")
     private var Player.attackSpeedOverride by intVarp("varp.admin_attack_speed")
     private var Player.specialAttackEnergy by intVarp("varp.sa_energy")
+    private var Player.invincible by boolVarp("varp.admin_invincible")
 
     override fun ScriptContext.startup() {
         onPlayerAttackResult { overrideAttackDelay() }
+        onPlayerSoftTimer(INVINCIBLE_TIMER) { player.restoreInvincible() }
+        onEvent<PlayerHitpointsChangedEvent> {
+            if (player.invincible) {
+                player.restoreToBase("stat.hitpoints")
+            }
+        }
         onCommand("master", "Max out all stats", ::master)
         onCommand("reset", "Reset all stats", ::reset)
         onCommand("mypos", "Get current coordinates", ::mypos)
@@ -262,6 +275,7 @@ constructor(
             ::componentDebug,
         )
         onCommand("heal", "Restore combat stats and energy, and cure ailments", ::heal)
+        onCommand("invincible", "Toggle constant hp, prayer and special restore", ::invincible)
         onCommand("maxhit", "Toggle always max hit", ::maxhit)
         onCommand(
             "attackspeed",
@@ -373,6 +387,32 @@ constructor(
             player.cureAilments()
             player.mes("Combat stats, run and special energy restored, and all ailments cured.")
         }
+
+    private fun invincible(cheat: Cheat) =
+        with(cheat) {
+            player.invincible = !player.invincible
+            if (player.invincible) {
+                player.restoreInvincible()
+                player.softTimer(INVINCIBLE_TIMER, 1)
+            } else {
+                player.clearSoftTimer(INVINCIBLE_TIMER)
+            }
+            player.mes("Invincibility ${if (player.invincible) "enabled" else "disabled"}.")
+        }
+
+    private fun Player.restoreInvincible() {
+        restoreToBase("stat.hitpoints")
+        restoreToBase("stat.prayer")
+        if (specialAttackEnergy < constants.sa_max_energy) {
+            specialAttackEnergy = constants.sa_max_energy
+        }
+    }
+
+    private fun Player.restoreToBase(stat: String) {
+        if (stat(stat) < statBase(stat)) {
+            statHeal(stat, constant = 0, percent = 100)
+        }
+    }
 
     private fun Player.cureAilments() {
         // A negative poison severity is antipoison immunity, which clearing would remove.
