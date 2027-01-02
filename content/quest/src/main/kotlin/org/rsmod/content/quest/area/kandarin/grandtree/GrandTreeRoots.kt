@@ -61,8 +61,7 @@ constructor(private val tree: GrandTreeQuest, private val worldRepo: WorldReposi
         }
         val side = if (coords.z < roots.coords.z) 1 else -1
         val near = CoordGrid(coords.x.coerceIn(ROOT_GAP_X), roots.coords.z - side, coords.level)
-        if (coords != near) playerWalk(near)
-        if (coords != near) return
+        if (!lineUp(near)) return
         faceSquare(near.translateZ(side))
         delay(1)
         anim("seq.human_push")

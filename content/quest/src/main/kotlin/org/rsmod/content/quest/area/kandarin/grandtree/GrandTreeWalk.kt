@@ -9,3 +9,13 @@ internal fun ProtectedAccess.stroll(dest: CoordGrid) {
     walk(dest)
     player.moveSpeed = MoveSpeed.Walk
 }
+
+/** Walks the player onto [dest], ending a tick after they get there. False if they fell short. */
+internal suspend fun ProtectedAccess.lineUp(dest: CoordGrid): Boolean {
+    val steps = coords.chebyshevDistance(dest)
+    if (steps > 0) {
+        stroll(dest)
+        delay(steps + 1)
+    }
+    return coords == dest
+}

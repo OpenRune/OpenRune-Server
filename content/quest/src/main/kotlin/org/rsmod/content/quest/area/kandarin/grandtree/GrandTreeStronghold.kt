@@ -44,7 +44,6 @@ constructor(
         tree.stage(player) in STAGE_FREED until STAGE_SEEKING_KEY
 
     private suspend fun ProtectedAccess.useGate() {
-        arriveDelay()
         val entering = coords.z <= OUTSIDE_Z
         when {
             isHunted(player) ->
@@ -57,8 +56,7 @@ constructor(
     private suspend fun ProtectedAccess.walkThrough(entering: Boolean) {
         val near = CoordGrid(GATE_X, if (entering) OUTSIDE_Z else INSIDE_Z, 0)
         val far = CoordGrid(GATE_X, if (entering) INSIDE_Z else OUTSIDE_Z, 0)
-        if (coords != near) playerWalk(near)
-        if (coords != near) return
+        if (!lineUp(near)) return
         for (leaf in OPEN_GATE) {
             locRepo.add(leaf.coords, leaf.loc, GATE_OPEN_TICKS, leaf.angle, leaf.shape)
         }

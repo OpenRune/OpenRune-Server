@@ -128,6 +128,30 @@ constructor(
         snapCamera(scene.map(CONFRONT_CAMERA))
         stroll(scene[GLOUGH_FRONT].translateX(1))
         closeFadeOverlayNow()
+        // An open chatbox halts a walking player who has anything queued.
+        player.forcedRoute = true
+        try {
+            confront(glough)
+        } finally {
+            player.forcedRoute = false
+        }
+        val demon = Npc(DEMON, scene[DEMON_ENTRY])
+        npcRepo.add(demon, SCENE_TICKS)
+        actors += demon
+        demon.noneMode()
+        demon.anim("seq.demon_attack", delay = ROAR_DELAY)
+        snapCamera(scene.map(DEMON_CAMERA))
+        camShake(CamShakeAxis.LEFT_RIGHT, 6, 6, 2)
+        soundSynth("synth.demon_attack", delay = ROAR_DELAY)
+        worldQueues.add(1) { if (demon.isSlotAssigned) demon.walk(scene[DEMON_STEP]) }
+        startDialogue { chatNpcSpecificNp(GLOUGH_TITLE, GLOUGH, laugh, LITTLE_FRIEND) }
+        delay(4)
+        glough.noneMode()
+        glough.walk(scene[GLOUGH_EXIT])
+        startDialogue { chatNpcSpecific(GLOUGH_TITLE, GLOUGH, laugh, LITTLE_FRIEND) }
+    }
+
+    private suspend fun ProtectedAccess.confront(glough: Npc) {
         startDialogue(glough, faceFar = true) {
             chatPlayer(quiz, "Glough?")
             chatNpc(
@@ -145,19 +169,6 @@ constructor(
             )
             chatPlayer(angry, "What makes you think I'll let you get away with it?")
         }
-        val demon = Npc(DEMON, scene[DEMON_ENTRY])
-        npcRepo.add(demon, SCENE_TICKS)
-        actors += demon
-        demon.noneMode()
-        demon.anim("seq.demon_attack", delay = ROAR_DELAY)
-        snapCamera(scene.map(DEMON_CAMERA))
-        camShake(CamShakeAxis.LEFT_RIGHT, 6, 6, 2)
-        soundSynth("synth.demon_attack", delay = ROAR_DELAY)
-        demon.walk(scene[DEMON_STEP])
-        startDialogue { chatNpcSpecificNp(GLOUGH_TITLE, GLOUGH, laugh, LITTLE_FRIEND) }
-        delay(4)
-        glough.walk(scene[GLOUGH_EXIT])
-        startDialogue { chatNpcSpecific(GLOUGH_TITLE, GLOUGH, laugh, LITTLE_FRIEND) }
     }
 
     private fun ProtectedAccess.snapCamera(camera: SceneCamera) {

@@ -170,7 +170,7 @@ constructor(
             ifCloseChat()
             delay(ARREST_TICKS)
             playerWalk(BESIDE_LADDER)
-            delay(2)
+            delay(3)
             faceSquare(LADDER)
             delay(1)
             anim("seq.human_reachforladder")

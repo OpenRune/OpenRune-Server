@@ -26,12 +26,14 @@ class PassageGateScript @Inject constructor(private val locRepo: LocRepository) 
         type: ObjectServerType,
         leaf: Leaf,
     ) {
-        arriveDelay()
         val near = coords.copy(x = loc.coords.x + leaf.lane)
         val dest =
             PassageCrossing.across(near, loc.coords, type.width, type.length, loc.angleId)
                 ?: return
-        if (coords != near) walk(near)
+        if (coords != near) {
+            walk(near)
+            delay(1)
+        }
         locRepo.change(loc, leaf.open, OPEN_TICKS)
         soundSynth("synth.door_open")
         delay(1)
