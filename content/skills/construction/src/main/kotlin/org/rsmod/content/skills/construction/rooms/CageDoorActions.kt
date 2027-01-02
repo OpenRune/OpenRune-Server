@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.forcedWalk
+import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -13,7 +14,9 @@ import org.rsmod.api.table.construction.ConstructionCageDoorRow
 import org.rsmod.content.generic.locs.doors.DoorTranslations
 import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -24,6 +27,8 @@ constructor(
     private val pohInstance: PohInstance,
     private val throneFloors: ThroneFloors,
     private val locRepo: LocRepository,
+    private val regions: RegionRegistry,
+    private val worldQueues: WorldQueueList,
 ) : PluginScript() {
 
     override fun ScriptContext.startup() {
@@ -141,15 +146,21 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.stepOut(door: ConstructionCageDoorRow, loc: BoundLocInfo) {
+        val region = pohInstance.sessionOf(player)?.region ?: return
         val closed = LocInfo(loc.layer, loc.coords, loc.entity)
         if (locRepo.findAll(loc.coords).none { it == closed }) return
         val exit = exitOf(loc)
         soundSynth(SynthType(door.openSound))
-        locRepo.add(loc.coords, "loc.inviswall", OPEN_TICKS, loc.angle, loc.shape) {
-            locRepo.add(closed, Int.MAX_VALUE)
+        val leaf = LocEntity(door.open.id, loc.shapeId, loc.turnAngle(1).id)
+        val open = LocInfo(loc.layer, exit, leaf)
+        locRepo.add(loc.coords, "loc.inviswall", Int.MAX_VALUE, loc.angle, loc.shape)
+        locRepo.add(open, Int.MAX_VALUE)
+        worldQueues.add(OPEN_TICKS) {
+            if (regions.isValid(region.slot, region.uid)) {
+                locRepo.add(closed, Int.MAX_VALUE)
+                locRepo.del(open, Int.MAX_VALUE)
+            }
         }
-        @Suppress("DEPRECATION")
-        locRepo.add(exit, door.open, OPEN_TICKS, loc.turnAngle(1), loc.shape)
         forcedWalk(exit, crossTiles = 1)
     }
 
@@ -158,7 +169,7 @@ constructor(
 
     internal companion object {
         private const val ATTEMPT_TICKS = 4
-        private const val OPEN_TICKS = 3
+        private const val OPEN_TICKS = 2
 
         fun isBehind(door: CoordGrid, exit: CoordGrid, coords: CoordGrid): Boolean {
             val outwardX = (coords.x - door.x) * (exit.x - door.x)
