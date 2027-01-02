@@ -44,7 +44,10 @@ constructor(
                 }
             }
             onOpLoc3(door.closed) {
-                if (isInside(it.loc) && !leavesUnlocked(door, it.loc)) {
+                if (!isInside(it.loc) || leavesUnlocked(door, it.loc)) return@onOpLoc3
+                if (pohInstance.isOwner(player)) {
+                    leave(door, it.loc, "It's your door so you don't need to force the lock.")
+                } else {
                     stepToDoor(it.loc)
                     force(door, it.loc)
                 }
@@ -67,16 +70,18 @@ constructor(
     ): Boolean {
         if (isLocked()) return false
         // UNVERIFIED: recorded for the dungeon doors only
-        mes("The door is not locked.")
-        leave(door, loc)
+        leave(door, loc, "The door is not locked.")
         return true
     }
 
-    private suspend fun ProtectedAccess.leave(door: ConstructionCageDoorRow, loc: BoundLocInfo) {
-        if (coords != loc.coords) {
-            forcedWalk(loc.coords, crossTiles = 1)
-            delay(1)
-        }
+    private suspend fun ProtectedAccess.leave(
+        door: ConstructionCageDoorRow,
+        loc: BoundLocInfo,
+        message: String? = null,
+    ) {
+        if (coords != loc.coords) forcedWalk(loc.coords, crossTiles = 1)
+        delay(1)
+        if (message != null) mes(message)
         stepOut(door, loc)
     }
 
@@ -110,11 +115,6 @@ constructor(
     }
 
     private suspend fun ProtectedAccess.force(door: ConstructionCageDoorRow, loc: BoundLocInfo) {
-        if (pohInstance.isOwner(player)) {
-            mes("It's your door so you don't need to force the lock.")
-            stepOut(door, loc)
-            return
-        }
         player.spam("You attempt to force the lock...")
         anim(
             if (throneFloors.isInPool(player)) "seq.human_forcelock_cagedoor_inwater"
