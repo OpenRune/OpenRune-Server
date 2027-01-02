@@ -9,10 +9,10 @@ import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.table.construction.ConstructionDungeonDoorRow
 import org.rsmod.api.table.construction.ConstructionHouseStyleRow
 import org.rsmod.content.generic.locs.doors.DoorTranslations
+import org.rsmod.game.MapClock
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.queue.WorldQueueList
-import org.rsmod.game.region.Region
 import org.rsmod.map.CoordGrid
 
 /** One leaf of a double door. The partner of a [clockwise] leaf stands one tile clockwise. */
@@ -55,14 +55,15 @@ constructor(
     private val locRepo: LocRepository,
     private val regions: RegionRegistry,
     private val worldQueues: WorldQueueList,
+    private val mapClock: MapClock,
 ) {
     /**
      * Swings every leaf of the doorway [clicked] belongs to. Neighbouring rooms each bring their
      * own pair, and an open leaf stands on the tile of the pair behind it, so all four move at
-     * once.
+     * once. Returns them closed.
      */
-    fun toggle(clicked: LocInfo, duration: Int) {
-        val leaf = LEAVES[clicked.id] ?: return
+    fun toggle(clicked: LocInfo, duration: Int): List<LocInfo> {
+        val leaf = LEAVES[clicked.id] ?: return emptyList()
         val opening = leaf.isClosed(clicked)
         val closed = if (opening) clicked else leaf.close(clicked)
         val nearSide = listOf(closed.coords, leaf.partnerOf(closed))
@@ -77,22 +78,26 @@ constructor(
             val swung = LEAVES.getValue(loc.id)
             locRepo.add(if (opening) swung.open(loc) else swung.close(loc), duration)
         }
+        return if (opening) leaves else leaves.map { LEAVES.getValue(it.id).close(it) }
     }
 
-    /**
-     * Swings a doorway that falls shut by itself. Closing it by hand starts the time as well, so a
-     * door that is opened again soon after does not stay open for the full time.
-     */
-    fun toggleForNow(clicked: LocInfo, region: Region) {
-        val leaf = LEAVES[clicked.id] ?: return
-        val open = if (leaf.isClosed(clicked)) leaf.open(clicked) else clicked
-        toggle(clicked, Int.MAX_VALUE)
+    /** Swings a doorway that falls shut by itself some time after it was last moved by hand. */
+    fun toggleForNow(clicked: LocInfo, session: HouseSession) {
+        val closed = toggle(clicked, Int.MAX_VALUE)
+        val doorway = closed.minByOrNull { it.coords.packed }?.coords ?: return
+        val movedAt = mapClock.cycle
+        session.doorSwings[doorway] = movedAt
         worldQueues.add(SHUT_TICKS) {
-            val sameHouse = regions.isValid(region.slot, region.uid)
-            if (sameHouse && locRepo.findExact(open.coords, open.shape) == open) {
-                toggle(open, Int.MAX_VALUE)
-            }
+            val sameHouse = regions.isValid(session.region.slot, session.region.uid)
+            if (sameHouse && session.doorSwings[doorway] == movedAt) fallShut(closed)
         }
+    }
+
+    private fun fallShut(closed: List<LocInfo>) {
+        val open = closed.map { LEAVES.getValue(it.id).open(it) }
+        if (open.none { locRepo.findExact(it.coords, it.shape) == it }) return
+        closed.forEach { locRepo.add(it, Int.MAX_VALUE) }
+        open.forEach { locRepo.del(it, Int.MAX_VALUE) }
     }
 
     companion object {

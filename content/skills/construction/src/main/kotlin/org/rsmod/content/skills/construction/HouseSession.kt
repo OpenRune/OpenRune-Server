@@ -28,6 +28,9 @@ class HouseSession(val owner: PlayerUid, val region: Region) {
 
     val undecidedCages: MutableSet<CoordGrid> = mutableSetOf()
 
+    /** When each dungeon door was last moved by hand, by the tile of its first leaf. */
+    val doorSwings: MutableMap<CoordGrid, Int> = mutableMapOf()
+
     /** When the host can put coins into the prize chest again. */
     var nextPrizeDeposit: Int = 0
 }

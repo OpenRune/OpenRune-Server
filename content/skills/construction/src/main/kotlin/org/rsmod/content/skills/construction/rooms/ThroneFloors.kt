@@ -37,23 +37,28 @@ class ThroneFloor(
 ) {
     val cageCorner: LocInfo = tiles.minBy { it.coords.x + it.coords.z }
 
-    val cageParts: List<LocInfo> =
-        cageLocs() +
-            tiles.map { it.becoming(CAGE_WALL.asRSCM(RSCMType.LOC), it.angle, LocShape.WallL) }
+    val cageParts: List<LocInfo> = partsOfCage()
 
     val pit: List<LocInfo> =
         tiles.map { it.becoming(PIT.asRSCM(RSCMType.LOC), it.angle, LocShape.GroundDecor) }
 
     fun contains(coords: CoordGrid): Boolean = tiles.any { it.coords == coords }
 
-    private fun cageLocs(): List<LocInfo> {
+    private fun partsOfCage(): List<LocInfo> {
         if (cage == null) return emptyList()
+        val around = tiles.takeLast(1) + tiles.dropLast(1)
         if (trap == ThroneTrap.SteelCage) {
-            return tiles.map { it.becoming(cage, it.turnAngle(2), LocShape.CentrepieceStraight) }
+            return around.flatMap {
+                listOf(it.becoming(cage, it.turnAngle(2), LocShape.CentrepieceStraight), wallAt(it))
+            }
         }
         val angle = LocAngle[room.rotation]
-        return listOf(cageCorner.becoming(cage, angle, LocShape.CentrepieceStraight))
+        return listOf(cageCorner.becoming(cage, angle, LocShape.CentrepieceStraight)) +
+            around.map(::wallAt)
     }
+
+    private fun wallAt(tile: LocInfo): LocInfo =
+        tile.becoming(CAGE_WALL.asRSCM(RSCMType.LOC), tile.angle, LocShape.WallL)
 
     private fun LocInfo.becoming(loc: Int, angle: LocAngle, shape: LocShape): LocInfo =
         copy(
@@ -109,9 +114,12 @@ constructor(
         floor.session.undecidedCages -= floor.cageCorner.coords
     }
 
-    fun closeCage(floor: ThroneFloor) {
+    fun closeCage(floor: ThroneFloor, afterFirstPart: () -> Unit = {}) {
         floor.session.undecidedCages += floor.cageCorner.coords
-        for (part in floor.cageParts) locRepo.add(part, Int.MAX_VALUE)
+        for ((index, part) in floor.cageParts.withIndex()) {
+            locRepo.add(part, Int.MAX_VALUE)
+            if (index == 0) afterFirstPart()
+        }
     }
 
     fun openCage(floor: ThroneFloor) {
@@ -119,14 +127,15 @@ constructor(
         for (part in floor.cageParts) locRepo.del(part, Int.MAX_VALUE)
     }
 
-    fun openPit(floor: ThroneFloor) {
-        if (floor.pit.any(::isStanding)) return
+    fun openPit(floor: ThroneFloor): Boolean {
+        if (floor.pit.any(::isStanding)) return false
         for (part in floor.pit) {
             val cover = locRepo.findAll(part.coords).firstOrNull { it.layer == part.layer }
             locRepo.add(part, PIT_TICKS) {
                 if (cover != null) locRepo.add(cover, Int.MAX_VALUE)
             }
         }
+        return true
     }
 
     fun hasOubliette(floor: ThroneFloor): Boolean {

@@ -29,19 +29,22 @@ constructor(
     override fun ScriptContext.startup() {
         for (door in ConstructionCageDoorRow.all()) {
             onOpLoc1(door.closed) {
-                if (isInside(it.loc)) {
+                if (!isInside(it.loc)) return@onOpLoc1
+                if (isLocked() && !pohInstance.isOwner(player)) {
                     if (coords != it.loc.coords) forcedWalk(it.loc.coords, crossTiles = 1)
                     mes("The door is locked.")
+                } else {
+                    leave(door, it.loc)
                 }
             }
             onOpLoc2(door.closed) {
-                if (isInside(it.loc)) {
+                if (isInside(it.loc) && !leavesUnlocked(door, it.loc)) {
                     stepToDoor(it.loc)
                     pickLock(door, it.loc)
                 }
             }
             onOpLoc3(door.closed) {
-                if (isInside(it.loc)) {
+                if (isInside(it.loc) && !leavesUnlocked(door, it.loc)) {
                     stepToDoor(it.loc)
                     force(door, it.loc)
                 }
@@ -53,6 +56,28 @@ constructor(
         if (isBehind(door.coords, exitOf(door), coords)) return true
         mes("Why do you want to go in there?")
         return false
+    }
+
+    private fun ProtectedAccess.isLocked(): Boolean =
+        pohInstance.sessionOf(player)?.challenge != null
+
+    private suspend fun ProtectedAccess.leavesUnlocked(
+        door: ConstructionCageDoorRow,
+        loc: BoundLocInfo,
+    ): Boolean {
+        if (isLocked()) return false
+        // UNVERIFIED: recorded for the dungeon doors only
+        mes("The door is not locked.")
+        leave(door, loc)
+        return true
+    }
+
+    private suspend fun ProtectedAccess.leave(door: ConstructionCageDoorRow, loc: BoundLocInfo) {
+        if (coords != loc.coords) {
+            forcedWalk(loc.coords, crossTiles = 1)
+            delay(1)
+        }
+        stepOut(door, loc)
     }
 
     private suspend fun ProtectedAccess.stepToDoor(door: BoundLocInfo) {
@@ -81,7 +106,7 @@ constructor(
         player.spam("You pick the lock and the door opens.")
         repeat(2) { soundSynth("synth.unlock") }
         statAdvance("stat.thieving", lock.experience.toDouble())
-        stepOut(door, loc)
+        openLock(door, loc)
     }
 
     private suspend fun ProtectedAccess.force(door: ConstructionCageDoorRow, loc: BoundLocInfo) {
@@ -107,7 +132,12 @@ constructor(
         soundSynth("synth.poh_forcedoor")
         soundSynth("synth.unlock")
         statAdvance("stat.strength", lock.experience.toDouble())
-        stepOut(door, loc)
+        openLock(door, loc)
+    }
+
+    private suspend fun ProtectedAccess.openLock(door: ConstructionCageDoorRow, loc: BoundLocInfo) {
+        // Live reports the open lock but never lets anyone out of the pool this way.
+        if (!throneFloors.isInPool(player)) stepOut(door, loc)
     }
 
     private suspend fun ProtectedAccess.stepOut(door: ConstructionCageDoorRow, loc: BoundLocInfo) {

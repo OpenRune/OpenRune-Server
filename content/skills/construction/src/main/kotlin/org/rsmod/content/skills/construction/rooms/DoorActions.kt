@@ -62,9 +62,9 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         pohInstance.sessionOf(player)?.challenge != null
 
     private fun ProtectedAccess.swing(door: ConstructionDungeonDoorRow, loc: BoundLocInfo) {
-        val region = pohInstance.sessionOf(player)?.region ?: return
+        val session = pohInstance.sessionOf(player) ?: return
         soundSynth(SynthType(door.sound))
-        doors.toggleForNow(LocInfo(loc.layer, loc.coords, loc.entity), region)
+        doors.toggleForNow(LocInfo(loc.layer, loc.coords, loc.entity), session)
     }
 
     private fun ProtectedAccess.open(loc: BoundLocInfo, type: ObjectServerType) {

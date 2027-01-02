@@ -48,7 +48,12 @@ constructor(
         when (floor.trap) {
             null -> mes("There is no fiendish mechanism for the lever to activate.")
             ThroneTrap.Trapdoor ->
-                if (floors.hasOubliette(floor)) openTrapdoor(lever, floor) else mes(NO_OUBLIETTE)
+                if (floors.hasOubliette(floor)) {
+                    mes(TRAPDOOR_OPENS)
+                    openTrapdoor(lever, floor, floors.trapped(floor))
+                } else {
+                    mes(NO_OUBLIETTE)
+                }
             else -> {
                 if (!floors.isUndecided(floor)) {
                     closeCage(lever, floor)
@@ -61,13 +66,14 @@ constructor(
 
     private fun ProtectedAccess.closeCage(lever: BoundLocInfo, floor: ThroneFloor) {
         moveLever(lever)
-        when (floor.trap) {
-            ThroneTrap.SteelCage -> soundArea(worldRepo, lever.coords, "synth.poh_dropcage")
-            ThroneTrap.LesserMagicCage ->
-                soundArea(worldRepo, floor.cageCorner.coords, "synth.poh_smallcage")
-            else -> soundArea(worldRepo, floor.cageCorner.coords, "synth.poh_bigcage")
+        if (floor.trap == ThroneTrap.SteelCage) {
+            soundArea(worldRepo, lever.coords, "synth.poh_dropcage")
+            floors.closeCage(floor)
+            return
         }
-        floors.closeCage(floor)
+        val isLesser = floor.trap == ThroneTrap.LesserMagicCage
+        val sound = if (isLesser) "synth.poh_smallcage" else "synth.poh_bigcage"
+        floors.closeCage(floor) { soundArea(worldRepo, floor.cageCorner.coords, sound) }
     }
 
     private suspend fun ProtectedAccess.decide(lever: BoundLocInfo, floor: ThroneFloor) {
@@ -102,9 +108,8 @@ constructor(
             CageChoice.Drop -> drop(lever, floor)
             CageChoice.Expel -> {
                 val caught = floors.trapped(floor)
-                sendOff(lever, floor, caught)
+                sendOff(lever, floor, caught, soundAt = player.coords)
                 floors.settle(floor)
-                soundArea(worldRepo, player.coords, "synth.poh_teleport")
                 for (guest in caught) guest.strongQueue(PohPortals.EXPEL_QUEUE, 1, floor.session)
             }
             CageChoice.Teleport -> sendAway(lever, floor)
@@ -122,9 +127,8 @@ constructor(
         val destination = options.getOrNull(picked - 1) ?: return
         if (!floors.isUndecided(floor)) return
         val caught = floors.trapped(floor)
-        sendOff(lever, floor, caught)
+        sendOff(lever, floor, caught, soundAt = lever.coords)
         if (caught.isEmpty()) floors.openCage(floor) else floors.settle(floor)
-        soundArea(worldRepo, player.coords, "synth.poh_teleport")
         for (guest in caught) {
             guest.strongQueue(TELEPORT_QUEUE, 1, destinations.landing(guest, destination))
         }
@@ -134,10 +138,12 @@ constructor(
         lever: BoundLocInfo,
         floor: ThroneFloor,
         caught: List<Player>,
+        soundAt: CoordGrid,
     ) {
+        moveLever(lever)
+        soundArea(worldRepo, soundAt, "synth.poh_teleport")
         val tile = caught.firstNotNullOfOrNull { floors.tileUnder(floor, it) }
-        moveLever(lever, pulls = if (tile == null) 2 else 1)
-        if (tile != null) locAnim(worldRepo, tile, LEVER_ANIM)
+        if (tile == null) moveLever(lever) else locAnim(worldRepo, tile, LEVER_ANIM)
     }
 
     private fun ProtectedAccess.release(lever: BoundLocInfo, floor: ThroneFloor) {
@@ -147,29 +153,23 @@ constructor(
 
     private fun ProtectedAccess.drop(lever: BoundLocInfo, floor: ThroneFloor) {
         val caught = floors.trapped(floor)
-        if (!floors.hasOubliette(floor)) {
-            mes(NO_OUBLIETTE)
-            moveLever(lever, pulls = 2)
-            floors.openCage(floor)
-            return
-        }
-        val cageStays = floor.trap == ThroneTrap.GreaterMagicCage
+        val hasOubliette = floors.hasOubliette(floor)
+        mes(if (hasOubliette) TRAPDOOR_OPENS else NO_OUBLIETTE)
+        repeat(2) { moveLever(lever) }
+        val cageStays = hasOubliette && floor.trap == ThroneTrap.GreaterMagicCage
         if (cageStays) floors.settle(floor) else floors.openCage(floor)
-        openTrapdoor(lever, floor, caught, pulls = 3)
+        if (hasOubliette) openTrapdoor(lever, floor, caught)
     }
 
     private fun ProtectedAccess.openTrapdoor(
         lever: BoundLocInfo,
         floor: ThroneFloor,
-        caught: List<Player> = floors.trapped(floor),
-        pulls: Int = 1,
+        caught: List<Player>,
     ) {
-        mes("The trapdoor opens!")
-        moveLever(lever, pulls)
+        moveLever(lever)
         soundArea(worldRepo, lever.coords, "synth.trapdoor_open")
-        soundPit(floor, caught)
+        if (floors.openPit(floor)) soundPit(floor, caught)
         for (victim in caught) victim.strongQueue(FALL_QUEUE, 1)
-        floors.openPit(floor)
     }
 
     /**
@@ -253,9 +253,9 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.moveLever(lever: BoundLocInfo, pulls: Int = 1) {
+    private fun ProtectedAccess.moveLever(lever: BoundLocInfo) {
         anim("seq.human_pull_lever")
-        repeat(pulls) { locAnim(worldRepo, lever, LEVER_ANIM) }
+        locAnim(worldRepo, lever, LEVER_ANIM)
     }
 
     private fun ProtectedAccess.moveChallengeLever() {
@@ -278,6 +278,7 @@ constructor(
         const val LEVER_ANIM = "seq.poh_lever_pull"
         const val PIT_SOUND = "synth.pitfall2"
         const val PIT_SOUND_DELAY = 8
+        const val TRAPDOOR_OPENS = "The trapdoor opens!"
         const val NO_OUBLIETTE =
             "You must build an oubliette below your throne room for the trapdoor to function."
 
