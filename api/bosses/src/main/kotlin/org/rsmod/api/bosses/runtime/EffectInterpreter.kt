@@ -518,13 +518,12 @@ class EffectInterpreter internal constructor(
     }
 
     private fun buildProjAnim(
-        proj: Effect.Projectile,
         type: ProjAnimType,
         spotanim: Int,
         player: Player?,
+        from: CoordGrid?,
         dest: CoordGrid,
     ): ProjAnim {
-        val from = proj.from?.let(::resolveTile)
         if (from == null) {
             return if (player != null) {
                 ProjAnim.fromNpcToPlayer(npc, player, spotanim, type)
@@ -547,12 +546,17 @@ class EffectInterpreter internal constructor(
         )
     }
 
-    private fun shapeFlight(anim: ProjAnim, type: ProjAnimType, cfg: ProjectileConfig?): ProjAnim {
+    private fun shapeFlight(
+        anim: ProjAnim,
+        type: ProjAnimType,
+        cfg: ProjectileConfig?,
+        origin: CoordGrid,
+    ): ProjAnim {
         if (cfg == null) return anim
         var end = anim.endTime
         if (cfg.originDistance) {
-            val dx = abs(anim.startCoord.x - anim.endCoord.x)
-            val dz = abs(anim.startCoord.z - anim.endCoord.z)
+            val dx = abs(origin.x - anim.endCoord.x)
+            val dz = abs(origin.z - anim.endCoord.z)
             end = ProjAnim.calculateEndTime(type, maxOf(dx, dz))
         }
         end = maxOf(end, cfg.minFlight)
@@ -568,8 +572,9 @@ class EffectInterpreter internal constructor(
         proj.launch?.let { npc.spotanim(it) }
 
         val spotanimId = proj.spotanim.asRSCM(RSCMType.SPOTANIM)
-        val projAnim =
-            shapeFlight(buildProjAnim(proj, type, spotanimId, player, destCoord), type, proj.config)
+        val from = proj.from?.let(::resolveTile)
+        val anim = buildProjAnim(type, spotanimId, player, from, destCoord)
+        val projAnim = shapeFlight(anim, type, proj.config, origin = from ?: npc.coords)
         deps.worldRepo.projAnim(projAnim)
         proj.launchSound?.let { run(access, it) }
         val ticks = impactTicks(projAnim, proj.impactRounding)

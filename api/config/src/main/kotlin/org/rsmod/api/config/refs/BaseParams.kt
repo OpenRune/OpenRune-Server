@@ -130,6 +130,7 @@ object BaseParams {
     val proj_launch_double: ParamSpot = param("proj_launch_double")
     val proj_launch_height: ParamInt = param("proj_launch_height")
     val proj_launch_delay: ParamInt = param("proj_launch_delay")
+    val proj_start_at_origin: ParamBool = param("proj_start_at_origin")
     val proj_impact: ParamSpot = param("proj_impact")
     val proj_impact_height: ParamInt = param("proj_impact_height")
     val proj_impact_sound: ParamSynth = param("proj_impact_sound")

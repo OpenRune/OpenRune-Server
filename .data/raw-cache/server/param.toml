@@ -1013,3 +1013,10 @@ isServerOnly = true
 type = "INT"
 defaultInt = 0
 isMembers = true
+
+[[params]]
+id = "param.proj_start_at_origin"
+isServerOnly = true
+type = "BOOLEAN"
+defaultInt = 0
+isMembers = true
