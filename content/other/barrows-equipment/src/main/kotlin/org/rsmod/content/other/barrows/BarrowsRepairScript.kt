@@ -33,7 +33,7 @@ class BarrowsRepairScript : PluginScript() {
             onOpNpcU(npc) {
                 chatNpc(
                     it.npc,
-                    mesanims.neutral,
+                    mesanims.confused,
                     "Sorry friend, but I can't do anything with that.",
                 )
             }

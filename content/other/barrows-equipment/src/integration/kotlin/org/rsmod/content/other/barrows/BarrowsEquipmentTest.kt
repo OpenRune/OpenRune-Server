@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
-import org.rsmod.api.player.hook.GroundItemDropResolver
 import org.rsmod.api.player.interact.HeldInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.obj.ObjRepository
@@ -27,7 +26,6 @@ class BarrowsEquipmentTest {
         val events: EventBus,
         val held: HeldInteractions,
         val objRepo: ObjRepository,
-        val groundItemDrops: GroundItemDropResolver,
     )
 
     private val hand = Wearpos.RightHand.slot
@@ -48,7 +46,7 @@ class BarrowsEquipmentTest {
     }
 
     private fun GameTestScope.dropBroken(deps: Deps, slot: Int, stage: BarrowsStage) {
-        val script = BarrowsItemScript(deps.held, deps.objRepo, deps.groundItemDrops)
+        val script = BarrowsItemScript(deps.held)
         player.withProtectedAccess { with(script) { dropBroken(slot, stage) } }
     }
 
@@ -61,7 +59,8 @@ class BarrowsEquipmentTest {
                 player.worn[hand] = InvObj(pristine.type)
                 wear.wearDown(player)
                 val seen = mutableListOf(checkNotNull(player.worn[hand]).id)
-                var points = 0
+                assertEquals(1, BarrowsStage.of(player.worn[hand])?.lostPoints(player))
+                var points = 1
                 while (BarrowsStage.of(player.worn[hand])?.isBroken == false) {
                     player.currentMapClock += 90
                     wear.wearDown(player)
@@ -108,8 +107,11 @@ class BarrowsEquipmentTest {
             player.inv[0] = InvObj(AXE_BROKEN)
             player.inv[1] = InvObj(HELM_50)
             player.inv[2] = InvObj(COINS, 99_999)
+            player.inv[3] = InvObj(AXE_100)
+            checkNotNull(BarrowsStage.of(player.inv[3])).setWear(player, 1)
             onRepair { access ->
                 with(access) {
+                    assertEquals(100, offer(listOf(3), atStand = false).price)
                     val offer = offer(listOf(0), atStand = false)
                     assertEquals(100_000, offer.price)
                     assertFalse(repair(offer))
@@ -161,6 +163,7 @@ class BarrowsEquipmentTest {
 
     private companion object {
         const val COINS = "obj.coins"
+        const val AXE_100 = "obj.barrows_dharok_weapon_100"
         const val AXE_75 = "obj.barrows_dharok_weapon_75"
         const val AXE_BROKEN = "obj.barrows_dharok_weapon_broken"
         const val HELM_50 = "obj.barrows_dharok_head_50"

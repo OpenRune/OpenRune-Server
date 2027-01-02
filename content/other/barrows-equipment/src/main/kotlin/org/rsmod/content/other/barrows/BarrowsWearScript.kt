@@ -4,6 +4,7 @@ import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.interact.HeldEquipEvents
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.ui.PlayerInterfaceUpdates
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onPlayerAttackImpact
 import org.rsmod.api.script.onPlayerHit
@@ -53,17 +54,21 @@ class BarrowsWearScript @Inject constructor(private val events: EventBus) : Plug
             return
         }
 
-        stage.setWear(player, 0)
+        // The hit that turns a pristine item into its first form already costs a point.
+        stage.setWear(player, if (stage.isPristine) 1 else 0)
         player.worn[slot] = InvObj(stage.next)
         player.rebuildAppearance()
 
-        // UNVERIFIED: both wordings. The wiki only says that the last one differs from the others.
         if (stage.next.id == stage.broken.id) {
-            player.mes("Your ${stage.pristine.name} has degraded completely and needs to be repaired.")
+            // UNVERIFIED: the wording. The wiki only says that it differs from the other one.
+            player.mes("<col=ef1020>${stage.wearSubject} degraded completely.</col>")
             val wearpos = checkNotNull(Wearpos[slot])
             events.publish(HeldEquipEvents.WearposChange(player, wearpos, stage.broken))
         } else {
-            player.mes("Your ${stage.pristine.name} has degraded slightly!")
+            player.mes("<col=ef1020>${stage.wearSubject} degraded slightly.</col>")
+        }
+        if (slot == Wearpos.RightHand.slot) {
+            PlayerInterfaceUpdates.updateCombatTab(player)
         }
     }
 

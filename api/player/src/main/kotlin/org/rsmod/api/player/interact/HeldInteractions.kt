@@ -83,8 +83,15 @@ private constructor(
      * Use this when an obj requires custom or additional logic (before dropping) that isn't part of
      * the usual event flow. After that custom logic, call `drop(...)` to finalize the drop as if
      * `Op5` had been invoked, but without re-triggering any event-based scripts.
+     *
+     * With [dropAs], that obj ends up on the ground instead of the one that was dropped.
      */
-    public suspend fun drop(access: ProtectedAccess, inventory: Inventory, invSlot: Int) {
+    public suspend fun drop(
+        access: ProtectedAccess,
+        inventory: Inventory,
+        invSlot: Int,
+        dropAs: ItemServerType? = null,
+    ) {
         val obj = inventory[invSlot]
         if (obj == null) {
             resendSlot(inventory, 0)
@@ -96,7 +103,7 @@ private constructor(
             return
         }
 
-        dropOp.attemptDrop(access, inventory, invSlot, obj, type)
+        dropOp.attemptDrop(access, inventory, invSlot, obj, type, dropAs)
     }
 
     /**
@@ -432,6 +439,7 @@ constructor(
         dropSlot: Int,
         obj: InvObj,
         type: ItemServerType,
+        dropAs: ItemServerType? = null,
     ) {
         val player = access.player
         val trigger = player.dropTrigger
@@ -451,12 +459,12 @@ constructor(
             val threshold = player.vars["varbit.option_dropwarning_value"]
             val cost = (marketPrices[type] ?: 0).toLong() * obj.count
             if (cost >= threshold) {
-                access.dropWithWarning(inventory, dropSlot, obj, type)
+                access.dropWithWarning(inventory, dropSlot, obj, type, dropAs)
                 return
             }
         }
 
-        player.drop(inventory, dropSlot, obj, type)
+        player.drop(inventory, dropSlot, obj, type, dropAs)
     }
 
     private fun Player.drop(
@@ -464,8 +472,13 @@ constructor(
         dropSlot: Int,
         obj: InvObj,
         type: ItemServerType,
+        dropAs: ItemServerType?,
     ) {
-        val dropped = invDropSlot(objRepo, inventory, dropSlot)
+        // The slot can hold something else by the time a warning is accepted.
+        if (inventory[dropSlot]?.id != obj.id) {
+            return
+        }
+        val dropped = invDropSlot(objRepo, inventory, dropSlot, dropAs)
         if (!dropped) {
             return
         }
@@ -480,8 +493,9 @@ constructor(
         dropSlot: Int,
         obj: InvObj,
         type: ItemServerType,
+        dropAs: ItemServerType?,
     ) {
-        startDialogue { dropWarning(inventory, dropSlot, obj, type) }
+        startDialogue { dropWarning(inventory, dropSlot, obj, type, dropAs) }
     }
 
     private suspend fun Dialogue.dropWarning(
@@ -489,6 +503,7 @@ constructor(
         dropSlot: Int,
         obj: InvObj,
         type: ItemServerType,
+        dropAs: ItemServerType?,
     ) {
         objbox(
             obj = RSCM.getReverseMapping(RSCMType.OBJ, type.id),
@@ -506,7 +521,7 @@ constructor(
                 title = "${type.name}: Really put it down?",
             )
         if (confirm) {
-            player.drop(inventory, dropSlot, obj, type)
+            player.drop(inventory, dropSlot, obj, type, dropAs)
         }
     }
 
@@ -514,6 +529,7 @@ constructor(
         repo: ObjRepository,
         inventory: Inventory,
         slot: Int,
+        dropAs: ItemServerType?,
         count: Int = Int.MAX_VALUE,
         coords: CoordGrid = this.coords,
     ): Boolean {
@@ -528,7 +544,7 @@ constructor(
             return false
         }
 
-        val type = getInvObj(invObj)
+        val type = dropAs ?: getInvObj(invObj)
         val timers = PlayerDropTimers.resolve(type)
         val dropParams =
             groundItemDrops.resolve(
@@ -544,7 +560,7 @@ constructor(
 
         val observer = observerUUID ?: error("`observerUUID` not set for player: $this")
         val entity =
-            ObjEntity(id = invObj.id, count = transaction.completed(), scope = ObjScope.Private.id)
+            ObjEntity(id = type.id, count = transaction.completed(), scope = ObjScope.Private.id)
         val obj = Obj(coords, entity, currentMapClock, observer, ownerId = observer)
         val dropped = repo.add(obj, dropParams.duration, dropParams.reveal)
         if (!dropped) {

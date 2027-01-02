@@ -27,6 +27,9 @@ private constructor(private val row: BarrowsEquipmentRow, private val index: Int
     val isBroken: Boolean
         get() = type.id == row.broken.id
 
+    val wearSubject: String
+        get() = row.wearSubject
+
     val next: ItemServerType
         get() = forms(row)[index + 1]
 

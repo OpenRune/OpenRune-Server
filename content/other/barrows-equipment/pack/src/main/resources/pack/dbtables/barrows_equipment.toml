@@ -7,6 +7,7 @@ worn_down = "OBJ"
 broken = "OBJ"
 coins_per_point = "INT"
 wear = "VARBIT"
+wear_subject = "STRING"
 
 [[dbrow.barrows_ahrim_head]]
 pristine = "obj.barrows_ahrim_head"
@@ -14,6 +15,7 @@ worn_down = ["obj.barrows_ahrim_head_100", "obj.barrows_ahrim_head_75", "obj.bar
 broken = "obj.barrows_ahrim_head_broken"
 coins_per_point = 60
 wear = "varbit.barrows_ahrim_head_wear"
+wear_subject = "Ahrim's helmet has"
 
 [[dbrow.barrows_ahrim_weapon]]
 pristine = "obj.barrows_ahrim_weapon"
@@ -21,6 +23,7 @@ worn_down = ["obj.barrows_ahrim_weapon_100", "obj.barrows_ahrim_weapon_75", "obj
 broken = "obj.barrows_ahrim_weapon_broken"
 coins_per_point = 100
 wear = "varbit.barrows_ahrim_weapon_wear"
+wear_subject = "Ahrim's weapon has"
 
 [[dbrow.barrows_ahrim_body]]
 pristine = "obj.barrows_ahrim_body"
@@ -28,6 +31,7 @@ worn_down = ["obj.barrows_ahrim_body_100", "obj.barrows_ahrim_body_75", "obj.bar
 broken = "obj.barrows_ahrim_body_broken"
 coins_per_point = 90
 wear = "varbit.barrows_ahrim_body_wear"
+wear_subject = "Ahrim's body has"
 
 [[dbrow.barrows_ahrim_legs]]
 pristine = "obj.barrows_ahrim_legs"
@@ -35,6 +39,7 @@ worn_down = ["obj.barrows_ahrim_legs_100", "obj.barrows_ahrim_legs_75", "obj.bar
 broken = "obj.barrows_ahrim_legs_broken"
 coins_per_point = 80
 wear = "varbit.barrows_ahrim_legs_wear"
+wear_subject = "Ahrim's skirt has"
 
 [[dbrow.barrows_dharok_head]]
 pristine = "obj.barrows_dharok_head"
@@ -42,6 +47,7 @@ worn_down = ["obj.barrows_dharok_head_100", "obj.barrows_dharok_head_75", "obj.b
 broken = "obj.barrows_dharok_head_broken"
 coins_per_point = 60
 wear = "varbit.barrows_dharok_head_wear"
+wear_subject = "Dharok's helmet has"
 
 [[dbrow.barrows_dharok_weapon]]
 pristine = "obj.barrows_dharok_weapon"
@@ -49,6 +55,7 @@ worn_down = ["obj.barrows_dharok_weapon_100", "obj.barrows_dharok_weapon_75", "o
 broken = "obj.barrows_dharok_weapon_broken"
 coins_per_point = 100
 wear = "varbit.barrows_dharok_weapon_wear"
+wear_subject = "Dharok's weapon has"
 
 [[dbrow.barrows_dharok_body]]
 pristine = "obj.barrows_dharok_body"
@@ -56,6 +63,7 @@ worn_down = ["obj.barrows_dharok_body_100", "obj.barrows_dharok_body_75", "obj.b
 broken = "obj.barrows_dharok_body_broken"
 coins_per_point = 90
 wear = "varbit.barrows_dharok_body_wear"
+wear_subject = "Dharok's body has"
 
 [[dbrow.barrows_dharok_legs]]
 pristine = "obj.barrows_dharok_legs"
@@ -63,6 +71,7 @@ worn_down = ["obj.barrows_dharok_legs_100", "obj.barrows_dharok_legs_75", "obj.b
 broken = "obj.barrows_dharok_legs_broken"
 coins_per_point = 80
 wear = "varbit.barrows_dharok_legs_wear"
+wear_subject = "Dharok's legs have"
 
 [[dbrow.barrows_guthan_head]]
 pristine = "obj.barrows_guthan_head"
@@ -70,6 +79,7 @@ worn_down = ["obj.barrows_guthan_head_100", "obj.barrows_guthan_head_75", "obj.b
 broken = "obj.barrows_guthan_head_broken"
 coins_per_point = 60
 wear = "varbit.barrows_guthan_head_wear"
+wear_subject = "Guthan's helmet has"
 
 [[dbrow.barrows_guthan_weapon]]
 pristine = "obj.barrows_guthan_weapon"
@@ -77,6 +87,7 @@ worn_down = ["obj.barrows_guthan_weapon_100", "obj.barrows_guthan_weapon_75", "o
 broken = "obj.barrows_guthan_weapon_broken"
 coins_per_point = 100
 wear = "varbit.barrows_guthan_weapon_wear"
+wear_subject = "Guthan's weapon has"
 
 [[dbrow.barrows_guthan_body]]
 pristine = "obj.barrows_guthan_body"
@@ -84,6 +95,7 @@ worn_down = ["obj.barrows_guthan_body_100", "obj.barrows_guthan_body_75", "obj.b
 broken = "obj.barrows_guthan_body_broken"
 coins_per_point = 90
 wear = "varbit.barrows_guthan_body_wear"
+wear_subject = "Guthan's body has"
 
 [[dbrow.barrows_guthan_legs]]
 pristine = "obj.barrows_guthan_legs"
@@ -91,6 +103,7 @@ worn_down = ["obj.barrows_guthan_legs_100", "obj.barrows_guthan_legs_75", "obj.b
 broken = "obj.barrows_guthan_legs_broken"
 coins_per_point = 80
 wear = "varbit.barrows_guthan_legs_wear"
+wear_subject = "Guthan's skirt has"
 
 [[dbrow.barrows_karil_head]]
 pristine = "obj.barrows_karil_head"
@@ -98,6 +111,7 @@ worn_down = ["obj.barrows_karil_head_100", "obj.barrows_karil_head_75", "obj.bar
 broken = "obj.barrows_karil_head_broken"
 coins_per_point = 60
 wear = "varbit.barrows_karil_head_wear"
+wear_subject = "Karil's helmet has"
 
 [[dbrow.barrows_karil_weapon]]
 pristine = "obj.barrows_karil_weapon"
@@ -105,6 +119,7 @@ worn_down = ["obj.barrows_karil_weapon_100", "obj.barrows_karil_weapon_75", "obj
 broken = "obj.barrows_karil_weapon_broken"
 coins_per_point = 100
 wear = "varbit.barrows_karil_weapon_wear"
+wear_subject = "Karil's weapon has"
 
 [[dbrow.barrows_karil_body]]
 pristine = "obj.barrows_karil_body"
@@ -112,6 +127,7 @@ worn_down = ["obj.barrows_karil_body_100", "obj.barrows_karil_body_75", "obj.bar
 broken = "obj.barrows_karil_body_broken"
 coins_per_point = 90
 wear = "varbit.barrows_karil_body_wear"
+wear_subject = "Karil's body has"
 
 [[dbrow.barrows_karil_legs]]
 pristine = "obj.barrows_karil_legs"
@@ -119,6 +135,7 @@ worn_down = ["obj.barrows_karil_legs_100", "obj.barrows_karil_legs_75", "obj.bar
 broken = "obj.barrows_karil_legs_broken"
 coins_per_point = 80
 wear = "varbit.barrows_karil_legs_wear"
+wear_subject = "Karil's skirt has"
 
 [[dbrow.barrows_torag_head]]
 pristine = "obj.barrows_torag_head"
@@ -126,6 +143,7 @@ worn_down = ["obj.barrows_torag_head_100", "obj.barrows_torag_head_75", "obj.bar
 broken = "obj.barrows_torag_head_broken"
 coins_per_point = 60
 wear = "varbit.barrows_torag_head_wear"
+wear_subject = "Torag's helmet has"
 
 [[dbrow.barrows_torag_weapon]]
 pristine = "obj.barrows_torag_weapon"
@@ -133,6 +151,7 @@ worn_down = ["obj.barrows_torag_weapon_100", "obj.barrows_torag_weapon_75", "obj
 broken = "obj.barrows_torag_weapon_broken"
 coins_per_point = 100
 wear = "varbit.barrows_torag_weapon_wear"
+wear_subject = "Torag's weapon has"
 
 [[dbrow.barrows_torag_body]]
 pristine = "obj.barrows_torag_body"
@@ -140,6 +159,7 @@ worn_down = ["obj.barrows_torag_body_100", "obj.barrows_torag_body_75", "obj.bar
 broken = "obj.barrows_torag_body_broken"
 coins_per_point = 90
 wear = "varbit.barrows_torag_body_wear"
+wear_subject = "Torag's body has"
 
 [[dbrow.barrows_torag_legs]]
 pristine = "obj.barrows_torag_legs"
@@ -147,6 +167,7 @@ worn_down = ["obj.barrows_torag_legs_100", "obj.barrows_torag_legs_75", "obj.bar
 broken = "obj.barrows_torag_legs_broken"
 coins_per_point = 80
 wear = "varbit.barrows_torag_legs_wear"
+wear_subject = "Torag's legs have"
 
 [[dbrow.barrows_verac_head]]
 pristine = "obj.barrows_verac_head"
@@ -154,6 +175,7 @@ worn_down = ["obj.barrows_verac_head_100", "obj.barrows_verac_head_75", "obj.bar
 broken = "obj.barrows_verac_head_broken"
 coins_per_point = 60
 wear = "varbit.barrows_verac_head_wear"
+wear_subject = "Verac's helmet has"
 
 [[dbrow.barrows_verac_weapon]]
 pristine = "obj.barrows_verac_weapon"
@@ -161,6 +183,7 @@ worn_down = ["obj.barrows_verac_weapon_100", "obj.barrows_verac_weapon_75", "obj
 broken = "obj.barrows_verac_weapon_broken"
 coins_per_point = 100
 wear = "varbit.barrows_verac_weapon_wear"
+wear_subject = "Verac's weapon has"
 
 [[dbrow.barrows_verac_body]]
 pristine = "obj.barrows_verac_body"
@@ -168,6 +191,7 @@ worn_down = ["obj.barrows_verac_body_100", "obj.barrows_verac_body_75", "obj.bar
 broken = "obj.barrows_verac_body_broken"
 coins_per_point = 90
 wear = "varbit.barrows_verac_body_wear"
+wear_subject = "Verac's body has"
 
 [[dbrow.barrows_verac_legs]]
 pristine = "obj.barrows_verac_legs"
@@ -175,6 +199,7 @@ worn_down = ["obj.barrows_verac_legs_100", "obj.barrows_verac_legs_75", "obj.bar
 broken = "obj.barrows_verac_legs_broken"
 coins_per_point = 80
 wear = "varbit.barrows_verac_legs_wear"
+wear_subject = "Verac's skirt has"
 
 [[dbrow.barrows_ahrim_head_ornament]]
 pristine = "obj.barrows_ahrim_head_ornament"
@@ -182,6 +207,7 @@ worn_down = ["obj.barrows_ahrim_head_ornament_100", "obj.barrows_ahrim_head_orna
 broken = "obj.barrows_ahrim_head_ornament_broken"
 coins_per_point = 60
 wear = "varbit.barrows_ahrim_head_wear"
+wear_subject = "Ahrim's helmet has"
 
 [[dbrow.barrows_ahrim_weapon_ornament]]
 pristine = "obj.barrows_ahrim_weapon_ornament"
@@ -189,6 +215,7 @@ worn_down = ["obj.barrows_ahrim_weapon_ornament_100", "obj.barrows_ahrim_weapon_
 broken = "obj.barrows_ahrim_weapon_ornament_broken"
 coins_per_point = 100
 wear = "varbit.barrows_ahrim_weapon_wear"
+wear_subject = "Ahrim's weapon has"
 
 [[dbrow.barrows_ahrim_body_ornament]]
 pristine = "obj.barrows_ahrim_body_ornament"
@@ -196,6 +223,7 @@ worn_down = ["obj.barrows_ahrim_body_ornament_100", "obj.barrows_ahrim_body_orna
 broken = "obj.barrows_ahrim_body_ornament_broken"
 coins_per_point = 90
 wear = "varbit.barrows_ahrim_body_wear"
+wear_subject = "Ahrim's body has"
 
 [[dbrow.barrows_ahrim_legs_ornament]]
 pristine = "obj.barrows_ahrim_legs_ornament"
@@ -203,3 +231,4 @@ worn_down = ["obj.barrows_ahrim_legs_ornament_100", "obj.barrows_ahrim_legs_orna
 broken = "obj.barrows_ahrim_legs_ornament_broken"
 coins_per_point = 80
 wear = "varbit.barrows_ahrim_legs_wear"
+wear_subject = "Ahrim's skirt has"
