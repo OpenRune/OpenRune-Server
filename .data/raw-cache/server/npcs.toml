@@ -2942,7 +2942,14 @@ respawnRate = 25
 [[npc]]
 id = "npc.grimy_lizard"
 inherit = "npc.grimy_lizard"
+huntMode = "hunt.cowardly"
+respawnRate = 25
+wanderRange = 10
+maxRange = 12
 [npc.params]
+"param.attack_anim"="seq.grimy_lizard_melee"
+"param.death_anim"="seq.grimy_lizard_death"
+"param.npc_attack_type"="category.attacktype_crush"
 "param.killcount_varp"="varp.kc_grimy_lizard"
 "param.killcount_notify"=false
 
@@ -3349,6 +3356,11 @@ respawnRate = 30
 "param.defend_anim"="seq.olaf2_brine_rat_defend"
 "param.death_anim"="seq.olaf2_brine_rat_death"
 "param.npc_attack_type"="category.attacktype_stab"
+
+[[npc]]
+id = "npc.pmoon_little_frog"
+inherit = "npc.pmoon_little_frog"
+wanderRange = 0
 
 [[npc]]
 id = "npc.pmoon_sulphur_nagua"
@@ -5281,7 +5293,12 @@ inherit = "npc.varlamore_cockatrice_moon01"
 [[npc]]
 id = "npc.varlamore_wyrm_dark01"
 inherit = "npc.varlamore_wyrm_dark01"
+respawnRate = 15
+wanderRange = 10
+maxRange = 12
 [npc.params]
+"param.defend_sound"="synth.wyrm_hit"
+"param.death_sound"="synth.wyrm_death"
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_wyrmling"
@@ -5294,6 +5311,8 @@ inherit = "npc.varlamore_wyrm_dark01"
 id = "npc.varlamore_wyrm_light01"
 inherit = "npc.varlamore_wyrm_light01"
 [npc.params]
+"param.defend_sound"="synth.wyrm_hit"
+"param.death_sound"="synth.wyrm_death"
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_wyrmling"
