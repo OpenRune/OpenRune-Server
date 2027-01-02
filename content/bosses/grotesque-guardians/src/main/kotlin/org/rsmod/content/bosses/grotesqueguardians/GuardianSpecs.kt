@@ -6,6 +6,7 @@ import org.rsmod.api.bosses.spec.Condition
 import org.rsmod.api.bosses.spec.DamageExpr
 import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.bosses.spec.ProjectileConfig
+import org.rsmod.api.random.GameRandom
 
 internal object GuardianExternals {
     const val BLAST = "grotesque_guardians.blast"
@@ -109,7 +110,7 @@ private val trampleEffect: Effect =
         type(Typeless)
     }
 
-internal val duskSpec: BossSpec =
+internal fun duskSpec(gameRandom: GameRandom): BossSpec =
     boss(*DuskForms.ALL.toTypedArray()) {
         stats(attackRate = ATTACK_RATE)
 
@@ -158,7 +159,7 @@ internal val duskSpec: BossSpec =
                     orbs(
                         travelTime = DUSK_ORB_TRAVEL,
                         first = Fixed(ENRAGED_RANGED_MAX),
-                        second = rerolled(ENRAGED_RANGED_MAX),
+                        second = rerolled(gameRandom, ENRAGED_RANGED_MAX),
                         penetration = PRAYED_ENRAGED_RANGED_PENETRATION,
                     ),
                     prisonCountdown,
@@ -309,5 +310,5 @@ private const val PRAYED_STYLE_KEEP = 2
 private const val PRAYED_STYLE_SWITCH = 1
 
 /** Rolls up to [max], then once more up to whatever that gave. */
-private fun rerolled(max: Int): DamageExpr =
-    DamageExpr.Custom { _, _ -> (0..(0..max).random()).random() }
+private fun rerolled(gameRandom: GameRandom, max: Int): DamageExpr =
+    DamageExpr.Custom { _, _ -> gameRandom.of(0..gameRandom.of(0..max)) }

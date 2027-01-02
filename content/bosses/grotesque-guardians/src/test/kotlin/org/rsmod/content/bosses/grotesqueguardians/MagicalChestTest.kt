@@ -294,7 +294,7 @@ class MagicalChestTest {
         @JvmStatic
         @BeforeAll
         fun cache() {
-            ServerCacheManager.init(241).close()
+            ServerCacheManager.init(243).close()
             for ((owner, name) in
                 listOf(
                     "org.rsmod.api.invtx.InvTransactionsScriptKt" to "cachedInventoryTransactions",

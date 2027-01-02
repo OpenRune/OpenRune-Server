@@ -33,6 +33,8 @@ constructor(registry: BossInstanceRegistry, private val chest: MagicalChestRetri
         onEnterObject { goThrough() }
         onExitObject { escape() }
         settingsRowData().exitLocObjects().forEach { exit -> onOpLoc2(exit) { leaveRoof() } }
+        onInstancePlayerJoin { player.lootDropDuration = DROPS_STAY_TICKS }
+        onInstancePlayerLeave { player.lootDropDuration = null }
     }
 
     private suspend fun ProtectedAccess.unlock() {
@@ -91,10 +93,11 @@ constructor(registry: BossInstanceRegistry, private val chest: MagicalChestRetri
         private const val KEY = "obj.slayer_roof_key"
         private const val LOCKED_ENTRANCE = "loc.slayer_roof_entrance_locked"
 
-        // UNVERIFIED: both texts; the wiki only says that the player is stopped.
         private const val NO_TASK =
-            "You must have an assigned slayer task of Gargoyles or Grotesque Guardians to go up " +
-                "to the roof."
+            "You must have an assigned slayer task of Gargoyles or Grotesque Guardians to access " +
+                "the roof."
+
+        // UNVERIFIED: the wording; the wiki only says that the player is stopped.
         private const val CHEST_HOLDS_ITEMS =
             "You must empty the magical chest before you can go up to the roof again."
 
@@ -104,5 +107,6 @@ constructor(registry: BossInstanceRegistry, private val chest: MagicalChestRetri
         private const val FADE_OUT_TICKS = 4
         private const val FADE_IN_TICKS = 2
         private const val LEAVE_TICKS = 2
+        private const val DROPS_STAY_TICKS = 3000
     }
 }

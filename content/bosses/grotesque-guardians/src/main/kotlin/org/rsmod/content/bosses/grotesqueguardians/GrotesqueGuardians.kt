@@ -38,7 +38,7 @@ constructor(
         deps.extensionRegistry.register(GuardianExternals.PRISON) { _, npc, target, _ ->
             hazards.imprison(npc, target.uid)
         }
-        BossCombat.register(this, duskSpec, deps, onModifyHit = { shieldDusk() })
+        BossCombat.register(this, duskSpec(deps.random), deps, onModifyHit = { shieldDusk() })
         BossCombat.register(this, dawnSpec, deps, onModifyHit = { keepAlive() })
         onOpLoc1("loc.gargboss_healsphere_small") { fight.absorbSphere(player, it.loc.coords) }
         onOpLoc1("loc.gargboss_healsphere_med") { fight.absorbSphere(player, it.loc.coords) }

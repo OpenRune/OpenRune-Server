@@ -97,10 +97,11 @@ internal class MagicalChestRetrieval @Inject constructor(private val worldQueues
 
         const val FEE = 50_000
 
-        // UNVERIFIED: both messages follow Torfinn's wording.
         private const val STORED_MESSAGE =
-            "The magical chest has retrieved some of your items. You can collect them from it in " +
+            "A magical chest has retrieved some of your items. You can collect them from it in " +
                 "the Slayer Tower."
+
+        // UNVERIFIED: the wording follows Torfinn's.
         private const val LOST_MESSAGE =
             "You have died again, so the magical chest has lost the items it was holding for you."
     }
