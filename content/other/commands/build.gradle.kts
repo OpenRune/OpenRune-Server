@@ -10,6 +10,7 @@ dependencies {
     implementation(projects.api.registry)
     implementation(projects.api.db)
     implementation(projects.api.dbGateway)
+    implementation(projects.api.mechanics.burn)
     implementation(projects.api.mechanics.toxins)
     implementation(projects.api.realm)
     implementation(projects.api.spellsAutocast)

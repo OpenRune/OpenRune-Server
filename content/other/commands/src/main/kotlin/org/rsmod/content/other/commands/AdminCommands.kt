@@ -13,7 +13,9 @@ import kotlin.math.max
 import kotlin.math.min
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.area.checker.AreaChecker
+import org.rsmod.api.combat.commons.CombatEffects
 import org.rsmod.api.combat.commons.magic.Spellbook
+import org.rsmod.api.config.constants
 import org.rsmod.api.death.NpcDeathKillContext
 import org.rsmod.api.death.NpcDeathKillHook
 import org.rsmod.api.death.prepareAdminDieTest
@@ -22,6 +24,8 @@ import org.rsmod.api.instances.BossInstanceRegistry
 import org.rsmod.api.instances.InstanceArea
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invClear
+import org.rsmod.api.mechanics.burn.Burn
+import org.rsmod.api.mechanics.toxins.impl.PlayerBleed
 import org.rsmod.api.mechanics.toxins.impl.PlayerDisease
 import org.rsmod.api.mechanics.toxins.impl.PlayerPoison
 import org.rsmod.api.mechanics.toxins.impl.PlayerVenom
@@ -34,6 +38,7 @@ import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.api.player.ironman.setGamemode
 import org.rsmod.api.player.output.MiscOutput
+import org.rsmod.api.player.output.UpdateRun
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -43,6 +48,7 @@ import org.rsmod.api.player.stat.PlayerSkillXP
 import org.rsmod.api.player.stat.XpSource
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statAdvance
+import org.rsmod.api.player.stat.statHeal
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.player.ui.PlayerInterfaceUpdates
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -82,6 +88,17 @@ import org.rsmod.routefinder.loc.LocLayerConstants
 
 private const val MAX_ATTACK_SPEED = 100
 
+private val HEALED_STATS =
+    listOf(
+        "stat.hitpoints",
+        "stat.prayer",
+        "stat.attack",
+        "stat.strength",
+        "stat.defence",
+        "stat.ranged",
+        "stat.magic",
+    )
+
 class AdminCommands
 @Inject
 constructor(
@@ -96,11 +113,13 @@ constructor(
     private val instanceRegistry: BossInstanceRegistry,
     private val injector: Injector,
     private val spellbooks: MagicSpellbookManager,
+    private val burn: Burn,
 ) : PluginScript() {
     private val logger = InlineLogger()
 
     private var Player.insideWilderness by boolVarBit("varbit.inside_wilderness")
     private var Player.attackSpeedOverride by intVarp("varp.admin_attack_speed")
+    private var Player.specialAttackEnergy by intVarp("varp.sa_energy")
 
     override fun ScriptContext.startup() {
         onPlayerAttackResult { overrideAttackDelay() }
@@ -242,6 +261,7 @@ constructor(
             "Toggle interface component click debug output",
             ::componentDebug,
         )
+        onCommand("heal", "Restore combat stats and energy, and cure ailments", ::heal)
         onCommand("maxhit", "Toggle always max hit", ::maxhit)
         onCommand(
             "attackspeed",
@@ -341,6 +361,32 @@ constructor(
             player.adminGodMode = !player.adminGodMode
             player.mes("God mode ${if (player.adminGodMode) "enabled" else "disabled"}.")
         }
+
+    private fun heal(cheat: Cheat) =
+        with(cheat) {
+            for (stat in HEALED_STATS) {
+                player.statHeal(stat, constant = 0, percent = 100)
+            }
+            player.runEnergy = constants.run_max_energy
+            UpdateRun.energy(player, player.runEnergy)
+            player.specialAttackEnergy = constants.sa_max_energy
+            player.cureAilments()
+            player.mes("Combat stats, run and special energy restored, and all ailments cured.")
+        }
+
+    private fun Player.cureAilments() {
+        // A negative poison severity is antipoison immunity, which clearing would remove.
+        if (PlayerPoison.isPoisoned(this)) {
+            PlayerPoison.clear(this)
+        }
+        PlayerVenom.clear(this)
+        PlayerDisease.clear(this)
+        PlayerBleed.clear(this)
+        burn.clear(this)
+        if (isFrozen) {
+            CombatEffects.unfreeze(this)
+        }
+    }
 
     private fun maxhit(cheat: Cheat) =
         with(cheat) {
