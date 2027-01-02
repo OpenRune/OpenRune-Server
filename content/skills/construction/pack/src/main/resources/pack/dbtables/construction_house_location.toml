@@ -7,6 +7,7 @@ cost = "INT"
 menu_order = "INT"
 level = "INT"
 portal = "LOC"
+board = "LOC"
 quest = "STRING"
 visited_varbit = "VARBIT"
 
@@ -16,6 +17,7 @@ cost = 5_000
 menu_order = 0
 level = 1
 portal = "loc.poh_rimmington_portal"
+board = "loc.poh_board_rimmington"
 
 [[dbrow.construction_house_location_taverley]]
 location_id = 2
@@ -23,6 +25,7 @@ cost = 5_000
 menu_order = 1
 level = 10
 portal = "loc.poh_taverly_portal"
+board = "loc.poh_board_taverly"
 
 [[dbrow.construction_house_location_pollnivneach]]
 location_id = 3
@@ -30,6 +33,7 @@ cost = 7_500
 menu_order = 2
 level = 20
 portal = "loc.poh_pollnivneach_portal"
+board = "loc.poh_board_pollnivneach"
 
 [[dbrow.construction_house_location_hosidius]]
 location_id = 8
@@ -37,6 +41,7 @@ cost = 8_750
 menu_order = 3
 level = 25
 portal = "loc.poh_kourend_portal"
+board = "loc.poh_board_kourend"
 visited_varbit = "varbit.zeah_playerhasvisited"
 
 [[dbrow.construction_house_location_rellekka]]
@@ -45,6 +50,7 @@ cost = 10_000
 menu_order = 4
 level = 30
 portal = "loc.poh_rellekka_portal"
+board = "loc.poh_board_rellekka"
 
 [[dbrow.construction_house_location_aldarin]]
 location_id = 13
@@ -52,6 +58,7 @@ cost = 12_500
 menu_order = 5
 level = 35
 portal = "loc.poh_aldarin_portal"
+board = "loc.poh_board_aldarin"
 visited_varbit = "varbit.varlamore_visited"
 
 [[dbrow.construction_house_location_brimhaven]]
@@ -60,6 +67,7 @@ cost = 15_000
 menu_order = 6
 level = 40
 portal = "loc.poh_brimhaven_portal"
+board = "loc.poh_board_brimhaven"
 
 [[dbrow.construction_house_location_yanille]]
 location_id = 6
@@ -67,6 +75,7 @@ cost = 25_000
 menu_order = 7
 level = 50
 portal = "loc.poh_yanille_portal"
+board = "loc.poh_board_yanille"
 
 [[dbrow.construction_house_location_prifddinas]]
 location_id = 9
@@ -74,4 +83,5 @@ cost = 50_000
 menu_order = 8
 level = 70
 portal = "loc.poh_prifddinas_portal"
+board = "loc.poh_board_prifddinas"
 quest = "quest_songoftheelves"

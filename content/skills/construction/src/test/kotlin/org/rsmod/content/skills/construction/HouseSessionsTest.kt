@@ -57,6 +57,27 @@ class HouseSessionsTest {
         assertNull(sessions.hostedBy(other))
     }
 
+    @Test
+    fun `a house opened by a guest leaves its owner where they are and closes after the guest`() {
+        val host = player(slot = 1, account = 10)
+        val guest = player(slot = 2, account = 20)
+        val friend = player(slot = 3, account = 30)
+        val elsewhere = sessions.open(friend, mockk())
+        sessions.join(elsewhere, host)
+
+        val house = sessions.open(host, mockk(), isHome = false)
+        sessions.join(house, guest)
+
+        assertSame(elsewhere, sessions.of(host))
+        assertSame(house, sessions.hostedBy(host))
+
+        sessions.leave(guest)
+
+        assertEquals(listOf(house.region), released)
+        assertNull(sessions.hostedBy(host))
+        assertSame(elsewhere, sessions.of(host))
+    }
+
     @OptIn(InternalApi::class)
     private fun player(slot: Int, account: Long): Player =
         Player().apply {

@@ -1,0 +1,60 @@
+[[dbtable.construction_board_feature]]
+isServerOnly = true
+
+[columns]
+# The place of the column on the noticeboard, from left to right.
+position = "INT"
+# Shown as Y or N instead of its tier.
+yes_or_no = { type = "BOOLEAN", default = false }
+furniture = "DBROW"
+tier = "INT"
+
+[[dbrow.construction_board_feature_gilded_altar]]
+position = 0
+yes_or_no = true
+furniture = ["dbrow.poh_altar_marble_gilt"]
+tier = [1]
+
+[[dbrow.construction_board_feature_portal_nexus]]
+position = 1
+furniture = ["dbrow.poh_portal_nexus_1", "dbrow.poh_portal_nexus_2", "dbrow.poh_portal_nexus_3"]
+tier = [1, 2, 3]
+
+[[dbrow.construction_board_feature_jewellery_box]]
+position = 2
+furniture = [
+  "dbrow.poh_achievementgallery_jewellerybox_1",
+  "dbrow.poh_achievementgallery_jewellerybox_2",
+  "dbrow.poh_achievementgallery_jewellerybox_3",
+]
+tier = [1, 2, 3]
+
+[[dbrow.construction_board_feature_pool]]
+position = 3
+furniture = [
+  "dbrow.poh_superior_garden_pool_restoration",
+  "dbrow.poh_superior_garden_pool_revitalisation",
+  "dbrow.poh_superior_garden_pool_rejuvenation",
+  "dbrow.poh_superior_garden_pool_recovery",
+  "dbrow.poh_superior_garden_pool_regeneration",
+]
+tier = [1, 2, 3, 4, 5]
+
+# UNVERIFIED: the order of the first three altars. Only the occult altar is known to be tier 4.
+[[dbrow.construction_board_feature_spellbook_altar]]
+position = 4
+furniture = [
+  "dbrow.poh_achievementgallery_altar_ancient",
+  "dbrow.poh_achievementgallery_altar_lunar",
+  "dbrow.poh_achievementgallery_altar_arceuus",
+  "dbrow.poh_achievementgallery_altar_ecumenical_fromancient",
+  "dbrow.poh_achievementgallery_altar_ecumenical_fromlunar",
+  "dbrow.poh_achievementgallery_altar_ecumenical_fromarceuus",
+]
+tier = [1, 2, 3, 4, 4, 4]
+
+[[dbrow.construction_board_feature_armour_stand]]
+position = 5
+yes_or_no = true
+furniture = ["dbrow.poh_repair_bench_3"]
+tier = [1]
