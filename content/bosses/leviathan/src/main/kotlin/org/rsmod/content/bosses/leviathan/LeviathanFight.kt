@@ -1,5 +1,7 @@
 package org.rsmod.content.bosses.leviathan
 
+import org.rsmod.api.bosses.dsl.setVarn
+import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.bosses.spec.HitType
 import org.rsmod.game.entity.Npc
 import org.rsmod.map.CoordGrid
@@ -14,7 +16,10 @@ internal object LeviathanVarns {
     const val IN_SPECIAL = "varn.leviathan_in_special"
     const val AWAKENED = "varn.awakened_state"
     const val SKIP_KILLCOUNT = "varn.skip_killcount"
+    const val IMPERFECT_KILL = "varn.dt2_imperfect_kill"
 }
+
+internal val SPOIL_PERFECT_KILL: Effect = setVarn(LeviathanVarns.IMPERFECT_KILL, 1)
 
 internal enum class Special(val varnValue: Int, val hints: List<CoordGrid>) {
     Lightning(1, LeviathanArena.LIGHTNING_HINTS),

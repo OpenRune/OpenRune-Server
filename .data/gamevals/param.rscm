@@ -349,3 +349,4 @@ proj_miss_sound=65570
 attack_anim_npc=65571
 attack_sound_npc=65572
 proj_launch_delay=65573
+proj_start_at_origin=65574

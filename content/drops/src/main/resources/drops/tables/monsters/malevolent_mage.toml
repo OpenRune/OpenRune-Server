@@ -1,6 +1,24 @@
 id = "Malevolent Mage Drops"
 npcs = ["npc.superior_infernal_mage"]
 
+[[pre_roll]]
+numerator = 1
+denominator = 512
+obj = "obj.mystic_boots_dark"
+count = 1
+
+[[pre_roll]]
+numerator = 1
+denominator = 512
+obj = "obj.mystic_hat_dark"
+count = 1
+
+[[pre_roll]]
+numerator = 1
+denominator = 1000
+obj = "obj.lava_battlestaff"
+count = 1
+
 [main]
 total = 128
 name = "Malevolent Mage Drops"
@@ -103,29 +121,6 @@ count = 29
 [[main.entries]]
 weight = 21
 nothing = true
-
-[[main.separate_rolls]]
-numerator = 2
-denominator = 512
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.mystic_boots_dark"
-count = 1
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.mystic_hat_dark"
-count = 1
-
-[[main.separate_rolls]]
-numerator = 1
-denominator = 1000
-
-[[main.separate_rolls.entries]]
-weight = 1
-obj = "obj.lava_battlestaff"
-count = 1
 
 
 # Main table pool padding uses a nothing roll (F2P drops removed and/or subtable access missing from wiki parse) (21 weight)

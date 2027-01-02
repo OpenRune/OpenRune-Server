@@ -26,7 +26,7 @@ class MapClockScript @Inject constructor(private val clock: MapClock) : PluginSc
         onEvent<SessionStateEvent.PrepareLogin> { player.syncDate(System.currentTimeMillis()) }
         onPlayerLogin {
             player.initClockTimer()
-            player.runeday = currentRuneday()
+            player.syncRuneday()
         }
         onPlayerSoftTimer("timer.map_clock") { player.incrementClock() }
     }
@@ -37,6 +37,7 @@ class MapClockScript @Inject constructor(private val clock: MapClock) : PluginSc
 
     private fun Player.incrementClock() {
         syncDate(System.currentTimeMillis())
+        syncRuneday()
         playtime++
     }
 
@@ -50,6 +51,13 @@ class MapClockScript @Inject constructor(private val clock: MapClock) : PluginSc
         msPastMinute = (now % 1000).toInt()
         secsPastMinute = ((now / 1000) % 60).toInt()
         mapClock = clock.cycle
+    }
+
+    private fun Player.syncRuneday() {
+        val today = currentRuneday()
+        if (runeday != today) {
+            runeday = today
+        }
     }
 
     private fun currentRuneday(): Int =

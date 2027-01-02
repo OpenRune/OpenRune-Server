@@ -9,12 +9,14 @@ import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.ui.PlayerButtonEvent
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.script.onArea
 import org.rsmod.api.script.onAreaExit
 import org.rsmod.api.script.onCommand
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onModifyNpcHit
+import org.rsmod.api.script.onNpcHit
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onPlayerLogin
@@ -22,6 +24,7 @@ import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.content.bosses.moons.MoonsFights.Companion.isSubdued
 import org.rsmod.content.bosses.moons.MoonsFights.Companion.set
+import org.rsmod.content.bosses.moons.blood.BloodPools
 import org.rsmod.content.bosses.moons.blue.BlueFights
 import org.rsmod.content.bosses.moons.blue.BlueStorms
 import org.rsmod.content.bosses.moons.eclipse.EclipseFights
@@ -29,9 +32,11 @@ import org.rsmod.content.bosses.moons.eclipse.Side
 import org.rsmod.content.bosses.moons.neypotzli.NeypotzliHook
 import org.rsmod.game.cheat.Cheat
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.npc.NpcStateEvents
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.entity.util.PathingEntityCommon
+import org.rsmod.game.hit.Hit
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -46,7 +51,10 @@ object MoonsExternals {
     const val JAGUAR_SPAWN = "moons.jaguar_spawn"
     const val JAGUAR_ATTACK = "moons.jaguar_attack"
     const val SAP = "moons.sap"
-    const val POOL_HIT = "moons.pool_hit"
+    const val JAGUARS_LEAVE = "moons.jaguars_leave"
+    const val RING_POOLS = "moons.ring_pools"
+    const val RAIN_POOLS = "moons.rain_pools"
+    const val STRAIN = "moons.strain"
     const val RAIN_THROW = "moons.rain_throw"
     const val THROW_TO = "moons.throw_to"
     const val SHIELD_SPAWN = "moons.shield_spawn"
@@ -71,15 +79,17 @@ object MoonsExternals {
     const val STAND_IN_REMOVE = "moons.stand_in_remove"
     const val DISARM = "moons.disarm"
     const val ICE_FLOOR = "moons.ice_floor"
-    const val FREEZE_SELF_DAMAGE = "moons.freeze_self_damage"
     const val ICICLES_EXPLODE = "moons.icicles_explode"
     const val FREEZE_EXPLODE = "moons.freeze_explode"
+    const val FREEZE_CATCH = "moons.freeze_catch"
+    const val ALLOW_WEAR = "moons.allow_wear"
     const val FREEZE_END = "moons.freeze_end"
     const val PLAYER_FOCUS = "moons.player_focus"
     const val MOON_HIDE_BLUE = "moons.moon_hide_blue"
     const val ICICLE_SPAWN = "moons.icicle_spawn"
     const val FIRE_ON = "moons.fire_on"
     const val FIRE_OFF = "moons.fire_off"
+    const val STORM_LANES = "moons.storm_lanes"
     const val STORM_SPAWN = "moons.storm_spawn"
     const val STORM_STEP = "moons.storm_step"
     const val STORM_CAST = "moons.storm_cast"
@@ -94,6 +104,7 @@ constructor(
     private val eclipse: EclipseFights,
     private val blue: BlueFights,
     private val storms: BlueStorms,
+    private val pools: BloodPools,
     private val overlays: MoonsOverlays,
     private val protectedAccess: ProtectedAccessLauncher,
     private val hooks: Set<@JvmSuppressWildcards NeypotzliHook>,
@@ -111,11 +122,8 @@ constructor(
             }
         }
         ServerCacheManager.getNpc(MoonsFights.JAGUAR_NPC)?.let { jaguarType ->
-            onModifyNpcHit(jaguarType) {
-                val uid = hit.sourceUid
-                val attacker = if (hit.isFromPlayer && uid != null) PlayerUid(uid).resolve(deps.playerList) else null
-                hit.damage = if (attacker == null) 0 else fights.jaguarHit(npc, attacker, hit.damage)
-            }
+            onModifyNpcHit(jaguarType) { if (!hit.isFromPlayer) hit.damage = 0 }
+            onNpcHit(jaguarType) { hit.attacker()?.let { fights.jaguarHit(npc, it, hit.damage) } }
         }
 
         fights.blueHooks = blue
@@ -125,9 +133,10 @@ constructor(
             onModifyNpcHit(type) {
                 val uid = hit.sourceUid
                 val attacker = if (hit.isFromPlayer && uid != null) PlayerUid(uid).resolve(deps.playerList) else null
-                hit.damage = if (attacker == null) 0 else blue.punch(npc, attacker, hit.damage)
+                if (attacker == null || !blue.breakable(npc, attacker)) hit.damage = 0
                 hit.forceMaxHitmark = hit.damage > 0
             }
+            onNpcHit(type) { hit.attacker()?.let { blue.punch(npc, it, hit.damage) } }
         }
 
         with(deps.extensionRegistry) {
@@ -147,7 +156,12 @@ constructor(
             register(MoonsExternals.JAGUAR_SPAWN) { ctx -> fights.jaguarSpawned(ctx.params as Moon, ctx.npc) }
             register(MoonsExternals.JAGUAR_ATTACK) { ctx -> fights.jaguarAttack(ctx.npc) }
             register(MoonsExternals.SAP) { ctx -> fights.sap(ctx.npc) }
-            register(MoonsExternals.POOL_HIT) { ctx -> fights.poolHit(ctx.npc, ctx.target, ctx.params as Int) }
+            register(MoonsExternals.JAGUARS_LEAVE) { ctx -> fights.jaguarsLeave(ctx.npc) }
+            register(MoonsExternals.RING_POOLS) { ctx -> pools.ring(first = ctx.params as Boolean) }
+            register(MoonsExternals.RAIN_POOLS) { ctx -> pools.rain(refill = ctx.params as Boolean) }
+            register(MoonsExternals.STRAIN) { ctx ->
+                fights.moonOf(ctx.npc)?.let { fights.strainAll(it, ctx.params as Int) }
+            }
             register(MoonsExternals.RAIN_THROW) { ctx -> fights.rainThrow(ctx.npc) }
             register(MoonsExternals.THROW_TO) { ctx ->
                 @Suppress("UNCHECKED_CAST")
@@ -174,18 +188,20 @@ constructor(
             register(MoonsExternals.STAND_IN_FADE) { _, _, target, _ -> blue.spawnStandIn(target, fade = true) }
             register(MoonsExternals.STAND_IN_REMOVE) { _, _, target, _ -> blue.removeStandIn(target) }
             register(MoonsExternals.DISARM) { _, _, target, _ -> blue.disarm(target) }
-            register(MoonsExternals.ICE_FLOOR) { ctx -> blue.iceFloor(ctx.params as Int) }
-            register(MoonsExternals.FREEZE_SELF_DAMAGE) { _, _, target, _ -> blue.freezeSelfDamage(target) }
+            register(MoonsExternals.ICE_FLOOR) { blue.iceFloor() }
             register(MoonsExternals.ICICLES_EXPLODE) { blue.iciclesExplode() }
             register(MoonsExternals.FREEZE_EXPLODE) { _, _, target, _ -> blue.freezeExplode(target) }
+            register(MoonsExternals.FREEZE_CATCH) { _, _, target, _ -> blue.freezeCatch(target) }
+            register(MoonsExternals.ALLOW_WEAR) { _, _, target, _ -> blue.allowWear(target) }
             register(MoonsExternals.FREEZE_END) { _, _, target, _ -> blue.freezeEnd(target) }
             register(MoonsExternals.PLAYER_FOCUS) { _, _, target, params -> fights.setPlayerFocus(target, params as Int) }
             register(MoonsExternals.MOON_HIDE_BLUE) { ctx -> blue.hideMoon(ctx.npc) }
             register(MoonsExternals.ICICLE_SPAWN) { ctx -> blue.icicleSpawned(ctx.npc, ctx.params as Int) }
             register(MoonsExternals.FIRE_ON) { storms.fireOn() }
             register(MoonsExternals.FIRE_OFF) { storms.fireOff() }
+            register(MoonsExternals.STORM_LANES) { storms.openLanes() }
             register(MoonsExternals.STORM_SPAWN) { storms.spawn() }
-            register(MoonsExternals.STORM_STEP) { ctx -> storms.step(ctx.params as Boolean) }
+            register(MoonsExternals.STORM_STEP) { storms.step() }
             register(MoonsExternals.STORM_CAST) { storms.cast() }
             register(MoonsExternals.STORM_HEAL) { _, _, target, _ -> storms.heal(target) }
         }
@@ -211,15 +227,18 @@ constructor(
         }
 
         onPlayerLogin {
-            blue.loginNet(player)
+            blue.allowWear(player)
             if (player.vars["varp.pmoon_inside"] == 0) return@onPlayerLogin
             player.set("varp.pmoon_inside", 0)
             PathingEntityCommon.telejump(player, deps.collision, Moon.ANTECHAMBER)
         }
         onPlayerLogout { fights.end(player, quiet = true) }
-        for (timer in listOf(MoonsFight.CHAIN_TIMER, MoonsFight.PARRY_TIMER)) {
+        val runButtons = RUN_BUTTONS.map { it.asRSCM(RSCMType.COMPONENT) }
+        onEvent<PlayerButtonEvent> { if (component.packed in runButtons) storms.runButton(player) }
+        for (timer in listOf(MoonsFight.BURN_TIMER, MoonsFight.PARRY_TIMER)) {
             onPlayerSoftTimer(timer) { player.clearSoftTimer(timer) }
         }
+        onPlayerSoftTimer(BlueStorms.CHILL_TIMER) { storms.endChill(player) }
 
         onCommand("moon") {
             desc = "Teleport outside a Moon's statue"
@@ -240,6 +259,8 @@ constructor(
             cheat { Moon.entries.forEach { player.set(it.deadVarbit, 0) } }
         }
     }
+
+    private fun Hit.attacker(): Player? = if (isFromPlayer) resolvePlayerSource(deps.playerList) else null
 
     private fun init(npc: Npc, moon: Moon) {
         npc.vars["varn.flat_armour"] = moon.flatArmour
@@ -321,6 +342,7 @@ constructor(
 
     private companion object {
         private const val CLONE_NPC = "npc.pmoon_boss_eclipse_clone"
+        private val RUN_BUTTONS = listOf("component.orbs:runbutton", "component.settings_side:runmode")
         private const val QUEST_FIGHT_STAGE = 28
         private const val QUEST_COMPLETE = 36
         private const val ATTACK_RANGE = 15

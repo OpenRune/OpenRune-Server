@@ -43,6 +43,7 @@ sealed interface Effect {
         val at: TargetExpr.Single? = null,
         val delay: Int = 0,
         val loops: Int = 1,
+        val size: Int = 0,
     ) : Effect
 
     /** Plays [synth] to [target] only, rather than to the area around the caster like [Sound]. */

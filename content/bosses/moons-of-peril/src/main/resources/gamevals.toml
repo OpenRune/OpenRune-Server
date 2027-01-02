@@ -25,7 +25,8 @@ pmoon_fight_relight_side = 64503
 pmoon_fight_freeze_target = 64504
 
 [gamevals.timer]
-pmoon_chain = 64800
+pmoon_chill = 53400
+pmoon_burn = 64800
 pmoon_parry = 64801
 
 [gamevals.dbtable]

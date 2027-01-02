@@ -149,3 +149,27 @@ coords = "0_21_151_36_29"
 [[spawn]]
 npc = "npc.moth_moonlight_low_wander"
 coords = "0_21_151_36_34"
+
+[[spawn]]
+npc = "npc.varlamore_wyrm_dark01"
+coords = "0_21_151_19_43"
+
+[[spawn]]
+npc = "npc.varlamore_wyrm_dark01"
+coords = "0_21_151_22_40"
+
+[[spawn]]
+npc = "npc.varlamore_wyrm_dark01"
+coords = "0_21_151_22_45"
+
+[[spawn]]
+npc = "npc.varlamore_wyrm_dark01"
+coords = "0_21_151_23_29"
+
+[[spawn]]
+npc = "npc.varlamore_wyrm_dark01"
+coords = "0_21_151_23_33"
+
+[[spawn]]
+npc = "npc.varlamore_wyrm_dark01"
+coords = "0_21_151_27_31"
