@@ -36,13 +36,13 @@ constructor(
             }
             onOpLoc2(door.closed) {
                 if (isInside(it.loc)) {
-                    playerWalk(it.loc.coords)
+                    stepToDoor(it.loc)
                     pickLock(door, it.loc)
                 }
             }
             onOpLoc3(door.closed) {
                 if (isInside(it.loc)) {
-                    playerWalk(it.loc.coords)
+                    stepToDoor(it.loc)
                     force(door, it.loc)
                 }
             }
@@ -53,6 +53,12 @@ constructor(
         if (isBehind(door.coords, exitOf(door), coords)) return true
         mes("Why do you want to go in there?")
         return false
+    }
+
+    private suspend fun ProtectedAccess.stepToDoor(door: BoundLocInfo) {
+        if (coords == door.coords) return
+        playerWalk(door.coords)
+        delay(1)
     }
 
     private suspend fun ProtectedAccess.pickLock(door: ConstructionCageDoorRow, loc: BoundLocInfo) {
