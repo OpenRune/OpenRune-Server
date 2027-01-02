@@ -16,7 +16,6 @@ import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.torso
 import org.rsmod.api.player.worn.EquipmentChecks
 import org.rsmod.game.entity.Player
-import org.rsmod.game.inv.isType
 import org.rsmod.game.vars.VarPlayerIntMap
 
 private typealias NpcAttr = CombatNpcAttributes
@@ -134,7 +133,7 @@ public object AccuracyOperations {
     }
 
     internal fun defensiveArmourBonus(player: Player): Double {
-        if (!player.front.isType("obj.damned_amulet")) {
+        if (!EquipmentChecks.isDamnedAmulet(player.front)) {
             return 1.0
         }
 
