@@ -26,7 +26,7 @@ wintertodt_intro_seen = 53411
 forsaken_tower_fluid_order = 53412
 fishing_contest_catches = 65413
 grand_tree_state = 65421
-grand_tree_return_tile = 65419
+grand_tree_return_tile = 64790
 
 [gamevals.varbit]
 romeo_juliet_progress = 64720
