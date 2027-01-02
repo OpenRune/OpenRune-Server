@@ -3,6 +3,7 @@ package org.rsmod.content.bosses.scurrius
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpNpc1
@@ -216,6 +217,7 @@ class HistorianAldo @Inject constructor(private val weapons: RatBoneWeapons) : P
             return
         }
         val xp = if (stat.internal == "stat.prayer") PRAYER_LAMP_XP else LAMP_XP
+        TrainingXpSource.note(player, "lamp:scurrius")
         statAdvance(stat.internal, xp.toDouble())
         soundSynth("synth.found_gem")
         objbox(

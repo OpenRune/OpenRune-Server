@@ -50,6 +50,7 @@ import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.cinematic.MinimapState
 import org.rsmod.api.player.combatClearQueue
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.events.PlayerTeleportEvent
 import org.rsmod.api.player.events.publishAttackImpact
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.modifier.PlayerHitModifier
@@ -335,7 +336,9 @@ public class ProtectedAccess(
             mes("Invalid teleport!", ChatType.Engine)
             return
         }
+        val from = player.coords
         PathingEntityCommon.telejump(player, collision, dest)
+        publishTeleport(from, dest, teleportType)
     }
 
     public fun telejump(dest: CoordGrid, teleportType: TeleportType = TeleportType.Standard) {
@@ -355,7 +358,9 @@ public class ProtectedAccess(
             mes("Invalid teleport!", ChatType.Engine)
             return
         }
+        val from = player.coords
         PathingEntityCommon.teleport(player, collision, dest)
+        publishTeleport(from, dest, teleportType)
     }
 
     public fun teleport(dest: CoordGrid, teleportType: TeleportType = TeleportType.Standard) {
@@ -392,6 +397,21 @@ public class ProtectedAccess(
             return
         }
         PathingEntityCommon.exactMove(player, start, end, delay1, delay2, dir, collision)
+    }
+
+    private fun publishTeleport(from: CoordGrid, dest: CoordGrid, teleportType: TeleportType) {
+        context.eventBus.publish(
+            PlayerTeleportEvent(
+                player = player,
+                fromX = from.x,
+                fromZ = from.z,
+                fromPlane = from.level,
+                toX = dest.x,
+                toZ = dest.z,
+                toPlane = dest.level,
+                teleportType = teleportType.name,
+            ),
+        )
     }
 
     private fun validateTeleport(teleportType: TeleportType): Boolean {

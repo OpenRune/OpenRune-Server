@@ -25,6 +25,8 @@ import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
+import org.rsmod.api.player.stat.TrainingXpSource
+import org.rsmod.api.player.stat.TrainingXpSources
 import org.rsmod.api.player.stat.skillCanBeCaught
 import org.rsmod.api.player.stat.skillNeedsSpace
 import org.rsmod.api.repo.loc.LocRepository
@@ -202,6 +204,7 @@ constructor(
     ): Awarded? {
         val main = loot.firstOrNull()
         if (main == null) {
+            TrainingXpSource.note(player, TrainingXpSources.of(THIEVING, "", source))
             statAdvance(THIEVING, experience)
             return Awarded(emptyList(), depletes = true)
         }

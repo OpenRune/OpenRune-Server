@@ -13,6 +13,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.lefthand
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.worn.WornUnequipOp
 import org.rsmod.api.player.worn.WornUnequipResult
 import org.rsmod.api.random.GameRandom
@@ -135,6 +136,7 @@ constructor(
         }
         if (player.catapultStance == shot.stance) {
             anim(RSCM.getReverseMapping(RSCMType.SEQ, shot.defendSeq.id))
+            TrainingXpSource.note(player, "warriors_guild:catapult")
             statAdvance("stat.defence", DEFENCE_XP)
             TokenLedger.credit(player, TOKENS)
             mes("You successfully defend against the ${shot.name}.")

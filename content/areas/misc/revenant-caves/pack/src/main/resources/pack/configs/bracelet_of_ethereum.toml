@@ -1,0 +1,11 @@
+[[item]]
+id = "obj.wild_cave_bracelet_charged"
+inherit = "obj.wild_cave_bracelet_charged"
+[item.params]
+"param.uncharged_variant" = "obj.wild_cave_bracelet_uncharged"
+
+[[item]]
+id = "obj.wild_cave_bracelet_uncharged"
+inherit = "obj.wild_cave_bracelet_uncharged"
+[item.params]
+"param.charged_variant" = "obj.wild_cave_bracelet_charged"

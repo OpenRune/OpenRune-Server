@@ -518,6 +518,7 @@ constructor(
         )
         lootTracker.track(player, LOOT_SOURCE, listed)
         soundSynth(RETRIEVE_SYNTH)
+        noteHunterXp(kebbit.npc)
         statAdvance(HUNTER, kebbit.xp.toDouble())
     }
 

@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.forcedWalk
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
@@ -115,6 +116,7 @@ constructor(
         }
         player.spam("You pick the lock and the door opens.")
         repeat(2) { soundSynth("synth.unlock") }
+        TrainingXpSource.note(player, "thieving:poh_cage_door")
         statAdvance("stat.thieving", lock.experience.toDouble())
         openLock(door, loc)
     }
@@ -136,6 +138,7 @@ constructor(
         player.spam("You force the lock and the door opens.")
         soundSynth("synth.poh_forcedoor")
         soundSynth("synth.unlock")
+        TrainingXpSource.note(player, "construction:poh_cage_door")
         statAdvance("stat.strength", lock.experience.toDouble())
         openLock(door, loc)
     }

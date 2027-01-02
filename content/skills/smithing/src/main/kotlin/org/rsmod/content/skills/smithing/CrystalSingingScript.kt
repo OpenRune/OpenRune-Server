@@ -7,6 +7,7 @@ import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.script.onOpLoc1
@@ -184,6 +185,7 @@ class CrystalSingingScript : PluginScript() {
             return
         }
 
+        TrainingXpSource.note(player, "crafting:${item.output.internalName}")
         statAdvance("stat.crafting", item.xp.toDouble())
     }
 

@@ -9,6 +9,7 @@ import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.events.LootSource
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -74,6 +75,7 @@ constructor(
         inv.isFull().also { if (it) mes("You don't have enough inventory space.") }
 
     private fun ProtectedAccess.advanceFarming(xp: Double) {
+        TrainingXpSource.note(player, "farming:sorceress_garden")
         statAdvance("stat.farming", xp * xpMods.get(player, "stat.farming"))
     }
 

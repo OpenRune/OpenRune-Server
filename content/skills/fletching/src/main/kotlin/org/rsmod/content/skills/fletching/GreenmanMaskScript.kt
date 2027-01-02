@@ -9,6 +9,7 @@ import dev.openrune.types.dbcol.DbHelper
 import jakarta.inject.Inject
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onOpHeld3
@@ -86,6 +87,7 @@ class GreenmanMaskScript @Inject constructor(private val xpMods: XpModifiers) : 
         if (inv[slot]?.id != mask.asRSCM(RSCMType.OBJ)) return
         if (invDel(inv, leaf.internalName, needed).failure) return
         player.greenmanStyles = player.greenmanStyles or (1 shl bit)
+        TrainingXpSource.note(player, "fletching:${style.mask.internalName}")
         statAdvance("stat.fletching", UNLOCK_XP * xpMods.get(player, "stat.fletching"))
         if (wear(slot, mask, style.mask.internalName)) {
             mes(FORM_CHANGED)

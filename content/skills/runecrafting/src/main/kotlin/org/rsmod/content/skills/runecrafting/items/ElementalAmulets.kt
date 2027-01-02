@@ -2,6 +2,7 @@ package org.rsmod.content.skills.runecrafting.items
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.baseRunecraftingLvl
 import org.rsmod.api.script.onOpLocU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -126,6 +127,7 @@ class ElementalAmulets @Inject constructor(private val xpMods: XpModifiers) : Pl
     }
 
     private fun ProtectedAccess.advanceRunecraftingXp(baseXp: Double) {
+        TrainingXpSource.note(player, "runecrafting:obj.elemental_amulet")
         statAdvance("stat.runecrafting", baseXp * xpMods.get(player, "stat.runecrafting"))
     }
 

@@ -11,6 +11,7 @@ import org.rsmod.api.player.lefthand
 import org.rsmod.api.player.output.UpdateRun
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpLoc1
@@ -114,6 +115,7 @@ constructor(private val npcs: NpcList, private val random: GameRandom) : PluginS
         mes("You lose balance and the kegs fall onto your head.")
         player.say("Ouch!")
         if (kegs > 1) {
+            TrainingXpSource.note(player, "warriors_guild:kegs")
             statAdvance("stat.strength", (STRENGTH_XP_PER_KEG * kegs).toDouble())
             TokenLedger.creditKegs(player, TOKENS_PER_KEG * kegs + ticks / 2)
         }

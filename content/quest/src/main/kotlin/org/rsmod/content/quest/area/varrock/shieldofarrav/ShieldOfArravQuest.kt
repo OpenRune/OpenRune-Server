@@ -5,6 +5,7 @@ import org.rsmod.api.config.Constants
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.ironman.isAnyIronman
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeld4
 import org.rsmod.api.script.onOpHeldU
@@ -306,6 +307,7 @@ class ShieldOfArravQuest @Inject constructor() :
         withLampSkill(LAMP_TITLE) { stat ->
             if (invDel(inv, LAMP).failure) return@withLampSkill
             player.lampUsed = 1
+            TrainingXpSource.note(player, "lamp")
             statAdvance(stat, LAMP_XP)
             mes("Your wish has been granted!")
         }

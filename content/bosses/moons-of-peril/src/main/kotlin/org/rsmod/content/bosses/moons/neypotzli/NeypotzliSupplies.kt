@@ -2,6 +2,7 @@ package org.rsmod.content.bosses.moons.neypotzli
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -107,6 +108,7 @@ constructor(private val hooks: Set<@JvmSuppressWildcards NeypotzliHook>) : Plugi
         val count = if (extra) 2 else 1
         invAdd(inv, GRUB, count)
         if (extra) spam("Your hunting knowledge allows you to find an extra grub.")
+        TrainingXpSource.note(player, "hunter:grub")
         statAdvance("stat.hunter", neypotzliXp(statBase("stat.hunter"), GRUB_XP) * count)
     }
 

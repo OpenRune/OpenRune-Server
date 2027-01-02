@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.death.NpcDeathDropContext
 import org.rsmod.api.death.NpcDeathDropHook
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.table.prayer.SkillPrayerRow
@@ -50,6 +51,7 @@ class AshSanctifierNpcDropHook @Inject constructor() : NpcDeathDropHook {
         } else {
             scatterXp / 2.0
         }
+        TrainingXpSource.note(player, "ash_sanctifier:$internal")
         player.statAdvance("stat.prayer", prayerXp)
 
         return true

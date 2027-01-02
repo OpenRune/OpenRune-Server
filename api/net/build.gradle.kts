@@ -24,6 +24,7 @@ dependencies {
     implementation(libs.netty.transport)
     implementation(libs.rsprot.api)
     implementation(libs.rsprot.shared)
+    implementation(projects.api.analytics)
     implementation(projects.api.account)
     implementation(projects.api.db)
     implementation(projects.api.dbGateway)

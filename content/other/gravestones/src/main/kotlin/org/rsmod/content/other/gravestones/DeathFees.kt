@@ -1,5 +1,9 @@
 package org.rsmod.content.other.gravestones
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import org.rsmod.api.analytics.DeathFeeTracker
+import org.rsmod.api.inv.storage.VirtualStorage
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarp
@@ -8,7 +12,20 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 
 /** Death's Coffer: coins credited for items sacrificed to Death, spent only on death fees. */
-var Player.deathCoffer by intVarp("varp.death_coffer")
+private var Player.deathCofferValue by intVarp("varp.death_coffer")
+
+internal object DeathCoffer : VirtualStorage {
+    override fun snapshot(player: Player): Map<Int, Int> {
+        val amount = player.deathCoffer
+        return if (amount > 0) mapOf(COINS_ID to amount) else emptyMap()
+    }
+}
+
+var Player.deathCoffer: Int
+    get() = deathCofferValue
+    set(value) {
+        deathCofferValue = value
+    }
 
 private var Player.coinsLost by intVarp("varp.tracking_coins_lost")
 
@@ -35,6 +52,7 @@ fun ProtectedAccess.payDeathFee(fee: Int, exchange: (Inventory?) -> Boolean): De
         player.deathCoffer -= fee
         // UNVERIFIED: that coffer payments count as coins lost, like bank ones.
         player.coinsLost += fee
+        DeathFeeTracker.paid(player, fee, DeathFeeSource.Coffer.name, "death_fee")
         return DeathFeeSource.Coffer
     }
     val (from, source) =
@@ -45,6 +63,7 @@ fun ProtectedAccess.payDeathFee(fee: Int, exchange: (Inventory?) -> Boolean): De
         }
     if (!exchange(from)) return null
     player.coinsLost += fee
+    DeathFeeTracker.paid(player, fee, source.name, "death_fee")
     return source
 }
 
@@ -70,6 +89,7 @@ internal fun ProtectedAccess.payRetrievalFee(fee: Int, storage: Inventory): Bool
         }
     }
     player.coinsLost += fee
+    DeathFeeTracker.paid(player, fee, "mixed", "retrieval")
     return true
 }
 
@@ -84,3 +104,4 @@ fun deathFeeMessage(source: DeathFeeSource, fee: Int): String {
 }
 
 private const val COINS = "obj.coins"
+private val COINS_ID = COINS.asRSCM(RSCMType.OBJ)

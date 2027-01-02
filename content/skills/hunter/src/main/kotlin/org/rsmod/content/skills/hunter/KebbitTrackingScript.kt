@@ -237,6 +237,7 @@ constructor(
         // UNVERIFIED: a catch is sent, its meat too, and an old boot is not (guess from the bird snares)
         lootTracker.track(player, LOOT_SOURCE, listed)
         soundSynth(CATCH_SYNTH)
+        noteHunterXp(area.loot.first())
         statAdvance(HUNTER, area.xp)
     }
 

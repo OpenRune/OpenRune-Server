@@ -255,6 +255,7 @@ constructor(
         invAddOrDrop(objRepo, loot)
         // UNVERIFIED: a net trap sends the loot tracker its catch (inferred from the recorded snares and falconry)
         lootTracker.track(player, LOOT_SOURCE, listOf(loot to 1))
+        noteHunterXp(trap.def.npc)
         statAdvance(HUNTER, trap.def.xp)
         // UNVERIFIED: a salamander that falls to the ground is a catch of Sherlock's challenge too (guess)
         publish(

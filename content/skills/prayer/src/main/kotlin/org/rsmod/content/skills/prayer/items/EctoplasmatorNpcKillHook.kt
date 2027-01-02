@@ -5,6 +5,7 @@ import jakarta.inject.Singleton
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.death.NpcDeathKillContext
 import org.rsmod.api.death.NpcDeathKillHook
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.stat.statBase
 
@@ -28,6 +29,7 @@ public class EctoplasmatorNpcKillHook @Inject constructor() : NpcDeathKillHook {
         if (xp <= 0) {
             return
         }
+        TrainingXpSource.note(player, "ectoplasmator:${npc.visType.gameval}")
         player.statAdvance("stat.prayer", xp.toDouble())
     }
 }
