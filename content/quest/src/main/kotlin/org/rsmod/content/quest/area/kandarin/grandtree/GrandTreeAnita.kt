@@ -19,6 +19,7 @@ constructor(private val tree: GrandTreeQuest, private val objRepo: ObjRepository
     PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1("npc.gt_anita") { startDialogue(it.npc) { anita() } }
+        onOpNpc1("npc.mm2_anita_postquest") { startDialogue(it.npc) { anita() } }
     }
 
     private suspend fun Dialogue.anita() {

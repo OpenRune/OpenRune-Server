@@ -3,21 +3,23 @@ package org.rsmod.content.quest.area.kandarin.grandtree
 import jakarta.inject.Inject
 import org.rsmod.api.enums.NamedEnums.grand_tree_roots
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.forcedWalk
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeGlough.Companion.NO_ROOM
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.ITEM_ZOOM
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.ROCK
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.TOPAZ
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.STAGE_SEARCHING_ROOTS
-import org.rsmod.content.travel.maptransports.MapTransportTable
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
 /** The roots under the tree: one hides the last Daconia rock, others bar the way to the mine. */
 class GrandTreeRoots
 @Inject
-constructor(private val tree: GrandTreeQuest, private val transports: MapTransportTable) :
+constructor(private val tree: GrandTreeQuest, private val worldRepo: WorldRepository) :
     PluginScript() {
     override fun ScriptContext.startup() {
         onOpLoc1("loc.largeroot_gnome") { search(it.loc) }
@@ -56,11 +58,24 @@ constructor(private val tree: GrandTreeQuest, private val transports: MapTranspo
             mes("The roots won't budge.")
             return
         }
-        with(transports) { travel(roots.id, op = 1) }
+        val side = if (coords.z < roots.coords.z) 1 else -1
+        val near = CoordGrid(coords.x.coerceIn(ROOT_GAP_X), roots.coords.z - side, coords.level)
+        if (coords != near) playerWalk(near)
+        if (coords != near) return
+        faceSquare(near.translateZ(side))
+        delay(1)
+        anim("seq.human_push")
+        soundSynth("synth.tanglevine_appear")
+        delay(1)
+        locAnim(worldRepo, roots, "seq.rootdoor_open")
+        delay(1)
+        forcedWalk(near.translateZ(2 * side), crossTiles = 2)
+        locAnim(worldRepo, roots, "seq.rootdoor_close")
     }
 
     private companion object {
         const val SEARCH_TICKS = 2
         const val TOPAZ_RATE = 1000
+        val ROOT_GAP_X = 2467..2468
     }
 }

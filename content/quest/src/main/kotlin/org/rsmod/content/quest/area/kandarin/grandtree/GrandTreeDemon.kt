@@ -215,7 +215,7 @@ constructor(
         const val GLOUGH_WALK_TICKS = 9
         const val ROAR_DELAY = 90
         const val SCENE_TICKS = 1000
-        const val FIGHT_TICKS = 1000
+        const val FIGHT_TICKS = 850
 
         val TUNNEL: RegionTemplate =
             RegionTemplate.create {

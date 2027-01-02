@@ -39,7 +39,7 @@ constructor(
             onOpLocU(pillar.loc) { placeTwig(it.loc, it.objType.internalName) }
         }
         onOpLoc1("loc.grandtree_climbtree") { climbTree() }
-        onOpLoc1("loc.mm2_glough_branch_down") { climbDown() }
+        onOpLoc1("loc.grandtree_downtree") { climbDown() }
         onOpLoc1("loc.grandtree_trapdoorunder") { useTrapdoor(it.loc) }
         onOpLoc1("loc.grandtree_trapdoortoweropen") { enterTunnels() }
         // UNVERIFIED: the broken ladder's message (guess).
@@ -73,6 +73,7 @@ constructor(
             mes("The trapdoor won't open.")
             return
         }
+        soundSynth("synth.trapdoor_open")
         with(transports) { travel(trapdoor.id, op = 1) }
     }
 
