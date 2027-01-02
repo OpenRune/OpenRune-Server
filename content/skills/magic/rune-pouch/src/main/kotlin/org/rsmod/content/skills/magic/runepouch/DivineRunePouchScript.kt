@@ -102,7 +102,7 @@ class DivineRunePouchScript : PluginScript() {
                 }
             }
         if (reverted.failure) return false
-        RunePouch.setSlot(player, DIVINE_SLOT, null, 0)
+        RunePouch.clearSlot(player, DIVINE_SLOT)
         return true
     }
 

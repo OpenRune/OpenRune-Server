@@ -6,6 +6,7 @@ import org.rsmod.api.enums.DaddysHomeEnums.daddys_home_house_cities
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
@@ -399,6 +400,7 @@ class DaddysHomeQuest @Inject constructor(private val objRepo: ObjRepository) :
         VarPlayerIntMapSetter.set(player, "varbit.daddyshome_status", COMPLETE)
         player.miniquestsCompleted++
         player.midiJingle(MINIQUEST_JINGLE)
+        TrainingXpSource.note(access.player, "quest:daddys_home")
         access.statAdvance("stat.construction", CONSTRUCTION_XP)
         access.invAddOrDrop(objRepo, CRATE)
         val lines = mutableListOf("400 Construction XP", "Marlo's crate of supplies")

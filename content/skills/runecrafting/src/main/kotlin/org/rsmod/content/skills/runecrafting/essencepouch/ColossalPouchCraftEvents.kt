@@ -4,6 +4,7 @@ import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.baseCraftingLvl
 import org.rsmod.api.player.stat.baseRunecraftingLvl
 import org.rsmod.api.script.onOpHeldU
@@ -81,6 +82,7 @@ class ColossalPouchCraftEvents : PluginScript() {
             return
         }
 
+        TrainingXpSource.note(player, "crafting:colossal_pouch")
         statAdvance("stat.crafting", CRAFTING_XP)
 
         val capacity = EssencePouch.colossalCapacity(player.baseRunecraftingLvl)

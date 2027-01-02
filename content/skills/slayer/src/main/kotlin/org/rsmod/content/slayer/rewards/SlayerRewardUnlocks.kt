@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.definition.type.DBRowType
 import dev.openrune.definition.type.VarBitType
 import dev.openrune.types.enums.enum
+import org.rsmod.api.analytics.SlayerTaskTracker
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.table.slayer.SlayerUnlockRow
@@ -57,6 +58,9 @@ internal object SlayerRewardUnlocks {
         SlayerRewardsPoints.spendPoints(access.player, cost)
         SlayerTaskManager.unlockReward(access, unlockRow.bit)
         SlayerRewardsPoints.syncPoints(access)
+        if (unlockRow.listPosition.first() == EXTEND_TAB) {
+            SlayerTaskTracker.changed(access.player, "extend", unlockRow.bit, unlockRow.cost, 0, 1)
+        }
         access.mes("Congratulations, you've unlocked '${unlockRow.name}'.")
     }
 
@@ -86,6 +90,7 @@ internal object SlayerRewardUnlocks {
         SlayerRewardsPoints.spendPoints(access.player, totalCost)
         for (bit in toUnlock) {
             SlayerTaskManager.unlockReward(access, bit)
+            SlayerTaskTracker.changed(access.player, "extend", bit, 0, 0, 1)
         }
         SlayerRewardsPoints.syncPoints(access)
         access.mes("Congratulations, you've unlocked all the extensions.")

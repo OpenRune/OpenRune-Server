@@ -7,6 +7,7 @@ import org.rsmod.api.invtx.invConsumeAndAdd
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.table.SorceressGardenRow
@@ -70,6 +71,7 @@ class SqirkJuiceScript : PluginScript() {
         soundSynth("synth.grind")
         soundSynth("synth.osman_drips")
         mes("You squeeze ${garden.juiceFruits} sq'irks into an empty glass.", ChatType.Spam)
+        TrainingXpSource.note(player, "cooking:sqirk_juice")
         statAdvance("stat.cooking", SQUEEZE_XP)
         if (canSqueeze(garden)) queueSqueeze(garden, glasses + 1)
     }

@@ -10,6 +10,8 @@ import org.rsmod.api.inv.storage.VirtualItemConsumePolicy
 class PlankSackStorageHook @Inject constructor() : PlayerItemStorageHook {
     override val consumePolicy: VirtualItemConsumePolicy = VirtualItemConsumePolicy.InventoryFirst
 
+    override fun storeName(ctx: PlayerItemStorageContext): String = "plank_sack"
+
     override fun shouldProcess(ctx: PlayerItemStorageContext): Boolean =
         ctx.inventory === ctx.player.inv &&
             PlankSack.plank(ctx.itemInternal) != null &&

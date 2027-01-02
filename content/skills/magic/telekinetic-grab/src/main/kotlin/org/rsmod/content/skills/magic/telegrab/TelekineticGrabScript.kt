@@ -11,6 +11,7 @@ import org.rsmod.api.config.Constants
 import org.rsmod.api.player.hook.PlayerObjTakeValidator
 import org.rsmod.api.player.interact.ObjInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onApObjT
@@ -80,6 +81,7 @@ constructor(
         anim(TelekineticGrab.CAST_SEQ)
         spotanim(TelekineticGrab.CAST_SPOTANIM, height = TelekineticGrab.CAST_SPOTANIM_HEIGHT)
         soundSynth(TelekineticGrab.CAST_SOUND)
+        TrainingXpSource.note(player, "spell:${spell.obj.internalName}")
         statAdvance(MAGIC, spell.castXp)
         val travel = SpotanimType(TelekineticGrab.TRAVEL_SPOTANIM.asRSCM(RSCMType.SPOTANIM))
         val proj = worldRepo.projAnim(player, obj.coords, travel, TRAVEL_TYPE)

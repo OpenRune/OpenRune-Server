@@ -112,6 +112,7 @@ constructor(
         npc.hideAllOps()
         npc.delay(CAUGHT_TICKS + 1)
         worldQueues.add(CAUGHT_TICKS) { if (npc.isSlotAssigned) onCaught() }
+        noteHunterXp(npc.visType.gameval)
         statAdvance(HUNTER, xp.toDouble())
         val slot = inv.indexOfFirst { it?.id == jarId }
         if (slot >= 0) {

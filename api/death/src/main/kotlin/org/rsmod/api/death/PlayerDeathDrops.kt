@@ -199,6 +199,13 @@ constructor(
             val count = result.coinsForKiller.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
             dropItem(player, InvObj(COINS_OBJ, count), dropAt, handling, handling.dropReceiver)
         }
+
+        DeathLossTracker.lost(player, result.deleted, "deleted")
+        DeathLossTracker.lost(player, result.supplyPile, "ground")
+        DeathLossTracker.lost(player, dropped, "ground")
+        if (retrieval != null || usesGrave(handling)) {
+            DeathLossTracker.lost(player, DeathLossTracker.stored(lost, dropped), "grave")
+        }
     }
 
     public fun usesGrave(handling: PlayerDeathHandling): Boolean =

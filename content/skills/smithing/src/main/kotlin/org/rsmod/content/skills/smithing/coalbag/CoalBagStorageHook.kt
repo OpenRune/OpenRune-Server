@@ -7,6 +7,7 @@ import org.rsmod.api.inv.storage.PlayerItemStorageHook
 
 @Singleton
 internal class CoalBagStorageHook @Inject constructor() : PlayerItemStorageHook {
+    override fun storeName(ctx: PlayerItemStorageContext): String = "coal_bag"
 
     override fun contains(ctx: PlayerItemStorageContext): Int = CoalBag.storedAmount(ctx.player)
 

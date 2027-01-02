@@ -10,6 +10,7 @@ import dev.openrune.types.varp.bits
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.random.Random
+import org.rsmod.api.analytics.SlayerTaskTracker
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.area.checker.isInWilderness
 import org.rsmod.api.config.SlayerTaskCredit
@@ -17,6 +18,7 @@ import org.rsmod.api.config.refs.BaseParams
 import org.rsmod.api.player.events.PlayerSlayerEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -96,11 +98,16 @@ object SlayerTaskManager {
     }
 
     fun resetTask(access: ProtectedAccess) {
-        clearAssignedTask(access.player)
-        VarPlayerIntMapSetter.set(access.player, "varbit.slayer_master", 0)
+        resetTask(access.player)
     }
 
-    fun resetTask(player: Player) {
+    fun resetTask(player: Player, action: String = "skip") {
+        val taskId = player.vars["varp.slayer_target"]
+        val amount = player.vars["varp.slayer_count"]
+        val masterId = player.vars["varbit.slayer_master"]
+        if (taskId != 0) {
+            SlayerTaskTracker.changed(player, action, taskId, amount, masterId)
+        }
         clearAssignedTask(player)
         VarPlayerIntMapSetter.set(player, "varbit.slayer_master", 0)
     }
@@ -166,6 +173,7 @@ object SlayerTaskManager {
                 } else {
                     xp
                 }
+            TrainingXpSource.note(player, "npc:${npc.visType.gameval}")
             player.statAdvance("stat.slayer", boosted)
         }
 
@@ -203,6 +211,13 @@ object SlayerTaskManager {
                 points = naturalPoints,
             )
         eventBus.publish(event)
+        SlayerTaskTracker.changed(
+            player,
+            "complete",
+            event.task?.id ?: player.vars["varp.slayer_target"],
+            event.amount,
+            master.masterId,
+        )
 
         val awarded = awardPoints(player, event.points)
         val message =
@@ -221,6 +236,7 @@ object SlayerTaskManager {
             }
 
         if (wasBossTask) {
+            TrainingXpSource.note(player, "slayer:boss_task")
             player.statAdvance("stat.slayer", SlayerBossTasks.BOSS_COMPLETION_BONUS_XP)
         }
 
@@ -674,6 +690,8 @@ object SlayerTaskManager {
         }
 
         recordLastAssignment(player, master.masterId, task.task.id, assignedKonarArea, amount)
+        val extended = if (amount > task.maxAmount) 1 else 0
+        SlayerTaskTracker.changed(player, "assign", task.task.id, amount, master.masterId, extended)
     }
 
     private fun recordLastAssignment(player: Player, masterId: Int, taskId: Int, konarAreaId: Int, count: Int) {

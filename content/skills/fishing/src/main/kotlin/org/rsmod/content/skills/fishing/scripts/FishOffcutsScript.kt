@@ -2,6 +2,7 @@ package org.rsmod.content.skills.fishing.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.table.cooking.CookingFoodsRow
 import org.rsmod.api.table.fishing.FishingSpotRow
@@ -29,6 +30,7 @@ class FishOffcutsScript @Inject constructor() : PluginScript() {
             }
             return
         }
+        TrainingXpSource.note(player, "cooking:offcuts")
         statAdvance("stat.cooking", CUT_XP)
         // UNVERIFIED: Successful cut message wording (guess).
         spam("You cut the fish into offcuts.")

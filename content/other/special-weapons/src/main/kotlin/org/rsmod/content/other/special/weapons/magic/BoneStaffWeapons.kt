@@ -6,6 +6,7 @@ import org.rsmod.api.combat.commons.CombatAttack
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.api.weapons.MagicWeapon
@@ -90,6 +91,7 @@ class BoneStaffWeapons @Inject constructor(private val objCharges: ObjChargeMana
                     hitSpotHeight = IMPACT_HEIGHT,
                     hitSound = null,
                 )
+                TrainingXpSource.note(player, "magic:bone_staff")
                 statAdvance("stat.magic", BASE_XP)
                 manager.giveCombatXp(this, target, attack, damage)
                 manager.queueMagicHit(this, target, damage, clientDelay, serverDelay)

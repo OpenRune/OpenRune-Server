@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.output.UpdateRun
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLocU
@@ -47,11 +48,13 @@ constructor(private val hooks: Set<@JvmSuppressWildcards NeypotzliHook>) : Plugi
         if (both) mes("Your cooking knowledge allows you to cook two fish at once!")
         repeat(if (both) 2 else 1) { invReplace(inv, RAW_BREAM, 1, "obj.bream_fish_cooked") }
         val xp = if (both) TWO_BREAM_XP else BREAM_XP
+        TrainingXpSource.note(player, "cooking:neypotzli")
         statAdvance("stat.cooking", neypotzliXp(statBase("stat.cooking"), xp))
     }
 
     private fun ProtectedAccess.cookLizard() {
         invReplace(inv, RAW_LIZARD, 1, COOKED_LIZARD)
+        TrainingXpSource.note(player, "cooking:neypotzli")
         statAdvance("stat.cooking", LIZARD_XP)
         val rolled = (1..LIZARD_EXTRA_CUTS).takeWhile { player.rollsExtra(random, "stat.cooking") }
         val extra = rolled.size.coerceAtMost(inv.freeSpace())

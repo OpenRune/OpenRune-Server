@@ -14,6 +14,7 @@ import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.player.stat.fishingLvl
 import org.rsmod.api.player.stat.resolveSkillRoll
@@ -309,9 +310,11 @@ constructor(
         val article = if (active.article == "some") "some" else if (name.firstOrNull() in vowels) "an" else "a"
         spam("You catch $article $name.")
         if (caught.strXpTenths > 0) {
+            TrainingXpSource.note(player, "fishing:$item")
             statAdvance("stat.strength", caught.strXpTenths / 10.0 * xpMods.get(player, "stat.strength"))
         }
         if (caught.agiXpTenths > 0) {
+            TrainingXpSource.note(player, "fishing:$item")
             statAdvance("stat.agility", caught.agiXpTenths / 10.0 * xpMods.get(player, "stat.agility"))
         }
         val consumedBait = caught.baitOverride ?: activeBait
@@ -464,8 +467,10 @@ constructor(
         }
         val fishingXp = if (product.grantsExperience) product.experience else 0.0
         if (fishingXp > 0.0) {
+            TrainingXpSource.note(player, "fishing:${product.item}")
             statAdvance(product.skill, fishingXp)
         }
+        TrainingXpSource.note(player, "cooking:${product.item}")
         statAdvance("stat.cooking", cookingXp / 2.0 * product.count * xpMods.get(player, "stat.cooking"))
         // Completion still credits the catch, but no raw product survives for storage.
         publish(

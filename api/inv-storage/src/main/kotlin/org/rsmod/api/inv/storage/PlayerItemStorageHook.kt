@@ -8,6 +8,12 @@ public interface PlayerItemStorageHook {
     public val consumePolicy: VirtualItemConsumePolicy
         get() = VirtualItemConsumePolicy.InventoryFirst
 
+    /**
+     * Stable analytics name for a varbit/attr store (`coal_bag`, `fish_barrel`). `null` when the
+     * hook mutates a real inventory that transaction commits already record.
+     */
+    public fun storeName(ctx: PlayerItemStorageContext): String? = null
+
     public fun shouldProcess(ctx: PlayerItemStorageContext): Boolean
 
     public fun contains(ctx: PlayerItemStorageContext): Int

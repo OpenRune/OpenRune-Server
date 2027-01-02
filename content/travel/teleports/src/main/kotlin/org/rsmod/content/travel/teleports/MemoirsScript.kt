@@ -6,6 +6,7 @@ import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
@@ -49,6 +50,7 @@ class MemoirsScript : PluginScript() {
         val added = with(Memoirs) { recharge(book) }
         when {
             added > 0 -> {
+                TrainingXpSource.note(player, "magic:memoirs")
                 statAdvance(STAT_MAGIC, XP_PER_CHARGE * added)
                 // UNVERIFIED: recharge message wording
                 val unit = if (added == 1) "charge" else "charges"

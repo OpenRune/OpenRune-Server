@@ -3,6 +3,7 @@ package org.rsmod.content.skills.prayer.blessed
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.skillCycles
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeldU
@@ -97,6 +98,7 @@ class BoneShardEvents : PluginScript() {
         player.anim("seq.human_cutting")
 
         if (invDel(inv, row.output.internalName, 1).success && invAdd(inv, "obj.blessed_bone_shard", row.shardCount,).success) {
+            TrainingXpSource.note(player, "crafting:blessed_bone_shard")
             statAdvance("stat.crafting", 5.0)
         }
 

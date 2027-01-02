@@ -34,9 +34,11 @@ internal object ToaRetrieval {
     ): Boolean {
         val carried = player.inv.filterNotNull { true } + player.worn.filterNotNull { true }
         val chest = player.retrievalChest
-        chest.fillNulls()
         player.retrievalLocked = 0
-        if (carried.isEmpty()) return false
+        if (carried.isEmpty()) {
+            chest.fillNulls()
+            return false
+        }
 
         val rules =
             PlayerDeathDrops.DeathDropRules(
@@ -45,6 +47,7 @@ internal object ToaRetrieval {
         val result = drops.selectDrops(carried, rules, handling(protectItem))
         val lost = result.lostTradeable + result.lostUntradeable + result.supplyPile
 
+        chest.fillNulls()
         player.inv.fillNulls()
         player.worn.fillNulls()
         for (obj in result.kept) {
