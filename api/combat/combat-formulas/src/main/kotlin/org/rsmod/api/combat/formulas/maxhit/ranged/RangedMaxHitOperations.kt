@@ -9,10 +9,14 @@ import org.rsmod.api.combat.formulas.attributes.CombatNpcAttributes
 import org.rsmod.api.combat.formulas.attributes.CombatRangedAttributes
 import org.rsmod.api.combat.formulas.scale
 import org.rsmod.api.combat.maxhit.player.PlayerRangedMaxHit
+import org.rsmod.api.config.refs.params
+import org.rsmod.api.player.quiver
+import org.rsmod.api.player.stat.rangedLvl
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.worn.EquipmentChecks
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.type.getOrNull
 import org.rsmod.game.vars.VarPlayerIntMap
 
 private typealias RangeAttr = CombatRangedAttributes
@@ -20,6 +24,8 @@ private typealias RangeAttr = CombatRangedAttributes
 private typealias NpcAttr = CombatNpcAttributes
 
 public object RangedMaxHitOperations {
+    private const val OGRE_BOW_LEVEL_BONUS = 10
+
     /**
      * @param targetMagic The target's magic level or magic bonus, whichever of the two is greater.
      *   Required for the Twisted bow modifier.
@@ -168,6 +174,16 @@ public object RangedMaxHitOperations {
 
         return modified
     }
+
+    /**
+     * The ogre bows take their damage from the visible Ranged level and the ammunition alone. The
+     * attack style, prayers, worn equipment and bonuses against the target change nothing.
+     */
+    public fun calculateOgreBowDamage(player: Player): Int =
+        PlayerRangedMaxHit.calculateBaseDamage(
+            effectiveRanged = player.rangedLvl + OGRE_BOW_LEVEL_BONUS,
+            rangedStrengthBonus = getOrNull(player.quiver)?.param(params.ranged_strength) ?: 0,
+        )
 
     /**
      * @param useStrengthLevel The Eclipse atlatl takes its damage from the visible Strength level
