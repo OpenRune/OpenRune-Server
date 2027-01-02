@@ -50,22 +50,11 @@ class HazardHitTest {
                 phases = mapOf("main" to PhaseSpec("main")),
                 triggers = emptyList(),
             )
-        val deps =
-            BossDeps(
-                random = SequenceRandom().apply { then = 5 },
-                worldRepo = worldRepo,
-                npcRepo = mockk(),
-                locRepo = mockk(),
-                playerList = mockk(),
-                mapClock = clock,
-                worldQueues = mockk(relaxed = true),
-                collision = mockk(),
-                encounterRegistry = mockk { every { isActive(any()) } returns true },
-                extensionRegistry = mockk(),
-                accuracy = mockk(),
-                maxHit = mockk(),
-                playerHitModifier = NoopPlayerHitModifier,
-            )
+        val deps = mockk<BossDeps>(relaxed = true)
+        every { deps.random } returns SequenceRandom().apply { then = 5 }
+        every { deps.worldRepo } returns worldRepo
+        every { deps.encounterRegistry.isActive(any()) } returns true
+        every { deps.playerHitModifier } returns NoopPlayerHitModifier
         val effect = hit {
             damage(5..10).roll()
             type(Typeless)
