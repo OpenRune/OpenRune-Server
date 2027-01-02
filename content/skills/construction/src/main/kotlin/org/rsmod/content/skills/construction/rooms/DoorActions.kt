@@ -44,6 +44,7 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
     ) {
         if (inChallenge() && !pohInstance.isOwner(player)) {
             mes("The door is locked.")
+            soundSynth("synth.locked")
         } else {
             swing(door, loc)
         }
@@ -102,6 +103,8 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         if (!statRandom(THIEVING, low, high, invisibleBoost = 0)) {
             // UNVERIFIED: wording
             player.spam("You fail to pick the lock.")
+            soundSynth("synth.pick_lock", delay = 5)
+            soundSynth("synth.locked")
             return
         }
         player.spam("You pick the lock and the door opens.")
@@ -112,7 +115,7 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         swing(door, loc)
     }
 
-    // UNVERIFIED: wording and sounds, taken from the cage door
+    // UNVERIFIED: wording, taken from the cage door
     private suspend fun ProtectedAccess.force(
         door: ConstructionDungeonDoorRow,
         loc: BoundLocInfo,
@@ -127,7 +130,6 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         }
         player.spam("You force the lock and the door opens.")
         soundSynth("synth.poh_forcedoor")
-        soundSynth("synth.unlock")
         TrainingXpSource.note(player, "construction:poh_door")
         statAdvance(STRENGTH, door.experience.toDouble())
         swing(door, loc)
