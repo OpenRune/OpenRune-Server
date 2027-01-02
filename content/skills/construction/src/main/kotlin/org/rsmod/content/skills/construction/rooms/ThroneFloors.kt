@@ -3,6 +3,7 @@ package org.rsmod.content.skills.construction.rooms
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
+import org.rsmod.api.enums.PohEnums
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.table.FurnitureRow
 import org.rsmod.content.skills.construction.HouseSession
@@ -19,18 +20,11 @@ import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.loc.LocLayerConstants
 
-enum class ThroneTrap(val cage: String?) {
-    SteelCage("loc.poh_cage_throneroom"),
-    Trapdoor(null),
-    LesserMagicCage("loc.poh_magic_cage_lesser"),
-    GreaterMagicCage("loc.poh_magic_cage_greater");
-
-    companion object {
-        private val CAGES =
-            entries.mapNotNullTo(HashSet()) { trap -> trap.cage?.asRSCM(RSCMType.LOC) }
-
-        fun isCage(loc: Int): Boolean = loc in CAGES
-    }
+enum class ThroneTrap {
+    SteelCage,
+    Trapdoor,
+    LesserMagicCage,
+    GreaterMagicCage,
 }
 
 class ThroneFloor(
@@ -38,19 +32,22 @@ class ThroneFloor(
     val session: HouseSession,
     val room: PohInstance.PlacedRoom,
     val trap: ThroneTrap?,
+    private val cage: Int?,
     val tiles: List<LocInfo>,
 ) {
     val cageCorner: LocInfo = tiles.minBy { it.coords.x + it.coords.z }
 
     val cageParts: List<LocInfo> =
-        cage() + tiles.map { it.becoming(CAGE_WALL, it.angle, LocShape.WallL) }
+        cageLocs() +
+            tiles.map { it.becoming(CAGE_WALL.asRSCM(RSCMType.LOC), it.angle, LocShape.WallL) }
 
-    val pit: List<LocInfo> = tiles.map { it.becoming(PIT, it.angle, LocShape.GroundDecor) }
+    val pit: List<LocInfo> =
+        tiles.map { it.becoming(PIT.asRSCM(RSCMType.LOC), it.angle, LocShape.GroundDecor) }
 
     fun contains(coords: CoordGrid): Boolean = tiles.any { it.coords == coords }
 
-    private fun cage(): List<LocInfo> {
-        val cage = trap?.cage ?: return emptyList()
+    private fun cageLocs(): List<LocInfo> {
+        if (cage == null) return emptyList()
         if (trap == ThroneTrap.SteelCage) {
             return tiles.map { it.becoming(cage, it.turnAngle(2), LocShape.CentrepieceStraight) }
         }
@@ -58,10 +55,10 @@ class ThroneFloor(
         return listOf(cageCorner.becoming(cage, angle, LocShape.CentrepieceStraight))
     }
 
-    private fun LocInfo.becoming(loc: String, angle: LocAngle, shape: LocShape): LocInfo =
+    private fun LocInfo.becoming(loc: Int, angle: LocAngle, shape: LocShape): LocInfo =
         copy(
             layer = LocLayerConstants.of(shape.id),
-            entity = LocEntity(loc.asRSCM(RSCMType.LOC), shape.id, angle.id),
+            entity = LocEntity(loc, shape.id, angle.id),
         )
 
     private companion object {
@@ -88,8 +85,9 @@ constructor(
                 .filter { PohDefinitions.hotspotMarkers[it.id] == FLOOR_HOTSPOT }
         if (tiles.isEmpty()) return null
         val built = PohBuildingMode.getSavedFurniture(host)[room.furnitureKey(FLOOR_HOTSPOT)]
-        val trap = built?.let { trapOf(FurnitureRow.getRow(it)) }
-        return ThroneFloor(host, session, room, trap, tiles)
+        val furniture = built?.let { FurnitureRow.getRow(it) }
+        val cage = furniture?.let { CAGES[it.modelObj.id] }
+        return ThroneFloor(host, session, room, furniture?.let(::trapOf), cage, tiles)
     }
 
     private fun trapOf(floor: FurnitureRow): ThroneTrap? =
@@ -101,14 +99,23 @@ constructor(
             else -> null
         }
 
-    fun isCaged(floor: ThroneFloor): Boolean =
-        floor.trap?.cage != null && floor.cageParts.any(::isStanding)
+    fun hasCageStanding(floor: ThroneFloor): Boolean = floor.cageParts.any(::isStanding)
+
+    fun isUndecided(floor: ThroneFloor): Boolean =
+        floor.cageCorner.coords in floor.session.undecidedCages
+
+    /** The cage stays where it is, but the next pull of the lever closes it once more. */
+    fun settle(floor: ThroneFloor) {
+        floor.session.undecidedCages -= floor.cageCorner.coords
+    }
 
     fun closeCage(floor: ThroneFloor) {
+        floor.session.undecidedCages += floor.cageCorner.coords
         for (part in floor.cageParts) locRepo.add(part, Int.MAX_VALUE)
     }
 
     fun openCage(floor: ThroneFloor) {
+        settle(floor)
         for (part in floor.cageParts) locRepo.del(part, Int.MAX_VALUE)
     }
 
@@ -128,6 +135,14 @@ constructor(
         return below != 0 && below shr 2 == PohDefinitions.OUBLIETTE_ROOM_TYPE
     }
 
+    fun oublietteFloor(player: Player): FurnitureRow? {
+        val host = pohInstance.hostOf(player) ?: return null
+        val room = pohInstance.roomAt(host, player.coords) ?: return null
+        if (room.row.roomType != PohDefinitions.OUBLIETTE_ROOM_TYPE) return null
+        val built = PohBuildingMode.getSavedFurniture(host)[room.furnitureKey(0)] ?: return null
+        return FurnitureRow.getRow(built)
+    }
+
     fun trapped(floor: ThroneFloor): List<Player> =
         floor.session.occupants
             .mapNotNull { it.resolve(playerList) }
@@ -136,8 +151,15 @@ constructor(
     private fun isStanding(part: LocInfo): Boolean =
         locRepo.findAll(part.coords).any { it.id == part.id && it.shapeId == part.shapeId }
 
-    private companion object {
-        const val FLOOR_HOTSPOT = 1
-        const val PIT_TICKS = 7
+    companion object {
+        private const val FLOOR_HOTSPOT = 1
+        private const val PIT_TICKS = 8
+
+        private val CAGES =
+            PohEnums.poh_throne_cages.filterValuesNotNull().associate { (floor, cage) ->
+                floor.id to cage.id
+            }
+
+        fun isCage(loc: Int): Boolean = loc in CAGES.values
     }
 }

@@ -8,6 +8,7 @@ import dev.openrune.definition.type.EnumType
 import dev.openrune.definition.util.VarType
 import dev.openrune.rscm.RSCM
 import dev.openrune.types.aconverted.CategoryType
+import dev.openrune.types.aconverted.SynthType
 
 /**
  * When several row/column enum ids map to definitions, require a single (keyType, valueType)
@@ -48,9 +49,12 @@ private fun kotlinTypeForEnumSlot(
     enumTypeMapClass: ClassName,
     keySide: Boolean,
 ): TypeName {
-    // Table columns read categories as plain ids, but `EnumTypeMap` decodes them to this type.
+    // Table columns read these as plain ids, but `EnumTypeMap` decodes them to their own types.
     if (vt == VarType.CATEGORY) {
         return CategoryType::class.asTypeName()
+    }
+    if (vt == VarType.SYNTH) {
+        return SynthType::class.asTypeName()
     }
     if (vt != VarType.ENUM) {
         return kotlinTypeForVarType(vt, false)

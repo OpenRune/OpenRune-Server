@@ -25,7 +25,6 @@ import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
 import org.rsmod.content.skills.construction.rooms.JewelleryBox
 import org.rsmod.content.skills.construction.rooms.PetHouseLimits
 import org.rsmod.content.skills.construction.rooms.ThroneFloors
-import org.rsmod.content.skills.construction.rooms.ThroneTrap
 import org.rsmod.content.skills.construction.rooms.storedCostumesRefusal
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
@@ -74,7 +73,7 @@ class PohBuildingMode @Inject constructor(
     private fun ProtectedAccess.findBuilt(loc: BoundLocInfo): BuiltFurniture? {
         val cell = getCellInfo(player, loc.coords)
         val clickedHotspot = hotspotAt(player, loc.coords)
-        val isCage = ThroneTrap.isCage(loc.id)
+        val isCage = ThroneFloors.isCage(loc.id)
 
         var found: BuiltFurniture? = null
         for ((key, rowId) in getSavedFurniture(player)) {
@@ -158,7 +157,7 @@ class PohBuildingMode @Inject constructor(
         val key = furnitureKey(cell.level, cell.cellX, cell.cellZ, built.hotspotIndex)
         throneFloors
             .find(player, coords)
-            ?.takeIf { it.contains(coords) && throneFloors.isCaged(it) }
+            ?.takeIf { it.contains(coords) && throneFloors.hasCageStanding(it) }
             ?.let(throneFloors::openCage)
         restoreMarkers(player, key, furniture, coords)
         removeFurniture(player, cell.level, cell.cellX, cell.cellZ, built.hotspotIndex)

@@ -1,17 +1,17 @@
 package org.rsmod.content.skills.construction.rooms
 
 import jakarta.inject.Inject
+import org.rsmod.api.enums.PohEnums
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.script.onProtectedEvent
-import org.rsmod.api.table.FurnitureRow
 import org.rsmod.content.skills.construction.ChallengeMode
-import org.rsmod.content.skills.construction.PohBuildingMode
 import org.rsmod.content.skills.construction.PohInstance
 import org.rsmod.content.skills.construction.PohPortals
 import org.rsmod.content.skills.construction.PohVars.pohBuildingMode
@@ -50,7 +50,7 @@ constructor(
             ThroneTrap.Trapdoor ->
                 if (floors.hasOubliette(floor)) openTrapdoor(lever, floor) else mes(NO_OUBLIETTE)
             else -> {
-                if (!floors.isCaged(floor)) {
+                if (!floors.isUndecided(floor)) {
                     closeCage(lever, floor)
                     delay(1)
                 }
@@ -96,22 +96,14 @@ constructor(
                         CageChoice.Teleport,
                     )
             }
-        if (choice == null || !floors.isCaged(floor)) return
+        if (choice == null || !floors.isUndecided(floor)) return
         when (choice) {
             CageChoice.Release -> release(lever, floor)
-            CageChoice.Drop -> {
-                val caught = floors.trapped(floor)
-                floors.openCage(floor)
-                if (floors.hasOubliette(floor)) {
-                    openTrapdoor(lever, floor, caught)
-                } else {
-                    mes(NO_OUBLIETTE)
-                    moveLever(lever)
-                }
-            }
+            CageChoice.Drop -> drop(lever, floor)
             CageChoice.Expel -> {
                 val caught = floors.trapped(floor)
-                release(lever, floor)
+                moveLever(lever, pulls = 2)
+                floors.settle(floor)
                 soundArea(worldRepo, player.coords, "synth.poh_teleport")
                 for (guest in caught) guest.strongQueue(PohPortals.EXPEL_QUEUE, 1, floor.session)
             }
@@ -128,9 +120,11 @@ constructor(
             return
         }
         val destination = options.getOrNull(picked - 1) ?: return
-        if (!floors.isCaged(floor)) return
+        if (!floors.isUndecided(floor)) return
         val caught = floors.trapped(floor)
-        release(lever, floor)
+        moveLever(lever, pulls = 2)
+        // UNVERIFIED: live opened the cage once and kept it once, an empty cage explains both
+        if (caught.isEmpty()) floors.openCage(floor) else floors.settle(floor)
         soundArea(worldRepo, player.coords, "synth.poh_teleport")
         for (guest in caught) {
             guest.strongQueue(TELEPORT_QUEUE, 1, destinations.landing(guest, destination))
@@ -142,16 +136,33 @@ constructor(
         floors.openCage(floor)
     }
 
+    private fun ProtectedAccess.drop(lever: BoundLocInfo, floor: ThroneFloor) {
+        val caught = floors.trapped(floor)
+        if (!floors.hasOubliette(floor)) {
+            mes(NO_OUBLIETTE)
+            moveLever(lever, pulls = 2)
+            floors.openCage(floor)
+            return
+        }
+        val cageStays = floor.trap == ThroneTrap.GreaterMagicCage
+        if (cageStays) floors.settle(floor) else floors.openCage(floor)
+        openTrapdoor(lever, floor, caught, pulls = 3)
+    }
+
     private fun ProtectedAccess.openTrapdoor(
         lever: BoundLocInfo,
         floor: ThroneFloor,
         caught: List<Player> = floors.trapped(floor),
+        pulls: Int = 1,
     ) {
         mes("The trapdoor opens!")
-        moveLever(lever)
+        moveLever(lever, pulls)
         soundArea(worldRepo, lever.coords, "synth.trapdoor_open")
-        soundSynth("synth.pitfall2", delay = PIT_SOUND_DELAY)
-        for (victim in caught) victim.strongQueue(FALL_QUEUE, 1)
+        repeat(random.of(PIT_SOUNDS)) { soundSynth(PIT_SOUND, delay = PIT_SOUND_DELAY) }
+        for (victim in caught) {
+            repeat(PIT_SOUNDS_OF_CAUGHT) { victim.soundSynth(PIT_SOUND, delay = PIT_SOUND_DELAY) }
+            victim.strongQueue(FALL_QUEUE, 1)
+        }
         floors.openPit(floor)
     }
 
@@ -168,19 +179,8 @@ constructor(
         delay(LANDING_TICKS)
         anim("seq.human_fall_from_sky")
         soundArea(worldRepo, player.coords, "synth.poh_pitfall_land_half")
-        soundArea(worldRepo, player.coords, landingSound())
-    }
-
-    private fun ProtectedAccess.landingSound(): String {
-        val host = pohInstance.hostOf(player)
-        val room = host?.let { pohInstance.roomAt(it, player.coords) }
-        val built = room?.let { PohBuildingMode.getSavedFurniture(host)[it.furnitureKey(0)] }
-        return when (built?.let { FurnitureRow.getRow(it) }?.modelObjGameval) {
-            "obj.poh_oubliette_spikes" -> "synth.poh_pitfall_land_spikes"
-            "obj.poh_oubliette_pool" -> "synth.poh_pitfall_land_water"
-            "obj.poh_oubliette_fire" -> "synth.poh_pitfall_land_fire"
-            else -> "synth.poh_pitfall_land_floor"
-        }
+        val floorSound = floors.oublietteFloor(player)?.let { LANDING_SOUNDS[it.modelObj.id] }
+        soundArea(worldRepo, player.coords, floorSound ?: "synth.poh_pitfall_land_floor")
     }
 
     private suspend fun ProtectedAccess.toggleChallenge() {
@@ -229,9 +229,9 @@ constructor(
         }
     }
 
-    private fun ProtectedAccess.moveLever(lever: BoundLocInfo) {
+    private fun ProtectedAccess.moveLever(lever: BoundLocInfo, pulls: Int = 1) {
         anim("seq.human_pull_lever")
-        locAnim(worldRepo, lever, "seq.poh_lever_pull")
+        repeat(pulls) { locAnim(worldRepo, lever, "seq.poh_lever_pull") }
     }
 
     private fun ProtectedAccess.moveChallengeLever() {
@@ -251,9 +251,17 @@ constructor(
         const val TELEPORT_QUEUE = "queue.poh_cage_teleport"
         const val FALL_TICKS = 6
         const val LANDING_TICKS = 3
+        const val PIT_SOUND = "synth.pitfall2"
         const val PIT_SOUND_DELAY = 8
+        const val PIT_SOUNDS_OF_CAUGHT = 2
+        val PIT_SOUNDS = 5..8
         const val NO_OUBLIETTE =
             "You must build an oubliette below your throne room for the trapdoor to function."
+
+        val LANDING_SOUNDS =
+            PohEnums.poh_oubliette_landing_sounds.filterValuesNotNull().associate { (obj, sound) ->
+                obj.id to sound.gameval
+            }
 
         val LEVERS =
             listOf("loc.poh_lever_oak_4", "loc.poh_lever_teak_4", "loc.poh_lever_mag_4")

@@ -1399,6 +1399,28 @@ valueType = "NPC"
 
 [[enum]]
 isServerOnly = true
+id = "enum.poh_throne_cages"
+keyType = "OBJ"
+valueType = "LOC"
+
+[enum.values]
+"obj.poh_throne_room_cage_2" = "loc.poh_cage_throneroom"
+"obj.poh_throne_room_cage_4" = "loc.poh_magic_cage_lesser"
+"obj.poh_throne_room_cage_5" = "loc.poh_magic_cage_greater"
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_oubliette_landing_sounds"
+keyType = "OBJ"
+valueType = "SYNTH"
+
+[enum.values]
+"obj.poh_oubliette_spikes" = "synth.poh_pitfall_land_spikes"
+"obj.poh_oubliette_pool" = "synth.poh_pitfall_land_water"
+"obj.poh_oubliette_fire" = "synth.poh_pitfall_land_fire"
+
+[[enum]]
+isServerOnly = true
 id = "enum.poh_open_trapdoors"
 keyType = "LOC"
 valueType = "LOC"
