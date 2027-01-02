@@ -14,6 +14,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.invtx.set
 import org.rsmod.api.player.events.interact.ObjEvents
 import org.rsmod.api.player.interact.ObjInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -28,7 +29,6 @@ import org.rsmod.game.obj.ObjEntity
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
-import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
