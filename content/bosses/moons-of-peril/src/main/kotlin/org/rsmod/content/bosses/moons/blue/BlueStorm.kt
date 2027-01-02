@@ -18,9 +18,9 @@ import org.rsmod.content.bosses.moons.arena
 internal object BlueStorm {
     private const val FIRE_TICK = 1
     private const val SPAWN_FIRST = 2
-    private const val SPAWN_LAST = 42
-    private const val STEP_LAST = 49
-    private const val CLEAR_TICK = 50
+    private const val SPAWN_LAST = 43
+    private const val STEP_LAST = 62
+    private const val START_SOUND_SIZE = 15
     private const val CAST_TICK = 3
     private const val BRAZIER_TICK = 7
     private const val HEAL_GAP = 10
@@ -35,15 +35,15 @@ internal object BlueStorm {
         return parallel(
             invulnerable(),
             external(MoonsExternals.FOCUS, params = Moon.NEW_MOON),
-            sound(START_SYNTH, at = spawnTile(2, 2)),
-            after(FIRE_TICK, external(MoonsExternals.FIRE_ON)),
+            external(MoonsExternals.OPS_HIDE),
+            sound(START_SYNTH, at = spawnTile(2, 2), size = START_SOUND_SIZE),
+            after(FIRE_TICK, parallel(external(MoonsExternals.FIRE_ON), external(MoonsExternals.STORM_LANES))),
             *(SPAWN_FIRST..SPAWN_LAST)
                 .map { after(it, external(MoonsExternals.STORM_SPAWN)) }
                 .toTypedArray(),
             *(SPAWN_FIRST..STEP_LAST)
-                .map { after(it, external(MoonsExternals.STORM_STEP, params = false)) }
+                .map { after(it, external(MoonsExternals.STORM_STEP)) }
                 .toTypedArray(),
-            after(CLEAR_TICK, external(MoonsExternals.STORM_STEP, params = true)),
             after(
                 CAST_TICK,
                 parallel(

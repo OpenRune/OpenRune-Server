@@ -255,7 +255,7 @@ constructor(
                 ability("melee") {
                     anim("seq.npc_rat_boss_attack_melee_02")
                     hit {
-                        damage(Accuracy(npcMaxHit(), meleeAttackType = MeleeAttackType.Slash))
+                        damage(Accuracy(npcMaxHit(MeleeAttackType.Slash), meleeAttackType = MeleeAttackType.Slash))
                         type(Melee)
                     }
                 }

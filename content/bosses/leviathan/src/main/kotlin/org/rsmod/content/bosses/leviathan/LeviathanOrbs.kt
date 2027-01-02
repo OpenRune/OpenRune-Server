@@ -62,7 +62,15 @@ internal object LeviathanOrbs {
             faceTarget(),
             oneOf(
                 OrbStyle.DISTANCED.map {
-                    orb(it, ENRAGED_DELAY, AWAKENED_ENRAGED_TRAVEL, follow = !first, penetrationWhen)
+                    orb(
+                        it,
+                        ENRAGED_DELAY,
+                        AWAKENED_ENRAGED_TRAVEL,
+                        follow = !first,
+                        penetrationWhen,
+                        // It can catch the player on the way to the pathfinder.
+                        prayingIsEnough = first,
+                    )
                 }
             ),
         )
@@ -83,14 +91,15 @@ internal object LeviathanOrbs {
         travel: Int,
         follow: Boolean,
         penetrationWhen: Condition? = null,
+        prayingIsEnough: Boolean = false,
     ): Effect =
         sequence(
             anim(if (follow) LOOP_SEQ else START_SEQ),
             spotanim(if (follow) style.followSpotanim else style.launchSpotanim),
             whenever(
                 varnIs(LeviathanVarns.AWAKENED, 1),
-                flight(style, style.awakenedMaxHit, delay, travel, penetrationWhen),
-                flight(style, style.maxHit, delay, travel, penetrationWhen),
+                flight(style, style.awakenedMaxHit, delay, travel, penetrationWhen, prayingIsEnough),
+                flight(style, style.maxHit, delay, travel, penetrationWhen, prayingIsEnough),
             ),
             soundTo(style.synth),
         )
@@ -101,8 +110,13 @@ internal object LeviathanOrbs {
         delay: Int,
         travel: Int,
         penetrationWhen: Condition?,
-    ): Effect =
-        projectile(
+        prayingIsEnough: Boolean,
+    ): Effect {
+        val unprotected = !TargetPraying(style.type)
+        val avoidable =
+            if (penetrationWhen == null || prayingIsEnough) unprotected
+            else unprotected or penetrationWhen
+        return projectile(
             spotanim = style.projectile,
             from = toward(Centre, CurrentTarget, SOURCE_OFFSET),
             config = ProjectileConfig.fixed(START_HEIGHT, END_HEIGHT, delay, travel, CURVE, PROGRESS),
@@ -114,6 +128,8 @@ internal object LeviathanOrbs {
                     type(style.type)
                     spotanim(style.impactSpotanim, height = IMPACT_HEIGHT, unlessPraying = true)
                     if (penetrationWhen != null) penetration(ENRAGED_PENETRATION, penetrationWhen)
+                    onHit(whenever(avoidable, SPOIL_PERFECT_KILL))
                 },
         )
+    }
 }

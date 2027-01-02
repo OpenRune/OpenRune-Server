@@ -1,0 +1,4 @@
+id = "Wyrmling Drops"
+npcs = ["npc.varlamore_wyrm_dark01", "npc.varlamore_wyrm_light01"]
+brimstone_key_roll = true
+brimstone_key_roll_konar_bonus = true

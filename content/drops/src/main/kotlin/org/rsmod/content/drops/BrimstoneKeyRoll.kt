@@ -7,6 +7,7 @@ import dtx.rs.brimstoneRarityDenominator
 import kotlin.random.Random
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.KillRollContext
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 
 public fun RSPrerollTableBuilder<Player, DropRollItem>.brimstoneKeyRoll(konarTaskBonus: Boolean = false) {
@@ -15,15 +16,22 @@ public fun RSPrerollTableBuilder<Player, DropRollItem>.brimstoneKeyRoll(konarTas
             shouldInclude { player, otherArgs ->
                 val npc = otherArgs[KillRollContext.npc] ?: return@shouldInclude false
                 val areaChecker = otherArgs[KillRollContext.areaChecker] ?: return@shouldInclude false
-                player.shouldDropBrimstoneKey(npc, areaChecker) && npc.type.combatLevel > 0
+                player.shouldDropBrimstoneKey(npc, areaChecker)
             }
             selectResult { _, otherArgs ->
                 val npc = otherArgs[KillRollContext.npc] ?: return@selectResult RollResult.Nothing()
-                val denominator = brimstoneRarityDenominator(npc.type.combatLevel, konarTaskBonus)
+                val denominator =
+                    brimstoneKeyOdds(npc, konarTaskBonus)
+                        ?: return@selectResult RollResult.Nothing()
                 if (Random.nextInt(denominator) != 0) {
                     return@selectResult RollResult.Nothing()
                 }
                 RollResult.Single(DropRollItem("obj.konar_key", 1))
             }
         }
+}
+
+internal fun brimstoneKeyOdds(npc: Npc, konarTaskBonus: Boolean): Int? {
+    val level = npc.visType.combatLevel
+    return if (level > 0) brimstoneRarityDenominator(level, konarTaskBonus) else null
 }

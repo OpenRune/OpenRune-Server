@@ -16,6 +16,7 @@ import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.bosses.spec.Selector
 import org.rsmod.api.bosses.spec.TelegraphSpec
 import org.rsmod.api.combat.commons.player.queueCombatRetaliate
+import org.rsmod.api.config.constants
 import org.rsmod.api.hit.plugin.NpcHitScript
 import org.rsmod.api.hit.plugin.PlayerHitScript
 import org.rsmod.api.npc.queueDeath
@@ -90,6 +91,28 @@ class CombatQueueRegressionTest {
             advance()
             assertMessageSent(ATTACK_MESSAGE)
             assertEquals(before - 1, player.hitpoints)
+        }
+
+    @Test
+    fun GameTestState.`only one placed monster attacks a player in a single-way area`() =
+        runInjectedGameTest(TestBoss::class, null, PlayerHitScript::class) {
+            player.setBaseLevel("stat.hitpoints", 50)
+            player.setCurrentLevel("stat.hitpoints", 50)
+            val monsters = List(2) { spawnBoss() }
+            advance(ticks = constants.combat_activecombat_delay + 1)
+            fun damagePerTick(placed: Boolean): Int {
+                for (monster in monsters) {
+                    monster.respawns = placed
+                    monster.opPlayer2(player)
+                }
+                advance(3)
+                val before = player.hitpoints
+                advance()
+                return before - player.hitpoints
+            }
+
+            assertEquals(2, damagePerTick(placed = false))
+            assertEquals(1, damagePerTick(placed = true))
         }
 
     @Test

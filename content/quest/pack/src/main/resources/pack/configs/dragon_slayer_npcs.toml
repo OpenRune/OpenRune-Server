@@ -2,6 +2,7 @@
 id = "npc.dragonslayer_giantrat_1_key"
 inherit = "npc.dragonslayer_giantrat_1_key"
 [npc.params]
+"param.undead" = 1
 "param.npc_attack_type"="category.attacktype_stab"
 "param.attack_anim" = "seq.giant_rat_update_attack"
 "param.defend_anim" = "seq.giant_rat_update_defend"
@@ -17,6 +18,7 @@ inherit = "npc.dragonslayer_giantrat_1_key"
 id = "npc.dragonslayer_giantrat_2"
 inherit = "npc.dragonslayer_giantrat_2"
 [npc.params]
+"param.undead" = 1
 "param.npc_attack_type"="category.attacktype_stab"
 "param.attack_anim" = "seq.giant_rat_update_attack"
 "param.defend_anim" = "seq.giant_rat_update_defend"
@@ -32,6 +34,7 @@ inherit = "npc.dragonslayer_giantrat_2"
 id = "npc.dragonslayer_giantrat_3"
 inherit = "npc.dragonslayer_giantrat_3"
 [npc.params]
+"param.undead" = 1
 "param.npc_attack_type"="category.attacktype_stab"
 "param.attack_anim" = "seq.giant_rat_update_attack"
 "param.defend_anim" = "seq.giant_rat_update_defend"
@@ -47,6 +50,7 @@ inherit = "npc.dragonslayer_giantrat_3"
 id = "npc.dragonslayer_skeleton_1_key"
 inherit = "npc.dragonslayer_skeleton_1_key"
 [npc.params]
+"param.undead" = 1
 "param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim" = "seq.skeleton_update_attack_weapon"
 "param.defend_anim" = "seq.skeleton_update_defend"
@@ -60,6 +64,7 @@ inherit = "npc.dragonslayer_skeleton_1_key"
 id = "npc.dragonslayer_skeleton_2"
 inherit = "npc.dragonslayer_skeleton_2"
 [npc.params]
+"param.undead" = 1
 "param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim" = "seq.skeleton_update_attack_sword"
 "param.defend_anim" = "seq.skeleton_update_defend"
@@ -73,6 +78,7 @@ inherit = "npc.dragonslayer_skeleton_2"
 id = "npc.dragonslayer_skeleton_3"
 inherit = "npc.dragonslayer_skeleton_3"
 [npc.params]
+"param.undead" = 1
 "param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim" = "seq.skeleton_update_attack_sword"
 "param.defend_anim" = "seq.skeleton_update_defend"
@@ -86,6 +92,7 @@ inherit = "npc.dragonslayer_skeleton_3"
 id = "npc.dragonslayer_ghost_1_key"
 inherit = "npc.dragonslayer_ghost_1_key"
 [npc.params]
+"param.undead" = 1
 "param.attack_anim" = "seq.ghost_update_tendrill_attack"
 "param.defend_anim" = "seq.ghost_update_tendrill_defend"
 "param.death_anim" = "seq.ghost_update_tendrill_death"
@@ -99,6 +106,7 @@ inherit = "npc.dragonslayer_ghost_1_key"
 id = "npc.dragonslayer_ghost_2"
 inherit = "npc.dragonslayer_ghost_2"
 [npc.params]
+"param.undead" = 1
 "param.attack_anim" = "seq.ghost_update_normal_attack"
 "param.defend_anim" = "seq.ghost_update_normal_defend"
 "param.death_anim" = "seq.ghost_update_normal_death"
@@ -112,6 +120,7 @@ inherit = "npc.dragonslayer_ghost_2"
 id = "npc.dragonslayer_ghost_3"
 inherit = "npc.dragonslayer_ghost_3"
 [npc.params]
+"param.undead" = 1
 "param.attack_anim" = "seq.ghost_update_normal_attack"
 "param.defend_anim" = "seq.ghost_update_normal_defend"
 "param.death_anim" = "seq.ghost_update_normal_death"
@@ -125,6 +134,7 @@ inherit = "npc.dragonslayer_ghost_3"
 id = "npc.dragonslayer_ghost_4"
 inherit = "npc.dragonslayer_ghost_4"
 [npc.params]
+"param.undead" = 1
 "param.attack_anim" = "seq.ghost_update_normal_attack"
 "param.defend_anim" = "seq.ghost_update_normal_defend"
 "param.death_anim" = "seq.ghost_update_normal_death"
@@ -138,6 +148,7 @@ inherit = "npc.dragonslayer_ghost_4"
 id = "npc.dragonslayer_ghost_5"
 inherit = "npc.dragonslayer_ghost_5"
 [npc.params]
+"param.undead" = 1
 "param.attack_anim" = "seq.ghost_update_normal_attack"
 "param.defend_anim" = "seq.ghost_update_normal_defend"
 "param.death_anim" = "seq.ghost_update_normal_death"
@@ -152,6 +163,7 @@ id = "npc.dragonslayer_zombie_1_key"
 inherit = "npc.dragonslayer_zombie_1_key"
 respawnRate = 35
 [npc.params]
+"param.undead" = 1
 "param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim" = "seq.zombie_update_attack_weapon"
 "param.defend_anim" = "seq.zombie_update_defend_weapon"
@@ -166,6 +178,7 @@ respawnRate = 35
 id = "npc.dragonslayer_zombie_2"
 inherit = "npc.dragonslayer_zombie_2"
 [npc.params]
+"param.undead" = 1
 "param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim" = "seq.zombie_update_attack_weapon"
 "param.defend_anim" = "seq.zombie_update_defend_weapon"
@@ -204,6 +217,7 @@ inherit = "npc.elvarg_alive"
 id = "npc.elvarg"
 inherit = "npc.elvarg"
 [npc.params]
+"param.npc_attack_type" = "category.attacktype_slash"
 "param.defend_anim" = "seq.dragon_block"
 "param.death_anim" = "seq.dragon_death_elvarg"
 "param.death_sound" = "synth.dragon_death"

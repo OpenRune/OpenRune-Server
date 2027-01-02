@@ -7,6 +7,7 @@ import org.rsmod.api.droptable.ClueTier
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.RegisterDropTable
 import org.rsmod.api.droptable.clue
+import org.rsmod.api.droptable.rsPlayerPrerollTable
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.rsPlayerWeightedTable
 import org.rsmod.content.drops.brimstoneKeyRoll
@@ -21,13 +22,18 @@ import org.rsmod.game.entity.Player
 public val turothDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
     tableIdentifier = "Turoth Drops",
     npcs = npcs("npc.slayer_turoth_baby", "npc.slayer_turoth_child", "npc.slayer_turoth_dad", "npc.slayer_turoth_mum"),
-    mainTable = rsPlayerWeightedTable(total = 128) {
+    preRoll = rsPlayerPrerollTable {
+        1 outOf 500 weight "obj.leafbladed_sword" count 1
+        1 outOf 512 weight "obj.mystic_robe_bottom_light" count 1
+    },
+    mainTable = rsPlayerWeightedTable(total = 129) {
         name("Turoth Drops")
         7 weight "obj.steel_platelegs" count 1
         3 weight "obj.mithril_axe" count 1
         1 weight "obj.mithril_kiteshield" count 1
         1 weight "obj.adamant_full_helm" count 1
         1 weight "obj.rune_dagger" count 1
+        boosted { 1 weight "obj.necklace_of_fangs" count 1 }
         6 weight "obj.lawrune" count 3
         5 weight "obj.naturerune" count 15
         1 weight "obj.naturerune" count 37
@@ -35,11 +41,6 @@ public val turothDropTable: RSDropTable<Player, DropRollItem> = RSDropTable(
         29 weight "obj.coins" count 44
         12 weight "obj.coins" count 132
         1 weight "obj.coins" count 440
-        1 outOf 500 separate "obj.leafbladed_sword" count 1
-        1 outOf 512 separate "obj.mystic_robe_bottom_light" count 1
-        boosted {
-            1 outOf 128 separate "obj.necklace_of_fangs" count 1
-        }
 
         31 weight rsWeightedTable(total = 31) {
             15 weight herbDropTable

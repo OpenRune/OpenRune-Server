@@ -39,58 +39,58 @@ constructor(private val party: MonksFriendParty) :
         "talking to <col=800000>Brother Omad<col=000080> at the <col=800000>monastery" +
             "<col=000080> south of <col=800000>East Ardougne<col=000080>."
 
-    // UNVERIFIED: journal wording follows the wiki walkthrough (wiki-only).
     override fun questLog(player: ProtectedAccess) =
         questJournal(player) {
             val stage = stage(player.player)
-            description(
-                "<red>Brother Omad</red> at the <red>Ardougne Monastery</red> asked me to help " +
-                    "the monks after thieves stole a child's blanket."
-            )
-            objective(
-                "I should recover the <red>child's blanket</red> from the thieves' cave under " +
-                    "the ring of stones west of the monastery."
-            ) {
-                visibleWhen { stage == STAGE_BLANKET }
-                hasItem("childs_blanket", "I have recovered the <red>child's blanket</red>.")
+            if (stage < STAGE_BLANKET_RETURNED) {
+                // UNVERIFIED: the same text while carrying the blanket (guess).
+                line("<red>Brother Omad</red> asked me to recover a <red>child's blanket</red>. I need to")
+                line("find a <red>secret cave</red> that is hidden under a <red>ring of stones</red> in the")
+                line("<red>forest</red> south of <red>Ardougne</red>")
+                return@questJournal
             }
-            objective("I should return the <red>child's blanket</red> to <red>Brother Omad</red>.") {
-                visibleWhen { stage == STAGE_BLANKET && MonksFriendItems.hasBlanket(access.player) }
-            }
-            objective("I should speak to <red>Brother Omad</red> now that he can sleep again.") {
-                visibleWhen { stage == STAGE_BLANKET_RETURNED }
-            }
-            objective(
-                "I should find <red>Brother Cedric</red> in the forest north of the monastery."
-            ) {
-                visibleWhen { stage == STAGE_FIND_CEDRIC }
-            }
-            objective("Brother Cedric needs a <red>jug of water</red> to sober up.") {
-                visibleWhen { stage == STAGE_NEED_WATER }
-            }
-            objective("Brother Cedric needs help repairing his cart.") {
-                visibleWhen { stage == STAGE_NEED_CART_HELP }
-            }
-            objective(
-                "Brother Cedric needs <red>logs</red> or a <red>plank</red> to fix his cart."
-            ) {
-                visibleWhen { stage == STAGE_NEED_WOOD }
-            }
-            objective(
-                "I should tell <red>Brother Omad</red> that Brother Cedric is on his way."
-            ) {
-                visibleWhen { stage == STAGE_RETURN_OMAD }
+            strike("Brother Omad asked me to recover a child's blanket. I found")
+            strike("the secret cave and gave back the blanket.")
+            line("")
+            when (stage) {
+                STAGE_BLANKET_RETURNED -> Unit
+                STAGE_FIND_CEDRIC -> {
+                    line("I agreed to find <red>Brother Cedric</red>. He is somewhere in the <red>forest</red>")
+                    line("south of <red>Ardougne</red>")
+                }
+                STAGE_NEED_WATER -> {
+                    strike("I found Brother Cedric in the forest south of Ardougne.")
+                    line("I need to take him a <red>jug of water</red>")
+                }
+                STAGE_RETURN_OMAD -> {
+                    strike("I found Brother Cedric in the forest south of Ardougne. I")
+                    strike("sobered him up and I helped him fix his cart.")
+                    line("<red>Brother Cedric</red> said that I should tell <red>Brother Omad</red> that he is")
+                    line("on the way.")
+                }
+                else -> {
+                    strike("I found Brother Cedric in the forest south of Ardougne. I")
+                    strike("sobered him up.")
+                    if (stage == STAGE_NEED_WOOD) {
+                        line("He needs some <red>wood</red> for his cart")
+                    }
+                }
             }
         }
 
     override fun completedLog(player: ProtectedAccess): String =
-        completionJournal(player) {
-            line("Brother Omad could not sleep because thieves had stolen a child's blanket.")
-            line("I recovered the blanket from their cave under a ring of stones.")
-            line("I found Brother Cedric drunk in the forest, sobered him up with water,")
-            line("and helped him repair his cart so he could bring the wine back.")
-            line("Brother Omad rewarded me with law runes and woodcutting experience.")
-        }
+        finishedJournal(
+            """
+            Brother Omad asked me to recover a child's blanket. I found
+            the secret cave and gave back the blanket.
+
+            I found Brother Cedric in the forest south of Ardougne. I
+            sobered him up and I helped him fix his cart.
+
+            I had a party with the Monks. There were party balloons and we
+            danced the night away!
+            """,
+        )
 
     fun stage(player: Player): Int = quest.getQuestStage(player)
 

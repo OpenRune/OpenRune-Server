@@ -137,6 +137,7 @@ internal object LeviathanSpecials {
                     damage(LIGHTNING_DAMAGE).roll()
                     type(Typeless)
                     hazard()
+                    onHit(SPOIL_PERFECT_KILL)
                 },
             ),
         )

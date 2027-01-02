@@ -113,7 +113,6 @@ constructor(
         icicles[index] = npc
         npc.ignoreCombatInteractions = true
         npc.vars["varn.forced_max_hit_styles"] = FORCED_MAX_HIT_STYLES
-        npc.anim(BLOCK_RISE_SEQ)
     }
 
     fun spawnStandIn(player: Player, fade: Boolean) {
@@ -187,19 +186,21 @@ constructor(
         player.queueHit(npc, 1, HitType.Typeless, damage, deps.playerHitModifier)
     }
 
-    fun punch(npc: Npc, attacker: Player, damage: Int): Int {
-        val fight = fights.of(attacker) ?: return 0
-        if (fight.moon != moon || fight.subdued) return 0
-        val index = icicles.indexOfFirst { it === npc }
-        if (index < 0 || index != fight.freezeTarget) return 0
-        val remaining = attacker.vars[AD_HP]
-        if (damage <= 0 || remaining <= 0 || attacker.vars[ICICLE_STATE] != 0) return 0
-        val left = (remaining - damage).coerceAtLeast(0)
+    fun breakable(npc: Npc, attacker: Player): Boolean {
+        val fight = fights.of(attacker) ?: return false
+        if (fight.moon != moon || fight.subdued) return false
+        if (icicles.getOrNull(fight.freezeTarget) !== npc) return false
+        return attacker.vars[AD_HP] > 0 && attacker.vars[ICICLE_STATE] == 0
+    }
+
+    fun punch(npc: Npc, attacker: Player, damage: Int) {
+        val fight = fights.of(attacker) ?: return
+        if (damage <= 0 || !breakable(npc, attacker)) return
+        val left = (attacker.vars[AD_HP] - damage).coerceAtLeast(0)
         attacker.set(AD_HP, left)
         showBlockHeadbar(npc, attacker, left)
         attacker.soundSynth(PUNCH_SYNTH)
         if (left <= 0) retrieveBlock(attacker, fight, npc)
-        return damage
     }
 
     private fun showBlockHeadbar(npc: Npc, attacker: Player, left: Int) {
@@ -234,14 +235,30 @@ constructor(
         }
     }
 
+    private fun blockUnbroken(player: Player): Boolean {
+        val fight = fights.of(player) ?: return false
+        return fight.moon == moon && !fight.subdued && fight.freezeTarget >= 0 && player.vars[ICICLE_STATE] == 0
+    }
+
     fun freezeExplode(player: Player) {
-        val fight = fights.of(player) ?: return
-        if (fight.moon != moon || fight.subdued) return
-        if (fight.freezeTarget >= 0 && player.vars[ICICLE_STATE] == 0) {
-            hitPlayer(player, deps.random.of(FAIL_HIT.first, FAIL_HIT.last))
-            player.mes(FAIL_MESSAGE)
+        if (blockUnbroken(player)) player.spotanim(FAIL_SPOTANIM, delay = FAIL_SPOTANIM_DELAY, slot = FAIL_SPOTANIM_SLOT)
+    }
+
+    fun freezeCatch(player: Player) {
+        if (blockUnbroken(player)) {
+            hitPlayer(player, deps.random.of(FAIL_HIT))
+            if (frozenWeapons.held(player) != null) {
+                player.mes(CATCH_MESSAGE)
+                player.soundSynth(EQUIP_SYNTH)
+            } else {
+                player.mes(FAIL_MESSAGE)
+            }
         }
-        if (frozenWeapons.release(player) != ReleaseResult.Kept) player.set(WEAR_PREVENT, 0)
+        frozenWeapons.release(player)
+    }
+
+    fun allowWear(player: Player) {
+        if (frozenWeapons.held(player) == null) player.set(WEAR_PREVENT, 0)
     }
 
     fun freezeEnd(player: Player) {
@@ -253,29 +270,13 @@ constructor(
         fight.freezeTarget = -1
     }
 
-    fun freezeSelfDamage(player: Player) {
-        val fight = fights.of(player) ?: return
-        if (fight.subdued) return
-        val tracker = fights.tracker(moon) ?: return
-        val hitpoints = tracker.of(player)?.hitpoints ?: return
-        val cost = (hitpoints + SELF_DAMAGE_OFFSET) / SELF_DAMAGE_DIVISOR
-        tracker.set(player, (hitpoints - cost).coerceAtLeast(1))
-    }
-
     fun hideMoon(npc: Npc) {
         val type = ServerCacheManager.getNpc(INVISIBLE_MOON) ?: return
         npc.transmog(type, Int.MAX_VALUE)
     }
 
-    fun iceFloor(wave: Int) {
-        val corners =
-            List(BLOCK_OFFSETS.size) {
-                when (wave) {
-                    CORNERS_WAVE -> true
-                    in OPTIONAL_CORNERS_WAVES -> deps.random.of(0, 1) == 1
-                    else -> false
-                }
-            }
+    fun iceFloor() {
+        val corners = List(BLOCK_OFFSETS.size) { deps.random.of(CORNERS_ODDS) == 0 }
         val tiles = iceFloorTiles(corners).map { (dx, dz) -> moon.southWest.translate(dx, dz) }.toSet()
         val spawn = FLOOR_SPAWN.asRSCM(RSCMType.SPOTANIM)
         val idle = FLOOR_IDLE.asRSCM(RSCMType.SPOTANIM)
@@ -316,10 +317,6 @@ constructor(
         removeStandIn(player)
     }
 
-    fun loginNet(player: Player) {
-        if (frozenWeapons.held(player) == null) player.set(WEAR_PREVENT, 0)
-    }
-
     fun onDeathRelease(player: Player) {
         if (frozenWeapons.held(player) != null) frozenWeapons.release(player)
     }
@@ -351,6 +348,11 @@ constructor(
         private const val COLD_SPOTANIM_SLOT = 2
         private const val NO_WEAPON_MESSAGE =
             "<col=00e6e6>With no weapon in hand, your hands begin to freeze over!</col>"
+        private const val FAIL_SPOTANIM = "spotanim.vfx_djinn_blue_magic_impact_01"
+        private const val FAIL_SPOTANIM_DELAY = 58
+        private const val FAIL_SPOTANIM_SLOT = 2
+        private const val CATCH_MESSAGE =
+            "As the icicle bursts, your weapon careens towards you, damaging you as you catch it."
         private const val FAIL_MESSAGE =
             "<col=00e6e6>The cold bites into you as the ice finally shatters.</col>"
         private const val DISARM_MESSAGE =
@@ -371,7 +373,6 @@ constructor(
         private const val TELL_ANGLE = 150
         private const val TELL_PROGRESS = 10
         private const val BLOCK_GLOW_SEQ = "seq.vfx_djinn_blue_ice_block_idle_02"
-        private const val BLOCK_RISE_SEQ = "seq.vfx_djinn_blue_ice_block_spawn_01"
         private const val BLOCK_CRACK_SEQ = "seq.vfx_djinn_blue_ice_block_cracking_01"
         private const val BLOCK_EXPLODE_SEQ = "seq.vfx_djinn_blue_ice_block_explode_01"
         private const val DISARM_SYNTH = "synth.varl_pm_boss_blue_disarm_player_01"
@@ -389,9 +390,7 @@ constructor(
         private const val FLOOR_SYNTH_2 = "synth.varl_pm_boss_blue_ice_spike_fly_up"
         private const val FLOOR_SYNTH_2_DELAY = 70
         private const val FLOOR_SOUND_RADIUS = 8
-        private const val CORNERS_WAVE = 3
-        private const val SELF_DAMAGE_OFFSET = 8
-        private const val SELF_DAMAGE_DIVISOR = 31
+        private const val CORNERS_ODDS = 3
         const val WEAR_PREVENT = "varbit.pmoon_boss_blue_wearprevent"
         const val ICICLE_STATE = "varbit.pmoon_boss_icicle_state"
         const val AD_HP = MoonsFights.AD_HP
@@ -401,7 +400,6 @@ constructor(
         private val NO_WEAPON_HIT = 3..15
         private val FAIL_HIT = 1..28
         private val FLOOR_HIT = 1..10
-        private val OPTIONAL_CORNERS_WAVES = setOf(2, 4)
 
         /** Block south-west corners relative to the Moon's south-west tile. */
         val BLOCK_OFFSETS = listOf(-4 to 0, 5 to -2, 3 to 7)
