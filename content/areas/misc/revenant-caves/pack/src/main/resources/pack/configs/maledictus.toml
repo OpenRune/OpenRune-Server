@@ -1,0 +1,44 @@
+# Also goes for players who are fighting another revenant, unlike the other aggressive modes.
+[[hunt]]
+id = "hunt.maledictus"
+type = "Player"
+checkVis = "LineOfSight"
+checkNotCombatSelf = 1
+findNewMode = "ApPlayer2"
+
+[[npc]]
+id = "npc.wild_cave_superior"
+inherit = "npc.wild_cave_superior"
+huntMode = "hunt.maledictus"
+# UNVERIFIED: recorded closing in until the target was about this near.
+attackRange = 8
+[npc.params]
+"param.revenant" = 1
+"param.dropped_remains" = -1
+"param.death_anim" = "seq.npc_revenant_superior_death"
+"param.deathanim_delay" = 2
+"param.defend_sound" = "synth.dragon_hit"
+"param.slayer_experience" = 920
+"param.npc_attack_type" = "category.attacktype_standard"
+
+# Where it can appear, by its south-west tile, and the part of the caves players are told.
+# UNVERIFIED: only 3237,10202, 3215,10195 and 3245,10170 were recorded. The others stand in the
+# middle of the areas the wiki lists.
+[[enum]]
+isServerOnly = true
+id = "enum.maledictus_lairs"
+keyType = "COORDGRID"
+valueType = "STRING"
+
+[enum.values]
+53045210 = "north" # 3237, 10202, revenant dragons
+52684755 = "north" # 3215, 10195, northern revenant imps
+52029390 = "north" # 3175, 10190, revenant cyclopes and demons
+53176250 = "middle" # 3245, 10170, revenant hellhounds
+53258145 = "middle" # 3250, 10145, eastern revenant pyrefiends
+52029353 = "middle" # 3175, 10153, western revenant pyrefiends
+52520883 = "middle" # 3205, 10163, revenant dark beasts
+52782993 = "middle" # 3221, 10129, northern revenant orks
+52635500 = "south" # 3212, 10092, southern revenant orks
+51767168 = "south" # 3159, 10112, southern revenant demons
+52307844 = "south" # 3192, 10116, outside the southern revenant demons

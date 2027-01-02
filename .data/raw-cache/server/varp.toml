@@ -91,7 +91,8 @@ transmit = "Never"
 
 [[varp]]
 isServerOnly = true
-id = "varp.forinthry_surge_expiration"
+id = "varp.forinthry_surge_minutes"
+scope = "Perm"
 transmit = "Never"
 
 [[varp]]

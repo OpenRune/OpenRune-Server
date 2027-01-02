@@ -5,14 +5,18 @@ plugins {
 }
 
 dependencies {
+    implementation(projects.api.areaChecker)
+    implementation(projects.api.bosses)
     api(projects.api.combat.combatCommons)
     implementation(projects.api.combat.combatFormulas)
     api(projects.api.death)
+    implementation(projects.api.dropTablePlugin)
     implementation(projects.api.npc)
     implementation(projects.api.player)
     implementation(projects.api.playerOutput)
     implementation(projects.api.random)
     implementation(projects.api.repo)
+    implementation(projects.content.drops)
 
     integrationImplementation(projects.api.combat.combatWeapon)
     integrationImplementation(projects.api.areaChecker)

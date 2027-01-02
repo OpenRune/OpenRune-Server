@@ -1,2 +1,6 @@
 [gamevals.varp]
 wilderness_skull_source = 64494
+
+[gamevals.timer]
+forinthry_surge = 65511
+forinthry_surge_unworn = 65510

@@ -1,7 +1,9 @@
 package org.rsmod.content.drops
 
+import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.NpcServerType
 import dtx.core.ArgMap
 import dtx.rs.RSWeightedTable
 import jakarta.inject.Inject
@@ -15,6 +17,7 @@ import org.rsmod.api.droptable.NpcKillExtraDrops
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.table.slayer.SlayerTaskRow
+import org.rsmod.content.drops.tables.shared.maledictusArtefactDropTable
 import org.rsmod.content.drops.tables.shared.revenantArtefactDropTable
 import org.rsmod.content.drops.tables.shared.revenantBlightedDropTable
 import org.rsmod.content.drops.tables.shared.revenantCommonDropTable
@@ -40,9 +43,16 @@ constructor(private val areaChecker: AreaChecker, private val random: GameRandom
 
     override fun drops(player: Player, npc: Npc): List<DropRollItem> {
         val type = npc.visType
-        if (type.id !in REVENANTS) {
-            return emptyList()
+        if (type.id == MALEDICTUS) {
+            val dragon = checkNotNull(ServerCacheManager.getNpc(DRAGON))
+            return player.roll(maledictusArtefactDropTable) +
+                killDrops(player, npc, dragon) +
+                killDrops(player, npc, dragon)
         }
+        return if (type.id in REVENANTS) killDrops(player, npc, type) else emptyList()
+    }
+
+    private fun killDrops(player: Player, npc: Npc, type: NpcServerType): List<DropRollItem> {
         val level = type.combatLevel
         val levelRoot = sqrt(level.toDouble()).toInt()
         val odds = RevenantOdds(level)
@@ -120,6 +130,9 @@ private fun lootingBagRate(level: Int): Int =
     }
 
 private const val ETHER = "obj.wild_cave_shard"
+
+private val MALEDICTUS = "npc.wild_cave_superior".asRSCM(RSCMType.NPC)
+private val DRAGON = "npc.wild_cave_dragon".asRSCM(RSCMType.NPC)
 
 private val REVENANTS =
     listOf(

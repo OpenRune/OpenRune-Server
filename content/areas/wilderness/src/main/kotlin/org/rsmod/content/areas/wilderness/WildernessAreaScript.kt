@@ -33,7 +33,6 @@ constructor(
                 return@onPlayerLogin
             }
             if (player.isSkulled()) {
-                player.expireForinthrySurgeIfNeeded()
                 // UNVERIFIED: Full skull timer restart on relog (guess).
                 val ticks = player.skullSource?.timerTicks ?: LEGACY_SKULL_TICKS
                 if (ticks != Int.MAX_VALUE) {
@@ -51,7 +50,6 @@ constructor(
                 player.softTimer("timer.skull_timer", 10)
                 return@onPlayerSoftTimer
             }
-            player.expireForinthrySurgeIfNeeded()
             if (player.isSkulled()) {
                 player.clearSkull()
             }
