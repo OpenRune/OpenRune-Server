@@ -2,7 +2,7 @@ package org.rsmod.content.other.setup
 
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
-import org.rsmod.api.player.ironman.IronmanRestrictions
+import org.rsmod.api.player.ironman.isUltimateIronman
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.script.onCommand
@@ -15,6 +15,8 @@ class GearCommand
 @Inject
 constructor(private val protectedAccess: ProtectedAccessLauncher, private val gear: GearSwap) :
     PluginScript() {
+    private val gearSets = GearSets(AdminGearSetRow.all())
+
     override fun ScriptContext.startup() {
         onCommand("gear") {
             requiredRights = Rights.ADMINISTRATOR
@@ -26,38 +28,42 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val ge
     private fun wear(player: Player, args: List<String>) {
         val number = args.last().toIntOrNull()
         val name = (if (number == null) args else args.dropLast(1)).joinToString(" ")
-        val sets = GearSets.named(name)
+        val sets = gearSets.named(name)
         if (sets.isEmpty()) {
             player.mes("There is no gear set called '$name'. Type ::gear for the list.")
             return
         }
         val set = sets.firstOrNull { it.number == (number ?: DEFAULT_NUMBER) }
         if (set == null) {
-            player.mes("There is no set $number. ${GearSets.describe(sets)}")
+            player.mes("There is no set $number. ${gearSets.describe(sets)}")
             return
         }
-        if (IronmanRestrictions.blockUimBank(player)) return
-        protectedAccess.launch(player, busyText = "You are too busy to change your gear.") {
+        if (player.isUltimateIronman) {
+            player.mes(notReady(set, "an Ultimate Ironman can't use the bank."))
+            return
+        }
+        protectedAccess.launch(player, busyText = notReady(set, "you are too busy.")) {
             ifClose()
             player.mes(message(set, gear.wear(player, set)))
         }
     }
 
     /** Test scripts wait for these lines: every result names the set and says ready or not ready. */
-    private fun message(set: AdminGearSetRow, result: GearSwap.Result): String {
-        val name = "Gear set ${set.name} ${set.number}"
-        return when (result) {
-            GearSwap.Result.Worn -> "$name ready: ${set.label}."
-            GearSwap.Result.BankFull -> "$name not ready: your bank has no room for what you carry."
+    private fun message(set: AdminGearSetRow, result: GearSwap.Result): String =
+        when (result) {
+            GearSwap.Result.Worn -> "Gear set ${set.name} ${set.number} ready: ${set.label}."
+            GearSwap.Result.BankFull -> notReady(set, "your bank has no room for what you carry.")
             is GearSwap.Result.Unbankable ->
-                "$name not ready: ${result.obj} can't go into the bank."
+                notReady(set, "${result.obj} can't go into the bank.")
         }
-    }
+
+    private fun notReady(set: AdminGearSetRow, reason: String): String =
+        "Gear set ${set.name} ${set.number} not ready: $reason"
 
     private fun listSets(player: Player) {
-        val (bosses, styles) = GearSets.byName.partition { it.first().boss }
+        val (bosses, styles) = gearSets.byName.partition { it.first().boss }
         player.mes("Use ::gear name or ::gear name number. Without a number you get set 1.")
-        for (sets in styles) player.mes(GearSets.describe(sets))
+        for (sets in styles) player.mes(gearSets.describe(sets))
         player.mes("Bosses, with the number of sets if there is more than one:")
         val names = bosses.map { if (it.size == 1) it[0].name else "${it[0].name} (${it.size})" }
         for (line in names.chunked(BOSSES_PER_LINE)) player.mes(line.joinToString(", "))
@@ -69,16 +75,13 @@ constructor(private val protectedAccess: ProtectedAccessLauncher, private val ge
     }
 }
 
-internal object GearSets {
-    val byName: List<List<AdminGearSetRow>> by lazy {
-        AdminGearSetRow.all().groupBy { it.name }.values.map { it.sortedBy(AdminGearSetRow::number) }
-    }
+internal class GearSets(rows: List<AdminGearSetRow>) {
+    val byName: List<List<AdminGearSetRow>> =
+        rows.groupBy { it.name }.values.map { it.sortedBy(AdminGearSetRow::number) }
 
-    private val byKey: Map<String, List<AdminGearSetRow>> by lazy {
-        buildMap {
-            for (sets in byName) {
-                for (key in sets.flatMap { it.aliases } + sets[0].name) put(key.normalized(), sets)
-            }
+    private val byKey: Map<String, List<AdminGearSetRow>> = buildMap {
+        for (sets in byName) {
+            for (key in sets.flatMap { it.aliases } + sets[0].name) put(key.normalized(), sets)
         }
     }
 

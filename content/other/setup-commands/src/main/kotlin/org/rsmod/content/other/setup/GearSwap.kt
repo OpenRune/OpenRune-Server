@@ -33,6 +33,12 @@ import org.rsmod.utils.bits.withBits
 class GearSwap
 @Inject
 constructor(private val eventBus: EventBus, private val spellbooks: MagicSpellbookManager) {
+    private val chargesByObj: Map<Int, Int> =
+        AdminGearChargeRow.all().associate { row ->
+            val varobj = checkNotNull(ServerCacheManager.getVarObj(row.varobj)) { row.varobj }
+            row.obj.id to 0.withBits(varobj.bits, row.charges)
+        }
+
     /**
      * Banks everything [player] wears and carries and hands out [set] in its place. It is one
      * transaction: unless the whole of it fits, nothing moves. Runes left in the rune pouch are
@@ -164,12 +170,5 @@ constructor(private val eventBus: EventBus, private val spellbooks: MagicSpellbo
     private companion object {
         private const val POUCH_SLOTS = 4
         private const val NO_INV_SLOT = -1
-
-        private val chargesByObj: Map<Int, Int> by lazy {
-            AdminGearChargeRow.all().associate { row ->
-                val varobj = checkNotNull(ServerCacheManager.getVarObj(row.varobj)) { row.varobj }
-                row.obj.id to 0.withBits(varobj.bits, row.charges)
-            }
-        }
     }
 }

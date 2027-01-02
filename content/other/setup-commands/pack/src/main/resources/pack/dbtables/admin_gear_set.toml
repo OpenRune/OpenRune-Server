@@ -1404,6 +1404,7 @@ number = 1
 label = "Emberlight, Scorching bow and Purging staff"
 aliases = ["td", "tds", "tormenteddemons"]
 boss = true
+spellbook = 3
 worn = [
     "obj.torva_helm",
     "obj.torva_chest",
@@ -1426,13 +1427,19 @@ inv = [
     ["obj.dizanas_quiver_charged", 1],
     ["obj.zaryte_vambraces", 1],
     ["obj.purging_staff", 1],
+    ["obj.divine_rune_pouch", 1],
     ["obj.dragon_claws", 1],
     ["obj.4dosedivinecombat", 1],
     ["obj.4dosedivinerange", 1],
     ["obj.4dose2restore", 5],
     ["obj.4dosepotionofsaradomin", 2],
     ["obj.tbwt_cooked_karambwan", 2],
-    ["obj.anglerfish", 8],
+    ["obj.anglerfish", 7],
+]
+pouch = [
+    ["obj.firerune", 16000],
+    ["obj.soulrune", 16000],
+    ["obj.cosmicrune", 16000],
 ]
 
 [[dbrow.admin_gear_vardorvis_1]]

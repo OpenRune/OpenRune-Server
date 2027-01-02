@@ -78,6 +78,10 @@ internal object DamageModifier {
         }
     }
 
-    fun scale(damage: Int, percent: Int): Int =
-        (damage.toLong() * percent / NORMAL_PERCENT).coerceAtMost(MAX_HIT_DAMAGE).toInt()
+    /** A hit that did damage keeps at least 1, as npcs such as Vorkath's spawn take 0 for a miss. */
+    fun scale(damage: Int, percent: Int): Int {
+        if (damage <= 0 || percent <= 0) return 0
+        val scaled = damage.toLong() * percent / NORMAL_PERCENT
+        return scaled.coerceIn(1, MAX_HIT_DAMAGE).toInt()
+    }
 }

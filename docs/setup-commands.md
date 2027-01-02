@@ -26,6 +26,7 @@ changes.
 ## Messages to wait for in scripts
 
 - `Gear set vorkath 1 ready: ...` or `Gear set vorkath 1 not ready: ...` with the reason.
+- `There is no gear set called '...'` or `There is no set ...` after a wrong name or number.
 - `Damage modifier: 1.25.` or `Damage modifier: 1.0 (normal).`
 
 ## Rules for testing
@@ -33,8 +34,10 @@ changes.
 - Measure damage, hit chances and kill times without `::dmgmod`.
 - Play at least one whole fight without `::god` and `::dmgmod` before calling a boss tested.
 
-`::dmgmod` applies before the npc's own rules, so damage caps, shields and phases still hold. It does
-not change experience, poison or hits on players.
+`::dmgmod` applies before the npc's own rules, so damage caps, shields and phases still hold. A rule
+that sets the damage itself wins: the giant rats of Scurrius always take your max hit. A hit that did
+damage keeps at least 1 unless the modifier is `0`. Experience, poison and hits on players do not
+change.
 
 ## Adding a set
 

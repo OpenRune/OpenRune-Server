@@ -21,6 +21,8 @@ class DamageModifierTest {
         assertEquals(12, DamageModifier.scale(10, 125))
         assertEquals(120, DamageModifier.scale(40, 300))
         assertEquals(0, DamageModifier.scale(40, 0))
+        assertEquals(1, DamageModifier.scale(1, 50))
+        assertEquals(0, DamageModifier.scale(0, 50))
         assertEquals(Short.MAX_VALUE.toInt(), DamageModifier.scale(1_000, 10_000))
     }
 }
