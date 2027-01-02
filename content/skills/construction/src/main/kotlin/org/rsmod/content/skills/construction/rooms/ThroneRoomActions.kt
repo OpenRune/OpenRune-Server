@@ -102,7 +102,7 @@ constructor(
             CageChoice.Drop -> drop(lever, floor)
             CageChoice.Expel -> {
                 val caught = floors.trapped(floor)
-                moveLever(lever, pulls = 2)
+                sendOff(lever, floor, caught)
                 floors.settle(floor)
                 soundArea(worldRepo, player.coords, "synth.poh_teleport")
                 for (guest in caught) guest.strongQueue(PohPortals.EXPEL_QUEUE, 1, floor.session)
@@ -122,13 +122,24 @@ constructor(
         val destination = options.getOrNull(picked - 1) ?: return
         if (!floors.isUndecided(floor)) return
         val caught = floors.trapped(floor)
-        moveLever(lever, pulls = 2)
+        sendOff(lever, floor, caught)
         // UNVERIFIED: live opened the cage once and kept it once, an empty cage explains both
         if (caught.isEmpty()) floors.openCage(floor) else floors.settle(floor)
         soundArea(worldRepo, player.coords, "synth.poh_teleport")
         for (guest in caught) {
             guest.strongQueue(TELEPORT_QUEUE, 1, destinations.landing(guest, destination))
         }
+    }
+
+    // UNVERIFIED: live moves the lever twice or the lever and one floor tile, not why
+    private fun ProtectedAccess.sendOff(
+        lever: BoundLocInfo,
+        floor: ThroneFloor,
+        caught: List<Player>,
+    ) {
+        val tile = caught.firstNotNullOfOrNull { floors.tileUnder(floor, it) }
+        moveLever(lever, pulls = if (tile == null) 2 else 1)
+        if (tile != null) locAnim(worldRepo, tile, LEVER_ANIM)
     }
 
     private fun ProtectedAccess.release(lever: BoundLocInfo, floor: ThroneFloor) {
@@ -159,8 +170,10 @@ constructor(
         moveLever(lever, pulls)
         soundArea(worldRepo, lever.coords, "synth.trapdoor_open")
         repeat(random.of(PIT_SOUNDS)) { soundSynth(PIT_SOUND, delay = PIT_SOUND_DELAY) }
+        // UNVERIFIED: a drop from the greater cage was also recorded without any
+        val echoes = if (floor.trap == ThroneTrap.Trapdoor) 2 else 3
         for (victim in caught) {
-            repeat(PIT_SOUNDS_OF_CAUGHT) { victim.soundSynth(PIT_SOUND, delay = PIT_SOUND_DELAY) }
+            repeat(echoes) { victim.soundSynth(PIT_SOUND, delay = PIT_SOUND_DELAY) }
             victim.strongQueue(FALL_QUEUE, 1)
         }
         floors.openPit(floor)
@@ -231,7 +244,7 @@ constructor(
 
     private fun ProtectedAccess.moveLever(lever: BoundLocInfo, pulls: Int = 1) {
         anim("seq.human_pull_lever")
-        repeat(pulls) { locAnim(worldRepo, lever, "seq.poh_lever_pull") }
+        repeat(pulls) { locAnim(worldRepo, lever, LEVER_ANIM) }
     }
 
     private fun ProtectedAccess.moveChallengeLever() {
@@ -251,9 +264,9 @@ constructor(
         const val TELEPORT_QUEUE = "queue.poh_cage_teleport"
         const val FALL_TICKS = 6
         const val LANDING_TICKS = 3
+        const val LEVER_ANIM = "seq.poh_lever_pull"
         const val PIT_SOUND = "synth.pitfall2"
         const val PIT_SOUND_DELAY = 8
-        const val PIT_SOUNDS_OF_CAUGHT = 2
         val PIT_SOUNDS = 5..8
         const val NO_OUBLIETTE =
             "You must build an oubliette below your throne room for the trapdoor to function."

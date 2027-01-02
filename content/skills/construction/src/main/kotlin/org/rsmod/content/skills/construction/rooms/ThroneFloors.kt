@@ -104,7 +104,6 @@ constructor(
     fun isUndecided(floor: ThroneFloor): Boolean =
         floor.cageCorner.coords in floor.session.undecidedCages
 
-    /** The cage stays where it is, but the next pull of the lever closes it once more. */
     fun settle(floor: ThroneFloor) {
         floor.session.undecidedCages -= floor.cageCorner.coords
     }
@@ -142,6 +141,9 @@ constructor(
         val built = PohBuildingMode.getSavedFurniture(host)[room.furnitureKey(0)] ?: return null
         return FurnitureRow.getRow(built)
     }
+
+    fun tileUnder(floor: ThroneFloor, player: Player): LocInfo? =
+        floor.tiles.firstOrNull { it.coords == player.coords }
 
     fun trapped(floor: ThroneFloor): List<Player> =
         floor.session.occupants

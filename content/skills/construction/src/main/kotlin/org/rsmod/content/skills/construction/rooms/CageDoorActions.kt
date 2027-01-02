@@ -28,7 +28,12 @@ constructor(
 
     override fun ScriptContext.startup() {
         for (door in ConstructionCageDoorRow.all()) {
-            onOpLoc1(door.closed) { if (isInside(it.loc)) mes("The door is locked.") }
+            onOpLoc1(door.closed) {
+                if (isInside(it.loc)) {
+                    stepToDoor(it.loc)
+                    mes("The door is locked.")
+                }
+            }
             onOpLoc2(door.closed) {
                 if (isInside(it.loc)) {
                     stepToDoor(it.loc)
@@ -50,7 +55,6 @@ constructor(
         return false
     }
 
-    // UNVERIFIED: every captured attempt is made from the door's own tile
     private suspend fun ProtectedAccess.stepToDoor(door: BoundLocInfo) {
         if (coords != door.coords) forcedWalk(door.coords, crossTiles = 1)
     }
