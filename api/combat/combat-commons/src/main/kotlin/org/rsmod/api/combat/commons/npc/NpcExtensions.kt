@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import dev.openrune.types.NpcMode
 import kotlin.math.max
+import org.rsmod.api.combat.commons.types.MeleeAttackType
 import org.rsmod.api.config.constants
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.npc.apNpc2
@@ -138,6 +139,15 @@ public fun Npc.combatPlayDefendSpot(ammo: ItemServerType?, clientDelay: Int) {
 }
 
 public fun Npc.attackRate(): Int = visType.param(params.attackrate)
+
+public fun Npc.meleeAttackType(): MeleeAttackType {
+    val category = visType.paramOrNull(params.npc_attack_type) ?: return MeleeAttackType.Crush
+    return when {
+        category.isType("category.attacktype_stab") -> MeleeAttackType.Stab
+        category.isType("category.attacktype_slash") -> MeleeAttackType.Slash
+        else -> MeleeAttackType.Crush
+    }
+}
 
 public fun Npc.aggressionRange(): Int = visType.maxRange + attackRange
 
