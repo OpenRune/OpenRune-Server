@@ -19,6 +19,7 @@ public class StandardNpcHitModifier @Inject constructor(private val eventBus: Ev
     }
 
     private fun Npc.publishEvent(hit: HitBuilder) {
+        eventBus.publishIfHeard { NpcHitEvents.Incoming(this, hit) }
         val event = NpcHitEvents.Modify(this, hit)
         eventBus.publish(event)
     }

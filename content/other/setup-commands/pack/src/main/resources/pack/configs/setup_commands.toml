@@ -1,0 +1,16 @@
+[[varp]]
+id = "varp.admin_setup"
+scope = "Temp"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.admin_damage_modified"
+varp = "varp.admin_setup"
+startBit = 0
+endBit = 0
+
+[[varbit]]
+id = "varbit.admin_damage_percent"
+varp = "varp.admin_setup"
+startBit = 1
+endBit = 14

@@ -1,0 +1,32 @@
+[[dbtable.admin_gear_charge]]
+isServerOnly = true
+
+[columns]
+obj = "OBJ"
+varobj = "STRING"
+charges = "INT"
+
+[[dbrow.admin_gear_charge_tumekens_shadow]]
+obj = "obj.tumekens_shadow"
+varobj = "varobj.tumeken_charges"
+charges = 20000
+
+[[dbrow.admin_gear_charge_sanguinesti_staff]]
+obj = "obj.sanguinesti_staff"
+varobj = "varobj.tumeken_charges"
+charges = 20000
+
+[[dbrow.admin_gear_charge_toxic_tots_charged]]
+obj = "obj.toxic_tots_charged"
+varobj = "varobj.charges_16383"
+charges = 2500
+
+[[dbrow.admin_gear_charge_eye_of_ayak]]
+obj = "obj.eye_of_ayak"
+varobj = "varobj.charges_65535"
+charges = 50000
+
+[[dbrow.admin_gear_charge_venator_bow]]
+obj = "obj.venator_bow"
+varobj = "varobj.venator_bow_charges"
+charges = 50000

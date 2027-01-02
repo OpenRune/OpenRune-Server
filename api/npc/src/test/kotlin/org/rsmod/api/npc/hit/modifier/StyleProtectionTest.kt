@@ -11,6 +11,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
+import org.rsmod.api.npc.events.NpcHitEvents
 import org.rsmod.api.npc.hit.InternalNpcHits
 import org.rsmod.api.npc.hit.visHitmark
 import org.rsmod.api.player.events.AttackKind
@@ -116,6 +117,19 @@ class StyleProtectionTest {
 
         events.finishAttackRecord(player)
         assertEquals(0, builderFrom(player).penetration)
+    }
+
+    @Test
+    fun `listeners to incoming hits change the damage before protection takes its share`() {
+        val events = EventBus()
+        events.subscribeUnbound(NpcHitEvents.Incoming::class.java) { hit.damage *= 3 }
+        npc.vars["varn.protect_melee"] = 50
+
+        val builder = builderFrom(player())
+        with(StandardNpcHitModifier(events)) { builder.modify(npc) }
+
+        assertEquals(30, builder.damage)
+        assertEquals(30, builder.build().damage)
     }
 
     private fun hit(type: HitType, damage: Int, penetration: Int = 0): Int {
