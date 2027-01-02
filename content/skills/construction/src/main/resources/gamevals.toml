@@ -34,6 +34,12 @@ poh_servant_money_bag = 60200
 poh_costumes_treasure_tier = 54802
 poh_costumes_shown = 54803
 poh_dummy_unlocks = 54804
+poh_books_found_1 = 54808
+poh_books_found_2 = 54809
+poh_books_found_3 = 54810
+poh_books_found_4 = 54811
+poh_books_found_5 = 54812
+poh_books_found_6 = 54813
 
 [gamevals.varbit]
 poh_dummy_wilderness_unlocked = 54807
@@ -83,6 +89,7 @@ poh_menagerie_pethouse_limits = 54803
 poh_house_sizes = 54805
 poh_bookcase_books =5210
 poh_bookcase_book_titles =5211
+poh_bookcase_book_names = 236
 poh_house_locations =252
 costume_armour_case = 3290
 costume_magic_wardrobe = 3289

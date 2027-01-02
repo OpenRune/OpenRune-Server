@@ -2,6 +2,9 @@ package org.rsmod.content.travel.teleports
 
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
+import jakarta.inject.Inject
+import org.rsmod.api.player.midiJingle
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
@@ -26,7 +29,7 @@ import org.rsmod.plugin.scripts.ScriptContext
  * where it is used from and where it lands. The rows of the op that start near the player are the
  * choices; one choice sails straight away, several open a list.
  */
-class BoatRouteScript : PluginScript() {
+class BoatRouteScript @Inject constructor(private val music: MusicPlayer) : PluginScript() {
     override fun ScriptContext.startup() {
         val byTarget = TeleportRouteRow.all().groupBy { it.target() to it.op }
         for ((key, routes) in byTarget) {
@@ -90,7 +93,8 @@ class BoatRouteScript : PluginScript() {
         ifClose()
         actionDelay = mapClock + VOYAGE_TICKS + DECK_TICKS
         player.afterInventoryUpdates {
-            midiJingle(VOYAGE_JINGLE)
+            midiSong("midi.silence")
+            player.midiJingle(VOYAGE_JINGLE, lengthMillis = VOYAGE_JINGLE_MILLIS)
             fadeOverlay(0, 255, 0, 0, FADE_CYCLES)
              clearHealthHud()
         }
@@ -100,6 +104,7 @@ class BoatRouteScript : PluginScript() {
         delay(DECK_TICKS)
         fadeOverlay(0, 0, 0, 255, FADE_CYCLES)
         clearHealthHud()
+        music.resume(player)
         closeFadeOverlay(cycles = 2)
     }
 
@@ -166,6 +171,7 @@ class BoatRouteScript : PluginScript() {
         private const val CANCEL = "Cancel"
         private const val DEPART_MESSAGE = "You set off across the water."
         private const val VOYAGE_JINGLE = "jingle.sailing_journey_short"
+        private const val VOYAGE_JINGLE_MILLIS = 4_500
         private const val VOYAGE_TICKS = 3
         private const val DECK_TICKS = 2
         private const val FADE_CYCLES = 50

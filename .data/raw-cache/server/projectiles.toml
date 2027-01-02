@@ -403,6 +403,7 @@ angle = 15
 lengthAdjustment = 5
 progress = 11
 stepMultiplier = 5
+originDistance = true
 
 [[projectile]]
 isServerOnly = true
@@ -414,6 +415,7 @@ angle = 15
 lengthAdjustment = 20
 progress = 11
 stepMultiplier = 5
+originDistance = true
 
 [[projectile]]
 isServerOnly = true
@@ -620,9 +622,10 @@ startHeight = 150
 endHeight = 64
 delay = 30
 angle = 0
-lengthAdjustment = 22
+lengthAdjustment = 16
 progress = 150
 stepMultiplier = 3
+originDistance = true
 
 [[projectile]]
 isServerOnly = true

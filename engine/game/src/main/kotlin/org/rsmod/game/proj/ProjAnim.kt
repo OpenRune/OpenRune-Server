@@ -63,6 +63,10 @@ public data class ProjAnim(
         private val Npc.projAnimSlot: Int
             get() = slotId + 1
 
+        /** Live rounds the centre of an even-sized npc down, towards its south-west tile. */
+        private val Npc.projAnimStart: CoordGrid
+            get() = coords.translate((size - 1) / 2, (size - 1) / 2)
+
         public fun calculateEndTime(type: ProjAnimType, distance: Int): Int {
             val endTime = type.delay + type.lengthAdjustment + (type.stepMultiplier * distance)
             return maxOf(endTime, type.minEndTime)
@@ -81,13 +85,16 @@ public data class ProjAnim(
             source: PathingEntity,
             target: CoordGrid,
             type: ProjAnimType,
-        ): Int = calculateEndTime(type, source.distanceTo(target))
+        ): Int = calculateEndTime(source.flightBounds(type), target, type)
 
         private fun calculateEndTime(
             source: PathingEntity,
             target: PathingEntity,
             type: ProjAnimType,
-        ): Int = calculateEndTime(type, source.distanceTo(target))
+        ): Int = calculateEndTime(source.flightBounds(type), target, type)
+
+        private fun PathingEntity.flightBounds(type: ProjAnimType): Bounds =
+            if (type.originDistance) Bounds(coords) else bounds()
 
         public fun fromBoundsToCoord(
             source: Bounds,
@@ -180,7 +187,7 @@ public data class ProjAnim(
                 progress = type.progress,
                 sourceIndex = source.projAnimSlot,
                 targetIndex = noSourceSlot,
-                startCoord = source.coords,
+                startCoord = source.projAnimStart,
                 endCoord = target,
                 roundImpactUp = type.roundImpactUp,
             )
@@ -201,7 +208,7 @@ public data class ProjAnim(
                 progress = type.progress,
                 sourceIndex = source.projAnimSlot,
                 targetIndex = target.projAnimSlot,
-                startCoord = source.coords,
+                startCoord = source.projAnimStart,
                 endCoord = target.coords,
                 roundImpactUp = type.roundImpactUp,
             )
@@ -222,7 +229,7 @@ public data class ProjAnim(
                 progress = type.progress,
                 sourceIndex = source.projAnimSlot,
                 targetIndex = target.projAnimSlot,
-                startCoord = source.coords,
+                startCoord = source.projAnimStart,
                 endCoord = target.coords,
                 roundImpactUp = type.roundImpactUp,
             )

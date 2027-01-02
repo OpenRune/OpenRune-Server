@@ -12,6 +12,7 @@ import org.rsmod.api.bosses.spec.*
 import org.rsmod.api.bosses.spec.HitType as BossHitType
 import org.rsmod.api.combat.commons.CombatEffects
 import org.rsmod.api.combat.commons.DragonfireProtection
+import org.rsmod.api.combat.commons.npc.meleeAttackType
 import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
 import org.rsmod.api.combat.commons.player.finishNpcHit
 import org.rsmod.api.combat.commons.player.queueCombatRetaliate
@@ -517,13 +518,12 @@ class EffectInterpreter internal constructor(
     }
 
     private fun buildProjAnim(
-        proj: Effect.Projectile,
         type: ProjAnimType,
         spotanim: Int,
         player: Player?,
+        from: CoordGrid?,
         dest: CoordGrid,
     ): ProjAnim {
-        val from = proj.from?.let(::resolveTile)
         if (from == null) {
             return if (player != null) {
                 ProjAnim.fromNpcToPlayer(npc, player, spotanim, type)
@@ -546,12 +546,17 @@ class EffectInterpreter internal constructor(
         )
     }
 
-    private fun shapeFlight(anim: ProjAnim, type: ProjAnimType, cfg: ProjectileConfig?): ProjAnim {
+    private fun shapeFlight(
+        anim: ProjAnim,
+        type: ProjAnimType,
+        cfg: ProjectileConfig?,
+        origin: CoordGrid,
+    ): ProjAnim {
         if (cfg == null) return anim
         var end = anim.endTime
         if (cfg.originDistance) {
-            val dx = abs(anim.startCoord.x - anim.endCoord.x)
-            val dz = abs(anim.startCoord.z - anim.endCoord.z)
+            val dx = abs(origin.x - anim.endCoord.x)
+            val dz = abs(origin.z - anim.endCoord.z)
             end = ProjAnim.calculateEndTime(type, maxOf(dx, dz))
         }
         end = maxOf(end, cfg.minFlight)
@@ -567,8 +572,9 @@ class EffectInterpreter internal constructor(
         proj.launch?.let { npc.spotanim(it) }
 
         val spotanimId = proj.spotanim.asRSCM(RSCMType.SPOTANIM)
-        val projAnim =
-            shapeFlight(buildProjAnim(proj, type, spotanimId, player, destCoord), type, proj.config)
+        val from = proj.from?.let(::resolveTile)
+        val anim = buildProjAnim(type, spotanimId, player, from, destCoord)
+        val projAnim = shapeFlight(anim, type, proj.config, origin = from ?: npc.coords)
         deps.worldRepo.projAnim(projAnim)
         proj.launchSound?.let { run(access, it) }
         val ticks = impactTicks(projAnim, proj.impactRounding)
@@ -1168,7 +1174,8 @@ class EffectInterpreter internal constructor(
                 BossHitType.DragonfireKing,
                 BossHitType.DragonfireKingSpecial,
                 BossHitType.WyvernIce -> deps.maxHit.getMagicMaxHit(npc, t)
-                BossHitType.Melee,
+                BossHitType.Melee ->
+                    deps.maxHit.getMeleeMaxHit(npc, t, expr.meleeAttackType ?: npc.meleeAttackType())
                 BossHitType.Typeless -> deps.maxHit.getMeleeMaxHit(npc, t, expr.meleeAttackType)
             }
         val scaled = if (expr.scale == 1.0) raw else (raw * expr.scale).toInt()
@@ -1252,7 +1259,8 @@ class EffectInterpreter internal constructor(
         meleeAttackType: MeleeAttackType? = null,
     ): Boolean =
         when (hitType) {
-            BossHitType.Melee -> deps.accuracy.rollMeleeAccuracy(npc, t, meleeAttackType, deps.random)
+            BossHitType.Melee ->
+                deps.accuracy.rollMeleeAccuracy(npc, t, meleeAttackType ?: npc.meleeAttackType(), deps.random)
             BossHitType.Ranged -> deps.accuracy.rollRangedAccuracy(npc, t, deps.random)
             BossHitType.Magic,
             BossHitType.Dragonfire,

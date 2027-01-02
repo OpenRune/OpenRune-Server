@@ -253,10 +253,7 @@ object SlayerTaskManager {
 
     private data class AwardedPoints(val points: Int, val total: Int, val maxed: Boolean)
 
-    fun isTaskNpc(npc: Npc, taskKey: Int): Boolean = isTaskNpcType(npc.visType, taskKey)
-
-    fun isTaskNpcType(type: NpcServerType, taskKey: Int): Boolean =
-        SlayerTaskCredit.counts(type, taskKey)
+    fun isTaskNpc(npc: Npc, taskKey: Int): Boolean = SlayerTaskCredit.counts(npc, taskKey)
 
     /** The Jad challenge covers the whole cave, but only TzTok-Jad completes it. */
     fun countsAsTaskKill(npc: Npc, taskKey: Int): Boolean =

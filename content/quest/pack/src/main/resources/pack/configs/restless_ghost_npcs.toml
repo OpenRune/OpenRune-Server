@@ -12,6 +12,7 @@ id = "npc.skull_skeleton"
 inherit = "npc.skull_skeleton"
 huntRange = 5
 [npc.params]
+"param.undead" = 1
 "param.attack_anim" = "seq.skeleton_update_attack_weapon"
 "param.npc_attack_type" = "category.attacktype_slash"
 "param.attack_sound" = "synth.skeleton_attack"
