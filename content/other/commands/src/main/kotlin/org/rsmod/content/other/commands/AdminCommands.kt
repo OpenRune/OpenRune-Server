@@ -32,8 +32,6 @@ import org.rsmod.api.mechanics.toxins.impl.PlayerVenom
 import org.rsmod.api.player.cheat.adminGodMode
 import org.rsmod.api.player.cheat.adminMaxHit
 import org.rsmod.api.player.debug.componentClickDebug
-import org.rsmod.api.player.events.AttackKind
-import org.rsmod.api.player.events.PlayerAttackEvents
 import org.rsmod.api.player.events.PlayerHitpointsChangedEvent
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.ironman.PlayerGamemode
@@ -62,12 +60,13 @@ import org.rsmod.api.registry.region.RegionRegistry
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
-import org.rsmod.api.script.onPlayerAttackResult
+import org.rsmod.api.script.onPlayerAttackPrepare
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.spells.autocast.MagicSpellbookManager
 import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.api.utils.format.levenshteinSimilarity
 import org.rsmod.api.utils.system.SafeServiceExit
+import org.rsmod.content.skills.magic.arceuus.cureCorruption
 import org.rsmod.game.GameUpdate
 import org.rsmod.game.cheat.Cheat
 import org.rsmod.game.entity.Npc
@@ -129,7 +128,12 @@ constructor(
     private var Player.invincible by boolVarp("varp.admin_invincible")
 
     override fun ScriptContext.startup() {
-        onPlayerAttackResult { overrideAttackDelay() }
+        onPlayerAttackPrepare {
+            val ticks = player.attackSpeedOverride
+            if (ticks > 0) {
+                fixedCycles = ticks
+            }
+        }
         onPlayerSoftTimer(INVINCIBLE_TIMER) { player.restoreInvincible() }
         onEvent<PlayerHitpointsChangedEvent> {
             if (player.invincible) {
@@ -385,7 +389,8 @@ constructor(
             UpdateRun.energy(player, player.runEnergy)
             player.specialAttackEnergy = constants.sa_max_energy
             player.cureAilments()
-            player.mes("Combat stats, run and special energy restored, and all ailments cured.")
+            player.mes("Combat stats, run and special energy restored.")
+            player.mes("Cured poison, venom, disease, bleed, burns, corruption and freezes.")
         }
 
     private fun invincible(cheat: Cheat) =
@@ -423,6 +428,7 @@ constructor(
         PlayerDisease.clear(this)
         PlayerBleed.clear(this)
         burn.clear(this)
+        cureCorruption()
         if (isFrozen) {
             CombatEffects.unfreeze(this)
         }
@@ -433,13 +439,6 @@ constructor(
             player.adminMaxHit = !player.adminMaxHit
             player.mes("Max hit ${if (player.adminMaxHit) "enabled" else "disabled"}.")
         }
-
-    private fun PlayerAttackEvents.AttackResult.overrideAttackDelay() {
-        val ticks = player.attackSpeedOverride
-        if (ticks > 0 && kind != AttackKind.Instant) {
-            player.actionDelay += ticks - cycles
-        }
-    }
 
     private fun attackSpeed(cheat: Cheat) =
         with(cheat) {

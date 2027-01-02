@@ -165,6 +165,11 @@ internal fun Player.clearCorruption() {
     corruptionFast = false
 }
 
+public fun Player.cureCorruption() {
+    clearCorruption()
+    clearTimer(Corruption.TIMER)
+}
+
 public class CorruptionStrike
 internal constructor(internal val baseDrain: Int, internal val marked: Boolean) {
     public val steps: Int = Corruption.DRAIN_STEPS

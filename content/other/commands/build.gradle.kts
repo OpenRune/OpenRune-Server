@@ -17,5 +17,6 @@ dependencies {
 
     implementation(projects.api.utils.utilsFormat)
     implementation(projects.api.utils.utilsSystem)
+    implementation(projects.content.skills.magic.arceuusSpells)
     implementation(projects.engine.utilsBits)
 }
