@@ -50,6 +50,10 @@ public fun ScriptContext.onDialogInput(action: DialogInput.() -> Unit): Unit = o
 public fun ScriptContext.onPlayerLogout(action: SessionStateEvent.Logout.() -> Unit): Unit =
     onEvent(action)
 
+public fun ScriptContext.onPlayerLogoutRequest(
+    action: SessionStateEvent.LogoutRequest.() -> Unit
+): Unit = onEvent(action)
+
 public fun ScriptContext.onWorldTypeChanged(action: WorldTypeChangedEvent.() -> Unit): Unit =
     onEvent(action)
 

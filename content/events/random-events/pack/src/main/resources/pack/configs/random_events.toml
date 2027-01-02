@@ -2,3 +2,306 @@
 id = "varp.random_event_due"
 scope = "Perm"
 transmit = "Never"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_dwarf_rewards"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.beer" = 1
+"obj.kebab" = 1
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_rick_rewards"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.coins" = 8
+"obj.kebab" = 2
+"obj.spinach_roll" = 2
+"obj.uncut_sapphire" = 3
+"obj.uncut_emerald" = 2
+"obj.uncut_ruby" = 2
+"obj.uncut_diamond" = 1
+"obj.cosmic_talisman" = 1
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_jekyll_potions"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.4dose2restore" = 1
+"obj.4dose2energy" = 1
+"obj.4dose2defense" = 1
+"obj.4dose2attack" = 1
+"obj.4doseantipoison" = 1
+"obj.2dose1strength" = 1
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_old_man_gifts"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.lobster" = 3
+"obj.swordfish" = 3
+"obj.uncut_sapphire" = 2
+"obj.uncut_emerald" = 2
+"obj.cosmic_talisman" = 1
+
+[[varp]]
+id = "varp.random_event_return"
+scope = "Perm"
+transmit = "Never"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_room_tiles"
+keyType = "INT"
+valueType = "COORDGRID"
+
+[enum.values]
+10 = 39850624
+11 = 40374956
+12 = 40424111
+13 = 40325804
+14 = 40358577
+15 = 40440490
+16 = 40407731
+30 = 51385024
+31 = 51827409
+32 = 51827415
+50 = 31462272
+51 = 31593355
+52 = 31609739
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_outfit_pieces"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.drill_top" = 21
+"obj.drill_helm" = 22
+"obj.drill_bottoms" = 23
+"obj.macro_digger_shirt" = 41
+"obj.macro_digger_legs" = 42
+"obj.macro_digger_mask" = 43
+"obj.macro_digger_gloves" = 44
+"obj.macro_digger_boots" = 45
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_drill_exercise_orders"
+keyType = "INT"
+valueType = "STRING"
+
+[enum.values]
+1 = "Get yourself over there and jog on that mat, private!"
+2 = "Get on that mat and give me sit ups, private!"
+3 = "Drop and give me push ups on that mat, private!"
+4 = "I want to see you on that mat doing star jumps, private!"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_drill_exercise_hints"
+keyType = "INT"
+valueType = "STRING"
+
+[enum.values]
+1 = "Go to this mat and jog on the spot!"
+2 = "Go to this mat and do some sit ups!"
+3 = "Go to this mat and do some push ups!"
+4 = "Go to this mat and do some star jumps!"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_drill_exercise_signs"
+keyType = "INT"
+valueType = "OBJ"
+
+[enum.values]
+1 = "obj.hk_running_sign"
+2 = "obj.hk_situp_sign"
+3 = "obj.hk_pushup_sign"
+4 = "obj.hk_starjump_sign"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_drill_exercise_anims"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+1 = "seq.run_on_spot"
+2 = "seq.situps_5"
+3 = "seq.pushups_5"
+4 = "seq.starjump_5"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_drill_exercise_posts"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+1 = "loc.barrack_mat_post_runspot"
+2 = "loc.barrack_mat_post_situps"
+3 = "loc.barrack_mat_post_pushups"
+4 = "loc.barrack_mat_post_starjumps"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_grave_professions"
+keyType = "INT"
+valueType = "STRING"
+
+[enum.values]
+1 = "cook"
+2 = "farmer"
+3 = "lumberjack"
+4 = "miner"
+5 = "potter"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_coffin_items"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.macro_digger_bowl_empty" = 1
+"obj.macro_digger_cake" = 1
+"obj.macro_digger_chefshat" = 1
+"obj.macro_digger_kebab" = 1
+"obj.macro_digger_dibber" = 2
+"obj.macro_digger_plant_pot_empty" = 2
+"obj.macro_digger_potato_seeded" = 2
+"obj.macro_digger_secateurs" = 2
+"obj.macro_digger_hatchet" = 3
+"obj.macro_digger_woodlogs" = 3
+"obj.macro_digger_pick_axe" = 4
+"obj.macro_digger_nuggets" = 4
+"obj.macro_digger_pot_empty" = 5
+
+[[varp]]
+id = "varp.random_event_room_origin"
+scope = "Perm"
+transmit = "Never"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_quiz_models"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+8829 = 1
+8830 = 1
+8836 = 2
+8828 = 2
+8833 = 3
+8832 = 3
+8835 = 4
+8837 = 4
+8834 = 5
+8831 = 5
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_quiz_zooms"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+8829 = 800
+8830 = 800
+8836 = 600
+8828 = 700
+8833 = 400
+8832 = 900
+8835 = 500
+8837 = 1000
+8834 = 400
+8831 = 350
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_pillory_lock_models"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+1 = 13382
+2 = 13390
+3 = 13394
+4 = 13393
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_pillory_key_models"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+1 = 13396
+2 = 4141
+3 = 13395
+4 = 11032
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_pillory_cages"
+keyType = "INT"
+valueType = "COORDGRID"
+
+[enum.values]
+1 = 42699809
+2 = 43961761
+3 = 52890959
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_beekeeper_outfit"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.beekeeper_hat" = 1
+"obj.beekeeper_top" = 1
+"obj.beekeeper_legs" = 1
+"obj.beekeeper_gloves" = 1
+"obj.beekeeper_boots" = 1
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_room_gifts"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.coins" = 8
+"obj.uncut_sapphire" = 3
+"obj.uncut_emerald" = 2
+"obj.uncut_ruby" = 2
+"obj.uncut_diamond" = 1
+"obj.cosmic_talisman" = 1
+"obj.keyhalf1" = 1
+"obj.keyhalf2" = 1
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_mystery_box"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.baguette" = 1

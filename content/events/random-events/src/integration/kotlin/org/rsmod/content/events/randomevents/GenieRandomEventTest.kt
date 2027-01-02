@@ -83,7 +83,7 @@ class GenieRandomEventTest {
         }
 
     private fun GameTestScope.talkToGenie(deps: Deps): Npc {
-        deps.cheats.execute(player, "randomevent", emptyList())
+        deps.cheats.execute(player, "randomevent", listOf("genie"))
         advance(ticks = 3)
         val genie =
             checkNotNull(
@@ -97,7 +97,7 @@ class GenieRandomEventTest {
     }
 
     private fun GameTestState.runGenieTest(body: GameTestScope.(Deps) -> Unit) =
-        runInjectedGameTest(Deps::class, null, GenieRandomEvent::class) { deps ->
+        runInjectedGameTest(Deps::class, null, RandomEvents::class, GenieRandomEvent::class) { deps ->
             player.placeAt(START)
             for (x in -1..1) {
                 for (z in -1..1) {

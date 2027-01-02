@@ -1,0 +1,25 @@
+[gamevals.varp]
+random_event_return = 64715
+random_event_room_origin = 65421
+
+[gamevals.enum]
+random_event_room_tiles = 64730
+random_event_outfit_pieces = 64731
+random_event_drill_exercise_orders = 64734
+random_event_drill_exercise_anims = 64735
+random_event_drill_exercise_posts = 64736
+random_event_drill_exercise_hints = 64750
+random_event_drill_exercise_signs = 64757
+random_event_grave_professions = 64737
+random_event_coffin_items = 64738
+random_event_quiz_models = 64753
+random_event_quiz_zooms = 64754
+random_event_pillory_lock_models = 64755
+random_event_pillory_key_models = 64756
+random_event_pillory_cages = 64744
+random_event_beekeeper_outfit = 64745
+random_event_room_gifts = 64747
+random_event_mystery_box = 64749
+
+[gamevals.timer]
+random_event_room = 64915

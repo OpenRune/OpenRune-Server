@@ -9,3 +9,16 @@ random_event_genie = 434
 
 [gamevals.varp]
 random_event_due = 65468
+
+[gamevals.enum]
+random_event_dwarf_rewards = 64722
+random_event_rick_rewards = 64723
+random_event_jekyll_potions = 64724
+random_event_old_man_gifts = 64725
+
+[gamevals.models]
+macro_digger_stonecook = 13404
+macro_digger_stonespade = 13402
+macro_digger_stoneaxe = 13399
+macro_digger_stonemine = 16035
+macro_digger_stonevase = 13403
