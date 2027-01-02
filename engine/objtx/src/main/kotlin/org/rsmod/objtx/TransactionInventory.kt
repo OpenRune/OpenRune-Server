@@ -4,12 +4,18 @@ import java.util.BitSet
 
 public class TransactionInventory<T>(
     public val stackType: StackType,
-    public val output: Array<T?>,
+    output: Array<T?>,
     public val image: Array<TransactionObj?>,
     public val placeholders: Boolean = false,
     public val modifiedSlots: BitSet? = null,
     public val source: Any? = null,
 ) {
+    private val outputSlots: Array<T?> = output
+
+    public fun outputAt(slot: Int): T? = outputSlots[slot]
+
+    internal fun liveOutput(): Array<T?> = outputSlots
+
     internal val stackAll: Boolean
         get() = stackType == AlwaysStack
 

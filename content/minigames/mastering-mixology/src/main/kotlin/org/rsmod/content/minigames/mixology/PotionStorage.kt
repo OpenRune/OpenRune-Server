@@ -49,10 +49,7 @@ internal class PotionStore(val potions: List<PotionStoreEntry>) : VirtualStorage
 
     override fun snapshot(player: Player): Map<Int, Int> {
         val totals = LinkedHashMap<Int, Int>()
-        val vials = player.storedVials()
-        if (vials > 0) {
-            totals[vial] = vials
-        }
+        var occupiedVials = 0
         for (potion in potions) {
             val doses = player.storedDoses(potion)
             if (doses <= 0) {
@@ -61,6 +58,7 @@ internal class PotionStore(val potions: List<PotionStoreEntry>) : VirtualStorage
             val size = player.vialSize(potion)
             val full = doses / size
             val remainder = doses % size
+            occupiedVials += full + if (remainder > 0) 1 else 0
             if (full > 0) {
                 val obj = potion.obj(size)
                 totals[obj] = (totals[obj] ?: 0) + full
@@ -69,6 +67,10 @@ internal class PotionStore(val potions: List<PotionStoreEntry>) : VirtualStorage
                 val obj = potion.obj(remainder)
                 totals[obj] = (totals[obj] ?: 0) + 1
             }
+        }
+        val emptyVials = (player.storedVials() - occupiedVials).coerceAtLeast(0)
+        if (emptyVials > 0) {
+            totals[vial] = emptyVials
         }
         return totals
     }

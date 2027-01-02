@@ -6,7 +6,6 @@ import org.rsmod.game.entity.player.PlayerEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.objtx.TransactionInventory
-import org.rsmod.objtx.TransactionObj
 
 public data class InvVarsDelta(
     val inv: Inventory,
@@ -55,20 +54,19 @@ internal fun varsDeltas(
         if (inv.type.dummyInv) continue
         val player = inv.owner ?: continue
         val deltas = result.getOrPut(player) { ArrayList() }
-        deltas += invVarsChanges(inv, transactionInv.output, transactionInv.image)
+        deltas += invVarsChanges(inv, transactionInv)
     }
     return result
 }
 
 internal fun invVarsChanges(
     inventory: Inventory,
-    before: Array<InvObj?>,
-    after: Array<TransactionObj?>,
+    transactionInv: TransactionInventory<InvObj>,
 ): List<InvVarsDelta> {
     val deltas = ArrayList<InvVarsDelta>()
-    for (slot in before.indices) {
-        val old = before[slot] ?: continue
-        val new = after[slot] ?: continue
+    for (slot in transactionInv.image.indices) {
+        val old = transactionInv.outputAt(slot) ?: continue
+        val new = transactionInv.image[slot] ?: continue
         if (old.id != new.id || old.count != new.count || old.vars == new.vars) {
             continue
         }

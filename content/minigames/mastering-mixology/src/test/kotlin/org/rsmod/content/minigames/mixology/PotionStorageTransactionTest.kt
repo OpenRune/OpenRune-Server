@@ -10,10 +10,12 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.api.inv.storage.VirtualStorageMutationListener
+import org.rsmod.api.inv.storage.VirtualStorageTracking
+import org.rsmod.api.invtx.set
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
-import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -214,9 +216,48 @@ class PotionStorageTransactionTest : MixologyTransactionTestBase() {
         player.depositAll(AGILITY_4)
         player.depositAll(AGILITY_2)
         assertEquals(
-            mapOf(id(AGILITY_4) to 1, id(AGILITY_2) to 1, store.vial to 2),
+            mapOf(id(AGILITY_4) to 1, id(AGILITY_2) to 1),
             store.snapshot(player),
         )
+    }
+
+    @Test
+    fun `snapshot counts leftover empty vials once`() {
+        val player = newPlayer()
+        player.inv.set(0, InvObj(PotionStore.VIAL, 1))
+        player.inv.set(1, InvObj(PotionStore.VIAL, 1))
+        player.inv.set(2, InvObj(AGILITY_4, 1))
+        player.depositAll(PotionStore.VIAL)
+        player.depositAll(AGILITY_4)
+        assertEquals(
+            mapOf(id(AGILITY_4) to 1, store.vial to 2),
+            store.snapshot(player),
+        )
+    }
+
+    @Test
+    fun `deposit and withdrawal emit one stored potion each`() {
+        val player = newPlayer()
+        player.characterId = 11
+        val moves = ArrayList<Pair<Int, Int>>()
+        val previous = VirtualStorageTracking.listener
+        VirtualStorageTracking.listener =
+            VirtualStorageMutationListener { _, _, itemId, delta, _ ->
+                moves += itemId to delta
+            }
+        try {
+            VirtualStorageTracking.register(store)
+            VirtualStorageTracking.capture(player)
+            player.inv.set(0, InvObj(AGILITY_4, 1))
+            player.depositAll(AGILITY_4)
+            assertEquals(listOf(id(AGILITY_4) to 1), moves.toList())
+            moves.clear()
+            assertEquals(WithdrawResult.Withdrawn, player.withdrawPotion(store, agility, 1))
+            assertEquals(listOf(id(AGILITY_4) to -1), moves.toList())
+        } finally {
+            VirtualStorageTracking.listener = previous
+            VirtualStorageTracking.forget(player.characterId)
+        }
     }
 
     @Test

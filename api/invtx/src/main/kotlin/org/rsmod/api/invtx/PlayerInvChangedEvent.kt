@@ -9,7 +9,6 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.InventoryMutationObserverHolder
 import org.rsmod.objtx.TransactionInventory
-import org.rsmod.objtx.TransactionObj
 
 public data class InvDelta(val inv: Inventory, val obj: Int, val delta: Int)
 
@@ -136,7 +135,7 @@ private fun quantityDeltas(
         val inv = transactionInv.source as? Inventory ?: continue
         if (inv.type.dummyInv) continue
         val player = inv.owner ?: continue
-        val totals = invDeltas(transactionInv.output, transactionInv.image)
+        val totals = invDeltas(transactionInv)
         val deltas = result.getOrPut(player) { ArrayList() }
         for (entry in totals.int2LongEntrySet()) {
             val delta = entry.longValue.coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
@@ -147,11 +146,11 @@ private fun quantityDeltas(
 }
 
 /** Net change per obj id between a live inventory and its pending transaction image. */
-internal fun invDeltas(before: Array<InvObj?>, after: Array<TransactionObj?>): Int2LongOpenHashMap {
+internal fun invDeltas(transactionInv: TransactionInventory<InvObj>): Int2LongOpenHashMap {
     val totals = Int2LongOpenHashMap()
-    for (slot in before.indices) {
-        val old = before[slot]
-        val new = after[slot]
+    for (slot in transactionInv.image.indices) {
+        val old = transactionInv.outputAt(slot)
+        val new = transactionInv.image[slot]
         if (old?.id == new?.id && old?.count == new?.count) {
             continue
         }

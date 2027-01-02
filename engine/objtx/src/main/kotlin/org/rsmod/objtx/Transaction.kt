@@ -92,7 +92,7 @@ public class Transaction<T>(
     }
 
     public fun register(inventory: TransactionInventory<T>): TransactionInventory<T> {
-        val contains = inventories.any { it.output === inventory.output }
+        val contains = inventories.any { it.liveOutput() === inventory.liveOutput() }
         check(!contains) { "`inventory` has already been registered in transaction." }
         inventories += inventory
         return inventory

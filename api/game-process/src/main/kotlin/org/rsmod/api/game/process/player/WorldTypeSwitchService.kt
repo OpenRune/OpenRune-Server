@@ -21,11 +21,11 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.entity.player.WorldTypeChangedEvent
 import org.rsmod.game.entity.util.PathingEntityCommon
+import org.rsmod.game.inv.InventoryMutationObserverHolder
 import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.world.WorldType
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
-import org.rsmod.api.invtx.set
 
 /**
  * Swaps an online player's save for another world type's without dropping their connection: write
@@ -171,9 +171,11 @@ constructor(
             accountManager.saveNow(player)
             player.persistenceSuspended = true
 
-            clearWorldTypeScopedState(player)
-            for (transform in response.transforms) {
-                transform.apply(player)
+            InventoryMutationObserverHolder.withoutObservation {
+                clearWorldTypeScopedState(player)
+                for (transform in response.transforms) {
+                    transform.apply(player)
+                }
             }
             player.worldType = target
             if (response.firstVisitToWorldType) {
@@ -263,9 +265,7 @@ constructor(
             if (inventory.type.scope != InvScope.Perm) {
                 continue
             }
-            for (slot in inventory.indices) {
-                inventory.set(slot, null)
-            }
+            inventory.fillNulls()
         }
         player.statMap.clear()
         player.vars.backing.clear()

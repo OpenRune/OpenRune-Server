@@ -25,13 +25,14 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.InventoryBackingAccess
 import org.rsmod.game.world.WorldType
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
-import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
+@OptIn(InventoryBackingAccess::class)
 class WorldTypeSwitchServiceTest {
     private val saves = mutableListOf<AccountSaveRequest>()
     private val loads = mutableListOf<AccountLoadRequest>()
@@ -70,7 +71,7 @@ class WorldTypeSwitchServiceTest {
         saves.single().callback(AccountSaveResponse.Success(player))
 
         player.coords = MOVED_TO
-        player.worn.set(0, null)
+        player.worn.restoreSlot(0, null)
         loads.single().callback(
             AccountLoadResponse.Ok.LoadAccount(
                 auth = mockk(),
@@ -96,7 +97,7 @@ class WorldTypeSwitchServiceTest {
         worldType = WorldType.MAIN
         coords = CoordGrid(3220, 3220, 0)
         worn = Inventory("inv.worn", 14)
-        worn.set(0, InvObj("obj.bronze_sword", 1))
+        worn.restoreSlot(0, InvObj("obj.bronze_sword", 1))
         invMap["inv.worn"] = worn
     }
 

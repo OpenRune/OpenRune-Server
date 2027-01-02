@@ -37,8 +37,6 @@ public object VirtualStorageTracking {
 
     private val lock = Any()
 
-    private var nextActionId = 1L
-
     @Volatile private var discovered = false
 
     public fun register(storage: VirtualStorage) {
@@ -172,7 +170,7 @@ public object VirtualStorageTracking {
         val stores = LinkedHashSet<String>()
         stores += previous.keys
         stores += current.keys
-        val actionId = nextActionId++
+        val actionId = ItemActionIds.next()
         for (store in stores) {
             val before = previous[store].orEmpty()
             val after = current[store].orEmpty()

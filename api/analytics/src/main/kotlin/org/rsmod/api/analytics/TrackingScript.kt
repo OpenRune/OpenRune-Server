@@ -9,6 +9,7 @@ import org.rsmod.api.death.DeathLossTracker
 import org.rsmod.api.death.PlayerDeathListener
 import org.rsmod.api.death.PlayerDeathTracker
 import org.rsmod.api.game.process.GameLifecycle
+import org.rsmod.api.inv.storage.ItemActionIds
 import org.rsmod.api.invtx.PlayerInvChangedEvent
 import org.rsmod.api.invtx.PlayerInvVarsChangedEvent
 import org.rsmod.api.player.events.LootSource
@@ -53,7 +54,6 @@ constructor(
     private var cycles = 0
     private val flows = ItemFlowCorrelator()
     private val activity = CycleActivity()
-    private var nextActionId = 1L
 
     override fun ScriptContext.startup() {
         onEvent<GameLifecycle.Startup> {
@@ -500,7 +500,7 @@ constructor(
 
     private fun recordInvDeltas(event: PlayerInvChangedEvent) {
         val player = event.player
-        val actionId = nextActionId++
+        val actionId = ItemActionIds.next()
         for (delta in event.deltas) {
             if (delta.delta == 0) continue
             flows.invChange(
