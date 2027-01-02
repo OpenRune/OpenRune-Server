@@ -1,93 +1,38 @@
 package org.rsmod.content.other.special.weapons.magic
 
-import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.CombatAttack
-import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.weapons.MagicWeapon
 import org.rsmod.api.weapons.WeaponAttackManager
 import org.rsmod.api.weapons.WeaponMap
 import org.rsmod.api.weapons.WeaponRepository
+import org.rsmod.content.other.special.weapons.ether.EtherCharges
+import org.rsmod.content.other.special.weapons.ether.EtherWeapon
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.PathingEntity
 import org.rsmod.game.entity.Player
 
-class RevenantSceptre(
-    val name: String,
-    val uncharged: String,
-    val charged: String,
-    val unchargedAutocast: String,
-    val chargedAutocast: String,
-    val maxHit: (Int) -> Int,
-) {
-    val all: List<String>
-        get() = listOf(uncharged, charged, unchargedAutocast, chargedAutocast)
-
-    val chargedForms: List<String>
-        get() = listOf(charged, chargedAutocast)
-
-    val unchargedForms: List<String>
-        get() = listOf(uncharged, unchargedAutocast)
-
-    fun swapTarget(obj: String): String =
-        when (obj) {
-            uncharged -> unchargedAutocast
-            unchargedAutocast -> uncharged
-            charged -> chargedAutocast
-            chargedAutocast -> charged
-            else -> error("$obj does not belong to $name")
-        }
-
-    fun chargedFor(obj: String): String = if (obj == unchargedAutocast) chargedAutocast else charged
-
-    fun unchargedFor(obj: String): String = if (obj == chargedAutocast) unchargedAutocast else uncharged
-
-    companion object {
-        const val ETHER_VAROBJ = PoweredStaffTypes.CHARGES_15_BIT
-        const val ETHER = "obj.wild_cave_shard"
-        const val ACTIVATION_ETHER = 1_000
-        const val MAX_ETHER = 17_000
-
-        val THAMMARON =
-            RevenantSceptre(
-                name = "Thammaron's sceptre",
-                uncharged = "obj.wild_cave_sceptre_uncharged",
-                charged = "obj.wild_cave_sceptre_charged",
-                unchargedAutocast = "obj.wild_cave_sceptre_uncharged_recol",
-                chargedAutocast = "obj.wild_cave_sceptre_charged_recol",
-                maxHit = { it / 3 - 8 },
-            )
-
-        val ACCURSED =
-            RevenantSceptre(
-                name = "accursed sceptre",
-                uncharged = "obj.wild_cave_accursed_uncharged",
-                charged = "obj.wild_cave_accursed_charged",
-                unchargedAutocast = "obj.wild_cave_accursed_uncharged_recol",
-                chargedAutocast = "obj.wild_cave_accursed_charged_recol",
-                maxHit = { it / 3 - 6 },
-            )
-
-        val ALL = listOf(THAMMARON, ACCURSED)
-    }
-}
-
-class RevenantSceptreWeapons
-@Inject
-constructor(private val objCharges: ObjChargeManager) : WeaponMap {
+class RevenantSceptreWeapons @Inject constructor(private val ether: EtherCharges) : WeaponMap {
     override fun WeaponRepository.register(manager: WeaponAttackManager) {
-        for (sceptre in RevenantSceptre.ALL) {
-            register(sceptre.charged, Sceptre(manager, objCharges, sceptre))
-            register(sceptre.uncharged, UnchargedSceptre(manager))
-        }
+        register(
+            "obj.wild_cave_sceptre_charged",
+            Sceptre(manager, ether, EtherWeapon.THAMMARONS_SCEPTRE) { it / 3 - 8 },
+        )
+        register(
+            "obj.wild_cave_accursed_charged",
+            Sceptre(manager, ether, EtherWeapon.ACCURSED_SCEPTRE) { it / 3 - 6 },
+        )
+        register("obj.wild_cave_sceptre_uncharged", UnchargedSceptre(manager))
+        register("obj.wild_cave_accursed_uncharged", UnchargedSceptre(manager))
     }
 
     private class Sceptre(
         private val manager: WeaponAttackManager,
-        private val objCharges: ObjChargeManager,
-        private val sceptre: RevenantSceptre,
+        private val ether: EtherCharges,
+        private val weapon: EtherWeapon,
+        private val maxHit: (Int) -> Int,
     ) : MagicWeapon {
         override suspend fun ProtectedAccess.attack(
             target: Npc,
@@ -106,13 +51,10 @@ constructor(private val objCharges: ObjChargeManager) : WeaponMap {
         }
 
         private fun ProtectedAccess.cast(target: PathingEntity, attack: CombatAttack.Staff) {
-            val ether = objCharges.getCharges(player.worn[Wearpos.RightHand.slot], ETHER_VAROBJ)
-            if (ether <= ACTIVATION_ETHER) {
-                mes("There is not enough revenant ether left powering your sceptre.")
+            if (!ether.spend(this, weapon)) {
                 manager.stopCombat(this)
                 return
             }
-            objCharges.setValue(player.worn, Wearpos.RightHand.slot, ETHER_VAROBJ, ether - 1)
 
             anim("seq.human_castwave_staff_walkmerge")
             val proj =
@@ -128,7 +70,7 @@ constructor(private val objCharges: ObjChargeManager) : WeaponMap {
                 manager.playSplashFx(this, target, clientDelay, CAST_SOUND, SOUND_RADIUS)
                 manager.queueSplashHit(this, target, clientDelay, serverDelay)
             } else {
-                val baseMaxHit = maxOf(0, sceptre.maxHit(player.magicLvl))
+                val baseMaxHit = maxOf(0, maxHit(player.magicLvl))
                 val damage = manager.rollStaffMaxHit(this, target, baseMaxHit)
                 manager.playMagicHitFx(
                     source = this,
@@ -171,8 +113,6 @@ constructor(private val objCharges: ObjChargeManager) : WeaponMap {
     }
 
     private companion object {
-        const val ETHER_VAROBJ = RevenantSceptre.ETHER_VAROBJ
-        const val ACTIVATION_ETHER = RevenantSceptre.ACTIVATION_ETHER
         const val CAST_SOUND = "synth.shadow_cast"
         const val SOUND_RADIUS = 10
     }
