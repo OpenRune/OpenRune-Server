@@ -544,6 +544,7 @@ class RunecraftActionTest {
             val revision = Files.readAllLines(root.resolve("game.yml"))
                 .first { it.startsWith("revision:") }.substringAfter(':').trim().substringBefore('.').toInt()
             ServerCacheManager.init(revision).close()
+            RunecraftAction.loadSunfireMultiplierLevels()
             for ((owner, name) in listOf(
                 "org.rsmod.api.invtx.InvTransactionsScriptKt" to "cachedInventoryTransactions",
                 "org.rsmod.api.invtx.VirtualInvTransactionsKt" to "cachedPlayerItemStorage",

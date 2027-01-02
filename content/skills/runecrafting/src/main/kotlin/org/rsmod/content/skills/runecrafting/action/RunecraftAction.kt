@@ -440,12 +440,15 @@ object RunecraftAction {
         return eligible.randomOrNull() ?: RunecraftingRunesRow.all().first { it.output.internalName == "obj.airrune" }
     }
 
-    private val sunfireMultiplierLevels by lazy {
-        listOf(
-                "dbrow.skill_feature_runecraft_2sunfirerune",
-                "dbrow.skill_feature_runecraft_3sunfirerune",
-            )
-            .map { SkillFeaturesRow.getRow(it).skill[1] }
+    private lateinit var sunfireMultiplierLevels: List<Int>
+
+    fun loadSunfireMultiplierLevels() {
+        sunfireMultiplierLevels =
+            listOf(
+                    "dbrow.skill_feature_runecraft_2sunfirerune",
+                    "dbrow.skill_feature_runecraft_3sunfirerune",
+                )
+                .map { SkillFeaturesRow.getRow(it).skill[1] }
     }
 
     private val ouraniaExcludedRunes =
