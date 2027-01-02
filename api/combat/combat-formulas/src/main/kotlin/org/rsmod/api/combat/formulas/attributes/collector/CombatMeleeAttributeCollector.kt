@@ -113,12 +113,8 @@ public class CombatMeleeAttributeCollector {
                     CombatMeleeAttributes.Silverlight
                 }
 
-                weapon.isAnyType(
-                    "obj.leafbladed_sword",
-                    "obj.slayer_leafbladed_spear",
-                    "obj.leafbladed_battleaxe",
-                ) -> {
-                    CombatMeleeAttributes.LeafBladed
+                weapon.isType("obj.leafbladed_battleaxe") -> {
+                    CombatMeleeAttributes.LeafBladedBattleaxe
                 }
 
                 weapon.isType("obj.giants_foundry_colossal_blade") -> {
