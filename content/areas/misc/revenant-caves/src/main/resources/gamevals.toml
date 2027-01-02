@@ -1,0 +1,16 @@
+[gamevals.varp]
+ethereum_absorbs_ether = 59210
+
+[gamevals.varn]
+revenant_next_heal = 59210
+
+[gamevals.hunt]
+revenant = 65523
+
+[gamevals.projanim]
+revenant_magic = 65511
+revenant_ranged = 65509
+
+[gamevals.param]
+revenant_ranged_anim = 65381
+revenant_magic_anim = 65385
