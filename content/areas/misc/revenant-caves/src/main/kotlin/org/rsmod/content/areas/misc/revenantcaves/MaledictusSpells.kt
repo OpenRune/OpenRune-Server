@@ -94,6 +94,8 @@ internal class MaledictusSpells @Inject constructor(private val deps: BossDeps) 
             deps.worldQueues.add(HEAL_TICKS) {
                 if (!npc.isValidTarget()) return@add
                 npc.spotanim("spotanim.godwars_saradomin_light_attk_spot")
+                val sound = "synth.godwars_saradomin_magic_impact"
+                deps.worldRepo.soundArea(npc.coords, sound, radius = 8)
                 // UNVERIFIED: half, as on the wiki. Grid Master recordings show 21 for a hit of 26.
                 npc.heal(dealt / 2, showHitsplat = true)
             }
@@ -176,6 +178,8 @@ internal class MaledictusSpells @Inject constructor(private val deps: BossDeps) 
 
         // By the distance from the centre. UNVERIFIED: the wiki says up to 25 and less near the
         // edges. Recordings show steps of 5, but from 20 down and on Grid Master worlds only.
+        // It also calls the surge typeless, but all seven recorded hits on players with Protect from
+        // Magic were halved.
         private val SURGE_DAMAGE = listOf(25, 20, 15)
 
         private val INNER_BLASTS = listOf(-1 to -1, -1 to 1, 1 to -1, 1 to 1)

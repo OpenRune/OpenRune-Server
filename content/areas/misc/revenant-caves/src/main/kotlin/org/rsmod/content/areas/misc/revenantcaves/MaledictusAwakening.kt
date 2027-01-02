@@ -25,7 +25,7 @@ internal class MaledictusAwakening
 @Inject
 constructor(private val deps: BossDeps, private val areas: AreaChecker) : NpcDeathKillHook {
     private val hinted = mutableSetOf<PlayerUid>()
-    private var slainLevels = deps.random.of(AWAKENING_ROLL)
+    private var slainLevels = 0
     private var restsUntil = 0
 
     override fun onKill(context: NpcDeathKillContext) {
@@ -53,6 +53,7 @@ constructor(private val deps: BossDeps, private val areas: AreaChecker) : NpcDea
         }
     }
 
+    // Recorded leaving 8 ticks after the last hit on it, one tick after its own spell had landed.
     fun stayForFight(npc: Npc) {
         if (npc.respawns) return
         val fightEnds = deps.mapClock.cycle + FIGHT_TICKS

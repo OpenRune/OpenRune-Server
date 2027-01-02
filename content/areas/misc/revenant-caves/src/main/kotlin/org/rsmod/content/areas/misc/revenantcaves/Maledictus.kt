@@ -42,7 +42,6 @@ constructor(
             val spike =
                 ability("spike") {
                     anim("seq.npc_revenant_superior_attack_dot")
-                    sound("synth.growl6")
                     addVarn(MaledictusSpells.ATTACKS_LEFT, -1)
                     include(external(ENGAGE))
                     include(onEach(AllInRadius(MaledictusSpells.REACH), sequence(spikeShot, spikeHit)))
@@ -80,7 +79,10 @@ constructor(
 
     override fun ScriptContext.startup() {
         BossCombat.register(this, spec, deps)
-        deps.extensionRegistry.register(ENGAGE) { _, npc, _, _ -> spells.engage(npc) }
+        deps.extensionRegistry.register(ENGAGE) { _, npc, _, _ ->
+            deps.worldRepo.soundArea(npc.centre, "synth.growl6", radius = 10)
+            spells.engage(npc)
+        }
         deps.extensionRegistry.register(AIR_SURGE) { _, npc, target, _ ->
             spells.airSurge(npc, target)
         }

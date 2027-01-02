@@ -1,8 +1,6 @@
 package org.rsmod.content.areas.misc.revenantcaves
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.player.events.LootSource
@@ -16,6 +14,7 @@ import org.rsmod.game.damage.DamageContributor
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
+import org.rsmod.game.type.uncert
 
 /** Supplies for everyone who hurt the maledictus, on top of the loot for who hurt it most. */
 class MaledictusSupplies
@@ -45,7 +44,7 @@ constructor(
     }
 
     private fun Player.announce(npc: Npc, received: ReceivedLoot) {
-        val name = ServerCacheManager.getItem(received.item.asRSCM(RSCMType.OBJ))?.name
+        val name = uncert(checkNotNull(ServerCacheManager.getItem(received.item))).name
         val drop = if (received.count == 1) name else "${received.count} x $name"
         mes(
             "<col=005f00>$displayName received a drop: $drop</col> " +

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
+import org.rsmod.annotations.InternalApi
 import org.rsmod.api.combat.weapon.scripts.WeaponAttackStylesScript
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.testing.GameTestState
@@ -47,6 +48,7 @@ class RevenantCombatTest {
             }
         }
 
+    @OptIn(InternalApi::class)
     @Test
     fun GameTestState.`a revenant runs out of heals until it respawns`() =
         runInjectedGameTest(Deps::class, StylesModule, WeaponAttackStylesScript::class) { deps ->

@@ -4,6 +4,12 @@ plugins {
     id("integration-test-suite")
 }
 
+kotlin {
+    target.compilations.named("integration") {
+        associateWith(target.compilations.getByName("main"))
+    }
+}
+
 dependencies {
     implementation(projects.api.areaChecker)
     implementation(projects.api.bosses)
@@ -22,8 +28,10 @@ dependencies {
     integrationImplementation(projects.api.areaChecker)
     integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.deathPlugin)
+    integrationImplementation(projects.api.dropTablePlugin)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.repo)
     integrationImplementation(projects.content.areas.wilderness)
+    integrationImplementation(projects.content.drops)
     integrationImplementation(projects.engine.game)
 }

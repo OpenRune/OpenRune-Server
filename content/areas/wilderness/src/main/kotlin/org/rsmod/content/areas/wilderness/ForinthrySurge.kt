@@ -3,10 +3,12 @@ package org.rsmod.content.areas.wilderness
 import dev.openrune.util.Wearpos
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onOpWorn2
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.api.utils.time.epochMinute
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
@@ -31,6 +33,7 @@ class ForinthrySurgeScript : PluginScript() {
         if (surgeMinutes == 0) return
         surgeMinutes--
         if (!hasForinthrySurge()) return loseForinthrySurge()
+        surgeEnd = epochMinute() + surgeMinutes
         softTimer(MINUTE_TIMER, MINUTE_TICKS)
         refreshSkullIcon()
     }
@@ -59,6 +62,7 @@ internal fun Player.grantForinthrySurge() {
         return
     }
     surgeMinutes = SURGE_MINUTES
+    surgeEnd = epochMinute() + SURGE_MINUTES
     softTimer(MINUTE_TIMER, MINUTE_TICKS)
     refreshSkullIcon()
     mes(
@@ -72,6 +76,7 @@ internal fun Player.hasForinthrySurge(): Boolean = surgeMinutes > 0 && wearsAmul
 // The minutes run on while the amulet is off, so swapping it cannot stretch the surge.
 internal fun Player.pauseForinthrySurge() {
     if (surgeMinutes == 0) return
+    surgeInWarning = true
     softTimer(UNWORN_TIMER, UNWORN_TICKS)
     mes(
         "<col=7f007f>Removing the Amulet of Avarice stops Forinthry Surge; re-equip it within " +
@@ -82,6 +87,7 @@ internal fun Player.pauseForinthrySurge() {
 
 internal fun Player.resumeForinthrySurge() {
     if (surgeMinutes == 0) return
+    surgeInWarning = false
     clearSoftTimer(UNWORN_TIMER)
     mes(
         "<col=006000>You feel the power of Forinthry Surge as the Amulet of Avarice is " +
@@ -92,11 +98,15 @@ internal fun Player.resumeForinthrySurge() {
 
 internal fun Player.clearForinthrySurge() {
     surgeMinutes = 0
+    surgeEnd = 0
+    surgeInWarning = false
     clearSoftTimer(MINUTE_TIMER)
     clearSoftTimer(UNWORN_TIMER)
 }
 
-private var Player.surgeMinutes by intVarp("varp.forinthry_surge_minutes")
+private var Player.surgeMinutes by intVarp("varp.revenant_reward_time_remaining")
+private var Player.surgeEnd by intVarp("varp.revenant_reward_timed_buff_end")
+private var Player.surgeInWarning by boolVarBit("varbit.revenant_reward_timed_buff_in_warning")
 
 private fun Player.wearsAmuletOfAvarice(): Boolean =
     worn[Wearpos.Front.slot].isType("obj.wild_cave_amulet")
