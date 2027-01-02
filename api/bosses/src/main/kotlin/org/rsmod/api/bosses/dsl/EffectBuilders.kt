@@ -30,8 +30,13 @@ fun spotanim(
     target: TargetExpr? = null,
 ): Effect = Effect.Spotanim(spot, height, delay, slot, target)
 fun say(text: String): Effect = Effect.Say(text)
-fun sound(synth: String, radius: Int = 10, at: TargetExpr.Single? = null, delay: Int = 0): Effect =
-    Effect.Sound(synth, radius, at, delay)
+fun sound(
+    synth: String,
+    radius: Int = 10,
+    at: TargetExpr.Single? = null,
+    delay: Int = 0,
+    size: Int = 0,
+): Effect = Effect.Sound(synth, radius, at, delay, size = size)
 
 fun soundTo(synth: String, target: TargetExpr = TargetExpr.CurrentTarget, loops: Int = 1, delay: Int = 0): Effect =
     Effect.SoundTo(synth, target, loops, delay)

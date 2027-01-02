@@ -6,6 +6,7 @@ import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.BossPluginScript
 import org.rsmod.api.bosses.spec.BossSpec
+import org.rsmod.content.bosses.moons.ATTACK_RATE
 import org.rsmod.content.bosses.moons.Moon
 import org.rsmod.content.bosses.moons.MoonsExternals
 import org.rsmod.content.bosses.moons.arena
@@ -18,7 +19,7 @@ class BlueMoon @Inject constructor(deps: BossDeps, private val blue: BlueFights)
     override val spec: BossSpec =
         boss(Moon.Blue.npc) {
             ambient()
-            stats(attackRate = STANDARD_ATTACK_RATE)
+            stats(attackRate = ATTACK_RATE)
 
             val arena = Moon.Blue.arena()
             val subdued = ability("subdued", external(MoonsExternals.SUBDUED))
@@ -66,7 +67,6 @@ class BlueMoon @Inject constructor(deps: BossDeps, private val blue: BlueFights)
     }
 
     private companion object {
-        private const val STANDARD_ATTACK_RATE = 6
         private const val COLD_DECAY_TICKS = 5
         private const val STORM_TICKS = 50
         private const val FREEZE_TICKS = 58

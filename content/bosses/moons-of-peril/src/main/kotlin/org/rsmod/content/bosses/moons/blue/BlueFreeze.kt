@@ -21,6 +21,7 @@ import org.rsmod.content.bosses.moons.Moon
 import org.rsmod.content.bosses.moons.MoonsExternals
 import org.rsmod.content.bosses.moons.MoonsFights
 import org.rsmod.content.bosses.moons.arena
+import org.rsmod.content.bosses.moons.threatCircle
 
 internal object BlueFreeze {
     private const val STAND_IN_TICK = 2
@@ -32,8 +33,9 @@ internal object BlueFreeze {
     private const val WAVES = 6
     private const val SELF_DAMAGE_FIRST = 11
     private const val EXPLODE_TICK = 51
+    private const val CATCH_TICK = 54
+    private const val FREEZE_STRAIN = 30
     private const val CIRCLE_TICK = 52
-    private const val CIRCLE_TICKS = 19
     private const val RETURN_TICK = 55
     private const val FOCUS_TICK = 56
     private const val END_TICK = 57
@@ -103,13 +105,13 @@ internal object BlueFreeze {
                 ),
             ),
             *(0 until WAVES)
-                .map { after(HIDE_TICK + WAVE_GAP * it, external(MoonsExternals.ICE_FLOOR, params = it)) }
+                .map { after(HIDE_TICK + WAVE_GAP * it, external(MoonsExternals.ICE_FLOOR)) }
                 .toTypedArray(),
             *(0 until WAVES)
                 .map {
                     after(
                         SELF_DAMAGE_FIRST + WAVE_GAP * it,
-                        onEach(fighters, external(MoonsExternals.FREEZE_SELF_DAMAGE)),
+                        external(MoonsExternals.STRAIN, params = FREEZE_STRAIN),
                     )
                 }
                 .toTypedArray(),
@@ -121,18 +123,12 @@ internal object BlueFreeze {
                     onEach(fighters, external(MoonsExternals.FREEZE_EXPLODE)),
                 ),
             ),
+            after(CATCH_TICK, onEach(fighters, external(MoonsExternals.FREEZE_CATCH))),
             after(
                 CIRCLE_TICK,
                 sequence(
                     *blocks.map { removeLoc(tile(it)) }.toTypedArray(),
-                    summon(
-                        "npc.pmoon_boss_threat_circle",
-                        radius = 0,
-                        centeredOn = Moon.GLYPH_OFFSETS[5].let { (dx, dz) -> spawnTile(dx, dz) },
-                        mode = NpcMode.None,
-                        duration = CIRCLE_TICKS,
-                        onSummon = MoonsExternals.CIRCLE_SPAWN,
-                    ),
+                    threatCircle(Moon.FULL_MOON + 1),
                 ),
             ),
             after(
@@ -144,7 +140,13 @@ internal object BlueFreeze {
                     vulnerable(),
                 ),
             ),
-            after(FOCUS_TICK, onEach(fighters, external(MoonsExternals.PLAYER_FOCUS, params = 4))),
+            after(
+                FOCUS_TICK,
+                onEach(
+                    fighters,
+                    parallel(external(MoonsExternals.PLAYER_FOCUS, params = 4), external(MoonsExternals.ALLOW_WEAR)),
+                ),
+            ),
             after(END_TICK, onEach(fighters, external(MoonsExternals.FREEZE_END))),
         )
     }

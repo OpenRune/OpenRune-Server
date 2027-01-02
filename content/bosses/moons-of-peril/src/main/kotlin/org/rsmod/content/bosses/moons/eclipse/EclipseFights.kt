@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.MoveRestrict
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.EnumMap
@@ -38,7 +39,6 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.entity.util.EntityFaceAngle
-import org.rsmod.game.entity.util.PathingEntityCommon
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.type.getOrNull
@@ -59,6 +59,7 @@ constructor(
 ) {
     private var shield: Npc? = null
     private var shieldStep = 0
+    private var shieldTile = CoordGrid.NULL
     private var facingShield = false
     private var clonesActive = false
     private val clones = EnumMap<Side, Npc>(Side::class.java)
@@ -91,6 +92,7 @@ constructor(
     fun shieldSpawned(spawned: Npc) {
         shield = spawned
         shieldStep = 0
+        shieldTile = spawned.coords
         spawned.ignoreCombatInteractions = true
         spawned.anim(SHIELD_RISE_SEQ)
         spawned.faceSquare(moon.southWest.translate(-2, -2))
@@ -111,7 +113,8 @@ constructor(
         val step = shieldStep++
         val (x, z) = EclipseGeometry.shieldPosition(step)
         val dest = moon.southWest.translate(x, z)
-        if (dest != current.coords) PathingEntityCommon.teleport(current, deps.collision, dest)
+        if (dest != shieldTile) current.walk(listOf(dest), MoveRestrict.NoClip)
+        shieldTile = dest
         if (facingShield) fights.npc(moon)?.facePathingEntitySquare(current)
         EclipseGeometry.turnAt(step)?.let { (dx, dz) ->
             current.faceSquare(dest.translate(dx * FACE_REACH, dz * FACE_REACH))
@@ -121,14 +124,11 @@ constructor(
     fun shieldSink() {
         val current = shield?.takeIf { it.isValidTarget() } ?: return
         current.anim(SHIELD_SINK_SEQ)
-        for (player in fighters()) player.soundSynth(SHIELD_SINK_SYNTH)
     }
 
     fun rayFire(player: Player) {
         val fight = fights.of(player) ?: return
-        val tracker = fights.tracker(moon) ?: return
-        val hitpoints = tracker.of(player)?.hitpoints ?: return
-        tracker.set(player, (hitpoints - (hitpoints / RAY_SELF_DIVISOR).coerceAtLeast(1)).coerceAtLeast(1))
+        fights.strain(fight, RAY_STRAIN)
 
         val npc = fights.npc(moon) ?: return
         val sw = moon.southWest
@@ -136,14 +136,20 @@ constructor(
         val blocked =
             current != null &&
                 EclipseGeometry.behindShield(
-                    current.coords.x - sw.x,
-                    current.coords.z - sw.z,
+                    shieldTile.x - sw.x,
+                    shieldTile.z - sw.z,
                     player.coords.x - sw.x,
                     player.coords.z - sw.z,
                 )
-        if (blocked && current != null) {
+        if (blocked) {
             player.projAnimSpecific(
-                rayProjectile(moon.centre, current.coords, BLOCKED_END_TIME, BLOCKED_END_HEIGHT, current.slotId + 1)
+                rayProjectile(
+                    to = shieldTile.translate(1, 1),
+                    endTime = BLOCKED_END_TIME,
+                    endHeight = BLOCKED_END_HEIGHT,
+                    angle = BLOCKED_ANGLE,
+                    targetIndex = current.slotId + 1,
+                )
             )
             deps.worldQueues.add(SHIELD_STRUCK_DELAY) {
                 if (fights.of(player) === fight) player.soundSynth(SHIELD_STRUCK_SYNTH)
@@ -151,7 +157,13 @@ constructor(
             return
         }
         deps.worldRepo.projAnim(
-            rayProjectile(moon.centre, player.coords, EXPOSED_END_TIME, EXPOSED_END_HEIGHT, -(player.slotId + 1))
+            rayProjectile(
+                to = player.coords,
+                endTime = EXPOSED_END_TIME,
+                endHeight = EXPOSED_END_HEIGHT,
+                angle = EXPOSED_ANGLE,
+                targetIndex = -(player.slotId + 1),
+            )
         )
         player.soundSynth(RAY_HIT_SYNTH)
         moon.attackMessage?.let(player::spam)
@@ -160,18 +172,18 @@ constructor(
         player.finishNpcHit(npc, RAY_HIT_DELAY, HitType.Typeless, damage, deps.playerHitModifier)
     }
 
-    private fun rayProjectile(from: CoordGrid, to: CoordGrid, endTime: Int, endHeight: Int, targetIndex: Int) =
+    private fun rayProjectile(to: CoordGrid, endTime: Int, endHeight: Int, angle: Int, targetIndex: Int) =
         ProjAnim(
             spotanim = RAY_SPOTANIM.asRSCM(RSCMType.SPOTANIM),
             startHeight = RAY_START_HEIGHT,
             endHeight = endHeight,
             startTime = RAY_START_TIME,
             endTime = endTime,
-            angle = RAY_ANGLE,
+            angle = angle,
             progress = RAY_PROGRESS,
             sourceIndex = 0,
             targetIndex = targetIndex,
-            startCoord = from,
+            startCoord = moon.centre,
             endCoord = to,
         )
 
@@ -183,7 +195,8 @@ constructor(
             val from = player.coords
             if (from != centre) fights.throwTo(player, centre)
             player.abortRoute()
-            player.boundFacing = if (from != centre) from else CoordGrid.NULL
+            player.boundFacing =
+                if (from == centre) CoordGrid.NULL else centre.translate(centre.x - from.x, centre.z - from.z)
             player.bound = true
         }
     }
@@ -200,6 +213,7 @@ constructor(
         clones[side] = clone
         clone.ignoreCombatInteractions = true
         clone.vars["varn.flat_armour"] = CLONE_FLAT_ARMOUR
+        clone.vars["varn.guaranteed_hit"] = 1
         clone.anim(CLONE_RISE_SEQ)
         clone.hideAllOps()
         clone.pendingFaceAngle = EntityFaceAngle(side.faceAngle)
@@ -228,16 +242,20 @@ constructor(
         val npc = fights.npc(moon) ?: return
         clone.anim(CLONE_STRIKE_SEQ)
         val centre = moon.centre
-        val tracker = fights.tracker(moon)
         for (player in fighters()) {
             if (!player.bound) continue
             val fight = fights.of(player) ?: continue
-            tracker?.of(player)?.hitpoints?.let { hp -> tracker.set(player, (hp - 1).coerceAtLeast(1)) }
-            if (facing(player, centre, side)) {
-                parry(player, fight, clone)
-            } else {
-                val damage = deps.random.of(0, UNPARRIED_MAX_HIT)
-                player.finishNpcHit(npc, 1, HitType.Typeless, damage, deps.playerHitModifier)
+            fights.strain(fight, Moon.MAX_HITPOINTS)
+            val parried = facing(player, centre, side)
+            deps.worldQueues.add(1) {
+                if (fights.of(player) !== fight || !clone.isValidTarget()) return@add
+                if (parried) {
+                    parry(player, fight, clone)
+                } else {
+                    val damage = deps.random.of(0, UNPARRIED_MAX_HIT)
+                    player.finishNpcHit(npc, 1, HitType.Typeless, damage, deps.playerHitModifier)
+                    player.mes(UNPARRIED_MESSAGE)
+                }
             }
         }
     }
@@ -287,7 +305,6 @@ constructor(
         val fight = fights.of(player) ?: return 0
         if (!fight.parryActive) return 0
         val dealt = glanced(player, damage, CLONES_GLANCE_REDUCTION)
-        moon.hitSynth?.let(player::soundSynth)
         fights.damagePool(player, dealt)
         return dealt
     }
@@ -304,21 +321,23 @@ constructor(
     private companion object {
         private const val GLANCE_MESSAGE =
             "<col=ff8e32>Blinded by the Eclipse Moon's light, your attack glances off its shield!</col>"
+        private const val UNPARRIED_MESSAGE =
+            "<col=ff8e32>The Eclipse Moon attacks you from a direction you weren't prepared for!</col>"
         private const val GLANCE_REDUCTION = 12
         private const val CLONES_GLANCE_REDUCTION = 8
         private const val FACE_REACH = 5
         private const val SHIELD_RISE_SEQ = "seq.vfx_djinn_eclipse_moon_spawn_01"
         private const val SHIELD_SINK_SEQ = "seq.vfx_djinn_eclipse_moon_despawn_01"
-        private const val SHIELD_SINK_SYNTH = "synth.varl_pm_eclipse_sphere_despawn_11"
         private const val SHIELD_STRUCK_SYNTH = "synth.varl_pm_eclipse_sphere_impact_03"
         private const val SHIELD_STRUCK_DELAY = 2
         private const val RAY_HIT_SYNTH = "synth.varl_pm_eclipse_projectile_player_impact_03"
         private const val RAY_SPOTANIM = "spotanim.vfx_djinn_eclipse_moon_projanim_01"
-        private const val RAY_SELF_DIVISOR = 60
-        private const val RAY_HIT_DELAY = 2
+        private const val RAY_STRAIN = 60
+        private const val RAY_HIT_DELAY = 3
         private const val RAY_START_HEIGHT = 610
         private const val RAY_START_TIME = 20
-        private const val RAY_ANGLE = 127
+        private const val BLOCKED_ANGLE = 255
+        private const val EXPOSED_ANGLE = 127
         private const val RAY_PROGRESS = 200
         private const val BLOCKED_END_TIME = 50
         private const val BLOCKED_END_HEIGHT = 200

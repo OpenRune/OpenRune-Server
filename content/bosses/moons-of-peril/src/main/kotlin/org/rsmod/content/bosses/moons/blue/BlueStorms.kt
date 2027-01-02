@@ -2,18 +2,21 @@ package org.rsmod.content.bosses.moons.blue
 
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.MoveRestrict
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import java.util.Collections
 import java.util.IdentityHashMap
 import org.rsmod.api.bosses.runtime.BossDeps
-import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.output.spam
+import org.rsmod.api.player.vars.runLocked
 import org.rsmod.api.player.vars.setActiveMoveSpeed
+import org.rsmod.api.player.vars.walkOnly
 import org.rsmod.content.bosses.moons.Moon
+import org.rsmod.content.bosses.moons.MoonsFight
 import org.rsmod.content.bosses.moons.MoonsFights
 import org.rsmod.content.bosses.moons.MoonsFights.Companion.set
 import org.rsmod.game.entity.Npc
@@ -22,7 +25,6 @@ import org.rsmod.game.hit.HitType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
-import org.rsmod.game.map.collision.isWalkBlocked
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
 
@@ -32,14 +34,16 @@ class BlueStorms
 constructor(private val deps: BossDeps, private val fights: MoonsFights) {
     private val moon = Moon.Blue
 
-    private class Storm(val npc: Npc, val path: List<CoordGrid>) {
-        var removeAt = -1
+    private class Storm(val npc: Npc, val arrivesAt: Int) {
         val struck: MutableSet<Player> = Collections.newSetFromMap(IdentityHashMap())
     }
 
+    /** A column of the arena that storms cross, always in the same direction and at most two at once. */
+    private class Lane(val path: List<CoordGrid>, val launches: IntArray)
+
     private val storms = mutableListOf<Storm>()
     private val fire = mutableListOf<LocInfo>()
-    private val columns = HashMap<Int, List<CoordGrid>?>()
+    private var lanes = emptyList<Lane>()
 
     fun fireOn() {
         fireOff()
@@ -83,55 +87,49 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
         }
     }
 
-    fun spawn() {
-        if (deps.random.of(0, 99) >= FIRST_SPAWN_PERCENT) return
-        spawnOne()
-        if (deps.random.of(0, 99) < SECOND_SPAWN_PERCENT) spawnOne()
+    fun openLanes() {
+        val now = deps.mapClock.cycle
+        lanes =
+            COLUMNS.filter { deps.random.of(1, 100) <= LANE_PERCENT }.map { dx ->
+                val launches = intArrayOf(now + deps.random.of(FIRST_LAUNCH), now + deps.random.of(SECOND_LAUNCH))
+                Lane(lanePath(dx, northward = deps.random.of(0, 1) == 0), launches)
+            }
     }
 
-    private fun spawnOne() {
-        val dx = deps.random.of(COLUMN_WEST, COLUMN_EAST)
-        val column = columns.getOrPut(dx) { column(dx) } ?: return
-        val path =
-            if (deps.random.of(0, 1) == 0) column
-            else column.reversed()
+    fun spawn() {
+        val now = deps.mapClock.cycle
+        for (lane in lanes) {
+            for (slot in lane.launches.indices) {
+                if (now < lane.launches[slot]) continue
+                launch(lane.path)
+                lane.launches[slot] = now + lane.path.size + deps.random.of(RELAUNCH)
+            }
+        }
+    }
+
+    private fun lanePath(dx: Int, northward: Boolean): List<CoordGrid> =
+        lane(dx, northward).map { (x, z) -> moon.southWest.translate(x, z) }
+
+    private fun launch(path: List<CoordGrid>) {
         val npc = Npc(STORM_NPC, path.first())
-        deps.npcRepo.add(npc, STORM_LIFESPAN)
+        deps.npcRepo.add(npc, path.size + 1)
         npc.noneMode()
         npc.ignoreCombatInteractions = true
         npc.faceSquare(path.last())
         npc.anim(STORM_SPAWN_SEQ)
         deps.worldRepo.soundArea(path.first(), STORM_SPAWN_SYNTH, radius = STORM_SOUND_RADIUS)
-        npc.walk(path.last())
-        storms += Storm(npc, path)
+        deps.worldQueues.add(1) {
+            if (npc.isSlotAssigned) npc.walk(listOf(path.last()), MoveRestrict.NoClip)
+        }
+        storms += Storm(npc, arrivesAt = deps.mapClock.cycle + path.lastIndex)
     }
 
-    private fun column(dx: Int): List<CoordGrid>? {
-        val tiles = (COLUMN_SOUTH..COLUMN_NORTH).map { moon.southWest.translate(dx, it) }
-        val first = tiles.indexOfFirst { !deps.collision.isWalkBlocked(it) }
-        val last = tiles.indexOfLast { !deps.collision.isWalkBlocked(it) }
-        if (first < 0 || last - first + 1 < 2) return null
-        return tiles.subList(first, last + 1)
-    }
-
-    fun step(clear: Boolean) {
+    fun step() {
         val now = deps.mapClock.cycle
-        val iterator = storms.iterator()
-        while (iterator.hasNext()) {
-            val storm = iterator.next()
-            val gone = !storm.npc.isValidTarget() && !storm.npc.isSlotAssigned
-            if (clear || gone || (storm.removeAt in 0..now)) {
-                if (storm.npc.isSlotAssigned) deps.npcRepo.del(storm.npc, Int.MAX_VALUE)
-                iterator.remove()
-                continue
-            }
-            if (storm.removeAt >= 0) continue
-            val npc = storm.npc
+        storms.removeIf { now > it.arrivesAt || !it.npc.isSlotAssigned }
+        for (storm in storms) {
             strike(storm)
-            if (npc.coords == storm.path.last()) {
-                npc.anim(STORM_DESPAWN_SEQ)
-                storm.removeAt = now + 1
-            }
+            if (now == storm.arrivesAt) storm.npc.anim(STORM_DESPAWN_SEQ)
         }
     }
 
@@ -144,13 +142,25 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
             player.queueHit(boss, 1, HitType.Typeless, deps.random.of(STORM_HIT.first, STORM_HIT.last), deps.playerHitModifier)
             player.spotanim(STRIKE_SPOTANIM, height = STRIKE_HEIGHT, slot = STRIKE_SLOT)
             fights.addCondition(fight, STORM_COLD)
-            if (player.moveSpeed == MoveSpeed.Run) {
-                player.setActiveMoveSpeed(MoveSpeed.Walk)
-                deps.worldQueues.add(FORCED_WALK) {
-                    if (fights.of(player) === fight) player.setActiveMoveSpeed(MoveSpeed.Run)
-                }
-            }
+            chill(player)
         }
+    }
+
+    private fun chill(player: Player) {
+        player.setActiveMoveSpeed(MoveSpeed.Walk)
+        player.walkOnly = true
+        player.runLocked = true
+        player.softTimer(CHILL_TIMER, CHILL_TICKS, afterInteractions = true)
+    }
+
+    fun endChill(player: Player) {
+        player.clearSoftTimer(CHILL_TIMER)
+        player.walkOnly = false
+        player.runLocked = false
+    }
+
+    fun runButton(player: Player) {
+        if (player.runLocked && fights.of(player) != null) player.mes(CHILL_MESSAGE)
     }
 
     fun heal(player: Player) {
@@ -160,7 +170,7 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
         val amount = lit * HEAL_PER_BRAZIER
         val boss = fights.npc(moon) ?: return
         if (amount > 0) fights.tracker(moon)?.heal(player, amount)
-        fights.showHeal(fight, boss, amount)
+        fights.showHeal(player, boss, amount)
     }
 
     fun light(player: Player, side: Int) {
@@ -177,14 +187,15 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
         deps.worldQueues.add(1) { relight(player, fight, side, varbit) }
     }
 
-    private fun relight(player: Player, fight: org.rsmod.content.bosses.moons.MoonsFight, side: Int, varbit: String) {
+    private fun relight(player: Player, fight: MoonsFight, side: Int, varbit: String) {
         if (fights.of(player) !== fight) return
         player.set(varbit, 0)
         player.spam(RELIGHT_MESSAGE)
         fight.relightSide = -1
         if (player.vars[BlueFights.BRAZIER_LEFT] == 0 && player.vars[BlueFights.BRAZIER_RIGHT] == 0) {
+            val share = if (player.vars[MoonsFights.CONDITION] > 0) "all" else "some"
             player.set(MoonsFights.CONDITION, 0)
-            player.mes(WARMTH_MESSAGE)
+            player.mes("Lighting the final brazier fills you with warmth, removing $share of your cold buildup.")
         }
     }
 
@@ -192,13 +203,17 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
         const val LEFT = 0
         const val RIGHT = 1
         const val STORM_COLD = 6
-        const val CLEAR = true
-        private const val FIRST_SPAWN_PERCENT = 60
-        private const val SECOND_SPAWN_PERCENT = 15
-        private const val COLUMN_WEST = -10
-        private const val COLUMN_EAST = 14
-        private const val COLUMN_SOUTH = -9
-        private const val COLUMN_NORTH = 13
+        const val CHILL_TIMER = "timer.pmoon_chill"
+
+        // UNVERIFIED: fitted to the storms in three recordings; the rule behind the launches is unknown.
+        private const val LANE_PERCENT = 55
+        private val FIRST_LAUNCH = 1..13
+        private val SECOND_LAUNCH = 13..27
+        private val RELAUNCH = 0..20
+        private const val LANE_SOUTH = -6
+        private const val LANE_NORTH = 10
+        private val FULL_LANES = -6..11
+        private val COLUMNS = (-10..-1) + (5..14)
         private const val FIRE_WEST = -5
         private const val FIRE_EAST = 9
         private val FIRE_ROWS = listOf(-6, 10)
@@ -212,7 +227,6 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
                 "seq.fx_fire02_spawn_idle_delay_4",
             )
         private const val STORM_NPC = "npc.pmoon_boss_winter_storm"
-        private const val STORM_LIFESPAN = 70
         private const val STORM_SPAWN_SEQ = "seq.vfx_djinn_blue_tempest_spawn_01"
         private const val STORM_DESPAWN_SEQ = "seq.vfx_djinn_blue_tempest_despawn_01"
         private const val STORM_SPAWN_SYNTH = "synth.varl_pm_boss_blue_tornado_loop_01"
@@ -221,7 +235,7 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
         private const val STRIKE_SPOTANIM = "spotanim.wyvern_skeleton_impact_breath"
         private const val STRIKE_HEIGHT = 60
         private const val STRIKE_SLOT = 2
-        private const val FORCED_WALK = 2
+        private const val CHILL_TICKS = 2
         private const val CAST_SEQ = "seq.npc_djinn_03_magic"
         private const val CAST_SPOTANIM = "spotanim.vfx_djinn_blue_moon_spotanim_magic"
         private const val CAST_SPOTANIM_DELAY = 30
@@ -238,9 +252,20 @@ constructor(private val deps: BossDeps, private val fights: MoonsFights) {
         private const val RELIGHT_SEQ = "seq.human_casting"
         private const val RELIGHT_SYNTH = "synth.varl_pm_boss_blue_relight_brazier"
         private const val RELIGHT_MESSAGE =
-            "You dispel the blue moon's shroud over the brazier causing it to re-ignite!"
-        private const val WARMTH_MESSAGE =
-            "Lighting the final brazier fills you with warmth, removing some of your cold buildup."
+            "You dispel the Blue Moon's shroud over the brazier, causing it to re-ignite!"
         private const val ALREADY_BURNING = "The brazier is already burning."
+        private const val CHILL_MESSAGE = "The chilling effect of the storm prevents you from running!"
+
+        /**
+         * The tiles a storm crosses in column [dx], counted from the Moon's south-west tile. It leaves
+         * the arena one tile past the far edge, and the edge moves in where the corners are cut off.
+         */
+        fun lane(dx: Int, northward: Boolean): List<Pair<Int, Int>> {
+            val cut = maxOf(FULL_LANES.first - dx, dx - FULL_LANES.last, 0)
+            val south = LANE_SOUTH + cut
+            val north = LANE_NORTH - cut
+            val rows = if (northward) south..north + 1 else north downTo south - 1
+            return rows.map { dx to it }
+        }
     }
 }

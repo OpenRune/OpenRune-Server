@@ -19788,6 +19788,7 @@ moveRestrict = "NoMove"
 wanderRange = 0
 [npc.params]
 "param.hitpoints_locked"=true
+"param.defend_sound"="synth.kalthite_queen_hit"
 "param.headbar_hidden"=true
 "param.boss_hp_bar_colour_back"=1048576
 "param.boss_hp_bar_colour_sliding"=4194304
@@ -19819,6 +19820,7 @@ moveRestrict = "NoMove"
 wanderRange = 0
 [npc.params]
 "param.hitpoints_locked"=true
+"param.defend_sound"="synth.varl_pm_boss_blue_hit_01"
 "param.headbar_hidden"=true
 "param.boss_hp_bar_colour_back"=1581088
 "param.boss_hp_bar_colour_sliding"=5798024
@@ -19840,6 +19842,7 @@ moveRestrict = "NoMove"
 wanderRange = 0
 [npc.params]
 "param.hitpoints_locked"=true
+"param.defend_sound"="synth.varl_pm_eclipse_damage_impact_01"
 "param.headbar_hidden"=true
 "param.boss_hp_bar_colour_back"=2101248
 "param.boss_hp_bar_colour_sliding"=8407048
@@ -19861,6 +19864,7 @@ moveRestrict = "NoMove"
 wanderRange = 0
 [npc.params]
 "param.hitpoints_locked"=true
+"param.defend_sound"="synth.varl_pm_eclipse_damage_impact_01"
 
 [[npc]]
 id = "npc.pmoon_boss_icicle_1"
