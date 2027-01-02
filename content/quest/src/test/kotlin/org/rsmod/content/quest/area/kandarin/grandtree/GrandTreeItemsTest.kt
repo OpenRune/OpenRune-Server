@@ -32,16 +32,6 @@ import org.rsmod.plugin.scripts.ScriptContext
 @ResourceLock("ServerCacheManager")
 class GrandTreeItemsTest {
     @Test
-    fun `bark becomes one scroll per sample even with a full inventory`() {
-        val player = fullPlayer(BARK to 1)
-        assertTrue(GrandTreeItems.swapBarkForScroll(player))
-        assertFalse(GrandTreeItems.swapBarkForScroll(player))
-        assertEquals(0, player.inv.count(BARK))
-        assertEquals(1, player.inv.count(SCROLL))
-        assertEquals(27, player.inv.count(BONES))
-    }
-
-    @Test
     fun `the plans are kept until all four twigs fit`() {
         val player = fullPlayer(PLANS to 1)
         assertFalse(GrandTreeItems.swapPlansForTwigs(player))

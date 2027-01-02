@@ -2,6 +2,7 @@ package org.rsmod.content.quest.area.kandarin.grandtree
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.BARK
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.ITEM_ZOOM
@@ -11,7 +12,10 @@ import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class GrandTreeHazelmere @Inject constructor(private val tree: GrandTreeQuest) : PluginScript() {
+class GrandTreeHazelmere
+@Inject
+constructor(private val tree: GrandTreeQuest, private val objRepo: ObjRepository) :
+    PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1("npc.grandtree_hazelmere") { startDialogue(it.npc) { hazelmere() } }
     }
@@ -39,13 +43,14 @@ class GrandTreeHazelmere @Inject constructor(private val tree: GrandTreeQuest) :
         objbox(BARK, ITEM_ZOOM, "You give the bark sample to Hazelmere.")
         val stage = tree.stage(player)
         if (stage != STAGE_STARTED && stage != STAGE_BARK_GIVEN) return
-        if (!GrandTreeItems.swapBarkForScroll(player)) return
+        if (!GrandTreeItems.take(player, BARK)) return
         tree.advance(access, STAGE_STARTED, STAGE_BARK_GIVEN)
         mesbox("The mage carefully examines the sample.")
         chatNpc(neutral, "Blah, blah...Daconia...blah, blah.")
         chatPlayer(neutral, "Can you write this down and I'll try and translate it?")
         chatNpc(quiz, "Blah, blah?")
         mesbox("You make a writing motion. The mage scribbles something down on a scroll.")
+        access.invAddOrDrop(objRepo, SCROLL)
         objbox(SCROLL, ITEM_ZOOM, "Hazelmere has given you the scroll.")
     }
 }

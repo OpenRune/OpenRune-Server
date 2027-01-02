@@ -3,6 +3,7 @@ package org.rsmod.content.quest.area.kandarin.grandtree
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.BARK
@@ -31,6 +32,8 @@ import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.content.quest.manager.startQuestPrompt
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.loc.LocAngle
+import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -42,6 +45,7 @@ constructor(
     private val tree: GrandTreeQuest,
     private val translation: GrandTreeTranslation,
     private val objRepo: ObjRepository,
+    private val locRepo: LocRepository,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1("npc.grandtree_narnode_1op") { talk(it.npc) }
@@ -103,7 +107,7 @@ constructor(
     private suspend fun Dialogue.welcome(): Afterwards {
         chatNpc(happy, "Welcome Traveller. I am King Narnode. It's nice to see an outsider.")
         chatPlayer(happy, "Hi! It seems to be a busy settlement.")
-        chatNpc(sad, "For now.")
+        chatNpc(worried, "For now.")
         val curious =
             menu("You seem worried, what's up?" to true, "I'll be off now." to false)
         if (!curious) {
@@ -115,15 +119,27 @@ constructor(
             return Afterwards.STAY
         }
         chatPlayer(quiz, "You seem worried, what's up?")
-        chatNpc(neutral, "Traveller, can I speak to you in strictest confidence?")
+        chatNpc(sad, "Traveller, Can I speak to you in strictest confidence?")
         chatPlayer(neutral, "Of course sire.")
-        chatNpc(neutral, "Not here, follow me.")
+        chatNpc(shifty, "Not here, follow me.")
         return Afterwards.GO_DOWN
     }
 
     private suspend fun ProtectedAccess.followDown(king: Npc) {
         ifCloseChat()
         king.say("Down here.")
+        king.faceSquare(TRAPDOOR)
+        faceSquare(TRAPDOOR)
+        // UNVERIFIED: how long the trapdoor stays open (guess).
+        locRepo.add(
+            TRAPDOOR,
+            "loc.grandtree_trapdooropen",
+            TRAPDOOR_TICKS,
+            LocAngle.West,
+            LocShape.GroundDecor,
+        )
+        soundSynth("synth.trapdoor_open")
+        delay(1)
         anim("seq.human_pickupfloor")
         delay(1)
         telejump(TUNNEL_ARRIVAL)
@@ -131,9 +147,13 @@ constructor(
 
     private suspend fun ProtectedAccess.followUp(king: Npc) {
         ifCloseChat()
+        delay(5)
         king.say("Up here.")
-        king.walk(KING_BY_LADDER)
-        playerWalk(TUNNEL_LADDER_FOOT)
+        delay(1)
+        king.faceSquare(TUNNEL_LADDER)
+        stroll(TUNNEL_LADDER_FOOT)
+        delay(3)
+        faceSquare(TUNNEL_LADDER)
         delay(1)
         anim("seq.human_reachforladder")
         delay(1)
@@ -454,7 +474,7 @@ constructor(
             fadeOverlay(0, FADE_CLEAR, 0, FADE_BLACK, FADE_CYCLES)
             delay(GUARD_SEARCH_TICKS)
             fadeOverlay(0, FADE_BLACK, 0, FADE_CLEAR, FADE_CYCLES)
-            delay(2)
+            delay(1)
             lifted = true
         } finally {
             closeFadeOverlayNow()
@@ -529,13 +549,15 @@ constructor(
         const val RECOMMENDED_COMBAT = 50
         const val UNDERGROUND_Z = 6400
         const val GUARD_SEARCH_TICKS = 4
+        const val TRAPDOOR_TICKS = 5
         const val FADE_CLEAR = 255
         const val FADE_BLACK = 0
         const val FADE_CYCLES = 50
 
         val TUNNEL_ARRIVAL = CoordGrid(2463, 9896, 0)
         val TUNNEL_LADDER_FOOT = CoordGrid(2464, 9897, 0)
-        val KING_BY_LADDER = CoordGrid(2462, 9898, 0)
+        val TUNNEL_LADDER = CoordGrid(2463, 9897, 0)
+        val TRAPDOOR = CoordGrid(2463, 3497, 0)
         val THRONE_LADDER_TOP = CoordGrid(2464, 3497, 0)
     }
 }

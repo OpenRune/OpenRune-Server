@@ -105,11 +105,7 @@ constructor(private val tree: GrandTreeQuest, private val objRepo: ObjRepository
                 "There is no need for haste, just send a runner.",
                 spoken = "There is no need for haste.",
             )
-        val ACT_NOW =
-            Answer(
-                "You must act now, or we will all die!",
-                spoken = "You must act now or we will all die!",
-            )
+        val ACT_NOW = Answer("You must act now or we will all die!")
         val USE_FORCE = Answer("You must use force!")
         val USE_MILK =
             Answer(

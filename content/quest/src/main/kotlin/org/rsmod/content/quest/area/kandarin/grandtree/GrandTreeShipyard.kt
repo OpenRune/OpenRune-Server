@@ -1,6 +1,8 @@
 package org.rsmod.content.quest.area.kandarin.grandtree
 
+import dev.openrune.types.hunt.HuntVis
 import jakarta.inject.Inject
+import org.rsmod.api.hunt.NpcSearch
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
@@ -12,7 +14,6 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.content.quest.util.doorCrossing
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.entity.NpcList
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -25,7 +26,7 @@ class GrandTreeShipyard
 @Inject
 constructor(
     private val locRepo: LocRepository,
-    private val npcList: NpcList,
+    private val npcSearch: NpcSearch,
     private val aiPlayerInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -41,7 +42,7 @@ constructor(
             walkThrough(gate)
             return
         }
-        val guard = npcList.firstOrNull { it.isType(GUARD) } ?: return
+        val guard = npcSearch.find(coords, GUARD, GUARD_RANGE, HuntVis.Off) ?: return
         challenge(guard)
     }
 
@@ -63,8 +64,7 @@ constructor(
     // UNVERIFIED: the nearest worker does the attacking, as the guard has no combat level (guess).
     private fun ProtectedAccess.angerWorker() {
         val worker =
-            npcList
-                .filter { npc -> WORKERS.any(npc::isType) && isWithinDistance(npc, ANGER_RANGE) }
+            WORKERS.flatMap { npcSearch.findAll(coords, it, ANGER_RANGE, HuntVis.Off) }
                 .minByOrNull { it.coords.chebyshevDistance(coords) } ?: return
         worker.opPlayer2(player, aiPlayerInteractions)
     }
@@ -266,12 +266,13 @@ constructor(
         val WORKERS = listOf("npc.shipyardworker1", "npc.shipyardworker2")
         val PASSWORD = listOf("Ka.", "Lu.", "Min.")
         const val WORKER_CHATS = 15
+        const val GUARD_RANGE = 15
         const val ANGER_RANGE = 15
 
         const val LEFT_OPEN = "loc.inactivefencegate_l"
         const val RIGHT_OPEN = "loc.inactivefencegate_r"
         const val INVISIBLE_WALL = "loc.inviswall"
-        const val OPEN_TICKS = 3
+        const val OPEN_TICKS = 2
 
         val LEFT_TILE = CoordGrid(2945, 3041, 0)
         val RIGHT_TILE = CoordGrid(2945, 3042, 0)

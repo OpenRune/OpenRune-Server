@@ -1,7 +1,9 @@
 package org.rsmod.content.quest.area.kandarin.grandtree
 
+import dev.openrune.types.hunt.HuntVis
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.hunt.NpcSearch
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
@@ -11,7 +13,6 @@ import org.rsmod.api.script.onOpNpc3
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.STAGE_FREED
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.map.CoordGrid
@@ -27,7 +28,7 @@ class GrandTreePilot
 @Inject
 constructor(
     private val tree: GrandTreeQuest,
-    private val npcList: NpcList,
+    private val npcSearch: NpcSearch,
     private val aiPlayerInteractions: AiPlayerInteractions,
 ) : PluginScript(), PlayerNpcOpHook {
     override fun ScriptContext.startup() {
@@ -180,16 +181,16 @@ constructor(
             ifClose()
             if (!landed) closeFadeOverlayNow()
         }
-        closeFadeOverlay(cycles = 1)
-        val errdo = npcList.firstOrNull { it.isType(ERRDO) && isWrecked(it) } ?: return
-        startDialogue(errdo, faceFar = true) { surveyWreck() }
+        closeFadeOverlayNow()
         provokeJogre()
+        val errdo = npcSearch.find(CRASH_SITE, ERRDO, NEARBY, HuntVis.Off) ?: return
+        startDialogue(errdo, faceFar = true) { surveyWreck() }
     }
 
     private fun ProtectedAccess.provokeJogre() {
         val jogre =
-            npcList
-                .filter { it.isType("npc.jogre") && isWithinDistance(it, JOGRE_RANGE) }
+            npcSearch
+                .findAll(coords, "npc.jogre", JOGRE_RANGE, HuntVis.Off)
                 .minByOrNull { it.coords.chebyshevDistance(coords) } ?: return
         jogre.say("Ug!")
         jogre.opPlayer2(player, aiPlayerInteractions)

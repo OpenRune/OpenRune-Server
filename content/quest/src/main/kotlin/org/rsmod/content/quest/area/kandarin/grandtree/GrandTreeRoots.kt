@@ -29,7 +29,8 @@ constructor(private val tree: GrandTreeQuest, private val worldRepo: WorldReposi
 
     private suspend fun ProtectedAccess.search(root: BoundLocInfo) {
         arriveDelay()
-        delay(SEARCH_TICKS)
+        anim("seq.human_pickupfloor")
+        delay(1)
         if (hidesRock(root)) {
             objbox(ROCK, ITEM_ZOOM, "You've found a Daconia rock!")
             if (hidesRock(root) && !GrandTreeItems.give(player, ROCK)) mes(NO_ROOM)
@@ -74,7 +75,6 @@ constructor(private val tree: GrandTreeQuest, private val worldRepo: WorldReposi
     }
 
     private companion object {
-        const val SEARCH_TICKS = 2
         const val TOPAZ_RATE = 1000
         val ROOT_GAP_X = 2467..2468
     }

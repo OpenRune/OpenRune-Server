@@ -28,6 +28,7 @@ import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.
 import org.rsmod.content.quest.area.misthalin.SceneCamera
 import org.rsmod.content.quest.area.misthalin.SceneRegion
 import org.rsmod.content.quest.area.misthalin.SceneSnapRate
+import org.rsmod.content.quest.area.misthalin.SceneTiming
 import org.rsmod.content.quest.area.misthalin.lockedScene
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
@@ -35,6 +36,7 @@ import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.entity.player.SessionStateEvent
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.region.Region
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
@@ -52,6 +54,7 @@ constructor(
     private val regionRepo: RegionRepository,
     private val npcDeath: NpcDeath,
     private val clock: MapClock,
+    private val worldQueues: WorldQueueList,
     private val aiPlayerInteractions: AiPlayerInteractions,
 ) : PluginScript() {
     private val sceneRegions = HashMap<Long, Region>()
@@ -67,12 +70,14 @@ constructor(
 
     suspend fun ProtectedAccess.meetDemon() {
         anim("seq.human_pickupfloor", delay = 15)
+        delay(1)
         clearAmbush(player)
         val region = regionRepo.add(TUNNEL)
         region?.let(regionRepo::protect)
         val scene = SceneRegion(region)
         val actors = mutableListOf<Npc>()
         var seen = false
+        var ambushed = false
         player.grandTreeReturnTile = PLATFORM.packed
         player.uuid?.let { uuid -> region?.let { sceneRegions[uuid] = it } }
         try {
@@ -86,13 +91,19 @@ constructor(
                     }
                     camShakeResetAll()
                     telejump(if (seen) ARRIVAL else PLATFORM)
-                    if (seen) ambush(player) else player.queue(SCOLDED_QUEUE, 1)
+                    if (!seen) player.queue(SCOLDED_QUEUE, 1)
+                },
+                timing = SCENE_TIMING,
+                beforeExitReveal = {
+                    ambush(player)
+                    ambushed = true
                 },
             ) {
                 ambushScene(scene, actors)
                 seen = true
             }
         } finally {
+            if (seen && !ambushed) ambush(player)
             player.grandTreeReturnTile = 0
             player.uuid?.let(sceneRegions::remove)
             region?.let(regionRepo::unprotect)
@@ -110,13 +121,12 @@ constructor(
         camMoveTo(scene[CREEP_EYE], height = 500, rate = 2, rate2 = 2)
         delay(5)
         say("Anybody?")
-        delay(1)
         glough.walk(scene[GLOUGH_FRONT])
         delay(GLOUGH_WALK_TICKS)
         say("Glough?")
         delay(3)
         snapCamera(scene.map(CONFRONT_CAMERA))
-        faceSquare(scene[GLOUGH_FRONT])
+        stroll(scene[GLOUGH_FRONT].translateX(1))
         startDialogue(glough, faceFar = true) {
             chatPlayer(quiz, "Glough?")
             chatNpc(
@@ -142,12 +152,11 @@ constructor(
         snapCamera(scene.map(DEMON_CAMERA))
         camShake(CamShakeAxis.LEFT_RIGHT, 6, 6, 2)
         soundSynth("synth.demon_attack", delay = ROAR_DELAY)
-        startDialogue { chatNpcSpecificNp(GLOUGH_TITLE, GLOUGH, laugh, LITTLE_FRIEND) }
-        delay(1)
         demon.walk(scene[DEMON_STEP])
-        delay(3)
-        startDialogue { chatNpcSpecific(GLOUGH_TITLE, GLOUGH, laugh, LITTLE_FRIEND) }
+        startDialogue { chatNpcSpecificNp(GLOUGH_TITLE, GLOUGH, laugh, LITTLE_FRIEND) }
+        delay(4)
         glough.walk(scene[GLOUGH_EXIT])
+        startDialogue { chatNpcSpecific(GLOUGH_TITLE, GLOUGH, laugh, LITTLE_FRIEND) }
     }
 
     private fun ProtectedAccess.snapCamera(camera: SceneCamera) {
@@ -174,9 +183,13 @@ constructor(
         val owner = playerList.firstOrNull { npc.isSpawnOwnedBy(it) }
         owner?.strongQueue(SLAIN_QUEUE, 1)
         val glough = owner?.let { npcList.ownedBy(it).firstOrNull { ally -> ally.isType(GLOUGH) } }
-        glough?.say("Mummy!")
+        if (glough != null) {
+            worldQueues.add(1) { if (glough.isSlotAssigned) glough.say("Mummy!") }
+            worldQueues.add(GLOUGH_LEAVE_TICKS) {
+                if (glough.isSlotAssigned) npcRepo.del(glough, Int.MAX_VALUE)
+            }
+        }
         npcDeath.deathNoDrops(this)
-        if (glough != null && glough.isSlotAssigned) npcRepo.del(glough, Int.MAX_VALUE)
     }
 
     // UNVERIFIED: Glough's rebuke follows an interrupted scene, back on the platform (guess).
@@ -213,9 +226,19 @@ constructor(
         const val LITTLE_FRIEND = "Fool... meet my little friend!"
 
         const val GLOUGH_WALK_TICKS = 9
+        const val GLOUGH_LEAVE_TICKS = 5
         const val ROAR_DELAY = 90
         const val SCENE_TICKS = 1000
         const val FIGHT_TICKS = 850
+
+        val SCENE_TIMING =
+            SceneTiming(
+                fadeOutTicks = 3,
+                blackTicks = 3,
+                exitFadeOutTicks = 3,
+                exitBlackTicks = 2,
+                exitFadeInTicks = 1,
+            )
 
         val TUNNEL: RegionTemplate =
             RegionTemplate.create {

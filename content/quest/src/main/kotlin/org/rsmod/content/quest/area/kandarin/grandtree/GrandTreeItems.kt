@@ -27,7 +27,7 @@ internal object GrandTreeItems {
     const val ITEM_ZOOM = 400
     const val FEMI_PRICE = 1000
 
-    val TWIGS = listOf(TWIG_T, TWIG_U, TWIG_Z, TWIG_O)
+    val TWIGS = listOf(TWIG_Z, TWIG_O, TWIG_U, TWIG_T)
 
     fun owns(player: Player, item: String): Boolean =
         item in player.inv || item in player.invMap.getOrPut("inv.bank")
@@ -37,8 +37,6 @@ internal object GrandTreeItems {
     fun take(player: Player, item: String, count: Int = 1): Boolean = swap(player, item, count)
 
     fun payFemi(player: Player): Boolean = take(player, COINS, FEMI_PRICE)
-
-    fun swapBarkForScroll(player: Player): Boolean = swap(player, BARK, 1, listOf(SCROLL))
 
     fun swapPlansForTwigs(player: Player): Boolean = swap(player, PLANS, 1, TWIGS)
 

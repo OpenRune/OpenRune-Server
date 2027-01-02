@@ -1,6 +1,8 @@
 package org.rsmod.content.quest.area.kandarin.grandtree
 
+import dev.openrune.types.hunt.HuntVis
 import jakarta.inject.Inject
+import org.rsmod.api.hunt.NpcSearch
 import org.rsmod.api.npc.owner.assignSpawnOwner
 import org.rsmod.api.npc.owner.hasSpawnOwner
 import org.rsmod.api.player.dialogue.Dialogue
@@ -16,7 +18,6 @@ import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.
 import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
-import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
@@ -31,7 +32,7 @@ constructor(
     private val tree: GrandTreeQuest,
     private val locRepo: LocRepository,
     private val npcRepo: NpcRepository,
-    private val npcList: NpcList,
+    private val npcSearch: NpcSearch,
     private val clock: MapClock,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -115,7 +116,9 @@ constructor(
     // UNVERIFIED: Femi's request interrupts the first entry only, in place of passing (guess).
     private suspend fun ProtectedAccess.meetFemi() {
         val femi =
-            npcList.firstOrNull { it.isType(FEMI) && !it.hasSpawnOwner && isOutside(it.coords) }
+            npcSearch.findAll(coords, FEMI, FEMI_RANGE, HuntVis.Off).firstOrNull {
+                !it.hasSpawnOwner && isOutside(it.coords)
+            }
         if (femi == null) {
             walkThrough(entering = true)
             return
@@ -131,14 +134,43 @@ constructor(
                 chatNpc(sad, "Oh, okay, I'll do it myself.")
                 return@startDialogue
             }
-            chatPlayer(happy, "OK then.")
+            chatPlayer(happy, "Okay then.")
             chatNpc(happy, "Thanks traveller!")
             player.femiFavour = FEMI_HELPED
-            access.ifCloseChat()
-            access.anim("seq.human_pickupfloor")
-            delay(2)
+            access.loadCart()
             chatNpc(happy, "Thanks again friend!")
         }
+    }
+
+    private suspend fun ProtectedAccess.loadCart() {
+        ifCloseChat()
+        walkToCart(BESIDE_BOXES)
+        faceSquare(BOXES)
+        delay(1)
+        anim("seq.human_pickupfloor")
+        delay(1)
+        // UNVERIFIED: how long the boxes stay on the cart (guess).
+        locRepo.findExact(BOXES, LocShape.CentrepieceStraight)?.let {
+            locRepo.del(it, CART_STAY_TICKS)
+        }
+        faceSquare(BESIDE_CART.translateX(-1))
+        delay(1)
+        anim("seq.human_pickupfloor")
+        delay(1)
+        locRepo.add(
+            CART,
+            "loc.cart_boxes",
+            CART_STAY_TICKS,
+            LocAngle.South,
+            LocShape.CentrepieceStraight,
+        )
+        delay(1)
+    }
+
+    private suspend fun ProtectedAccess.walkToCart(dest: CoordGrid) {
+        val ticks = maxOf(CART_WALK_TICKS, coords.chebyshevDistance(dest))
+        stroll(dest)
+        delay(ticks)
     }
 
     private fun isOutside(coords: CoordGrid): Boolean = coords.z <= OUTSIDE_Z
@@ -210,16 +242,12 @@ constructor(
 
     private suspend fun ProtectedAccess.rideCart() {
         ifCloseChat()
-        try {
-            fadeOverlay(0, FADE_CLEAR, 0, FADE_BLACK, FADE_CYCLES)
-            delay(CART_TICKS)
-            telejump(CART_ARRIVAL)
-            fadeOverlay(0, FADE_BLACK, 0, FADE_CLEAR, FADE_CYCLES)
-        } catch (interrupted: Throwable) {
-            closeFadeOverlayNow()
-            throw interrupted
-        }
-        closeFadeOverlay(cycles = 2)
+        walkToCart(BESIDE_CART)
+        faceSquare(BESIDE_CART.translateX(-1))
+        delay(1)
+        anim("seq.human_reachforladder")
+        delay(1)
+        telejump(CART_ARRIVAL)
         locRepo.add(
             CART_BOXES,
             "loc.cart_boxes",
@@ -262,17 +290,15 @@ constructor(
         const val GUARD = "npc.gnomekingsguard2"
         const val GUARD_TITLE = "Gnome guard"
         const val FEMI_PAID = 3
+        const val FEMI_RANGE = 15
 
         const val GATE_X = 2461
         const val OUTSIDE_Z = 3382
         const val INSIDE_Z = 3385
-        const val GATE_OPEN_TICKS = 5
+        const val GATE_OPEN_TICKS = 4
 
-        const val CART_TICKS = 5
+        const val CART_WALK_TICKS = 4
         const val CART_STAY_TICKS = 100
-        const val FADE_CLEAR = 255
-        const val FADE_BLACK = 0
-        const val FADE_CYCLES = 50
 
         val OPEN_GATE =
             listOf(
@@ -292,16 +318,20 @@ constructor(
                     CoordGrid(2461, 3383, 0),
                     "loc.inviswall",
                     LocAngle.South,
-                    LocShape.WallStraight,
+                    LocShape.CentrepieceStraight,
                 ),
                 Leaf(
                     CoordGrid(2461, 3384, 0),
                     "loc.inviswall",
                     LocAngle.North,
-                    LocShape.WallStraight,
+                    LocShape.CentrepieceStraight,
                 ),
             )
 
+        val CART = CoordGrid(2458, 3378, 0)
+        val BOXES = CoordGrid(2460, 3380, 0)
+        val BESIDE_BOXES = CoordGrid(2461, 3380, 0)
+        val BESIDE_CART = CoordGrid(2461, 3379, 0)
         val CART_ARRIVAL = CoordGrid(2459, 3409, 0)
         val FEMI_ARRIVAL = CoordGrid(2458, 3409, 0)
         val CART_BOXES = CoordGrid(2458, 3410, 0)

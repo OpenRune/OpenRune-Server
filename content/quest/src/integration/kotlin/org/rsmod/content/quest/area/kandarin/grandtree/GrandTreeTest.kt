@@ -18,17 +18,21 @@ import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.BARK
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.PLANS
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.ROCK
+import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.SCROLL
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.TWIGS
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.TWIG_O
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.TWIG_T
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.TWIG_U
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.TWIG_Z
+import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.STAGE_BARK_GIVEN
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.STAGE_COMPLETE
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.STAGE_FOUND_PLANS
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.STAGE_GOT_TWIGS
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.STAGE_SEARCHING_ROOTS
+import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.STAGE_STARTED
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeQuest.Companion.STAGE_TRAPDOOR_OPEN
 import org.rsmod.content.quest.manager.QuestRequirementMode
 import org.rsmod.content.quest.manager.QuestRequirementPolicy
@@ -108,12 +112,31 @@ class GrandTreeTest {
         assertEquals(0, player.inv.count(ROCK))
     }
 
+    @Test
+    fun GameTestState.`hazelmere trades one bark sample for one scroll`() = runQuest {
+        player.setVarBit("varbit.grand_tree_progress", STAGE_STARTED)
+        player.carry(BARK to 1)
+        for (slot in 1 until 28) player.inv[slot] = InvObj("obj.bones", 1)
+        player.placeAt(CoordGrid(2678, 3087, 1))
+        val hazelmere = spawn("npc.grandtree_hazelmere", player.coords.translateX(1))
+        repeat(2) {
+            player.opNpc1(hazelmere)
+            advance()
+            playUntil { player.idle }
+            assertEquals(STAGE_BARK_GIVEN, player.stage)
+            assertEquals(0, player.inv.count(BARK))
+            assertEquals(1, player.inv.count(SCROLL))
+        }
+        assertEquals(27, player.inv.count("obj.bones"))
+    }
+
     private fun GameTestState.runQuest(body: GameTestScope.(ObjRepository) -> Unit) =
         runInjectedGameTest(
             ObjRepository::class,
             QuestModule,
             GrandTreeQuest::class,
             GrandTreeKing::class,
+            GrandTreeHazelmere::class,
             GrandTreeWatchtower::class,
             GrandTreeDemon::class,
             GrandTreeRoots::class,

@@ -69,28 +69,39 @@ constructor(
             chatNpc(neutral, "Hmm...in that case we'd better go to my office.")
             chatNpc(neutral, "Follow me.")
         }
-        goToOffice()
+        goToOffice(foreman)
     }
 
-    private suspend fun ProtectedAccess.goToOffice() {
+    private suspend fun ProtectedAccess.goToOffice(guide: Npc) {
         ifCloseChat()
+        guide.noneMode()
+        guide.walk(DOCKS_EXIT)
+        val foreman = Npc(FOREMAN, OFFICE_DOOR)
         try {
+            delay(2)
             fadeOverlay(0, FADE_CLEAR, 0, FADE_BLACK, FADE_CYCLES)
-            delay(WALK_TICKS)
+            stroll(DOCKS_EXIT)
+            delay(3)
             telejump(OFFICE)
+            stroll(OFFICE_SIDE)
             for (old in npcList.ownedBy(player).filter { it.isType(FOREMAN) }.toList()) {
                 npcRepo.del(old, Int.MAX_VALUE)
             }
-            val foreman = Npc(FOREMAN, OFFICE_FOREMAN)
             foreman.respawns = false
             npcRepo.add(foreman, OFFICE_TICKS)
             foreman.assignSpawnOwner(player, clock.cycle)
+            foreman.noneMode()
             delay(2)
             fadeOverlay(0, FADE_BLACK, 0, FADE_CLEAR, FADE_CYCLES)
-            delay(2)
+            foreman.walk(OFFICE_DESK)
+            delay(1)
+            playerWalk(OFFICE_DESK.translateZ(1))
+            delay(4)
         } finally {
+            guide.defaultMode()
             closeFadeOverlayNow()
         }
+        if (foreman.isSlotAssigned) interrogate(foreman)
     }
 
     private suspend fun ProtectedAccess.interrogate(foreman: Npc) {
@@ -120,10 +131,8 @@ constructor(
             )
             return false
         }
-        chatNpc(
-            happy,
-            "Right answer. I have to watch for imposters. What's Glough's favourite dish?",
-        )
+        chatNpc(happy, "Right answer. I have to watch for imposters.")
+        chatNpc(neutral, "What's Glough's favourite dish?")
         val wormHoles = "He loves worm holes."
         val dish =
             menu(
@@ -205,12 +214,14 @@ constructor(
     private companion object {
         const val FOREMAN = "npc.grandtree_foreman"
         const val OFFICE_TICKS = 500
-        const val WALK_TICKS = 5
         const val FADE_CLEAR = 255
         const val FADE_BLACK = 0
         const val FADE_CYCLES = 50
 
         val OFFICE = CoordGrid(2955, 3033, 0)
-        val OFFICE_FOREMAN = CoordGrid(2954, 3031, 0)
+        val OFFICE_SIDE = CoordGrid(2957, 3034, 0)
+        val OFFICE_DOOR = CoordGrid(2954, 3031, 0)
+        val OFFICE_DESK = CoordGrid(2954, 3024, 0)
+        val DOCKS_EXIT = CoordGrid(3001, 3047, 0)
     }
 }
