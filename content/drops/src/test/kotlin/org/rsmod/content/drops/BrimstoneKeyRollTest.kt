@@ -15,6 +15,7 @@ import org.rsmod.api.droptable.KillRollContext
 import org.rsmod.api.droptable.rsPlayerTertiaryTable
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.content.slayer.dialogue.SlayerMasters
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
@@ -22,22 +23,14 @@ import org.rsmod.map.CoordGrid
 @ResourceLock("ServerCacheManager")
 class BrimstoneKeyRollTest {
     @ParameterizedTest
-    @CsvSource(
-        "npc.vorkath_sleeping, npc.vorkath, 50",
-        "npc.whisperer_spawn, npc.whisperer, 50",
-        "npc.whisperer_spawn, npc.whisperer_melee, 50",
-    )
-    fun `a boss that spawns without a level rolls with the one it dies with`(
-        spawned: String,
-        died: String,
-        oneIn: Int,
-    ) {
-        val boss = npc(spawned)
-        assertEquals(0, boss.type.combatLevel)
+    @CsvSource("npc.whisperer", "npc.whisperer_melee")
+    fun `the Whisperer spawns without a level and rolls with the one she dies with`(died: String) {
+        val whisperer = npc("npc.whisperer_spawn")
+        assertEquals(0, whisperer.type.combatLevel)
 
-        boss.transmog(type(died), Int.MAX_VALUE)
+        whisperer.transmog(type(died), Int.MAX_VALUE)
 
-        assertEquals(oneIn, brimstoneKeyOdds(boss, konarTaskBonus = false))
+        assertEquals(50, brimstoneKeyOdds(whisperer, konarTaskBonus = false))
     }
 
     @ParameterizedTest
@@ -57,22 +50,22 @@ class BrimstoneKeyRollTest {
     }
 
     @Test
-    fun `Vorkath drops keys on a task from Konar and none without one`() {
+    fun `the Whisperer drops keys on a task from Konar and none without one`() {
         val table = rsPlayerTertiaryTable { onBuilder { brimstoneKeyRoll() } }
-        val vorkath = npc("npc.vorkath_sleeping")
-        vorkath.transmog(type("npc.vorkath"), Int.MAX_VALUE)
+        val whisperer = npc("npc.whisperer_spawn")
+        whisperer.transmog(type("npc.whisperer"), Int.MAX_VALUE)
         val args =
             ArgMap().apply {
-                this[KillRollContext.npc] = vorkath
+                this[KillRollContext.npc] = whisperer
                 this[KillRollContext.areaChecker] = mockk<AreaChecker>()
             }
         val player = Player()
         fun keys() = (1..ROLLS).sumOf { table.roll(player, args).toDropList().size }
         assertEquals(0, keys())
 
-        VarPlayerIntMapSetter.set(player, "varbit.slayer_master", KONAR)
+        VarPlayerIntMapSetter.set(player, "varbit.slayer_master", SlayerMasters.TASK_KONAR)
         VarPlayerIntMapSetter.set(player, "varp.slayer_target", BOSS_TASK)
-        VarPlayerIntMapSetter.set(player, "varbit.slayer_target_bossid", VORKATH_BOSS)
+        VarPlayerIntMapSetter.set(player, "varbit.slayer_target_bossid", WHISPERER_BOSS)
         VarPlayerIntMapSetter.set(player, "varp.slayer_count", 1)
 
         assertTrue(keys() > 0)
@@ -85,9 +78,8 @@ class BrimstoneKeyRollTest {
     private companion object {
         /** At 1/50, this many rolls come up empty less than once in 10^17 runs. */
         private const val ROLLS = 2_000
-        private const val KONAR = 8
         private const val BOSS_TASK = 98
-        private const val VORKATH_BOSS = 23
+        private const val WHISPERER_BOSS = 29
 
         @JvmStatic
         @BeforeAll

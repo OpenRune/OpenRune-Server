@@ -31,7 +31,6 @@ public fun RSPrerollTableBuilder<Player, DropRollItem>.brimstoneKeyRoll(konarTas
         }
 }
 
-/** One in how many kills drops a key, going by the form that died: some spawn without a level. */
 internal fun brimstoneKeyOdds(npc: Npc, konarTaskBonus: Boolean): Int? {
     val level = npc.visType.combatLevel
     return if (level > 0) brimstoneRarityDenominator(level, konarTaskBonus) else null
