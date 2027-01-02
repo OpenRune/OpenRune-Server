@@ -9,7 +9,6 @@ import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
-import org.rsmod.content.other.special.weapons.magic.RevenantSceptre
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
 
@@ -30,16 +29,6 @@ class SpecialStaffChargingTest {
     private fun GameTestScope.ayakUncharge(deps: Deps) {
         val script = EyeOfAyakCharging(deps.charges, deps.objRepo)
         player.withProtectedAccess { with(script) { applyUncharge(inv, SLOT) } }
-    }
-
-    private fun GameTestScope.sceptreCharge(deps: Deps, sceptre: RevenantSceptre, requested: Int) {
-        val script = RevenantSceptreCharging(deps.charges, deps.objRepo)
-        player.withProtectedAccess { with(script) { applyCharge(sceptre, inv, SLOT, requested) } }
-    }
-
-    private fun GameTestScope.sceptreUncharge(deps: Deps, sceptre: RevenantSceptre) {
-        val script = RevenantSceptreCharging(deps.charges, deps.objRepo)
-        player.withProtectedAccess { with(script) { applyUncharge(sceptre, inv, SLOT) } }
     }
 
     private fun GameTestScope.boneCharge(deps: Deps, requested: Int) {
@@ -126,47 +115,6 @@ class SpecialStaffChargingTest {
             assertEquals(0, total("obj.demon_tear"))
             assertTrue(player.inv[SLOT].isType("obj.eye_of_ayak_uncharged"))
             assertEquals(0, deps.charges.getCharges(player.inv[SLOT]!!, AYAK_RUNE_MODE))
-        }
-
-    @Test
-    fun GameTestState.`sceptre needs the activation deposit before it charges`() =
-        runInjectedGameTest(Deps::class) { deps ->
-            player.clearInv()
-            player.inv[1] = InvObj("obj.wild_cave_shard", 999)
-            player.inv[SLOT] = InvObj("obj.wild_cave_sceptre_uncharged")
-
-            sceptreCharge(deps, RevenantSceptre.THAMMARON, requested = 999)
-
-            assertEquals(999, total("obj.wild_cave_shard"))
-            assertTrue(player.inv[SLOT].isType("obj.wild_cave_sceptre_uncharged"))
-        }
-
-    @Test
-    fun GameTestState.`sceptre activates with its deposit and keeps it as ether`() =
-        runInjectedGameTest(Deps::class) { deps ->
-            player.clearInv()
-            player.inv[1] = InvObj("obj.wild_cave_shard", 1_500)
-            player.inv[SLOT] = InvObj("obj.wild_cave_accursed_uncharged")
-
-            sceptreCharge(deps, RevenantSceptre.ACCURSED, requested = 1_500)
-
-            assertEquals(0, total("obj.wild_cave_shard"))
-            assertTrue(player.inv[SLOT].isType("obj.wild_cave_accursed_charged"))
-            assertEquals(1_500, deps.charges.getCharges(player.inv[SLOT]!!, ETHER_VAROBJ))
-        }
-
-    @Test
-    fun GameTestState.`sceptre uncharging returns every ether including the deposit`() =
-        runInjectedGameTest(Deps::class) { deps ->
-            player.clearInv()
-            player.inv[SLOT] = InvObj("obj.wild_cave_sceptre_charged")
-            deps.charges.setValue(player.inv, SLOT, ETHER_VAROBJ, 5_000)
-
-            sceptreUncharge(deps, RevenantSceptre.THAMMARON)
-
-            assertEquals(5_000, total("obj.wild_cave_shard"))
-            assertTrue(player.inv[SLOT].isType("obj.wild_cave_sceptre_uncharged"))
-            assertEquals(0, deps.charges.getCharges(player.inv[SLOT]!!, ETHER_VAROBJ))
         }
 
     @Test

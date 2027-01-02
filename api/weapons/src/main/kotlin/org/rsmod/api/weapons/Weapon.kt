@@ -31,7 +31,21 @@ public interface Weapon<T : CombatAttack> {
      *   return `true`.
      */
     public suspend fun ProtectedAccess.attack(target: Player, attack: T): Boolean
+
+    /**
+     * Whether this weapon can attack [target] at all, for example because it holds charges.
+     *
+     * A weapon that refuses tells the player why. Combat then stops without [attack] being called,
+     * and so without skulling the player or bringing [target] into combat.
+     */
+    public fun ProtectedAccess.canAttack(target: Player, attack: T): Boolean = true
 }
+
+public fun <T : CombatAttack> Weapon<T>.canAttack(
+    access: ProtectedAccess,
+    target: Player,
+    attack: T,
+): Boolean = access.canAttack(target, attack)
 
 public suspend fun <T : CombatAttack> Weapon<T>.attack(
     access: ProtectedAccess,
