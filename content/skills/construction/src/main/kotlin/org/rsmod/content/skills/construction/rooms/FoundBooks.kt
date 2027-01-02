@@ -5,7 +5,6 @@ import org.rsmod.api.enums.PohBookcaseBookEnums
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 
-/** Which books of the bookcase a player has found, as one bit for each line of its window. */
 internal object FoundBooks {
     val BOOKS: Map<Int, ItemServerType> =
         PohBookcaseBookEnums.poh_bookcase_books.backing.entries.associate { (line, book) ->

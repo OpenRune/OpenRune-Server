@@ -14,7 +14,6 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** The bookcase hands out another copy of every book the player has found before. */
 class BookcaseActions : PluginScript() {
 
     override fun ScriptContext.startup() {
@@ -67,7 +66,6 @@ class BookcaseActions : PluginScript() {
     }
 }
 
-/** Puts a copy of the book on [line] in [inv]. Returns why not when it can't. */
 internal fun takeBook(player: Player, inv: Inventory, line: Int): String? {
     val book = FoundBooks.BOOKS.getValue(line)
     return when {
