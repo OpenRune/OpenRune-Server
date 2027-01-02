@@ -27,12 +27,13 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.InventoryBackingAccess
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
-@OptIn(dev.openrune.types.util.UncheckedType::class)
+@OptIn(dev.openrune.types.util.UncheckedType::class, InventoryBackingAccess::class)
 class GearSwapTest {
     private val gear = GearSwap(EventBus(), mockk<MagicSpellbookManager>(relaxed = true))
     private val player = player()
@@ -44,13 +45,13 @@ class GearSwapTest {
 
     @Test
     fun `everything worn and carried ends up in the bank`() {
-        player.worn[Wearpos.RightHand.slot] = InvObj("obj.dragon_scimitar", 1)
-        player.worn[Wearpos.Quiver.slot] = InvObj("obj.rune_arrow", 250)
-        player.inv[0] = InvObj("obj.coins", 1000)
-        player.inv[5] = InvObj("obj.cert_shark", 40)
-        player.inv[6] = InvObj("obj.lobster", 1)
-        player.inv[7] = InvObj("obj.lobster", 1)
-        bank[0] = InvObj("obj.coins", 5)
+        player.worn.restoreSlot(Wearpos.RightHand.slot, InvObj("obj.dragon_scimitar", 1))
+        player.worn.restoreSlot(Wearpos.Quiver.slot, InvObj("obj.rune_arrow", 250))
+        player.inv.restoreSlot(0, InvObj("obj.coins", 1000))
+        player.inv.restoreSlot(5, InvObj("obj.cert_shark", 40))
+        player.inv.restoreSlot(6, InvObj("obj.lobster", 1))
+        player.inv.restoreSlot(7, InvObj("obj.lobster", 1))
+        bank.restoreSlot(0, InvObj("obj.coins", 5))
         player.bankMainTab = 1
 
         assertEquals(GearSwap.Result.Worn, gear.wear(player, melee))
@@ -68,18 +69,18 @@ class GearSwapTest {
     @Test
     fun `a full bank changes nothing`() {
         player.bankCapacity = 2
-        player.inv[0] = InvObj("obj.coins", 1000)
-        player.inv[1] = InvObj("obj.lobster", 1)
-        player.worn[Wearpos.RightHand.slot] = InvObj("obj.dragon_scimitar", 1)
+        player.inv.restoreSlot(0, InvObj("obj.coins", 1000))
+        player.inv.restoreSlot(1, InvObj("obj.lobster", 1))
+        player.worn.restoreSlot(Wearpos.RightHand.slot, InvObj("obj.dragon_scimitar", 1))
 
         assertUnchanged(GearSwap.Result.BankFull, melee)
     }
 
     @Test
     fun `a bank stack that would overflow changes nothing`() {
-        bank[0] = InvObj("obj.coins", Int.MAX_VALUE - 10)
+        bank.restoreSlot(0, InvObj("obj.coins", Int.MAX_VALUE - 10))
         player.bankMainTab = 1
-        player.inv[0] = InvObj("obj.coins", 11)
+        player.inv.restoreSlot(0, InvObj("obj.coins", 11))
 
         assertUnchanged(GearSwap.Result.BankFull, melee)
     }
@@ -90,8 +91,8 @@ class GearSwapTest {
             ServerCacheManager.getItemTypes().first {
                 it.param(org.rsmod.api.config.refs.params.no_bank) != 0 && !it.stackable
             }
-        player.inv[0] = InvObj("obj.coins", 1000)
-        player.inv[1] = InvObj(unbankable.id, 1)
+        player.inv.restoreSlot(0, InvObj("obj.coins", 1000))
+        player.inv.restoreSlot(1, InvObj(unbankable.id, 1))
 
         assertUnchanged(GearSwap.Result.Unbankable(unbankable.name), melee)
     }
@@ -124,7 +125,7 @@ class GearSwapTest {
     @Test
     fun `every set fits and the previous one is banked in full`() {
         for (next in AdminGearSetRow.all()) {
-            val carried = (player.inv.objs + player.worn.objs).amounts()
+            val carried = (player.inv.objs + player.worn.objs).objAmounts()
             val before = carried.keys.associateWith { bank.total(it) }
 
             val result = gear.wear(player, next)
@@ -166,9 +167,9 @@ class GearSwapTest {
 
     private fun Inventory.total(id: Int): Long = amounts()[id] ?: 0L
 
-    private fun Inventory.amounts(): Map<Int, Long> = objs.amounts()
+    private fun Inventory.amounts(): Map<Int, Long> = objs.objAmounts()
 
-    private fun Array<InvObj?>.amounts(): Map<Int, Long> =
+    private fun List<InvObj?>.objAmounts(): Map<Int, Long> =
         filterNotNull().map { it.id to it.count }.amounts()
 
     private fun List<Pair<Int, Int>>.amounts(): Map<Int, Long> =
