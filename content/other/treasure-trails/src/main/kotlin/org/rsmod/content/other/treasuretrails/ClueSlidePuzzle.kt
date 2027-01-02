@@ -8,6 +8,7 @@ import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import kotlin.random.Random
 import org.rsmod.api.invtx.invClear
+import org.rsmod.api.invtx.set
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stopInvTransmit
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -171,9 +172,11 @@ object ClueSlidePuzzle {
 
     private fun fill(puzzle: org.rsmod.game.inv.Inventory, theme: Int, board: IntArray) {
         for (cell in board.indices) {
-            puzzle[cell] =
+            puzzle.set(
+                cell,
                 if (board[cell] == SlidePuzzle.EMPTY) null
-                else InvObj(tileType(theme, board[cell]), 1)
+                else InvObj(tileType(theme, board[cell]), 1),
+            )
         }
     }
 

@@ -23,6 +23,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -40,9 +41,9 @@ class PlatinumExchangeTest {
     @Test
     fun `stacks away from the first slot convert without touching other items`() {
         val player = player()
-        player.inv[2] = InvObj("obj.spade")
-        player.inv[10] = InvObj(COINS, 5_250)
-        player.inv[20] = InvObj("obj.cert_oak_logs", 40)
+        player.inv.set(2, InvObj("obj.spade"))
+        player.inv.set(10, InvObj(COINS, 5_250))
+        player.inv.set(20, InvObj("obj.cert_oak_logs", 40))
 
         assertEquals(5, player.coinsToPlatinum())
         assertEquals(250, player.held(COINS))
@@ -114,7 +115,7 @@ class PlatinumExchangeTest {
     private fun Player.held(obj: String): Int = inv.physicalCount(obj)
 
     private fun Player.fill(): Player = apply {
-        for (slot in inv.indices) if (inv[slot] == null) inv[slot] = InvObj("obj.spade")
+        for (slot in inv.indices) if (inv[slot] == null) inv.set(slot, InvObj("obj.spade"))
     }
 
     @OptIn(InternalApi::class)
@@ -125,7 +126,7 @@ class PlatinumExchangeTest {
         assignUid()
         val type = checkNotNull(ServerCacheManager.getInventory("inv.inv".asRSCM()))
         inv = Inventory(type, arrayOfNulls(28))
-        objs.forEachIndexed { slot, obj -> inv[slot] = obj }
+        objs.forEachIndexed { slot, obj -> inv.set(slot, obj)}
     }
 
     private class SilentClient : Client<Any, Any> {

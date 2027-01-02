@@ -3,6 +3,7 @@ package org.rsmod.content.skills.smithing.coalbag
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.inv.storage.VirtualStorage
+import org.rsmod.api.inv.storage.mutate
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.game.entity.Player
 
@@ -35,14 +36,15 @@ object CoalBag : VirtualStorage {
         (capacity(player) - storedAmount(player)).coerceAtLeast(0)
 
     fun addStored(player: Player, amount: Int) {
-        player.storedCoal += amount
+        mutate(player) { player.storedCoal += amount }
     }
 
-    fun removeStored(player: Player, amount: Int): Int {
-        val removed = minOf(player.storedCoal, amount)
-        player.storedCoal -= removed
-        return removed
-    }
+    fun removeStored(player: Player, amount: Int): Int =
+        mutate(player) {
+            val removed = minOf(player.storedCoal, amount)
+            player.storedCoal -= removed
+            removed
+        }
 
     fun depositUpTo(player: Player, amount: Int): Int {
         val toAdd = minOf(amount, freeSpace(player))

@@ -21,6 +21,7 @@ import org.rsmod.api.testing.params.TestWithArgs
 import org.rsmod.game.inv.InvObj
 import org.rsmod.objtx.TransactionResult
 import org.rsmod.objtx.isOk
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class InvTransactionsTest {
@@ -38,7 +39,7 @@ class InvTransactionsTest {
     @Test
     fun GameTestState.`delete obj successfully`() = runBasicGameTest {
         withPlayerInit {
-            inv[5] = InvObj("obj.tzhaar_cape_fire")
+            inv.set(5, InvObj("obj.tzhaar_cape_fire"))
             val transaction = invDel(inv, "obj.tzhaar_cape_fire", count = 2, strict = false).single()
             assertTrueContract(transaction.isOk())
             assertTrue(transaction.partialSuccess)
@@ -54,7 +55,7 @@ class InvTransactionsTest {
         val toSlot = 4
         withPlayerInit {
             check(inv.isEmpty())
-            inv[fromSlot] = InvObj("obj.coins", 100_000)
+            inv.set(fromSlot, InvObj("obj.coins", 100_000))
             val transaction = invSwap(inv, fromSlot = fromSlot, intoSlot = toSlot).single()
             assertTrueContract(transaction.isOk())
             assertTrue(transaction.fullSuccess)
@@ -70,8 +71,8 @@ class InvTransactionsTest {
         withPlayerInit {
             check(inv.isEmpty())
             val bank = invMap.getOrPut("inv.bank")
-            inv[0] = InvObj("obj.abyssal_whip")
-            inv[1] = InvObj("obj.abyssal_whip")
+            inv.set(0, InvObj("obj.abyssal_whip"))
+            inv.set(1, InvObj("obj.abyssal_whip"))
             val transaction = invTransfer(inv, fromSlot = 0, count = 2, into = bank).single()
             assertTrueContract(transaction.isOk())
             assertTrue(transaction.fullSuccess)
@@ -90,8 +91,8 @@ class InvTransactionsTest {
             val placeholder =
                 ServerCacheManager.getItem("obj.abyssal_whip".asRSCM())?.placeholderLink
             val bank = invMap.getOrPut("inv.bank")
-            bank[0] = InvObj("obj.rune_arrow", 500)
-            bank[1] = InvObj("obj.abyssal_whip")
+            bank.set(0, InvObj("obj.rune_arrow", 500))
+            bank.set(1, InvObj("obj.abyssal_whip"))
             val transaction =
                 invTransfer(bank, fromSlot = 1, count = 1, into = inv, placehold = true).single()
             assertTrueContract(transaction.isOk())
@@ -110,8 +111,8 @@ class InvTransactionsTest {
             check(worn.isEmpty())
             check(inv.isEmpty())
             val addArrows = InvObj("obj.rune_arrow", 5000)
-            inv[3] = addArrows
-            worn[Wearpos.Quiver.slot] = InvObj("obj.rune_arrow", Int.MAX_VALUE - 1000)
+            inv.set(3, addArrows)
+            worn.set(Wearpos.Quiver.slot, InvObj("obj.rune_arrow", Int.MAX_VALUE - 1000))
             val transaction =
                 invSwap(
                         from = inv,
@@ -138,8 +139,8 @@ class InvTransactionsTest {
             val item2 = InvObj("obj.coins", 100_000)
             val slot1 = 2
             val slot2 = 5
-            inv[slot1] = item1
-            inv[slot2] = item2
+            inv.set(slot1, item1)
+            inv.set(slot2, item2)
             check(inv[slot1] == item1)
             check(inv[slot2] == item2)
             val transaction = invSwap(from = inv, fromSlot = slot1, intoSlot = slot2).single()
@@ -178,7 +179,7 @@ class InvTransactionsTest {
             withPlayerInit {
                 check(worn.isEmpty())
                 check(inv.isEmpty())
-                inv[invSlot] = InvObj(obj, count)
+                inv.set(invSlot, InvObj(obj, count))
                 val transaction =
                     invSwap(
                             from = inv,

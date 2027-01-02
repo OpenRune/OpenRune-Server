@@ -13,6 +13,7 @@ import org.rsmod.api.testing.factory.itemType
 import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.content.interfaces.bank.bankCapacity
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class BankBulkDepositTest {
@@ -27,14 +28,14 @@ class BankBulkDepositTest {
         val other = itemType("obj.bronze_sword")
         val deposit = itemType("obj.bronze_dagger")
         val bank = openBank(player)
-        bank[0] = InvObj(stackable, Int.MAX_VALUE)
-        bank[1] = InvObj(other, 10)
+        bank.set(0, InvObj(stackable, Int.MAX_VALUE))
+        bank.set(1, InvObj(other, 10))
         player.bankTabSize1 = 1
         player.bankTabSizeMain = 1
         player.selectedTab = BankTab.Tab1
         val source = if (worn) player.worn else player.inv
-        source[fullStackSlot] = InvObj(stackable, 5)
-        source[1 - fullStackSlot] = InvObj(deposit)
+        source.set(fullStackSlot, InvObj(stackable, 5))
+        source.set(1 - fullStackSlot, InvObj(deposit))
 
         val component =
             ServerCacheManager.fromComponent(
@@ -70,14 +71,14 @@ class BankBulkDepositTest {
         state: GameTestState,
     ) = state.runBankTest {
             val bank = openBank(player)
-            bank[0] = InvObj("obj.coins", 10)
-            bank[2] = InvObj("obj.bronze_dagger", 20)
-            bank[3] = InvObj("obj.bronze_sword", 30)
+            bank.set(0, InvObj("obj.coins", 10))
+            bank.set(2, InvObj("obj.bronze_dagger", 20))
+            bank.set(3, InvObj("obj.bronze_sword", 30))
             player.bankTabSize1 = 3
             player.bankTabSizeMain = 1
             player.selectedTab = BankTab.Tab1
             val source = if (worn) player.worn else player.inv
-            source[3] = InvObj("obj.coins", 5)
+            source.set(3, InvObj("obj.coins", 5))
 
             player.ifButton(if (worn) ServerCacheManager.fromComponent("component.bankmain:depositworn") else ServerCacheManager.fromComponent("component.bankmain:depositinv"))
             advance()
@@ -104,16 +105,16 @@ class BankBulkDepositTest {
         state: GameTestState,
     ) = state.runBankTest {
         val bank = openBank(player)
-        bank[0] = InvObj("obj.coins", Int.MAX_VALUE - 2)
-        bank[1] = InvObj("obj.bronze_sword", 10)
+        bank.set(0, InvObj("obj.coins", Int.MAX_VALUE - 2))
+        bank.set(1, InvObj("obj.bronze_sword", 10))
         player.bankTabSize1 = 1
         player.bankTabSizeMain = 1
         player.bankCapacity = 2 + freeSlots
         player.selectedTab = BankTab.Tab1
         val source = if (worn) player.worn else player.inv
-        source[0] = InvObj("obj.bronze_dagger")
-        source[1] = InvObj("obj.coins", 5)
-        source[2] = InvObj("obj.airrune", 7)
+        source.set(0, InvObj("obj.bronze_dagger"))
+        source.set(1, InvObj("obj.coins", 5))
+        source.set(2, InvObj("obj.airrune", 7))
 
         player.ifButton(
             ServerCacheManager.fromComponent(
@@ -150,14 +151,14 @@ class BankBulkDepositTest {
             it.resolvedDummyitem == Dummyitem.GraphicOnly && it.param(params.no_bank) == 0
         }
         val bank = openBank(player)
-        bank[0] = InvObj("obj.coins", 10)
-        bank[1] = InvObj("obj.bronze_sword")
+        bank.set(0, InvObj("obj.coins", 10))
+        bank.set(1, InvObj("obj.bronze_sword"))
         player.bankTabSize1 = 1
         player.bankTabSizeMain = 1
         player.selectedTab = BankTab.Tab1
         val source = if (worn) player.worn else player.inv
-        source[0] = InvObj(restricted)
-        source[1] = InvObj("obj.bronze_dagger")
+        source.set(0, InvObj(restricted))
+        source.set(1, InvObj("obj.bronze_dagger"))
 
         player.ifButton(
             ServerCacheManager.fromComponent(
@@ -191,15 +192,15 @@ class BankBulkDepositTest {
     ) = state.runBankTest {
         val unbankable = firstObjType { it.param(params.no_bank) != 0 }
         val bank = openBank(player)
-        bank[0] = InvObj("obj.coins", 10)
-        bank[2] = InvObj("obj.bronze_sword")
-        bank[3] = InvObj("obj.bronze_dagger")
+        bank.set(0, InvObj("obj.coins", 10))
+        bank.set(2, InvObj("obj.bronze_sword"))
+        bank.set(3, InvObj("obj.bronze_dagger"))
         player.bankTabSize1 = 3
         player.bankTabSizeMain = 1
         player.selectedTab = BankTab.Tab1
         val source = if (worn) player.worn else player.inv
-        source[0] = InvObj(unbankable)
-        if (includeBankable) source[1] = InvObj("obj.airrune", 7)
+        source.set(0, InvObj(unbankable))
+        if (includeBankable) source.set(1, InvObj("obj.airrune", 7))
 
         player.ifButton(
             ServerCacheManager.fromComponent(

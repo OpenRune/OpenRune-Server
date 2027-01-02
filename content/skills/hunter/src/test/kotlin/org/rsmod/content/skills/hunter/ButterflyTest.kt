@@ -18,13 +18,21 @@ import org.rsmod.api.table.hunter.HunterButterfliesRow
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.queue.WorldQueueList
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
 class ButterflyTest {
     private val f = HunterFixture(random = mockk { every { of(any<Int>()) } returns 0 })
     private val script =
-        ButterflyScript(mockk(relaxed = true), mockk(relaxed = true), WorldQueueList(), mockk(relaxed = true), HunterLootTracker())
+        ButterflyScript(
+            mockk(relaxed = true),
+            mockk(relaxed = true),
+            WorldQueueList(),
+            mockk(relaxed = true),
+            mockk(relaxed = true),
+            HunterLootTracker(),
+        )
     private val row = HunterButterfliesRow.getRow("dbrow.hunter_butterfly_ruby_harvest")
     private val jar = row.jar.internalName
     private val meat = row.mixMeats.first().internalName
@@ -46,7 +54,7 @@ class ButterflyTest {
                 every { isVisible } returns true
                 every { isNotDelayed } returns true
             }
-        f.player.inv[0] = InvObj(ButterflyScript.BUTTERFLY_JAR, 1)
+        f.player.inv.set(0, InvObj(ButterflyScript.BUTTERFLY_JAR, 1))
         f.fill()
         repeat(50) {
             f.player.actionDelay = 0
@@ -59,7 +67,7 @@ class ButterflyTest {
     @Test
     fun `a jar released twice gives one empty jar`() {
         levels()
-        f.player.inv[0] = InvObj(jar, 1)
+        f.player.inv.set(0, InvObj(jar, 1))
         f.run(script, "release", row)
         f.run(script, "release", row)
         assertEquals(0L, f.total(jar))
@@ -69,9 +77,9 @@ class ButterflyTest {
     @Test
     fun `one jar and one meat make one mix, mixed twice`() {
         levels()
-        f.player.inv[0] = InvObj(ButterflyScript.PESTLE, 1)
-        f.player.inv[1] = InvObj(jar, 1)
-        f.player.inv[2] = InvObj(meat, 1)
+        f.player.inv.set(0, InvObj(ButterflyScript.PESTLE, 1))
+        f.player.inv.set(1, InvObj(jar, 1))
+        f.player.inv.set(2, InvObj(meat, 1))
         f.run(script, "mix", row, meat)
         f.run(script, "mix", row, meat)
         assertEquals(1L, f.total(mix))
@@ -81,9 +89,9 @@ class ButterflyTest {
     @Test
     fun `a full pack mixes into the freed slot`() {
         levels()
-        f.player.inv[0] = InvObj(ButterflyScript.PESTLE, 1)
-        f.player.inv[1] = InvObj(jar, 1)
-        f.player.inv[2] = InvObj(meat, 1)
+        f.player.inv.set(0, InvObj(ButterflyScript.PESTLE, 1))
+        f.player.inv.set(1, InvObj(jar, 1))
+        f.player.inv.set(2, InvObj(meat, 1))
         f.fill()
         f.run(script, "mix", row, meat)
         assertEquals(1L, f.total(mix))
@@ -94,11 +102,11 @@ class ButterflyTest {
     @Test
     fun `meat removed during the mix leaves the jar`() {
         levels()
-        f.player.inv[0] = InvObj(ButterflyScript.PESTLE, 1)
-        f.player.inv[1] = InvObj(jar, 1)
-        f.player.inv[2] = InvObj(meat, 1)
+        f.player.inv.set(0, InvObj(ButterflyScript.PESTLE, 1))
+        f.player.inv.set(1, InvObj(jar, 1))
+        f.player.inv.set(2, InvObj(meat, 1))
         f.call(script, "mix", row, meat)
-        f.player.inv[2] = null
+        f.player.inv.set(2, null)
         f.finish()
         assertEquals(0L, f.total(mix))
         assertEquals(1L, f.total(jar))
@@ -107,7 +115,7 @@ class ButterflyTest {
     @Test
     fun `a two-dose mix drunk too soon keeps its dose and gives one vial`() {
         levels()
-        f.player.inv[0] = InvObj(mix, 1)
+        f.player.inv.set(0, InvObj(mix, 1))
         f.call(script, "drink", row, mix, row.mixOneDose.internalName)
         f.player.currentMapClock += ButterflyScript.DRINK_TICKS - 1
         f.call(script, "drink", row, row.mixOneDose.internalName, null)
@@ -138,11 +146,11 @@ class ButterflyTest {
         for (mode in PlayerGamemode.IRONMAN..PlayerGamemode.UNRANKED_GROUP_IRONMAN) {
             target.setGamemode(mode)
             bystander.setGamemode(mode)
-            f.player.inv[0] = InvObj(boost.jar.internalName, 1)
+            f.player.inv.set(0, InvObj(boost.jar.internalName, 1))
             f.run(script, "share", target, boost)
             assertEquals(1L, f.total(boost.jar.internalName))
             assertEquals(0L, f.total(ButterflyScript.BUTTERFLY_JAR))
-            f.player.inv[1] = InvObj(boost.mixOneDose.internalName, 1)
+            f.player.inv.set(1, InvObj(boost.mixOneDose.internalName, 1))
             f.player.currentMapClock += ButterflyScript.DRINK_TICKS
             f.run(script, "drink", boost, boost.mixOneDose.internalName, null)
             assertEquals(50, target.stat(stat))
@@ -166,7 +174,7 @@ class ButterflyTest {
         every { nearby.findAll(any(), any()) } answers { emptySequence() }
         val areas = f.field<AreaChecker>(script, "areas")
         every { areas.inArea("area.multiway", any()) } returns true
-        for (slot in 0 until 3) f.player.inv[slot] = InvObj(full, 1)
+        for (slot in 0 until 3) f.player.inv.set(slot, InvObj(full, 1))
         f.call(script, "release", knight)
         f.player.currentMapClock += knight.potionDelay - 1
         f.call(script, "release", knight)

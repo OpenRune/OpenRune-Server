@@ -60,6 +60,7 @@ import org.rsmod.game.region.RegionListWorldEntity
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @OptIn(InternalApi::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -70,7 +71,7 @@ class MudfootDeathTest {
         for (fight in MudfootFight.entries) {
             val fixture = Fixture(fight)
             val food = InvObj("obj.shrimp", 1)
-            fixture.player.inv[6] = food
+            fixture.player.inv.set(6, food)
             val grave = mockk<PlayerGraveHook>()
             every { grave.store(fixture.player, fixture.deathTile, any(), any()) } answers {
                 val lost = arg<List<InvObj>>(3)
@@ -195,7 +196,7 @@ class MudfootDeathTest {
         )
 
         fun die(context: PlayerDeathContext, gravestones: Boolean = true, grave: PlayerGraveHook = mockk()) {
-            repeat(6) { player.inv[it] = InvObj(ITEM, 1) }
+            repeat(6) { player.inv.set(it, InvObj(ITEM, 1))}
             val market = mockk<MarketPrices>()
             every { market[any()] } returns null
             val config = mockk<ServerConfig> {

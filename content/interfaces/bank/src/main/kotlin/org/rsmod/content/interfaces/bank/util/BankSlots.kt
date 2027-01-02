@@ -1,6 +1,7 @@
 package org.rsmod.content.interfaces.bank.util
 
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 object BankSlots {
     fun shiftLeadingGapsToTail(target: Inventory, indices: IntRange): GapShiftResult {
@@ -32,17 +33,17 @@ object BankSlots {
         var writeIndex = indices.first
         for (readIndex in firstNonNullIndex..lastNonNullIndex) {
             if (target[writeIndex] != target[readIndex]) {
-                target[writeIndex] = target[readIndex]
+                target.set(writeIndex, target[readIndex])
             }
             if (writeIndex != readIndex && target[readIndex] != null) {
-                target[readIndex] = null
+                target.set(readIndex, null)
             }
             writeIndex++
         }
 
         for (index in writeIndex..indices.last) {
             if (target[index] != null) {
-                target[index] = null
+                target.set(index, null)
             }
         }
 

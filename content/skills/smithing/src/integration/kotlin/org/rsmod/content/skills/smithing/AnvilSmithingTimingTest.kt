@@ -10,6 +10,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.skills.crafting.interfaces.setMakeQuantity
 import org.rsmod.content.skills.smithing.util.SmithingData
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class AnvilSmithingTimingTest {
@@ -27,13 +28,13 @@ class AnvilSmithingTimingTest {
     private fun GameTestState.assertCadence(gloves: String?, interval: Int) =
         runInjectedGameTest(XpModifiers::class, SmithingModule(), AnvilSmithingScript::class) {
             player.clearAllInvs()
-            player.inv[0] = InvObj("obj.hammer", 1)
-            repeat(4) { player.inv[it + 1] = InvObj("obj.bronze_bar", 1) }
+            player.inv.set(0, InvObj("obj.hammer", 1))
+            repeat(4) { player.inv.set(it + 1, InvObj("obj.bronze_bar", 1))}
             if (gloves != null) {
-                player.worn[4] = InvObj("obj.smithing_uniform_torso", 1)
-                player.worn[7] = InvObj("obj.smithing_uniform_legs", 1)
-                player.worn[9] = InvObj(gloves, 1)
-                player.worn[10] = InvObj("obj.smithing_uniform_boots", 1)
+                player.worn.set(4, InvObj("obj.smithing_uniform_torso", 1))
+                player.worn.set(7, InvObj("obj.smithing_uniform_legs", 1))
+                player.worn.set(9, InvObj(gloves, 1))
+                player.worn.set(10, InvObj("obj.smithing_uniform_boots", 1))
             }
             val bar = checkNotNull(SmithingData.barsByOutput["obj.bronze_bar"])
             player.setVarBit(SmithingData.SMITHING_BAR_TYPE_VARBIT, checkNotNull(SmithingData.barIndexFor(bar)))

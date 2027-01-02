@@ -70,7 +70,7 @@ class PotionStorageScript @Inject constructor(private val state: PotionStorageSt
                 IfButtonOp.Op8 -> player.storedPotionCount(potion) - 1
                 else -> return
             }
-        when (player.withdrawPotion(potion, requested)) {
+        when (player.withdrawPotion(state.store, potion, requested)) {
             WithdrawResult.NoVials -> mes("You don't have any vials.")
             WithdrawResult.NoSpace -> mes("You don't have enough inventory space.")
             WithdrawResult.PartlyWithdrawn ->

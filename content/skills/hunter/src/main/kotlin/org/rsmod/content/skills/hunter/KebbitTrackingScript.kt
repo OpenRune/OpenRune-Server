@@ -37,6 +37,7 @@ constructor(
     private val random: GameRandom,
     private val bones: HunterBones,
     private val lootTracker: HunterLootTracker,
+    private val rumours: HunterRumours,
 ) : PluginScript() {
     private val areas: List<Area> = HunterTrackingRow.all().map(::Area)
     private val rules = HunterTrackingRulesRow.getRow("dbrow.hunter_tracking_rules")
@@ -239,6 +240,7 @@ constructor(
         soundSynth(CATCH_SYNTH)
         noteHunterXp(area.loot.first())
         statAdvance(HUNTER, area.xp)
+        rumours.onTracked(player, area.row)
     }
 
     private fun flee(area: Area, coords: CoordGrid) {
@@ -278,7 +280,7 @@ constructor(
         val clue: ObjectServerType,
     )
 
-    internal class Area(row: HunterTrackingRow) {
+    internal class Area(val row: HunterTrackingRow) {
         val name: String = row.name
         val level: Int = row.level
         val xp: Double = row.xpTenths / 10.0

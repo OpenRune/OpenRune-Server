@@ -27,6 +27,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @OptIn(InternalApi::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -44,7 +45,7 @@ class BlackKnightsFortressTest {
         VarPlayerIntMapSetter.set(f.player, "varp.qp", 12)
         f.fill()
         assertFalse(p.dossier(f.access))
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         assertTrue(p.dossier(f.access))
         assertEquals(1, f.stage)
         assertEquals(1, f.player.inv.count(p.DOSSIER))
@@ -109,13 +110,13 @@ class BlackKnightsFortressTest {
     fun `reward needs room for coins and both lamps and an existing coin stack saves a slot`() {
         val f = Fixture(3)
         f.fill()
-        f.player.inv[0] = null
-        f.player.inv[1] = null
+        f.player.inv.set(0, null)
+        f.player.inv.set(1, null)
         assertFalse(p.hasRoomForReward(f.player))
         val before = f.snapshot()
         assertFalse(p.finish(f.access))
         assertEquals(before, f.snapshot())
-        f.player.inv[2] = null
+        f.player.inv.set(2, null)
         assertTrue(p.hasRoomForReward(f.player))
         assertTrue(p.finish(f.access))
         assertEquals(2500, f.player.inv.count("obj.coins"))
@@ -123,9 +124,9 @@ class BlackKnightsFortressTest {
         assertEquals(15, f.player.vars["varp.qp"])
         val g = Fixture(3)
         g.fill()
-        g.player.inv[4] = InvObj("obj.coins", 10)
-        g.player.inv[5] = null
-        g.player.inv[6] = null
+        g.player.inv.set(4, InvObj("obj.coins", 10))
+        g.player.inv.set(5, null)
+        g.player.inv.set(6, null)
         assertTrue(p.hasRoomForReward(g.player))
         assertTrue(p.finish(g.access))
         assertEquals(2510, g.player.inv.count("obj.coins"))
@@ -140,12 +141,12 @@ class BlackKnightsFortressTest {
         val f = Fixture(0)
         assertTrue(p.dossier(f.access))
         assertFalse(p.dossier(f.access))
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         assertTrue(p.dossier(f.access))
-        f.player.inv[0] = null
-        f.player.invMap.getOrPut("inv.bank")[0] = InvObj(p.DOSSIER)
+        f.player.inv.set(0, null)
+        f.player.invMap.getOrPut("inv.bank").set(0, InvObj(p.DOSSIER))
         assertFalse(p.dossier(f.access))
-        f.player.invMap.getOrPut("inv.bank")[0] = null
+        f.player.invMap.getOrPut("inv.bank").set(0, null)
         f.setStage(2)
         assertTrue(p.dossier(f.access))
         assertTrue(p.destroyDossier(f.access))
@@ -161,7 +162,7 @@ class BlackKnightsFortressTest {
         val before = f.snapshot()
         assertFalse(p.finish(f.access))
         assertEquals(before, f.snapshot())
-        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 2500)
+        f.player.inv.set(0, InvObj("obj.coins", Int.MAX_VALUE - 2500))
         assertTrue(p.finish(f.access))
         assertEquals(Int.MAX_VALUE, f.player.inv.count("obj.coins"))
         val completed = f.snapshot()
@@ -229,15 +230,15 @@ class BlackKnightsFortressTest {
                 val at =
                     player.inv.objs.indexOfFirst { it?.id == t.id }.takeIf { it >= 0 }
                         ?: player.inv.objs.indexOfFirst { it == null }
-                player.inv[at] = InvObj(item, player.inv.count(item) + count)
+                player.inv.set(at, InvObj(item, player.inv.count(item) + count))
             } else
                 repeat(count) {
-                    player.inv[player.inv.objs.indexOfFirst { it == null }] = InvObj(item)
+                    player.inv.set(player.inv.objs.indexOfFirst { it == null }, InvObj(item))
                 }
         }
 
         fun fill() {
-            for (i in 0 until 28) player.inv[i] = InvObj("obj.black_bead", 1)
+            for (i in 0 until 28) player.inv.set(i, InvObj("obj.black_bead", 1))
         }
 
         fun snapshot() =

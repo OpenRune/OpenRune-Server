@@ -12,6 +12,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.travel.jewellery.JewelleryCombiner.Result
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class JewelleryCombinerTest {
@@ -151,7 +152,7 @@ class JewelleryCombinerTest {
 
     private fun GameTestScope.carry(objs: List<InvObj?>) {
         player.clearInv()
-        objs.forEachIndexed { slot, obj -> player.inv[slot] = obj }
+        objs.forEachIndexed { slot, obj -> player.inv.set(slot, obj)}
     }
 
     private fun GameTestScope.carried(): List<InvObj?> =

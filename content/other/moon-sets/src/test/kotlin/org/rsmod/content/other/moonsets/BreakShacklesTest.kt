@@ -29,6 +29,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @ResourceLock("ServerCacheManager")
 class BreakShacklesTest {
@@ -57,7 +58,7 @@ class BreakShacklesTest {
         val spear = InvObj("obj.frostmoon_spear", 1)
         val attacker = Player().apply {
             worn = Inventory.create("inv.worn")
-            worn[Wearpos.RightHand.slot] = spear
+            worn.set(Wearpos.RightHand.slot, spear)
         }
         val access = mockk<ProtectedAccess>(relaxUnitFun = true)
         every { access.player } returns attacker

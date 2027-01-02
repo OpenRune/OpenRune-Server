@@ -49,8 +49,11 @@ suspend fun <T> Dialogue.menu(
     }
 }
 
-suspend fun Dialogue.startQuestPrompt(quest: Quest): Boolean =
-    choice2("Yes.", true, "No.", false, title = "Start the ${quest.displayName} quest?")
+suspend fun Dialogue.startQuestPrompt(quest: Quest): Boolean {
+    val name = quest.displayName
+    val title = if (name.startsWith("The ")) "Start $name quest?" else "Start the $name quest?"
+    return choice2("Yes.", true, "No.", false, title = title)
+}
 
 suspend fun Dialogue.recommendedStatsWarning(quest: Quest) {
     val recommended = QuestRow.getRow(quest.rowID).recommendedStats

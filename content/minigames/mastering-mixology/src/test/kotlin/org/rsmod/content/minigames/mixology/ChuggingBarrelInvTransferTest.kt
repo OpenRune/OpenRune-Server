@@ -11,6 +11,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -28,11 +29,11 @@ class ChuggingBarrelInvTransferTest : MixologyTransactionTestBase() {
 
     private fun holder(): Player =
         newPlayer().apply {
-            invMap[ChuggingBarrel.INV] = inventory(ChuggingBarrel.INV, ChuggingBarrel.SLOTS)
+            invMap.set(ChuggingBarrel.INV, inventory(ChuggingBarrel.INV, ChuggingBarrel.SLOTS))
         }
 
     private fun Player.putInBarrel(slot: Int, doses: Int) {
-        chuggingBarrel()[slot] = InvObj(checkNotNull(ServerCacheManager.getItem(agility.oneDose)), doses)
+        chuggingBarrel().set(slot, InvObj(checkNotNull(ServerCacheManager.getItem(agility.oneDose)), doses))
     }
 
     private fun Player.barrelDoses(): Int =
@@ -51,8 +52,8 @@ class ChuggingBarrelInvTransferTest : MixologyTransactionTestBase() {
     @Test
     fun `storing every potion moves each dose and leaves a vial per potion`() {
         val player = holder()
-        repeat(5) { player.inv[it] = InvObj(AGILITY_4, 1) }
-        player.inv[5] = InvObj(AGILITY_3, 1)
+        repeat(5) { player.inv.set(it, InvObj(AGILITY_4, 1))}
+        player.inv.set(5, InvObj(AGILITY_3, 1))
 
         val moved = player.storeInBarrel(families, slot = 0, vials = Int.MAX_VALUE, keepVials = true)
 
@@ -66,7 +67,7 @@ class ChuggingBarrelInvTransferTest : MixologyTransactionTestBase() {
     @Test
     fun `storing with smashing leaves no vials behind`() {
         val player = holder()
-        repeat(3) { player.inv[it] = InvObj(AGILITY_4, 1) }
+        repeat(3) { player.inv.set(it, InvObj(AGILITY_4, 1))}
 
         assertEquals(12, player.storeInBarrel(families, 0, Int.MAX_VALUE, keepVials = false))
         assertEquals(0, player.vials())
@@ -78,7 +79,7 @@ class ChuggingBarrelInvTransferTest : MixologyTransactionTestBase() {
     fun `storing stops at the barrel cap without losing the rest`() {
         val player = holder()
         player.putInBarrel(0, ChuggingBarrel.MAX_DOSES - 6)
-        repeat(4) { player.inv[it] = InvObj(AGILITY_4, 1) }
+        repeat(4) { player.inv.set(it, InvObj(AGILITY_4, 1))}
         val before = player.totalDoses()
 
         val moved = player.storeInBarrel(families, 0, Int.MAX_VALUE, keepVials = true)
@@ -93,8 +94,8 @@ class ChuggingBarrelInvTransferTest : MixologyTransactionTestBase() {
     fun `storing into a barrel with no free slot moves nothing`() {
         val player = holder()
         val barrel = player.chuggingBarrel()
-        for (slot in barrel.indices) barrel[slot] = InvObj("obj.4dose2restore", 1)
-        player.inv[0] = InvObj(AGILITY_4, 1)
+        for (slot in barrel.indices) barrel.set(slot, InvObj("obj.4dose2restore", 1))
+        player.inv.set(0, InvObj(AGILITY_4, 1))
 
         assertEquals(0, player.storeInBarrel(families, 0, Int.MAX_VALUE, keepVials = true))
         assertEquals(4, player.invDoses())
@@ -104,8 +105,8 @@ class ChuggingBarrelInvTransferTest : MixologyTransactionTestBase() {
     @Test
     fun `filling from the inventory takes partial doses and keeps the remainder`() {
         val player = holder()
-        player.inv[0] = InvObj(AGILITY_4, 1)
-        player.inv[1] = InvObj(AGILITY_4, 1)
+        player.inv.set(0, InvObj(AGILITY_4, 1))
+        player.inv.set(1, InvObj(AGILITY_4, 1))
         val before = player.totalDoses()
 
         val moved = player.fillBarrelFromInv(families, agility, room = 6, keepVials = true)
@@ -122,7 +123,7 @@ class ChuggingBarrelInvTransferTest : MixologyTransactionTestBase() {
         val player = holder()
         player.putInBarrel(0, 20)
         player.fillWith("obj.spade", from = 2)
-        player.inv[0] = InvObj(AGILITY_2, 1)
+        player.inv.set(0, InvObj(AGILITY_2, 1))
         val before = player.totalDoses()
 
         val moved = player.withdrawFromBarrel(families, 0, Int.MAX_VALUE)

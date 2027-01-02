@@ -10,6 +10,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -32,10 +33,10 @@ class DigweedTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `mixing deletes exactly one digweed and improves the potion in its slot`() {
         val player = newPlayer()
-        player.inv[2] = digweed()
-        player.inv[3] = digweed()
+        player.inv.set(2, digweed())
+        player.inv.set(3, digweed())
         val potion = finished(MixologyPotions.MODIFIER_CONCENTRATED)
-        player.inv[7] = potion
+        player.inv.set(7, potion)
 
         val result = player.mixDigweed(digweedSlot = 2, potionSlot = 7)
 
@@ -53,8 +54,8 @@ class DigweedTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `an unfinished potion can be improved too`() {
         val player = newPlayer()
-        player.inv[0] = unfinished()
-        player.inv[1] = digweed()
+        player.inv.set(0, unfinished())
+        player.inv.set(1, digweed())
 
         val result = player.mixDigweed(digweedSlot = 1, potionSlot = 0)
 
@@ -66,8 +67,8 @@ class DigweedTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `a second mix is refused and the digweed is kept`() {
         val player = newPlayer()
-        player.inv[0] = MixologyPotions.withDigweed(finished(1), true)
-        player.inv[1] = digweed()
+        player.inv.set(0, MixologyPotions.withDigweed(finished(1), true))
+        player.inv.set(1, digweed())
         val before = player.inv.objs.toList()
 
         val result = player.mixDigweed(digweedSlot = 1, potionSlot = 0)
@@ -80,9 +81,9 @@ class DigweedTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `a digweed that vanished before the mix changes nothing`() {
         val player = newPlayer()
-        player.inv[0] = finished(0)
-        player.inv[1] = digweed()
-        player.inv[1] = null
+        player.inv.set(0, finished(0))
+        player.inv.set(1, digweed())
+        player.inv.set(1, null)
         val before = player.inv.objs.toList()
 
         assertEquals(DigweedMix.Failed, player.mixDigweed(digweedSlot = 1, potionSlot = 0))

@@ -48,6 +48,7 @@ import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -175,15 +176,15 @@ class MotherlodeConservationTest {
         }
 
         fun deposit(vararg held: Pair<PayDirtOre, Int>, untracked: Int = 0) {
-            for (slot in player.inv.indices) player.inv[slot] = null
+            for (slot in player.inv.indices) player.inv.set(slot, null)
             var slot = 0
             for ((ore, count) in held) {
                 repeat(count) {
-                    player.inv[slot++] = InvObj(MotherlodeMine.PAYDIRT, 1)
+                    player.inv.set(slot++, InvObj(MotherlodeMine.PAYDIRT, 1))
                     player.addHeldPayDirt(ore)
                 }
             }
-            repeat(untracked) { player.inv[slot++] = InvObj(MotherlodeMine.PAYDIRT, 1) }
+            repeat(untracked) { player.inv.set(slot++, InvObj(MotherlodeMine.PAYDIRT, 1))}
             val type = checkNotNull(ServerCacheManager.getObject("loc.motherlode_hopper"))
             val loc = BoundLocInfo(player.coords, LocEntity(type.id, 10, 0), 0, 1, 1, 0)
             val access = ProtectedAccess(player, GameCoroutine("motherlode-test"), context)

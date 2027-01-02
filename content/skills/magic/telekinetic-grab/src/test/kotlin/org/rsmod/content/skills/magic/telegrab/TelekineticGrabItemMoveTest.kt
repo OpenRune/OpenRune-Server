@@ -14,6 +14,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.invtx.set
 import org.rsmod.api.player.events.interact.ObjEvents
 import org.rsmod.api.player.interact.ObjInteractions
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -76,7 +77,7 @@ class TelekineticGrabItemMoveTest {
     @Test
     fun `a stack that would pass the max stays on the ground`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, Int.MAX_VALUE)
+        player.inv.set(0, InvObj(COINS, Int.MAX_VALUE))
         val ground = Ground(1)
 
         assertEquals(GrabResult.NoRoom, player.grabInto(COINS.id(), 1, ground::take))
@@ -114,7 +115,7 @@ class TelekineticGrabItemMoveTest {
     private fun String.id(): Int = asRSCM()
 
     private fun fill(player: Player) {
-        for (slot in 0 until 28) player.inv[slot] = InvObj("obj.black_bead", 1)
+        for (slot in 0 until 28) player.inv.set(slot, InvObj("obj.black_bead", 1))
     }
 
     @OptIn(InternalApi::class)

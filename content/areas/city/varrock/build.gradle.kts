@@ -14,6 +14,7 @@ dependencies {
     implementation(projects.content.other.pets)
     implementation(projects.content.quest)
     implementation(projects.content.skills.herblore)
+    implementation(projects.content.skills.hunter)
     implementation(projects.content.skills.runecrafting)
     implementation(projects.content.travel.teleportJewellery)
     implementation(projects.engine.game)

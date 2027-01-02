@@ -76,6 +76,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -83,7 +84,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `opening a casket consumes it once and delivers every reward`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(f.tier.casketObj.symbol(), 1)
+        f.player.inv.set(0, InvObj(f.tier.casketObj.symbol(), 1))
 
         f.openCasket()
         val shown = f.shownRewards()
@@ -100,8 +101,8 @@ class TreasureTrailsItemTest {
     @Test
     fun `a casket opened with a full inventory drops the overflow instead of losing it`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(f.tier.casketObj.symbol(), 1)
-        for (slot in 1 until 28) f.player.inv[slot] = InvObj(FILLER, 1)
+        f.player.inv.set(0, InvObj(f.tier.casketObj.symbol(), 1))
+        for (slot in 1 until 28) f.player.inv.set(slot, InvObj(FILLER, 1))
 
         f.openCasket()
         val delivered = f.held().toMutableMap()
@@ -115,7 +116,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `the final step swaps the clue for exactly one casket`() {
         val f = Fixture()
-        f.player.inv[3] = InvObj(f.clue, 1)
+        f.player.inv.set(3, InvObj(f.clue, 1))
         f.startTrail(step = HANS, length = 1)
 
         val given = f.access().advance(f.tier)
@@ -131,7 +132,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `a clue that left the inventory cannot be advanced`() {
         val f = Fixture()
-        f.bank[0] = InvObj(f.clue, 1)
+        f.bank.set(0, InvObj(f.clue, 1))
         f.startTrail(step = HANS, length = 1)
 
         assertNull(f.access().advance(f.tier))
@@ -143,7 +144,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `an earlier step keeps the clue and moves the trail on`() {
         val f = Fixture()
-        f.player.inv[3] = InvObj(f.clue, 1)
+        f.player.inv.set(3, InvObj(f.clue, 1))
         f.startTrail(step = HANS, length = 3)
 
         val given = f.access().advance(f.tier)
@@ -156,7 +157,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `a scroll box becomes exactly one clue`() {
         val f = Fixture()
-        f.player.inv[5] = InvObj(f.box, 1)
+        f.player.inv.set(5, InvObj(f.box, 1))
 
         f.run { openBox(f.tier) }
         assertEquals(0, f.player.inv.count(f.box))
@@ -168,8 +169,8 @@ class TreasureTrailsItemTest {
         val f = Fixture(TrailTiers.MASTER)
         val beginner = TrailTiers.tier(TrailTiers.BEGINNER)
         val box = beginner.boxObj.symbol()
-        f.player.inv[0] = InvObj(f.clue, 1)
-        f.player.inv[1] = InvObj(box, 1)
+        f.player.inv.set(0, InvObj(f.clue, 1))
+        f.player.inv.set(1, InvObj(box, 1))
         f.startTrail(ClueChallengeTasks.EQUIP_WHIP, length = 3)
         val whipTask = checkNotNull(TrailFlow.currentStep(f.player, f.tier))
         f.equipChallengeWhip()
@@ -189,7 +190,7 @@ class TreasureTrailsItemTest {
     @ValueSource(booleans = [false, true])
     fun `resetting master requires the whip task again`(legacy: Boolean) {
         val f = Fixture(TrailTiers.MASTER)
-        f.player.inv[0] = InvObj(f.clue, 1)
+        f.player.inv.set(0, InvObj(f.clue, 1))
         f.startTrail(ClueChallengeTasks.EQUIP_WHIP, length = 3)
         val whipTask = checkNotNull(TrailFlow.currentStep(f.player, f.tier))
         if (legacy) {
@@ -215,8 +216,8 @@ class TreasureTrailsItemTest {
         val elite = TrailTiers.tier(TrailTiers.ELITE)
         val row = CluehelperClueSkillchallengeRow.getRow(ClueChallengeTasks.BURN_YEW)
         val challenge = ClueSteps.step(row.rowId)
-        f.player.inv[0] = InvObj(TrailTiers.clueObjs(f.tier.difficulty).first(), 1)
-        f.player.inv[1] = InvObj(TrailTiers.clueObjs(elite.difficulty).first(), 1)
+        f.player.inv.set(0, InvObj(TrailTiers.clueObjs(f.tier.difficulty).first(), 1))
+        f.player.inv.set(1, InvObj(TrailTiers.clueObjs(elite.difficulty).first(), 1))
         TrailState(f.player, f.tier).length = 3
         assertTrue(f.access().assign(elite, challenge))
         ClueChallengeTasks.complete(f.player, ClueChallengeTasks.BURN_YEW)
@@ -230,8 +231,8 @@ class TreasureTrailsItemTest {
     @Test
     fun `a scroll box stays shut while a clue of the tier is held`() {
         val f = Fixture()
-        f.player.inv[5] = InvObj(f.box, 1)
-        f.bank[0] = InvObj(f.clue, 1)
+        f.player.inv.set(5, InvObj(f.box, 1))
+        f.bank.set(0, InvObj(f.clue, 1))
 
         f.run { openBox(f.tier) }
         assertEquals(1, f.player.inv.count(f.box))
@@ -244,20 +245,20 @@ class TreasureTrailsItemTest {
         val f = Fixture()
         assertTrue(TrailTiers.canReceive(f.player, f.tier, boxes = false))
 
-        f.bank[0] = InvObj(f.clue, 1)
+        f.bank.set(0, InvObj(f.clue, 1))
         assertFalse(TrailTiers.canReceive(f.player, f.tier, boxes = false))
         assertTrue(TrailTiers.canReceive(f.player, f.tier, boxes = true))
 
         val capacity = TrailTiers.capacity(f.player, f.tier)
-        f.player.inv[0] = InvObj(f.box, capacity - 1)
+        f.player.inv.set(0, InvObj(f.box, capacity - 1))
         assertFalse(TrailTiers.canReceive(f.player, f.tier, boxes = true))
     }
 
     @Test
     fun `a scroll box stack is untouched when there is no room for the clue`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(f.box, 2)
-        for (slot in 1 until 28) f.player.inv[slot] = InvObj(FILLER, 1)
+        f.player.inv.set(0, InvObj(f.box, 2))
+        for (slot in 1 until 28) f.player.inv.set(slot, InvObj(FILLER, 1))
 
         f.run { openBox(f.tier) }
         assertEquals(2, f.player.inv.count(f.box))
@@ -268,7 +269,7 @@ class TreasureTrailsItemTest {
     fun `a clue geode becomes exactly one clue or scroll box`() {
         val f = Fixture()
         val geode = checkNotNull(f.tier.geodeObj)
-        f.player.inv[5] = InvObj(geode.symbol(), 1)
+        f.player.inv.set(5, InvObj(geode.symbol(), 1))
 
         f.run { openVessel(f.objRepo, f.tier, geode, "geode") }
         assertEquals(0, f.player.inv.count(geode.symbol()))
@@ -279,8 +280,8 @@ class TreasureTrailsItemTest {
     fun `a clue geode stays shut while a clue of the tier is held`() {
         val f = Fixture()
         val geode = checkNotNull(f.tier.geodeObj)
-        f.player.inv[5] = InvObj(geode.symbol(), 1)
-        f.bank[0] = InvObj(f.clue, 1)
+        f.player.inv.set(5, InvObj(geode.symbol(), 1))
+        f.bank.set(0, InvObj(f.clue, 1))
 
         f.run { openVessel(f.objRepo, f.tier, geode, "geode") }
         assertEquals(1, f.player.inv.count(geode.symbol()))
@@ -292,8 +293,8 @@ class TreasureTrailsItemTest {
     fun `a clue bottle opens in a full inventory without losing or duplicating items`() {
         val f = Fixture()
         val bottle = checkNotNull(f.tier.bottleObj)
-        f.player.inv[0] = InvObj(bottle.symbol(), 1)
-        for (slot in 1 until 28) f.player.inv[slot] = InvObj(FILLER, 1)
+        f.player.inv.set(0, InvObj(bottle.symbol(), 1))
+        for (slot in 1 until 28) f.player.inv.set(slot, InvObj(FILLER, 1))
 
         f.run { openVessel(f.objRepo, f.tier, bottle, "bottle") }
         assertEquals(0, f.player.inv.count(bottle.symbol()))
@@ -304,9 +305,9 @@ class TreasureTrailsItemTest {
     @Test
     fun `charlie takes the requested item exactly once`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(f.clue, 1)
-        f.player.inv[1] = InvObj(TROUT, 1)
-        f.player.inv[2] = InvObj(TROUT, 1)
+        f.player.inv.set(0, InvObj(f.clue, 1))
+        f.player.inv.set(1, InvObj(TROUT, 1))
+        f.player.inv.set(2, InvObj(TROUT, 1))
         f.startTrail(step = CHARLIE_TROUT, length = 3)
 
         f.run { with(f.npcHook) { op(f.charlie(), InteractionOp.Op1) } }
@@ -318,8 +319,8 @@ class TreasureTrailsItemTest {
     @Test
     fun `charlie takes nothing when the clue is not held`() {
         val f = Fixture()
-        f.bank[0] = InvObj(f.clue, 1)
-        f.player.inv[1] = InvObj(TROUT, 1)
+        f.bank.set(0, InvObj(f.clue, 1))
+        f.player.inv.set(1, InvObj(TROUT, 1))
         f.startTrail(step = CHARLIE_TROUT, length = 3)
 
         f.run { with(f.npcHook) { op(f.charlie(), InteractionOp.Op1) } }
@@ -342,8 +343,8 @@ class TreasureTrailsItemTest {
     fun `an obj-per-step clue is swapped in its own slot with a full inventory`() {
         val f = Fixture(MEDIUM)
         val clue = TrailTiers.clueObjs(MEDIUM).first()
-        for (slot in 0 until 28) f.player.inv[slot] = InvObj(FILLER, 1)
-        f.player.inv[4] = InvObj(clue.symbol(), 1)
+        for (slot in 0 until 28) f.player.inv.set(slot, InvObj(FILLER, 1))
+        f.player.inv.set(4, InvObj(clue.symbol(), 1))
         f.state.length = 3
 
         val given = checkNotNull(f.access().advance(f.tier))
@@ -357,7 +358,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `the last obj-per-step clue becomes exactly one casket`() {
         val f = Fixture(MEDIUM)
-        f.player.inv[2] = InvObj(TrailTiers.clueObjs(MEDIUM).first().symbol(), 1)
+        f.player.inv.set(2, InvObj(TrailTiers.clueObjs(MEDIUM).first().symbol(), 1))
         f.state.length = 1
 
         val given = f.access().advance(f.tier)
@@ -371,7 +372,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `a medium scroll box becomes exactly one medium clue`() {
         val f = Fixture(MEDIUM)
-        f.player.inv[5] = InvObj(f.box, 2)
+        f.player.inv.set(5, InvObj(f.box, 2))
 
         f.run { openBox(f.tier) }
         assertEquals(1, f.player.inv.count(f.box))
@@ -395,7 +396,7 @@ class TreasureTrailsItemTest {
         val answer = checkNotNull(ClueSteps.question(step)).t1
         val target = ClueSteps.target(f.player, step) as ClueTarget.TalkTo
         val npc = Npc(target.row.npc, target.row.coord)
-        f.player.inv[0] = InvObj(clue.symbol(), 1)
+        f.player.inv.set(0, InvObj(clue.symbol(), 1))
         f.state.length = 3
 
         f.run { with(f.npcHook) { op(npc, InteractionOp.Op1) } }
@@ -419,20 +420,20 @@ class TreasureTrailsItemTest {
         val f = Fixture(EASY)
         val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT))
         val outfit = listOf("obj.plainstaff", "obj.studded_body", "obj.bronze_platelegs")
-        outfit.forEachIndexed { slot, obj -> f.player.inv[slot] = InvObj(obj, 1) }
-        f.player.inv[3] = InvObj(FILLER, 1)
+        outfit.forEachIndexed { slot, obj -> f.player.inv.set(slot, InvObj(obj, 1))}
+        f.player.inv.set(3, InvObj(FILLER, 1))
 
         with(ClueStash) { f.access().search(unit) }
         assertTrue(ClueStash.filled(f.player, unit))
         assertTrue(outfit.all { f.player.inv.count(it) == 0 })
         assertEquals(1, f.player.inv.count(FILLER))
 
-        for (slot in 0 until 28) f.player.inv[slot] = InvObj(FILLER, 1)
+        for (slot in 0 until 28) f.player.inv.set(slot, InvObj(FILLER, 1))
         with(ClueStash) { f.access().search(unit) }
         assertTrue(ClueStash.filled(f.player, unit))
         assertEquals(28, f.player.inv.count(FILLER))
 
-        for (slot in 0 until 28) f.player.inv[slot] = null
+        for (slot in 0 until 28) f.player.inv.set(slot, null)
         with(ClueStash) { f.access().search(unit) }
         assertFalse(ClueStash.filled(f.player, unit))
         assertTrue(outfit.all { f.player.inv.count(it) == 1 })
@@ -443,7 +444,7 @@ class TreasureTrailsItemTest {
         val f = Fixture(MASTER)
         val unit = checkNotNull(ServerCacheManager.getObject("loc.hh_master003"))
         val set = listOf("barrows_verac_head", "barrows_verac_weapon", "barrows_verac_body", "barrows_verac_legs")
-        set.forEachIndexed { slot, obj -> f.player.inv[slot] = InvObj("obj.$obj", 1) }
+        set.forEachIndexed { slot, obj -> f.player.inv.set(slot, InvObj("obj.$obj", 1))}
 
         with(ClueStash) { f.access().search(unit) }
         assertTrue(ClueStash.filled(f.player, unit))
@@ -454,9 +455,9 @@ class TreasureTrailsItemTest {
     fun `a stash unit takes equipped pieces only when the setting is on and inventory comes first`() {
         val f = Fixture(EASY)
         val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT))
-        f.player.inv[0] = InvObj("obj.plainstaff", 1)
-        f.player.worn[Wearpos.Torso.slot] = InvObj("obj.studded_body", 1)
-        f.player.worn[Wearpos.Legs.slot] = InvObj("obj.bronze_platelegs", 1)
+        f.player.inv.set(0, InvObj("obj.plainstaff", 1))
+        f.player.worn.set(Wearpos.Torso.slot, InvObj("obj.studded_body", 1))
+        f.player.worn.set(Wearpos.Legs.slot, InvObj("obj.bronze_platelegs", 1))
 
         with(ClueStash) { f.access().search(unit) }
         assertFalse(ClueStash.filled(f.player, unit))
@@ -474,8 +475,8 @@ class TreasureTrailsItemTest {
     fun `a stash unit takes nothing from an incomplete outfit`() {
         val f = Fixture(EASY)
         val unit = checkNotNull(ServerCacheManager.getObject(STASH_UNIT))
-        f.player.inv[0] = InvObj("obj.plainstaff", 1)
-        f.player.inv[1] = InvObj("obj.studded_body", 1)
+        f.player.inv.set(0, InvObj("obj.plainstaff", 1))
+        f.player.inv.set(1, InvObj("obj.studded_body", 1))
 
         with(ClueStash) { f.access().search(unit) }
         assertFalse(ClueStash.filled(f.player, unit))
@@ -487,8 +488,8 @@ class TreasureTrailsItemTest {
     fun `a scroll case is used once and raises the cap by one`() {
         val f = Fixture(MEDIUM)
         val case = f.tier.minorCaseObj
-        f.player.inv[0] = InvObj(case.symbol(), 1)
-        f.player.inv[1] = InvObj(case.symbol(), 1)
+        f.player.inv.set(0, InvObj(case.symbol(), 1))
+        f.player.inv.set(1, InvObj(case.symbol(), 1))
         val before = TrailTiers.capacity(f.player, f.tier)
 
         f.access().openScrollCase(f.tier, case, f.tier.minorCaseVarbit)
@@ -502,8 +503,8 @@ class TreasureTrailsItemTest {
         for (difficulty in listOf(HARD, ELITE, MASTER)) {
             val f = Fixture(difficulty)
             repeat(60) {
-                for (slot in 0 until 28) f.player.inv[slot] = null
-                f.player.inv[0] = InvObj(f.tier.casketObj.symbol(), 1)
+                for (slot in 0 until 28) f.player.inv.set(slot, null)
+                f.player.inv.set(0, InvObj(f.tier.casketObj.symbol(), 1))
                 f.openCasket()
                 assertEquals(f.shownRewards(), f.held())
                 assertEquals(0, f.player.inv.count(f.tier.casketObj.symbol()))
@@ -519,8 +520,8 @@ class TreasureTrailsItemTest {
         val box = master.boxObj.symbol()
         var rolled = 0
         repeat(400) {
-            for (slot in 1 until 28) f.player.inv[slot] = null
-            f.player.inv[0] = InvObj(f.tier.casketObj.symbol(), 1)
+            for (slot in 1 until 28) f.player.inv.set(slot, null)
+            f.player.inv.set(0, InvObj(f.tier.casketObj.symbol(), 1))
             f.openCasket()
             val held = f.player.inv.count(box)
             assertTrue(held <= TrailTiers.capacity(f.player, master))
@@ -528,9 +529,9 @@ class TreasureTrailsItemTest {
         }
         assertTrue(rolled > 0)
 
-        f.player.inv[1] = InvObj(box, TrailTiers.capacity(f.player, master))
+        f.player.inv.set(1, InvObj(box, TrailTiers.capacity(f.player, master)))
         repeat(200) {
-            f.player.inv[0] = InvObj(f.tier.casketObj.symbol(), 1)
+            f.player.inv.set(0, InvObj(f.tier.casketObj.symbol(), 1))
             f.openCasket()
             assertEquals(TrailTiers.capacity(f.player, master), f.player.inv.count(box))
         }
@@ -539,7 +540,7 @@ class TreasureTrailsItemTest {
     @Test
     fun `killing the master double agent summons uri and remembers the defeat`() {
         val f = Fixture(MASTER)
-        f.player.inv[0] = InvObj(checkNotNull(f.tier.clueObj).symbol(), 1)
+        f.player.inv.set(0, InvObj(checkNotNull(f.tier.clueObj).symbol(), 1))
         f.startTrail("dbrow.cluehelper_emote_master_8", 3)
         val step = checkNotNull(TrailFlow.currentStep(f.player, f.tier))
         assertTrue(f.encounters.spawn(f.player, step))
@@ -558,11 +559,11 @@ class TreasureTrailsItemTest {
         val step = ClueSteps.step(CluehelperClueEmoteRow.getRow("dbrow.cluehelper_emote_master_9").rowId)
         assertFalse(ClueOutfits.wearing(f.player, step))
 
-        f.player.worn[Wearpos.Hat.slot] = InvObj("obj.barrows_verac_head", 1)
-        f.player.worn[Wearpos.RightHand.slot] = InvObj("obj.barrows_verac_weapon", 1)
-        f.player.worn[Wearpos.Torso.slot] = InvObj("obj.barrows_verac_body", 1)
+        f.player.worn.set(Wearpos.Hat.slot, InvObj("obj.barrows_verac_head", 1))
+        f.player.worn.set(Wearpos.RightHand.slot, InvObj("obj.barrows_verac_weapon", 1))
+        f.player.worn.set(Wearpos.Torso.slot, InvObj("obj.barrows_verac_body", 1))
         assertFalse(ClueOutfits.wearing(f.player, step))
-        f.player.worn[Wearpos.Legs.slot] = InvObj("obj.barrows_verac_legs", 1)
+        f.player.worn.set(Wearpos.Legs.slot, InvObj("obj.barrows_verac_legs", 1))
         assertTrue(ClueOutfits.wearing(f.player, step))
     }
 
@@ -571,7 +572,7 @@ class TreasureTrailsItemTest {
         val f = Fixture(HARD)
         val step = ClueSteps.all(HARD).first { ClueSteps.isPuzzleBox(it) }
         val clue = TrailTiers.clueObjs(HARD).first { TrailTiers.objStep(it) == step.rowId }
-        f.player.inv[0] = InvObj(clue.symbol(), 1)
+        f.player.inv.set(0, InvObj(clue.symbol(), 1))
         f.state.length = 3
         f.state.progress = 0
         val npc = f.npcFor(step)
@@ -596,12 +597,12 @@ class TreasureTrailsItemTest {
         val f = Fixture(HARD)
         val step = ClueSteps.all(HARD).first { ClueSteps.isPuzzleBox(it) }
         val clue = TrailTiers.clueObjs(HARD).first { TrailTiers.objStep(it) == step.rowId }
-        f.player.inv[0] = InvObj(clue.symbol(), 1)
+        f.player.inv.set(0, InvObj(clue.symbol(), 1))
         f.state.length = 3
         val npc = f.npcFor(step)
         f.run { with(f.npcHook) { op(npc, InteractionOp.Op1) } }
         VarPlayerIntMapSetter.set(f.player, "varp.trail_puzzle_solved", 1)
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
 
         f.run { with(f.npcHook) { op(npc, InteractionOp.Op1) } }
         assertEquals(1, ClueSlidePuzzle.boxes.sumOf { f.player.inv.count(it.symbol()) })
@@ -612,7 +613,7 @@ class TreasureTrailsItemTest {
     fun `talking to watson on the master watson step advances the master step varp once`() {
         val f = Fixture(TrailTiers.MASTER)
         val watson = "dbrow.cluehelper_cryptic_master_watson"
-        f.player.inv[0] = InvObj(f.clue, 1)
+        f.player.inv.set(0, InvObj(f.clue, 1))
         f.startTrail(step = watson, length = 3)
         val before = checkNotNull(f.state.step)
 
@@ -627,9 +628,9 @@ class TreasureTrailsItemTest {
         val f = Fixture(MEDIUM)
         val tiers = ClueWatson.tiers()
         tiers.forEachIndexed { i, tier ->
-            f.player.inv[i] = InvObj(TrailTiers.clueObjs(tier.difficulty).first().symbol(), 1)
+            f.player.inv.set(i, InvObj(TrailTiers.clueObjs(tier.difficulty).first().symbol(), 1))
         }
-        f.player.inv[10] = InvObj(TrailTiers.clueObjs(MEDIUM).last().symbol(), 1)
+        f.player.inv.set(10, InvObj(TrailTiers.clueObjs(MEDIUM).last().symbol(), 1))
 
         with(ClueWatson) {
             for (tier in tiers) assertTrue(f.access().give(tier))
@@ -651,7 +652,7 @@ class TreasureTrailsItemTest {
         val f = Fixture(MEDIUM)
         val challenge = TrailTiers.challengeObjs(MEDIUM).first().symbol()
         val clue = TrailTiers.clueObjs(MEDIUM).first().symbol()
-        f.player.inv[0] = InvObj(challenge, 1)
+        f.player.inv.set(0, InvObj(challenge, 1))
         f.state.length = 3
 
         with(ClueWatson) {
@@ -660,7 +661,7 @@ class TreasureTrailsItemTest {
             assertEquals(1, f.player.inv.count(challenge))
             assertEquals(3, f.state.length)
 
-            f.player.inv[1] = InvObj(clue, 1)
+            f.player.inv.set(1, InvObj(clue, 1))
             assertTrue(f.access().give(f.tier))
             assertTrue(stored(f.player, f.tier))
         }
@@ -673,7 +674,7 @@ class TreasureTrailsItemTest {
     fun `watson takes Sherlock's skill challenge as an elite clue`() {
         val f = Fixture(ELITE)
         val challenge = "obj.trail_elite_skill_challenge"
-        f.player.inv[0] = InvObj(challenge, 1)
+        f.player.inv.set(0, InvObj(challenge, 1))
 
         with(ClueWatson) {
             assertFalse(f.access().give(TrailTiers.tier(MEDIUM)))
@@ -689,10 +690,10 @@ class TreasureTrailsItemTest {
         val master = TrailTiers.tier(TrailTiers.MASTER)
         val tiers = ClueWatson.tiers()
         tiers.forEachIndexed { i, tier ->
-            f.player.inv[i] = InvObj(TrailTiers.clueObjs(tier.difficulty).first().symbol(), 1)
+            f.player.inv.set(i, InvObj(TrailTiers.clueObjs(tier.difficulty).first().symbol(), 1))
         }
-        f.player.inv[10] = InvObj(checkNotNull(master.clueObj).symbol(), 1)
-        f.player.inv[12] = InvObj(master.boxObj.symbol(), 5)
+        f.player.inv.set(10, InvObj(checkNotNull(master.clueObj).symbol(), 1))
+        f.player.inv.set(12, InvObj(master.boxObj.symbol(), 5))
 
         with(ClueWatson) {
             for (tier in tiers) assertTrue(f.access().give(tier))
@@ -708,12 +709,12 @@ class TreasureTrailsItemTest {
         val f = Fixture(MEDIUM)
         val tiers = ClueWatson.tiers()
         tiers.forEachIndexed { i, tier ->
-            f.player.inv[i] = InvObj(TrailTiers.clueObjs(tier.difficulty).first().symbol(), 1)
+            f.player.inv.set(i, InvObj(TrailTiers.clueObjs(tier.difficulty).first().symbol(), 1))
         }
 
         with(ClueWatson) {
             for (tier in tiers) assertTrue(f.access().give(tier))
-            for (slot in 0 until 28) f.player.inv[slot] = InvObj(FILLER, 1)
+            for (slot in 0 until 28) f.player.inv.set(slot, InvObj(FILLER, 1))
             assertEquals(ClueWatson.Redeem.NoSpace, f.access().redeem())
         }
         assertTrue(ClueWatson.complete(f.player))
@@ -729,7 +730,7 @@ class TreasureTrailsItemTest {
     }
 
     private fun Fixture.startCombine(length: Int) {
-        player.inv[0] = InvObj(clue, 1)
+        player.inv.set(0, InvObj(clue, 1))
         startTrail(step = COMBINE_STEP, length = length)
         MasterParts.stepChanged(player, ClueSteps.step(MasterParts.combineRow), random)
     }
@@ -759,12 +760,12 @@ class TreasureTrailsItemTest {
     @Test
     fun `dancing in the kbd lair outfit spawns the master double agent`() {
         val f = Fixture(TrailTiers.MASTER)
-        f.player.inv[0] = InvObj(f.clue, 1)
+        f.player.inv.set(0, InvObj(f.clue, 1))
         f.startTrail("dbrow.cluehelper_emote_master_8", 3)
         f.player.coords = CoordGrid(2271, 4681, 0)
-        f.player.worn[0] = InvObj("obj.dragonmask_black", 1)
-        f.player.worn[4] = InvObj("obj.black_dragonhide_body", 1)
-        f.player.worn[9] = InvObj("obj.black_dragon_vambraces", 1)
+        f.player.worn.set(0, InvObj("obj.dragonmask_black", 1))
+        f.player.worn.set(4, InvObj("obj.black_dragonhide_body", 1))
+        f.player.worn.set(9, InvObj("obj.black_dragon_vambraces", 1))
 
         ClueEmotes(f.encounters, ClueInstanceCoords { null }).onEmote(f.player, DANCE_SLOT)
         assertEquals(1, f.encounters.alive(f.player).size)
@@ -774,7 +775,7 @@ class TreasureTrailsItemTest {
     @OptIn(InternalApi::class)
     fun `dancing inside an instance copy of the lair counts as standing on the target`() {
         val f = Fixture(TrailTiers.MASTER)
-        f.player.inv[0] = InvObj(f.clue, 1)
+        f.player.inv.set(0, InvObj(f.clue, 1))
         f.startTrail("dbrow.cluehelper_emote_master_8", 3)
         val real = CoordGrid(2271, 4680, 0)
         val zone = ZoneKey.from(real)
@@ -782,9 +783,9 @@ class TreasureTrailsItemTest {
         val region = Region(copyBase, copyBase.translate(8, 8), uid = 1, slot = 0)
         region.registerZone(RegionZoneCopy(zone, rotation = 0, flag = null), ZoneKey.from(copyBase))
         f.player.coords = copyBase + (real - zone.toCoords()) + CoordGrid(0, 1, 0)
-        f.player.worn[0] = InvObj("obj.dragonmask_black", 1)
-        f.player.worn[4] = InvObj("obj.black_dragonhide_body", 1)
-        f.player.worn[9] = InvObj("obj.black_dragon_vambraces", 1)
+        f.player.worn.set(0, InvObj("obj.dragonmask_black", 1))
+        f.player.worn.set(4, InvObj("obj.black_dragonhide_body", 1))
+        f.player.worn.set(9, InvObj("obj.black_dragon_vambraces", 1))
 
         ClueEmotes(f.encounters, ClueInstanceCoords { region }).onEmote(f.player, DANCE_SLOT)
         assertEquals(1, f.encounters.alive(f.player).size)
@@ -822,14 +823,14 @@ class TreasureTrailsItemTest {
     fun `a torn part cannot be taken with a full inventory and a lost one can be found again`() {
         val f = Fixture(TrailTiers.MASTER)
         f.startCombine(length = 3)
-        for (slot in 1 until 28) f.player.inv[slot] = InvObj(FILLER, 1)
+        for (slot in 1 until 28) f.player.inv.set(slot, InvObj(FILLER, 1))
 
         with(MasterParts) { assertFalse(f.access().give(0)) }
         assertFalse(MasterParts.found(f.player, 0))
 
-        f.player.inv[1] = null
+        f.player.inv.set(1, null)
         with(MasterParts) { assertTrue(f.access().give(0)) }
-        f.player.inv[1] = null
+        f.player.inv.set(1, null)
         assertTrue(MasterParts.open(f.player, 0))
         with(MasterParts) { assertTrue(f.access().give(0)) }
         assertEquals(1, f.player.inv.count(MasterParts.partObjs[0]))
@@ -919,7 +920,7 @@ class TreasureTrailsItemTest {
             }
             player.coords = CoordGrid(3409, 3573, 2)
             val whip = TrailTiers.type("obj.abyssal_whip".asRSCM())
-            player.worn[Wearpos.RightHand.slot] = InvObj(whip, 1)
+            player.worn.set(Wearpos.RightHand.slot, InvObj(whip, 1))
             access().publish(HeldEquipEvents.WearposChange(player, Wearpos.RightHand, whip))
         }
 

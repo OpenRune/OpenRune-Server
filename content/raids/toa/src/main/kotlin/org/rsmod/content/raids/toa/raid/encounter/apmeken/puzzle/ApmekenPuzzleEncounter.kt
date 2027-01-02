@@ -13,6 +13,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 class ApmekenPuzzleEncounter(
     raid: ToaRaid,
@@ -63,7 +64,7 @@ class ApmekenPuzzleEncounter(
         val potion = ApmekenObjs.POTION.asRSCM(RSCMType.OBJ)
         for (player in players) {
             for (slot in player.inv.indices) {
-                if (player.inv[slot]?.id == potion) player.inv[slot] = null
+                if (player.inv[slot]?.id == potion) player.inv.set(slot, null)
             }
             if (player in crateHammers) {
                 player.invDel(player.inv, ApmekenObjs.HAMMER, 1, strict = false)

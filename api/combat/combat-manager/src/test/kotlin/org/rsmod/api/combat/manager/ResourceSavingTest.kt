@@ -66,6 +66,7 @@ import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 /** Saving moves items, so every case accounts for what is left and what was reported. */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -189,7 +190,7 @@ class ResourceSavingTest {
         val spell = f.iceBarrage()
         val sack = item("obj.blighted_sack_icebarrage")
         f.inv(0, sack, 1)
-        f.onSpellPrepare { player.inv[0] = null }
+        f.onSpellPrepare { player.inv.set(0, null)}
 
         assertEquals(MagicRuneManager.CastResult.Failure.NotEnoughInvObj, f.attemptCast(spell))
         assertTrue(f.spellSpends.isEmpty())
@@ -767,7 +768,7 @@ class ResourceSavingTest {
         }
 
         fun equipFireStaff() {
-            player.worn[Wearpos.RightHand.slot] = InvObj(item("obj.staff_of_fire").id, 1)
+            player.worn.set(Wearpos.RightHand.slot, InvObj(item("obj.staff_of_fire").id, 1))
         }
 
         fun fireStrike(): MagicSpell {
@@ -820,13 +821,13 @@ class ResourceSavingTest {
             )
 
         fun quiver(count: Int) {
-            player.worn[Wearpos.Quiver.slot] = InvObj(arrow.id, count)
+            player.worn.set(Wearpos.Quiver.slot, InvObj(arrow.id, count))
         }
 
         fun quiverCount(): Int = player.worn[Wearpos.Quiver.slot]?.count ?: 0
 
         fun inv(slot: Int, rune: ItemServerType, count: Int) {
-            player.inv[slot] = InvObj(rune.id, count)
+            player.inv.set(slot, InvObj(rune.id, count))
         }
 
         fun invCount(rune: ItemServerType): Int =

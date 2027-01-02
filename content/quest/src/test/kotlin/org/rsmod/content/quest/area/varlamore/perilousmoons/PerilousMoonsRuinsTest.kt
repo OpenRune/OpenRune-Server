@@ -76,6 +76,7 @@ import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.loc.LocLayerConstants
+import org.rsmod.api.invtx.set
 
 @ResourceLock("ServerCacheManager")
 class PerilousMoonsRuinsTest {
@@ -238,9 +239,9 @@ class PerilousMoonsRuinsTest {
             player.pmoonCamp2 = lastCamp
             player.pmoonCamp3 = lastCamp
             player.inv = Inventory("inv.inv", 28)
-            player.inv[0] = InvObj(PmoonObj.BUILDING_SUPPLIES, 1)
-            player.inv[1] = InvObj(PmoonObj.HAMMER, 1)
-            player.inv[2] = InvObj(PmoonObj.SAW, 1)
+            player.inv.set(0, InvObj(PmoonObj.BUILDING_SUPPLIES, 1))
+            player.inv.set(1, InvObj(PmoonObj.HAMMER, 1))
+            player.inv.set(2, InvObj(PmoonObj.SAW, 1))
             enter()
         }
 

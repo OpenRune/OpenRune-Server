@@ -17,7 +17,7 @@ dependencies {
     implementation(projects.engine.events)
     implementation(projects.engine.game)
     implementation(projects.engine.map)
-    implementation(projects.engine.objtx)
+    api(projects.engine.objtx)
     implementation(projects.engine.plugin)
 
 }

@@ -10,6 +10,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class BankSlotLockDepositTest {
@@ -17,7 +18,7 @@ class BankSlotLockDepositTest {
     fun GameTestState.`locked non-stackable without unlocked copies is refused`() = runBankTest {
         val bank = openBank(player)
         player.clearInv()
-        player.inv[3] = InvObj("obj.oak_logs")
+        player.inv.set(3, InvObj("obj.oak_logs"))
         lock(3)
 
         for (op in listOf(SIDE_INV_DEPOSIT_1, SIDE_INV_DEPOSIT_5, SIDE_INV_DEPOSIT_ALL)) {
@@ -33,8 +34,8 @@ class BankSlotLockDepositTest {
     fun GameTestState.`locked stackable and noted slots are refused`() = runBankTest {
         val bank = openBank(player)
         player.clearInv()
-        player.inv[0] = InvObj("obj.coins", 500)
-        player.inv[1] = InvObj("obj.cert_oak_logs", 20)
+        player.inv.set(0, InvObj("obj.coins", 500))
+        player.inv.set(1, InvObj("obj.cert_oak_logs", 20))
         lock(0, 1)
 
         deposit(0, SIDE_INV_DEPOSIT_ALL)
@@ -52,7 +53,7 @@ class BankSlotLockDepositTest {
         val bank = openBank(player)
         player.clearInv()
         for (slot in 0..5) {
-            player.inv[slot] = InvObj("obj.oak_logs")
+            player.inv.set(slot, InvObj("obj.oak_logs"))
         }
         lock(0, 4)
 
@@ -67,7 +68,7 @@ class BankSlotLockDepositTest {
         val bank = openBank(player)
         player.clearInv()
         for (slot in 0..2) {
-            player.inv[slot] = InvObj("obj.oak_logs")
+            player.inv.set(slot, InvObj("obj.oak_logs"))
         }
         lock(0)
 
@@ -83,11 +84,11 @@ class BankSlotLockDepositTest {
     @Test
     fun GameTestState.`failed deposit keeps locked and unlocked copies`() = runBankTest {
         val bank = openBank(player)
-        bank[0] = InvObj("obj.oak_logs", Int.MAX_VALUE)
+        bank.set(0, InvObj("obj.oak_logs", Int.MAX_VALUE))
         player.bankTabSizeMain = 1
         player.clearInv()
-        player.inv[0] = InvObj("obj.oak_logs")
-        player.inv[1] = InvObj("obj.oak_logs")
+        player.inv.set(0, InvObj("obj.oak_logs"))
+        player.inv.set(1, InvObj("obj.oak_logs"))
         lock(0)
 
         deposit(1, SIDE_INV_DEPOSIT_ALL)
@@ -100,7 +101,7 @@ class BankSlotLockDepositTest {
     fun GameTestState.`disabled locks do not block deposits`() = runBankTest {
         val bank = openBank(player)
         player.clearInv()
-        player.inv[0] = InvObj("obj.coins", 500)
+        player.inv.set(0, InvObj("obj.coins", 500))
         lock(0)
         VarPlayerIntMapSetter.set(player, "varbit.bank_side_slot_ignoreinvlocks", 1)
 
@@ -121,7 +122,7 @@ class BankSlotLockDepositTest {
         advance()
         assertEquals(1, messageCount("You have nothing to deposit."))
 
-        player.inv[0] = InvObj("obj.oak_logs")
+        player.inv.set(0, InvObj("obj.oak_logs"))
         player.ifButton(depositInv)
         advance()
         assertEquals(1, messageCount("Items in locked slots are not deposited"))

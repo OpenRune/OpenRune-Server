@@ -23,6 +23,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class GnomeDeliveryTest {
@@ -99,7 +100,7 @@ class GnomeDeliveryTest {
     fun GameTestState.`Froono pays for a fruit batta`() =
         runDeliveryTest { restaurant ->
             val froono = customer("npc.aluft_gnome_child", FRUIT_BATTA)
-            player.inv[1] = InvObj("obj.fruit_batta", 2)
+            player.inv.set(1, InvObj("obj.fruit_batta", 2))
             val xp = player.statMap.getFineXP(COOKING)
 
             assertTrue(give(restaurant, froono))
@@ -120,15 +121,15 @@ class GnomeDeliveryTest {
         runDeliveryTest { restaurant ->
             val froono = customer("npc.aluft_gnome_child", FRUIT_BATTA)
             for (wrong in listOf("obj.toad_batta", "obj.premade_fruit_batta")) {
-                player.inv[1] = InvObj(wrong)
+                player.inv.set(1, InvObj(wrong))
                 assertTrue(give(restaurant, froono))
                 converse()
                 assertTrue(player.isDelivering)
                 assertEquals(1, carried(wrong))
             }
 
-            player.inv[0] = null
-            player.inv[1] = InvObj("obj.fruit_batta")
+            player.inv.set(0, null)
+            player.inv.set(1, InvObj("obj.fruit_batta"))
             assertFalse(give(restaurant, froono))
         }
 
@@ -136,7 +137,7 @@ class GnomeDeliveryTest {
     fun GameTestState.`a hard delivery pays its tip even if the player walks off`() =
         runDeliveryTest { restaurant ->
             val spanfipple = customer("npc.aluft_gnome_diplomat_falador", FRUIT_BATTA)
-            player.inv[1] = InvObj("obj.fruit_batta")
+            player.inv.set(1, InvObj("obj.fruit_batta"))
 
             assertTrue(give(restaurant, spanfipple))
             converseUntil { !player.isDelivering }
@@ -153,7 +154,7 @@ class GnomeDeliveryTest {
     fun GameTestState.`pilots take orders on their talk option only`() =
         runDeliveryTest { restaurant ->
             val errdo = customer("npc.pilot_grand_tree", FRUIT_BATTA)
-            player.inv[1] = InvObj("obj.fruit_batta")
+            player.inv.set(1, InvObj("obj.fruit_batta"))
 
             assertFalse(give(restaurant, errdo))
             assertTrue(give(restaurant, errdo, InteractionOp.Op3))
@@ -220,7 +221,7 @@ class GnomeDeliveryTest {
     fun GameTestState.`a full token lets the player change the order`() =
         runDeliveryTest {
             player.earnedFood = MAX_FOOD
-            player.inv[0] = InvObj(REWARD_TOKEN)
+            player.inv.set(0, InvObj(REWARD_TOKEN))
             val gianne = gianne()
             talk(gianne, 3, 1, 1, 1)
             assertFalse(customer().hard)
@@ -234,7 +235,7 @@ class GnomeDeliveryTest {
         runDeliveryTest { restaurant ->
             player.earnedFood = 3
             player.deliveryCredits = 5
-            player.inv[0] = InvObj(REWARD_TOKEN)
+            player.inv.set(0, InvObj(REWARD_TOKEN))
             activateToken()
             assertEquals(1, carried(REWARD_TOKEN))
             assertMessageSent(
@@ -256,9 +257,9 @@ class GnomeDeliveryTest {
     fun GameTestState.`a rider who cannot hand over the food leaves it on the token`() =
         runDeliveryTest { restaurant ->
             player.earnedFood = 2
-            player.inv[0] = InvObj(REWARD_TOKEN)
+            player.inv.set(0, InvObj(REWARD_TOKEN))
             activateToken()
-            player.inv[0] = null
+            player.inv.set(0, null)
 
             awaitMessage(
                 "Your food order has timed out. Make sure you're somewhere it can be delivered!",
@@ -336,7 +337,7 @@ class GnomeDeliveryTest {
         player.deliveryMinutes =
             if (row.hard) Deliveries.HARD_MINUTES else Deliveries.EASY_MINUTES
         player.deliveryStart = epochMinute()
-        player.inv[0] = InvObj(DELIVERY_BOX)
+        player.inv.set(0, InvObj(DELIVERY_BOX))
         return npc(type)
     }
 

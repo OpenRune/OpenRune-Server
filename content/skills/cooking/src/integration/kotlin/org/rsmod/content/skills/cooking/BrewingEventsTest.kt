@@ -22,6 +22,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class BrewingEventsTest {
@@ -62,7 +63,7 @@ class BrewingEventsTest {
             transfer(brewer, site)
             advance(50)
             for (slot in brewer.inv.indices) {
-                if (brewer.inv[slot] == null) brewer.inv[slot] = InvObj(WATER)
+                if (brewer.inv[slot] == null) brewer.inv.set(slot, InvObj(WATER))
             }
             val full = brewer.vars[BARREL]
             assertTrue(full == 32 || full == 160)
@@ -127,8 +128,8 @@ class BrewingEventsTest {
                 player = Player().apply { vars.backing.putAll(saved.varps) },
                 uuid = uuid,
             )
-            repeat(4) { restored.inv[it] = InvObj(GLASS) }
-            restored.inv[4] = InvObj(KEG)
+            repeat(4) { restored.inv.set(it, InvObj(GLASS))}
+            restored.inv.set(4, InvObj(KEG))
 
             use(restored, site.barrel, KEG, deps.locUses)
             assertEquals(0, restored.fullKegs())
@@ -147,7 +148,7 @@ class BrewingEventsTest {
             stockIngredients(brewer, glasses = 0, kegs = 0)
             val appleMush = "obj.apple_mush"
             for (item in listOf(STUFF, STUFF) + List(4) { appleMush }) {
-                brewer.inv[brewer.inv.indices.first { brewer.inv[it] == null }] = InvObj(item)
+                brewer.inv.set(brewer.inv.indices.first { brewer.inv[it] == null }, InvObj(item))
             }
 
             use(brewer, site.vat, STUFF, deps.locUses)
@@ -170,7 +171,7 @@ class BrewingEventsTest {
                 player = Player().apply { vars.backing.putAll(saved.varps) },
                 uuid = brewer.uuid,
             )
-            repeat(8) { restored.inv[it] = InvObj(GLASS) }
+            repeat(8) { restored.inv.set(it, InvObj(GLASS))}
             advance(49)
             random.next = 20
             advance()
@@ -178,7 +179,7 @@ class BrewingEventsTest {
             assertEquals(8, restored.inv.count("obj.mature_wizards_mind_bomb"))
 
             stockIngredients(restored, glasses = 1, kegs = 0)
-            restored.inv[restored.inv.indices.first { restored.inv[it] == null }] = InvObj(STUFF)
+            restored.inv.set(restored.inv.indices.first { restored.inv[it] == null }, InvObj(STUFF))
             addWithItemBox(restored, site, WATER, vatState = 1, deps.locUses)
             addWithItemBox(restored, site, MALT, vatState = 2, deps.locUses)
             use(restored, site.vat, HOPS, deps.locUses)
@@ -210,7 +211,7 @@ class BrewingEventsTest {
                 player = Player().apply { vars.backing.putAll(saved.varps) },
                 uuid = uuid,
             )
-            restored.inv[0] = InvObj(GLASS)
+            restored.inv.set(0, InvObj(GLASS))
             assertEquals(2, restored.vars[BARREL])
             advance(19)
             assertEquals(2, restored.vars[BARREL])
@@ -246,7 +247,7 @@ class BrewingEventsTest {
                 },
                 uuid = uuid,
             )
-            restored.inv[0] = InvObj(GLASS)
+            restored.inv.set(0, InvObj(GLASS))
 
             advance(50)
             assertEquals(2, restored.vars[BARREL])
@@ -285,7 +286,7 @@ class BrewingEventsTest {
                 val visible = deps.locUses.multiLoc(site.barrel, type, player.vars)
                 assertEquals(barrel.loc.asRSCM(RSCMType.LOC), visible?.id)
 
-                player.inv[0] = InvObj(GLASS)
+                player.inv.set(0, InvObj(GLASS))
                 use(player, site.barrel, GLASS, deps.locUses)
                 assertEquals(1, player.inv.count(barrel.ale))
             }
@@ -324,7 +325,7 @@ class BrewingEventsTest {
         val ingredients = listOf(WATER, WATER, MALT, MALT, HOPS, HOPS, HOPS, HOPS, YEAST) +
             List(glasses) { GLASS } + List(kegs) { KEG }
         for (item in ingredients) {
-            brewer.inv[brewer.inv.indices.first { brewer.inv[it] == null }] = InvObj(item)
+            brewer.inv.set(brewer.inv.indices.first { brewer.inv[it] == null }, InvObj(item))
         }
     }
 

@@ -44,6 +44,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @ResourceLock("ServerCacheManager")
 class VardorvisInstanceTest {
@@ -69,8 +70,8 @@ class VardorvisInstanceTest {
             processedMapClock = 100
             inv = Inventory.create("inv.inv")
             worn = Inventory.create("inv.worn")
-            inv[0] = InvObj(ORB, 1)
-            inv[1] = InvObj(ORB, 1)
+            inv.set(0, InvObj(ORB, 1))
+            inv.set(1, InvObj(ORB, 1))
         }
         val before = player.inv.objs.toList()
         val clock = MapClock(100)
@@ -124,8 +125,8 @@ class VardorvisInstanceTest {
             }
             assertTrue(coroutine.isAwaiting(ResumePauseButtonInput::class))
             if (entry == Entry.OrbRemovedDuringPrompt) {
-                player.inv[0] = null
-                player.inv[1] = null
+                player.inv.set(0, null)
+                player.inv.set(1, null)
             }
             val yes = ResumePauseButtonInput("component.chatmenu:options", 1)
             repeat(2) { player.resumeActiveCoroutine(yes) }

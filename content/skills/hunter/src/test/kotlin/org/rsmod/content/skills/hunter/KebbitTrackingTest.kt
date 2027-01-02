@@ -16,6 +16,7 @@ import org.rsmod.api.table.hunter.HunterTrackingRulesRow
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -29,6 +30,7 @@ class KebbitTrackingTest {
             f.random,
             HunterBones(emptySet(), mockk()),
             HunterLootTracker(),
+            mockk(relaxed = true),
         )
     private val area = f.field<List<KebbitTrackingScript.Area>>(script, "areas").single { it.name == "polar kebbit" }
     private val trails: HashMap<PlayerUid, KebbitTrackingScript.Trail> = f.field(script, "trails")
@@ -36,7 +38,7 @@ class KebbitTrackingTest {
     private fun attackTwice() {
         f.player.statMap.setBaseLevel(KebbitTrackingScript.HUNTER, 99)
         f.player.statMap.setCurrentLevel(KebbitTrackingScript.HUNTER, 99)
-        f.player.worn[Wearpos.RightHand.slot] = InvObj(KebbitTrackingScript.NOOSE_WAND, 1)
+        f.player.worn.set(Wearpos.RightHand.slot, InvObj(KebbitTrackingScript.NOOSE_WAND, 1))
         val segment = area.segments.first { it.a in area.spotCoords }
         val step = KebbitTrackingScript.Step(segment, segment.b, segment.a)
         trails[f.player.uid] = KebbitTrackingScript.Trail(area, listOf(step)).also { it.revealed = 1 }
@@ -74,8 +76,8 @@ class KebbitTrackingTest {
 
     @Test
     fun `a ring of pursuit is used up once after ten charges`() {
-        f.player.worn[Wearpos.Ring.slot] = InvObj(RING, 1)
-        f.player.inv[0] = InvObj(RING, 1)
+        f.player.worn.set(Wearpos.Ring.slot, InvObj(RING, 1))
+        f.player.inv.set(0, InvObj(RING, 1))
         repeat(HunterTrackingRulesRow.getRow("dbrow.hunter_tracking_rules").pursuitCharges - 1) { f.call(script, "useRingCharge") }
         assertEquals(2L, f.total(RING))
         f.call(script, "useRingCharge")
@@ -86,8 +88,8 @@ class KebbitTrackingTest {
 
     @Test
     fun `a ring broken twice destroys one ring`() {
-        f.player.inv[0] = InvObj(RING, 1)
-        f.player.inv[1] = InvObj(RING, 1)
+        f.player.inv.set(0, InvObj(RING, 1))
+        f.player.inv.set(1, InvObj(RING, 1))
         f.call(script, "shatterRing", 0)
         f.call(script, "shatterRing", 0)
         assertEquals(1L, f.total(RING))

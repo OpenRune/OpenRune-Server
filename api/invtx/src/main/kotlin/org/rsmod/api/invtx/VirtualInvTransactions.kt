@@ -75,7 +75,7 @@ internal fun Player.invDelWithVirtualStorage(
 
     result.wrapInventoryCommit { commit ->
         if (!autoCommit) {
-            check(before == null || before.contentEquals(inv.objs)) {
+            check(before == null || inv.objs.contentEquals(before)) {
                 "Inventory changed before the deferred delete of $type."
             }
             check(storage.additionalCount(this, inv, type) >= fromStorage) {

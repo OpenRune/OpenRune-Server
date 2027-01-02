@@ -6,7 +6,6 @@ import org.rsmod.game.entity.player.PlayerEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.objtx.TransactionInventory
-import org.rsmod.objtx.TransactionObj
 
 public data class InvVarsDelta(
     val inv: Inventory,
@@ -46,24 +45,28 @@ internal fun Player.publishInventoryVarsChanged(
     }
 }
 
-internal fun Player.varsDeltas(inventories: List<TransactionInventory<InvObj>>): List<InvVarsDelta> {
-    val result = ArrayList<InvVarsDelta>()
+internal fun varsDeltas(
+    inventories: List<TransactionInventory<InvObj>>,
+): Map<Player, List<InvVarsDelta>> {
+    val result = LinkedHashMap<Player, MutableList<InvVarsDelta>>()
     for (transactionInv in inventories) {
-        val inv = invMap.values.firstOrNull { it.objs === transactionInv.output } ?: continue
-        result += invVarsChanges(inv, transactionInv.output, transactionInv.image)
+        val inv = transactionInv.source as? Inventory ?: continue
+        if (inv.type.dummyInv) continue
+        val player = inv.owner ?: continue
+        val deltas = result.getOrPut(player) { ArrayList() }
+        deltas += invVarsChanges(inv, transactionInv)
     }
     return result
 }
 
 internal fun invVarsChanges(
     inventory: Inventory,
-    before: Array<InvObj?>,
-    after: Array<TransactionObj?>,
+    transactionInv: TransactionInventory<InvObj>,
 ): List<InvVarsDelta> {
     val deltas = ArrayList<InvVarsDelta>()
-    for (slot in before.indices) {
-        val old = before[slot] ?: continue
-        val new = after[slot] ?: continue
+    for (slot in transactionInv.image.indices) {
+        val old = transactionInv.outputAt(slot) ?: continue
+        val new = transactionInv.image[slot] ?: continue
         if (old.id != new.id || old.count != new.count || old.vars == new.vars) {
             continue
         }

@@ -34,6 +34,7 @@ import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -88,7 +89,7 @@ class CookingAssemblyTest {
         for (missingSlot in 0..1) {
             val f = doughFixture("obj.bucket_water", ingredients = 1, occupied = 2)
             f.open()
-            f.player.inv[missingSlot] = null
+            f.player.inv.set(missingSlot, null)
             val before = f.snapshot()
             f.select("component.skillmulti:c", 1)
             assertEquals(before, f.snapshot())
@@ -128,10 +129,10 @@ class CookingAssemblyTest {
                 ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
             }
             repeat(ingredients) {
-                player.inv[it * 2] = InvObj(first)
-                player.inv[it * 2 + 1] = InvObj(second)
+                player.inv.set(it * 2, InvObj(first))
+                player.inv.set(it * 2 + 1, InvObj(second))
             }
-            for (slot in ingredients * 2 until occupied) player.inv[slot] = InvObj("obj.spade")
+            for (slot in ingredients * 2 until occupied) player.inv.set(slot, InvObj("obj.spade"))
         }
 
         fun snapshot(): Map<String, Int> = player.inv.objs.filterNotNull()

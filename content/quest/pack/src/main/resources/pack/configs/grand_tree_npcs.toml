@@ -1,0 +1,16 @@
+[[npc]]
+id = "npc.grandtree_blackdemon"
+inherit = "npc.grandtree_blackdemon"
+maxRange = 30
+[npc.params]
+"param.demon"=1
+"param.elemental_weakness_type"=1
+"param.elemental_weakness_percent"=40
+"param.npc_attack_type"="category.attacktype_slash"
+"param.attack_anim"="seq.demon_attack"
+"param.defend_anim"="seq.demon_block"
+"param.death_anim"="seq.demon_death"
+"param.deathanim_delay"=6
+"param.attack_sound"="synth.demon_attack"
+"param.defend_sound"="synth.demon_hit"
+"param.death_sound"="synth.demon_death"

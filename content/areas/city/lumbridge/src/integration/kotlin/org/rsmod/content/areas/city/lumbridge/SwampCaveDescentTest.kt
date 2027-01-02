@@ -17,6 +17,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 private val Player.darkness by intVarBit("varbit.darkness_level")
 private val Player.minimapState by intVarBit("varbit.minimap_state")
@@ -32,8 +33,8 @@ class SwampCaveDescentTest {
             val hole = placeRopedHole()
             val rope = placeMapLoc(ROPE, "loc.swamp_cave_climbing_rope")
             player.fillInv()
-            player.inv[0] = item("obj.tinderbox")
-            player.inv[1] = item("obj.lit_candle")
+            player.inv.set(0, item("obj.tinderbox"))
+            player.inv.set(1, item("obj.lit_candle"))
             val north = CoordGrid(3169, 3173)
             player.placeAt(north)
             advance()
@@ -55,7 +56,7 @@ class SwampCaveDescentTest {
             assertCaveView(0, null)
             assertTrue(player.enteredCaves)
 
-            player.inv[2] = item("obj.lit_candle")
+            player.inv.set(2, item("obj.lit_candle"))
             player.placeAt(CoordGrid(3170, 3172))
             player.opLoc1(hole)
             advanceUntil({ player.coords == CoordGrid(3170, 9572) }, timeoutTicks = 8)
@@ -70,7 +71,7 @@ class SwampCaveDescentTest {
             val hole = placeRopedHole()
             val west = CoordGrid(3168, 3172)
             player.placeAt(west)
-            player.inv[0] = item("obj.bullseye_lantern_unlit")
+            player.inv.set(0, item("obj.bullseye_lantern_unlit"))
             player.opLoc1(hole)
             advanceUntil({ player.ui.containsModal(WARNING) }, timeoutTicks = 8)
             player.ifButton(ServerCacheManager.fromComponent("component.cws_warning_13:warn2"))
@@ -98,10 +99,10 @@ class SwampCaveDescentTest {
         runGameTest(LumbridgeSwampLocs::class) {
             val hole = placeRopedHole()
             player.placeAt(CoordGrid(3169, 3171))
-            player.worn[SHIELD_SLOT] = item("obj.wint_torch_offhand")
-            player.inv[0] = item("obj.tinderbox")
-            player.inv[1] = item("obj.lit_candle")
-            player.inv[2] = item("obj.lit_candle")
+            player.worn.set(SHIELD_SLOT, item("obj.wint_torch_offhand"))
+            player.inv.set(0, item("obj.tinderbox"))
+            player.inv.set(1, item("obj.lit_candle"))
+            player.inv.set(2, item("obj.lit_candle"))
             player.opLoc1(hole)
             advanceUntil({ player.coords == CoordGrid(3169, 9571) }, timeoutTicks = 8)
             assertCaveView(0, null)
@@ -114,7 +115,7 @@ class SwampCaveDescentTest {
             val hole = placeRopedHole()
             val north = CoordGrid(3169, 3173)
             player.placeAt(north.translateZ(1))
-            player.inv[0] = item("obj.tinderbox")
+            player.inv.set(0, item("obj.tinderbox"))
             player.opLoc1(hole)
 
             advanceUntil({ player.coords == north }, timeoutTicks = 8)
@@ -133,7 +134,7 @@ class SwampCaveDescentTest {
             val hole = placeRopedHole()
             player.placeAt(CoordGrid(3168, 3172))
             player.eternalLight = true
-            player.inv[0] = item("obj.tinderbox")
+            player.inv.set(0, item("obj.tinderbox"))
             player.opLoc1(hole)
             advanceUntil({ player.coords == CoordGrid(3168, 9572) }, timeoutTicks = 8)
             assertCaveView(0, null)

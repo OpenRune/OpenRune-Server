@@ -50,6 +50,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -57,7 +58,7 @@ class ConsumePrepareEventTest {
     @Test
     fun `food is used up and heals its natural amount with no handler changes`() {
         val f = Fixture()
-        f.player.inv[5] = InvObj(LOBSTER)
+        f.player.inv.set(5, InvObj(LOBSTER))
         var seen: PlayerConsumeEvents.Prepare? = null
         f.onPrepare { seen = this }
 
@@ -72,7 +73,7 @@ class ConsumePrepareEventTest {
     @Test
     fun `kept food stays in its slot and still heals`() {
         val f = Fixture()
-        f.player.inv[5] = InvObj(LOBSTER)
+        f.player.inv.set(5, InvObj(LOBSTER))
         f.onPrepare { consumed = false }
 
         f.click(5)
@@ -85,8 +86,8 @@ class ConsumePrepareEventTest {
     @Test
     fun `kept multi-stage food does not advance a stage`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(MEAT_PIE)
-        f.player.inv[1] = InvObj(HALF_MEAT_PIE)
+        f.player.inv.set(0, InvObj(MEAT_PIE))
+        f.player.inv.set(1, InvObj(HALF_MEAT_PIE))
         f.onPrepare { consumed = false }
 
         f.click(0)
@@ -99,7 +100,7 @@ class ConsumePrepareEventTest {
     @Test
     fun `unkept multi-stage food advances one stage`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(MEAT_PIE)
+        f.player.inv.set(0, InvObj(MEAT_PIE))
 
         f.click(0)
 
@@ -120,8 +121,8 @@ class ConsumePrepareEventTest {
             )
         for ((drink, left) in containers) {
             val f = Fixture()
-            f.player.inv[3] = InvObj(drink)
-            f.player.inv[4] = InvObj(drink)
+            f.player.inv.set(3, InvObj(drink))
+            f.player.inv.set(4, InvObj(drink))
 
             f.click(3)
 
@@ -138,7 +139,7 @@ class ConsumePrepareEventTest {
             f.player.statMap.setBaseLevel(stat, 99)
             f.player.statMap.setCurrentLevel(stat, 99)
         }
-        f.player.inv[0] = InvObj("obj.rum")
+        f.player.inv.set(0, InvObj("obj.rum"))
 
         f.click(0)
 
@@ -149,7 +150,7 @@ class ConsumePrepareEventTest {
     @Test
     fun `a repeated click on kept food in one tick neither heals nor changes the item again`() {
         val f = Fixture()
-        f.player.inv[5] = InvObj(LOBSTER)
+        f.player.inv.set(5, InvObj(LOBSTER))
         var prepares = 0
         f.onPrepare {
             consumed = false
@@ -182,7 +183,7 @@ class ConsumePrepareEventTest {
     fun `a different item in the slot is never replaced or healed from`() {
         for (keep in listOf(false, true)) {
             val f = Fixture()
-            f.player.inv[5] = InvObj(SPADE)
+            f.player.inv.set(5, InvObj(SPADE))
             f.onPrepare { consumed = !keep }
 
             f.clickStale(slot = 5, item = LOBSTER)
@@ -195,8 +196,8 @@ class ConsumePrepareEventTest {
     @Test
     fun `a handler removing the food cannot leave a free heal`() {
         val f = Fixture()
-        f.player.inv[5] = InvObj(LOBSTER)
-        f.onPrepare { player.inv[5] = null }
+        f.player.inv.set(5, InvObj(LOBSTER))
+        f.onPrepare { player.inv.set(5, null)}
 
         f.click(5)
 
@@ -207,19 +208,19 @@ class ConsumePrepareEventTest {
     @Test
     fun `heal changes what food restores but not its base cap`() {
         val raised = Fixture()
-        raised.player.inv[5] = InvObj(LOBSTER)
+        raised.player.inv.set(5, InvObj(LOBSTER))
         raised.onPrepare { heal = 20 }
         raised.click(5)
         assertEquals(START_HP + 20, raised.player.hitpoints)
 
         val past = Fixture()
-        past.player.inv[5] = InvObj(LOBSTER)
+        past.player.inv.set(5, InvObj(LOBSTER))
         past.onPrepare { heal = 500 }
         past.click(5)
         assertEquals(BASE_HP, past.player.hitpoints)
 
         val none = Fixture()
-        none.player.inv[5] = InvObj(LOBSTER)
+        none.player.inv.set(5, InvObj(LOBSTER))
         none.onPrepare { heal = 0 }
         none.click(5)
         assertEquals(START_HP, none.player.hitpoints)
@@ -229,7 +230,7 @@ class ConsumePrepareEventTest {
     @Test
     fun `a potion uses one dose with no handler changes`() {
         val f = Fixture()
-        f.player.inv[3] = InvObj(ATTACK_MIX_2)
+        f.player.inv.set(3, InvObj(ATTACK_MIX_2))
         var seen: PlayerConsumeEvents.Prepare? = null
         f.onPrepare { seen = this }
 
@@ -245,7 +246,7 @@ class ConsumePrepareEventTest {
     @Test
     fun `a kept potion keeps its dose and heal changes the mix heal`() {
         val f = Fixture()
-        f.player.inv[3] = InvObj(ATTACK_MIX_2)
+        f.player.inv.set(3, InvObj(ATTACK_MIX_2))
         f.onPrepare {
             consumed = false
             heal = 7

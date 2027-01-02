@@ -20,6 +20,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.ui.UserInterface
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class StealingArtefactsTest {
@@ -36,7 +37,7 @@ class StealingArtefactsTest {
             assertFalse(player.hasArtefact)
             assertEquals(0.0, thievingXp())
 
-            player.inv[0] = InvObj("obj.kr_hairclip")
+            player.inv.set(0, InvObj("obj.kr_hairclip"))
             pickLock()
             assertTrue(player.hasArtefact)
             assertTrue(player.isSmuggling)
@@ -49,13 +50,13 @@ class StealingArtefactsTest {
     @Test
     fun GameTestState.`drawers stay shut while there is no room for the artefact`() =
         runArtefactTest {
-            for (slot in 1 until player.inv.size) player.inv[slot] = InvObj("obj.lockpick")
+            for (slot in 1 until player.inv.size) player.inv.set(slot, InvObj("obj.lockpick"))
             pickLock()
             assertFalse(player.hasArtefact)
             assertEquals(house.task, player.artefactTask)
             assertEquals(0.0, thievingXp())
 
-            player.inv[1] = null
+            player.inv.set(1, null)
             pickLock()
             assertTrue(player.isSmuggling)
         }
@@ -143,7 +144,7 @@ class StealingArtefactsTest {
             allocZoneCollision(DRAWERS)
             player.placeAt(DRAWERS.translateX(1))
             player.clearAllInvs()
-            player.inv[0] = InvObj("obj.lockpick")
+            player.inv.set(0, InvObj("obj.lockpick"))
             player.setBaseLevel(THIEVING, 60)
             player.setCurrentLevel(THIEVING, 60)
             player.artefactTask = house.task

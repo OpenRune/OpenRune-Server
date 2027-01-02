@@ -17,6 +17,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Isolated
 class BookcaseTest {
@@ -35,8 +36,8 @@ class BookcaseTest {
         assertNotNull(takeBook(player, inv, second))
         assertEquals(listOf(book.id), inv.filterNotNull().map(InvObj::id))
 
-        inv[0] = null
-        for (slot in inv.indices) inv[slot] = InvObj("obj.beer")
+        inv.set(0, null)
+        for (slot in inv.indices) inv.set(slot, InvObj("obj.beer"))
         assertNotNull(takeBook(player, inv, first))
         assertEquals(28, inv.count("obj.beer"))
     }

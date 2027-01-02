@@ -43,6 +43,7 @@ import org.rsmod.game.obj.Obj
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -62,7 +63,7 @@ class WitchsHouseBallTest {
     @Test
     fun `a full inventory leaves the ball on the ground`() {
         val player = player()
-        for (slot in 0 until INV_SIZE) player.inv[slot] = InvObj(BONES, 1)
+        for (slot in 0 until INV_SIZE) player.inv.set(slot, InvObj(BONES, 1))
         val ball = spawnBall()
         assertEquals(BallTake.NoSpace, player.takeBall(objRepo, ball))
         assertEquals(0, player.inv.count(BALL))
@@ -111,7 +112,7 @@ class WitchsHouseBallTest {
     @Test
     fun `a full pack handover consumes only the ball and rewards once`() {
         val f = Handover()
-        for (slot in 1 until INV_SIZE) f.player.inv[slot] = InvObj(BONES)
+        for (slot in 1 until INV_SIZE) f.player.inv.set(slot, InvObj(BONES))
         f.talk()
         f.finish()
         f.assertCompleted()
@@ -128,7 +129,7 @@ class WitchsHouseBallTest {
             val f = Handover()
             f.talk()
             repeat(boundary) { f.continueDialogue() }
-            f.player.inv[0] = null
+            f.player.inv.set(0, null)
             f.finish()
             assertEquals(6, f.script.stage(f.player), "boundary=$boundary")
             assertEquals(0, f.player.vars["varp.qp"])
@@ -164,7 +165,7 @@ class WitchsHouseBallTest {
             processedMapClock = 100
             inv = Inventory("inv.inv", INV_SIZE)
             worn = Inventory("inv.worn", 14)
-            inv[0] = InvObj(BALL)
+            inv.set(0, InvObj(BALL))
         }
         val script = WitchsHouseQuest()
 

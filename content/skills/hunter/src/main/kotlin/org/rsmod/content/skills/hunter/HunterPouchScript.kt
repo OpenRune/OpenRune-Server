@@ -11,6 +11,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.invtx.invDel
+import org.rsmod.api.invtx.set
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.events.interact.HeldBanksideEvents
@@ -193,7 +194,7 @@ constructor(
         if (!confirmDestroy(item, event.obj.count, header, text)) return
         if (invDel(event.inventory, item, count = event.obj.count, slot = event.slot).failure) return
         val store = pouch.store(player)
-        for (slot in store.indices) store[slot] = null
+        for (slot in store.indices) store.set(slot, null)
     }
 
     private fun nearBank(pouch: HunterPouch, coords: CoordGrid): Boolean {

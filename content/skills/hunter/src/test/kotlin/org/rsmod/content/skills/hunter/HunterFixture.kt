@@ -9,6 +9,7 @@ import java.lang.reflect.Modifier
 import kotlin.coroutines.Continuation
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.coroutines.intrinsics.COROUTINE_SUSPENDED
+import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
 import org.junit.jupiter.api.Assertions.fail
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
@@ -32,6 +33,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @OptIn(InternalApi::class)
 class HunterFixture(coords: CoordGrid = CoordGrid(3222, 3222, 0), val random: GameRandom = DefaultGameRandom(408L)) {
@@ -121,7 +123,7 @@ class HunterFixture(coords: CoordGrid = CoordGrid(3222, 3222, 0), val random: Ga
     }
 
     fun fill(inv: Inventory = player.inv, obj: String = "obj.bronze_dagger") {
-        for (slot in inv.indices) if (inv[slot] == null) inv[slot] = InvObj(obj, 1)
+        for (slot in inv.indices) if (inv[slot] == null) inv.set(slot, InvObj(obj, 1))
     }
 
     fun total(obj: String): Long =
@@ -129,6 +131,9 @@ class HunterFixture(coords: CoordGrid = CoordGrid(3222, 3222, 0), val random: Ga
             player.invMap.values.filter { it !== player.inv && it !== player.worn && it !== bank }.sumOf { it.count(obj).toLong() }
 
     fun output(): String = client.messages.joinToString("\n")
+
+    fun scripts(id: Int): List<List<Any>> =
+        client.messages.filterIsInstance<RunClientScript>().filter { it.id == id }.map { it.values }
 
     private fun continueComponent(): String =
         CONTINUE.entries.firstOrNull { player.ui.containsModal("interface.${it.key}") }?.value

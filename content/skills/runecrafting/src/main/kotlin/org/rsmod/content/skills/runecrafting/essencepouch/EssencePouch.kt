@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.inv.storage.VirtualStorage
+import org.rsmod.api.inv.storage.mutate
 import org.rsmod.api.player.stat.baseRunecraftingLvl
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
@@ -14,6 +15,7 @@ import org.rsmod.content.skills.runecrafting.mediumPouchDegradeThreshold
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
+import org.rsmod.api.invtx.set
 
 object EssencePouch {
     const val RUNE_ESSENCE = "obj.blankrune"
@@ -108,12 +110,12 @@ object EssencePouch {
     }
 
     fun setStoredEssenceType(player: Player, tier: Tier, itemInternal: String) {
-        tier.setStoredEssenceType(player, itemInternal.asRSCM(RSCMType.OBJ))
+        tier.mutate(player) { tier.setStoredEssenceType(player, itemInternal.asRSCM(RSCMType.OBJ)) }
     }
 
     fun clearStoredEssenceTypeIfEmpty(player: Player, tier: Tier) {
         if (storedAmount(player, tier) <= 0) {
-            tier.setStoredEssenceType(player, 0)
+            tier.mutate(player) { tier.setStoredEssenceType(player, 0) }
         }
     }
 
@@ -160,25 +162,29 @@ object EssencePouch {
     fun freeSpace(player: Player, tier: Tier): Int =
         (capacity(player, tier) - storedAmount(player, tier)).coerceAtLeast(0)
 
-    fun depositUpTo(player: Player, tier: Tier, amount: Int): Int {
-        val toAdd = minOf(amount, freeSpace(player, tier))
-        if (toAdd <= 0) {
-            return 0
+    fun depositUpTo(player: Player, tier: Tier, amount: Int): Int =
+        tier.mutate(player) {
+            val toAdd = minOf(amount, freeSpace(player, tier))
+            if (toAdd <= 0) {
+                return@mutate 0
+            }
+            tier.setStoredAmount(player, storedAmount(player, tier) + toAdd)
+            toAdd
         }
-        tier.setStoredAmount(player, storedAmount(player, tier) + toAdd)
-        return toAdd
-    }
 
-    fun removeStoredFromTier(player: Player, tier: Tier, amount: Int): Int {
-        val current = storedAmount(player, tier)
-        if (current <= 0) {
-            return 0
+    fun removeStoredFromTier(player: Player, tier: Tier, amount: Int): Int =
+        tier.mutate(player) {
+            val current = storedAmount(player, tier)
+            if (current <= 0) {
+                return@mutate 0
+            }
+            val take = minOf(amount, current)
+            tier.setStoredAmount(player, current - take)
+            if (storedAmount(player, tier) <= 0) {
+                tier.setStoredEssenceType(player, 0)
+            }
+            take
         }
-        val take = minOf(amount, current)
-        tier.setStoredAmount(player, current - take)
-        clearStoredEssenceTypeIfEmpty(player, tier)
-        return take
-    }
 
     fun applyDegradation(player: Player, tier: Tier, amountDeposited: Int, randomMultiplier: Int): Int {
         if (!tier.degradable) {
@@ -196,8 +202,10 @@ object EssencePouch {
     }
 
     fun clearStorage(player: Player, tier: Tier) {
-        tier.setStoredAmount(player, 0)
-        tier.setStoredEssenceType(player, 0)
+        tier.mutate(player) {
+            tier.setStoredAmount(player, 0)
+            tier.setStoredEssenceType(player, 0)
+        }
     }
 
     fun resetTier(player: Player, tier: Tier) {
@@ -271,7 +279,7 @@ object EssencePouch {
         for (slot in inventory.indices) {
             val obj = inventory[slot] ?: continue
             if (obj.isType(degraded)) {
-                inventory[slot] = org.rsmod.game.inv.InvObj(intactType, obj.count, obj.vars)
+                inventory.set(slot, org.rsmod.game.inv.InvObj(intactType, obj.count, obj.vars))
             }
         }
     }

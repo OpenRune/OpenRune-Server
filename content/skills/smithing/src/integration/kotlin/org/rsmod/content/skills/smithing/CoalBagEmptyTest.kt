@@ -13,6 +13,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.skills.smithing.coalbag.CoalBag
 import org.rsmod.content.skills.smithing.coalbag.CoalBagScript
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class CoalBagEmptyTest {
@@ -64,8 +65,8 @@ class CoalBagEmptyTest {
 
     private fun GameTestScope.seed(stored: Int, filler: Int = 0) {
         player.clearAllInvs()
-        player.inv[0] = InvObj("obj.coal_bag", 1)
-        repeat(filler) { player.inv[it + 1] = InvObj("obj.pot_empty", 1) }
+        player.inv.set(0, InvObj("obj.coal_bag", 1))
+        repeat(filler) { player.inv.set(it + 1, InvObj("obj.pot_empty", 1))}
         player.setVarBit("varbit.coal_bag_storage_count", stored)
     }
 

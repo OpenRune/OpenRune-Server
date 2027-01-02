@@ -18,6 +18,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Isolated
 class ServantTripTest {
@@ -26,8 +27,8 @@ class ServantTripTest {
         val player = Player()
         val backpack = player.inventory("inv.inv", size = BACKPACK_SIZE)
         val held = player.inventory(HELD, size = HELD_SIZE)
-        for (slot in 0 until BACKPACK_SIZE) backpack[slot] = InvObj(FILLER)
-        for (slot in 0 until 5) held[slot] = InvObj(PLANK)
+        for (slot in 0 until BACKPACK_SIZE) backpack.set(slot, InvObj(FILLER))
+        for (slot in 0 until 5) held.set(slot, InvObj(PLANK))
 
         val before = backpack.count(PLANK) + held.count(PLANK)
         handover(player, held, backpack)
@@ -42,8 +43,8 @@ class ServantTripTest {
         val player = Player()
         val backpack = player.inventory("inv.inv", size = BACKPACK_SIZE)
         val held = player.inventory(HELD, size = HELD_SIZE)
-        for (slot in 0 until BACKPACK_SIZE - 2) backpack[slot] = InvObj(FILLER)
-        for (slot in 0 until 5) held[slot] = InvObj(PLANK)
+        for (slot in 0 until BACKPACK_SIZE - 2) backpack.set(slot, InvObj(FILLER))
+        for (slot in 0 until 5) held.set(slot, InvObj(PLANK))
 
         val before = backpack.count(PLANK) + held.count(PLANK)
         handover(player, held, backpack)
@@ -58,8 +59,8 @@ class ServantTripTest {
         val player = Player()
         val backpack = player.inventory("inv.inv", size = BACKPACK_SIZE)
         val held = player.inventory(HELD, size = HELD_SIZE)
-        backpack[0] = InvObj(COINS, 500)
-        for (slot in 1..5) backpack[slot] = InvObj(LOGS)
+        backpack.set(0, InvObj(COINS, 500))
+        for (slot in 1..5) backpack.set(slot, InvObj(LOGS))
 
         assertTrue(loadServant(player, backpack, held, SAWMILL_COST, FIVE_PLANKS))
 
@@ -74,9 +75,9 @@ class ServantTripTest {
         for ((coins, logs, freeHeld) in listOf(Triple(499, 5, 26), Triple(500, 4, 26), Triple(500, 5, 4))) {
             val backpack = player.inventory("inv.inv", size = BACKPACK_SIZE)
             val held = player.inventory(HELD, size = HELD_SIZE)
-            backpack[0] = InvObj(COINS, coins)
-            for (slot in 1..logs) backpack[slot] = InvObj(LOGS)
-            for (slot in 0 until HELD_SIZE - freeHeld) held[slot] = InvObj(FILLER)
+            backpack.set(0, InvObj(COINS, coins))
+            for (slot in 1..logs) backpack.set(slot, InvObj(LOGS))
+            for (slot in 0 until HELD_SIZE - freeHeld) held.set(slot, InvObj(FILLER))
 
             assertFalse(loadServant(player, backpack, held, SAWMILL_COST, FIVE_PLANKS))
 
@@ -92,10 +93,10 @@ class ServantTripTest {
         val player = Player()
         val backpack = player.inventory("inv.inv", size = BACKPACK_SIZE)
         val bank = player.inventory("inv.bank", size = 2)
-        bank[0] = InvObj(PLANK, 10)
-        bank[1] = InvObj(FILLER, 1)
-        backpack[0] = InvObj(PLANK)
-        backpack[1] = InvObj(LOGS)
+        bank.set(0, InvObj(PLANK, 10))
+        bank.set(1, InvObj(FILLER, 1))
+        backpack.set(0, InvObj(PLANK))
+        backpack.set(1, InvObj(LOGS))
 
         assertFalse(depositSlots(player, backpack, bank, listOf(0, 1)))
 
@@ -111,7 +112,7 @@ class ServantTripTest {
 
         assertEquals(ServantState.Phase.AwaitingPayment, restoredPhase(held, tripsUntilPay = 0))
         assertEquals(ServantState.Phase.Idle, restoredPhase(held, tripsUntilPay = 1))
-        held[0] = InvObj(PLANK)
+        held.set(0, InvObj(PLANK))
         assertEquals(ServantState.Phase.AwaitingPickup, restoredPhase(held, tripsUntilPay = 0))
     }
 

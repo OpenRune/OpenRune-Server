@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -19,8 +20,8 @@ class FurClothingTest {
     @Test
     fun `buying five with furs for one makes one and every total adds up`() {
         val f = HunterFixture()
-        for (slot in 0 until row.count) f.player.inv[slot] = InvObj(fur, 1)
-        f.player.inv[27] = InvObj(COINS, row.fee * 10)
+        for (slot in 0 until row.count) f.player.inv.set(slot, InvObj(fur, 1))
+        f.player.inv.set(27, InvObj(COINS, row.fee * 10))
         repeat(2) { f.call(script, "make", row, 5) }
         assertEquals(1L, f.total(garment))
         assertEquals(0L, f.total(fur))
@@ -30,8 +31,8 @@ class FurClothingTest {
     @Test
     fun `too few coins keep every fur`() {
         val f = HunterFixture()
-        for (slot in 0 until row.count) f.player.inv[slot] = InvObj(fur, 1)
-        f.player.inv[27] = InvObj(COINS, row.fee - 1)
+        for (slot in 0 until row.count) f.player.inv.set(slot, InvObj(fur, 1))
+        f.player.inv.set(27, InvObj(COINS, row.fee - 1))
         f.call(script, "make", row, 1)
         assertEquals(0L, f.total(garment))
         assertEquals(row.count.toLong(), f.total(fur))
@@ -41,8 +42,8 @@ class FurClothingTest {
     @Test
     fun `a full inventory still trades whole`() {
         val f = HunterFixture()
-        for (slot in 0 until row.count) f.player.inv[slot] = InvObj(fur, 1)
-        f.player.inv[27] = InvObj(COINS, row.fee)
+        for (slot in 0 until row.count) f.player.inv.set(slot, InvObj(fur, 1))
+        f.player.inv.set(27, InvObj(COINS, row.fee))
         f.fill()
         f.call(script, "make", row, 1)
         assertEquals(1L, f.total(garment))

@@ -70,7 +70,7 @@ class HunterCapeScript : PluginScript() {
         }
         // UNVERIFIED: the expressions from here on (guess).
         if (choice2("What do you do here?", true, "I'd better be off.", false)) {
-            chatPlayer(quiz, "What do you do here?")
+            chatPlayer(neutral, "What do you do here?")
             chatNpc(
                 neutral,
                 "We're mostly here to keep an eye on the local animal populations, and provide animal parts to the " +

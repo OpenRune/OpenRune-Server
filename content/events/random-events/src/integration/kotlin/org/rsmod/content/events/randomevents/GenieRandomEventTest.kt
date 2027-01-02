@@ -17,6 +17,7 @@ import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class GenieRandomEventTest {
@@ -63,7 +64,7 @@ class GenieRandomEventTest {
     @Test
     fun GameTestState.`rubbing the lamp uses it once for ten times the base level`() =
         runGenieTest {
-            player.inv[0] = InvObj(LAMP, 1)
+            player.inv.set(0, InvObj(LAMP, 1))
             player.setBaseLevel("stat.attack", 1)
             player.setCurrentLevel("stat.attack", 3)
 
