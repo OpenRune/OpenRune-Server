@@ -115,8 +115,10 @@ class DelrithFightTest {
     @Test fun `a completed summon keeps Delrith and its protected region alive`() {
         val f = Fixture()
         val region = f.summon()
-        assertEquals(region.uid, f.player.regionUid)
+        assertNull(f.player.regionUid)
         f.finishSummon()
+        f.processRegion()
+        assertEquals(region.uid, f.player.regionUid)
         assertEquals(1, f.sessions.size)
         assertEquals(RETURN_TILE.packed, f.player.demonSlayerReturnTile)
         assertEquals(1, f.player.vars[SEEN_SUMMONING])
