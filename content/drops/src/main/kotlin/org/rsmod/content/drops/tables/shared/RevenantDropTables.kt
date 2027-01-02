@@ -80,6 +80,14 @@ internal val revenantCommonDropTable: RSWeightedTable<Player, DropRollItem> =
         10 weight DropRollItem("obj.teleportscroll_revenants", 1..5)
     }
 
+// UNVERIFIED: the odds between the two, taken from the artefact table above.
+internal val maledictusArtefactDropTable: RSWeightedTable<Player, DropRollItem> =
+    rsWeightedTable(total = 10) {
+        name("Revenant maledictus artefact drop table")
+        6 weight DropRollItem("obj.wild_cave_artifact_500", 1)
+        4 weight DropRollItem("obj.wild_cave_artifact_1000", 1)
+    }
+
 internal val revenantBlightedDropTable: RSWeightedTable<Player, DropRollItem> =
     rsWeightedTable(total = 100) {
         name("Revenant blighted supplies drop table")

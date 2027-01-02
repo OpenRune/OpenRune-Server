@@ -90,9 +90,12 @@ id = "varp.com_maxhit"
 transmit = "Never"
 
 [[varp]]
-isServerOnly = true
-id = "varp.forinthry_surge_expiration"
-transmit = "Never"
+id = "varp.revenant_reward_time_remaining"
+scope = "Perm"
+
+[[varp]]
+id = "varp.revenant_reward_timed_buff_end"
+scope = "Temp"
 
 [[varp]]
 isServerOnly = true

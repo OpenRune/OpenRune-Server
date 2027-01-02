@@ -45,7 +45,7 @@ constructor(
     override fun onAttack(npc: Npc, target: Player) {}
 
     override fun replacesAttack(npc: Npc, target: Player): Boolean {
-        if (npc.type.param(params.revenant) != 1) return false
+        if (npc.type.param(params.revenant) != 1 || npc.isType(MALEDICTUS)) return false
         npc.fight(target)
         if (npc.wantsToHeal()) npc.heal(target) else npc.attack(target)
         return true

@@ -52,6 +52,12 @@ id = "varn.revenant_next_heal"
 [[varn]]
 id = "varn.revenant_heals"
 
+[[varn]]
+id = "varn.maledictus_attacks_left"
+
+[[varn]]
+id = "varn.maledictus_ground_spell_next"
+
 [[varp]]
 isServerOnly = true
 id = "varp.ethereum_absorbs_ether"

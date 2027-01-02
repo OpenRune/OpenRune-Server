@@ -4,9 +4,15 @@ ethereum_absorbs_ether = 59210
 [gamevals.varn]
 revenant_next_heal = 59210
 revenant_heals = 59213
+maledictus_attacks_left = 59211
+maledictus_ground_spell_next = 59212
+
+[gamevals.enum]
+maledictus_lairs = 59210
 
 [gamevals.hunt]
 revenant = 65523
+maledictus = 65522
 
 [gamevals.projanim]
 revenant_magic = 65511

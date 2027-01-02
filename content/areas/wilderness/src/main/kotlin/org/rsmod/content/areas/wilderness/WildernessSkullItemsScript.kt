@@ -41,11 +41,13 @@ class WildernessSkullItemsScript : PluginScript() {
         val stillWorn = player.worn[Wearpos.Front.slot]?.isType("obj.wild_cave_amulet") == true
         if (stillWorn) {
             player.applyEquipmentSkull()
+            player.resumeForinthrySurge()
         } else {
             player.unlockEquipmentSkull()
             if (player.isSkulled()) {
                 player.applyPostEquipSkull()
             }
+            player.pauseForinthrySurge()
         }
     }
 

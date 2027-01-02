@@ -1,22 +1,15 @@
 package org.rsmod.content.areas.wilderness
 
-import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
 import org.rsmod.api.death.NpcDeathKillContext
 import org.rsmod.api.death.NpcDeathKillHook
-import org.rsmod.game.inv.isType
 
 public class ForinthrySurgeKillHook @Inject constructor() : NpcDeathKillHook {
+    override val priority: Int = 1
+
     override fun onKill(context: NpcDeathKillContext) {
-        if (context.npc.visType.gameval != "npc.wild_cave_superior") {
-            return
+        if (context.npc.visType.gameval == "npc.wild_cave_superior") {
+            context.hero.grantForinthrySurge()
         }
-
-        val player = context.hero
-        if (player.worn[Wearpos.Front.slot]?.isType("obj.wild_cave_amulet") != true) {
-            return
-        }
-
-        player.applyForinthrySurge()
     }
 }

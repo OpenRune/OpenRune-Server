@@ -2,6 +2,8 @@ package org.rsmod.content.areas.misc.revenantcaves
 
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.npc.NpcAttackHook
+import org.rsmod.api.death.NpcAttackValidateHook
+import org.rsmod.api.death.NpcDeathKillHook
 import org.rsmod.api.death.NpcDropReceiveHook
 import org.rsmod.api.death.PlayerDeathContext
 import org.rsmod.api.death.PlayerDeathStorageHook
@@ -12,6 +14,8 @@ import org.rsmod.plugin.module.PluginModule
 internal class RevenantCavesModule : PluginModule() {
     override fun bind() {
         addSetBinding<NpcAttackHook>(RevenantCombat::class.java)
+        addSetBinding<NpcAttackValidateHook>(MaledictusAttackRule::class.java)
+        addSetBinding<NpcDeathKillHook>(MaledictusAwakening::class.java)
         addSetBinding<NpcDropReceiveHook>(EtherAbsorption::class.java)
         addSetBinding<PlayerDeathStorageHook>(EtherDeathHook::class.java)
     }
