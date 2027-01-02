@@ -17,6 +17,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.death.DeathGrave
 import org.rsmod.api.death.PlayerRespawnHook
 import org.rsmod.api.death.PlayerRespawnPoint
+import org.rsmod.api.invtx.set
 import org.rsmod.api.net.rsprot.handlers.ResumePauseButtonHandler
 import org.rsmod.api.player.interact.HeldInteractions
 import org.rsmod.api.player.ui.ifOpenMainModal
@@ -35,7 +36,6 @@ import org.rsmod.content.other.gravestones.metDeath
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
-import org.rsmod.api.invtx.set
 
 /* Obj transaction system is not thread-safe. */
 @Execution(ExecutionMode.SAME_THREAD)
