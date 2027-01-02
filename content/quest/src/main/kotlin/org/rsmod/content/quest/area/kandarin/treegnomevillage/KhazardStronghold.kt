@@ -65,15 +65,18 @@ constructor(
             mes(constants.dm_default)
             return
         }
-        val inward = coords.z < wall.coords.z
+        val inward = coords.z <= wall.coords.z
         val near = wall.coords.translateZ(if (inward) -1 else 1)
         val far = wall.coords.translateZ(if (inward) 1 else -1)
-        if (coords != near) forcedWalk(near, 1)
         // UNVERIFIED: climbing back out plays the same without the box or the commander (guess).
         if (inward) mesbox(
             "The wall has been reduced to rubble. It should be possible to climb over the " +
                 "remains..."
         )
+        if (coords != near) {
+            forcedWalk(listOf(CoordGrid(coords.x, near.z, near.level), near), 2)
+            delay(1)
+        }
         anim("seq.human_walk_crumbledwall", delay = CLIMB_START)
         val facing = if (inward) constants.em_face_north else constants.em_face_south
         exactMove(near, far, delay1 = CLIMB_START, delay2 = CLIMB_END, dir = facing)
