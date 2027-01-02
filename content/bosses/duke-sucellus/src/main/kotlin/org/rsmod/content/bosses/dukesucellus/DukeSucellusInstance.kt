@@ -550,22 +550,20 @@ constructor(
                 if (!vent.isSlotAssigned) return@add
                 vent.spotanim(GAS_VENT_IDLE_SPOTANIM)
                 deps.worldRepo.soundArea(tile, GAS_VENT_SYNTH, radius = GAS_VENT_SYNTH_RADIUS)
+                if (npc.isSlotAssigned) strikeGas(npc, session, tile)
             }
         }
         deps.worldQueues.add(GAS_VENT_DESPAWN_DELAY) {
             if (vent.isSlotAssigned) vent.spotanim(GAS_VENT_DESPAWN_SPOTANIM)
         }
+    }
 
-        for (tick in GAS_VENT_IDLE_DELAY..GAS_VENT_DESPAWN_DELAY) {
-            deps.worldQueues.add(tick) {
-                if (!npc.isSlotAssigned) return@add
-                for (player in instancePlayersNear(session, tile, GAS_VENT_RADIUS)) {
-                    npc.spoilPerfectKill()
-                    player.statSub("stat.prayer", GAS_VENT_PRAYER_DRAIN, 0)
-                    val damage = GAS_VENT_DAMAGE.first + deps.random.of(GAS_VENT_DAMAGE.last - GAS_VENT_DAMAGE.first + 1)
-                    player.finishNpcHit(npc, GAS_VENT_HIT_DELAY, EngineHitType.Typeless, damage, deps.playerHitModifier)
-                }
-            }
+    private fun strikeGas(npc: Npc, session: InstanceSession, tile: CoordGrid) {
+        for (player in instancePlayersNear(session, tile, GAS_VENT_RADIUS)) {
+            npc.spoilPerfectKill()
+            player.statSub("stat.prayer", GAS_VENT_PRAYER_DRAIN, 0)
+            val damage = deps.random.rollDukeGas(npc, player)
+            player.finishNpcHit(npc, GAS_VENT_HIT_DELAY, EngineHitType.Typeless, damage, deps.playerHitModifier)
         }
     }
 
@@ -798,7 +796,6 @@ constructor(
         private const val GAS_VENT_LIFESPAN = 15
         private const val GAS_VENT_RADIUS = 1
         private const val GAS_VENT_PRAYER_DRAIN = 4
-        private val GAS_VENT_DAMAGE = 5..11
         private const val GAS_VENT_HIT_DELAY = 1
         private val VENT_TILES: List<CoordGrid> =
             buildList {
