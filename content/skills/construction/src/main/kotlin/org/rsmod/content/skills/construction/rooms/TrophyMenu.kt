@@ -6,6 +6,7 @@ import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.intVarp
@@ -103,6 +104,7 @@ constructor(
         val current = standingAt(player, coords) ?: return
         if (!Trophies.mount(player, inv, trophy, obj)) return
         show(current, trophy)
+        TrainingXpSource.note(player, "construction:${obj.gameval}")
         if (takesStatXp) {
             for (stat in trophy.statGamevals) statAdvance(stat, trophy.statXp.toDouble())
         }
