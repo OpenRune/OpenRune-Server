@@ -1,0 +1,59 @@
+# Aggressive to everyone but players who wear a charged bracelet of ethereum.
+[[hunt]]
+id = "hunt.revenant"
+type = "Player"
+checkVis = "LineOfSight"
+checkNotTooStrong = "OutsideWilderness"
+checkNotCombat = 65522
+checkNotCombatSelf = 1
+findNewMode = "ApPlayer2"
+
+[hunt.checkInvObj]
+inv = "inv.worn"
+type = "obj.wild_cave_bracelet_charged"
+operator = "Equals"
+required = 0
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.revenant_magic"
+startHeight = 172
+endHeight = 124
+delay = 51
+angle = 16
+lengthAdjustment = -5
+progress = 64
+stepMultiplier = 10
+
+[[projectile]]
+isServerOnly = true
+id = "projanim.revenant_ranged"
+startHeight = 80
+endHeight = 124
+delay = 35
+angle = 16
+lengthAdjustment = 7
+progress = 32
+stepMultiplier = 10
+
+[[params]]
+id = "param.revenant_ranged_anim"
+type = "SEQ"
+isMembers = true
+
+[[params]]
+id = "param.revenant_magic_anim"
+type = "SEQ"
+isMembers = true
+
+[[varn]]
+id = "varn.revenant_next_heal"
+
+[[varn]]
+id = "varn.revenant_heals"
+
+[[varp]]
+isServerOnly = true
+id = "varp.ethereum_absorbs_ether"
+scope = "Perm"
+transmit = "Never"

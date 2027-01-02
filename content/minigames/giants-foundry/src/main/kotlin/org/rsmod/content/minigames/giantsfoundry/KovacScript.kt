@@ -12,6 +12,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.ironman.isUltimateIronman
 import org.rsmod.api.player.output.UpdateRun
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpc3
@@ -272,6 +273,7 @@ class KovacScript @Inject constructor(private val random: GameRandom) : PluginSc
         player.rebuildAppearance()
         access.closeHud()
 
+        TrainingXpSource.note(access.player, "smithing:giants_foundry")
         access.statAdvance("stat.smithing", xp.toDouble())
         player.foundryReputation += quality
         player.swordsMade += 1

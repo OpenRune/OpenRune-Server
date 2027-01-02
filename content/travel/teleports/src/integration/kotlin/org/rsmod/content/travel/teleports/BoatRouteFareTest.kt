@@ -26,6 +26,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.interact.InteractionOp
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class BoatRouteFareTest {
@@ -62,7 +63,7 @@ class BoatRouteFareTest {
             for (leg in legs) {
                 runGameTest(BoatRouteScript::class) {
                     prepare(leg.origin, 30)
-                    player.worn[Wearpos.Hands.slot] = InvObj(gloves)
+                    player.worn.set(Wearpos.Hands.slot, InvObj(gloves))
                     sail(leg.npc, leg.op)
                     advance(ticks = 7)
                     assertEquals(30 - leg.fare, player.inv.count("obj.coins"))
@@ -81,7 +82,7 @@ class BoatRouteFareTest {
             for (coins in listOf(0, 29, 30)) {
                 runGameTest(BoatRouteScript::class) {
                     prepare(PORT_SARIM, coins)
-                    player.worn[Wearpos.Ring.slot] = InvObj(ring)
+                    player.worn.set(Wearpos.Ring.slot, InvObj(ring))
                     val before = player.inv.objs.toList()
                     sail("npc.captain_tobias", InteractionOp.Op4)
                     advance(ticks = 7)
@@ -149,9 +150,9 @@ class BoatRouteFareTest {
                         allocZoneCollision(leg.destination)
                         prepare(leg.origin, coins)
                         player.withProtectedAccess { vars["varbit.myarm_barnabyswap"] = 0 }
-                        player.worn[Wearpos.Ring.slot] = InvObj("obj.ring_of_charos_unlocked")
+                        player.worn.set(Wearpos.Ring.slot, InvObj("obj.ring_of_charos_unlocked"))
                         if (gloves) {
-                            player.worn[Wearpos.Hands.slot] = InvObj("obj.atjun_gloves_elite")
+                            player.worn.set(Wearpos.Hands.slot, InvObj("obj.atjun_gloves_elite"))
                         }
                         val before = player.inv.objs.toList()
                         player.startInvTransmit(player.inv)
@@ -233,7 +234,7 @@ class BoatRouteFareTest {
         player.clearAllInvs()
         player.fillInv(InvObj("obj.kebab"))
         if (coins > 0) {
-            player.inv[0] = InvObj("obj.coins", coins)
+            player.inv.set(0, InvObj("obj.coins", coins))
         }
         player.withProtectedAccess { vars["varbit.sailing_intro"] = 19 }
     }

@@ -12,6 +12,7 @@ import org.rsmod.api.player.righthand
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.events.EventBus
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 /* Obj transaction system is not thread-safe. */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -19,7 +20,7 @@ class WornUnequipOpTest {
     @Test
     fun GameTestState.`unequip standard obj`() = runBasicGameTest {
         withPlayerInit {
-            inv[0] = InvObj("obj.beer")
+            inv.set(0, InvObj("obj.beer"))
             righthand = InvObj("obj.crystal_axe", vars = Int.MAX_VALUE)
 
             val operations = WornUnequipOp(EventBus())
@@ -34,7 +35,7 @@ class WornUnequipOpTest {
     @Test
     fun GameTestState.`unequip obj into full inv`() = runBasicGameTest {
         withPlayerInit {
-            repeat(inv.size) { inv[it] = InvObj("obj.beer") }
+            repeat(inv.size) { inv.set(it, InvObj("obj.beer"))}
             righthand = InvObj("obj.crystal_axe")
 
             val operations = WornUnequipOp(EventBus())
@@ -48,7 +49,7 @@ class WornUnequipOpTest {
     @Test
     fun GameTestState.`unequip stackable obj into max stack of same type`() = runBasicGameTest {
         withPlayerInit {
-            inv[3] = InvObj("obj.rune_arrow", count = Int.MAX_VALUE)
+            inv.set(3, InvObj("obj.rune_arrow", count = Int.MAX_VALUE))
             quiver = InvObj("obj.rune_arrow", count = 50)
 
             val operations = WornUnequipOp(EventBus())
@@ -62,7 +63,7 @@ class WornUnequipOpTest {
     @Test
     fun GameTestState.`unequip max stack obj into stack of same type`() = runBasicGameTest {
         withPlayerInit {
-            inv[3] = InvObj("obj.rune_arrow", count = 50)
+            inv.set(3, InvObj("obj.rune_arrow", count = 50))
             quiver = InvObj("obj.rune_arrow", count = Int.MAX_VALUE)
 
             val operations = WornUnequipOp(EventBus())
@@ -77,8 +78,8 @@ class WornUnequipOpTest {
     fun GameTestState.`unequip stackable obj into full inv and one of same type`() =
         runBasicGameTest {
             withPlayerInit {
-                repeat(inv.size) { inv[it] = InvObj("obj.beer") }
-                inv[3] = InvObj("obj.rune_arrow", count = 50)
+                repeat(inv.size) { inv.set(it, InvObj("obj.beer"))}
+                inv.set(3, InvObj("obj.rune_arrow", count = 50))
                 quiver = InvObj("obj.rune_arrow", count = 50)
 
                 val operations = WornUnequipOp(EventBus())

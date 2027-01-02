@@ -27,6 +27,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 class PortalNexusActions
 @Inject
@@ -170,7 +171,7 @@ constructor(
         val shown = player.nexusCost
         val cost = nexusCostOf(player, PohNexus.shown(player))
         for (slot in shown.indices) {
-            shown[slot] = cost.getOrNull(slot)?.let { InvObj(it.type, it.count) }
+            shown.set(slot, cost.getOrNull(slot)?.let { InvObj(it.type, it.count) })
         }
         invTransmit(shown)
     }

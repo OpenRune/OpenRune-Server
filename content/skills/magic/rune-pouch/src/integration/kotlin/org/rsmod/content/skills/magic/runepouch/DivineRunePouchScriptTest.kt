@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
+import org.rsmod.api.invtx.set
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.game.inv.InvObj
 
@@ -17,8 +18,8 @@ class DivineRunePouchScriptTest {
         runInjectedGameTest(DivineRunePouchScript::class, null, DivineRunePouchScript::class) {
             script ->
             player.clearInv()
-            player.inv[0] = InvObj(THREAD)
-            player.inv[4] = InvObj(POUCH)
+            player.inv.set(0, InvObj(THREAD))
+            player.inv.set(4, InvObj(POUCH))
             for (slot in 0..3) RunePouch.setSlot(player, slot, RUNES[slot], 100)
 
             with(script) {
@@ -48,8 +49,8 @@ class DivineRunePouchScriptTest {
         runInjectedGameTest(DivineRunePouchScript::class, null, DivineRunePouchScript::class) {
             script ->
             player.clearInv()
-            for (slot in player.inv.indices) player.inv[slot] = InvObj("obj.bronze_dagger")
-            player.inv[0] = InvObj(DIVINE)
+            for (slot in player.inv.indices) player.inv.set(slot, InvObj("obj.bronze_dagger"))
+            player.inv.set(0, InvObj(DIVINE))
             RunePouch.setSlot(player, 3, RUNES[3], 100)
 
             with(script) { player.withProtectedAccess { assertFalse(pullOut(0)) } }

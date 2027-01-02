@@ -10,6 +10,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.api.invtx.invTransfer
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -29,9 +30,9 @@ class DigweedBankTransactionTest : MixologyTransactionTestBase() {
     fun `plain and digweed bases keep separate bank slots and their vars`() {
         val player = banker()
         val digweed = MixologyPotions.withDigweed(base(), true)
-        player.inv[0] = digweed
-        player.inv[1] = base()
-        player.inv[2] = base()
+        player.inv.set(0, digweed)
+        player.inv.set(1, base())
+        player.inv.set(2, base())
 
         player.deposit(0)
         player.deposit(1)
@@ -57,7 +58,7 @@ class DigweedBankTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `withdrawing several plain bases at once moves each individually`() {
         val player = banker()
-        repeat(3) { player.inv[it] = base() }
+        repeat(3) { player.inv.set(it, base())}
         repeat(3) { player.deposit(it) }
 
         val first = player.bank().objs.indexOfFirst { it != null }

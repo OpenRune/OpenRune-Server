@@ -17,6 +17,7 @@ import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
 import org.rsmod.game.MapClock
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class PortRobertsTest {
@@ -42,7 +43,7 @@ class PortRobertsTest {
     fun GameTestState.`a full inventory ends the theft without loot or xp`() =
         runPortRobertsTest { clock ->
             val stall = placeMapLoc(STALL, "loc.port_roberts_market_stall_spice")
-            for (slot in 0 until SLOT_COUNT) player.inv[slot] = InvObj("obj.bones", 1)
+            for (slot in 0 until SLOT_COUNT) player.inv.set(slot, InvObj("obj.bones", 1))
             val xp = player.statMap.getFineXP(THIEVING)
             advanceUntil({ clock.isSpiceWatched() })
             advanceUntil({ !clock.isSpiceWatched() })
@@ -61,14 +62,14 @@ class PortRobertsTest {
                 spawnNpc(GUARD, ServerCacheManager.getNpc("npc.port_roberts_jail_guard_bribe")!!)
             VarPlayerIntMapSetter.set(player, "varbit.port_roberts_in_jail", 1)
             VarPlayerIntMapSetter.set(player, "varbit.port_roberts_jail_quick_escape", 1)
-            player.inv[0] = InvObj(COINS, 499)
+            player.inv.set(0, InvObj(COINS, 499))
 
             player.opNpc1(guard)
             advance(ticks = 3)
             assertEquals(499, player.inv.count(COINS))
             assertNotEquals(OUTSIDE, player.coords)
 
-            player.inv[0] = InvObj(COINS, 1200)
+            player.inv.set(0, InvObj(COINS, 1200))
             player.opNpc1(guard)
             player.opNpc1(guard)
             advance(ticks = 3)

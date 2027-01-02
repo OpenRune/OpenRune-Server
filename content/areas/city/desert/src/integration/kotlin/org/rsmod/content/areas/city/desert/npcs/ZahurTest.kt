@@ -14,6 +14,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class ZahurTest {
@@ -150,7 +151,7 @@ class ZahurTest {
 
     private fun GameTestScope.carry(objs: List<InvObj?>) {
         player.clearInv()
-        objs.forEachIndexed { slot, obj -> player.inv[slot] = obj }
+        objs.forEachIndexed { slot, obj -> player.inv.set(slot, obj)}
     }
 
     private fun GameTestScope.carried(): List<InvObj?> =

@@ -31,6 +31,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -91,7 +92,7 @@ class ProtectedAccessInvAddOrDropTest {
             observerUUID = id
             coords = TILE
             inv = Inventory("inv.inv", 28)
-            for (slot in 0 until 28) inv[slot] = InvObj(HELD)
+            for (slot in 0 until 28) inv.set(slot, InvObj(HELD))
         }
 
     private companion object {

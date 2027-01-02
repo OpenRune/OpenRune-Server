@@ -1,0 +1,6 @@
+[gamevals.varp]
+admin_attack_speed = 65418
+admin_invincible = 65419
+
+[gamevals.timer]
+admin_invincible = 65523

@@ -26,6 +26,7 @@ import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.game.movement.RouteRequestCoord
 import org.rsmod.game.movement.RouteRequestPathingEntity
+import org.rsmod.game.world.WorldType
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
 
@@ -33,6 +34,7 @@ public class BasicGameTestScope(private val eventBus: EventBus) {
     public val mapClock: MapClock = MapClock()
     public val playerList: PlayerList = PlayerList()
     public val npcList: NpcList = NpcList()
+    private var playerUuidCounter = 1L
 
     public fun withPlayer(
         coords: CoordGrid = CoordGrid.ZERO,
@@ -42,6 +44,7 @@ public class BasicGameTestScope(private val eventBus: EventBus) {
         val slot = playerList.nextFreeSlot() ?: error("No available slot.")
         player.coords = coords
         player.slotId = slot
+        ensureIdentity(player)
         playerList[slot] = player
         eventBus.publish(SessionStateEvent.Initialize(player))
         eventBus.publish(SessionStateEvent.Login(player))
@@ -65,6 +68,7 @@ public class BasicGameTestScope(private val eventBus: EventBus) {
         val slot = playerList.nextFreeSlot() ?: error("No available slot.")
         player.coords = coords
         player.slotId = slot
+        ensureIdentity(player)
         playerList[slot] = player
         eventBus.publish(SessionStateEvent.Initialize(player))
         action(player)
@@ -129,5 +133,15 @@ public class BasicGameTestScope(private val eventBus: EventBus) {
             player.statMap.setBaseLevel(stat.internalName, stat.maxLevel.toByte())
             player.statMap.setCurrentLevel(stat.internalName, stat.maxLevel.toByte())
         }
+    }
+
+    private fun ensureIdentity(player: Player) {
+        val resolvedUuid = player.uuid ?: playerUuidCounter++
+        player.uuid = resolvedUuid
+        player.accountId = resolvedUuid.toInt()
+        player.characterId = resolvedUuid.toInt()
+        player.worldType = WorldType.DEFAULT
+        player.accountHash = resolvedUuid
+        player.userId = resolvedUuid
     }
 }

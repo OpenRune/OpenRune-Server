@@ -13,6 +13,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.slayer.SlayerInterfaces
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -50,7 +51,7 @@ class SlayerRewardShopTest {
     ) = state.runGameTest(SlayerRewardsScript::class) {
         prepareHerbSackPurchase()
         val owned = player.invMap.getOrPut(inventory)
-        owned[0] = InvObj(sack)
+        owned.set(0, InvObj(sack))
         val before = player.inv.indices.map { player.inv[it] }
 
         buyHerbSack()
@@ -98,7 +99,7 @@ class SlayerRewardShopTest {
     private fun GameTestScope.preparePurchase(freeSlots: Int) {
         player.fillInv()
         for (slot in (player.inv.size - freeSlots) until player.inv.size) {
-            player.inv[slot] = null
+            player.inv.set(slot, null)
         }
         SlayerRewardsPoints.setPoints(player, 375)
         openRewards()

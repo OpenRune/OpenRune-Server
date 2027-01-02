@@ -27,6 +27,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.objtx.isOk
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 class ToaSupplyScript : PluginScript() {
     private val Player.bag: Inventory
@@ -64,7 +65,7 @@ class ToaSupplyScript : PluginScript() {
             val inv = player.invMap.getOrPut(BUNDLE_INVS[index])
             for (slot in inv.indices) {
                 val stack = bundle.getOrNull(slot)
-                inv[slot] = stack?.let { InvObj(it.supply.obj(it.supply.maxDoses), it.count) }
+                inv.set(slot, stack?.let { InvObj(it.supply.obj(it.supply.maxDoses), it.count) })
             }
             UpdateInventory.updateInvFull(player, inv)
         }
@@ -141,9 +142,9 @@ class ToaSupplyScript : PluginScript() {
                 val available = ToaSupply.of(bag[source])!!.doses
                 val taken = min(available, supply.maxDoses - doses)
                 doses += taken
-                bag[source] = if (available > taken) supply.invObj(available - taken) else null
+                bag.set(source, if (available > taken) supply.invObj(available - taken) else null)
             }
-            if (doses != held.doses) inv[slot] = supply.invObj(doses)
+            if (doses != held.doses) inv.set(slot, supply.invObj(doses))
         }
         disintegrateIfEmpty()
     }
@@ -181,8 +182,8 @@ class ToaSupplyScript : PluginScript() {
         val to = event.targetSlot ?: return
         if (from !in bag.indices || to !in bag.indices || from == to) return
         val moved = bag[from]
-        bag[from] = bag[to]
-        bag[to] = moved
+        bag.set(from, bag[to])
+        bag.set(to, moved)
     }
 
     private fun ProtectedAccess.withdraw(slot: Int): Boolean {
@@ -193,7 +194,7 @@ class ToaSupplyScript : PluginScript() {
                 mes(NO_INV_SPACE)
                 return false
             }
-            bag[slot] = null
+            bag.set(slot, null)
             disintegrateIfEmpty()
             invAdd(inv, obj)
             return true

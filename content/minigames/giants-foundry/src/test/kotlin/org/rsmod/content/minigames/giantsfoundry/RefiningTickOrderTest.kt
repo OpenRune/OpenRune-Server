@@ -52,6 +52,7 @@ import org.rsmod.game.loc.LocShape
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -237,7 +238,7 @@ class RefiningTickOrderTest {
             processedMapClock = 99
             inv = Inventory("inv.inv", 28)
             worn = Inventory("inv.worn", 14)
-            worn[Wearpos.RightHand.slot] = InvObj(PREFORM, 1)
+            worn.set(Wearpos.RightHand.slot, InvObj(PREFORM, 1))
             preformQuality = 48
             preformStartQuality = 60
             preformTemperature = 450

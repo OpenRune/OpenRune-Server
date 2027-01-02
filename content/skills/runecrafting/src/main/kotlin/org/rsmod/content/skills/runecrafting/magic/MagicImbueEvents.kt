@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onPlayerQueue
 import org.rsmod.api.spells.MagicSpellRegistry
@@ -44,6 +45,7 @@ class MagicImbueEvents @Inject constructor(
             return
         }
 
+        TrainingXpSource.note(player, "spell:${spell.obj.internalName}")
         statAdvance("stat.magic", spell.castXp)
         activate()
     }

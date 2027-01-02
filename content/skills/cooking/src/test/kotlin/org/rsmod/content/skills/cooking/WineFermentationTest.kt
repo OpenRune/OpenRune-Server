@@ -24,6 +24,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.isType
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -40,7 +41,7 @@ class WineFermentationTest {
         val player = player()
         val bank = player.invMap.getOrPut("inv.bank")
         fill(bank)
-        bank[0] = InvObj(UNFERMENTED, 100)
+        bank.set(0, InvObj(UNFERMENTED, 100))
         val xp = player.statMap.getFineXP(COOKING)
 
         ferment(player)
@@ -61,7 +62,7 @@ class WineFermentationTest {
         val player = player(level = 35)
         val bank = player.invMap.getOrPut("inv.bank")
         fill(bank)
-        bank[0] = InvObj(UNFERMENTED, 100)
+        bank.set(0, InvObj(UNFERMENTED, 100))
         val before = snapshot(bank)
         val xp = player.statMap.getFineXP(COOKING)
         alternatingRolls()
@@ -77,9 +78,9 @@ class WineFermentationTest {
         val player = player(level = 35)
         val bank = player.invMap.getOrPut("inv.bank")
         fill(bank)
-        bank[0] = InvObj(UNFERMENTED, 100)
-        bank[1] = InvObj(WINE, 7)
-        bank[2] = InvObj(BAD_WINE, 9)
+        bank.set(0, InvObj(UNFERMENTED, 100))
+        bank.set(1, InvObj(WINE, 7))
+        bank.set(2, InvObj(BAD_WINE, 9))
         val xp = player.statMap.getFineXP(COOKING)
         alternatingRolls()
 
@@ -95,8 +96,8 @@ class WineFermentationTest {
     fun `overflow rolls back input deletion and every output`() {
         val player = player()
         val bank = player.invMap.getOrPut("inv.bank")
-        bank[0] = InvObj(UNFERMENTED, 100)
-        bank[1] = InvObj(WINE, Int.MAX_VALUE - 1)
+        bank.set(0, InvObj(UNFERMENTED, 100))
+        bank.set(1, InvObj(WINE, Int.MAX_VALUE - 1))
         val before = snapshot(bank)
         val xp = player.statMap.getFineXP(COOKING)
 
@@ -109,10 +110,10 @@ class WineFermentationTest {
     @Test
     fun `a blocked bank does not undo inventory fermentation`() {
         val player = player()
-        player.inv[0] = InvObj(UNFERMENTED)
+        player.inv.set(0, InvObj(UNFERMENTED))
         val bank = player.invMap.getOrPut("inv.bank")
-        bank[0] = InvObj(UNFERMENTED, 100)
-        bank[1] = InvObj(WINE, Int.MAX_VALUE)
+        bank.set(0, InvObj(UNFERMENTED, 100))
+        bank.set(1, InvObj(WINE, Int.MAX_VALUE))
         val before = snapshot(bank)
         val xp = player.statMap.getFineXP(COOKING)
 
@@ -143,7 +144,7 @@ class WineFermentationTest {
     }
 
     private fun fill(inv: Inventory) {
-        for (slot in inv.indices) inv[slot] = InvObj("obj.spade")
+        for (slot in inv.indices) inv.set(slot, InvObj("obj.spade"))
     }
 
     private fun snapshot(inv: Inventory) = inv.objs.map { it?.let { obj -> obj.id to obj.count } }

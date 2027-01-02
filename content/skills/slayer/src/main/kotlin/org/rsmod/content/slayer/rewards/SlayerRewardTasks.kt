@@ -68,7 +68,7 @@ internal object SlayerRewardTasks {
         if (!SlayerRewardsPoints.spendPoints(access.player, blockCost)) return
 
         VarPlayerIntMapSetter.set(access.player, varbit, access.vars["varp.slayer_target"])
-        SlayerTaskManager.resetTask(access)
+        SlayerTaskManager.resetTask(access.player, "block")
         SlayerRewardsPoints.syncPoints(access)
     }
 

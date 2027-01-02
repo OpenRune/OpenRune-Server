@@ -21,6 +21,7 @@ import org.rsmod.content.quest.area.lumbridge.rmOwedTalisman
 import org.rsmod.content.quest.manager.Quest
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class RuneMysteriesHandInTest {
@@ -63,9 +64,9 @@ class RuneMysteriesHandInTest {
         runGameTest(ArchmageSedridor::class) {
             startAtNotesStage()
             player.fillInv(InvObj("obj.kebab", 1))
-            player.inv[0] = InvObj(RESEARCH_NOTES, 1)
+            player.inv.set(0, InvObj(RESEARCH_NOTES, 1))
             handInNotes()
-            player.inv[0] = InvObj("obj.kebab", 1)
+            player.inv.set(0, InvObj("obj.kebab", 1))
 
             repeat(COMPLETION_PAGES + 1) { continueDialogue() }
             assertCompletedWithTalismans(0)
@@ -78,7 +79,7 @@ class RuneMysteriesHandInTest {
             assertEquals(player.inv.size, player.inv.count("obj.kebab"))
 
             player.clearPendingAction()
-            player.inv[0] = null
+            player.inv.set(0, null)
             talk(SEDRIDOR)
             repeat(2) { continueDialogue() }
             player.clearPendingAction()
@@ -92,7 +93,7 @@ class RuneMysteriesHandInTest {
             assertCompletedWithTalismans(1)
             assertEquals(player.inv.size - 1, player.inv.count("obj.kebab"))
 
-            player.inv[0] = null
+            player.inv.set(0, null)
             talk(SEDRIDOR)
             repeat(2) { continueDialogue() }
             assertEquals(true, player.ui.containsModal("interface.chatmenu"))

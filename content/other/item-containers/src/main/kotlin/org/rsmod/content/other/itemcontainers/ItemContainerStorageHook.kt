@@ -9,6 +9,9 @@ import org.rsmod.api.player.output.mes
 /** Puts incoming storable objs straight into an open container that has room for them. */
 @Singleton
 class ItemContainerStorageHook @Inject constructor() : PlayerItemStorageHook {
+    override fun storeName(ctx: PlayerItemStorageContext): String? =
+        ItemContainers.openAccepting(ctx.player, ctx.itemInternal)?.storeName()
+
     override fun shouldProcess(ctx: PlayerItemStorageContext): Boolean =
         ctx.inventory === ctx.player.inv &&
             ItemContainers.openAccepting(ctx.player, ctx.itemInternal) != null

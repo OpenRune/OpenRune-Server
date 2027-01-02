@@ -1,5 +1,6 @@
 package org.rsmod.server.services
 
+import com.github.michaelbull.logging.InlineLogger
 import java.util.Queue
 import java.util.concurrent.CancellationException
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -54,6 +55,8 @@ private constructor(
     private val scheduled: List<ScheduledService>,
     private val scheduledListeners: List<ScheduledListenerService>,
 ) {
+    private val logger = InlineLogger()
+
     private val activeExecutors = mutableListOf<ExecutorService>()
     private val activeScopes = mutableMapOf<ScheduledService, CoroutineScope>()
     private val scheduledErrors = ConcurrentLinkedQueue<Throwable>()
@@ -276,6 +279,7 @@ private constructor(
             } catch (_: CleanupException) {
                 // Noop - This is a controlled shutdown signal.
             } catch (t: Throwable) {
+                logger.error(t) { "${service::class.simpleName} failed, shutting down the server." }
                 scheduledErrors += t
                 shutdown()
             }

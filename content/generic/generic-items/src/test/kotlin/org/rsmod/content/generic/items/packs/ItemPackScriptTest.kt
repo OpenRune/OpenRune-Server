@@ -31,6 +31,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -166,14 +167,14 @@ class ItemPackScriptTest {
         private val processor = PlayerQueueProcessor(events, launcher)
 
         init {
-            items.forEachIndexed { slot, name -> player.inv[slot] = InvObj(name, 1) }
+            items.forEachIndexed { slot, name -> player.inv.set(slot, InvObj(name, 1))}
             with(ItemPackScript()) {
                 ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
             }
         }
 
         fun put(slot: Int, id: Int, count: Int) {
-            player.inv[slot] = InvObj(checkNotNull(ServerCacheManager.getItem(id)), count)
+            player.inv.set(slot, InvObj(checkNotNull(ServerCacheManager.getItem(id)), count))
         }
 
         fun totals(): Map<Int, Int> {

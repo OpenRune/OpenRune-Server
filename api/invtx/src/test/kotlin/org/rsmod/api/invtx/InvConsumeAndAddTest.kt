@@ -21,6 +21,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.objtx.TransactionResult
+import org.rsmod.api.invtx.set
 
 /** The transaction backend shares a list between runs, so these cannot run in parallel. */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -477,14 +478,14 @@ class InvConsumeAndAddTest {
 
     private fun inventory(size: Int, vararg objs: Pair<Int, Int>): Inventory {
         val inv = Inventory(InventoryServerType(size = size), arrayOfNulls(size))
-        objs.forEachIndexed { slot, (id, count) -> inv[slot] = InvObj(id, count) }
+        objs.forEachIndexed { slot, (id, count) -> inv.set(slot, InvObj(id, count))}
         player.inv = inv
         return inv
     }
 
     private fun bank(size: Int, vararg objs: Pair<Int, Int>): Inventory {
         val bank = Inventory(InventoryServerType(size = size), arrayOfNulls(size))
-        objs.forEachIndexed { slot, (id, count) -> bank[slot] = InvObj(id, count) }
+        objs.forEachIndexed { slot, (id, count) -> bank.set(slot, InvObj(id, count))}
         return bank
     }
 

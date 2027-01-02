@@ -9,6 +9,7 @@ import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 internal object MisthalinStage {
     const val Accepted = 5
@@ -158,6 +159,6 @@ internal fun restoreMisthalinLogin(player: Player) {
     }
     val knife = "obj.mistmyst_cutscene_knife".asRSCM()
     for (inventory in listOf(player.inv, player.worn)) {
-        for (slot in inventory.objs.indices) if (inventory[slot]?.id == knife) inventory[slot] = null
+        for (slot in inventory.objs.indices) if (inventory[slot]?.id == knife) inventory.set(slot, null)
     }
 }

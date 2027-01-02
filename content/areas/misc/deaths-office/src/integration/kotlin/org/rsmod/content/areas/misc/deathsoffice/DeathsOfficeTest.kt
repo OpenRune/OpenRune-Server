@@ -32,6 +32,7 @@ import org.rsmod.content.other.gravestones.metDeath
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 /* Obj transaction system is not thread-safe. */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -39,8 +40,8 @@ class DeathsOfficeTest {
     @Test
     fun GameTestState.`selecting a free obj takes all of it`() =
         runOfficeTest {
-            player.deathOffice[0] = InvObj(cheap, 1)
-            player.deathOffice[1] = InvObj(stack, 40)
+            player.deathOffice.set(0, InvObj(cheap, 1))
+            player.deathOffice.set(1, InvObj(stack, 40))
             openOffice()
 
             player.ifButton(component(ITEMS), comsub = 1)
@@ -54,9 +55,9 @@ class DeathsOfficeTest {
     @Test
     fun GameTestState.`a paid obj is selected, then taken for 5 percent`() =
         runOfficeTest {
-            player.deathOffice[0] = InvObj(pricey, 1)
+            player.deathOffice.set(0, InvObj(pricey, 1))
             val fee = pricey.cost * 5 / 100
-            player.inv[27] = InvObj("obj.coins", fee + 7)
+            player.inv.set(27, InvObj("obj.coins", fee + 7))
             openOffice()
 
             player.ifButton(component(ITEMS), comsub = 0)
@@ -75,7 +76,7 @@ class DeathsOfficeTest {
     @Test
     fun GameTestState.`a paid obj stays without the coins`() =
         runOfficeTest {
-            player.deathOffice[0] = InvObj(pricey, 1)
+            player.deathOffice.set(0, InvObj(pricey, 1))
             openOffice()
 
             player.ifButton(component(ITEMS), comsub = 0)
@@ -90,9 +91,9 @@ class DeathsOfficeTest {
     @Test
     fun GameTestState.`take-all with a full inv moves and loses nothing`() =
         runOfficeTest {
-            player.deathOffice[0] = InvObj(cheap, 5)
+            player.deathOffice.set(0, InvObj(cheap, 5))
             for (slot in 0 until player.inv.size - 2) {
-                player.inv[slot] = InvObj("obj.coins", 1).takeIf { slot == 0 } ?: InvObj(other, 1)
+                player.inv.set(slot, InvObj("obj.coins", 1).takeIf { slot == 0 } ?: InvObj(other, 1))
             }
             openOffice()
 
@@ -106,9 +107,9 @@ class DeathsOfficeTest {
     @Test
     fun GameTestState.`x takes the entered count and charges for each`() =
         runOfficeTest {
-            player.deathOffice[0] = InvObj(pricey, 3)
+            player.deathOffice.set(0, InvObj(pricey, 3))
             val fee = pricey.cost * 5 / 100
-            player.inv[27] = InvObj("obj.coins", fee * 3)
+            player.inv.set(27, InvObj("obj.coins", fee * 3))
             openOffice()
 
             player.ifButton(component(ITEMS), comsub = 0)
@@ -133,9 +134,9 @@ class DeathsOfficeTest {
     @Test
     fun GameTestState.`take-all asks before taking paid objs`() =
         runOfficeTest {
-            player.deathOffice[0] = InvObj(cheap, 1)
-            player.deathOffice[1] = InvObj(pricey, 1)
-            player.inv[27] = InvObj("obj.coins", pricey.cost)
+            player.deathOffice.set(0, InvObj(cheap, 1))
+            player.deathOffice.set(1, InvObj(pricey, 1))
+            player.inv.set(27, InvObj("obj.coins", pricey.cost))
             openOffice()
 
             player.ifButton(component(TAKE_EVERYTHING))
@@ -220,7 +221,7 @@ class DeathsOfficeTest {
         runExpiryTest { graves, replacement ->
             val coins = player.inv.count("obj.coins")
             for (slot in 1 until player.inv.size - 1) {
-                player.inv[slot] = InvObj(other)
+                player.inv.set(slot, InvObj(other))
             }
             quoteTakeAll(pricey.cost / 20)
             expireGrave(graves, replacement)
@@ -250,9 +251,9 @@ class DeathsOfficeTest {
         runOfficeTest {
             val item = chargedTrident
             val fee = item.cost / 20
-            player.deathOffice[0] = InvObj(item, 3, vars = 100)
-            player.deathOffice[1] = InvObj(item, 2, vars = 200)
-            player.inv[27] = InvObj("obj.coins", fee * 3 + 1)
+            player.deathOffice.set(0, InvObj(item, 3, vars = 100))
+            player.deathOffice.set(1, InvObj(item, 2, vars = 200))
+            player.inv.set(27, InvObj("obj.coins", fee * 3 + 1))
             openOffice()
 
             player.ifButton(component(ITEMS), comsub = 0)
@@ -275,11 +276,11 @@ class DeathsOfficeTest {
             val item = chargedTrident
             val fee = item.cost / 20
             val coins = fee * 3 + 1
-            player.deathOffice[0] = InvObj(item, 3, vars = 100)
-            player.deathOffice[1] = InvObj("obj.coins", 5)
-            player.inv[0] = InvObj("obj.coins", coins)
+            player.deathOffice.set(0, InvObj(item, 3, vars = 100))
+            player.deathOffice.set(1, InvObj("obj.coins", 5))
+            player.inv.set(0, InvObj("obj.coins", coins))
             for (slot in 1 until player.inv.size - 2) {
-                player.inv[slot] = InvObj(other)
+                player.inv.set(slot, InvObj(other))
             }
             openOffice()
 
@@ -301,7 +302,7 @@ class DeathsOfficeTest {
     @Test
     fun GameTestState.`two takes of one slot in a tick move it once`() =
         runOfficeTest {
-            player.deathOffice[0] = InvObj(stack, 40)
+            player.deathOffice.set(0, InvObj(stack, 40))
             openOffice()
 
             player.ifButton(component(ITEMS), comsub = 0)
@@ -315,8 +316,8 @@ class DeathsOfficeTest {
     @Test
     fun GameTestState.`a take past MAX_VALUE moves nothing and loses nothing`() =
         runOfficeTest {
-            player.inv[0] = InvObj(stack, Int.MAX_VALUE - 10)
-            player.deathOffice[0] = InvObj(stack, 40)
+            player.inv.set(0, InvObj(stack, Int.MAX_VALUE - 10))
+            player.deathOffice.set(0, InvObj(stack, 40))
             openOffice()
 
             player.ifButton(component(ITEMS), comsub = 0)
@@ -356,7 +357,7 @@ class DeathsOfficeTest {
             player.placeAt(CoordGrid(3171, 5726))
             player.clearAllInvs()
             player.metDeath = true
-            player.inv[0] = InvObj("obj.coins", 250_000)
+            player.inv.set(0, InvObj("obj.coins", 250_000))
             expireGrave(graves, pricey)
             openOffice()
             val replacement =

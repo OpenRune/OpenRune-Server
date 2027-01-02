@@ -14,6 +14,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -25,7 +26,7 @@ class KruksDungeonTest {
     private val greegree = MonkeyTrapScript.GREEGREE
 
     private fun hold() {
-        f.player.worn[Wearpos.RightHand.slot] = InvObj(greegree, 1)
+        f.player.worn.set(Wearpos.RightHand.slot, InvObj(greegree, 1))
     }
 
     private fun dropped() =
@@ -56,8 +57,8 @@ class KruksDungeonTest {
         askForAmulets()
         askForAmulets()
         assertEquals(1L, f.total(AMULET))
-        f.player.inv[0] = null
-        f.bank[0] = InvObj(AMULET, 1)
+        f.player.inv.set(0, null)
+        f.bank.set(0, InvObj(AMULET, 1))
         askForAmulets()
         assertEquals(1L, f.total(AMULET))
     }

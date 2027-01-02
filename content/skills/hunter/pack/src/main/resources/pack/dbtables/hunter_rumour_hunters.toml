@@ -1,0 +1,72 @@
+[[dbtable.hunter_rumour_hunters]]
+isServerOnly = true
+
+[columns]
+index = "INT"
+npc = "NPC"
+name = "STRING"
+level = "INT"
+modifier = "INT"
+loot_sack = "OBJ"
+rumour_varp = "STRING"
+tier = "INT"
+
+[[dbrow.hunter_rumour_hunter_gilman]]
+index = 0
+npc = "npc.hg_gilman"
+name = "Gilman"
+level = 46
+modifier = 50
+loot_sack = "obj.hg_lootsack_t0"
+rumour_varp = "varp.hunter_rumour_gilman"
+tier = 1
+
+[[dbrow.hunter_rumour_hunter_cervus]]
+index = 1
+npc = "npc.hg_cervus"
+name = "Cervus"
+level = 57
+modifier = 50
+loot_sack = "obj.hg_lootsack_t1"
+rumour_varp = "varp.hunter_rumour_cervus"
+tier = 2
+
+[[dbrow.hunter_rumour_hunter_ornus]]
+index = 2
+npc = "npc.hg_ornus"
+name = "Ornus"
+level = 57
+modifier = 50
+loot_sack = "obj.hg_lootsack_t1"
+rumour_varp = "varp.hunter_rumour_ornus"
+tier = 2
+
+[[dbrow.hunter_rumour_hunter_aco]]
+index = 3
+npc = "npc.hg_aco"
+name = "Aco"
+level = 72
+modifier = 55
+loot_sack = "obj.hg_lootsack_t2"
+rumour_varp = "varp.hunter_rumour_aco"
+tier = 3
+
+[[dbrow.hunter_rumour_hunter_teco]]
+index = 4
+npc = "npc.hg_teco"
+name = "Teco"
+level = 72
+modifier = 55
+loot_sack = "obj.hg_lootsack_t2"
+rumour_varp = "varp.hunter_rumour_teco"
+tier = 3
+
+[[dbrow.hunter_rumour_hunter_wolf]]
+index = 5
+npc = "npc.hg_wolf"
+name = "Wolf"
+level = 91
+modifier = 60
+loot_sack = "obj.hg_lootsack_t3"
+rumour_varp = "varp.hunter_rumour_wolf"
+tier = 4

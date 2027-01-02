@@ -14,6 +14,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.raids.toa.raid.ToaKerisJewelScript
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -22,8 +23,8 @@ class ToaKerisJewelTest {
     fun GameTestState.`attaching and dismantling trade the same three items`() =
         runGameTest(ToaKerisJewelScript::class) {
             player.clearAllInvs()
-            player.inv[3] = InvObj(PARTISAN)
-            player.inv[5] = InvObj(JEWEL)
+            player.inv.set(3, InvObj(PARTISAN))
+            player.inv.set(5, InvObj(JEWEL))
 
             repeat(2) { attach(5) }
             assertCarried(3 to WITH_JEWEL)
@@ -39,8 +40,8 @@ class ToaKerisJewelTest {
     fun GameTestState.`a full inventory keeps the jewel attached`() =
         runGameTest(ToaKerisJewelScript::class) {
             player.clearAllInvs()
-            for (slot in player.inv.indices) player.inv[slot] = InvObj("obj.bronze_dagger")
-            player.inv[3] = InvObj(WITH_JEWEL)
+            for (slot in player.inv.indices) player.inv.set(slot, InvObj("obj.bronze_dagger"))
+            player.inv.set(3, InvObj(WITH_JEWEL))
 
             dismantle(3)
 
@@ -53,8 +54,8 @@ class ToaKerisJewelTest {
     fun GameTestState.`a wielded partisan takes a jewel from level 80 attack`() =
         runGameTest(ToaKerisJewelScript::class) {
             player.clearAllInvs()
-            player.worn[Wearpos.RightHand.slot] = InvObj(PARTISAN)
-            player.inv[0] = InvObj(JEWEL)
+            player.worn.set(Wearpos.RightHand.slot, InvObj(PARTISAN))
+            player.inv.set(0, InvObj(JEWEL))
 
             player.setBaseLevel("stat.attack", 79)
             attach(0)

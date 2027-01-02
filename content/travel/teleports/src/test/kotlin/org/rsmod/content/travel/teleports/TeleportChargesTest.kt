@@ -33,6 +33,7 @@ import org.rsmod.game.inv.isType
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -40,8 +41,8 @@ class TeleportChargesTest {
     @Test
     fun `a single-use item crumbles exactly the one in its slot`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(SEED_POD)
-        f.player.inv[1] = InvObj(SEED_POD)
+        f.player.inv.set(0, InvObj(SEED_POD))
+        f.player.inv.set(1, InvObj(SEED_POD))
         assertTrue(f.run { spendCharge(f.item(SEED_POD), inv, 0) })
         assertNull(f.player.inv[0])
         assertTrue(f.player.inv[1].isType(SEED_POD))
@@ -51,12 +52,12 @@ class TeleportChargesTest {
     @Test
     fun `an item that left its slot spends nothing`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj("obj.coins", 10)
+        f.player.inv.set(0, InvObj("obj.coins", 10))
         assertFalse(f.run { spendCharge(f.item(SEED_POD), inv, 0) })
         assertFalse(f.run { spendCharge(f.item(SEED_POD), inv, 1) })
         assertEquals(10, f.player.inv.count("obj.coins"))
 
-        f.player.inv[2] = InvObj(MEMOIRS)
+        f.player.inv.set(2, InvObj(MEMOIRS))
         f.vars(5)
         assertFalse(f.run { spendCharge(f.item(MEMOIRS), inv, 0) })
         assertEquals(5, f.charges())
@@ -65,7 +66,7 @@ class TeleportChargesTest {
     @Test
     fun `a varbit item spends one charge and refuses at zero`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(MEMOIRS)
+        f.player.inv.set(0, InvObj(MEMOIRS))
         f.vars(1)
         assertTrue(f.run { spendCharge(f.item(MEMOIRS), inv, 0) })
         assertEquals(0, f.charges())
@@ -77,7 +78,7 @@ class TeleportChargesTest {
     @Test
     fun `reading a teleport scroll takes exactly one from its stack`() {
         val f = Fixture()
-        f.player.inv[4] = InvObj(SCROLL, 5)
+        f.player.inv.set(4, InvObj(SCROLL, 5))
         assertTrue(f.run { TeleportScrolls.takeOne(this, SCROLL, 4) })
         assertEquals(4, f.player.inv.count(SCROLL))
         assertTrue(f.player.inv[4].isType(SCROLL))
@@ -86,7 +87,7 @@ class TeleportChargesTest {
     @Test
     fun `the last teleport scroll empties its slot`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(SCROLL)
+        f.player.inv.set(0, InvObj(SCROLL))
         assertTrue(f.run { TeleportScrolls.takeOne(this, SCROLL, 0) })
         assertNull(f.player.inv[0])
         assertEquals(0, f.player.inv.count(SCROLL))
@@ -95,8 +96,8 @@ class TeleportChargesTest {
     @Test
     fun `a teleport scroll that moved or ran out takes nothing`() {
         val f = Fixture()
-        f.player.inv[1] = InvObj(SCROLL, 2)
-        f.player.inv[2] = InvObj("obj.coins", 10)
+        f.player.inv.set(1, InvObj(SCROLL, 2))
+        f.player.inv.set(2, InvObj("obj.coins", 10))
         assertFalse(f.run { TeleportScrolls.takeOne(this, SCROLL, 0) })
         assertFalse(f.run { TeleportScrolls.takeOne(this, SCROLL, 2) })
         assertEquals(2, f.player.inv.count(SCROLL))
@@ -110,9 +111,9 @@ class TeleportChargesTest {
     @Test
     fun `adding a memoirs page takes that page once and adds its charges`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(MEMOIRS)
-        f.player.inv[1] = InvObj(HOS_PAGE)
-        f.player.inv[2] = InvObj(HOS_PAGE)
+        f.player.inv.set(0, InvObj(MEMOIRS))
+        f.player.inv.set(1, InvObj(HOS_PAGE))
+        f.player.inv.set(2, InvObj(HOS_PAGE))
         assertTrue(f.run { with(Memoirs) { addPage(Memoirs.PAGES[0], MEMOIRS, 1) } })
         assertNull(f.player.inv[1])
         assertEquals(Memoirs.CHARGES_PER_PAGE, f.charges())
@@ -124,8 +125,8 @@ class TeleportChargesTest {
     @Test
     fun `a page that left its slot is not added`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(MEMOIRS)
-        f.player.inv[3] = InvObj("obj.coins", 5)
+        f.player.inv.set(0, InvObj(MEMOIRS))
+        f.player.inv.set(3, InvObj("obj.coins", 5))
         assertFalse(f.run { with(Memoirs) { addPage(Memoirs.PAGES[1], MEMOIRS, 3) } })
         assertEquals(5, f.player.inv.count("obj.coins"))
         assertEquals(0, f.charges())
@@ -136,12 +137,12 @@ class TeleportChargesTest {
     @Test
     fun `recharging takes one of each rune per charge up to the page cap`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(MEMOIRS)
-        f.player.inv[1] = InvObj(HOS_PAGE)
+        f.player.inv.set(0, InvObj(MEMOIRS))
+        f.player.inv.set(1, InvObj(HOS_PAGE))
         f.run { with(Memoirs) { addPage(Memoirs.PAGES[0], MEMOIRS, 1) } }
         f.vars(5)
-        Memoirs.RUNES.forEachIndexed { i, rune -> f.player.inv[2 + i] = InvObj(rune, 100) }
-        f.player.inv[2] = InvObj(Memoirs.RUNES[0], 8)
+        Memoirs.RUNES.forEachIndexed { i, rune -> f.player.inv.set(2 + i, InvObj(rune, 100))}
+        f.player.inv.set(2, InvObj(Memoirs.RUNES[0], 8))
         assertEquals(8, f.run { with(Memoirs) { recharge(MEMOIRS) } })
         assertEquals(13, f.charges())
         assertEquals(0, f.player.inv.count(Memoirs.RUNES[0]))
@@ -149,7 +150,7 @@ class TeleportChargesTest {
             assertEquals(92, f.player.inv.count(rune))
         }
 
-        f.player.inv[2] = InvObj(Memoirs.RUNES[0], 100)
+        f.player.inv.set(2, InvObj(Memoirs.RUNES[0], 100))
         assertEquals(7, f.run { with(Memoirs) { recharge(MEMOIRS) } })
         assertEquals(Memoirs.CHARGES_PER_PAGE, f.charges())
         assertEquals(93, f.player.inv.count(Memoirs.RUNES[0]))
@@ -160,12 +161,12 @@ class TeleportChargesTest {
     @Test
     fun `recharging with a rune missing takes nothing`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(MEMOIRS)
-        f.player.inv[1] = InvObj(HOS_PAGE)
+        f.player.inv.set(0, InvObj(MEMOIRS))
+        f.player.inv.set(1, InvObj(HOS_PAGE))
         f.run { with(Memoirs) { addPage(Memoirs.PAGES[0], MEMOIRS, 1) } }
         f.vars(0)
         Memoirs.RUNES.dropLast(1).forEachIndexed { i, rune ->
-            f.player.inv[2 + i] = InvObj(rune, 50)
+            f.player.inv.set(2 + i, InvObj(rune, 50))
         }
         assertEquals(0, f.run { with(Memoirs) { recharge(MEMOIRS) } })
         assertEquals(0, f.charges())

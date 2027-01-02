@@ -41,6 +41,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.game.stat.PlayerStatMap
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -192,7 +193,7 @@ class SkillingProductAwardTest {
         f.give(IRON_ORE, 1)
         f.give(COAL, 2)
         val full = Inventory(InventoryServerType(size = 1), arrayOfNulls(1))
-        full[0] = InvObj(COINS.asRSCM(), 1)
+        full.set(0, InvObj(COINS.asRSCM(), 1))
         f.onPrepare { product.destination = full }
         val before = f.snapshot()
 
@@ -374,15 +375,15 @@ class SkillingProductAwardTest {
         fun give(item: String, count: Int) {
             val obj = InvObj(item.asRSCM(), count)
             if (isStackable(item) || count == 1) {
-                player.inv[player.inv.indexOfNull()] = obj
+                player.inv.set(player.inv.indexOfNull(), obj)
             } else {
-                repeat(count) { player.inv[player.inv.indexOfNull()] = InvObj(item.asRSCM(), 1) }
+                repeat(count) { player.inv.set(player.inv.indexOfNull(), InvObj(item.asRSCM(), 1))}
             }
         }
 
         fun fillWith(item: String) {
             while (player.inv.indexOfNull() != -1) {
-                player.inv[player.inv.indexOfNull()] = InvObj(item.asRSCM(), 1)
+                player.inv.set(player.inv.indexOfNull(), InvObj(item.asRSCM(), 1))
             }
         }
 

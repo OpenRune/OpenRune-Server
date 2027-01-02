@@ -1,0 +1,62 @@
+[[varp]]
+isServerOnly = true
+id = "varp.grand_tree_state"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.grand_tree_return_tile"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.grand_tree_progress"
+varp = "varp.grandtree"
+startBit = 0
+endBit = 7
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.grand_tree_femi"
+varp = "varp.grand_tree_state"
+startBit = 0
+endBit = 1
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.grand_tree_daconia_root"
+varp = "varp.grand_tree_state"
+startBit = 2
+endBit = 5
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.grand_tree_accused_glough"
+varp = "varp.grand_tree_state"
+startBit = 6
+endBit = 6
+
+[[enum]]
+isServerOnly = true
+id = "enum.grand_tree_roots"
+keyType = "INT"
+valueType = "COORDGRID"
+
+[enum.values]
+1 = 40035990
+2 = 40183461
+3 = 40248990
+4 = 40429224
+5 = 40527529
+6 = 40724125
+7 = 40806049
+8 = 39970457
+9 = 40052389
+10 = 40232594
+11 = 40265369
+12 = 40396451
+13 = 40429200
+14 = 40445602
+15 = 40658608

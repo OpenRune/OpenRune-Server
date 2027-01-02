@@ -7,6 +7,7 @@ defaultCategory = "Runecraft"
 
 [columns]
 extract = "OBJ"
+reagents = "OBJ"
 
 [[dbrow.runecrafting_rune_air]]
 input = ["obj.blankrune", "obj.blankrune_high"]
@@ -70,6 +71,7 @@ statReq = ["stat.runecrafting", 33]
 xp = 90
 output = "obj.sunfirerune"
 extract = "obj.scar_extract_twisted"
+reagents = ["obj.firerune", "obj.sunfiresplinter"]
 
 [[dbrow.runecrafting_rune_astral]]
 input = "obj.blankrune_high"

@@ -6,14 +6,13 @@ import net.rsprot.protocol.game.outgoing.inv.UpdateInvFull
 import net.rsprot.protocol.game.outgoing.inv.UpdateInvPartial
 import net.rsprot.protocol.game.outgoing.inv.UpdateInvStopTransmit
 import org.rsmod.game.entity.Player
-import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 
 public object UpdateInventory {
     /** @see [UpdateInvFull] */
     public fun updateInvFull(player: Player, inv: Inventory) {
         val highestSlot = inv.lastOccupiedSlot()
-        val provider = RspObjProvider(inv.objs)
+        val provider = RspObjProvider(inv)
         val message = UpdateInvFull(-(1234 + inv.type.id), inv.type.id, highestSlot, provider)
         player.client.write(message)
     }
@@ -24,7 +23,7 @@ public object UpdateInventory {
      */
     public fun updateInvFullOther(player: Player, inv: Inventory) {
         val highestSlot = inv.lastOccupiedSlot()
-        val provider = RspObjProvider(inv.objs)
+        val provider = RspObjProvider(inv)
         val message = UpdateInvFull(-(70001 + inv.type.id), inv.type.id, highestSlot, provider)
         player.client.write(message)
     }
@@ -32,7 +31,7 @@ public object UpdateInventory {
     /** @see [UpdateInvPartial] */
     public fun updateInvPartial(player: Player, inv: Inventory) {
         val changedSlots = inv.modifiedSlots.asSequence().iterator()
-        val provider = RspIndexedObjProvider(inv.objs, changedSlots)
+        val provider = RspIndexedObjProvider(inv, changedSlots)
         val message = UpdateInvPartial(-1, -(1234 + inv.type.id), inv.type.id, provider)
         player.client.write(message)
     }
@@ -58,17 +57,17 @@ private fun BitSet.asSequence(): Sequence<Int> = sequence {
     }
 }
 
-private class RspObjProvider(private val objs: Array<InvObj?>) : UpdateInvFull.ObjectProvider {
+private class RspObjProvider(private val inv: Inventory) : UpdateInvFull.ObjectProvider {
     override fun provide(slot: Int): Long {
-        val obj = objs.getOrNull(slot) ?: return InventoryObject.NULL
+        val obj = inv[slot] ?: return InventoryObject.NULL
         return InventoryObject(slot, obj.id, obj.count)
     }
 }
 
-private class RspIndexedObjProvider(private val objs: Array<InvObj?>, updateSlots: Iterator<Int>) :
+private class RspIndexedObjProvider(private val inv: Inventory, updateSlots: Iterator<Int>) :
     UpdateInvPartial.IndexedObjectProvider(updateSlots) {
     override fun provide(slot: Int): Long {
-        val obj = objs.getOrNull(slot) ?: return InventoryObject(slot, -1, -1)
+        val obj = inv[slot] ?: return InventoryObject(slot, -1, -1)
         return InventoryObject(slot, obj.id, obj.count)
     }
 }

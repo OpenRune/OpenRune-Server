@@ -14,6 +14,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -39,19 +40,19 @@ class CrabTrapTest {
     private fun materials() {
         f.player.statMap.setBaseLevel("stat.construction", 99)
         f.player.statMap.setCurrentLevel("stat.construction", 99)
-        f.player.inv[0] = InvObj("obj.hammer", 1)
-        f.player.inv[1] = InvObj("obj.poh_saw", 1)
-        f.player.inv[2] = InvObj(CrabTrapScript.BUCKET, 1)
-        f.player.inv[3] = InvObj(CrabTrapScript.PLANK, 1)
-        f.player.inv[4] = InvObj(nails, 2)
+        f.player.inv.set(0, InvObj("obj.hammer", 1))
+        f.player.inv.set(1, InvObj("obj.poh_saw", 1))
+        f.player.inv.set(2, InvObj(CrabTrapScript.BUCKET, 1))
+        f.player.inv.set(3, InvObj(CrabTrapScript.PLANK, 1))
+        f.player.inv.set(4, InvObj(nails, 2))
     }
 
     @Test
     fun `a trap built twice takes one set of materials`() {
         materials()
-        f.player.inv[5] = InvObj(CrabTrapScript.PLANK, 1)
-        f.player.inv[6] = InvObj(CrabTrapScript.BUCKET, 1)
-        f.player.inv[4] = InvObj(nails, 4)
+        f.player.inv.set(5, InvObj(CrabTrapScript.PLANK, 1))
+        f.player.inv.set(6, InvObj(CrabTrapScript.BUCKET, 1))
+        f.player.inv.set(4, InvObj(nails, 4))
         f.run(script, "build", trap)
         f.run(script, "build", trap)
         assertEquals(1L, f.total(CrabTrapScript.PLANK))
@@ -62,7 +63,7 @@ class CrabTrapTest {
     fun `nails dropped during the build take nothing`() {
         materials()
         f.call(script, "build", trap)
-        f.player.inv[4] = null
+        f.player.inv.set(4, null)
         f.finish()
         assertEquals(2L, f.total(CrabTrapScript.PLANK) + f.total(CrabTrapScript.BUCKET))
         assertEquals(0, f.player.vars[trap.varbit])
@@ -88,13 +89,13 @@ class CrabTrapTest {
 
     @Test
     fun `an emptied trap re-baits once with one bait, and not without bait`() {
-        f.player.inv[0] = InvObj(site.bait, 2)
+        f.player.inv.set(0, InvObj(site.bait, 2))
         VarPlayerIntMapSetter.set(f.player, trap.varbit, CrabTrapScript.FULL)
         f.run(script, "empty", trap)
         repeat(2) { f.run(script, "rebait", trap) }
         assertEquals(1L, f.total(site.bait))
         assertEquals(CrabTrapScript.ACTIVE, f.player.vars[trap.varbit])
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         VarPlayerIntMapSetter.set(f.player, trap.varbit, CrabTrapScript.BUILT)
         f.run(script, "rebait", trap)
         assertEquals(CrabTrapScript.BUILT, f.player.vars[trap.varbit])

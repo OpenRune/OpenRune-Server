@@ -13,6 +13,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class GuardTest {
@@ -70,7 +71,7 @@ class GuardTest {
             allocZoneCollision(GUARD_POST)
             player.setBaseLevel(THIEVING, 80)
             player.setBaseLevel(AGILITY, 80)
-            player.inv[0] = InvObj(RoguesDen.FLASH_POWDER, 5)
+            player.inv.set(0, InvObj(RoguesDen.FLASH_POWDER, 5))
             val type = ServerCacheManager.getNpcOrDefault("npc.roguesden_guard2")
             guard = spawnNpc(GUARD_POST, type.copy(wanderRange = 0))
             body()

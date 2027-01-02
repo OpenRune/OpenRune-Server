@@ -88,13 +88,14 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import sun.misc.Unsafe
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
 class MisthalinManorInteractionTest {
     @Test fun `searching full rainwater barrel explains the water without consuming the bucket`() {
         val f = Fixture(MisthalinStage.SidDead)
-        f.player.inv[1] = InvObj("obj.bucket_empty", 1)
+        f.player.inv.set(1, InvObj("obj.bucket_empty", 1))
         f.searchBarrel()
         assertTrue(f.output().replace("<br>", " ")
             .contains("The barrel is full of rainwater, I can't see what's in there."), f.output())
@@ -118,9 +119,9 @@ class MisthalinManorInteractionTest {
         for (equipped in listOf(false, true)) {
             val f = Fixture(MisthalinStage.MandyWaiting)
             f.enterBlueRoom()
-            f.player.inv[3] = InvObj(KillerKnife, 1)
-            f.player.inv[16] = InvObj(KillerKnife, 1)
-            if (equipped) f.player.worn[Wearpos.RightHand.slot] = InvObj(KillerKnife, 1)
+            f.player.inv.set(3, InvObj(KillerKnife, 1))
+            f.player.inv.set(16, InvObj(KillerKnife, 1))
+            if (equipped) f.player.worn.set(Wearpos.RightHand.slot, InvObj(KillerKnife, 1))
             f.player.inv.clearModifiedSlots()
             f.player.worn.clearModifiedSlots()
             f.clearAppearanceRebuild()
@@ -144,7 +145,7 @@ class MisthalinManorInteractionTest {
         val f = Fixture(MisthalinStage.MandyWaiting)
         f.enterBlueRoom()
         VarPlayerIntMapSetter.set(f.player, "varbit.mistmyst_progress", MisthalinStage.HeweyDead)
-        f.player.inv[1] = InvObj(KillerKnife, 1)
+        f.player.inv.set(1, InvObj(KillerKnife, 1))
         f.sapphireDoor(f.player.coords.translateX(1))
         assertEquals(0, f.player.inv.count(KillerKnife))
         assertEquals(MisthalinStage.SapphireRoomOpen, f.quest.getQuestStage(f.player))
@@ -154,7 +155,7 @@ class MisthalinManorInteractionTest {
     @Test fun `sapphire exit without murder weapon preserves other equipment without a removal message`() {
         val f = Fixture(MisthalinStage.MandyWaiting)
         f.enterBlueRoom()
-        f.player.worn[Wearpos.RightHand.slot] = InvObj("obj.bronze_sword", 1)
+        f.player.worn.set(Wearpos.RightHand.slot, InvObj("obj.bronze_sword", 1))
         f.player.worn.clearModifiedSlots()
         f.sapphireDoor(f.player.coords.translateX(1))
         assertEquals(1, f.player.worn.count("obj.bronze_sword"))
@@ -222,18 +223,18 @@ class MisthalinManorInteractionTest {
 
     @Test fun `Mandy withholds rewards with a full pack or two free slots and grants them once after retry`() {
         val f = Fixture(MisthalinStage.MandyWaiting)
-        for (slot in 0 until f.player.inv.size) f.player.inv[slot] = InvObj("obj.bucket_empty", 1)
+        for (slot in 0 until f.player.inv.size) f.player.inv.set(slot, InvObj("obj.bucket_empty", 1))
         f.talkMandy()
         f.finishScene()
         f.assertPendingReward()
 
-        f.player.inv[0] = null
-        f.player.inv[1] = null
+        f.player.inv.set(0, null)
+        f.player.inv.set(1, null)
         f.talkMandy()
         f.finishScene()
         f.assertPendingReward()
 
-        f.player.inv[2] = null
+        f.player.inv.set(2, null)
         f.talkMandy()
         f.finishScene()
         f.assertMandyReward()
@@ -244,16 +245,16 @@ class MisthalinManorInteractionTest {
 
     @Test fun `Mandy rechecks inventory capacity after the final reward dialogue`() {
         val f = Fixture(MisthalinStage.MandyWaiting)
-        for (slot in 3 until f.player.inv.size) f.player.inv[slot] = InvObj("obj.bucket_empty", 1)
-        f.player.inv[0] = null
+        for (slot in 3 until f.player.inv.size) f.player.inv.set(slot, InvObj("obj.bucket_empty", 1))
+        f.player.inv.set(0, null)
         f.talkMandy()
         f.pauseAtMandyHandover()
         f.assertPendingReward()
-        for (slot in 0..2) f.player.inv[slot] = InvObj("obj.bucket_empty", 1)
+        for (slot in 0..2) f.player.inv.set(slot, InvObj("obj.bucket_empty", 1))
         f.finishScene()
         f.assertPendingReward()
 
-        for (slot in 0..2) f.player.inv[slot] = null
+        for (slot in 0..2) f.player.inv.set(slot, null)
         f.talkMandy()
         f.finishScene()
         f.assertMandyReward()
@@ -275,8 +276,8 @@ class MisthalinManorInteractionTest {
             val f = Fixture(stage)
             f.player.misthalinReturnTile = CoordGrid(1628, 4829).packed
             f.player.coords = CoordGrid(8000, 8000)
-            f.player.inv[2] = InvObj(KillerKnife, 1)
-            f.player.worn[Wearpos.RightHand.slot] = InvObj(KillerKnife, 1)
+            f.player.inv.set(2, InvObj(KillerKnife, 1))
+            f.player.worn.set(Wearpos.RightHand.slot, InvObj(KillerKnife, 1))
             restoreMisthalinLogin(f.player)
             assertEquals(CoordGrid(1628, 4829), f.player.coords)
             assertEquals(0, f.player.misthalinReturnTile)
@@ -412,7 +413,7 @@ class MisthalinManorInteractionTest {
             pendingFaceAngle = EntityFaceAngle.NULL
             inv = Inventory("inv.inv", 28)
             worn = Inventory("inv.worn", 14)
-            inv[0] = InvObj("obj.knife", 1)
+            inv.set(0, InvObj("obj.knife", 1))
         }
         private val events = EventBus()
         private val collision = CollisionFlagMap()
@@ -504,7 +505,7 @@ class MisthalinManorInteractionTest {
             assertEquals(1, player.vars["varbit.quests_completed_count"])
             assertEquals(600, player.statMap.getXP("stat.crafting"))
             for (gem in listOf("obj.uncut_ruby", "obj.uncut_emerald", "obj.uncut_sapphire")) {
-                assertEquals(1, player.inv.count(gem), "$gem: ${player.inv.objs.contentToString()}")
+                assertEquals(1, player.inv.count(gem), "$gem: ${player.inv.objs.copyOf().contentToString()}")
             }
         }
 
@@ -545,7 +546,7 @@ class MisthalinManorInteractionTest {
         }
 
         private fun useOn(target: BoundLocInfo, item: String) {
-            player.inv[0] = InvObj(item, 1)
+            player.inv.set(0, InvObj(item, 1))
             val event = LocTInteractions(events).opTrigger(player, target,
                 checkNotNull(ServerCacheManager.getItem(item)),
                 ServerCacheManager.fromComponent("component.inventory:items"), 0)

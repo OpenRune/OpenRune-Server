@@ -27,6 +27,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -118,7 +119,7 @@ class GemBagScriptTest {
         }
 
         fun put(slot: Int, name: String, count: Int = 1) {
-            player.inv[slot] = InvObj(name, count)
+            player.inv.set(slot, InvObj(name, count))
         }
 
         fun totals(): Map<Int, Int> {

@@ -30,5 +30,6 @@ public sealed class PrayerSkillAction {
         public val itemInternal: String,
         public val count: Int,
         public val experienceGranted: Double,
+        public val place: String = "altar",
     ) : PrayerSkillAction()
 }

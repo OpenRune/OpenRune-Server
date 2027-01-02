@@ -18,6 +18,7 @@ import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.utils.bits.getBits
 import org.rsmod.utils.bits.withBits
+import org.rsmod.api.invtx.set
 
 class CoolantJugs @Inject constructor(private val quest: ForsakenTowerQuest) : PluginScript() {
     private var Player.furnace by intVarBit("varbit.lovaquest_furnace")
@@ -246,7 +247,7 @@ class CoolantJugs @Inject constructor(private val quest: ForsakenTowerQuest) : P
     private fun ProtectedAccess.setVolume(jug: Jug, volume: Int): Boolean {
         val slot = inv.indices.firstOrNull { inv[it].isType(jug.obj) } ?: return false
         val obj = checkNotNull(inv[slot])
-        inv[slot] = obj.copy(vars = obj.vars.withBits(volumeBits, volume))
+        inv.set(slot, obj.copy(vars = obj.vars.withBits(volumeBits, volume)))
         return true
     }
 

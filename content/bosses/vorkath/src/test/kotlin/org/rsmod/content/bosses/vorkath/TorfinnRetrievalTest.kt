@@ -37,6 +37,7 @@ import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -45,7 +46,7 @@ class TorfinnRetrievalTest {
     fun `a death keeps three items and sends every other one to Torfinn`() {
         val f = Fixture()
         f.carry(SHARK to 1, SHARK to 1, MANTA to 1, CAPE to 1, COINS to 5_000)
-        f.player.worn[3] = InvObj(WHIP, 1)
+        f.player.worn.set(3, InvObj(WHIP, 1))
 
         f.die()
 
@@ -61,7 +62,7 @@ class TorfinnRetrievalTest {
     fun `an ultimate ironman's items all go to Torfinn`() {
         val f = Fixture()
         f.carry(SHARK to 1, COINS to 5_000)
-        f.player.worn[3] = InvObj(WHIP, 1)
+        f.player.worn.set(3, InvObj(WHIP, 1))
 
         f.die(gamemode = PlayerGamemode.ULTIMATE_IRONMAN)
 
@@ -72,7 +73,7 @@ class TorfinnRetrievalTest {
     @Test
     fun `another death loses the stored items and stores only the new ones`() {
         val f = Fixture()
-        f.storage[0] = InvObj(MANTA, 4)
+        f.storage.set(0, InvObj(MANTA, 4))
         f.carry(WHIP to 1, WHIP to 1, WHIP to 1, SHARK to 1)
 
         f.service.beforeDrops(f.player)
@@ -99,8 +100,8 @@ class TorfinnRetrievalTest {
         val f = Fixture()
         f.lock(SHARK to 1, COINS to 30_000)
         f.player.deathCoffer = 20_000
-        f.player.inv[0] = InvObj(COINS, 40_000)
-        f.bank[0] = InvObj(COINS, 25_000)
+        f.player.inv.set(0, InvObj(COINS, 40_000))
+        f.bank.set(0, InvObj(COINS, 25_000))
 
         f.pay()
         f.pay()
@@ -117,7 +118,7 @@ class TorfinnRetrievalTest {
         val f = Fixture()
         f.lock(SHARK to 1, COINS to 30_000)
         f.player.deathCoffer = 20_000
-        f.player.inv[0] = InvObj(COINS, 49_999)
+        f.player.inv.set(0, InvObj(COINS, 49_999))
 
         f.pay()
 
@@ -130,8 +131,8 @@ class TorfinnRetrievalTest {
     @Test
     fun `a stack of unstackables is taken as far as it fits and only once`() {
         val f = Fixture()
-        f.storage[0] = InvObj(SHARK, 5)
-        for (slot in 0 until 25) f.player.inv[slot] = InvObj(MANTA, 1)
+        f.storage.set(0, InvObj(SHARK, 5))
+        for (slot in 0 until 25) f.player.inv.set(slot, InvObj(MANTA, 1))
 
         f.takeAll()
         f.takeAll()
@@ -151,8 +152,8 @@ class TorfinnRetrievalTest {
     @Test
     fun `a stack that would overflow the inventory leaves its remainder stored`() {
         val f = Fixture()
-        f.storage[0] = InvObj(COINS, 100)
-        f.player.inv[0] = InvObj(COINS, Int.MAX_VALUE - 40)
+        f.storage.set(0, InvObj(COINS, 100))
+        f.player.inv.set(0, InvObj(COINS, Int.MAX_VALUE - 40))
 
         f.takeAll()
 
@@ -191,11 +192,11 @@ class TorfinnRetrievalTest {
             get() = player.invMap.getOrPut("inv.bank")
 
         fun carry(vararg objs: Pair<String, Int>) {
-            for ((slot, obj) in objs.withIndex()) player.inv[slot] = InvObj(obj.first, obj.second)
+            for ((slot, obj) in objs.withIndex()) player.inv.set(slot, InvObj(obj.first, obj.second))
         }
 
         fun lock(vararg objs: Pair<String, Int>) {
-            for ((slot, obj) in objs.withIndex()) storage[slot] = InvObj(obj.first, obj.second)
+            for ((slot, obj) in objs.withIndex()) storage.set(slot, InvObj(obj.first, obj.second))
             service.setLocked(player, true)
         }
 

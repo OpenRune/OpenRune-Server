@@ -1,6 +1,7 @@
 package org.rsmod.content.skills.cooking
 
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.cookingLvl
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onPlayerQueueWithArgs
@@ -27,6 +28,7 @@ class CrabCuttingEvents : PluginScript() {
         val raw = crab.input.internalName
         // UNVERIFIED: cutting has no animation and no sound (guess)
         if (invReplace(inv, raw, 1, crab.output.internalName).failure) return
+        TrainingXpSource.note(player, "cooking:${crab.output.internalName}")
         statAdvance("stat.cooking", crab.xp.toDouble())
         // UNVERIFIED: message wording (guess)
         spam("You cut the ${crab.input.name.lowercase()}.")

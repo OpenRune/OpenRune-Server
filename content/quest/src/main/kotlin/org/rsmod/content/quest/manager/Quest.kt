@@ -6,6 +6,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import java.util.Locale
 import net.rsprot.protocol.game.outgoing.interfaces.IfSetPosition
+import org.rsmod.api.analytics.QuestProgressTracker
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.enums.NamedEnums.quest_complete_jingle_millis
 import org.rsmod.api.invtx.add
@@ -14,6 +15,7 @@ import org.rsmod.api.invtx.select
 import org.rsmod.api.player.midiJingle
 import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
@@ -243,6 +245,15 @@ data class Quest(
             access.mes("You've started a new quest: @q_mes@$displayName</col>")
         }
 
+        if (oldStage != newStage) {
+            QuestProgressTracker.progress(
+                access.player,
+                key,
+                newStage,
+                !wasCompleted && newStage >= maxSteps,
+            )
+        }
+
         if (!wasCompleted && newStage >= maxSteps) {
             access.onCompleted()
             completedQuest(access, present)
@@ -317,6 +328,7 @@ data class Quest(
 
     private fun grantCompletionExperience(access: ProtectedAccess) {
         for ((skill, amount) in rewards.xp) {
+            TrainingXpSource.note(access.player, "quest")
             access.statAdvance(skill, amount)
         }
     }

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.utils.bits.withBits
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -67,7 +68,7 @@ class XericTalismanChargesTest {
     fun `uncharging needs a free slot when no fangs are held`() {
         val inv = inventory(charged(30))
         for (slot in 1 until inv.size) {
-            inv[slot] = InvObj("obj.coins", 1)
+            inv.set(slot, InvObj("obj.coins", 1))
         }
         assertEquals(UnchargeResult.NoSpace, talisman().uncharge(inv, 0))
         assertEquals(30, talisman().charges(inv[0]))
@@ -128,7 +129,7 @@ class XericTalismanChargesTest {
     private fun inventory(vararg objs: InvObj?): Inventory {
         val type = checkNotNull(ServerCacheManager.getInventory("inv.inv"))
         val inv = Inventory(type, arrayOfNulls(28))
-        objs.forEachIndexed { slot, obj -> inv[slot] = obj }
+        objs.forEachIndexed { slot, obj -> inv.set(slot, obj)}
         return inv
     }
 

@@ -27,6 +27,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 private val Player.storesWholeSets by boolVarBit("varbit.poh_costumes_mode")
 private var Player.treasureTier by intVarp("varp.poh_costumes_treasure_tier")
@@ -136,7 +137,7 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
         val stored = pohInstance.hostOf(player)?.costumeStorage(row) ?: return
         val display = player.invMap.getOrPut("inv.poh_costumes")
         display.fillNulls()
-        for (slot in stored.indices) display[slot] = stored[slot]
+        for (slot in stored.indices) display.set(slot, stored[slot])
         UpdateInventory.updateInvFullOther(player, display)
     }
 

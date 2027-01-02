@@ -20,6 +20,7 @@ import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.getOrNull
 import org.rsmod.game.type.placeholder
+import org.rsmod.api.invtx.set
 
 /* Obj transaction system is not thread-safe. */
 /*
@@ -34,10 +35,10 @@ class BankInvScriptTest {
     fun GameTestState.`withdraw single obj`() =
         runBankTest {
             val bank = openBank(player)
-            bank[0] = InvObj(1, 1)
-            bank[1] = InvObj(2, 1)
-            bank[3] = InvObj(3, 5)
-            bank[4] = InvObj(4, 1)
+            bank.set(0, InvObj(1, 1))
+            bank.set(1, InvObj(2, 1))
+            bank.set(3, InvObj(3, 5))
+            bank.set(4, InvObj(4, 1))
             player.bankTabSizeMain = 5
 
             player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 3, op = MAIN_INV_WITHDRAW_1)
@@ -69,10 +70,10 @@ class BankInvScriptTest {
             }
 
             val bank = openBank(player)
-            bank[0] = InvObj(1, 1)
-            bank[1] = InvObj(2, 1)
-            bank[3] = InvObj(nonStackable, 100)
-            bank[4] = InvObj(stackable, 100)
+            bank.set(0, InvObj(1, 1))
+            bank.set(1, InvObj(2, 1))
+            bank.set(3, InvObj(nonStackable, 100))
+            bank.set(4, InvObj(stackable, 100))
             player.bankTabSizeMain = 5
 
             // Withdraw stackable obj.
@@ -106,7 +107,7 @@ class BankInvScriptTest {
         runBankTest {
             val noCert = firstObjType { it.certlink == 0 }
             val bank = openBank(player)
-            bank[0] = InvObj(noCert, 100)
+            bank.set(0, InvObj(noCert, 100))
             player.bankTabSizeMain = 1
             player.withdrawCert = true
 
@@ -127,7 +128,7 @@ class BankInvScriptTest {
         runBankTest {
             val noStack = firstObjType { !it.isStackable }
             val bank = openBank(player)
-            bank[0] = InvObj(noStack, 100)
+            bank.set(0, InvObj(noStack, 100))
             player.bankTabSizeMain = 1
 
             player.clearInv()
@@ -144,11 +145,11 @@ class BankInvScriptTest {
         runBankTest {
             val stackable = firstObjType { it.isStackable }
             val bank = openBank(player)
-            bank[0] = InvObj(stackable, Int.MAX_VALUE)
+            bank.set(0, InvObj(stackable, Int.MAX_VALUE))
             player.bankTabSizeMain = 1
 
             player.clearInv()
-            player.inv[0] = InvObj(stackable, 1000)
+            player.inv.set(0, InvObj(stackable, 1000))
 
             player.ifButton(ServerCacheManager.fromComponent("component.bankmain:items"), comsub = 0, op = MAIN_INV_WITHDRAW_ALL)
             advance()
@@ -161,10 +162,10 @@ class BankInvScriptTest {
     fun GameTestState.`configure a rune pouch without moving items`() =
         runBankTest {
             val bank = openBank(player)
-            bank[0] = InvObj("obj.airrune", 10)
+            bank.set(0, InvObj("obj.airrune", 10))
             player.bankTabSizeMain = 1
             val pouch = InvObj("obj.bh_rune_pouch")
-            player.inv[3] = pouch
+            player.inv.set(3, pouch)
             val bankBefore = bank.toList()
             val invBefore = player.inv.toList()
             val component = ServerCacheManager.fromComponent("component.bankside:items")
@@ -192,8 +193,8 @@ class BankInvScriptTest {
             val bank = openBank(player)
             val coins = InvObj("obj.coins", 10)
             val pouch = InvObj("obj.bh_rune_pouch")
-            player.inv[0] = coins
-            player.inv[1] = pouch
+            player.inv.set(0, coins)
+            player.inv.set(1, pouch)
             val component = ServerCacheManager.fromComponent("component.bankside:items")
 
             player.ifButton(component, comsub = 0, op = SIDE_INV_DEPOSIT_X, obj = coins.id)
@@ -217,7 +218,7 @@ class BankInvScriptTest {
         runBankTest {
             val lobster = itemType("obj.lobster")
             val bank = openBank(player)
-            bank[0] = InvObj(lobster, 10)
+            bank.set(0, InvObj(lobster, 10))
             player.bankTabSizeMain = 1
             player.clearInv()
             advance()
@@ -241,9 +242,9 @@ class BankInvScriptTest {
         runBankTest {
             val lobster = itemType("obj.lobster")
             val bank = openBank(player)
-            bank[0] = InvObj("obj.coins", 500)
-            bank[1] = InvObj(lobster, 3)
-            bank[2] = InvObj("obj.spade", 1)
+            bank.set(0, InvObj("obj.coins", 500))
+            bank.set(1, InvObj(lobster, 3))
+            bank.set(2, InvObj("obj.spade", 1))
             player.bankTabSizeMain = 3
             player.clearInv()
 
@@ -276,10 +277,10 @@ class BankInvScriptTest {
             val bank = openBank(player)
             val tabItem = InvObj("obj.hammer", 2)
             val mainItem = InvObj("obj.chisel", 3)
-            bank[0] = marker("obj.oak_logs")
-            bank[1] = tabItem
-            bank[2] = marker("obj.lobster")
-            bank[3] = if (keepMainItem) mainItem else marker("obj.willow_logs")
+            bank.set(0, marker("obj.oak_logs"))
+            bank.set(1, tabItem)
+            bank.set(2, marker("obj.lobster"))
+            bank.set(3, if (keepMainItem) mainItem else marker("obj.willow_logs"))
             player.bankTabSize1 = 1
             player.bankTabSize2 = 2
             player.bankTabSizeMain = 1
@@ -315,9 +316,9 @@ class BankInvScriptTest {
             val first = InvObj("obj.coins", 500)
             val last = InvObj("obj.spade", 1)
             val filler = InvObj("obj.bank_filler", vars = 1)
-            bank[0] = first
-            bank[1] = InvObj("obj.lobster", 1)
-            bank[2] = last
+            bank.set(0, first)
+            bank.set(1, InvObj("obj.lobster", 1))
+            bank.set(2, last)
             player.bankTabSizeMain = 3
 
             player.ifButton(
@@ -374,7 +375,7 @@ class BankInvScriptTest {
         runBankTest {
             val blowpipe = itemType("obj.toxic_blowpipe_loaded")
             val bank = openBank(player)
-            bank[0] = InvObj(blowpipe, 1)
+            bank.set(0, InvObj(blowpipe, 1))
             player.bankTabSizeMain = 1
             player.clearInv()
 
@@ -393,11 +394,11 @@ class BankInvScriptTest {
     fun GameTestState.`deposit single obj`() =
         runBankTest {
             val bank = openBank(player)
-            player.inv[0] = InvObj(1, 1)
-            player.inv[3] = InvObj(2, 100)
-            player.inv[4] = InvObj(3, 1)
-            player.inv[10] = InvObj(4, 1)
-            player.inv[27] = InvObj(5, 1)
+            player.inv.set(0, InvObj(1, 1))
+            player.inv.set(3, InvObj(2, 100))
+            player.inv.set(4, InvObj(3, 1))
+            player.inv.set(10, InvObj(4, 1))
+            player.inv.set(27, InvObj(5, 1))
 
             check(bank.isEmpty())
 
@@ -417,12 +418,12 @@ class BankInvScriptTest {
             val bank = openBank(player)
             val contents = mutableListOf(InvObj("obj.bronze_dagger"), InvObj("obj.bronze_sword"), InvObj("obj.airrune", 7))
             contents[stackSlot] = InvObj("obj.lobster", 10)
-            contents.forEachIndexed { slot, obj -> bank[slot] = obj }
+            contents.forEachIndexed { slot, obj -> bank.set(slot, obj)}
             player.bankTabSize1 = 1
             player.bankTabSize2 = 1
             player.bankTabSize3 = 1
             player.selectedTab = BankTab.Tab2
-            player.inv[0] = InvObj("obj.cert_lobster", 5)
+            player.inv.set(0, InvObj("obj.cert_lobster", 5))
             val tabSizes = BankTab.entries.map { it.occupiedSpace(player) }
 
             val component = ServerCacheManager.fromComponent("component.bankside:items")
@@ -440,11 +441,11 @@ class BankInvScriptTest {
     fun GameTestState.`deposit obj with MAX_VALUE count`() =
         runBankTest {
             val bank = openBank(player)
-            player.inv[0] = InvObj(1, 1)
-            player.inv[3] = InvObj(2, 100)
-            player.inv[4] = InvObj(3, 1)
-            player.inv[10] = InvObj(4, 1)
-            player.inv[27] = InvObj(5, 1)
+            player.inv.set(0, InvObj(1, 1))
+            player.inv.set(3, InvObj(2, 100))
+            player.inv.set(4, InvObj(3, 1))
+            player.inv.set(10, InvObj(4, 1))
+            player.inv.set(27, InvObj(5, 1))
 
             check(bank.isEmpty())
 
@@ -464,11 +465,11 @@ class BankInvScriptTest {
     fun GameTestState.`deposit full inv`() =
         runBankTest {
             val bank = openBank(player)
-            player.inv[0] = InvObj(1, 1)
-            player.inv[3] = InvObj(2, 100)
-            player.inv[4] = InvObj(3, 1)
-            player.inv[10] = InvObj(4, 1)
-            player.inv[27] = InvObj(5, 1)
+            player.inv.set(0, InvObj(1, 1))
+            player.inv.set(3, InvObj(2, 100))
+            player.inv.set(4, InvObj(3, 1))
+            player.inv.set(10, InvObj(4, 1))
+            player.inv.set(27, InvObj(5, 1))
 
             check(bank.isEmpty())
 
@@ -483,9 +484,9 @@ class BankInvScriptTest {
     fun GameTestState.`deposit full worn`() =
         runBankTest {
             val bank = openBank(player)
-            player.worn[3] = InvObj(1, 1)
-            player.worn[12] = InvObj(2, 100)
-            player.worn[1] = InvObj(3, 1)
+            player.worn.set(3, InvObj(1, 1))
+            player.worn.set(12, InvObj(2, 100))
+            player.worn.set(1, InvObj(3, 1))
 
             check(bank.isEmpty())
 
@@ -503,7 +504,7 @@ class BankInvScriptTest {
             checkNotNull(unbankable) { "Could not find an ItemServerType with `no_bank` param." }
 
             val bank = openBank(player)
-            player.inv[3] = InvObj(unbankable, 1)
+            player.inv.set(3, InvObj(unbankable, 1))
 
             check(bank.isEmpty())
 
@@ -522,11 +523,11 @@ class BankInvScriptTest {
             checkNotNull(unbankable) { "Could not find an ItemServerType with `no_bank` param." }
 
             val bank = openBank(player)
-            player.inv[0] = InvObj(1, 1)
-            player.inv[3] = InvObj(unbankable, 1)
-            player.inv[4] = InvObj(3, 1)
-            player.inv[10] = InvObj(4, 1)
-            player.inv[27] = InvObj(5, 1)
+            player.inv.set(0, InvObj(1, 1))
+            player.inv.set(3, InvObj(unbankable, 1))
+            player.inv.set(4, InvObj(3, 1))
+            player.inv.set(10, InvObj(4, 1))
+            player.inv.set(27, InvObj(5, 1))
 
             check(bank.isEmpty())
 
@@ -542,11 +543,11 @@ class BankInvScriptTest {
     fun GameTestState.`deposit into focused tab`() =
         runBankTest {
             val bank = openBank(player)
-            player.inv[0] = InvObj(1, 1)
-            player.inv[3] = InvObj(2, 100)
-            player.inv[4] = InvObj(3, 1)
-            player.inv[10] = InvObj(4, 1)
-            player.inv[27] = InvObj(5, 1)
+            player.inv.set(0, InvObj(1, 1))
+            player.inv.set(3, InvObj(2, 100))
+            player.inv.set(4, InvObj(3, 1))
+            player.inv.set(10, InvObj(4, 1))
+            player.inv.set(27, InvObj(5, 1))
 
             check(bank.isEmpty())
 
@@ -599,9 +600,9 @@ class BankInvScriptTest {
         runBankTest {
             openBank(player)
 
-            player.inv[0] = InvObj(1, 1)
-            player.inv[3] = InvObj(2, 5)
-            player.inv[6] = InvObj(3, 1)
+            player.inv.set(0, InvObj(1, 1))
+            player.inv.set(3, InvObj(2, 5))
+            player.inv.set(6, InvObj(3, 1))
 
             player.ifButtonD(ServerCacheManager.fromComponent("component.bankside:items"), fromComsub = 0, intoComsub = 3)
 
@@ -643,7 +644,7 @@ class BankInvScriptTest {
             val tab3 = listOf(InvObj(11, 1), null, null, null, InvObj(12, 1), null, InvObj(13, 1))
 
             val combined = (tab1 + tab2 + tab3).toTypedArray()
-            combined.copyInto(bank.objs)
+            combined.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.bankTabSize2 = tab2.size
             player.bankTabSize3 = tab3.size
@@ -718,7 +719,7 @@ class BankInvScriptTest {
             val tab3 = listOf(InvObj(11, 1), null, null, null, InvObj(12, 1), null, InvObj(13, 1))
 
             val combined = (tab1 + tab2 + tab3).toTypedArray()
-            combined.copyInto(bank.objs)
+            combined.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.bankTabSize2 = tab2.size
             player.bankTabSize3 = tab3.size
@@ -800,7 +801,7 @@ class BankInvScriptTest {
             val tab3 = listOf(InvObj(11, 1), null, null, null, InvObj(12, 1), null, InvObj(13, 1))
 
             val combined = (tab1 + tab2 + tab3).toTypedArray()
-            combined.copyInto(bank.objs)
+            combined.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.bankTabSize2 = tab2.size
             player.bankTabSize3 = tab3.size
@@ -855,7 +856,7 @@ class BankInvScriptTest {
             val tab3 = listOf(InvObj(11, 1), null, null, null, InvObj(12, 1), null, InvObj(13, 1))
 
             val combined = (tab1 + tab2 + tab3).toTypedArray()
-            combined.copyInto(bank.objs)
+            combined.forEachIndexed { slot, obj -> bank.set(slot, obj) }
             player.bankTabSize1 = tab1.size
             player.bankTabSize2 = tab2.size
             player.bankTabSize3 = tab3.size
@@ -919,17 +920,17 @@ class BankInvScriptTest {
             val bank = openBank(player)
             check(bank.isEmpty())
 
-            bank[0] = InvObj(1, 1)
-            bank[1] = null
-            bank[2] = InvObj(3, 1)
-            bank[3] = null
-            bank[4] = InvObj(5, 1)
-            bank[5] = InvObj(6, 1)
-            bank[6] = null
-            bank[7] = InvObj(8, 1)
-            bank[8] = null
-            bank[9] = null
-            bank[10] = InvObj(11, 1)
+            bank.set(0, InvObj(1, 1))
+            bank.set(1, null)
+            bank.set(2, InvObj(3, 1))
+            bank.set(3, null)
+            bank.set(4, InvObj(5, 1))
+            bank.set(5, InvObj(6, 1))
+            bank.set(6, null)
+            bank.set(7, InvObj(8, 1))
+            bank.set(8, null)
+            bank.set(9, null)
+            bank.set(10, InvObj(11, 1))
 
             player.bankTabSize1 = 5
             player.bankTabSize2 = 5
@@ -958,11 +959,11 @@ class BankInvScriptTest {
     ) =
         state.runBankTest {
             val bank = openBank(player)
-            bank[0] = InvObj("obj.coins", 10)
-            bank[1] = InvObj("obj.arceuus_corpse_bear", 4)
+            bank.set(0, InvObj("obj.coins", 10))
+            bank.set(1, InvObj("obj.arceuus_corpse_bear", 4))
             player.bankTabSizeMain = 2
-            player.inv[0] = InvObj("obj.arceuus_corpse_bear_initial")
-            player.inv[1] = InvObj("obj.arceuus_corpse_bear")
+            player.inv.set(0, InvObj("obj.arceuus_corpse_bear_initial"))
+            player.inv.set(1, InvObj("obj.arceuus_corpse_bear"))
 
             if (all) {
                 player.ifButton(ServerCacheManager.fromComponent("component.bankmain:depositinv"))

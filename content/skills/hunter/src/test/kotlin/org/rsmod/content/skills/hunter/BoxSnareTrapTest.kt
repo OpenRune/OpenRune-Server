@@ -19,6 +19,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -38,6 +39,7 @@ class BoxSnareTrapTest {
             mockk(relaxed = true),
             f.random,
             MapClock(100),
+            mockk(relaxed = true),
             mockk(relaxed = true),
             HunterTrapLimits(),
             places,
@@ -94,7 +96,7 @@ class BoxSnareTrapTest {
     @Test
     fun `a stack at the maximum keeps the trap`() {
         place(HunterTrapScript.TrapState.Full)
-        f.player.inv[0] = InvObj(chosen.loot.first().obj, Int.MAX_VALUE)
+        f.player.inv.set(0, InvObj(chosen.loot.first().obj, Int.MAX_VALUE))
         f.fill()
         f.run(script, "check", tile)
         assertEquals(Int.MAX_VALUE.toLong(), f.total(chosen.loot.first().obj))
@@ -142,7 +144,7 @@ class BoxSnareTrapTest {
     @Test
     fun `a trap stack at the maximum keeps the set trap`() {
         place(HunterTrapScript.TrapState.Set)
-        f.player.inv[0] = InvObj(kind.item, Int.MAX_VALUE)
+        f.player.inv.set(0, InvObj(kind.item, Int.MAX_VALUE))
         f.fill()
         f.run(script, "dismantle", tile)
         assertEquals(Int.MAX_VALUE.toLong(), f.total(kind.item))
@@ -154,8 +156,8 @@ class BoxSnareTrapTest {
     private fun layer() {
         f.player.statMap.setBaseLevel("stat.hunter", 99)
         f.player.statMap.setCurrentLevel("stat.hunter", 99)
-        f.player.inv[0] = InvObj(snare.item, 1)
-        f.player.inv[1] = InvObj(snare.item, 1)
+        f.player.inv.set(0, InvObj(snare.item, 1))
+        f.player.inv.set(1, InvObj(snare.item, 1))
     }
 
     @Test
@@ -172,7 +174,7 @@ class BoxSnareTrapTest {
     fun `a magic box laid where the player's own boxes lie sets one and leaves the rest`() {
         layer()
         val box = f.field<List<HunterTrapScript.TrapKind>>(script, "kinds").single { it.consumed }
-        f.player.inv[0] = InvObj(box.item, 3)
+        f.player.inv.set(0, InvObj(box.item, 3))
         objRepo.add(box.item, f.player.coords, 100, f.player, 2)
         f.run(script, "lay", box, null)
         assertEquals(2L, f.total(box.item))
@@ -193,8 +195,8 @@ class BoxSnareTrapTest {
     @Test
     fun `a trap laid within 4 ticks of the last one stands at the 4th, any later one takes 3`() {
         layer()
-        f.player.inv[0] = InvObj(snare.item, 5)
-        f.player.inv[1] = null
+        f.player.inv.set(0, InvObj(snare.item, 5))
+        f.player.inv.set(1, null)
         val started = listOf(100, 105, 110, 115, 120)
         val stood =
             started.mapIndexed { i, tick ->
@@ -224,8 +226,8 @@ class BoxSnareTrapTest {
     @Test
     fun `a full trap reset is checked once and laid once, 3 ticks after the check`() {
         layer()
-        f.player.inv[0] = null
-        f.player.inv[1] = null
+        f.player.inv.set(0, null)
+        f.player.inv.set(1, null)
         f.player.coords = tile
         place(HunterTrapScript.TrapState.Full)
         f.run(script, "reset", tile)

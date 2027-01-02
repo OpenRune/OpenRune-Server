@@ -2,6 +2,7 @@ package org.rsmod.content.minigames.gauntlet
 
 import kotlin.math.max
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.content.skills.Material
 import org.rsmod.content.skills.SkillMultiConfig
 import org.rsmod.content.skills.SkillMultiEntry
@@ -65,7 +66,9 @@ private fun ProtectedAccess.craftOne(recipe: GauntletRecipe): String? {
     }
     player.addGauntletPoints(GauntletPoints.forCraft(recipe.product))
     if (recipe.xp > 0) {
+        TrainingXpSource.note(player, "gauntlet:singing")
         statAdvance("stat.crafting", recipe.xp.toDouble())
+        TrainingXpSource.note(player, "gauntlet:singing")
         statAdvance("stat.smithing", recipe.xp.toDouble())
     }
     return null

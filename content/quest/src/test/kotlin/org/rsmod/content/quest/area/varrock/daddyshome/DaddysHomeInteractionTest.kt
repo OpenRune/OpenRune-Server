@@ -52,6 +52,7 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -227,7 +228,7 @@ class DaddysHomeInteractionTest {
         val mixed = Fixture(DaddysHomeQuest.BUILDING)
         mixed.setAll(Furniture.CLEARED)
         mixed.give("obj.daddyshome_waxwood_plank" to 1)
-        mixed.player.invMap.getOrPut("inv.bank")[0] = InvObj("obj.daddyshome_waxwood_logs", 1)
+        mixed.player.invMap.getOrPut("inv.bank").set(0, InvObj("obj.daddyshome_waxwood_logs", 1))
         mixed.crates()
         assertEquals(1, mixed.player.inv.count("obj.daddyshome_waxwood_logs"))
         mixed.crates()
@@ -239,7 +240,7 @@ class DaddysHomeInteractionTest {
     fun `a full inventory does not lose the logs`() {
         val f = Fixture(DaddysHomeQuest.BUILDING)
         f.setAll(Furniture.CLEARED)
-        for (slot in 0 until 28) f.player.inv[slot] = InvObj("obj.bronze_dagger", 1)
+        for (slot in 0 until 28) f.player.inv.set(slot, InvObj("obj.bronze_dagger", 1))
         f.crates()
         assertEquals(0, f.player.inv.count("obj.daddyshome_waxwood_logs"))
         assertTrue(f.output().contains("enough inventory space"), f.output())
@@ -319,7 +320,7 @@ class DaddysHomeInteractionTest {
         val f = Fixture(DaddysHomeQuest.BUILT)
         f.setAll(Furniture.BUILT)
         VarPlayerIntMapSetter.set(f.player, "varbit.poh_house_location", 1)
-        for (slot in 0 until 28) f.player.inv[slot] = InvObj("obj.bronze_dagger", 1)
+        for (slot in 0 until 28) f.player.inv.set(slot, InvObj("obj.bronze_dagger", 1))
         f.talkMarlo()
         f.finish(listOf(1))
         assertEquals(DaddysHomeQuest.COMPLETE, f.stage())
@@ -384,8 +385,8 @@ class DaddysHomeInteractionTest {
     @Test
     fun `a crate is kept when there is no room to open it`() {
         val f = Fixture(DaddysHomeQuest.COMPLETE)
-        for (slot in 0 until 28) f.player.inv[slot] = InvObj("obj.bronze_dagger", 1)
-        f.player.inv[0] = InvObj(DaddysHomeQuest.CRATE, 1)
+        for (slot in 0 until 28) f.player.inv.set(slot, InvObj("obj.bronze_dagger", 1))
+        f.player.inv.set(0, InvObj(DaddysHomeQuest.CRATE, 1))
         f.openCrate(0)
         assertEquals(1, f.player.inv.count(DaddysHomeQuest.CRATE))
         assertEquals(0, f.player.inv.count("obj.cert_woodplank"))
@@ -396,7 +397,7 @@ class DaddysHomeInteractionTest {
     fun `a crate is kept when a stack in the inventory would overflow`() {
         val f = Fixture(DaddysHomeQuest.COMPLETE)
         f.give(DaddysHomeQuest.CRATE to 1)
-        f.player.inv[1] = InvObj("obj.cert_woodplank", Int.MAX_VALUE)
+        f.player.inv.set(1, InvObj("obj.cert_woodplank", Int.MAX_VALUE))
         val before = f.totals()
         f.openCrate(0)
         assertEquals(before, f.totals())
@@ -504,7 +505,7 @@ class DaddysHomeInteractionTest {
                 val stacks = if (type.stackable) listOf(count) else List(count) { 1 }
                 for (amount in stacks) {
                     val slot = (0 until 28).first { player.inv[it] == null }
-                    player.inv[slot] = InvObj(obj, amount)
+                    player.inv.set(slot, InvObj(obj, amount))
                 }
             }
         }

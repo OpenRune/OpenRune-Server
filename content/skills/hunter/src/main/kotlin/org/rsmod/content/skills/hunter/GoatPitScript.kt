@@ -18,6 +18,7 @@ import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.righthand
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
@@ -63,6 +64,7 @@ constructor(
     private val npcRepo: NpcRepository,
     private val lootTracker: HunterLootTracker,
     private val collision: CollisionFlagMap,
+    private val rumours: HunterRumours,
     private val pets: PetRewards,
     private val spells: MagicSpellRegistry,
     private val runes: MagicRuneManager,
@@ -284,7 +286,9 @@ constructor(
                 return
             }
             lootTracker.track(player, RULES.lootSource, listOf(loot to 1))
+            noteHunterXp(loot)
             statAdvance(HUNTER, harvestXp(statBase(HUNTER)).toDouble())
+            rumours.onCatch(player, GOAT)
             // UNVERIFIED: the pet is rolled for each goat cleared (guess; the wiki has the rate alone)
             pets.rollSkillingPet(player, PET, HUNTER, PET_BASE)
             player.setInPit(vars[IN_PIT] - 1)
@@ -332,6 +336,7 @@ constructor(
         val proj = worldRepo.projAnim(player, goat, travel, TELEGRAB_PROJANIM)
         worldRepo.spotanimMap(impact, goat.coords, TELEGRAB_IMPACT_HEIGHT, proj.endTime)
         worldRepo.soundArea(goat.coords, TelekineticGrab.IMPACT_SOUND, delay = proj.endTime, radius = TelekineticGrab.IMPACT_SOUND_RADIUS)
+        TrainingXpSource.note(player, "spell:${spell.obj.internalName}")
         statAdvance(MAGIC, spell.castXp)
         // UNVERIFIED: the player may cast again once the spell lands (guess; the wiki has 3 ticks as its casting speed)
         delay(maxOf(1, proj.durations.serverDelay))
@@ -351,6 +356,7 @@ constructor(
         spotanim(DarkLure.CAST_SPOTANIM)
         val travel = SpotanimType(DarkLure.TRAVEL_SPOTANIM.asRSCM(RSCMType.SPOTANIM))
         val proj = worldRepo.projAnim(player, goat, travel, DarkLure.PROJANIM)
+        TrainingXpSource.note(player, "spell:${spell.obj.internalName}")
         statAdvance(MAGIC, spell.castXp)
         startDarkLureCooldown()
         delay(maxOf(1, proj.durations.serverDelay))
@@ -406,6 +412,7 @@ constructor(
         npcRepo.despawn(goat, GOAT_RESPAWN_TICKS)
         player.setInPit(player.vars[IN_PIT] + 1)
         VarPlayerIntMapSetter.set(player, TRAPPED, 1)
+        player.noteHunterXp(goat.visType.gameval)
         player.statAdvance(HUNTER, fall.xp)
         if (player.vars[STATE] == FULL) player.mes("The pit is now filled with goats.", ChatType.Spam)
     }

@@ -19,6 +19,7 @@ import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class ArceuusLibraryTest {
@@ -78,7 +79,7 @@ class ArceuusLibraryTest {
     fun GameTestState.`a full inventory gets no book`() =
         runLibraryTest { library ->
             library.bookcases.arrange(order = 1, start = 11)
-            for (slot in player.inv.indices) player.inv[slot] = InvObj("obj.bronze_dagger")
+            for (slot in player.inv.indices) player.inv.set(slot, InvObj("obj.bronze_dagger"))
             search(CoordGrid(1615, 3788, 0))
 
             assertEquals(28, player.inv.count("obj.bronze_dagger"))
@@ -91,8 +92,8 @@ class ArceuusLibraryTest {
             talk(sam, 2, 1)
             val request = checkNotNull(player.openRequest)
             val book = it.books.byId(request).bookGameval
-            player.inv[4] = InvObj(book)
-            player.inv[7] = InvObj(book)
+            player.inv.set(4, InvObj(book))
+            player.inv.set(7, InvObj(book))
 
             talk(npc("npc.arceuus_library_customer_2"))
             assertEquals(request, player.openRequest)
@@ -111,8 +112,8 @@ class ArceuusLibraryTest {
             help(villia)
             val book = it.books.byId(checkNotNull(player.openRequest)).bookGameval
             val other = if (book == TWILL) KILLING else TWILL
-            player.inv[0] = InvObj(other)
-            player.inv[1] = InvObj(book)
+            player.inv.set(0, InvObj(other))
+            player.inv.set(1, InvObj(book))
 
             use(slot = 0, villia)
             use(slot = 1, npc("npc.arceuus_library_customer_3"))
@@ -130,8 +131,8 @@ class ArceuusLibraryTest {
         runLibraryTest {
             player.setBaseLevel("stat.magic", 64)
             player.setBaseLevel("stat.runecrafting", 51)
-            player.inv[0] = InvObj(REWARD, 1)
-            player.inv[1] = InvObj(REWARD, 1)
+            player.inv.set(0, InvObj(REWARD, 1))
+            player.inv.set(1, InvObj(REWARD, 1))
             val magic = player.statMap.getFineXP("stat.magic")
             val runecrafting = player.statMap.getFineXP("stat.runecrafting")
 
@@ -149,9 +150,9 @@ class ArceuusLibraryTest {
     @Test
     fun GameTestState.`a dropped book vanishes and leaves the others alone`() =
         runLibraryTest {
-            player.inv[0] = InvObj(TWILL)
-            player.inv[5] = InvObj(TWILL)
-            player.inv[6] = InvObj(KILLING)
+            player.inv.set(0, InvObj(TWILL))
+            player.inv.set(5, InvObj(TWILL))
+            player.inv.set(6, InvObj(KILLING))
             val book = checkNotNull(player.inv[5])
             player.withProtectedAccess {
                 check(eventBus.publish(this, HeldObjEvents.Op5(5, book, item(book), player.inv)))

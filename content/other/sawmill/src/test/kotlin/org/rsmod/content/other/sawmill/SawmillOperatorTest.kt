@@ -42,6 +42,7 @@ import org.rsmod.game.inv.isType
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -178,7 +179,7 @@ class SawmillOperatorTest {
     @Test
     fun `paying with the last coins in a full inventory still works`() {
         val f = Fixture(coins = 250, "obj.oak_logs" to 1)
-        for (slot in 0 until 28) if (f.player.inv[slot] == null) f.player.inv[slot] = InvObj("obj.bronze_dagger", 1)
+        for (slot in 0 until 28) if (f.player.inv[slot] == null) f.player.inv.set(slot, InvObj("obj.bronze_dagger", 1))
         f.buyPlank(SawmillOperators.lumberYard)
         f.finish(plank = plank("oak") to 1)
         assertEquals(1, f.player.inv.count("obj.plank_oak"))
@@ -216,7 +217,7 @@ class SawmillOperatorTest {
     fun `logs dropped while the quantity menu is open are neither converted nor charged`() {
         val f = Fixture(coins = 1_000, "obj.oak_logs" to 3, PlankSack.SACK to 1)
         f.buyPlank(SawmillOperators.lumberYard)
-        for (slot in f.player.inv.indices) if (f.player.inv[slot].isType("obj.oak_logs")) f.player.inv[slot] = null
+        for (slot in f.player.inv.indices) if (f.player.inv[slot].isType("obj.oak_logs")) f.player.inv.set(slot, null)
         f.finish(plank = plank("oak") to 3)
         assertEquals(0, f.player.inv.physicalCount("obj.plank_oak"))
         assertEquals(1_000, f.player.inv.count("obj.coins"))
@@ -293,7 +294,7 @@ class SawmillOperatorTest {
                 val stacks = if (type.stackable) listOf(count) else List(count) { 1 }
                 for (amount in stacks) {
                     val slot = player.inv.indices.first { player.inv[it] == null }
-                    player.inv[slot] = InvObj(obj, amount)
+                    player.inv.set(slot, InvObj(obj, amount))
                 }
             }
         }

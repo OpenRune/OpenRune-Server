@@ -14,6 +14,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.player.events.AttackKind
 import org.rsmod.api.player.events.PlayerAttackEvents
+import org.rsmod.api.player.events.attackRecord
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -64,6 +65,19 @@ class AttackDelayTest {
         f.attack(baseCycles = 5)
 
         assertEquals(3, f.delay())
+    }
+
+    @Test
+    fun `a fixed delay holds when the weapon sets its own delay later`() {
+        val f = Fixture()
+        f.onPrepare { fixedCycles = 2 }
+
+        f.manager.beginAttack(f.player, f.npc, AttackKind.Staff, null)
+        f.manager.setNextAttackDelay(f.player, 4)
+        f.manager.setNextAttackDelay(f.player, 5)
+
+        assertEquals(2, f.delay())
+        assertEquals(2, f.player.attackRecord?.cycles)
     }
 
     @Test

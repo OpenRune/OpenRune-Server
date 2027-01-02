@@ -20,5 +20,6 @@ public enum class CombatRangedAttributes {
     TwistedBow,
     EclipseAtlatl,
     RatBoneWeapon,
+    OgreBow,
     CorpBaneWeapon,
 }

@@ -32,6 +32,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -166,17 +167,17 @@ class CraftingTransactionTest {
         fun count(obj: String): Int = player.inv.count(obj)
 
         fun give(obj: String, count: Int = 1) {
-            repeat(count) { player.inv[player.inv.indices.first { player.inv[it] == null }] = InvObj(obj) }
+            repeat(count) { player.inv.set(player.inv.indices.first { player.inv[it] == null }, InvObj(obj)) }
         }
 
         fun remove(obj: String) {
-            player.inv[player.inv.indices.first { player.inv[it]?.id == obj.asRSCM() }] = null
+            player.inv.set(player.inv.indices.first { player.inv[it]?.id == obj.asRSCM() }, null)
         }
 
         /** Fills every slot with a spade, then places [except] items in the first slots. */
         fun fill(except: List<String>) {
-            for (slot in player.inv.indices) player.inv[slot] = InvObj(SPADE)
-            except.forEachIndexed { slot, obj -> player.inv[slot] = InvObj(obj) }
+            for (slot in player.inv.indices) player.inv.set(slot, InvObj(SPADE))
+            except.forEachIndexed { slot, obj -> player.inv.set(slot, InvObj(obj))}
         }
 
         fun snapshot(): List<Pair<Int, Int>> =

@@ -66,6 +66,7 @@ import org.rsmod.game.region.RegionListWorldEntity
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -88,7 +89,7 @@ class GertrudesCatInteractionTest {
 
     @Test fun `the boys take the fee and advance the quest in one step`() {
         val f = Fixture(1)
-        f.player.inv[0] = InvObj(Coins, 150)
+        f.player.inv.set(0, InvObj(Coins, 150))
         f.talkToKid("npc.shilop")
         f.stepUntil { f.player.inv.count(Coins) != 150 }
         assertEquals(2, f.stage())
@@ -100,7 +101,7 @@ class GertrudesCatInteractionTest {
 
     @Test fun `short of coins the quest does not advance`() {
         val f = Fixture(1)
-        f.player.inv[0] = InvObj(Coins, 99)
+        f.player.inv.set(0, InvObj(Coins, 99))
         f.talkToKid("npc.wilough")
         f.finish(listOf(2, 2))
         assertEquals(1, f.stage())
@@ -110,7 +111,7 @@ class GertrudesCatInteractionTest {
     @Test fun `refusing to pay or threatening the boy costs nothing`() {
         for (options in listOf(listOf(2, 1), listOf(1), listOf(3))) {
             val f = Fixture(1)
-            f.player.inv[0] = InvObj(Coins, 100)
+            f.player.inv.set(0, InvObj(Coins, 100))
             f.talkToKid("npc.shilop")
             f.finish(options)
             assertEquals(1, f.stage(), "options $options")
@@ -177,8 +178,8 @@ class GertrudesCatInteractionTest {
 
     @Test fun `doogle leaves season a raw sardine`() {
         val f = Fixture(0)
-        f.player.inv[1] = InvObj(DoogleLeaves, 1)
-        f.player.inv[0] = InvObj(RawSardine, 1)
+        f.player.inv.set(1, InvObj(DoogleLeaves, 1))
+        f.player.inv.set(0, InvObj(RawSardine, 1))
         f.useItemOnItem(RawSardine, DoogleLeaves)
         assertEquals(0, f.player.inv.count(RawSardine))
         assertEquals(0, f.player.inv.count(DoogleLeaves))
@@ -193,7 +194,7 @@ class GertrudesCatInteractionTest {
             val found = f.player.inv.count(FluffsKitten)
             assertEquals(if (index == 3) 1 else 0, found, "crate $index")
             if (index == 3) {
-                f.player.inv[f.slotOf(FluffsKitten)] = null
+                f.player.inv.set(f.slotOf(FluffsKitten), null)
             }
         }
         f.searchCrate(3)
@@ -217,7 +218,7 @@ class GertrudesCatInteractionTest {
         f.fillInventory()
         f.searchCrate(0)
         assertEquals(0, f.player.inv.count(FluffsKitten))
-        f.player.inv[27] = null
+        f.player.inv.set(27, null)
         f.searchCrate(0)
         assertEquals(1, f.player.inv.count(FluffsKitten))
     }
@@ -269,7 +270,7 @@ class GertrudesCatInteractionTest {
         assertEquals(1, f.kittens())
 
         f.removeKittens()
-        f.player.inv[27] = InvObj(Coins, 100)
+        f.player.inv.set(27, InvObj(Coins, 100))
         f.talkToGertrude()
         f.finish(listOf(1))
         assertEquals(1, f.kittens())
@@ -280,19 +281,19 @@ class GertrudesCatInteractionTest {
 
     @Test fun `the Kitten option sells one kitten after the quest only`() {
         val f = Fixture(6)
-        f.player.inv[0] = InvObj(Coins, 100)
+        f.player.inv.set(0, InvObj(Coins, 100))
         f.quickBuyKitten()
         f.finish()
         assertEquals(1, f.kittens())
         assertEquals(0, f.player.inv.count(Coins))
-        f.player.inv[1] = InvObj(Coins, 100)
+        f.player.inv.set(1, InvObj(Coins, 100))
         f.quickBuyKitten()
         f.finish()
         assertEquals(1, f.kittens())
         assertEquals(100, f.player.inv.count(Coins))
 
         val early = Fixture(3)
-        early.player.inv[0] = InvObj(Coins, 100)
+        early.player.inv.set(0, InvObj(Coins, 100))
         early.quickBuyKitten()
         early.finish()
         assertEquals(0, early.kittens())
@@ -301,8 +302,8 @@ class GertrudesCatInteractionTest {
 
     @Test fun `owning a kitten blocks buying another one after the quest`() {
         val f = Fixture(6)
-        f.player.inv[0] = InvObj(Cats.objsOf(CatStage.Kitten).first(), 1)
-        f.player.inv[1] = InvObj(Coins, 100)
+        f.player.inv.set(0, InvObj(Cats.objsOf(CatStage.Kitten).first(), 1))
+        f.player.inv.set(1, InvObj(Coins, 100))
         f.talkToGertrude()
         f.finish(listOf(1))
         assertEquals(1, f.kittens())
@@ -311,10 +312,10 @@ class GertrudesCatInteractionTest {
 
     @Test fun `the full quest plays through from start to finish`() {
         val f = Fixture(0)
-        f.player.inv[0] = InvObj(Coins, 100)
-        f.player.inv[1] = InvObj(BucketOfMilk, 1)
-        f.player.inv[2] = InvObj(RawSardine, 1)
-        f.player.inv[3] = InvObj(DoogleLeaves, 1)
+        f.player.inv.set(0, InvObj(Coins, 100))
+        f.player.inv.set(1, InvObj(BucketOfMilk, 1))
+        f.player.inv.set(2, InvObj(RawSardine, 1))
+        f.player.inv.set(3, InvObj(DoogleLeaves, 1))
 
         f.talkToGertrude()
         f.finish(listOf(1))
@@ -429,11 +430,11 @@ class GertrudesCatInteractionTest {
         fun journal(): String = quest.questLog(access())
 
         fun give(obj: String, slot: Int = 0) {
-            player.inv[slot] = InvObj(obj, 1)
+            player.inv.set(slot, InvObj(obj, 1))
         }
 
         fun fillInventory() {
-            for (slot in 0 until 28) player.inv[slot] = InvObj("obj.bronze_dagger", 1)
+            for (slot in 0 until 28) player.inv.set(slot, InvObj("obj.bronze_dagger", 1))
         }
 
         fun slotOf(obj: String): Int =
@@ -444,7 +445,7 @@ class GertrudesCatInteractionTest {
         fun removeKittens() {
             for (slot in 0 until 28) {
                 val obj = player.inv[slot] ?: continue
-                if (Cats.forObj(obj.id)?.stage === CatStage.Kitten) player.inv[slot] = null
+                if (Cats.forObj(obj.id)?.stage === CatStage.Kitten) player.inv.set(slot, null)
             }
         }
 

@@ -19,6 +19,7 @@ import org.rsmod.game.type.cert
 import org.rsmod.game.type.uncert
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 // TODO(content): [system:bottomless_milk] using a charge for churns and the remaining quests.
 class BottomlessMilkBucket @Inject constructor(private val charges: ObjChargeManager) :
@@ -124,7 +125,7 @@ class BottomlessMilkBucket @Inject constructor(private val charges: ObjChargeMan
             return
         }
         if (uses == 0) {
-            inv[slot] = MilkSources.withType(checkNotNull(inv[slot]), type)
+            inv.set(slot, MilkSources.withType(checkNotNull(inv[slot]), type))
         }
         if (note != null && inv.count(BUCKET_NOTE) > 0 && (preferred == note || fromOther > 0)) {
             // UNVERIFIED: the wording for milks other than regular milk.

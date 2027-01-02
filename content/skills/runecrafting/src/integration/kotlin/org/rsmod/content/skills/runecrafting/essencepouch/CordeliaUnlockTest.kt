@@ -7,6 +7,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 class CordeliaUnlockTest {
     @Test
@@ -15,8 +16,8 @@ class CordeliaUnlockTest {
             player.placeAt(TEMPLE)
             val type = checkNotNull(ServerCacheManager.getNpc("npc.gotr_cordelia_1op"))
             val cordelia = spawnNpc(TEMPLE.translateX(1), type)
-            player.inv[0] = InvObj("obj.abyssal_pearl", 30)
-            player.inv[1] = InvObj("obj.rcu_pouch_large_degrade")
+            player.inv.set(0, InvObj("obj.abyssal_pearl", 30))
+            player.inv.set(1, InvObj("obj.rcu_pouch_large_degrade"))
             player.opNpc1(cordelia)
             advance(2)
             resume("component.chat_right:continue")

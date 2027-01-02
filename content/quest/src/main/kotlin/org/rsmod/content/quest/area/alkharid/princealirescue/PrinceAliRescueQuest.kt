@@ -3,6 +3,7 @@ package org.rsmod.content.quest.area.alkharid.princealirescue
 import jakarta.inject.Inject
 import org.rsmod.api.player.hook.FurnaceSmeltHook
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocCategoryU
@@ -83,6 +84,7 @@ class PrinceAliRescueQuest @Inject constructor() :
         }
         invAdd(inv, KEY)
         player.keyObtained = true
+        TrainingXpSource.note(player, "quest:prince_ali_rescue")
         statAdvance("stat.crafting", KEY_CRAFTING_XP)
     }
 

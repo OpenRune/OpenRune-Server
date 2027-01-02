@@ -28,6 +28,7 @@ import org.rsmod.game.map.LocZoneStorage
 import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -60,7 +61,7 @@ class RabbitSnareScriptTest {
     private fun flush(hole: LocInfo) {
         f.player.statMap.setBaseLevel("stat.hunter", 99)
         f.player.statMap.setCurrentLevel("stat.hunter", 99)
-        f.player.inv[0] = InvObj("obj.hunting_ferret", 1)
+        f.player.inv.set(0, InvObj("obj.hunting_ferret", 1))
         f.call(script, "flush", BoundLocInfo(hole, 1, 1, 0))
     }
 

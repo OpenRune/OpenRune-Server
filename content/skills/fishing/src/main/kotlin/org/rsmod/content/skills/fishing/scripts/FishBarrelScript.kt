@@ -57,16 +57,15 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
             player.mes("The fish barrel is empty.")
             return
         }
-        val iterator = store.entries.iterator()
         var full = false
-        while (iterator.hasNext()) {
-            val entry = iterator.next()
-            val type = checkNotNull(ServerCacheManager.getItem(entry.key))
-            val added = player.bankAdd(type, entry.value)
-            if (added >= entry.value) {
-                iterator.remove()
-            } else {
-                entry.setValue(entry.value - added)
+        for (name in store.keys.toList()) {
+            val stored = store[name] ?: continue
+            val type = checkNotNull(ServerCacheManager.getItem(name))
+            val added = player.bankAdd(type, stored)
+            if (added > 0) {
+                FishBarrel.withdraw(player, name, added)
+            }
+            if (added < stored) {
                 full = true
             }
         }
@@ -87,7 +86,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
         }
     }
 
-    private fun MutableMap<String, Int>.total(): Int = values.sum()
+    private fun Map<String, Int>.total(): Int = values.sum()
 
     private fun ProtectedAccess.fill() {
         val store = FishBarrel.contents(player)
@@ -104,7 +103,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
             val move = minOf(have, room)
             if (move <= 0) break
             invDel(inv, name, move)
-            store[name] = (store[name] ?: 0) + move
+            FishBarrel.deposit(player, name, move)
             filled = true
         }
         mes(if (filled) "You fill the fish barrel." else "You have no raw fish to store, or the barrel is full.")
@@ -116,15 +115,14 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
             mes("The fish barrel is empty.")
             return
         }
-        val iterator = store.entries.iterator()
-        while (iterator.hasNext()) {
-            val entry = iterator.next()
+        for (name in store.keys.toList()) {
+            val stored = store[name] ?: continue
             val added =
-                invAdd(inv, entry.key, entry.value, strict = false, ignoreVirtualStorage = true).completed()
-            if (added >= entry.value) {
-                iterator.remove()
-            } else {
-                entry.setValue(entry.value - added)
+                invAdd(inv, name, stored, strict = false, ignoreVirtualStorage = true).completed()
+            if (added > 0) {
+                FishBarrel.withdraw(player, name, added)
+            }
+            if (added < stored) {
                 mes("You don't have enough inventory space to empty the whole barrel.")
                 return
             }
@@ -163,7 +161,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
         }
         // Barrels share one store; it goes with the last barrel the player holds.
         if (ALL_BARRELS.none { it in inv || it in worn }) {
-            player.attr.remove(FishBarrel.CONTENTS)
+            FishBarrel.clear(player)
         }
     }
 

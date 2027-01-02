@@ -26,6 +26,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -59,7 +60,7 @@ class ImpDefenderTest {
 
     private fun steals(lost: Int): Boolean {
         roll = lost
-        f.player.inv[0] = InvObj(BABY, 1)
+        f.player.inv.set(0, InvObj(BABY, 1))
         script.defend(defender())
         return f.total(BABY) == 0L
     }
@@ -67,9 +68,9 @@ class ImpDefenderTest {
     @Test
     fun `a full pack loses the lowest impling for one empty jar and one impling`() {
         thieving(1)
-        f.player.inv[0] = InvObj(CRYSTAL, 1)
-        f.player.inv[1] = InvObj(GOURMET, 1)
-        f.player.inv[2] = InvObj(BABY, 2)
+        f.player.inv.set(0, InvObj(CRYSTAL, 1))
+        f.player.inv.set(1, InvObj(GOURMET, 1))
+        f.player.inv.set(2, InvObj(BABY, 2))
         f.fill()
         script.defend(defender())
         assertEquals(1L, f.total(BABY))
@@ -84,7 +85,7 @@ class ImpDefenderTest {
     @Test
     fun `two defenders in one tick free one impling once`() {
         thieving(1)
-        f.player.inv[0] = InvObj(BABY, 1)
+        f.player.inv.set(0, InvObj(BABY, 1))
         repeat(2) { script.defend(defender()) }
         land()
         assertEquals(0L, f.total(BABY))
@@ -96,7 +97,7 @@ class ImpDefenderTest {
     fun `a jar falls beside the others of a full tile`() {
         thieving(1)
         repeat(200) { objRepo.add(ImplingScript.IMPLING_JAR, tile, 100) }
-        f.player.inv[0] = InvObj(BABY, 1)
+        f.player.inv.set(0, InvObj(BABY, 1))
         script.defend(defender())
         land()
         assertEquals(201, jarsOnGround())
@@ -105,7 +106,7 @@ class ImpDefenderTest {
     @Test
     fun `a player gone before the jar lands leaves it and the impling`() {
         thieving(1)
-        f.player.inv[0] = InvObj(BABY, 1)
+        f.player.inv.set(0, InvObj(BABY, 1))
         script.defend(defender())
         f.player.slotId = -1
         land()
@@ -117,12 +118,12 @@ class ImpDefenderTest {
     @Test
     fun `a crystal impling is never freed and a defender stops after one theft`() {
         thieving(1)
-        f.player.inv[0] = InvObj(CRYSTAL, 1)
+        f.player.inv.set(0, InvObj(CRYSTAL, 1))
         val npc = defender()
         script.defend(npc)
         assertEquals(1L, f.total(CRYSTAL))
         verify(exactly = 0) { npc.aiTimer(any()) }
-        f.player.inv[1] = InvObj(BABY, 1)
+        f.player.inv.set(1, InvObj(BABY, 1))
         script.defend(npc)
         assertEquals(1L, f.total(CRYSTAL))
         assertEquals(0L, f.total(BABY))
@@ -137,7 +138,7 @@ class ImpDefenderTest {
         thieving(99)
         assertTrue(steals(231))
         assertTrue(!steals(230))
-        f.player.inv[1] = InvObj(ImpDefenderScript.REPELLENT, 1)
+        f.player.inv.set(1, InvObj(ImpDefenderScript.REPELLENT, 1))
         assertTrue(steals(251))
         assertTrue(!steals(250))
         thieving(1)

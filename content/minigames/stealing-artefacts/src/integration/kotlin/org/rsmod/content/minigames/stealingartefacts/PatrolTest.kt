@@ -15,6 +15,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.map.Direction
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class PatrolTest {
@@ -106,7 +107,7 @@ class PatrolTest {
         guard.resetMode()
         guard.facingDirection = Direction.West
         player.placeAt(POST.translate(x, z))
-        player.inv[0] = InvObj("obj.piscarilius_stolen_ring")
+        player.inv.set(0, InvObj("obj.piscarilius_stolen_ring"))
         player.artefactTask = ArtefactTask.DELIVER
     }
 
@@ -117,7 +118,7 @@ class PatrolTest {
             }
             allocZoneCollision(CoordGrid(1808, 3732))
             player.clearAllInvs()
-            player.inv[0] = InvObj("obj.piscarilius_stolen_ring")
+            player.inv.set(0, InvObj("obj.piscarilius_stolen_ring"))
             player.artefactTask = ArtefactTask.DELIVER
 
             body()

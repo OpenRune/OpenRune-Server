@@ -14,6 +14,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Isolated
 class SkillcapePurchaseTest {
@@ -27,8 +28,8 @@ class SkillcapePurchaseTest {
     private fun purchase(coins: Int, freeSlots: Int): List<Int> {
         val player = Player()
         val inv = Inventory("inv.inv", 28).also { it.owner = player }
-        inv[0] = InvObj("obj.coins", coins)
-        for (slot in 1 until 28 - freeSlots) inv[slot] = InvObj("obj.beer")
+        inv.set(0, InvObj("obj.coins", coins))
+        for (slot in 1 until 28 - freeSlots) inv.set(slot, InvObj("obj.beer"))
         buySkillcape(player, inv)
         return listOf("obj.skillcape_construction", "obj.skillcape_construction_hood", "obj.coins")
             .map(inv::count)

@@ -7,6 +7,7 @@ import java.util.IdentityHashMap
 import kotlin.math.abs
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.repo.loc.LocRepository
@@ -143,6 +144,7 @@ constructor(
             if (hunter !in springing) return@add
             hunter.set(TRAP_VARBITS[trap], 0)
             objRepo.add("obj.raw_lizard", run.trap, CATCH_LIFESPAN, hunter, reveal = CATCH_LIFESPAN)
+            TrainingXpSource.note(hunter, "hunter:moss_lizard")
             hunter.statAdvance("stat.hunter", neypotzliXp(hunter.statBase("stat.hunter"), CATCH_XP))
         }
     }
