@@ -135,7 +135,6 @@ private suspend fun Dialogue.checkOn(head: MountedHead) = with(head) {
     say(neutral, "Oh, it's moved away. I can see now.")
 }
 
-/** Walks along the wall, away from where the head looks. */
 private suspend fun Dialogue.stepAside(head: MountedHead) {
     val alongX = head.loc.angleId % 2 == 0
     // UNVERIFIED: to which side

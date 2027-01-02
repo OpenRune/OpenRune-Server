@@ -22,12 +22,10 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.type.getOrNull
 import org.rsmod.map.CoordGrid
 
-/** The window in which trophies are mounted and put on show. */
 @Singleton
 class TrophyMenu
 @Inject
 constructor(private val pohInstance: PohInstance, private val locRepo: LocRepository) {
-    /** Where the display stands whose window is open. */
     private var Player.openDisplay: Int by intVarp("varp.poh_trophy_display")
 
     private class Standing(
@@ -107,7 +105,6 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
         openTrophies(coords)
     }
 
-    /** Asks before a display with trophies to show is taken down. */
     suspend fun ProtectedAccess.confirmRemoval(coords: CoordGrid): Boolean {
         mesbox(
             "Rather than removing the display, you could view the Trophies menu to browse your " +
@@ -128,7 +125,6 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
         return choice2("Proceed", true, "Cancel", false)
     }
 
-    /** Whether the player takes the combat experience, or null when they change their mind. */
     private suspend fun ProtectedAccess.choosesCombatXp(trophy: ConstructionTrophyRow): Boolean? {
         objbox(
             trophy.furniture.first().modelObj.internalName,

@@ -8,17 +8,14 @@ import org.rsmod.api.table.construction.ConstructionTrophyRow
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 
-/** A display for heads or fish as it hangs in a house, with the trophy it shows, if any. */
 internal class TrophyDisplay(
     val mount: ConstructionTrophyMountRow,
     val tier: Int,
     val trophy: ConstructionTrophyRow?,
 )
 
-/** What an upgrade of a display costs, and what hangs there afterwards. */
 internal class TrophyUpgrade(val cost: FurnitureRow, val result: FurnitureRow)
 
-/** The trophies a player has mounted. They belong to the player and can be shown on any display. */
 internal object Trophies {
     private val trophies = ConstructionTrophyRow.all()
 
@@ -55,7 +52,6 @@ internal object Trophies {
     fun ofStuffed(obj: ItemServerType): ConstructionTrophyRow? =
         trophies.firstOrNull { trophy -> trophy.stuffed.any { it.id == obj.id } }
 
-    /** [trophy] on a display of [tier], or null when that display is too cheap for it. */
     fun onDisplay(trophy: ConstructionTrophyRow, tier: Int): FurnitureRow? =
         trophy.furniture.getOrNull(tier - trophy.lowestTier)
 
@@ -79,7 +75,6 @@ internal object Trophies {
     fun hasAny(player: Player, mount: ConstructionTrophyMountRow): Boolean =
         trophies.any { it.mount.rowId == mount.rowId && has(player, it) }
 
-    /** Takes the stuffed [obj] of [trophy] out of [inv] and keeps the trophy, or does neither. */
     fun mount(
         player: Player,
         inv: Inventory,

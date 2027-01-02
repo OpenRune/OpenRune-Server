@@ -13,7 +13,6 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 import org.rsmod.game.loc.BoundLocInfo
 
-/** A head on the wall. [host] is the owner of the house when a guest is talking to it. */
 internal class MountedHead(
     private val speaker: NpcServerType,
     val loc: BoundLocInfo,
@@ -22,7 +21,6 @@ internal class MountedHead(
     val hostName: String?
         get() = host?.displayName
 
-    /** "he", "she" or "they" for the owner of the house. */
     val hostSubject: String
         get() = host?.subjectPronoun()?.lowercase() ?: "they"
 
