@@ -153,8 +153,14 @@ class MusicPlayerTest {
         assertEquals(f.idOf(scene), f.player.currMusicId)
 
         f.musicPlayer.stop(f.player)
+        assertEquals(scene.rowId, f.player.vars["varp.music_last_track"])
         f.musicPlayer.playNext(f.player)
         assertEquals(f.idOf(scene), f.player.currMusicId)
+
+        f.musicPlayer.endScene(f.player)
+        f.musicPlayer.stop(f.player)
+        f.musicPlayer.playNext(f.player)
+        assertEquals(0, f.player.currMusicId)
 
         f.musicPlayer.exitScene(f.player)
         assertTrue(f.player.currMusicId in tracks.map(f::idOf))
@@ -164,11 +170,14 @@ class MusicPlayerTest {
     fun `leaving a scene without an area falls silent in every mode`() {
         for (mode in MusicPlayMode.entries) {
             val f = Fixture(mode)
-            f.musicPlayer.enterScene(f.player, f.unlockable.first())
+            for (ended in listOf(false, true)) {
+                f.musicPlayer.enterScene(f.player, f.unlockable.first())
+                if (ended) f.musicPlayer.endScene(f.player)
 
-            f.musicPlayer.exitScene(f.player)
+                f.musicPlayer.exitScene(f.player)
 
-            assertEquals(0, f.player.currMusicId, "$mode")
+                assertEquals(0, f.player.currMusicId, "$mode")
+            }
         }
     }
 

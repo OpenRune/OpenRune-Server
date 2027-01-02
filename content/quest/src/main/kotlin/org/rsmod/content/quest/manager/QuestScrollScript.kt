@@ -48,11 +48,11 @@ constructor(private val eventBus: EventBus, private val musicPlayer: MusicPlayer
         onIfModalButton("component.questscroll:close_button") { closeScroll() }
         onIfClose("interface.questscroll") {
             player.attr.remove(SCROLL_CONTINUATION)
-            musicPlayer.exitScene(player, fade = false)
             if (player.questScrollClosesFade) {
                 player.questScrollClosesFade = false
                 Cinematic.closeFadeOverlay(player, eventBus)
             }
+            musicPlayer.exitScene(player, fade = false)
         }
         onPlayerQueueWithArgs<ScrollContinuation>(SCROLL_CONTINUE_QUEUE) { it.args(this) }
     }

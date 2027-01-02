@@ -34,11 +34,13 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     private var Player.currMusicId by intVarBit("varbit.music_curr_id")
     private var Player.currMusicArea by intVarBit("varbit.music_curr_area")
     private var Player.currMusicScene by intVarBit("varbit.music_curr_scene")
+    private var Player.sceneEnded by boolVarBit("varbit.music_scene_ended")
 
     private var Player.musicClocks by intVarBit("varbit.music_curr_clocks")
     private var Player.musicDuration by intVarBit("varbit.music_curr_duration")
 
     private var Player.currentTrack by intVarp("varp.music_current_track")
+    private var Player.lastTrack by intVarp("varp.music_last_track")
     private var Player.musicPlaylist by intVarp("varp.music_playlist")
     private var Player.unlockMessageDisabled by boolVarBit("varbit.music_unlock_text_toggle")
 
@@ -60,9 +62,15 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     public fun enterScene(player: Player, musicRow: MusicRow, beforeSong: () -> Unit = {}) {
         val music = getUnlockableOrThrow(musicRow)
         player.currMusicScene = music.id
+        player.sceneEnded = false
         player.currentTrack = NO_TRACK
         unlock(player, music)
         play(player, music, beforeSong)
+    }
+
+    /** Lets the scene's track run out. The area keeps waiting for [exitScene]. */
+    public fun endScene(player: Player) {
+        player.sceneEnded = player.currMusicScene != 0
     }
 
     /** Hands the music back to the area. Without [fade] the next track starts right away. */
@@ -72,6 +80,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
             return
         }
         player.currMusicScene = 0
+        player.sceneEnded = false
         player.musicPlaylist = MusicPlaylist(player.musicPlaylist).fromFirst().packed
         if (!fade) {
             player.currMusicId = 0
@@ -136,6 +145,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     public fun stop(player: Player) {
+        repo.forId(player.currMusicId)?.let { player.lastTrack = it.rowId }
         player.lastMusicId = player.currMusicId
         player.currMusicId = 0
         player.currentTrack = NO_TRACK
@@ -224,7 +234,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     public fun playNext(player: Player) {
         val scene = repo.forId(player.currMusicScene)
         if (scene != null) {
-            play(player, scene)
+            if (!player.sceneEnded) play(player, scene)
             return
         }
         when (player.playMode) {

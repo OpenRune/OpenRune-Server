@@ -14,6 +14,13 @@ endBit = 31
 
 [[varbit]]
 isServerOnly = true
+id = "varbit.music_scene_ended"
+varp = "varp.music_temp_state_2"
+startBit = 22
+endBit = 22
+
+[[varbit]]
+isServerOnly = true
 id = "varbit.music_curr_duration"
 varp = "varp.music_temp_state_2"
 startBit = 0

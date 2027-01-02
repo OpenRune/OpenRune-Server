@@ -5,6 +5,7 @@ import dev.openrune.types.InventoryServerType
 import dev.openrune.util.Wearpos
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import net.rsprot.protocol.game.incoming.misc.user.MoveGameClick
 import net.rsprot.protocol.game.incoming.misc.user.MoveMinimapClick
 import net.rsprot.protocol.game.outgoing.misc.player.RunClientScript
@@ -340,7 +341,9 @@ class DelrithFightTest {
         f.continueBanishment()
         assertTrue(f.player.ui.containsOverlay("interface.fade_overlay"))
 
+        verify(exactly = 0) { f.musicPlayer.exitScene(any(), any()) }
         f.player.cancelActiveCoroutine()
+        verify(exactly = 1) { f.musicPlayer.exitScene(f.player, any()) }
         f.logout()
         f.events.publish(SessionStateEvent.PrepareLogin(f.player))
         f.assertCompleted(region)
@@ -427,7 +430,7 @@ class DelrithFightTest {
             normal, collision, storage, npcRegistry, ControllerRegistry(clock, ControllerList()),
             ZonePlayerActivityBitSet())
         val regionRepo = RegionRepository(regions)
-        private val musicPlayer =
+        val musicPlayer =
             mockk<MusicPlayer>(relaxed = true) {
                 every { enterScene(any(), any(), any()) } answers { thirdArg<() -> Unit>()() }
             }

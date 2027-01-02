@@ -416,12 +416,10 @@ constructor(
             // Keep the stage and rewards together across autosave, logout and cancellation.
             completed = quest.commitBanishing(this)
             telejump(BANISHMENT_EXIT, TeleportType.Exempt)
+            if (completed) musicPlayer.endScene(player) else musicPlayer.exitScene(player)
             if (completed && !continued) quest.presentBanishing(this)
         }
-        if (!completed) {
-            musicPlayer.exitScene(player)
-            return
-        }
+        if (!completed) return
 
         var scrollOwnsFade = false
         fadeOverlay(0, FADE_CLEAR, 0, FADE_BLACK, EXIT_FADE_CYCLES)
@@ -437,7 +435,10 @@ constructor(
             player.questScrollClosesFade = true
             scrollOwnsFade = true
         } finally {
-            if (!scrollOwnsFade) closeFadeOverlayNow()
+            if (!scrollOwnsFade) {
+                closeFadeOverlayNow()
+                musicPlayer.exitScene(player)
+            }
         }
     }
 
