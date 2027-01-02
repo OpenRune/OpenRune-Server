@@ -27,6 +27,7 @@ import org.rsmod.api.table.ComboruneRecipeRow
 import org.rsmod.api.table.runecrafting.RunecraftingRunesRow
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftAether
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftCombination
+import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftOurania
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftRune
 import org.rsmod.content.skills.runecrafting.altar.ComboEvents
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch
@@ -59,6 +60,26 @@ class RunecraftActionTest {
         assertEquals(10, f.count(AIR))
         assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
         assertEquals(50, f.fineXp())
+    }
+
+    @Test
+    fun `astral, law and death runes double at their own level`() {
+        val doubledAt = mapOf("obj.astralrune" to 82, "obj.lawrune" to 95, "obj.deathrune" to 99)
+        for ((rune, level) in doubledAt) {
+            assertEquals(1.0, RunecraftAction.getBonusMultiplier(rune, level - 1), rune)
+            assertEquals(2.0, RunecraftAction.getBonusMultiplier(rune, level), rune)
+        }
+    }
+
+    @Test
+    fun `the Ourania altar gives one rune per essence at every level`() {
+        for (success in listOf(true, false)) {
+            val f = Fixture(success)
+            repeat(5) { f.give(EssencePouch.PURE_ESSENCE) }
+            f.run { craftOurania(XP_MODS) }
+            assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+            assertEquals(5, f.player.inv.objs.sumOf { it?.count ?: 0 })
+        }
     }
 
     @Test

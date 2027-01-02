@@ -304,7 +304,10 @@ object RunecraftAction {
         }
     }
 
-    /** One award per rolled rune type: a type's essence is taken only if its runes fit. */
+    /**
+     * One award per rolled rune type: a type's essence is taken only if its runes fit. This altar
+     * gives one rune per essence, whatever the player's level gives at the rune's own altar.
+     */
     private fun ProtectedAccess.craftOuraniaBatch(
         essenceCount: Int,
         xpMultiplier: Double,
@@ -316,8 +319,7 @@ object RunecraftAction {
 
         for ((output, rolled) in rolls.groupBy { it.output.internalName }) {
             val rune = rolled.first()
-            val multiplier = getBonusMultiplier(output, level).toInt()
-            val produced = rolled.sumOf { applyBonus(multiplier) }
+            val produced = rolled.sumOf { applyBonus(1) }
             val xp = rolled.size * rune.experience * xpMultiplier
             val source = SkillingProductSource.Runecrafting(rune, ourania = true)
             val inputs = essenceInputs(rolled.size)
@@ -437,7 +439,10 @@ object RunecraftAction {
             "obj.bodyrune" -> floor(level / 46.0) + 1
             "obj.cosmicrune" -> floor(level / 59.0) + 1
             "obj.chaosrune" -> floor(level / 74.0) + 1
+            "obj.astralrune" -> floor(level / 82.0) + 1
             "obj.naturerune" -> floor(level / 91.0) + 1
+            "obj.lawrune" -> floor(level / 95.0) + 1
+            "obj.deathrune" -> floor(level / 99.0) + 1
             else -> 1.0
         }
 

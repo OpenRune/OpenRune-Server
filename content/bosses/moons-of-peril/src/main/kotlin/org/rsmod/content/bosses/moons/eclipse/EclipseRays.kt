@@ -22,6 +22,7 @@ import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.content.bosses.moons.Moon
 import org.rsmod.content.bosses.moons.MoonsExternals
 import org.rsmod.content.bosses.moons.arena
+import org.rsmod.content.bosses.moons.threatCircle
 
 internal object EclipseRays {
     private const val THROW_TICK = 2
@@ -32,9 +33,8 @@ internal object EclipseRays {
     private const val UNFACE_TICK = 43
     private const val VULNERABLE_TICK = 49
     private const val SINK_TICK = 50
-    private const val BLOCKER_REMOVE_TICK = 52
-    private const val SHIELD_TICKS = 52
-    private const val CIRCLE_TICKS = 6 + 12 + 1
+    private const val BLOCKER_REMOVE_TICK = 51
+    private const val SHIELD_TICKS = 53
     private const val SHIELD_NPC = "npc.pmoon_boss_eclipse_moon_shield"
     private const val BLOCKER_LOC = "loc.pmoon_boss_eclipse_pathing_blocker"
     private const val CAST_SEQ = "seq.npc_djinn_02_magic"
@@ -42,6 +42,7 @@ internal object EclipseRays {
     private const val CHARGE_SPOTANIM = "spotanim.vfx_djinn_eclipse_moon_spotanim_magic"
     private const val CHARGE_DELAY = 5
     private const val SHIELD_RISE_SYNTH = "synth.varl_pm_eclipse_sphere_spawn_07"
+    private const val SHIELD_SINK_SYNTH = "synth.varl_pm_eclipse_sphere_despawn_11"
     private const val SOUND_RADIUS = 15
     private val SHIELD_START = spawnTile(5, -2)
     private val BLOCKER_TILE = spawnTile(-2, -2)
@@ -78,16 +79,10 @@ internal object EclipseRays {
                 wait(VULNERABLE_TICK - UNFACE_TICK),
                 external(MoonsExternals.OPS_SHOW),
                 vulnerable(),
-                summon(
-                    "npc.pmoon_boss_threat_circle",
-                    radius = 0,
-                    centeredOn = spawnTile(Moon.GLYPH_OFFSETS[1].first, Moon.GLYPH_OFFSETS[1].second),
-                    mode = NpcMode.None,
-                    duration = CIRCLE_TICKS,
-                    onSummon = MoonsExternals.CIRCLE_SPAWN,
-                ),
+                threatCircle(Moon.NEW_MOON + 1),
                 wait(SINK_TICK - VULNERABLE_TICK),
                 external(MoonsExternals.SHIELD_SINK),
+                sound(SHIELD_SINK_SYNTH, radius = SOUND_RADIUS, at = SHIELD_START),
                 wait(BLOCKER_REMOVE_TICK - SINK_TICK),
                 removeLoc(BLOCKER_TILE),
             ),

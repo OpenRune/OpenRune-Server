@@ -984,6 +984,72 @@ inherit = "obj.dttd_bone_crossbow_bolt"
 
 
 [[item]]
+id = "obj.harmless_black_mask_10"
+inherit = "obj.harmless_black_mask_10"
+[item.params]
+"param.blackmask"=1
+
+[[item]]
+id = "obj.harmless_black_mask_9"
+inherit = "obj.harmless_black_mask_9"
+[item.params]
+"param.blackmask"=1
+
+[[item]]
+id = "obj.harmless_black_mask_8"
+inherit = "obj.harmless_black_mask_8"
+[item.params]
+"param.blackmask"=1
+
+[[item]]
+id = "obj.harmless_black_mask_7"
+inherit = "obj.harmless_black_mask_7"
+[item.params]
+"param.blackmask"=1
+
+[[item]]
+id = "obj.harmless_black_mask_6"
+inherit = "obj.harmless_black_mask_6"
+[item.params]
+"param.blackmask"=1
+
+[[item]]
+id = "obj.harmless_black_mask_5"
+inherit = "obj.harmless_black_mask_5"
+[item.params]
+"param.blackmask"=1
+
+[[item]]
+id = "obj.harmless_black_mask_4"
+inherit = "obj.harmless_black_mask_4"
+[item.params]
+"param.blackmask"=1
+
+[[item]]
+id = "obj.harmless_black_mask_3"
+inherit = "obj.harmless_black_mask_3"
+[item.params]
+"param.blackmask"=1
+
+[[item]]
+id = "obj.harmless_black_mask_2"
+inherit = "obj.harmless_black_mask_2"
+[item.params]
+"param.blackmask"=1
+
+[[item]]
+id = "obj.harmless_black_mask_1"
+inherit = "obj.harmless_black_mask_1"
+[item.params]
+"param.blackmask"=1
+
+[[item]]
+id = "obj.harmless_black_mask"
+inherit = "obj.harmless_black_mask"
+[item.params]
+"param.blackmask"=1
+
+[[item]]
 id = "obj.graceful_hood"
 inherit = "obj.graceful_hood"
 
@@ -2465,13 +2531,13 @@ inherit = "obj.48_home_teleport"
 id = "obj.56_teleport_boat_to_me"
 inherit = "obj.56_teleport_boat_to_me"
 [item.params]
-"param.spell_castxp"=0
+"param.spell_castxp"=660
 
 [[item]]
 id = "obj.67_teleport_me_to_boat"
 inherit = "obj.67_teleport_me_to_boat"
 [item.params]
-"param.spell_castxp"=0
+"param.spell_castxp"=770
 
 [[item]]
 id = "obj.placeholder_blighted_sack_wave"
@@ -29432,6 +29498,72 @@ inherit = "obj.nzone_crystal_shield_100"
 
 
 [[item]]
+id = "obj.nzone_black_mask_10"
+inherit = "obj.nzone_black_mask_10"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.nzone_black_mask_9"
+inherit = "obj.nzone_black_mask_9"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.nzone_black_mask_8"
+inherit = "obj.nzone_black_mask_8"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.nzone_black_mask_7"
+inherit = "obj.nzone_black_mask_7"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.nzone_black_mask_6"
+inherit = "obj.nzone_black_mask_6"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.nzone_black_mask_5"
+inherit = "obj.nzone_black_mask_5"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.nzone_black_mask_4"
+inherit = "obj.nzone_black_mask_4"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.nzone_black_mask_3"
+inherit = "obj.nzone_black_mask_3"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.nzone_black_mask_2"
+inherit = "obj.nzone_black_mask_2"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.nzone_black_mask_1"
+inherit = "obj.nzone_black_mask_1"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.nzone_black_mask"
+inherit = "obj.nzone_black_mask"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
 id = "obj.armadyl_helmet"
 inherit = "obj.armadyl_helmet"
 [item.params]
@@ -29486,6 +29618,7 @@ inherit = "obj.slayer_helm"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm"=1
 "param.equipment_sound"=2240
 
 
@@ -29495,6 +29628,7 @@ inherit = "obj.slayer_helm_i"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -30820,6 +30954,7 @@ inherit = "obj.slayer_helm_black"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm"=1
 "param.equipment_sound"=2240
 
 
@@ -30829,6 +30964,7 @@ inherit = "obj.slayer_helm_i_black"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -30838,6 +30974,7 @@ inherit = "obj.slayer_helm_green"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm"=1
 "param.equipment_sound"=2240
 
 
@@ -30847,6 +30984,7 @@ inherit = "obj.slayer_helm_i_green"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -30856,6 +30994,7 @@ inherit = "obj.slayer_helm_red"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm"=1
 "param.equipment_sound"=2240
 
 
@@ -30865,6 +31004,7 @@ inherit = "obj.slayer_helm_i_red"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -31466,6 +31606,7 @@ inherit = "obj.slayer_helm_purple"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm"=1
 "param.equipment_sound"=2240
 
 
@@ -31475,6 +31616,7 @@ inherit = "obj.slayer_helm_i_purple"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -31681,6 +31823,7 @@ inherit = "obj.slayer_helm_turquoise"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm"=1
 "param.equipment_sound"=2240
 
 
@@ -31690,6 +31833,7 @@ inherit = "obj.slayer_helm_i_turquoise"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -32493,6 +32637,7 @@ inherit = "obj.slayer_helm_hydra"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm"=1
 "param.equipment_sound"=2240
 
 
@@ -32502,6 +32647,7 @@ inherit = "obj.slayer_helm_i_hydra"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33310,6 +33456,7 @@ inherit = "obj.slayer_helm_twisted"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm"=1
 "param.equipment_sound"=2240
 
 
@@ -33388,6 +33535,7 @@ inherit = "obj.slayer_helm_i_twisted"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33531,6 +33679,7 @@ inherit = "obj.sw_slayer_helm_i"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33540,6 +33689,7 @@ inherit = "obj.sw_slayer_helm_i_black"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33549,6 +33699,7 @@ inherit = "obj.sw_slayer_helm_i_green"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33558,6 +33709,7 @@ inherit = "obj.sw_slayer_helm_i_red"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33567,6 +33719,7 @@ inherit = "obj.sw_slayer_helm_i_purple"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33576,6 +33729,7 @@ inherit = "obj.sw_slayer_helm_i_turquoise"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33585,6 +33739,7 @@ inherit = "obj.sw_slayer_helm_i_hydra"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33594,6 +33749,7 @@ inherit = "obj.sw_slayer_helm_i_twisted"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33851,6 +34007,7 @@ inherit = "obj.slayer_helm_jad"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm"=1
 "param.equipment_sound"=2240
 
 
@@ -33860,6 +34017,7 @@ inherit = "obj.slayer_helm_i_jad"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33869,6 +34027,7 @@ inherit = "obj.sw_slayer_helm_i_jad"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33878,6 +34037,7 @@ inherit = "obj.slayer_helm_verzik"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm"=1
 "param.equipment_sound"=2240
 
 
@@ -33887,6 +34047,7 @@ inherit = "obj.slayer_helm_i_verzik"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33896,6 +34057,7 @@ inherit = "obj.sw_slayer_helm_i_verzik"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33905,6 +34067,7 @@ inherit = "obj.slayer_helm_zuk"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm"=1
 "param.equipment_sound"=2240
 
 
@@ -33914,6 +34077,7 @@ inherit = "obj.slayer_helm_i_zuk"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -33923,6 +34087,7 @@ inherit = "obj.sw_slayer_helm_i_zuk"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -34216,6 +34381,7 @@ inherit = "obj.pvpa_slayer_helm_i"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -34225,6 +34391,7 @@ inherit = "obj.pvpa_slayer_helm_i_black"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -34234,6 +34401,7 @@ inherit = "obj.pvpa_slayer_helm_i_green"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -34243,6 +34411,7 @@ inherit = "obj.pvpa_slayer_helm_i_red"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -34252,6 +34421,7 @@ inherit = "obj.pvpa_slayer_helm_i_purple"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -34261,6 +34431,7 @@ inherit = "obj.pvpa_slayer_helm_i_turquoise"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -34270,6 +34441,7 @@ inherit = "obj.pvpa_slayer_helm_i_hydra"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -34279,6 +34451,7 @@ inherit = "obj.pvpa_slayer_helm_i_twisted"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -34288,6 +34461,7 @@ inherit = "obj.pvpa_slayer_helm_i_jad"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -34297,6 +34471,7 @@ inherit = "obj.pvpa_slayer_helm_i_verzik"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -34306,6 +34481,7 @@ inherit = "obj.pvpa_slayer_helm_i_zuk"
 contentGroup = "content.slayer_helmet"
 tradeable = false
 [item.params]
+"param.slayer_helm_imbued"=1
 "param.equipment_sound"=2240
 
 
@@ -34436,6 +34612,72 @@ tradeable = false
 [item.params]
 "param.equipment_sound"=2240
 
+
+[[item]]
+id = "obj.pvpa_black_mask_10"
+inherit = "obj.pvpa_black_mask_10"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.pvpa_black_mask_9"
+inherit = "obj.pvpa_black_mask_9"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.pvpa_black_mask_8"
+inherit = "obj.pvpa_black_mask_8"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.pvpa_black_mask_7"
+inherit = "obj.pvpa_black_mask_7"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.pvpa_black_mask_6"
+inherit = "obj.pvpa_black_mask_6"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.pvpa_black_mask_5"
+inherit = "obj.pvpa_black_mask_5"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.pvpa_black_mask_4"
+inherit = "obj.pvpa_black_mask_4"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.pvpa_black_mask_3"
+inherit = "obj.pvpa_black_mask_3"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.pvpa_black_mask_2"
+inherit = "obj.pvpa_black_mask_2"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.pvpa_black_mask_1"
+inherit = "obj.pvpa_black_mask_1"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.pvpa_black_mask"
+inherit = "obj.pvpa_black_mask"
+[item.params]
+"param.blackmask_imbued"=1
 
 [[item]]
 id = "obj.boots_of_the_eye"
@@ -42511,6 +42753,72 @@ tradeable = false
 [item.params]
 "param.destroy_note_desc"="You can obtain soul fragments by killing forgotten souls."
 
+
+[[item]]
+id = "obj.sw_black_mask_10"
+inherit = "obj.sw_black_mask_10"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.sw_black_mask_9"
+inherit = "obj.sw_black_mask_9"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.sw_black_mask_8"
+inherit = "obj.sw_black_mask_8"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.sw_black_mask_7"
+inherit = "obj.sw_black_mask_7"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.sw_black_mask_6"
+inherit = "obj.sw_black_mask_6"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.sw_black_mask_5"
+inherit = "obj.sw_black_mask_5"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.sw_black_mask_4"
+inherit = "obj.sw_black_mask_4"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.sw_black_mask_3"
+inherit = "obj.sw_black_mask_3"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.sw_black_mask_2"
+inherit = "obj.sw_black_mask_2"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.sw_black_mask_1"
+inherit = "obj.sw_black_mask_1"
+[item.params]
+"param.blackmask_imbued"=1
+
+[[item]]
+id = "obj.sw_black_mask"
+inherit = "obj.sw_black_mask"
+[item.params]
+"param.blackmask_imbued"=1
 
 [[item]]
 id = "obj.xmas20_sled"
@@ -53064,41 +53372,57 @@ inherit = "obj.bottomless_milk_bucket"
 id = "obj.slayer_helm_araxyte"
 inherit = "obj.slayer_helm_araxyte"
 contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm"=1
 
 [[item]]
 id = "obj.slayer_helm_i_araxyte"
 inherit = "obj.slayer_helm_i_araxyte"
 contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm_imbued"=1
 
 [[item]]
 id = "obj.sw_slayer_helm_i_araxyte"
 inherit = "obj.sw_slayer_helm_i_araxyte"
 contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm_imbued"=1
 
 [[item]]
 id = "obj.pvpa_slayer_helm_i_araxyte"
 inherit = "obj.pvpa_slayer_helm_i_araxyte"
 contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm_imbued"=1
 
 [[item]]
 id = "obj.slayer_helm_hooded"
 inherit = "obj.slayer_helm_hooded"
 contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm"=1
 
 [[item]]
 id = "obj.slayer_helm_i_hooded"
 inherit = "obj.slayer_helm_i_hooded"
 contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm_imbued"=1
 
 [[item]]
 id = "obj.sw_slayer_helm_i_hooded"
 inherit = "obj.sw_slayer_helm_i_hooded"
 contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm_imbued"=1
 
 [[item]]
 id = "obj.pvpa_slayer_helm_i_hooded"
 inherit = "obj.pvpa_slayer_helm_i_hooded"
 contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm_imbued"=1
 
 [[item]]
 id = "obj.eye_of_ayak"
@@ -53218,6 +53542,48 @@ weaponCategory="PoweredStaff"
 
 
 [[item]]
+id = "obj.league_6_slayer_helm1_i"
+inherit = "obj.league_6_slayer_helm1_i"
+contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm_imbued"=1
+
+[[item]]
+id = "obj.sw_league_6_slayer_helm1_i"
+inherit = "obj.sw_league_6_slayer_helm1_i"
+contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm_imbued"=1
+
+[[item]]
+id = "obj.pvpa_league_6_slayer_helm1_i"
+inherit = "obj.pvpa_league_6_slayer_helm1_i"
+contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm_imbued"=1
+
+[[item]]
+id = "obj.league_6_slayer_helm2_i"
+inherit = "obj.league_6_slayer_helm2_i"
+contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm_imbued"=1
+
+[[item]]
+id = "obj.sw_league_6_slayer_helm2_i"
+inherit = "obj.sw_league_6_slayer_helm2_i"
+contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm_imbued"=1
+
+[[item]]
+id = "obj.pvpa_league_6_slayer_helm2_i"
+inherit = "obj.pvpa_league_6_slayer_helm2_i"
+contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm_imbued"=1
+
+[[item]]
 id = "obj.tots_i_charged_orn"
 inherit = "obj.tots_i_charged_orn"
 weaponCategory="PoweredStaff"
@@ -53263,6 +53629,20 @@ weaponCategory="PoweredStaff"
 "param.bas_walk_f"="seq.human_halberdwalk_f"
 "param.bas_walk_b"="seq.human_halberdwalk_b"
 
+
+[[item]]
+id = "obj.league_6_slayer_helm1"
+inherit = "obj.league_6_slayer_helm1"
+contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm"=1
+
+[[item]]
+id = "obj.league_6_slayer_helm2"
+inherit = "obj.league_6_slayer_helm2"
+contentGroup = "content.slayer_helmet"
+[item.params]
+"param.slayer_helm"=1
 
 [[item]]
 id = "obj.toxic_tots_charged_orn"

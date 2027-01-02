@@ -7,6 +7,7 @@ import org.rsmod.api.instances.InstanceArea
 import org.rsmod.api.instances.InstanceManager
 import org.rsmod.api.instances.InstanceScript
 import org.rsmod.api.player.dialogue.BaseMesAnims
+import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.script.onCommand
@@ -40,7 +41,13 @@ internal constructor(
                     is InstanceManager.Result.Joined -> result.session
                     is InstanceManager.Result.Failed -> return@onEnterPrelude
                 }
+            val resumed = player.fcWave in 1..FightCaves.FINAL_WAVE
             enter()
+            if (resumed) {
+                manager.resolveCoord(session, FightCaves.RESUME_POINT)?.let {
+                    telejump(it, TeleportType.Exempt)
+                }
+            }
             musicPlay(MusicRow.getRow("dbrow.music_tzhaar"))
             controller.begin(player, session)
             chatNpcSpecific(
@@ -52,7 +59,11 @@ internal constructor(
         }
         onEnterObject { defaultInstanceEntry() }
         onExitObject { leaveCave() }
-        onInstancePlayerLeave { controller.onPlayerLeft(player, instanceId) }
+        onInstancePlayerJoin { player.npcViewDistance = NPC_VIEW_DISTANCE }
+        onInstancePlayerLeave {
+            player.npcViewDistance = null
+            controller.onPlayerLeft(player, instanceId)
+        }
         onInstanceEnded { controller.onInstanceEnded(instanceId) }
         onPlayerLogin {
             if (player.fcWave in 1..FightCaves.FINAL_WAVE) {
@@ -80,16 +91,17 @@ internal constructor(
         if (!leave) return
         val run = controller.runFor(player) ?: return
         val won = run.jadKilled
-        defaultLeaveFlow()
+        with(controller) { leave(run) }
         if (won) {
             with(rewards) { victoryTalk() }
             return
         }
-        rewards.giveConsolation(player, run.completedWaves, FightCaves.OUTSIDE)
+        rewards.giveConsolation(player, run.completedWaves, run.exit)
         with(rewards) { consolationTalk(run.completedWaves) }
     }
 
     private companion object {
         private const val REGION = 9551
+        private const val NPC_VIEW_DISTANCE = 64
     }
 }

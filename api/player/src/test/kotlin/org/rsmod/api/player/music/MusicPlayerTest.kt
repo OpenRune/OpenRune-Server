@@ -74,6 +74,23 @@ class MusicPlayerTest {
     }
 
     @Test
+    fun `resuming while muted keeps the track that unmuting brings back`() {
+        val f = Fixture(MusicPlayMode.Manual)
+        val track = f.unlockable.first()
+        f.unlock(track)
+        f.musicPlayer.play(f.player, track)
+        f.musicPlayer.stop(f.player)
+        f.client.clearOutgoing()
+
+        f.musicPlayer.resume(f.player)
+        assertEquals(0, f.player.currMusicId)
+        assertTrue(f.client.hasAny<MidiSongV2>())
+
+        f.musicPlayer.enable(f.player)
+        assertEquals(f.idOf(track), f.player.currMusicId)
+    }
+
+    @Test
     fun `area mode leaves the selected playlist unless playlist changes keep the mode`() {
         for (mode in MusicPlayMode.entries) {
             for (keepPlaylist in listOf(false, true)) {

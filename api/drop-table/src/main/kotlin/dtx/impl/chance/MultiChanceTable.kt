@@ -19,6 +19,7 @@ public open class MultiChanceTableImpl<T, R>(
     public override val tableIdentifier: String,
     entries: List<ChanceRollable<T, R>>,
     internal val hooks: TableHooks<T, R>,
+    private val singleHit: Boolean = false,
 ) : MultiChanceTable<T, R>, TableHooks<T, R> by hooks {
 
     public override val tableEntries: List<ChanceRollable<T, R>> = entries.map(NoTransform())
@@ -32,6 +33,11 @@ public open class MultiChanceTableImpl<T, R>(
         }
 
         val modifier = rollModifier(target, baseRollFor(target))
+
+        if (singleHit) {
+            val hit = selectSingleHit(entries, modifier, target, otherArgs)
+            return hit?.roll(target, otherArgs) ?: RollResult.Nothing()
+        }
 
         val filtered = entries.filter { entry ->
 
@@ -49,5 +55,22 @@ public open class MultiChanceTableImpl<T, R>(
         val flattened = rolled.flattenToList()
 
         return flattened
+    }
+
+    /** One roll over all [entries], which keeps every entry at its own rate. */
+    private fun selectSingleHit(
+        entries: List<ChanceRollable<T, R>>,
+        modifier: Double,
+        target: T,
+        otherArgs: ArgMap,
+    ): ChanceRollable<T, R>? {
+        val chances = entries.map { it.chanceFor(target, otherArgs) }
+        val roll = Random.nextDouble(0.0, maxOf(maxRollChance, chances.sum())) * modifier
+        var bound = 0.0
+        val hit = chances.indexOfFirst { chance ->
+            bound += chance
+            roll < bound
+        }
+        return entries.getOrNull(hit)
     }
 }

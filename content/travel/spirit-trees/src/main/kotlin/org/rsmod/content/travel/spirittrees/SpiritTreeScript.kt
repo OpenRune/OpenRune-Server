@@ -27,6 +27,9 @@ class SpiritTreeScript @Inject constructor(private val caster: ItemTeleportCaste
             onOpLoc2(type) { talk(ancient = type in ANCIENT_TYPES) }
             onOpLoc3(type) { lastDestination() }
         }
+        onOpLoc1(HOUSE_TREE) { travelMenu() }
+        onOpLoc3(HOUSE_TREE) { lastDestination() }
+        onOpLoc1(HOUSE_SPIRIT_RING) { travelMenu() }
     }
 
     private suspend fun ProtectedAccess.talk(ancient: Boolean) {
@@ -170,6 +173,9 @@ class SpiritTreeScript @Inject constructor(private val caster: ItemTeleportCaste
         private const val TREE_GNOME_VILLAGE = "quest_treegnomevillage"
         private const val PREVIOUS_VARBIT = "varbit.spirit_tree_previous"
         private const val HERE_RADIUS = 6
+
+        private const val HOUSE_TREE = "loc.poh_spirit_tree"
+        private const val HOUSE_SPIRIT_RING = "loc.poh_spirit_ring"
 
         private val ANCIENT_TYPES =
             listOf(

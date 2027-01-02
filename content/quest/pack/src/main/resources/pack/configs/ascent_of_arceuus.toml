@@ -17,6 +17,7 @@ isServerOnly = true
 id = "npc.arcquest_ghost1"
 inherit = "npc.arcquest_ghost1"
 [npc.params]
+"param.undead" = 1
 "param.attackrate" = 4
 "param.attack_anim" = "seq.ghost_update_normal_attack"
 "param.defend_anim" = "seq.ghost_update_normal_defend"
@@ -31,6 +32,7 @@ isServerOnly = true
 id = "npc.arcquest_ghost2"
 inherit = "npc.arcquest_ghost2"
 [npc.params]
+"param.undead" = 1
 "param.attackrate" = 4
 "param.attack_anim" = "seq.ghost_update_normal_attack"
 "param.defend_anim" = "seq.ghost_update_normal_defend"
@@ -45,6 +47,7 @@ isServerOnly = true
 id = "npc.arcquest_soul"
 inherit = "npc.arcquest_soul"
 [npc.params]
+"param.undead" = 1
 "param.attackrate" = 4
 "param.attack_anim" = "seq.zombie_update_attack_normal"
 "param.defend_anim" = "seq.zombie_update_defend_normal"

@@ -140,14 +140,11 @@ constructor(
                 mes("Your inventory is too full to hold any more fish.")
                 return@launch
             }
-            val extra = space > 1 && statRandom("stat.fishing", EXTRA_LOW, EXTRA_HIGH, 0)
+            val extra = space > 1 && player.rollsExtra(random, "stat.fishing")
             invAdd(inv, "obj.bream_fish_raw", if (extra) 2 else 1)
             soundSynth(CATCH_SYNTHS[random.of(0, CATCH_SYNTHS.lastIndex)])
             if (extra) {
-                spam("You manage to catch an additional fish!")
-                val level = statBase("stat.fishing").coerceIn(FISHING_LEVEL, MAX_LEVEL)
-                val scale = (level - FISHING_LEVEL).toDouble() / (MAX_LEVEL - FISHING_LEVEL)
-                statAdvance("stat.fishing", EXTRA_XP_MIN + (EXTRA_XP_MAX - EXTRA_XP_MIN) * scale)
+                statAdvance("stat.fishing", neypotzliXp(statBase("stat.fishing"), TWO_BREAM_XP))
             } else {
                 statAdvance("stat.fishing", BREAM_XP)
             }
@@ -210,20 +207,13 @@ constructor(
         private const val LEG_GAP_TICKS = 3
         private const val ARRIVE_TICKS = 6
         private const val FISHING_LEVEL = 20
-        private const val MAX_LEVEL = 99
         private const val RELEASE_INTERVAL = 2
         private const val UPPER_LEG = 90
         private const val LOWER_LEG = 80
         private const val FISH_ANGLE = 255
         private const val IDLE_TICKS = 50
         private const val BREAM_XP = 3.0
-        private const val EXTRA_XP_MIN = 7.0
-        private const val EXTRA_XP_MAX = 35.0
-
-        // UNVERIFIED: the odds of a second bream below level 99, where it has only been seen to
-        // succeed.
-        private const val EXTRA_LOW = 16
-        private const val EXTRA_HIGH = 256
+        private const val TWO_BREAM_XP = 35
 
         private val CATCH_SYNTHS =
             listOf(

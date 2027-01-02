@@ -1,0 +1,55 @@
+[[dbtable.construction_attack_stone]]
+isServerOnly = true
+
+[columns]
+furniture_obj = "OBJ"
+hitpoints = "INT"
+stages = "NPC"
+
+[[dbrow.construction_attack_stone_clay]]
+furniture_obj = "obj.poh_attack_stone_1"
+hitpoints = 100
+stages = [
+    "npc.poh_tbt_clay_000",
+    "npc.poh_tbt_clay_100",
+    "npc.poh_tbt_clay_200",
+    "npc.poh_tbt_clay_300",
+    "npc.poh_tbt_clay_310",
+    "npc.poh_tbt_clay_320",
+    "npc.poh_tbt_clay_330",
+    "npc.poh_tbt_clay_331",
+    "npc.poh_tbt_clay_332",
+    "npc.poh_tbt_clay_333",
+]
+
+[[dbrow.construction_attack_stone_limestone]]
+furniture_obj = "obj.poh_attack_stone_2"
+hitpoints = 200
+stages = [
+    "npc.poh_tbt_limestone_000",
+    "npc.poh_tbt_limestone_100",
+    "npc.poh_tbt_limestone_200",
+    "npc.poh_tbt_limestone_300",
+    "npc.poh_tbt_limestone_310",
+    "npc.poh_tbt_limestone_320",
+    "npc.poh_tbt_limestone_330",
+    "npc.poh_tbt_limestone_331",
+    "npc.poh_tbt_limestone_332",
+    "npc.poh_tbt_limestone_333",
+]
+
+[[dbrow.construction_attack_stone_marble]]
+furniture_obj = "obj.poh_attack_stone_3"
+hitpoints = 300
+stages = [
+    "npc.poh_tbt_marble_000",
+    "npc.poh_tbt_marble_100",
+    "npc.poh_tbt_marble_200",
+    "npc.poh_tbt_marble_300",
+    "npc.poh_tbt_marble_310",
+    "npc.poh_tbt_marble_320",
+    "npc.poh_tbt_marble_330",
+    "npc.poh_tbt_marble_331",
+    "npc.poh_tbt_marble_332",
+    "npc.poh_tbt_marble_333",
+]

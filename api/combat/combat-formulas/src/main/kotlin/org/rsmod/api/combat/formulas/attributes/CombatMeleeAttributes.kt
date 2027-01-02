@@ -20,7 +20,7 @@ public enum class CombatMeleeAttributes {
     ForinthrySurge,
     RevenantWeapon,
     Silverlight,
-    LeafBladed,
+    LeafBladedBattleaxe,
     ColossalBlade,
     RatBoneWeapon,
     InquisitorHelm,

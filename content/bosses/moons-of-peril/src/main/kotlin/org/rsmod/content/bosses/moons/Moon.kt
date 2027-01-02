@@ -6,10 +6,10 @@ import org.rsmod.api.table.PmoonMoonsRow
 import org.rsmod.content.bosses.moons.neypotzli.NeypotzliMoon
 import org.rsmod.map.CoordGrid
 
-enum class Moon(rowName: String, val hook: NeypotzliMoon, val selfDamage: SelfDamage) {
-    Blood("dbrow.pmoon_moon_blood", NeypotzliMoon.Blood, SelfDamage.PerAttack),
-    Blue("dbrow.pmoon_moon_blue", NeypotzliMoon.Blue, SelfDamage.PerChainHit),
-    Eclipse("dbrow.pmoon_moon_eclipse", NeypotzliMoon.Eclipse, SelfDamage.OnePerSwing);
+enum class Moon(rowName: String, val hook: NeypotzliMoon) {
+    Blood("dbrow.pmoon_moon_blood", NeypotzliMoon.Blood),
+    Blue("dbrow.pmoon_moon_blue", NeypotzliMoon.Blue),
+    Eclipse("dbrow.pmoon_moon_eclipse", NeypotzliMoon.Eclipse);
 
     private val row = PmoonMoonsRow.getRow(rowName)
 
@@ -25,21 +25,26 @@ enum class Moon(rowName: String, val hook: NeypotzliMoon, val selfDamage: SelfDa
     val attackAnim: String = row.attackAnim
     val attackSounds: List<Pair<String, Int>> = row.attackSounds.map { it.t0 to it.t1 }
     val attackMessage: String? = row.attackMessage
-    val hitSynth: String? = row.hitSynth
     val portalModel: Int = row.portalModel
     val portalColour: Int = row.portalColour
-
-    enum class SelfDamage {
-        PerAttack,
-        OnePerSwing,
-        PerChainHit,
-    }
 
     val centre: CoordGrid
         get() = southWest.translate(BOSS_SIZE / 2, BOSS_SIZE / 2)
 
     fun chainCurse(index: Int, dealt: Int): Int =
-        if (this == Eclipse) dealt * ECLIPSE_CURSE_MULTIPLIER[index] else CHAIN_CURSE[index]
+        when (this) {
+            Blood -> 0
+            Blue -> CHAIN_CURSE[index]
+            Eclipse -> dealt * ECLIPSE_CURSE_MULTIPLIER[index]
+        }
+
+    /** The two tiles a jaguar strikes: the glyph row right in front of it. */
+    fun jaguarReach(index: Int): List<CoordGrid> {
+        val (dx, dz) = JAGUAR_OFFSETS[index]
+        val (fx, fz) = JAGUAR_FACING[index]
+        val front = southWest.translate(dx + if (fx > 0) 2 else fx, dz + if (fz > 0) 2 else fz)
+        return listOf(front, if (fx == 0) front.translate(1, 0) else front.translate(0, 1))
+    }
 
     /** Where a player lands when joining during the New Moon / Full Moon special. */
     fun landing(focus: Int): CoordGrid {
@@ -62,10 +67,8 @@ enum class Moon(rowName: String, val hook: NeypotzliMoon, val selfDamage: SelfDa
         return southWest.translate(dx, dz)
     }
 
-    fun inArena(coords: CoordGrid): Boolean =
-        coords.level == southWest.level &&
-            coords.x - southWest.x in ARENA_WEST..ARENA_EAST &&
-            coords.z - southWest.z in ARENA_SOUTH..ARENA_NORTH
+    fun inRain(coords: CoordGrid): Boolean =
+        coords.x - southWest.x in RAIN_SPAN && coords.z - southWest.z in RAIN_SPAN
 
     fun onGlyph(focus: Int, coords: CoordGrid): Boolean {
         val sw = glyph(focus)
@@ -84,6 +87,9 @@ enum class Moon(rowName: String, val hook: NeypotzliMoon, val selfDamage: SelfDa
         const val ARENA_SOUTH = -14
         const val ARENA_EAST = 18
         const val ARENA_NORTH = 15
+
+        /** The blood rain falls on these tiles in both directions, inside its square of fire. */
+        val RAIN_SPAN = -5..9
 
         private val CHAIN_CURSE = listOf(2, 4, 10)
         private val ECLIPSE_CURSE_MULTIPLIER = listOf(1, 2, 5)

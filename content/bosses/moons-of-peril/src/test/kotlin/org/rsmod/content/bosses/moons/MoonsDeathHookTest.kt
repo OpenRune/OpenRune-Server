@@ -15,6 +15,7 @@ import org.rsmod.api.death.PlayerDeathContext
 import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.player.ironman.PlayerGamemode
 import org.rsmod.game.entity.Player
+import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -52,6 +53,11 @@ class MoonsDeathHookTest {
             MoonsDeathHook(fights).handleDeath(context.copy(gamemode = PlayerGamemode.NORMAL))
         assertEquals(Moon.ANTECHAMBER, checkNotNull(handling?.grave).coords)
     }
+
+    private fun Moon.inArena(coords: CoordGrid): Boolean =
+        coords.level == southWest.level &&
+            coords.x - southWest.x in Moon.ARENA_WEST..Moon.ARENA_EAST &&
+            coords.z - southWest.z in Moon.ARENA_SOUTH..Moon.ARENA_NORTH
 
     private companion object {
         @JvmStatic

@@ -65,6 +65,17 @@ public data class Region(
         normalZones[normalZone] = regionZone
     }
 
+    /**
+     * Drops the zone mappings and loc coord remaps accumulated while this copy was registered.
+     * Slots are pooled and a [Region] outlives its registration, so without this a later copy
+     * taking the same slot resolves coords through the previous copy's zones.
+     */
+    @InternalApi
+    public fun clear() {
+        normalZones.clear()
+        remappedLocCoords = null
+    }
+
     private fun MutableList<ZoneKey>.addZones(level: Int) {
         val length = zoneLength
         for (zoneX in 0 until length) {

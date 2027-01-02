@@ -1,16 +1,11 @@
 package org.rsmod.content.bosses.moons.blood
 
-import org.rsmod.api.bosses.dsl.CurrentTile
+import org.rsmod.api.bosses.dsl.after
 import org.rsmod.api.bosses.dsl.anim
-import org.rsmod.api.bosses.dsl.area
 import org.rsmod.api.bosses.dsl.external
 import org.rsmod.api.bosses.dsl.invulnerable
 import org.rsmod.api.bosses.dsl.locAnim
-import org.rsmod.api.bosses.dsl.onEach
-import org.rsmod.api.bosses.dsl.onTiles
 import org.rsmod.api.bosses.dsl.parallel
-import org.rsmod.api.bosses.dsl.playersIn
-import org.rsmod.api.bosses.dsl.randomFreeTiles
 import org.rsmod.api.bosses.dsl.removeLoc
 import org.rsmod.api.bosses.dsl.repeat
 import org.rsmod.api.bosses.dsl.sequence
@@ -19,28 +14,42 @@ import org.rsmod.api.bosses.dsl.sound
 import org.rsmod.api.bosses.dsl.spawnLoc
 import org.rsmod.api.bosses.dsl.spawnTile
 import org.rsmod.api.bosses.dsl.vulnerable
-import org.rsmod.api.bosses.dsl.wait
 import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.content.bosses.moons.Moon
 import org.rsmod.content.bosses.moons.MoonsExternals
+import org.rsmod.content.bosses.moons.threatCircle
 
 internal object BloodRain {
     private const val THROW_TICK = 3
     private const val FIRE_TICK = 4
+    private const val FIRST_BURST_TICK = 5
+    private const val RAIN_SOUND_TICK = 6
     private const val DISAPPEAR_TICK = 8
+    private const val FIRST_BASS_TICK = 9
     private const val HIDE_TICK = 10
+    private const val SECOND_RAIN_SOUND_TICK = 20
+    private const val CIRCLE_TICK = 25
     private const val RETURN_TICK = 26
-    private const val FIRE_REMOVE_TICK = 30
-    private const val POOL_FIRST_TICK = 7
-    private const val POOL_WAVES = 19
-    private const val POOL_MAX_HIT = 9
-    private const val POOL_DESPAWN_AFTER = 4
+    private const val FIRE_REMOVE_TICK = 31
+    private const val BURSTS = 5
+    private const val BURST_PERIOD = 4
+    private const val BASS_TICKS = 20
+    private const val RAIN_STRAIN = 60
+    private const val SOUND_RADIUS = 20
+    private const val FIRE_CASCADE_DELAY = 25
+    private const val FIRE_LOOP_DELAY = 255
+    private const val HIDE_NPC = "varbit.pmoon_boss_hide_npc"
     private const val FIRE_LOC = "loc.pmoon_boss_blood_fire"
-    private const val FIRE_EDGE_TILES = 15
-    private const val FIRE_FIRST_EDGE_MIN = -6
-    private const val FIRE_FIRST_EDGE_MAX = 10
-    private const val POOL_DESPAWN_SEQ = "seq.vfx_djinn_blood_pool_despawn_01"
-    private val POOLS_PER_WAVE = 18..25
+    private const val FIRE_CASCADE_SYNTH = "synth.varl_pm_blood_fire_cascade_spawn_01"
+    private const val FIRE_SYNTH = "synth.varl_pm_blood_fire_area_01"
+    private const val POOL_SYNTH = "synth.varl_pm_blood_pool_spawn_14"
+    private const val POOL_BASS_SYNTH = "synth.varl_pm_blood_pool_bass_spawn_03"
+    private val RAIN_SYNTHS =
+        listOf(
+            "synth.varl_pm_blood_rain_02",
+            "synth.varl_pm_blood_rain_layer_01",
+            "synth.varl_pm_blood_rain_drip_layer_01",
+        )
     private val FIRE_SEQS =
         listOf(
             "seq.fx_fire02_spawn_idle",
@@ -49,68 +58,88 @@ internal object BloodRain {
             "seq.fx_fire02_spawn_idle_delay_3",
             "seq.fx_fire02_spawn_idle_delay_4",
         )
+    private val CENTRE = spawnTile(Moon.BOSS_SIZE / 2, Moon.BOSS_SIZE / 2)
+    private val FIRE_EDGES = listOf(Moon.RAIN_SPAN.first - 1, Moon.RAIN_SPAN.last + 1)
 
-    private val RAIN_AREA =
-        area(
-            spawnTile(FIRE_FIRST_EDGE_MIN + 1, FIRE_FIRST_EDGE_MIN + 1),
-            spawnTile(FIRE_FIRST_EDGE_MAX - 1, FIRE_FIRST_EDGE_MAX - 1),
+    private fun lightFire(): Effect =
+        parallel(
+            *Moon.RAIN_SPAN.flatMap { along ->
+                    val fromEnd = minOf(along - Moon.RAIN_SPAN.first, Moon.RAIN_SPAN.last - along)
+                    val seq = FIRE_SEQS[fromEnd.coerceAtMost(FIRE_SEQS.lastIndex)]
+                    FIRE_EDGES.flatMap { edge ->
+                        val column = spawnTile(edge, along)
+                        val row = spawnTile(along, edge)
+                        listOf(
+                            spawnLoc(FIRE_LOC, column),
+                            locAnim(column, seq),
+                            spawnLoc(FIRE_LOC, row, angle = 1),
+                            locAnim(row, seq),
+                        )
+                    }
+                }
+                .toTypedArray()
         )
-
-    private val FIRE_TILES = BloodArena.perimeter(FIRE_FIRST_EDGE_MIN, FIRE_FIRST_EDGE_MAX)
-
-    private fun fire(dx: Int, dz: Int): Effect {
-        val tile = spawnTile(dx, dz)
-        val onRow = (dz == FIRE_FIRST_EDGE_MIN || dz == FIRE_FIRST_EDGE_MAX) && dx != FIRE_FIRST_EDGE_MIN && dx != FIRE_FIRST_EDGE_MAX
-        val along = if (onRow) dx else dz
-        val step = (along - FIRE_FIRST_EDGE_MIN - 1).coerceIn(0, FIRE_EDGE_TILES - 1)
-        val distance = minOf(step, FIRE_EDGE_TILES - 1 - step).coerceAtMost(FIRE_SEQS.lastIndex)
-        return parallel(
-            spawnLoc(FIRE_LOC, tile, angle = if (onRow) 1 else 0),
-            locAnim(tile, FIRE_SEQS[distance]),
-        )
-    }
-
-    private fun lightFire(): Effect = parallel(*FIRE_TILES.map { (dx, dz) -> fire(dx, dz) }.toTypedArray())
 
     private fun putOutFire(): Effect =
-        parallel(*FIRE_TILES.map { (dx, dz) -> removeLoc(spawnTile(dx, dz)) }.toTypedArray())
-
-    private fun poolWave(): Effect =
-        onTiles(
-            randomFreeTiles(RAIN_AREA, POOLS_PER_WAVE),
-            BloodArena.pool(CurrentTile, POOL_MAX_HIT, POOL_DESPAWN_SEQ, POOL_DESPAWN_AFTER),
+        parallel(
+            *Moon.RAIN_SPAN.flatMap { along ->
+                    FIRE_EDGES.flatMap { edge ->
+                        listOf(removeLoc(spawnTile(edge, along)), removeLoc(spawnTile(along, edge)))
+                    }
+                }
+                .toTypedArray()
         )
 
-    private fun hideMoon(hidden: Int): Effect =
-        onEach(playersIn(BloodArena.AREA), setPlayerVar(BloodArena.HIDE_NPC, hidden))
+    private fun rainSound(synth: String, delay: Int = 0): Effect =
+        sound(synth, radius = SOUND_RADIUS, at = CENTRE, delay = delay, size = SOUND_RADIUS)
+
+    private fun rainSounds(): Effect = parallel(*RAIN_SYNTHS.map { rainSound(it) }.toTypedArray())
+
+    private fun burst(): Effect =
+        parallel(
+            external(MoonsExternals.STRAIN, params = RAIN_STRAIN),
+            BloodArena.heard(POOL_SYNTH),
+            after(2, parallel(BloodArena.heard(POOL_SYNTH), external(MoonsExternals.RAIN_POOLS, params = false))),
+            after(3, parallel(BloodArena.heard(POOL_SYNTH), external(MoonsExternals.RAIN_POOLS, params = false))),
+            after(4, BloodArena.heard(POOL_SYNTH)),
+            after(5, external(MoonsExternals.RAIN_POOLS, params = true)),
+        )
+
+    private fun hideMoon(hidden: Int): Effect = BloodArena.toFighters(setPlayerVar(HIDE_NPC, hidden))
 
     val timeline: Effect =
         parallel(
-            sequence(
-                invulnerable(),
-                external(MoonsExternals.FOCUS, params = Moon.FULL_MOON),
-                sound(BloodArena.HEAL_SYNTH),
-                wait(1),
-                sound(BloodArena.HEAL_SYNTH),
-                wait(THROW_TICK - 1),
-                anim("seq.npc_djinn_01_magic"),
-                external(MoonsExternals.RAIN_THROW),
-                wait(FIRE_TICK - THROW_TICK),
-                lightFire(),
-                wait(DISAPPEAR_TICK - FIRE_TICK),
-                anim("seq.npc_djinn_01_teleport_idle_disappear"),
-                wait(HIDE_TICK - DISAPPEAR_TICK),
-                hideMoon(1),
-                wait(RETURN_TICK - HIDE_TICK),
-                anim("seq.npc_djinn_01_teleport_idle_appear"),
-                hideMoon(0),
-                vulnerable(),
-                wait(FIRE_REMOVE_TICK - RETURN_TICK),
-                putOutFire(),
+            invulnerable(),
+            external(MoonsExternals.OPS_HIDE),
+            external(MoonsExternals.FOCUS, params = Moon.FULL_MOON),
+            after(
+                THROW_TICK,
+                parallel(
+                    anim("seq.npc_djinn_01_magic"),
+                    external(MoonsExternals.RAIN_THROW),
+                    rainSound(FIRE_CASCADE_SYNTH, FIRE_CASCADE_DELAY),
+                ),
             ),
-            sequence(
-                wait(POOL_FIRST_TICK),
-                repeat(POOL_WAVES, gap = 1, effect = poolWave()),
+            after(FIRE_TICK, lightFire()),
+            after(FIRST_BURST_TICK, repeat(BURSTS, gap = BURST_PERIOD, effect = burst())),
+            after(
+                RAIN_SOUND_TICK,
+                parallel(rainSound(FIRE_SYNTH), rainSound(FIRE_SYNTH, FIRE_LOOP_DELAY), rainSounds()),
             ),
+            after(DISAPPEAR_TICK, anim("seq.npc_djinn_01_teleport_idle_disappear")),
+            after(FIRST_BASS_TICK, repeat(BASS_TICKS, gap = 1, effect = BloodArena.heard(POOL_BASS_SYNTH))),
+            after(HIDE_TICK, hideMoon(1)),
+            after(SECOND_RAIN_SOUND_TICK, rainSounds()),
+            after(CIRCLE_TICK, threatCircle(Moon.FULL_MOON + 1)),
+            after(
+                RETURN_TICK,
+                sequence(
+                    anim("seq.npc_djinn_01_teleport_idle_appear"),
+                    hideMoon(0),
+                    external(MoonsExternals.OPS_SHOW),
+                    vulnerable(),
+                ),
+            ),
+            after(FIRE_REMOVE_TICK, putOutFire()),
         )
 }

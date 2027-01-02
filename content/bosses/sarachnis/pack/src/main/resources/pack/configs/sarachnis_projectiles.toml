@@ -8,6 +8,8 @@ angle = 16
 lengthAdjustment = 7
 progress = 48
 stepMultiplier = 10
+roundImpactUp = true
+originDistance = true
 
 [[projectile]]
 isServerOnly = true
@@ -19,6 +21,7 @@ angle = 16
 lengthAdjustment = 7
 progress = 48
 stepMultiplier = 10
+roundImpactUp = true
 
 [[projectile]]
 isServerOnly = true

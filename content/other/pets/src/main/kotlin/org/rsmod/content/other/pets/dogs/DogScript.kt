@@ -48,7 +48,7 @@ constructor(private val followers: PetFollowers, private val care: DogCare) : Pl
     }
 
     private fun ProtectedAccess.pickUp(npc: Npc) {
-        if (followers.requireOwned(this, npc)) followers.pickUp(this)
+        followers.pickUp(this, npc)
     }
 
     private fun ProtectedAccess.pet(npc: Npc, dog: DogForm) {

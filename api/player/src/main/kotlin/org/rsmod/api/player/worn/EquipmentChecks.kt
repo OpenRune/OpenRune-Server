@@ -79,6 +79,12 @@ public object EquipmentChecks {
             top.isType("obj.obsidian_platebody") &&
             legs.isType("obj.obsidian_platelegs")
 
+    public fun isSalveAmuletI(obj: InvObj?): Boolean =
+        obj.isAnyType("obj.nzone_salve_amulet", "obj.sw_salve_amulet", "obj.pvpa_salve_amulet")
+
+    public fun isSalveAmuletEi(obj: InvObj?): Boolean =
+        obj.isAnyType("obj.nzone_salve_amulet_e", "obj.sw_salve_amulet_e", "obj.pvpa_salve_amulet_e")
+
     public fun isVirtusMask(obj: InvObj?): Boolean =
         obj.isAnyType("obj.virtus_mask", "obj.virtus_mask_ornament")
 

@@ -5,8 +5,11 @@ import jakarta.inject.Inject
 import org.rsmod.api.bosses.dsl.*
 import org.rsmod.api.bosses.runtime.BossCombat
 import org.rsmod.api.bosses.runtime.BossDeps
+import org.rsmod.api.bosses.runtime.BossEncounter
 import org.rsmod.api.bosses.runtime.BossPluginScript
 import org.rsmod.api.bosses.runtime.encounter
+import org.rsmod.api.bosses.runtime.runAbility
+import org.rsmod.api.bosses.spec.Condition
 import org.rsmod.api.bosses.spec.Effect
 import org.rsmod.api.bosses.spec.ProjectileConfig
 import org.rsmod.api.combat.formulas.attributes.CombatMeleeAttributes
@@ -15,6 +18,7 @@ import org.rsmod.api.combat.formulas.attributes.collector.CombatMeleeAttributeCo
 import org.rsmod.api.combat.formulas.attributes.collector.CombatRangedAttributeCollector
 import org.rsmod.api.npc.apPlayer2
 import org.rsmod.api.npc.interact.AiPlayerInteractions
+import org.rsmod.api.npc.isAliveInWorld
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.isInCombat
 import org.rsmod.api.player.isValidTarget
@@ -22,11 +26,13 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.route.RouteFactory
 import org.rsmod.api.route.walkTo
+import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onModifyNpcHit
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.PlayerUid
+import org.rsmod.game.interact.InteractionPlayer
 import org.rsmod.game.movement.MoveSpeed
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
@@ -84,6 +90,7 @@ constructor(
 
     override fun ScriptContext.startup() {
         BossCombat.register(this, spec, deps)
+        for (type in spec.npcTypes) onAiTimer(type) { chaseTick(npc) }
         onOpLoc1("loc.rat_boss_food_pile") { eatFromFoodPile() }
         onOpLoc1("loc.rat_boss_food_pile2") { eatFromFoodPile() }
         val giantRatType =
@@ -131,6 +138,33 @@ constructor(
         }
     }
 
+    private fun chaseTick(npc: Npc) {
+        val target = (npc.interaction as? InteractionPlayer)?.target ?: return
+        if (!npc.isAliveInWorld() || npc.isWithinDistance(target, 1)) return
+        val encounter = deps.encounter(npc)
+        val phaseEnd =
+            when (encounter.currentPhaseName) {
+                OPENING -> FOOD_HP
+                HUNGRY -> ENRAGE_HP
+                else -> return
+            }
+        if (encounter.evaluate(phaseEnd)) {
+            // Phases only change while he can attack, and melee never reaches a distant target.
+            engageRanged(npc, target)
+        } else if (encounter.currentPhaseName == OPENING) {
+            stompFromAfar(npc, target, encounter)
+        }
+    }
+
+    private fun stompFromAfar(npc: Npc, target: Player, encounter: BossEncounter) {
+        val now = deps.mapClock.cycle
+        val readyAt = encounter.nextAttackTick ?: (encounter.lastAbilityTick + ATTACK_RATE)
+        if (now < maxOf(readyAt, encounter.busyUntil)) return
+        if (!deps.random.randomBoolean(FAR_STOMP_ONE_IN)) return
+        deps.runAbility(npc, target, ROCKFALL)
+        encounter.nextAttackTick = now + ATTACK_RATE
+    }
+
     /** Ignores combat interactions on the way, as they would cancel the route. */
     private fun Npc.runUninterrupted(fromSpawn: Offset, onArrival: () -> Unit) {
         resetFaceEntity()
@@ -153,16 +187,22 @@ constructor(
                     sound("synth.sote_rock_explode", radius = 5, at = CurrentTile, delay = 240),
                     after(
                         ROCK_FALL_TICKS,
-                        hit {
-                            target = playersOn(CurrentTile)
-                            damage(ROCK_DAMAGE).roll()
-                            type(Typeless)
-                            hazard()
-                        },
+                        whenever(
+                            Condition.Custom { npc, _ -> npc.isType("npc.rat_boss_normal") },
+                            rock(PUBLIC_ROCK_DAMAGE),
+                            rock(ROCK_DAMAGE),
+                        ),
                     ),
                 ),
             ),
         )
+
+    private fun rock(damage: IntRange): Effect = hit {
+        target = playersOn(CurrentTile)
+        damage(damage).roll()
+        type(Typeless)
+        hazard()
+    }
 
     private fun lightning(seq: String, charge: String): Effect =
         sequence(
@@ -207,7 +247,7 @@ constructor(
 
     override val spec =
         boss("npc.rat_boss_instance", "npc.rat_boss_normal") {
-            stats(attackRate = 4)
+            stats(attackRate = ATTACK_RATE)
 
             val runToFood = ability("run_to_food", external("scurrius.run_to_food"))
 
@@ -215,13 +255,13 @@ constructor(
                 ability("melee") {
                     anim("seq.npc_rat_boss_attack_melee_02")
                     hit {
-                        damage(Accuracy(npcMaxHit(), meleeAttackType = MeleeAttackType.Slash))
+                        damage(Accuracy(npcMaxHit(MeleeAttackType.Slash), meleeAttackType = MeleeAttackType.Slash))
                         type(Melee)
                     }
                 }
 
             val rockfall =
-                ability("rockfall", fallingRocks("seq.npc_rat_boss_attack_stomp_01"))
+                ability(ROCKFALL, fallingRocks("seq.npc_rat_boss_attack_stomp_01"))
 
             val magic =
                 ability(
@@ -327,7 +367,7 @@ constructor(
                 ability("stop_eating") {
                     clearIdleAnim()
                     include(oneOf(Effect.NoOp, finalSpecial))
-                    transitionTo("hungry")
+                    transitionTo(HUNGRY)
                     include(external("scurrius.resume_combat"))
                 }
 
@@ -337,14 +377,14 @@ constructor(
                     run(runToFood)
                 }
 
-            phase("opening") {
+            phase(OPENING) {
                 weightedSelectorRandom {
-                    +random(melee, weight = 9, requires = WithinMeleeRange)
+                    +random(melee, weight = 4, requires = WithinMeleeRange)
                     +random(rockfall, weight = 1)
                 }
             }
 
-            phase("approaching_food", entryHp = 0.80) { entry = runToFood.name }
+            phase("approaching_food", entryHp = FOOD_FRACTION) { entry = runToFood.name }
 
             for (rounds in FEEDING_ROUNDS) {
                 phase(
@@ -364,7 +404,7 @@ constructor(
                 }
             }
 
-            phase("hungry") {
+            phase(HUNGRY) {
                 weightedSelectorRandom {
                     +random(melee, weight = 3, requires = WithinMeleeRange)
                     +random(eatAgain, weight = 1, requires = phaseTicksAtLeast(FULL_TICKS))
@@ -388,7 +428,7 @@ constructor(
             }
 
             triggers {
-                ENRAGE_HP and (InPhase("opening") or InPhase("hungry")) runs
+                ENRAGE_HP and (InPhase(OPENING) or InPhase(HUNGRY)) runs
                     sequence(
                         transitionTo("approaching_centre"),
                         external("scurrius.run_to_centre"),
@@ -403,10 +443,19 @@ constructor(
     private operator fun CoordGrid.plus(offset: Offset): CoordGrid = translate(offset.dx, offset.dz)
 
     private companion object {
+        private const val OPENING = "opening"
+        private const val HUNGRY = "hungry"
+        private const val ROCKFALL = "rockfall"
         private const val SUMMON_RATS = "summon_rats"
+        private const val ATTACK_RATE = 4
+
+        // UNVERIFIED: the exact odds. 19 of 55 recorded chances to stomp out of reach were taken.
+        private const val FAR_STOMP_ONE_IN = 3
         private const val RAT_SUMMON_COOLDOWN = 40
         private const val RAT_SPAWN_DELAY = 2
 
+        private const val FOOD_FRACTION = 0.80
+        private val FOOD_HP = HpBelow(FOOD_FRACTION, inclusive = true)
         private val ENRAGE_HP = HpBelow(0.30, inclusive = true)
         private val FEEDING_ROUNDS = 3..5
         private const val CHEW_TICKS = 3
@@ -421,6 +470,7 @@ constructor(
         private const val SCATTERED_ROCKS = 11
         private const val ROCK_FALL_TICKS = 9
         private val ROCK_DAMAGE = 15..22
+        private val PUBLIC_ROCK_DAMAGE = 15..24
         private val PROJECTILE =
             ProjectileConfig.fixed(
                 startHeight = 200,

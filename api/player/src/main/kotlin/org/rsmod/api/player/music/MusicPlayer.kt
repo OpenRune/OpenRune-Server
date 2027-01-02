@@ -93,7 +93,8 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     public fun resume(player: Player) {
         val music = repo.forId(player.currMusicId)
         if (music == null) {
-            stop(player)
+            // Not [stop]: it would forget the last track, which plays again on unmute.
+            player.midiSong("midi.silence", fadeOutSpeed = MUSIC_END_FADE)
             refreshNowPlaying(player)
             return
         }

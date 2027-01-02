@@ -84,7 +84,7 @@ class FightCavesItemsTest {
             player.placeAt(TILE)
             login(FightCaves.FINAL_WAVE)
             val session = checkNotNull(deps.instances.sessionForPlayer(player))
-            val jad = deps.instances.npcsForInstance(session.id).single()
+            val jad = awaitJad(deps, session)
             deps.controller.onJadKilled(jad)
             advance(2)
             assertEquals(0, player.inv.count(FightCaves.FIRE_CAPE))
@@ -237,7 +237,14 @@ class FightCavesItemsTest {
         eventBus.publish(SessionStateEvent.Login(player))
         advance(2)
         player.ifClose()
-        advance(10)
+    }
+
+    private fun GameTestScope.awaitJad(deps: Deps, session: InstanceSession): Npc {
+        repeat(WAVE_START_TICKS) {
+            deps.instances.npcsForInstance(session.id).singleOrNull()?.let { return it }
+            advance(1)
+        }
+        error("TzTok-Jad never appeared.")
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -278,8 +285,8 @@ class FightCavesItemsTest {
     }
 
     private fun groundCount(deps: Deps, obj: String): Int =
-        deps.objs
-            .findAll(FightCaves.OUTSIDE)
+        FightCaves.EXITS
+            .flatMap(deps.objs::findAll)
             .filter { it.type == obj.asRSCM(RSCMType.OBJ) }
             .sumOf { it.count }
 
@@ -306,6 +313,7 @@ class FightCavesItemsTest {
         val TILE = CoordGrid(2438, 5168, 0)
 
         const val VICTORY_TICKS = 15
+        const val WAVE_START_TICKS = 10
 
         const val SELL = 1
         const val KEEP = 2
