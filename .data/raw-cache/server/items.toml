@@ -19073,6 +19073,8 @@ weaponCategory="Bow"
 tradeable = false
 [item.params]
 "param.proj_type"="projanim.arrow"
+"param.proj_launch"="spotanim.wild_cave_bow_arrow_launch"
+"param.proj_travel"="spotanim.wild_cave_bow_arrow_travel"
 "param.statreq1_skill"="stat.ranged"
 "param.equipment_sound"=2244
 "param.attack_range"=9
@@ -23085,6 +23087,8 @@ weaponCategory="Bow"
 tradeable = false
 [item.params]
 "param.proj_type"="projanim.arrow"
+"param.proj_launch"="spotanim.wild_cave_bow_arrow_launch02"
+"param.proj_travel"="spotanim.wild_cave_bow_arrow_travel02"
 "param.statreq1_skill"="stat.ranged"
 "param.equipment_sound"=2244
 "param.attack_range"=9

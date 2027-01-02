@@ -109,6 +109,10 @@ public class CombatRangedAttributeCollector {
                     CombatRangedAttributes.RatBoneWeapon
                 }
 
+                weapon.isAnyType("obj.ogre_bow", "obj.zogre_bow") -> {
+                    CombatRangedAttributes.OgreBow
+                }
+
                 else -> null
             }
 

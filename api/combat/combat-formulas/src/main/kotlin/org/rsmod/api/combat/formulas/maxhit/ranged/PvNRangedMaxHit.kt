@@ -98,6 +98,10 @@ constructor(
         rangeAttributes: EnumSet<CombatRangedAttributes>,
         npcAttributes: EnumSet<CombatNpcAttributes>,
     ): Int {
+        if (CombatRangedAttributes.OgreBow in rangeAttributes) {
+            return RangedMaxHitOperations.calculateOgreBowDamage(source)
+        }
+
         val atlatl = CombatRangedAttributes.EclipseAtlatl in rangeAttributes
         val effectiveRanged =
             RangedMaxHitOperations.calculateEffectiveRanged(source, attackStyle, atlatl)
