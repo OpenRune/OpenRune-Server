@@ -39,14 +39,14 @@ import org.rsmod.api.invtx.invClear
 import org.rsmod.api.invtx.invCompress
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.invtx.invMoveAll
-import org.rsmod.api.invtx.set
-import org.rsmod.api.invtx.setAll
-import org.rsmod.api.invtx.setVars
 import org.rsmod.api.invtx.invSwap
 import org.rsmod.api.invtx.invTakeFee
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.invTransfer
 import org.rsmod.api.invtx.select
+import org.rsmod.api.invtx.set
+import org.rsmod.api.invtx.setAll
+import org.rsmod.api.invtx.setVars
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.cinematic.CameraMode
 import org.rsmod.api.player.cinematic.Cinematic
@@ -947,9 +947,13 @@ public class ProtectedAccess(
      *
      * @see [HeldInteractions.drop]
      */
-    public suspend fun invDrop(invSlot: Int, inv: Inventory = player.inv) {
+    public suspend fun invDrop(
+        invSlot: Int,
+        inv: Inventory = player.inv,
+        dropAs: ItemServerType? = null,
+    ) {
         checkOpHeldCallLimit()
-        context.heldInteractions.drop(this, inv, invSlot)
+        context.heldInteractions.drop(this, inv, invSlot, dropAs)
     }
 
     /**

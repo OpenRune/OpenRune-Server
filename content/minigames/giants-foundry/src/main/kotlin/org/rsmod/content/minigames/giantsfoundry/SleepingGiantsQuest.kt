@@ -2,6 +2,7 @@ package org.rsmod.content.minigames.giantsfoundry
 
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
+import dev.openrune.types.ItemServerType
 import dev.openrune.types.MesAnimType
 import dev.openrune.util.Wearpos
 import jakarta.inject.Inject
@@ -93,7 +94,7 @@ class SleepingGiantsQuest @Inject constructor(private val room: SleepingGiantsRo
         onPlayerQueueWithArgs<QuestPrompt>(QUEST_PROMPT_QUEUE) {
             when (val prompt = it.args) {
                 is QuestPrompt.KovacStop -> kovacStop(prompt)
-                is QuestPrompt.DropWarning -> dropWarning(prompt.slot)
+                is QuestPrompt.DropWarning -> dropWarning(prompt.slot, prompt.dropAs)
                 QuestPrompt.SwordFinished -> questSwordFinished()
             }
         }
@@ -106,7 +107,7 @@ class SleepingGiantsQuest @Inject constructor(private val room: SleepingGiantsRo
         }
         onDropTrigger(DROP_TRIGGER) {
             player.dropTrigger(DROP_TRIGGER)
-            player.weakQueue(QUEST_PROMPT_QUEUE, 1, QuestPrompt.DropWarning(dropSlot))
+            player.weakQueue(QUEST_PROMPT_QUEUE, 1, QuestPrompt.DropWarning(dropSlot, dropAs))
         }
         onEvent<HeldDropEvents.Drop> { room.onDropped(player) }
     }
@@ -1069,7 +1070,7 @@ class SleepingGiantsQuest @Inject constructor(private val room: SleepingGiantsRo
         }
     }
 
-    private suspend fun ProtectedAccess.dropWarning(slot: Int) {
+    private suspend fun ProtectedAccess.dropWarning(slot: Int, dropAs: ItemServerType?) {
         val dropped = inv[slot]?.id ?: return
         var confirmed = false
         startDialogue {
@@ -1082,7 +1083,7 @@ class SleepingGiantsQuest @Inject constructor(private val room: SleepingGiantsRo
         }
         if (confirmed && room.isInside(player) && inv[slot]?.id == dropped) {
             player.clearDropTrigger(DROP_TRIGGER)
-            invDrop(slot)
+            invDrop(slot, dropAs = dropAs)
         }
     }
 
@@ -1191,7 +1192,7 @@ class SleepingGiantsQuest @Inject constructor(private val room: SleepingGiantsRo
 internal sealed interface QuestPrompt {
     class KovacStop(val reason: String) : QuestPrompt
 
-    class DropWarning(val slot: Int) : QuestPrompt
+    class DropWarning(val slot: Int, val dropAs: ItemServerType?) : QuestPrompt
 
     data object SwordFinished : QuestPrompt
 

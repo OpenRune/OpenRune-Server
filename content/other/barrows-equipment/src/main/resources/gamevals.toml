@@ -1,0 +1,67 @@
+[gamevals.varp]
+barrows_last_wear = 54300
+barrows_ahrim_wear = 54301
+barrows_dharok_wear = 54302
+barrows_guthan_wear = 54303
+barrows_karil_wear = 54304
+barrows_torag_wear = 54305
+barrows_verac_wear = 54306
+
+[gamevals.varbit]
+barrows_ahrim_head_wear = 54300
+barrows_ahrim_weapon_wear = 54301
+barrows_ahrim_body_wear = 54302
+barrows_ahrim_legs_wear = 54303
+barrows_dharok_head_wear = 54304
+barrows_dharok_weapon_wear = 54305
+barrows_dharok_body_wear = 54306
+barrows_dharok_legs_wear = 54307
+barrows_guthan_head_wear = 54308
+barrows_guthan_weapon_wear = 54309
+barrows_guthan_body_wear = 54310
+barrows_guthan_legs_wear = 54311
+barrows_karil_head_wear = 54312
+barrows_karil_weapon_wear = 54313
+barrows_karil_body_wear = 54314
+barrows_karil_legs_wear = 54315
+barrows_torag_head_wear = 54316
+barrows_torag_weapon_wear = 54317
+barrows_torag_body_wear = 54318
+barrows_torag_legs_wear = 54319
+barrows_verac_head_wear = 54320
+barrows_verac_weapon_wear = 54321
+barrows_verac_body_wear = 54322
+barrows_verac_legs_wear = 54323
+
+[gamevals.dbtable]
+barrows_equipment = 54300
+
+[gamevals.dbrow]
+barrows_ahrim_head = 54300
+barrows_ahrim_weapon = 54301
+barrows_ahrim_body = 54302
+barrows_ahrim_legs = 54303
+barrows_dharok_head = 54304
+barrows_dharok_weapon = 54305
+barrows_dharok_body = 54306
+barrows_dharok_legs = 54307
+barrows_guthan_head = 54308
+barrows_guthan_weapon = 54309
+barrows_guthan_body = 54310
+barrows_guthan_legs = 54311
+barrows_karil_head = 54312
+barrows_karil_weapon = 54313
+barrows_karil_body = 54314
+barrows_karil_legs = 54315
+barrows_torag_head = 54316
+barrows_torag_weapon = 54317
+barrows_torag_body = 54318
+barrows_torag_legs = 54319
+barrows_verac_head = 54320
+barrows_verac_weapon = 54321
+barrows_verac_body = 54322
+barrows_verac_legs = 54323
+barrows_ahrim_head_ornament = 54324
+barrows_ahrim_weapon_ornament = 54325
+barrows_ahrim_body_ornament = 54326
+barrows_ahrim_legs_ornament = 54327

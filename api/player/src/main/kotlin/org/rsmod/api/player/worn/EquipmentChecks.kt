@@ -154,24 +154,28 @@ public object EquipmentChecks {
 
     public fun isDharokSet(helm: InvObj?, top: InvObj?, legs: InvObj?, weapon: InvObj?): Boolean =
         helm.isAnyType(
+            "obj.barrows_dharok_head",
             "obj.barrows_dharok_head_100",
             "obj.barrows_dharok_head_75",
             "obj.barrows_dharok_head_50",
             "obj.barrows_dharok_head_25",
         ) &&
             top.isAnyType(
+                "obj.barrows_dharok_body",
                 "obj.barrows_dharok_body_100",
                 "obj.barrows_dharok_body_75",
                 "obj.barrows_dharok_body_50",
                 "obj.barrows_dharok_body_25",
             ) &&
             legs.isAnyType(
+                "obj.barrows_dharok_legs",
                 "obj.barrows_dharok_legs_100",
                 "obj.barrows_dharok_legs_75",
                 "obj.barrows_dharok_legs_50",
                 "obj.barrows_dharok_legs_25",
             ) &&
             weapon.isAnyType(
+                "obj.barrows_dharok_weapon",
                 "obj.barrows_dharok_weapon_100",
                 "obj.barrows_dharok_weapon_75",
                 "obj.barrows_dharok_weapon_50",
@@ -183,24 +187,28 @@ public object EquipmentChecks {
 
     public fun isToragSet(helm: InvObj?, top: InvObj?, legs: InvObj?, weapon: InvObj?): Boolean =
         helm.isAnyType(
+            "obj.barrows_torag_head",
             "obj.barrows_torag_head_100",
             "obj.barrows_torag_head_75",
             "obj.barrows_torag_head_50",
             "obj.barrows_torag_head_25",
         ) &&
             top.isAnyType(
+                "obj.barrows_torag_body",
                 "obj.barrows_torag_body_100",
                 "obj.barrows_torag_body_75",
                 "obj.barrows_torag_body_50",
                 "obj.barrows_torag_body_25",
             ) &&
             legs.isAnyType(
+                "obj.barrows_torag_legs",
                 "obj.barrows_torag_legs_100",
                 "obj.barrows_torag_legs_75",
                 "obj.barrows_torag_legs_50",
                 "obj.barrows_torag_legs_25",
             ) &&
             weapon.isAnyType(
+                "obj.barrows_torag_weapon",
                 "obj.barrows_torag_weapon_100",
                 "obj.barrows_torag_weapon_75",
                 "obj.barrows_torag_weapon_50",
@@ -209,24 +217,28 @@ public object EquipmentChecks {
 
     public fun isAhrimSet(helm: InvObj?, top: InvObj?, legs: InvObj?, weapon: InvObj?): Boolean =
         helm.isAnyType(
+            "obj.barrows_ahrim_head",
             "obj.barrows_ahrim_head_100",
             "obj.barrows_ahrim_head_75",
             "obj.barrows_ahrim_head_50",
             "obj.barrows_ahrim_head_25",
         ) &&
             top.isAnyType(
+                "obj.barrows_ahrim_body",
                 "obj.barrows_ahrim_body_100",
                 "obj.barrows_ahrim_body_75",
                 "obj.barrows_ahrim_body_50",
                 "obj.barrows_ahrim_body_25",
             ) &&
             legs.isAnyType(
+                "obj.barrows_ahrim_legs",
                 "obj.barrows_ahrim_legs_100",
                 "obj.barrows_ahrim_legs_75",
                 "obj.barrows_ahrim_legs_50",
                 "obj.barrows_ahrim_legs_25",
             ) &&
             weapon.isAnyType(
+                "obj.barrows_ahrim_weapon",
                 "obj.barrows_ahrim_weapon_100",
                 "obj.barrows_ahrim_weapon_75",
                 "obj.barrows_ahrim_weapon_50",

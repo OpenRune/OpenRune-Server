@@ -33,6 +33,7 @@ public class HeldDropEvents {
         public val type: ItemServerType,
         triggerType: String,
         override val id: Long = triggerType.asRSCM().toLong(),
+        public val dropAs: ItemServerType? = null,
     ) : KeyedEvent, PlayerEvent {
         init {
             RSCM.requireRSCM(RSCMType.DROP_TRIGGER, triggerType)
