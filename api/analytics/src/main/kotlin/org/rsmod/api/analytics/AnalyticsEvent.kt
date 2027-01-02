@@ -1,5 +1,8 @@
 package org.rsmod.api.analytics
 
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.ObjectMapper
+
 public data class AnalyticsEvent(
     val eventId: String,
     val sequence: Long,
@@ -28,23 +31,44 @@ public data class AnalyticsEvent(
         }
 
     companion object {
+        private val mapper = ObjectMapper()
+
         fun fromJsonLine(line: String): AnalyticsEvent? {
             return try {
+                val node = mapper.readTree(line)
                 AnalyticsEvent(
-                    eventId = extractString(line, "eventId") ?: return null,
-                    sequence = extractLong(line, "sequence") ?: return null,
-                    eventType = extractString(line, "eventType") ?: return null,
-                    occurredAt = extractLong(line, "occurredAt") ?: return null,
-                    worldType = extractString(line, "worldType") ?: "main",
-                    accountId = extractInt(line, "accountId"),
-                    characterId = extractInt(line, "characterId"),
-                    payloadJson = extractObject(line, "payload") ?: "{}",
+                    eventId = node.text("eventId") ?: return null,
+                    sequence = node.long("sequence") ?: return null,
+                    eventType = node.text("eventType") ?: return null,
+                    occurredAt = node.long("occurredAt") ?: return null,
+                    worldType = node.text("worldType") ?: "main",
+                    accountId = node.intOrNull("accountId"),
+                    characterId = node.intOrNull("characterId"),
+                    payloadJson = node.get("payload")?.toString() ?: "{}",
                 )
             } catch (_: Exception) {
                 null
             }
         }
     }
+}
+
+private fun JsonNode.text(field: String): String? {
+    val value = get(field) ?: return null
+    if (value.isNull || !value.isTextual) return null
+    return value.asText()
+}
+
+private fun JsonNode.long(field: String): Long? {
+    val value = get(field) ?: return null
+    if (!value.isNumber) return null
+    return value.asLong()
+}
+
+private fun JsonNode.intOrNull(field: String): Int? {
+    val value = get(field) ?: return null
+    if (value.isNull || !value.isNumber) return null
+    return value.asInt()
 }
 
 internal fun StringBuilder.appendJson(key: String, value: String) {
@@ -81,63 +105,3 @@ internal fun payloadOf(vararg pairs: Pair<String, Any?>): String =
         }
         append('}')
     }
-
-private fun extractString(json: String, key: String): String? {
-    val token = "\"$key\":\""
-    val start = json.indexOf(token)
-    if (start < 0) return null
-    val from = start + token.length
-    val out = StringBuilder()
-    var i = from
-    while (i < json.length) {
-        val ch = json[i]
-        if (ch == '\\' && i + 1 < json.length) {
-            out.append(json[i + 1])
-            i += 2
-            continue
-        }
-        if (ch == '"') return out.toString()
-        out.append(ch)
-        i++
-    }
-    return null
-}
-
-private fun extractLong(json: String, key: String): Long? {
-    val token = "\"$key\":"
-    val start = json.indexOf(token)
-    if (start < 0) return null
-    val from = start + token.length
-    var end = from
-    if (end < json.length && json[end] == '-') end++
-    while (end < json.length && json[end].isDigit()) end++
-    return json.substring(from, end).toLongOrNull()
-}
-
-private fun extractInt(json: String, key: String): Int? {
-    val token = "\"$key\":"
-    val start = json.indexOf(token)
-    if (start < 0) return null
-    val from = start + token.length
-    if (json.startsWith("null", from)) return null
-    return extractLong(json, key)?.toInt()
-}
-
-private fun extractObject(json: String, key: String): String? {
-    val token = "\"$key\":"
-    val start = json.indexOf(token)
-    if (start < 0) return null
-    val from = json.indexOf('{', start + token.length)
-    if (from < 0) return null
-    var depth = 0
-    for (i in from until json.length) {
-        when (json[i]) {
-            '{' -> depth++
-            '}' -> {
-                depth--
-                if (depth == 0) return json.substring(from, i + 1)
-            }
-        }
-    }
-    return null
-}

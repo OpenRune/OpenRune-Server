@@ -9,8 +9,11 @@ handler.
 
 Item quantity changes are recorded when they go through inventory transactions,
 `fillNulls()`, charge/`vars` updates, or a `VirtualStorage` snapshot. Same-tick
-inventory, virtual storage, ground, and trade deltas are paired into transfers.
-Central turns those flows into FIFO item lots.
+inventory, virtual storage, ground, and trade deltas are paired into transfers
+when the action, transaction, or pickup recipient is known. Ambiguous quantity
+matches stay unpaired. Death restore records the net inventory change, so kept
+items stay in the ledger. Container keys include the world type. Central turns
+those flows into FIFO item lots.
 
 Activity events come from shared trackers and engine hooks. Call the tracker at
 the authoritative completion, unlock, or payment point. Do not add a second event

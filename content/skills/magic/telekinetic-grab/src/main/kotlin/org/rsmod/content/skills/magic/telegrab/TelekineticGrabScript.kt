@@ -98,7 +98,11 @@ constructor(
     }
 
     private fun ProtectedAccess.take(obj: Obj) {
-        when (player.grabInto(obj.type, obj.count) { objRepo.del(obj) }) {
+        when (
+            player.grabInto(obj.type, obj.count) {
+                objRepo.del(obj, actorCharacterId = player.characterId)
+            }
+        ) {
             GrabResult.Grabbed -> Unit
             GrabResult.NoRoom -> mes(Constants.dm_take_invspace)
             GrabResult.Gone -> mes(Constants.dm_take_taken)

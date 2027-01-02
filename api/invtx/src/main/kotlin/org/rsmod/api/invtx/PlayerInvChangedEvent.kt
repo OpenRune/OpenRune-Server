@@ -43,6 +43,19 @@ public class PlayerInvChangedEvent(
     }
 }
 
+public fun Player.publishInventoryChanged(deltas: List<InvDelta>) {
+    val bus = cachedEventBus ?: return
+    if (deltas.isEmpty() || publishing || bus.unbound[PlayerInvChangedEvent::class.java] == null) {
+        return
+    }
+    publishing = true
+    try {
+        bus.publish(PlayerInvChangedEvent(this, deltas))
+    } finally {
+        publishing = false
+    }
+}
+
 internal var cachedEventBus: EventBus? = null
 
 internal var publishing = false

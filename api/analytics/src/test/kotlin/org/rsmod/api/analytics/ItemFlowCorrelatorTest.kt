@@ -28,7 +28,16 @@ class ItemFlowCorrelatorTest {
         assertEquals(1, dropped.size)
         assertEquals("GROUND_DROP", dropped[0].movementType)
 
-        correlator.groundRemove("ground:3200:3200:0", 526, 1, "GROUND_PICKUP", 3200, 3200, 0)
+        correlator.groundRemove(
+            "ground:3200:3200:0",
+            526,
+            1,
+            "GROUND_PICKUP",
+            3200,
+            3200,
+            0,
+            actorCharacterId = 11,
+        )
         correlator.invChange(11, "inv:11:inv.inv", 526, 1, 3200, 3200, 0)
         val picked = correlator.flush()
         assertEquals(1, picked.size)
@@ -39,7 +48,16 @@ class ItemFlowCorrelatorTest {
     @Test
     fun `records pickup of a ground item that was never spawned into tracking`() {
         val correlator = ItemFlowCorrelator()
-        correlator.groundRemove("ground:3200:3200:0", 995, 25, "GROUND_PICKUP", 3200, 3200, 0)
+        correlator.groundRemove(
+            "ground:3200:3200:0",
+            995,
+            25,
+            "GROUND_PICKUP",
+            3200,
+            3200,
+            0,
+            actorCharacterId = 11,
+        )
         correlator.invChange(11, "inv:11:inv.inv", 995, 25, 3200, 3200, 0)
         val picked = correlator.flush()
         assertEquals(1, picked.size)
@@ -52,13 +70,13 @@ class ItemFlowCorrelatorTest {
     @Test
     fun `records trades from offer containers`() {
         val correlator = ItemFlowCorrelator()
-        correlator.invChange(20, "inv:20:inv.inv", 4151, 1, 1, 1, 0)
+        correlator.invChange(20, "inv:main:20:inv.inv", 4151, 1, 1, 1, 0)
         correlator.trade(10, 20, 4151, 1)
         val events = correlator.flush()
         assertEquals(1, events.size)
         assertEquals("TRADE", events[0].movementType)
-        assertEquals("inv:10:inv.tradeoffer", events[0].sourceContainer)
-        assertEquals("inv:20:inv.inv", events[0].destinationContainer)
+        assertEquals("inv:main:10:inv.tradeoffer", events[0].sourceContainer)
+        assertEquals("inv:main:20:inv.inv", events[0].destinationContainer)
     }
 
     @Test
@@ -96,5 +114,48 @@ class ItemFlowCorrelatorTest {
         assertEquals(1, events.size)
         assertEquals("CREATED", events[0].movementType)
         assertTrue(events[0].sourceContainer == null)
+    }
+
+    @Test
+    fun `does not treat equal quantities of different items as a transform`() {
+        val correlator = ItemFlowCorrelator()
+        correlator.invChange(10, "inv:10:inv.inv", 1511, -10, 1, 1, 0)
+        correlator.invChange(10, "inv:10:inv.inv", 995, 10, 1, 1, 0)
+        val events = correlator.flush()
+        assertEquals(2, events.size)
+        assertTrue(events.any { it.movementType == "DESTROYED" && it.itemId == 1511 })
+        assertTrue(events.any { it.movementType == "CREATED" && it.itemId == 995 })
+    }
+
+    @Test
+    fun `pairs a transform that shares one inventory action`() {
+        val correlator = ItemFlowCorrelator()
+        correlator.invChange(10, "inv:10:inv.inv", 1511, -10, 1, 1, 0, actionId = 7)
+        correlator.invChange(10, "inv:10:inv.inv", 1512, 10, 1, 1, 0, actionId = 7)
+        val events = correlator.flush()
+        assertEquals(1, events.size)
+        assertEquals("ITEM_TRANSFORM", events[0].eventType)
+        assertEquals(1511, events[0].inputItemId)
+        assertEquals(1512, events[0].itemId)
+    }
+
+    @Test
+    fun `does not pair a pickup with another player's gain`() {
+        val correlator = ItemFlowCorrelator()
+        correlator.groundRemove(
+            "ground:3200:3200:0",
+            526,
+            1,
+            "GROUND_PICKUP",
+            3200,
+            3200,
+            0,
+            actorCharacterId = 11,
+        )
+        correlator.invChange(12, "inv:12:inv.inv", 526, 1, 3200, 3200, 0)
+        val events = correlator.flush()
+        assertEquals(2, events.size)
+        assertTrue(events.any { it.movementType == "GROUND_PICKUP" && it.eventType == "GROUND_DESPAWN" })
+        assertTrue(events.any { it.movementType == "CREATED" && it.characterId == 12 })
     }
 }

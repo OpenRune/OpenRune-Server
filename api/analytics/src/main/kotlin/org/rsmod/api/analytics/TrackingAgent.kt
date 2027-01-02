@@ -9,6 +9,7 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.nio.file.Path
 import java.time.Duration
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -26,6 +27,7 @@ constructor(
     private val logger = InlineLogger()
     private val started = AtomicBoolean(false)
     private val spool = DurableEventSpool(Path.of(".data/analytics-spool"))
+    private val outbound = ConcurrentLinkedQueue<PendingRecord>()
     private val sender =
         Executors.newSingleThreadScheduledExecutor { r ->
             Thread(r, "analytics-tracking-sender").apply { isDaemon = true }
@@ -46,6 +48,7 @@ constructor(
 
     public fun stop() {
         if (!started.compareAndSet(true, false)) return
+        drainOutbound()
         flushSafe()
         sender.shutdown()
         try {
@@ -54,6 +57,7 @@ constructor(
             sender.shutdownNow()
             Thread.currentThread().interrupt()
         }
+        drainOutbound()
     }
 
     public fun record(
@@ -62,23 +66,13 @@ constructor(
         payloadJson: String,
         worldType: String = player?.worldType?.key ?: "main",
     ) {
-        if (!started.get()) return
-        try {
-            spool.append { sequence ->
-                AnalyticsEvent(
-                    eventId = UuidV7.next().toString(),
-                    sequence = sequence,
-                    eventType = eventType,
-                    occurredAt = System.currentTimeMillis(),
-                    worldType = worldType,
-                    accountId = player?.accountId,
-                    characterId = player?.characterId,
-                    payloadJson = payloadJson,
-                )
-            }
-        } catch (e: Exception) {
-            logger.warn(e) { "Failed to spool analytics event $eventType" }
-        }
+        enqueue(
+            eventType = eventType,
+            payloadJson = payloadJson,
+            worldType = worldType,
+            accountId = player?.accountId,
+            characterId = player?.characterId,
+        )
     }
 
     public fun recordSystem(eventType: String, payloadJson: String) {
@@ -92,32 +86,65 @@ constructor(
         payloadJson: String,
         worldType: String = "main",
     ) {
-        if (!started.get()) return
-        try {
-            spool.append { sequence ->
-                AnalyticsEvent(
-                    eventId = UuidV7.next().toString(),
-                    sequence = sequence,
-                    eventType = eventType,
-                    occurredAt = System.currentTimeMillis(),
-                    worldType = worldType,
-                    accountId = accountId,
-                    characterId = characterId,
-                    payloadJson = payloadJson,
-                )
-            }
-        } catch (e: Exception) {
-            logger.warn(e) { "Failed to spool analytics event $eventType" }
-        }
+        enqueue(
+            eventType = eventType,
+            payloadJson = payloadJson,
+            worldType = worldType,
+            accountId = accountId,
+            characterId = characterId,
+        )
     }
 
-    public fun pendingCount(): Long = spool.pendingCount()
+    public fun pendingCount(): Long = spool.pendingCount() + outbound.size
 
     public fun spoolBytes(): Long = spool.diskBytes()
 
     public fun ingestDelayMs(): Long {
         val last = lastSuccessAt.get()
         return if (last == 0L) 0L else (System.currentTimeMillis() - last).coerceAtLeast(0)
+    }
+
+    private fun enqueue(
+        eventType: String,
+        payloadJson: String,
+        worldType: String,
+        accountId: Int?,
+        characterId: Int?,
+    ) {
+        if (!started.get()) return
+        outbound.add(
+            PendingRecord(
+                eventId = UuidV7.next().toString(),
+                eventType = eventType,
+                occurredAt = System.currentTimeMillis(),
+                worldType = worldType,
+                accountId = accountId,
+                characterId = characterId,
+                payloadJson = payloadJson,
+            ),
+        )
+    }
+
+    private fun drainOutbound() {
+        while (true) {
+            val pending = outbound.poll() ?: return
+            try {
+                spool.append { sequence ->
+                    AnalyticsEvent(
+                        eventId = pending.eventId,
+                        sequence = sequence,
+                        eventType = pending.eventType,
+                        occurredAt = pending.occurredAt,
+                        worldType = pending.worldType,
+                        accountId = pending.accountId,
+                        characterId = pending.characterId,
+                        payloadJson = pending.payloadJson,
+                    )
+                }
+            } catch (e: Exception) {
+                logger.warn(e) { "Failed to spool analytics event ${pending.eventType}" }
+            }
+        }
     }
 
     private fun flushSafe() {
@@ -130,6 +157,7 @@ constructor(
     }
 
     private fun flush() {
+        drainOutbound()
         val central = config.central ?: return
         val host = central.host.ifBlank { if (central.sameInstance) "127.0.0.1" else return }
         val pending = spool.pending(BATCH_SIZE)
@@ -207,6 +235,16 @@ constructor(
         while (end < body.length && (body[end].isDigit() || body[end] == '-')) end++
         return body.substring(from, end).toLongOrNull()
     }
+
+    private data class PendingRecord(
+        val eventId: String,
+        val eventType: String,
+        val occurredAt: Long,
+        val worldType: String,
+        val accountId: Int?,
+        val characterId: Int?,
+        val payloadJson: String,
+    )
 
     private companion object {
         const val BATCH_SIZE = 500

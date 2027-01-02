@@ -1,14 +1,14 @@
 package org.rsmod.api.analytics
 
 import java.nio.charset.StandardCharsets
+import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 import kotlin.io.path.exists
-import kotlin.io.path.readText
-import kotlin.io.path.writeText
 
 /**
  * Append-only durable spool. Sequence numbers and the last contiguous Central ack survive restarts.
@@ -31,7 +31,7 @@ public class DurableEventSpool(private val directory: Path) {
             if (!metaFile.exists()) {
                 persistMeta()
             } else {
-                val lines = metaFile.readText().lineSequence().toList()
+                val lines = Files.readAllLines(metaFile, StandardCharsets.UTF_8)
                 nextSequence = lines.getOrNull(0)?.toLongOrNull() ?: 1L
                 ackedSequence = lines.getOrNull(1)?.toLongOrNull() ?: 0L
             }
@@ -63,7 +63,19 @@ public class DurableEventSpool(private val directory: Path) {
 
     fun pending(limit: Int): List<AnalyticsEvent> =
         lock.withLock {
-            readAllUnlocked().filter { it.sequence > ackedSequence }.take(limit)
+            if (limit <= 0 || !eventsFile.exists()) return emptyList()
+            val pending = ArrayList<AnalyticsEvent>(limit.coerceAtMost(64))
+            Files.newBufferedReader(eventsFile, StandardCharsets.UTF_8).use { reader ->
+                while (pending.size < limit) {
+                    val line = reader.readLine() ?: break
+                    if (line.isBlank()) continue
+                    val event = AnalyticsEvent.fromJsonLine(line) ?: continue
+                    if (event.sequence > ackedSequence) {
+                        pending += event
+                    }
+                }
+            }
+            pending
         }
 
     fun acknowledge(sequence: Long) {
@@ -87,10 +99,11 @@ public class DurableEventSpool(private val directory: Path) {
 
     private fun compactUnlocked() {
         val remaining = readAllUnlocked().filter { it.sequence > ackedSequence }
-        val body = remaining.joinToString(separator = "\n", postfix = if (remaining.isEmpty()) "" else "\n") {
-            it.toJsonLine()
-        }
-        Files.writeString(eventsFile, body, StandardCharsets.UTF_8)
+        val body =
+            remaining.joinToString(separator = "\n", postfix = if (remaining.isEmpty()) "" else "\n") {
+                it.toJsonLine()
+            }
+        writeAtomic(eventsFile, body)
     }
 
     private fun readAllUnlocked(): List<AnalyticsEvent> {
@@ -101,6 +114,21 @@ public class DurableEventSpool(private val directory: Path) {
     }
 
     private fun persistMeta() {
-        metaFile.writeText("$nextSequence\n$ackedSequence\n")
+        writeAtomic(metaFile, "$nextSequence\n$ackedSequence\n")
+    }
+
+    private fun writeAtomic(target: Path, body: String) {
+        val temp = target.resolveSibling("${target.fileName}.tmp")
+        Files.writeString(temp, body, StandardCharsets.UTF_8)
+        try {
+            Files.move(
+                temp,
+                target,
+                StandardCopyOption.ATOMIC_MOVE,
+                StandardCopyOption.REPLACE_EXISTING,
+            )
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING)
+        }
     }
 }

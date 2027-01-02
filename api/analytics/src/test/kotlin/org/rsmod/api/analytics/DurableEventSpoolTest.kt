@@ -38,4 +38,26 @@ class DurableEventSpoolTest {
         spool.acknowledge(2)
         assertEquals(0, spool.pending(10).size)
     }
+
+    @Test
+    fun `replays payload text that contains braces`() {
+        val dir = Files.createTempDirectory("analytics-spool-json")
+        val spool = DurableEventSpool(dir)
+        spool.open()
+        spool.append { seq ->
+            AnalyticsEvent(
+                "chat",
+                seq,
+                "CHAT_PUBLIC",
+                1L,
+                "main",
+                1,
+                2,
+                """{"message":"hello {world} and }too{"}""",
+            )
+        }
+        val pending = spool.pending(1)
+        assertEquals(1, pending.size)
+        assertTrue(pending[0].payloadJson.contains("hello {world} and }too{"))
+    }
 }

@@ -53,6 +53,7 @@ constructor(
     private var cycles = 0
     private val flows = ItemFlowCorrelator()
     private val activity = CycleActivity()
+    private var nextActionId = 1L
 
     override fun ScriptContext.startup() {
         onEvent<GameLifecycle.Startup> {
@@ -85,12 +86,18 @@ constructor(
                 VirtualStorageListener { player, store, itemId, delta ->
                     flows.invChange(
                         characterId = player.characterId,
-                        container = VirtualStorageTracker.containerId(player.characterId, store),
+                        container =
+                            VirtualStorageTracker.containerId(
+                                player.worldType.key,
+                                player.characterId,
+                                store,
+                            ),
                         itemId = itemId,
                         delta = delta,
                         x = player.coords.x,
                         z = player.coords.z,
                         plane = player.coords.level,
+                        worldType = player.worldType.key,
                     )
                 }
             TrainingXpSource.listener =
@@ -180,29 +187,35 @@ constructor(
                         if (!GroundSpawnTracking.recordSpawn(obj)) {
                             return
                         }
+                        val ownerId = characterIdFor(obj.ownerId)
+                        val worldType = worldTypeFor(ownerId)
                         flows.groundSpawn(
-                            ownerCharacterId = characterIdFor(obj.ownerId),
-                            container = groundContainer(obj),
+                            ownerCharacterId = ownerId,
+                            container = groundContainer(obj, worldType),
                             itemId = obj.type,
                             quantity = obj.count,
                             x = obj.x,
                             z = obj.z,
                             plane = obj.level,
+                            worldType = worldType,
                         )
                     }
 
-                    override fun onRemove(obj: Obj, reason: String) {
+                    override fun onRemove(obj: Obj, reason: String, actorCharacterId: Int?) {
                         if (!GroundSpawnTracking.recordRemove(obj, reason)) {
                             return
                         }
+                        val worldType = worldTypeFor(actorCharacterId ?: characterIdFor(obj.ownerId))
                         flows.groundRemove(
-                            container = groundContainer(obj),
+                            container = groundContainer(obj, worldType),
                             itemId = obj.type,
                             quantity = obj.count,
                             reason = reason,
                             x = obj.x,
                             z = obj.z,
                             plane = obj.level,
+                            worldType = worldType,
+                            actorCharacterId = actorCharacterId,
                         )
                     }
                 }
@@ -278,7 +291,7 @@ constructor(
         }
         onPlayerXpGain {
             rememberCombatTarget(player)
-            activity.xp(player.characterId, stat, xp)
+            activity.xp(player.characterId, stat, xp, player.worldType.key)
             val currentXp = player.statMap.getXP(stat)
             val previousLevel = PlayerSkillXPTable.getLevelFromXP((currentXp - xp).coerceAtLeast(0))
             val currentLevel = player.statBase(stat)
@@ -393,7 +406,13 @@ constructor(
                 ),
             )
             for (obj in given) {
-                flows.trade(player.characterId, partner.characterId, obj.id, obj.count)
+                flows.trade(
+                    player.characterId,
+                    partner.characterId,
+                    obj.id,
+                    obj.count,
+                    player.worldType.key,
+                )
             }
         }
         onEvent<QuestProgressEvent> {
@@ -475,6 +494,7 @@ constructor(
 
     private fun recordInvDeltas(event: PlayerInvChangedEvent) {
         val player = event.player
+        val actionId = nextActionId++
         for (delta in event.deltas) {
             if (delta.delta == 0) continue
             flows.invChange(
@@ -485,6 +505,8 @@ constructor(
                 x = player.coords.x,
                 z = player.coords.z,
                 plane = player.coords.level,
+                worldType = player.worldType.key,
+                actionId = actionId,
             )
         }
     }
@@ -501,6 +523,7 @@ constructor(
                         "xp" to gain.amount,
                         "source" to gain.source,
                     ),
+                worldType = gain.worldType,
             )
         }
     }
@@ -533,6 +556,7 @@ constructor(
                 accountId = null,
                 characterId = flow.characterId,
                 eventType = flow.eventType,
+                worldType = flow.worldType,
                 payloadJson =
                     payloadOf(
                     "itemId" to flow.itemId,
@@ -663,7 +687,9 @@ constructor(
             }
         }
         for ((store, counts) in VirtualStorageTracker.snapshot(player)) {
-            containers[VirtualStorageTracker.containerId(player.characterId, store)] = counts
+            containers[
+                VirtualStorageTracker.containerId(player.worldType.key, player.characterId, store),
+            ] = counts
         }
         tracking.record(
             player,
@@ -730,9 +756,20 @@ constructor(
     }
 
     private fun containerId(player: Player, invName: String): String =
-        "inv:${player.characterId}:$invName"
+        "inv:${player.worldType.key}:${player.characterId}:$invName"
 
-    private fun groundContainer(obj: Obj): String = "ground:${obj.x}:${obj.z}:${obj.level}"
+    private fun groundContainer(obj: Obj, worldType: String): String =
+        "ground:$worldType:${obj.x}:${obj.z}:${obj.level}"
+
+    private fun worldTypeFor(characterId: Int?): String {
+        if (characterId == null) return "main"
+        for (player in players.playerList) {
+            if (player.characterId == characterId) {
+                return player.worldType.key
+            }
+        }
+        return "main"
+    }
 
     private companion object {
         const val POSITION_SAMPLE_CYCLES = 50

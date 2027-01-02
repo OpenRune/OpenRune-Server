@@ -1,6 +1,7 @@
 package org.rsmod.content.raids.toa.raid
 
 import kotlin.math.min
+import org.rsmod.api.death.DeathInventoryNet
 import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.death.PlayerDeathHandling
 import org.rsmod.api.death.UntradeableHandling
@@ -47,13 +48,17 @@ internal object ToaRetrieval {
         val result = drops.selectDrops(carried, rules, handling(protectItem))
         val lost = result.lostTradeable + result.lostUntradeable + result.supplyPile
 
-        chest.fillNulls()
-        player.inv.fillNulls()
-        player.worn.fillNulls()
-        for (obj in result.kept) {
-            val slot = player.inv.objs.indexOfFirst { it == null }
-            if (slot >= 0) player.inv[slot] = obj
+        val before = DeathInventoryNet.snapshot(player)
+        DeathInventoryNet.unobserved {
+            chest.fillNulls()
+            player.inv.fillNulls()
+            player.worn.fillNulls()
+            for (obj in result.kept) {
+                val slot = player.inv.objs.indexOfFirst { it == null }
+                if (slot >= 0) player.inv[slot] = obj
+            }
         }
+        DeathInventoryNet.publishNet(player, before)
         player.rebuildAppearance()
 
         for (obj in lost) {

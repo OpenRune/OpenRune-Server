@@ -3,6 +3,7 @@ plugins {
 }
 
 dependencies {
+    implementation(libs.jackson.databind)
     implementation(libs.kotlin.inline.logger)
     runtimeOnly(libs.logback.classic)
     implementation(projects.api.areaChecker)

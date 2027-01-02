@@ -29,7 +29,8 @@ public object VirtualStorageTracker {
                 }
         }
 
-    public fun containerId(characterId: Int, store: String): String = "virt:$characterId:$store"
+    public fun containerId(worldType: String, characterId: Int, store: String): String =
+        "virt:$worldType:$characterId:$store"
 
     public fun register(storage: VirtualStorage) {
         VirtualStorageTracking.register(storage)

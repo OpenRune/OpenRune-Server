@@ -5,7 +5,7 @@ import org.rsmod.game.obj.Obj
 public interface GroundObjListener {
     public fun onSpawn(obj: Obj)
 
-    public fun onRemove(obj: Obj, reason: String)
+    public fun onRemove(obj: Obj, reason: String, actorCharacterId: Int? = null)
 }
 
 public object GroundObjTracker {
@@ -16,7 +16,7 @@ public object GroundObjTracker {
         listener?.onSpawn(obj)
     }
 
-    public fun removed(obj: Obj, reason: String) {
-        listener?.onRemove(obj, reason)
+    public fun removed(obj: Obj, reason: String, actorCharacterId: Int? = null) {
+        listener?.onRemove(obj, reason, actorCharacterId)
     }
 }

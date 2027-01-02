@@ -20,8 +20,16 @@ internal class CycleActivity {
         skill(characterId, TrainingXpSources.of(context))
     }
 
-    fun xp(characterId: Int, stat: String, amount: Int) {
-        pendingXp += PendingXp(characterId, stat, amount, lastNpc[characterId], lastSkill[characterId])
+    fun xp(characterId: Int, stat: String, amount: Int, worldType: String = "main") {
+        pendingXp +=
+            PendingXp(
+                characterId,
+                stat,
+                amount,
+                lastNpc[characterId],
+                lastSkill[characterId],
+                worldType,
+            )
     }
 
     fun drainXp(): List<ResolvedXp> {
@@ -32,6 +40,7 @@ internal class CycleActivity {
                     pending.stat,
                     pending.amount,
                     xpSource(pending.characterId, pending.stat, pending.npc, pending.skill),
+                    pending.worldType,
                 )
             }
         pendingXp.clear()
@@ -62,9 +71,16 @@ internal class CycleActivity {
         val amount: Int,
         val npc: String?,
         val skill: String?,
+        val worldType: String,
     )
 
-    data class ResolvedXp(val characterId: Int, val stat: String, val amount: Int, val source: String)
+    data class ResolvedXp(
+        val characterId: Int,
+        val stat: String,
+        val amount: Int,
+        val source: String,
+        val worldType: String = "main",
+    )
 
     companion object {
         const val UNKNOWN = "unknown"

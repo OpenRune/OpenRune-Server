@@ -29,14 +29,21 @@ class InventorySnapshotTest {
                 10,
                 mapOf(
                     "inv.inv" to mapOf(995 to 100),
-                    VirtualStorageTracker.containerId(10, "coal_bag") to mapOf(453 to 12),
+                    VirtualStorageTracker.containerId("main", 10, "coal_bag") to mapOf(453 to 12),
                 ),
             )
-        assertTrue(payload.contains("\"virt:10:coal_bag\":{\"453\":12}"))
+        assertTrue(payload.contains("\"virt:main:10:coal_bag\":{\"453\":12}"))
     }
 
     @Test
-    fun `virtual container ids use the virt prefix`() {
-        assertEquals("virt:10:coal_bag", VirtualStorageTracker.containerId(10, "coal_bag"))
+    fun `virtual container ids include the world type`() {
+        assertEquals(
+            "virt:main:10:coal_bag",
+            VirtualStorageTracker.containerId("main", 10, "coal_bag"),
+        )
+        assertEquals(
+            "virt:league:10:coal_bag",
+            VirtualStorageTracker.containerId("league", 10, "coal_bag"),
+        )
     }
 }

@@ -20,9 +20,12 @@ class ItemFlowCorrelator {
         x: Int,
         z: Int,
         plane: Int,
+        worldType: String = "main",
+        actionId: Long = 0,
     ) {
         if (delta == 0) return
-        invChanges += InvChange(characterId, container, itemId, delta, x, z, plane)
+        invChanges +=
+            InvChange(characterId, container, itemId, delta, x, z, plane, worldType, actionId)
     }
 
     fun groundSpawn(
@@ -33,9 +36,21 @@ class ItemFlowCorrelator {
         x: Int,
         z: Int,
         plane: Int,
+        worldType: String = "main",
     ) {
         if (quantity <= 0) return
-        groundSpawns += GroundChange(ownerCharacterId, container, itemId, quantity, "GROUND_SPAWN", x, z, plane)
+        groundSpawns +=
+            GroundChange(
+                ownerCharacterId,
+                container,
+                itemId,
+                quantity,
+                "GROUND_SPAWN",
+                x,
+                z,
+                plane,
+                worldType,
+            )
     }
 
     fun groundRemove(
@@ -46,9 +61,22 @@ class ItemFlowCorrelator {
         x: Int,
         z: Int,
         plane: Int,
+        worldType: String = "main",
+        actorCharacterId: Int? = null,
     ) {
         if (quantity <= 0) return
-        groundRemoves += GroundChange(null, container, itemId, quantity, reason, x, z, plane)
+        groundRemoves +=
+            GroundChange(
+                actorCharacterId,
+                container,
+                itemId,
+                quantity,
+                reason,
+                x,
+                z,
+                plane,
+                worldType,
+            )
     }
 
     fun trade(
@@ -56,9 +84,10 @@ class ItemFlowCorrelator {
         toCharacterId: Int,
         itemId: Int,
         quantity: Int,
+        worldType: String = "main",
     ) {
         if (quantity <= 0) return
-        trades += TradeMove(fromCharacterId, toCharacterId, itemId, quantity)
+        trades += TradeMove(fromCharacterId, toCharacterId, itemId, quantity, worldType)
     }
 
     fun flush(): List<ItemFlowEvent> {
@@ -67,8 +96,8 @@ class ItemFlowCorrelator {
         val losses = invChanges.filter { it.delta < 0 }.map { Qty(it, -it.delta) }.toMutableList()
 
         for (trade in trades) {
-            val source = "inv:${trade.fromCharacterId}:inv.tradeoffer"
-            val dest = "inv:${trade.toCharacterId}:inv.inv"
+            val source = "inv:${trade.worldType}:${trade.fromCharacterId}:inv.tradeoffer"
+            val dest = "inv:${trade.worldType}:${trade.toCharacterId}:inv.inv"
             takeMatching(gains, trade.toCharacterId, dest, trade.itemId, trade.quantity)
             takeMatchingLoss(losses, trade.fromCharacterId, source, trade.itemId, trade.quantity)
             events +=
@@ -81,6 +110,7 @@ class ItemFlowCorrelator {
                     destinationContainer = dest,
                     movementType = "TRADE",
                     originType = "PLAYER_TRADE",
+                    worldType = trade.worldType,
                 )
         }
 
@@ -104,6 +134,7 @@ class ItemFlowCorrelator {
                     x = loss.change.x,
                     z = loss.change.z,
                     plane = loss.change.plane,
+                    worldType = loss.change.worldType,
                 )
         }
         for (gain in gains) {
@@ -121,6 +152,7 @@ class ItemFlowCorrelator {
                     x = gain.change.x,
                     z = gain.change.z,
                     plane = gain.change.plane,
+                    worldType = gain.change.worldType,
                 )
         }
         for (spawn in groundSpawns) {
@@ -137,12 +169,13 @@ class ItemFlowCorrelator {
                     x = spawn.x,
                     z = spawn.z,
                     plane = spawn.plane,
+                    worldType = spawn.worldType,
                 )
         }
         for (remove in groundRemoves) {
             events +=
                 ItemFlowEvent(
-                    characterId = null,
+                    characterId = remove.ownerCharacterId,
                     eventType = "GROUND_DESPAWN",
                     itemId = remove.itemId,
                     quantity = remove.quantity,
@@ -153,6 +186,7 @@ class ItemFlowCorrelator {
                     x = remove.x,
                     z = remove.z,
                     plane = remove.plane,
+                    worldType = remove.worldType,
                 )
         }
 
@@ -175,6 +209,7 @@ class ItemFlowCorrelator {
                 if (loss.change.characterId != gain.change.characterId) continue
                 if (loss.change.itemId != gain.change.itemId) continue
                 if (loss.change.container == gain.change.container) continue
+                if (loss.change.worldType != gain.change.worldType) continue
                 val qty = minOf(loss.remaining, gain.remaining)
                 loss.remaining -= qty
                 gain.remaining -= qty
@@ -191,6 +226,7 @@ class ItemFlowCorrelator {
                         x = gain.change.x,
                         z = gain.change.z,
                         plane = gain.change.plane,
+                        worldType = loss.change.worldType,
                     )
                 if (loss.remaining <= 0) break
             }
@@ -204,11 +240,14 @@ class ItemFlowCorrelator {
     ) {
         for (loss in losses) {
             if (loss.remaining <= 0) continue
+            if (loss.change.actionId == 0L) continue
             val match =
                 gains.firstOrNull { gain ->
                     gain.remaining == loss.remaining &&
                         gain.change.characterId == loss.change.characterId &&
-                        gain.change.itemId != loss.change.itemId
+                        gain.change.itemId != loss.change.itemId &&
+                        gain.change.actionId == loss.change.actionId &&
+                        gain.change.worldType == loss.change.worldType
                 } ?: continue
             val qty = loss.remaining
             loss.remaining = 0
@@ -227,6 +266,7 @@ class ItemFlowCorrelator {
                     x = match.change.x,
                     z = match.change.z,
                     plane = match.change.plane,
+                    worldType = loss.change.worldType,
                 )
         }
     }
@@ -241,6 +281,7 @@ class ItemFlowCorrelator {
                     if (loss.remaining <= 0) continue
                     if (loss.change.characterId != spawn.ownerCharacterId) continue
                     if (loss.change.itemId != spawn.itemId) continue
+                    if (loss.change.worldType != spawn.worldType) continue
                     val qty = minOf(loss.remaining, remaining)
                     loss.remaining -= qty
                     remaining -= qty
@@ -257,6 +298,7 @@ class ItemFlowCorrelator {
                             x = spawn.x,
                             z = spawn.z,
                             plane = spawn.plane,
+                            worldType = spawn.worldType,
                         )
                 }
             }
@@ -272,11 +314,14 @@ class ItemFlowCorrelator {
         val unmatched = ArrayList<GroundChange>()
         for (remove in groundRemoves) {
             var remaining = remove.quantity
-            if (remove.reason == "GROUND_PICKUP") {
+            val actor = remove.ownerCharacterId
+            if (remove.reason == "GROUND_PICKUP" && actor != null) {
                 for (gain in gains) {
                     if (remaining <= 0) break
                     if (gain.remaining <= 0) continue
                     if (gain.change.itemId != remove.itemId) continue
+                    if (gain.change.characterId != actor) continue
+                    if (gain.change.worldType != remove.worldType) continue
                     val qty = minOf(gain.remaining, remaining)
                     gain.remaining -= qty
                     remaining -= qty
@@ -293,6 +338,7 @@ class ItemFlowCorrelator {
                             x = remove.x,
                             z = remove.z,
                             plane = remove.plane,
+                            worldType = remove.worldType,
                         )
                 }
             }
@@ -348,8 +394,8 @@ class ItemFlowCorrelator {
         when {
             dest.contains("inv.bank") -> "BANK_DEPOSIT"
             source.contains("inv.bank") -> "BANK_WITHDRAWAL"
-            dest.startsWith("virt:") -> "VIRTUAL_DEPOSIT"
-            source.startsWith("virt:") -> "VIRTUAL_WITHDRAWAL"
+            dest.contains(":virt:") || dest.startsWith("virt:") -> "VIRTUAL_DEPOSIT"
+            source.contains(":virt:") || source.startsWith("virt:") -> "VIRTUAL_WITHDRAWAL"
             dest.contains("inv.worn") || source.contains("inv.worn") -> "INVENTORY_TRANSFER"
             else -> "INVENTORY_TRANSFER"
         }
@@ -362,6 +408,8 @@ class ItemFlowCorrelator {
         val x: Int,
         val z: Int,
         val plane: Int,
+        val worldType: String,
+        val actionId: Long,
     )
 
     private data class GroundChange(
@@ -373,6 +421,7 @@ class ItemFlowCorrelator {
         val x: Int,
         val z: Int,
         val plane: Int,
+        val worldType: String,
     )
 
     private data class TradeMove(
@@ -380,6 +429,7 @@ class ItemFlowCorrelator {
         val toCharacterId: Int,
         val itemId: Int,
         val quantity: Int,
+        val worldType: String,
     )
 
     private class Qty<T>(val change: T, var remaining: Int)
@@ -398,4 +448,5 @@ data class ItemFlowEvent(
     val x: Int? = null,
     val z: Int? = null,
     val plane: Int? = null,
+    val worldType: String = "main",
 )

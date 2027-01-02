@@ -14,4 +14,12 @@ class DeathLossTrackerTest {
         val dropped = listOf(InvObj(995, 10))
         assertEquals(listOf(InvObj(995, 15), InvObj(526, 1)), DeathLossTracker.stored(lost, dropped))
     }
+
+    @Test
+    fun `protected items produce no net inventory change after death restore`() {
+        val before = mapOf(4151 to 1, 995 to 100)
+        val afterRestore = mapOf(4151 to 1)
+        assertEquals(mapOf(995 to -100), DeathInventoryNet.net(before, afterRestore))
+        assertEquals(emptyMap<Int, Int>(), DeathInventoryNet.net(mapOf(4151 to 1), mapOf(4151 to 1)))
+    }
 }
