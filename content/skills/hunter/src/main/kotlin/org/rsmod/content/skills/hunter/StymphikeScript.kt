@@ -195,7 +195,7 @@ constructor(
         worldRepo.locAnim(bush, BUSH_SHAKE_SEQ)
         val bird = hunt.bird.resolve(npcList)
         if (bird != null) throwSpear(hunt, bird) else if (hunt.trees.isNotEmpty()) {
-            noteHunterXp("npc.stymphike")
+            noteHunterXp(STYMPHIKE)
             statAdvance(HUNTER, PEEK_XP)
         }
     }
