@@ -2225,20 +2225,32 @@ defaultMode = "Wander"
 id = "npc.godwars_spiritual_bandos_mage"
 inherit = "npc.godwars_spiritual_bandos_mage"
 category = 65517
+attackRange = 7
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.killcount_varp"="varp.kc_spiritual_mage"
 "param.killcount_notify"=false
-"param.attack_anim"="seq.ork_update_double_grip_attack"
+"param.attack_anim"="seq.godwars_spiritual_ork_mage_magic_attack"
 "param.defend_anim"="seq.ork_update_defend"
 "param.death_anim"="seq.godwars_ancient_ork_death"
+"param.attack_anim_npc"="seq.ork_update_double_grip_attack"
+"param.npc_attack_type"="category.attacktype_magic"
+"param.proj_launch"="spotanim.earthwave_casting"
+"param.proj_launch_height"=45
+"param.proj_launch_delay"=21
+"param.proj_travel"="spotanim.earthwave_travel"
+"param.proj_type"="projanim.spiritual_ork_magic"
+"param.proj_impact"="spotanim.earthwave_impact"
+"param.proj_impact_sound"="synth.earthwave_hit"
 
 [[npc]]
 id = "npc.godwars_spiritual_bandos_ranger"
 inherit = "npc.godwars_spiritual_bandos_ranger"
 category = 65517
 attackRange = 7
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
@@ -2256,6 +2268,7 @@ id = "npc.godwars_spiritual_bandos_warrior"
 inherit = "npc.godwars_spiritual_bandos_warrior"
 category = 65517
 respawnRate = 25
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
@@ -2265,12 +2278,15 @@ respawnRate = 25
 "param.attack_anim"="seq.ork_update_double_grip_attack"
 "param.defend_anim"="seq.ork_update_defend"
 "param.death_anim"="seq.godwars_ancient_ork_death"
+"param.attack_sound"="synth.orc_attack"
+"param.defend_sound"="synth.orc_hit"
 
 [[npc]]
 id = "npc.godwars_ancient_ork1"
 inherit = "npc.godwars_ancient_ork1"
 category = 65517
 respawnRate = 25
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=15
@@ -2278,11 +2294,14 @@ respawnRate = 25
 "param.attack_anim"="seq.ork_update_double_grip_attack"
 "param.defend_anim"="seq.ork_update_defend"
 "param.death_anim"="seq.godwars_ancient_ork_death"
+"param.attack_sound"="synth.orc_attack"
+"param.defend_sound"="synth.orc_hit"
 
 [[npc]]
 id = "npc.godwars_ancient_ork2"
 inherit = "npc.godwars_ancient_ork2"
 category = 65517
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=15
@@ -2290,22 +2309,28 @@ category = 65517
 "param.attackrate"=5
 "param.attack_anim"="seq.ork_update_double_grip_attack"
 "param.defend_anim"="seq.ork_update_defend"
+"param.attack_sound"="synth.orc_attack"
+"param.defend_sound"="synth.orc_hit"
 
 [[npc]]
 id = "npc.godwars_ancient_ork3"
 inherit = "npc.godwars_ancient_ork3"
 category = 65517
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=15
 "param.attack_anim"="seq.ork_update_double_grip_attack"
 "param.defend_anim"="seq.ork_update_defend"
 "param.death_anim"="seq.godwars_ancient_ork_death"
+"param.attack_sound"="synth.orc_attack"
+"param.defend_sound"="synth.orc_hit"
 
 [[npc]]
 id = "npc.godwars_ancient_ork4"
 inherit = "npc.godwars_ancient_ork4"
 category = 65517
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=15
@@ -2313,11 +2338,14 @@ category = 65517
 "param.attack_anim"="seq.ork_update_double_grip_attack"
 "param.defend_anim"="seq.ork_update_defend"
 "param.death_anim"="seq.godwars_ancient_ork_death"
+"param.attack_sound"="synth.orc_attack"
+"param.defend_sound"="synth.orc_hit"
 
 [[npc]]
 id = "npc.godwars_ancient_cyclops"
 inherit = "npc.godwars_ancient_cyclops"
 category = 65517
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.attack_anim"="seq.giant_update_basic_attack"
 "param.defend_anim"="seq.giant_update_basic_defend"
@@ -2327,6 +2355,7 @@ category = 65517
 id = "npc.godwars_ancient_cyclops2"
 inherit = "npc.godwars_ancient_cyclops2"
 category = 65517
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.attack_anim"="seq.giant_update_basic_attack"
 "param.defend_anim"="seq.giant_update_basic_defend"
@@ -2336,15 +2365,21 @@ category = 65517
 id = "npc.godwars_ancient_jogre"
 inherit = "npc.godwars_ancient_jogre"
 category = 65517
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=25
+"param.attack_anim"="seq.giant_attack"
+"param.defend_anim"="seq.giant_block"
+"param.death_anim"="seq.giant_death"
+"param.deathanim_delay"=2
 
 [[npc]]
 id = "npc.godwars_ancient_ogre"
 inherit = "npc.godwars_ancient_ogre"
 category = 65517
 respawnRate = 25
+timer = 1
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=20
@@ -2353,70 +2388,91 @@ respawnRate = 25
 "param.defend_anim"="seq.ogre_block"
 "param.death_anim"="seq.ogre_death"
 "param.deathanim_delay"=2
+"param.attack_sound"="synth.giant_attack"
+"param.defend_sound"="synth.giant_hit"
 
 [[npc]]
 id = "npc.godwars_ancient_hobgoblin"
 inherit = "npc.godwars_ancient_hobgoblin"
 category = 65517
+timer = 1
 [npc.params]
 "param.death_anim"="seq.hobgoblin_death"
 "param.attack_anim"="seq.hobgoblin_attackunarmed"
 "param.defend_anim"="seq.hobgoblin_block"
+"param.attack_sound"="synth.goblin_attack"
 
 [[npc]]
 id = "npc.godwars_goblin1"
 inherit = "npc.godwars_goblin1"
 category = 65517
+timer = 1
 [npc.params]
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.deathanim_delay"=5
+"param.attack_sound"="synth.goblin_attack"
+"param.defend_sound"="synth.goblin_hit"
+"param.attack_anim"="seq.slice_surface_goblin_armed_attack"
 
 [[npc]]
 id = "npc.godwars_goblin2"
 inherit = "npc.godwars_goblin2"
 category = 65517
+timer = 1
 [npc.params]
 "param.attackrate"=5
 "param.attack_anim"="seq.slice_surface_goblin_armed_attack"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.deathanim_delay"=5
+"param.attack_sound"="synth.goblin_attack"
+"param.defend_sound"="synth.goblin_hit"
 
 [[npc]]
 id = "npc.godwars_goblin3"
 inherit = "npc.godwars_goblin3"
 category = 65517
+[npc.params]
+"param.retreat"=3
+"param.death_anim"="seq.godwars_goblin_update_banner_death"
 
 [[npc]]
 id = "npc.godwars_goblin4"
 inherit = "npc.godwars_goblin4"
 category = 65517
 respawnRate = 60
+timer = 1
 [npc.params]
 "param.attackrate"=5
 "param.attack_anim"="seq.slice_surface_goblin_squat_attack_spear"
 "param.defend_anim"="seq.slice_surface_goblin_defend_spear"
 "param.death_anim"="seq.slice_surface_goblin_death_spear"
 "param.deathanim_delay"=5
+"param.attack_sound"="synth.goblin_attack"
+"param.defend_sound"="synth.goblin_hit"
 
 [[npc]]
 id = "npc.godwars_goblin5"
 inherit = "npc.godwars_goblin5"
 category = 65517
 respawnRate = 60
+timer = 1
 [npc.params]
 "param.attackrate"=5
 "param.attack_anim"="seq.slice_surface_goblin_armed_attack"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.deathanim_delay"=5
+"param.attack_sound"="synth.goblin_attack"
+"param.defend_sound"="synth.goblin_hit"
 
 [[npc]]
 id = "npc.godwars_spiritual_armadyl_mage"
 inherit = "npc.godwars_spiritual_armadyl_mage"
 category = 65518
 attackRange = 7
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.killcount_varp"="varp.kc_spiritual_mage"
 "param.killcount_notify"=false
@@ -2433,12 +2489,15 @@ attackRange = 7
 "param.proj_impact"="spotanim.windwave_impact"
 "param.proj_impact_sound"="synth.windwave_hit"
 "param.deathanim_delay"=2
+"param.attack_anim_npc"="seq.godwars_armadyl_spear_attack"
+"param.defend_sound"="synth.godwars_armadyl_hit"
 
 [[npc]]
 id = "npc.godwars_spiritual_armadyl_ranger"
 inherit = "npc.godwars_spiritual_armadyl_ranger"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
@@ -2451,12 +2510,14 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
 
 [[npc]]
 id = "npc.godwars_spiritual_armadyl_warrior"
 inherit = "npc.godwars_spiritual_armadyl_warrior"
 category = 65518
 attackRange = 10
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
@@ -2469,12 +2530,15 @@ attackRange = 10
 "param.proj_travel"="spotanim.godwars_armadyl_axe_travel_spotanim"
 "param.proj_type"="projanim.aviansie_axe"
 "param.deathanim_delay"=2
+"param.attack_anim_npc"="seq.godwars_armadyl_cannon_attack"
+"param.defend_sound"="synth.godwars_armadyl_hit"
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor01_blue"
 inherit = "npc.godwars_armadyl_female_armor01_blue"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2485,12 +2549,15 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor01_green"
 inherit = "npc.godwars_armadyl_female_armor01_green"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2501,12 +2568,15 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor01_red"
 inherit = "npc.godwars_armadyl_female_armor01_red"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2517,12 +2587,15 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor02_blue"
 inherit = "npc.godwars_armadyl_female_armor02_blue"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2533,6 +2606,8 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor02_green"
@@ -2540,6 +2615,7 @@ inherit = "npc.godwars_armadyl_female_armor02_green"
 category = 65518
 respawnRate = 25
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2550,12 +2626,15 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor02_red"
 inherit = "npc.godwars_armadyl_female_armor02_red"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2566,12 +2645,15 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_female_armor03_blue"
 inherit = "npc.godwars_armadyl_female_armor03_blue"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2582,12 +2664,15 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor01_blue"
 inherit = "npc.godwars_armadyl_male_armor01_blue"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2598,6 +2683,8 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor01_green"
@@ -2605,6 +2692,7 @@ inherit = "npc.godwars_armadyl_male_armor01_green"
 category = 65518
 respawnRate = 25
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2615,12 +2703,15 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor01_red"
 inherit = "npc.godwars_armadyl_male_armor01_red"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2631,12 +2722,15 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor02_blue"
 inherit = "npc.godwars_armadyl_male_armor02_blue"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2647,6 +2741,8 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor02_green"
@@ -2654,6 +2750,7 @@ inherit = "npc.godwars_armadyl_male_armor02_green"
 category = 65518
 respawnRate = 25
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2664,12 +2761,15 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor02_red"
 inherit = "npc.godwars_armadyl_male_armor02_red"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2680,12 +2780,15 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor03_green"
 inherit = "npc.godwars_armadyl_male_armor03_green"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2696,12 +2799,15 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_armadyl_male_armor03_red"
 inherit = "npc.godwars_armadyl_male_armor03_red"
 category = 65518
 attackRange = 8
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=45
@@ -2712,6 +2818,8 @@ attackRange = 8
 "param.proj_travel"="spotanim.godwars_armadyl_spear_travel_spotanim"
 "param.proj_type"="projanim.aviansie_spear"
 "param.deathanim_delay"=2
+"param.defend_sound"="synth.godwars_armadyl_hit"
+"param.attack_sound_npc"="synth.godwars_armadyl_ranged"
 
 [[npc]]
 id = "npc.godwars_spiritual_saradomin_mage"
@@ -2719,6 +2827,7 @@ inherit = "npc.godwars_spiritual_saradomin_mage"
 category = 65519
 respawnRate = 25
 attackRange = 7
+timer = 1
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
@@ -2731,83 +2840,15 @@ attackRange = 7
 "param.proj_impact_height"=128
 "param.proj_impact_sound"="synth.saradomin_strike"
 "param.proj_miss_sound"="synth.saradomin_strike_fail"
+"param.defend_sound"="synth.godwars_spirit_hit"
+"param.attack_anim_npc"="seq.human_unarmedpunch"
 
 [[npc]]
 id = "npc.godwars_spiritual_saradomin_ranger"
 inherit = "npc.godwars_spiritual_saradomin_ranger"
 category = 65519
-[npc.params]
-"param.elemental_weakness_type"=0
-"param.elemental_weakness_percent"=30
-"param.killcount_varp"="varp.kc_spiritual_ranger"
-"param.killcount_notify"=false
-"param.attack_anim"="seq.human_bow"
-"param.defend_anim"="seq.human_unarmed_def"
-
-[[npc]]
-id = "npc.godwars_spiritual_saradomin_warrior"
-inherit = "npc.godwars_spiritual_saradomin_warrior"
-category = 65519
-[npc.params]
-"param.elemental_weakness_type"=0
-"param.elemental_weakness_percent"=30
-"param.killcount_varp"="varp.kc_spiritual_warrior"
-"param.killcount_notify"=false
-"param.attack_anim"="seq.human_sword_slash"
-"param.defend_anim"="seq.barbarian_sword_block"
-
-[[npc]]
-id = "npc.godwars_saradomin_knight_1"
-inherit = "npc.godwars_saradomin_knight_1"
-category = 65519
-[npc.params]
-"param.defend_anim"="seq.human_dhsword_block"
-
-[[npc]]
-id = "npc.godwars_saradomin_knight_2"
-inherit = "npc.godwars_saradomin_knight_2"
-category = 65519
-[npc.params]
-"param.attackrate"=6
-"param.attack_anim"="seq.human_blunt_pound"
-"param.defend_anim"="seq.human_blunt_block"
-
-[[npc]]
-id = "npc.godwars_ancient_saradomin_wizard"
-inherit = "npc.godwars_ancient_saradomin_wizard"
-category = 65519
 attackRange = 7
-[npc.params]
-"param.npc_attack_type"="category.attacktype_magic"
-"param.attack_anim"="seq.human_casting"
-"param.proj_impact"="spotanim.saradomin_lightning"
-"param.proj_impact_height"=128
-"param.proj_impact_sound"="synth.saradomin_strike"
-"param.proj_miss_sound"="synth.saradomin_strike_fail"
-
-[[npc]]
-id = "npc.godwars_spiritual_zamorak_mage"
-inherit = "npc.godwars_spiritual_zamorak_mage"
-category = 65520
-attackRange = 7
-[npc.params]
-"param.elemental_weakness_type"=0
-"param.elemental_weakness_percent"=30
-"param.killcount_varp"="varp.kc_spiritual_mage"
-"param.killcount_notify"=false
-"param.defend_anim"="seq.human_unarmed_def"
-"param.attack_anim"="seq.human_casting"
-"param.npc_attack_type"="category.attacktype_magic"
-"param.proj_impact"="spotanim.zamorak_flame"
-"param.proj_impact_height"=0
-"param.proj_impact_sound"="synth.flames_of_zamorak"
-"param.proj_miss_sound"="synth.flames_of_zamorak_fail"
-
-[[npc]]
-id = "npc.godwars_spiritual_zamorak_ranger"
-inherit = "npc.godwars_spiritual_zamorak_ranger"
-category = 65520
-attackRange = 7
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
@@ -2821,9 +2862,104 @@ attackRange = 7
 "param.proj_type"="projanim.npc_arrow"
 
 [[npc]]
+id = "npc.godwars_spiritual_saradomin_warrior"
+inherit = "npc.godwars_spiritual_saradomin_warrior"
+category = 65519
+huntMode = "hunt.aggressive_melee"
+[npc.params]
+"param.elemental_weakness_type"=0
+"param.elemental_weakness_percent"=30
+"param.killcount_varp"="varp.kc_spiritual_warrior"
+"param.killcount_notify"=false
+"param.attack_anim"="seq.human_blunt_pound"
+"param.defend_anim"="seq.barbarian_sword_block"
+"param.attack_sound"="synth.mace_crush"
+"param.defend_sound"="synth.blade2"
+"param.attack_anim_npc"="seq.human_sword_slash"
+"param.attack_sound_npc"="synth.stabsword_slash"
+
+[[npc]]
+id = "npc.godwars_saradomin_knight_1"
+inherit = "npc.godwars_saradomin_knight_1"
+category = 65519
+huntMode = "hunt.aggressive_melee"
+[npc.params]
+"param.defend_anim"="seq.human_dhsword_block"
+"param.attack_sound"="synth.2h_slash"
+"param.attack_anim"="seq.human_dhsword_chop"
+
+[[npc]]
+id = "npc.godwars_saradomin_knight_2"
+inherit = "npc.godwars_saradomin_knight_2"
+category = 65519
+huntMode = "hunt.aggressive_melee"
+[npc.params]
+"param.attackrate"=6
+"param.attack_anim"="seq.human_blunt_pound"
+"param.defend_anim"="seq.human_blunt_block"
+"param.attack_sound"="synth.baxe_crush"
+
+[[npc]]
+id = "npc.godwars_ancient_saradomin_wizard"
+inherit = "npc.godwars_ancient_saradomin_wizard"
+category = 65519
+attackRange = 7
+huntMode = "hunt.aggressive_ranged"
+[npc.params]
+"param.npc_attack_type"="category.attacktype_magic"
+"param.attack_anim"="seq.human_casting"
+"param.proj_impact"="spotanim.saradomin_lightning"
+"param.proj_impact_height"=128
+"param.proj_impact_sound"="synth.saradomin_strike"
+"param.proj_miss_sound"="synth.saradomin_strike_fail"
+"param.defend_sound"="synth.human_hit"
+"param.attack_anim_npc"="seq.human_unarmedpunch"
+
+[[npc]]
+id = "npc.godwars_spiritual_zamorak_mage"
+inherit = "npc.godwars_spiritual_zamorak_mage"
+category = 65520
+attackRange = 7
+huntMode = "hunt.aggressive_ranged"
+[npc.params]
+"param.elemental_weakness_type"=0
+"param.elemental_weakness_percent"=30
+"param.killcount_varp"="varp.kc_spiritual_mage"
+"param.killcount_notify"=false
+"param.defend_anim"="seq.human_unarmed_def"
+"param.attack_anim"="seq.human_casting"
+"param.npc_attack_type"="category.attacktype_magic"
+"param.proj_impact"="spotanim.zamorak_flame"
+"param.proj_impact_height"=0
+"param.proj_impact_sound"="synth.flames_of_zamorak"
+"param.proj_miss_sound"="synth.flames_of_zamorak_fail"
+"param.attack_anim_npc"="seq.human_unarmedpunch"
+
+[[npc]]
+id = "npc.godwars_spiritual_zamorak_ranger"
+inherit = "npc.godwars_spiritual_zamorak_ranger"
+category = 65520
+attackRange = 7
+huntMode = "hunt.aggressive_ranged"
+[npc.params]
+"param.elemental_weakness_type"=0
+"param.elemental_weakness_percent"=30
+"param.killcount_varp"="varp.kc_spiritual_ranger"
+"param.killcount_notify"=false
+"param.attack_anim"="seq.human_bow"
+"param.defend_anim"="seq.human_unarmed_def"
+"param.npc_attack_type"="category.attacktype_standard"
+"param.proj_launch"="spotanim.rune_arrow_launch"
+"param.proj_travel"="spotanim.rune_arrow_travel"
+"param.proj_type"="projanim.npc_arrow"
+"param.attack_sound"="synth.arrowlaunch2"
+"param.defend_sound"="synth.leather_hit"
+
+[[npc]]
 id = "npc.godwars_spiritual_zamorak_warrior"
 inherit = "npc.godwars_spiritual_zamorak_warrior"
 category = 65520
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
@@ -2832,11 +2968,14 @@ category = 65520
 "param.attack_anim"="seq.human_blunt_pound"
 "param.defend_anim"="seq.human_blunt_block"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.attack_sound"="synth.mace_crush"
+"param.defend_sound"="synth.blade2"
 
 [[npc]]
 id = "npc.godwars_bloodveld"
 inherit = "npc.godwars_bloodveld"
 category = 65520
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.demon"=1
 "param.attack_anim"="seq.bloodveld_attack"
@@ -2844,21 +2983,27 @@ category = 65520
 "param.death_anim"="seq.bloodveld_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
 "param.deathanim_delay"=2
+"param.attack_sound"="synth.bloodveld_attack"
+"param.defend_sound"="synth.bloodveld_hit"
 
 [[npc]]
 id = "npc.godwars_gorak"
 inherit = "npc.godwars_gorak"
 category = 65520
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.death_anim"="seq.gorak_death"
 "param.attack_anim"="seq.gorak_attack"
 "param.defend_anim"="seq.gorak_defend"
+"param.attack_sound"="synth.gorak_attack"
+"param.defend_sound"="synth.gorak_hit"
 
 [[npc]]
 id = "npc.godwars_icefiend_1"
 inherit = "npc.godwars_icefiend_1"
 category = 65520
 respawnRate = 25
+timer = 1
 [npc.params]
 "param.demon"=1
 "param.elemental_weakness_type"=3
@@ -2869,12 +3014,15 @@ respawnRate = 25
 "param.defend_anim"="seq.pyrefiend_defend"
 "param.death_anim"="seq.pyrefiend_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.attack_sound"="synth.icefiend_attack"
+"param.defend_sound"="synth.icefiend_hit"
 
 [[npc]]
 id = "npc.godwars_pyrefiend_1"
 inherit = "npc.godwars_pyrefiend_1"
 category = 65520
 respawnRate = 25
+timer = 1
 [npc.params]
 "param.demon"=1
 "param.elemental_weakness_type"=1
@@ -2883,11 +3031,14 @@ respawnRate = 25
 "param.defend_anim"="seq.pyrefiend_defend"
 "param.death_anim"="seq.pyrefiend_death"
 "param.npc_attack_type"="category.attacktype_magical_melee"
+"param.attack_sound"="synth.pyrefiend_attack"
+"param.defend_sound"="synth.pyrefiend_hit"
 
 [[npc]]
 id = "npc.godwars_ancient_hellhound"
 inherit = "npc.godwars_ancient_hellhound"
 category = 65520
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.demon"=1
 "param.elemental_weakness_type"=1
@@ -2896,6 +3047,7 @@ category = 65520
 "param.attack_anim"="seq.dog_update_hellhound_godwars_attack"
 "param.defend_anim"="seq.dog_update_godwars_defend"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.attack_sound"="synth.wolf_attack"
 
 [[npc]]
 id = "npc.godwars_ancient_imp"
@@ -2910,34 +3062,45 @@ respawnRate = 60
 "param.defend_anim"="seq.imp_block"
 "param.death_anim"="seq.imp_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.attack_sound"="synth.imp_attack"
+"param.defend_sound"="synth.imp_hit"
 
 [[npc]]
 id = "npc.godwars_ancient_vampire"
 inherit = "npc.godwars_ancient_vampire"
 category = 65520
 respawnRate = 25
+timer = 1
 [npc.params]
 "param.attack_anim"="seq.vamp_claw"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.attack_sound"="synth.vampire_attack"
+"param.defend_sound"="synth.vampire_hit"
 
 [[npc]]
 id = "npc.godwars_ancient_werewolf1"
 inherit = "npc.godwars_ancient_werewolf1"
 category = 65520
+timer = 1
 [npc.params]
 "param.attack_anim"="seq.werewolf_update_attack"
 "param.defend_anim"="seq.werewolf_update_defend"
 "param.death_anim"="seq.werewolf_update_death"
+"param.attack_sound"="synth.half_werewolf_attack"
+"param.defend_sound"="synth.half_werewolf_hit"
 
 [[npc]]
 id = "npc.godwars_ancient_werewolf2"
 inherit = "npc.godwars_ancient_werewolf2"
 category = 65520
 respawnRate = 25
+huntMode = "hunt.aggressive_melee"
 [npc.params]
 "param.attack_anim"="seq.werewolf_update_attack"
 "param.defend_anim"="seq.werewolf_update_defend"
 "param.death_anim"="seq.werewolf_update_death"
+"param.attack_sound"="synth.half_werewolf_attack"
+"param.defend_sound"="synth.half_werewolf_hit"
 
 [[npc]]
 id = "npc.grimy_lizard"
@@ -22586,6 +22749,7 @@ id = "npc.zamorak_mage"
 inherit = "npc.zamorak_mage"
 respawnRate = 150
 attackRange = 7
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.attack_anim"="seq.human_casting"
 "param.defend_anim"="seq.human_staff_block"
@@ -22600,6 +22764,7 @@ id = "npc.saradomin_mage"
 inherit = "npc.saradomin_mage"
 respawnRate = 150
 attackRange = 7
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.attack_anim"="seq.human_casting"
 "param.defend_anim"="seq.human_staff_block"
@@ -22614,12 +22779,13 @@ id = "npc.guthix_mage"
 inherit = "npc.guthix_mage"
 respawnRate = 150
 attackRange = 7
+huntMode = "hunt.aggressive_ranged"
 [npc.params]
 "param.attack_anim"="seq.gnome_chanting"
 "param.defend_anim"="seq.gnome_block"
 "param.death_anim"="seq.gnome_death"
 "param.npc_attack_type"="category.attacktype_magic"
-"param.proj_impact"="spotanim.guthix_claw_green"
+"param.proj_impact"="spotanim.gunthix_claw"
 "param.proj_impact_height"=96
 "param.proj_impact_sound"="synth.claws_of_guthix"
 "param.proj_miss_sound"="synth.claws_of_guthix_fail"

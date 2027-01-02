@@ -11,6 +11,7 @@ class KreeArraInstance @Inject constructor(registry: BossInstanceRegistry) :
     GodwarsRoom(
         registry,
         door = "loc.godwars_dungeon_door_armadyl",
+        altar = "loc.godwars_dungeon_armadyl_altar01",
         counter = "varbit.godwars_counter_armadyl",
         god = "Armadyl",
     ) {

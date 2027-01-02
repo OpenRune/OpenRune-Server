@@ -1,0 +1,33 @@
+[[area]]
+name = "Mage Arena"
+area_id = "area.mage_arena"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [3095, 3955],
+    [3082, 3942],
+    [3082, 3922],
+    [3092, 3912],
+    [3119, 3912],
+    [3129, 3922],
+    [3129, 3943],
+    [3117, 3955],
+]
+
+[[area]]
+name = "Mage Arena Ring"
+area_id = "area.mage_arena_ring"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [3097, 3949],
+    [3088, 3940],
+    [3088, 3923],
+    [3094, 3917],
+    [3115, 3917],
+    [3122, 3925],
+    [3122, 3940],
+    [3114, 3949],
+]

@@ -11,6 +11,7 @@ class KrilInstance @Inject constructor(registry: BossInstanceRegistry) :
     GodwarsRoom(
         registry,
         door = "loc.godwars_dungeon_door_zamorak",
+        altar = "loc.godwars_dungeon_zamorak_altar01",
         counter = "varbit.godwars_counter_zamorak",
         god = "Zamorak",
     ) {

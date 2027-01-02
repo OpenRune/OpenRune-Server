@@ -10,6 +10,7 @@ import org.rsmod.api.config.constants
 import org.rsmod.api.game.process.npc.isWithinMaxOpRange
 import org.rsmod.api.hunt.Hunt
 import org.rsmod.api.npc.aggression.AggressionTolerance
+import org.rsmod.api.npc.aggression.NpcAggressionHook
 import org.rsmod.api.npc.isValidTarget
 import org.rsmod.api.random.CoreRandom
 import org.rsmod.api.random.GameRandom
@@ -26,6 +27,7 @@ constructor(
     private val mapClock: MapClock,
     private val hunt: Hunt,
     private val tolerance: AggressionTolerance,
+    private val hooks: Set<NpcAggressionHook> = emptySet(),
 ) {
     public fun process(npc: Npc) {
         if (!npc.isValidTarget() || npc.isDelayed) {
@@ -74,6 +76,10 @@ constructor(
             }
 
             if (tolerance.isTolerant(this, player)) {
+                continue
+            }
+
+            if (hooks.any { it.ignores(this, player) }) {
                 continue
             }
 

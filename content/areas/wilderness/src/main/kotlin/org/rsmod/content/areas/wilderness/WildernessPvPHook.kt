@@ -12,6 +12,7 @@ import org.rsmod.api.death.PvPSkullHook
 import org.rsmod.api.player.isInPvpCombat
 import org.rsmod.api.player.subjectPronoun
 import org.rsmod.content.areas.wilderness.WildernessAreaScript.Companion.canPvp
+import org.rsmod.content.areas.wilderness.teleblock.isTeleBlocked
 import org.rsmod.game.entity.Player
 
 public class WildernessPvPHook @Inject constructor(private val areaChecker: AreaChecker) :
@@ -22,9 +23,9 @@ public class WildernessPvPHook @Inject constructor(private val areaChecker: Area
             return PvPAttackValidateResult.Pass
         }
 
-        if (areaChecker.inArea("area.ferox_enclave", target.coords)
-            && target.vars["varbit.teleblock_cycles"] <= 0
-            && attacker.vars["varbit.teleblock_cycles"] <= 0
+        if (ENCLAVE_AREAS.any { areaChecker.inArea(it, target.coords) }
+            && !target.isTeleBlocked
+            && !attacker.isTeleBlocked
         ) {
             return PvPAttackValidateResult.Deny(
                 "You cannot fight another player whilst next to the Enclave, please move further out.",
@@ -124,5 +125,9 @@ public class WildernessPvPHook @Inject constructor(private val areaChecker: Area
         if (target.vars["varp.pk_predator2"] == playerPacked) return false
 
         return true
+    }
+
+    private companion object {
+        val ENCLAVE_AREAS = listOf("area.ferox_enclave", "area.ferox_enclave_outskirts")
     }
 }

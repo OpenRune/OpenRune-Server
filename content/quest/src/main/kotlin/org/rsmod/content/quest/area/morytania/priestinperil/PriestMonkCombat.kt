@@ -8,18 +8,11 @@ import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.spec.BossSpec
 import org.rsmod.api.bosses.spec.Condition
 import org.rsmod.api.bosses.spec.ProjectileConfig
-import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.npc.isValidTarget
-import org.rsmod.api.npc.mapMultiway
-import org.rsmod.api.npc.vars.intVarn
-import org.rsmod.api.npc.vars.typePlayerUidVarn
-import org.rsmod.api.player.isInPvnCombat
 import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.stat.statDrain
-import org.rsmod.api.player.vars.intVarp
-import org.rsmod.api.player.vars.typeNpcUidVarp
-import org.rsmod.game.entity.Npc
-import org.rsmod.game.entity.Player
+import org.rsmod.content.quest.manager.canEngageInSingles
+import org.rsmod.content.quest.manager.engageInSingles
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -31,19 +24,8 @@ constructor(private val deps: BossDeps, private val areas: AreaChecker) : Plugin
         registerDebuff(WEAKEN, "stat.strength", "spotanim.weaken_impact")
         registerDebuff(CONFUSE, "stat.attack", "spotanim.confuse_impact")
         registerDebuff(CURSE, "stat.defence", "spotanim.curse_impact")
-        BossCombat.register(this, ordinary, deps, onCombatTick = { engage(it) })
-        BossCombat.register(this, hooded, deps, onCombatTick = { engage(it) })
-    }
-
-    private fun StandardNpcAccess.engage(target: Player) {
-        if (!canEngage(npc, target, areas)) {
-            resetMode()
-            return
-        }
-        npc.lastAttack = mapClock
-        npc.attackingPlayer = target.uid
-        target.lastCombat = mapClock
-        target.aggressiveNpc = npc.uid
+        BossCombat.register(this, ordinary, deps, onCombatTick = { engageInSingles(it, areas) })
+        BossCombat.register(this, hooded, deps, onCombatTick = { engageInSingles(it, areas) })
     }
 
     private fun registerDebuff(key: String, stat: String, impact: String) {
@@ -57,7 +39,7 @@ constructor(private val deps: BossDeps, private val areas: AreaChecker) : Plugin
     }
 
     private val engageable = Condition.Custom { npc, target ->
-        target != null && canEngage(npc, target, areas)
+        target != null && canEngageInSingles(npc, target, areas)
     }
 
     internal val ordinary = monkSpec(false)
@@ -151,21 +133,9 @@ constructor(private val deps: BossDeps, private val areas: AreaChecker) : Plugin
         }
     }
 
-    companion object {
-        /** Single-way combat: a monk may not join in on a player another npc is fighting. */
-        fun canEngage(npc: Npc, target: Player, areas: AreaChecker): Boolean {
-            if (npc.mapMultiway(areas) || !target.isInPvnCombat()) return true
-            val engaged = target.aggressiveNpc ?: return true
-            return engaged == npc.uid
-        }
-
-        private var Npc.lastAttack: Int by intVarn("varn.lastattack")
-        private var Npc.attackingPlayer by typePlayerUidVarn("varn.attacking_player")
-        private var Player.lastCombat: Int by intVarp("varp.lastcombat")
-        private var Player.aggressiveNpc by typeNpcUidVarp("varp.aggressive_npc")
-
-        private const val WEAKEN = "priest_in_peril_weaken"
-        private const val CONFUSE = "priest_in_peril_confuse"
-        private const val CURSE = "priest_in_peril_curse"
+    private companion object {
+        const val WEAKEN = "priest_in_peril_weaken"
+        const val CONFUSE = "priest_in_peril_confuse"
+        const val CURSE = "priest_in_peril_curse"
     }
 }

@@ -11,6 +11,7 @@ dependencies {
     implementation(projects.api.script)
     implementation(projects.api.objCharges)
     implementation(projects.api.registry)
+    implementation(projects.content.quest)
     implementation(projects.content.skills.utils)
     implementation(projects.engine.events)
     implementation(projects.engine.utilsBits)

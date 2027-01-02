@@ -131,6 +131,11 @@ constructor(
             val effect = {
                 effects.apply(spell, caster, target, damage, sceptre, guaranteedFreeze)
             }
+            // Ice holds its target from the tick of the cast; the other effects wait for the hit.
+            if (spell.element == Element.Ice) {
+                effect()
+                return
+            }
             val targetStillValid = target.validityCheck()
             worldQueues.add(serverDelay) {
                 if (targetStillValid() && caster.isSlotAssigned) {

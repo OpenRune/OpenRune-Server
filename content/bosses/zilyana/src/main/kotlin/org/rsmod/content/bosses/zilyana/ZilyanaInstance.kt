@@ -11,6 +11,7 @@ class ZilyanaInstance @Inject constructor(registry: BossInstanceRegistry) :
     GodwarsRoom(
         registry,
         door = "loc.godwars_dungeon_door_saradomin",
+        altar = "loc.godwars_dungeon_saradomin_altar01",
         counter = "varbit.godwars_counter_saradomin",
         god = "Saradomin",
     ) {

@@ -11,6 +11,7 @@ class GraardorInstance @Inject constructor(registry: BossInstanceRegistry) :
     GodwarsRoom(
         registry,
         door = "loc.godwars_dungeon_door_bandos",
+        altar = "loc.godwars_dungeon_bandos_altar01",
         counter = "varbit.godwars_counter_bandos",
         god = "Bandos",
     ) {

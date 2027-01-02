@@ -23,6 +23,8 @@ vertices = [
     [3156, 3640],
     [3155, 3640],
     [3155, 3636],
+    [3154, 3635],
+    [3154, 3634],
     [3155, 3633],
     [3156, 3626],
     [3152, 3626],
@@ -31,4 +33,57 @@ vertices = [
     [3149, 3620],
     [3143, 3620],
     [3143, 3618],
+]
+
+[[area]]
+name = "Outside the Ferox Enclave's barriers"
+area_id = "area.ferox_enclave_outskirts"
+levels = [0]
+excludes = [
+    "area.ferox_enclave",
+]
+
+[[area.polygons]]
+vertices = [
+    [3118, 3623],
+    [3122, 3623],
+    [3122, 3634],
+    [3118, 3634],
+]
+
+[[area.polygons]]
+vertices = [
+    [3155, 3629],
+    [3159, 3629],
+    [3159, 3640],
+    [3155, 3640],
+]
+
+[[area.polygons]]
+vertices = [
+    [3129, 3640],
+    [3140, 3640],
+    [3140, 3644],
+    [3129, 3644],
+]
+
+[[area.polygons]]
+vertices = [
+    [3129, 3612],
+    [3140, 3612],
+    [3140, 3616],
+    [3129, 3616],
+]
+
+[[area]]
+name = "Ferox Enclave Dungeon"
+area_id = "area.ferox_enclave_dungeon"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [3136, 9984],
+    [3199, 9984],
+    [3199, 10047],
+    [3136, 10047],
 ]

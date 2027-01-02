@@ -96,7 +96,7 @@ class WildernessLeverTest {
         checkNotNull(outcome) { "Blocked lever pull unexpectedly suspended" }
         assertEquals(EntitySeq.NULL, player.pendingSequence)
         assertEquals(DESERTED_KEEP, player.coords)
-        assertEquals(listOf("A teleport block has been cast on you."), messages())
+        assertEquals(listOf(TELEBLOCK_DENIAL), messages())
     }
 
     @Test
@@ -108,7 +108,7 @@ class WildernessLeverTest {
         checkNotNull(outcome) { "Lever pull did not finish" }
         assertEquals(DESERTED_KEEP, player.coords)
         assertEquals(
-            listOf("You pull the lever...", "A teleport block has been cast on you."),
+            listOf("You pull the lever...", TELEBLOCK_DENIAL),
             messages(),
         )
     }
@@ -139,10 +139,10 @@ class WildernessLeverTest {
         pullMageArenaLever()
         checkNotNull(outcome) { "Blocked lever pull unexpectedly suspended" }
         assertEquals(MAGE_ARENA_OUTSIDE, player.coords)
-        assertEquals(listOf("A teleport block has been cast on you."), messages())
+        assertEquals(listOf(TELEBLOCK_DENIAL), messages())
     }
 
-    private fun teleBlock() = VarPlayerIntMapSetter.set(player, "varbit.teleblock_cycles", 100)
+    private fun teleBlock() = VarPlayerIntMapSetter.set(player, "varbit.teleblock_cycles", 200)
 
     private fun messages(): List<String> = client.mapOf<MessageGame, String> { it.message }
 
@@ -189,6 +189,8 @@ class WildernessLeverTest {
     }
 
     companion object {
+        private const val TELEBLOCK_DENIAL =
+            "A teleport block has been cast on you. It should wear off in 1 minute."
         private val DESERTED_KEEP = CoordGrid(3153, 3923, 0)
         private val ARDOUGNE = CoordGrid(2562, 3311, 0)
         private val MAGE_ARENA_LEVER = CoordGrid(3104, 3956, 0)

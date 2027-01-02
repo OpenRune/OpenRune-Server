@@ -10,6 +10,7 @@ includes = [
 ]
 excludes = [
     "area.ferox_enclave",
+    "area.ferox_enclave_dungeon",
 ]
 
 [[area.polygons]]

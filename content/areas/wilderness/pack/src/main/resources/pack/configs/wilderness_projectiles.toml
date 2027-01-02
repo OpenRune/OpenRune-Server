@@ -1,0 +1,10 @@
+[[projectile]]
+isServerOnly = true
+id = "projanim.npc_tele_block"
+startHeight = 172
+endHeight = 124
+delay = 30
+angle = 16
+lengthAdjustment = 39
+progress = 64
+stepMultiplier = 0

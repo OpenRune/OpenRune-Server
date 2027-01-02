@@ -368,3 +368,5 @@ id = "varn.cerberus_lair_ticks"
 id = "varn.cerberus_posture_at"
 [[varn]]
 id = "varn.cerberus_dying"
+[[varn]]
+id = "varn.godwars_noticed_rival"

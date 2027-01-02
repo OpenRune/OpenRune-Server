@@ -1,0 +1,12 @@
+[[area]]
+name = "Wilderness Chaos Temple"
+area_id = "area.wilderness_chaos_temple"
+levels = [0]
+
+[[area.polygons]]
+vertices = [
+    [3229, 3597],
+    [3255, 3597],
+    [3255, 3639],
+    [3229, 3639],
+]

@@ -67,6 +67,11 @@ constructor(
         source: ProtectedAccess,
         attack: CombatAttack.Spell,
     ): MagicRuneManager.CastResult {
+        if (castHooks.any { !it.canCast(source, attack) }) {
+            stopCombat(source)
+            return MagicRuneManager.CastResult.Failure.MissingQuestRequirement
+        }
+
         val castResult = runes.attemptCast(source.player, attack.spell)
 
         if (castResult.isFailure()) {

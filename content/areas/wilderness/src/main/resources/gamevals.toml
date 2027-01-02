@@ -1,2 +1,13 @@
 [gamevals.varp]
 wilderness_skull_source = 64494
+
+[gamevals.area]
+ferox_enclave_outskirts = 32693
+ferox_enclave_dungeon = 32457
+wilderness_chaos_temple = 32458
+
+[gamevals.projanim]
+npc_tele_block = 65510
+
+[gamevals.timer]
+teleblock = 65521

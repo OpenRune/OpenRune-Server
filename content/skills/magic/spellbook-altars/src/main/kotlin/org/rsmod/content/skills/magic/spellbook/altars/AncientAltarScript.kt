@@ -16,14 +16,11 @@ class AncientAltarScript @Inject constructor(private val spellbooks: MagicSpellb
         onOpLoc1("loc.dt_zaros_altar") { prayAt() }
     }
 
-    private suspend fun ProtectedAccess.prayAt() {
-        arriveDelay()
+    private fun ProtectedAccess.prayAt() {
         if (!QuestRequirements.hasCompleted(player, "quest_deserttreasure")) {
             mes("You need to complete Desert Treasure I to use this altar.")
             return
         }
-        anim("seq.human_pray")
-        soundSynth("synth.prayer_recharge")
         statSub("stat.prayer", constant = player.prayerLvl, percent = 0)
         if (spellbooks.activeSpellbook(player) == Spellbook.Ancients) {
             spellbooks.setSpellbook(player, Spellbook.Standard)

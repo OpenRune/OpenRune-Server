@@ -22,22 +22,24 @@ public object CombatEffects {
     public fun venom(target: Player): Boolean = PlayerVenom.tryVenom(target)
 
     private const val FREEZE_IMMUNITY_TICKS = 5
+    private const val FROZEN_MESSAGE = "<col=ef1020>You have been frozen!</col>"
 
     /**
      * With [force] the freeze always takes, replacing one already running and ignoring the immunity
-     * left by an earlier one. [notify] sends the standard message.
+     * left by an earlier one. [notify] sends [message].
      */
     public fun freeze(
         target: Player,
         ticks: Int,
         force: Boolean = false,
         notify: Boolean = true,
+        message: String? = FROZEN_MESSAGE,
     ): Boolean {
         if (!force && (target.isFrozen || target.freezeImmune)) return false
         target.frozen = true
         target.routeDestination.clear()
         target.timer("timer.combat_freeze", ticks)
-        if (notify) target.mes("You have been frozen!", ChatType.Spam)
+        if (notify && message != null) target.mes(message, ChatType.Spam)
         return true
     }
 
@@ -72,12 +74,15 @@ public object CombatEffects {
         target.vars["varn.freeze_end_clock"] > target.currentMapClock
 
     public fun frozenTicks(target: Npc): Int =
-        maxOf(0, target.vars["varn.freeze_end_clock"] - target.currentMapClock)
+        maxOf(0, target.vars["varn.freeze_end_clock"] - target.currentMapClock - 1)
 
+    public fun isFreezeImmune(target: Npc): Boolean =
+        target.vars["varn.freeze_immunity_end_clock"] > target.currentMapClock
+
+    /** Holds the npc for [ticks] whole ticks after this one: it can step again on the next. */
     public fun freeze(target: Npc, ticks: Int, ignoreImmunity: Boolean = false): Boolean {
-        val clock = target.currentMapClock
-        if (!ignoreImmunity && target.vars["varn.freeze_immunity_end_clock"] > clock) return false
-        val end = clock + ticks
+        if (!ignoreImmunity && isFreezeImmune(target)) return false
+        val end = target.currentMapClock + ticks + 1
         target.vars["varn.freeze_end_clock"] = end
         target.vars["varn.freeze_immunity_end_clock"] = end + FREEZE_IMMUNITY_TICKS
         target.routeDestination.clear()

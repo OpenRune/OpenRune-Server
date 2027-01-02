@@ -21,6 +21,7 @@ dependencies {
     testImplementation(projects.api.registry)
     implementation(projects.content.bosses.moonsOfPeril)
     implementation(projects.content.other.sawmill)
+    implementation(projects.content.skills.utils)
     implementation(projects.content.interfaces.bank)
     implementation(projects.content.interfaces.worldmap)
     implementation(projects.api.attr)

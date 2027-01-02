@@ -34,6 +34,7 @@ class AltarEvents @Inject constructor(
         }
 
         registerOuraniaAltar()
+        registerSunfireShrine(altars)
         registerElementalCatalyticAccess(altars)
     }
 
@@ -132,12 +133,25 @@ class AltarEvents @Inject constructor(
         }
     }
 
+    private fun ScriptContext.registerSunfireShrine(altars: List<RunecraftingAltarsRow>) {
+        val shrine = altars.first { it.altarObject.internalName == "loc.ralos_shrine" }
+        for (essence in SUNFIRE_ESSENCE) {
+            onOpLocU("loc.ralos_shrine", essence) {
+                craftRune(shrine.rune, xpMods)
+            }
+        }
+    }
+
     private fun ScriptContext.registerAltar(altar: RunecraftingAltarsRow) {
-        if (altar.altarObject.internalName == "loc.rc_zmi_dungeon_cracked_center_altar") {
+        val altarLoc = altar.altarObject.internalName
+        if (
+            altarLoc == "loc.rc_zmi_dungeon_cracked_center_altar" ||
+                altarLoc == "loc.ralos_shrine"
+        ) {
             return
         }
 
-        onOpLoc1(altar.altarObject.internalName) {
+        onOpLoc1(altarLoc) {
             craftRune(altar.rune, xpMods)
         }
     }
@@ -249,6 +263,13 @@ class AltarEvents @Inject constructor(
                 "loc.law_altar",
                 "loc.death_altar",
                 "loc.wrath_altar",
+            )
+
+        val SUNFIRE_ESSENCE =
+            listOf(
+                "obj.blankrune_high",
+                "obj.blankrune_daeyalt",
+                "obj.gotr_guardian_essence",
             )
     }
 }
