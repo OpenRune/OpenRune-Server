@@ -10,7 +10,6 @@ import org.rsmod.content.skills.construction.PohPortalDestinations
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 
-/** Where the greater magic cage can send those inside: wherever a portal of the house leads. */
 internal class CageDestinations @Inject constructor(private val respawnPoint: PlayerRespawnPoint) {
     fun of(host: Player): List<ConstructionPortalDestinationRow> {
         val portals = PohPortalDestinations.ofHouse(host)

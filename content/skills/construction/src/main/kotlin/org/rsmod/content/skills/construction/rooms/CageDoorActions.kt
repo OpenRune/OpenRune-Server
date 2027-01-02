@@ -17,7 +17,6 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** The door of the cage in an oubliette, which only opens for those who want to get out. */
 internal class CageDoorActions
 @Inject
 constructor(private val pohInstance: PohInstance, private val locRepo: LocRepository) :
@@ -96,7 +95,6 @@ constructor(private val pohInstance: PohInstance, private val locRepo: LocReposi
         private const val ATTEMPT_TICKS = 4
         private const val OPEN_TICKS = 2
 
-        /** Whether [coords] are on the side of the door the cage is on, next to it or not. */
         fun isBehind(door: CoordGrid, exit: CoordGrid, coords: CoordGrid): Boolean {
             val outwardX = (coords.x - door.x) * (exit.x - door.x)
             val outwardZ = (coords.z - door.z) * (exit.z - door.z)

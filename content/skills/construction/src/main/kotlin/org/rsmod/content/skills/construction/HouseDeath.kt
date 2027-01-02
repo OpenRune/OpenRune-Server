@@ -9,7 +9,6 @@ import org.rsmod.api.death.UntradeableHandling
 import org.rsmod.game.entity.Player
 import org.rsmod.map.CoordGrid
 
-/** Nothing is lost in a house: whoever dies there wakes up outside with everything they had. */
 internal class HouseDeathHook @Inject constructor(private val pohInstance: PohInstance) :
     PlayerDeathHook {
     override val priority: Int = 50

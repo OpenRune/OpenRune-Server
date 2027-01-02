@@ -10,7 +10,6 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.entity.Player
 
-/** The guards of a house. They are scenery until challenge mode wakes them. */
 internal class ChallengeGuards
 @Inject
 constructor(

@@ -23,7 +23,6 @@ class HouseSession(val owner: PlayerUid, val region: Region) {
 
     var challenge: ChallengeMode? = null
 
-    /** The guards challenge mode has woken and the scenery each of them stands in for. */
     val guards: MutableMap<NpcUid, LocInfo> = mutableMapOf()
 
     /** When the host can put coins into the prize chest again. */

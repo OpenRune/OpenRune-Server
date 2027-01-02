@@ -19,7 +19,6 @@ import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.loc.LocLayerConstants
 
-/** What the lever of a throne room works. Until it is pulled they all look like a plain floor. */
 enum class ThroneTrap(val cage: String?) {
     SteelCage("loc.poh_cage_throneroom"),
     Trapdoor(null),
@@ -34,7 +33,6 @@ enum class ThroneTrap(val cage: String?) {
     }
 }
 
-/** The four tiles in front of a throne. [tiles] are turned the way the floor on them is. */
 class ThroneFloor(
     val host: Player,
     val session: HouseSession,
@@ -42,10 +40,8 @@ class ThroneFloor(
     val trap: ThroneTrap?,
     val tiles: List<LocInfo>,
 ) {
-    /** The tile a magic cage is placed on, from where it covers all four. */
     val cageCorner: LocInfo = tiles.minBy { it.coords.x + it.coords.z }
 
-    /** The locs of the closed cage together with the walls that keep people in. */
     val cageParts: List<LocInfo> =
         cage() + tiles.map { it.becoming(CAGE_WALL, it.angle, LocShape.WallL) }
 
@@ -82,7 +78,6 @@ constructor(
     private val locRepo: LocRepository,
     private val playerList: PlayerList,
 ) {
-    /** The floor of the throne room [coords] is in, in the house [player] is in. */
     fun find(player: Player, coords: CoordGrid): ThroneFloor? {
         val session = pohInstance.sessionOf(player) ?: return null
         val host = pohInstance.hostOf(player) ?: return null
