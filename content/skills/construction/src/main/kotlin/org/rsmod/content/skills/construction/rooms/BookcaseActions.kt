@@ -17,6 +17,7 @@ import org.rsmod.plugin.scripts.ScriptContext
 class BookcaseActions : PluginScript() {
 
     override fun ScriptContext.startup() {
+        FoundBooks.verify()
         for (bookcase in BOOKCASES) {
             val id = PohLocResolver.requireLocId(bookcase, op = 1, action = "Search")
             onProtectedEvent<LocEvents.Op1>(id) { openBookcase() }

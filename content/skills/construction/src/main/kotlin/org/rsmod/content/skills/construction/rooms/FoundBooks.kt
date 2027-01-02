@@ -34,6 +34,12 @@ internal object FoundBooks {
             "varp.if5",
         )
 
+    fun verify() {
+        check(BOOKS.keys.max() < SAVED.size * Int.SIZE_BITS) {
+            "The bookcase has more books than the ${SAVED.size} varps can keep."
+        }
+    }
+
     fun add(player: Player, obj: Int) {
         val line = lines[obj] ?: return
         val varp = SAVED[line / Int.SIZE_BITS]
