@@ -1,8 +1,10 @@
 package org.rsmod.content.skills.construction.rooms
 
 import dev.openrune.types.ObjectServerType
+import dev.openrune.types.aconverted.SynthType
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
+import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpLoc1
@@ -27,14 +29,44 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         }
         for (door in ConstructionDungeonDoorRow.all()) {
             for (closed in listOf(door.closedL, door.closedR)) {
-                // UNVERIFIED: wording
-                onOpLoc1(closed) { mes("The door is locked.") }
-                onOpLoc2(closed) { pickLock(door, it.loc, it.type) }
-                onOpLoc3(closed) { force(door, it.loc, it.type) }
+                onOpLoc1(closed) { openUnlessLocked(door, it.loc) }
+                onOpLoc2(closed) { pickLock(door, it.loc) }
+                onOpLoc3(closed) { force(door, it.loc) }
             }
-            onOpLoc1(door.openL) { close(it.loc, it.type) }
-            onOpLoc1(door.openR) { close(it.loc, it.type) }
+            onOpLoc1(door.openL) { swing(door, it.loc) }
+            onOpLoc1(door.openR) { swing(door, it.loc) }
         }
+    }
+
+    private fun ProtectedAccess.openUnlessLocked(
+        door: ConstructionDungeonDoorRow,
+        loc: BoundLocInfo,
+    ) {
+        if (inChallenge() && !pohInstance.isOwner(player)) {
+            mes("The door is locked.")
+            soundSynth("synth.locked")
+        } else {
+            swing(door, loc)
+        }
+    }
+
+    private fun ProtectedAccess.opensUnlocked(
+        door: ConstructionDungeonDoorRow,
+        loc: BoundLocInfo,
+    ): Boolean {
+        if (inChallenge()) return false
+        mes("The door is not locked.")
+        swing(door, loc)
+        return true
+    }
+
+    private fun ProtectedAccess.inChallenge(): Boolean =
+        pohInstance.sessionOf(player)?.challenge != null
+
+    private fun ProtectedAccess.swing(door: ConstructionDungeonDoorRow, loc: BoundLocInfo) {
+        val session = pohInstance.sessionOf(player) ?: return
+        soundSynth(SynthType(door.sound))
+        doors.toggleForNow(LocInfo(loc.layer, loc.coords, loc.entity), session)
     }
 
     private fun ProtectedAccess.open(loc: BoundLocInfo, type: ObjectServerType) {
@@ -60,43 +92,47 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
     private suspend fun ProtectedAccess.pickLock(
         door: ConstructionDungeonDoorRow,
         loc: BoundLocInfo,
-        type: ObjectServerType,
     ) {
-        if (refusedInBuildingMode()) return
-        mes("You attempt to pick the lock.")
+        if (refusedInBuildingMode() || opensUnlocked(door, loc)) return
+        player.spam("You attempt to pick the lock...")
         anim(PICK_ANIM)
         delay(ATTEMPT_TICKS)
         val hasLockpick = LOCKPICK in inv
         val low = if (hasLockpick) door.lockpickLow else door.pickLow
         val high = if (hasLockpick) door.lockpickHigh else door.pickHigh
         if (!statRandom(THIEVING, low, high, invisibleBoost = 0)) {
-            mes("You fail to pick the lock.")
+            // UNVERIFIED: wording
+            player.spam("You fail to pick the lock.")
+            soundSynth("synth.pick_lock", delay = 5)
+            soundSynth("synth.locked")
             return
         }
-        mes("You manage to pick the lock.")
+        player.spam("You pick the lock and the door opens.")
+        soundSynth("synth.pick_lock", delay = 5)
+        soundSynth("synth.unlock")
         TrainingXpSource.note(player, "thieving:poh_door")
         statAdvance(THIEVING, door.experience.toDouble())
-        open(loc, type)
+        swing(door, loc)
     }
 
-    // UNVERIFIED: animation and wording
+    // UNVERIFIED: wording, taken from the cage door
     private suspend fun ProtectedAccess.force(
         door: ConstructionDungeonDoorRow,
         loc: BoundLocInfo,
-        type: ObjectServerType,
     ) {
-        if (refusedInBuildingMode()) return
-        mes("You attempt to force the door.")
+        if (refusedInBuildingMode() || opensUnlocked(door, loc)) return
+        player.spam("You attempt to force the lock...")
         anim(FORCE_ANIM)
         delay(ATTEMPT_TICKS)
         if (!statRandom(STRENGTH, door.forceLow, door.forceHigh, invisibleBoost = 0)) {
-            mes("You fail to force the door.")
+            player.spam("You fail to force the lock.")
             return
         }
-        mes("You force the door open.")
+        player.spam("You force the lock and the door opens.")
+        soundSynth("synth.poh_forcedoor")
         TrainingXpSource.note(player, "construction:poh_door")
         statAdvance(STRENGTH, door.experience.toDouble())
-        open(loc, type)
+        swing(door, loc)
     }
 
     private fun ProtectedAccess.refusedInBuildingMode(): Boolean {
@@ -109,9 +145,9 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
         const val THIEVING = "stat.thieving"
         const val STRENGTH = "stat.strength"
         const val LOCKPICK = "obj.lockpick"
-        const val PICK_ANIM = "seq.human_picklock_chest"
-        const val FORCE_ANIM = "seq.human_unarmedkick"
-        const val ATTEMPT_TICKS = 3
+        const val PICK_ANIM = "seq.human_picklock_cagedoor"
+        const val FORCE_ANIM = "seq.human_forcelock_cagedoor"
+        const val ATTEMPT_TICKS = 1
         const val WORLD_DOOR_TICKS = 500
     }
 }

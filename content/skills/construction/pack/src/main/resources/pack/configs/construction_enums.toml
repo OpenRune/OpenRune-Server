@@ -279,10 +279,10 @@ valueType = "LOC"
 "dbrow.poh_throne_6" = "loc.poh_throne_6"
 "dbrow.poh_throne_7" = "loc.poh_throne_7"
 "dbrow.poh_throne_room_cage_1" = "loc.poh_floordecor_rimmington"
-"dbrow.poh_throne_room_cage_2" = "loc.poh_cage_throneroom"
+"dbrow.poh_throne_room_cage_2" = "loc.poh_floordecor_rimmington"
 "dbrow.poh_throne_room_cage_3" = "loc.poh_floordecor_rimmington"
-"dbrow.poh_throne_room_cage_4" = "loc.poh_magic_cage_lesser"
-"dbrow.poh_throne_room_cage_5" = "loc.poh_magic_cage_greater"
+"dbrow.poh_throne_room_cage_4" = "loc.poh_floordecor_rimmington"
+"dbrow.poh_throne_room_cage_5" = "loc.poh_floordecor_rimmington"
 "dbrow.poh_wall_crest_4" = "loc.poh_round_shield_arrav"
 "dbrow.poh_wall_crest_5" = "loc.poh_square_shield_arrav"
 "dbrow.poh_wall_crest_6" = "loc.poh_kite_shield_arrav"
@@ -1381,6 +1381,43 @@ valueType = "NPC"
 "loc.poh_combat_dummy_upgraded_1_kurask" = "npc.poh_combat_dummy_upgraded_kurask_npc"
 "loc.poh_combat_dummy_upgraded_1_vampire" = "npc.poh_combat_dummy_upgraded_vampire_npc"
 "loc.poh_combat_dummy_upgraded_1_vorkath" = "npc.poh_combat_dummy_upgraded_vorkath_npc"
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_guard_npcs"
+keyType = "LOC"
+valueType = "NPC"
+
+[enum.values]
+"loc.poh_skeleton" = "npc.poh_skeleton"
+"loc.poh_guarddog" = "npc.poh_guarddog"
+"loc.poh_hobgoblin" = "npc.poh_hobgoblin"
+"loc.poh_babyreddragon" = "npc.poh_babyreddragon"
+"loc.poh_giantspider" = "npc.poh_giantspider"
+"loc.poh_troll" = "npc.poh_troll"
+"loc.poh_hellhound" = "npc.poh_hellhound"
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_throne_cages"
+keyType = "OBJ"
+valueType = "LOC"
+
+[enum.values]
+"obj.poh_throne_room_cage_2" = "loc.poh_cage_throneroom"
+"obj.poh_throne_room_cage_4" = "loc.poh_magic_cage_lesser"
+"obj.poh_throne_room_cage_5" = "loc.poh_magic_cage_greater"
+
+[[enum]]
+isServerOnly = true
+id = "enum.poh_oubliette_landing_sounds"
+keyType = "OBJ"
+valueType = "SYNTH"
+
+[enum.values]
+"obj.poh_oubliette_spikes" = "synth.poh_pitfall_land_spikes"
+"obj.poh_oubliette_pool" = "synth.poh_pitfall_land_water"
+"obj.poh_oubliette_fire" = "synth.poh_pitfall_land_fire"
 
 [[enum]]
 isServerOnly = true

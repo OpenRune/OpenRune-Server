@@ -374,7 +374,7 @@ constructor(
     }
 
     internal companion object {
-        private const val EXPEL_QUEUE = "queue.poh_expelled"
+        const val EXPEL_QUEUE = "queue.poh_expelled"
 
         private val BELL_PULLS =
             listOf("loc.poh_bellpull_1", "loc.poh_bellpull_2", "loc.poh_bellpull_3")

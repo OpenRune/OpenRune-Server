@@ -6,6 +6,8 @@ closed_l = "LOC"
 closed_r = "LOC"
 open_l = "LOC"
 open_r = "LOC"
+# UNVERIFIED: recorded for the oak door only.
+sound = { type = "SYNTH", default = "synth.nicedoor_open" }
 experience = "INT"
 pick_low = "INT"
 pick_high = "INT"

@@ -14,13 +14,6 @@ import org.rsmod.routefinder.loc.LocLayerConstants
 
 /** Works out the locs a piece of furniture consists of on the markers of its hotspot. */
 internal object PohFurnitureParts {
-    private val FLOOR_CAGES =
-        setOf(
-            "loc.poh_cage_throneroom",
-            "loc.poh_magic_cage_lesser",
-            "loc.poh_magic_cage_greater",
-        )
-
     private val STAIR_MARKERS =
         listOf(
                 "loc.poh_hall1_1_stairs_up",
@@ -53,12 +46,11 @@ internal object PohFurnitureParts {
     /** Whether markers [furniture] leaves uncovered are in its way, not room for the next tier. */
     fun hidesSpareMarkers(hotspot: PohHotspotRow, furniture: FurnitureRow): Boolean {
         val spreads = PohDefinitions.getMultiTileDef(furniture) != null
-        val cage = PohDefinitions.resolveBuiltLoc(furniture)?.internalName in FLOOR_CAGES
         val upgradable =
             hotspot.builddata.any {
                 PohDefinitions.upgradeSource(hotspot, it)?.rowId == furniture.rowId
             }
-        return (spreads || cage || PohStairs.isStairs(furniture)) && !upgradable
+        return (spreads || PohStairs.isStairs(furniture)) && !upgradable
     }
 
     /** Lays out parts that each belong on one particular tile, whichever way the room is turned. */
@@ -102,12 +94,7 @@ internal object PohFurnitureParts {
         val stairs = PohStairs.isStairs(furniture)
         val candidates = if (stairs) markers.filter { it.id in STAIR_MARKERS } else markers
         val anchor = candidates.minOfOrNull { it.id } ?: return emptyList()
-        val parts = candidates.filter { it.id == anchor }.map { it.becoming(built.id) }
-        if (built.internalName !in FLOOR_CAGES) return parts
-        val cage = parts.map { it.reshaped(LocShape.CentrepieceStraight, it.turnAngle(2)) }
-        if (built.width == 1) return cage
-        val corner = cage.minBy { it.coords.x + it.coords.z }
-        return listOf(corner.reshaped(LocShape.CentrepieceStraight, LocAngle.West))
+        return candidates.filter { it.id == anchor }.map { it.becoming(built.id) }
     }
 
     private fun LocInfo.becoming(locId: Int): LocInfo = copy(entity = entity.copy(id = locId))

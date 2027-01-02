@@ -1,0 +1,41 @@
+[[dbtable.construction_cage_door]]
+isServerOnly = true
+
+[columns]
+closed = "LOC"
+open = "LOC"
+# UNVERIFIED: recorded for the oak and the bone cage, the others use the sound of the oak cage.
+open_sound = "SYNTH"
+# The dungeon door that is as hard to get through.
+# UNVERIFIED: matched by experience, which is known for the oak cage (10) and the bone cage (20).
+strength = "DBROW"
+
+[[dbrow.construction_cage_door_oak]]
+closed = "loc.poh_cage_dungeon_oak_door"
+open = "loc.poh_cage_dungeon_oak_door_open"
+open_sound = "synth.gate_open"
+strength = "dbrow.construction_dungeon_door_oak"
+
+[[dbrow.construction_cage_door_oak_steel]]
+closed = "loc.poh_cage_dungeon_oak+steel_door"
+open = "loc.poh_cage_dungeon_oak+steel_door_open"
+open_sound = "synth.gate_open"
+strength = "dbrow.construction_dungeon_door_oak"
+
+[[dbrow.construction_cage_door_steel]]
+closed = "loc.poh_cage_dungeon_steel_door"
+open = "loc.poh_cage_dungeon_steel_door_open"
+open_sound = "synth.gate_open"
+strength = "dbrow.construction_dungeon_door_steel"
+
+[[dbrow.construction_cage_door_steel_spikes]]
+closed = "loc.poh_cage_dungeon_steel+spikes_door"
+open = "loc.poh_cage_dungeon_steel+spikes_door_open"
+open_sound = "synth.gate_open"
+strength = "dbrow.construction_dungeon_door_steel"
+
+[[dbrow.construction_cage_door_bones]]
+closed = "loc.poh_cage_dungeon_bones_door"
+open = "loc.poh_cage_dungeon_bones_door_open"
+open_sound = "synth.bone_door_open"
+strength = "dbrow.construction_dungeon_door_marble"
