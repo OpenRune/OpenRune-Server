@@ -1397,6 +1397,7 @@ defaultMode = "None"
 maxRange = 40
 respawnRate = 30
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=35
 "param.killcount_varp"="varp.total_vardorvis_kills"
@@ -1655,6 +1656,7 @@ huntRange = 30
 maxRange = 30
 defaultMode = "Wander"
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.demon"=1
 "param.elemental_weakness_type"=1
 "param.elemental_weakness_percent"=30
@@ -3343,6 +3345,7 @@ respawnRate = 30
 id = "npc.pmoon_sulphur_nagua"
 inherit = "npc.pmoon_sulphur_nagua"
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.attack_anim"="seq.npc_djinn_04_melee"
 "param.death_anim"="seq.npc_djinn_04_slayer_death"
 "param.elemental_weakness_type"=0
@@ -3505,6 +3508,7 @@ inherit = "npc.skeletal_wyvern1"
 respawnRate = 15
 attackRange = 10
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=25
 "param.killcount_varp"="varp.kc_skeletal_wyvern"
@@ -3519,6 +3523,7 @@ inherit = "npc.skeletal_wyvern2"
 respawnRate = 15
 attackRange = 10
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=25
 "param.killcount_varp"="varp.kc_skeletal_wyvern"
@@ -3533,6 +3538,7 @@ inherit = "npc.skeletal_wyvern3"
 respawnRate = 15
 attackRange = 10
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=25
 "param.killcount_varp"="varp.kc_skeletal_wyvern"
@@ -3547,6 +3553,7 @@ inherit = "npc.skeletal_wyvern4"
 respawnRate = 15
 attackRange = 10
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.elemental_weakness_type"=3
 "param.elemental_weakness_percent"=25
 "param.killcount_varp"="varp.kc_skeletal_wyvern"
@@ -5157,6 +5164,7 @@ id = "npc.superior_wyrm_dark"
 inherit = "npc.superior_wyrm_dark"
 attackRange = 10
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_superior_monster"
@@ -5458,6 +5466,7 @@ id = "npc.wyrm_dark"
 inherit = "npc.wyrm_dark"
 attackRange = 10
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_wyrm"
@@ -5470,6 +5479,7 @@ id = "npc.wyrm_light"
 inherit = "npc.wyrm_light"
 attackRange = 10
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_wyrm"
@@ -6438,6 +6448,7 @@ huntRange = 20
 maxRange = 25
 defaultMode = "Wander"
 [npc.params]
+"param.npc_attack_type"="category.attacktype_stab"
 "param.attack_anim"="seq.small_spider_update_attack"
 "param.defend_anim"="seq.small_spider_update_defend"
 "param.death_anim"="seq.small_spider_update_death"
@@ -6579,6 +6590,7 @@ huntRange = 20
 maxRange = 25
 defaultMode = "Wander"
 [npc.params]
+"param.npc_attack_type"="category.attacktype_stab"
 "param.attack_anim"="seq.small_spider_update_attack"
 "param.defend_anim"="seq.small_spider_update_defend"
 "param.death_anim"="seq.small_spider_update_death"
@@ -17252,6 +17264,7 @@ id = "npc.superior_wyrm_light"
 inherit = "npc.superior_wyrm_light"
 attackRange = 10
 [npc.params]
+"param.npc_attack_type"="category.attacktype_slash"
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
 "param.attack_anim"="seq.wyrm_attack_melee"

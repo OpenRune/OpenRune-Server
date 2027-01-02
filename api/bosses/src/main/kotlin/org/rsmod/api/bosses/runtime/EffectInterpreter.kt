@@ -12,6 +12,7 @@ import org.rsmod.api.bosses.spec.*
 import org.rsmod.api.bosses.spec.HitType as BossHitType
 import org.rsmod.api.combat.commons.CombatEffects
 import org.rsmod.api.combat.commons.DragonfireProtection
+import org.rsmod.api.combat.commons.npc.meleeAttackType
 import org.rsmod.api.combat.commons.player.combatPlayDefendAnim
 import org.rsmod.api.combat.commons.player.finishNpcHit
 import org.rsmod.api.combat.commons.player.queueCombatRetaliate
@@ -1168,7 +1169,8 @@ class EffectInterpreter internal constructor(
                 BossHitType.DragonfireKing,
                 BossHitType.DragonfireKingSpecial,
                 BossHitType.WyvernIce -> deps.maxHit.getMagicMaxHit(npc, t)
-                BossHitType.Melee,
+                BossHitType.Melee ->
+                    deps.maxHit.getMeleeMaxHit(npc, t, expr.meleeAttackType ?: npc.meleeAttackType())
                 BossHitType.Typeless -> deps.maxHit.getMeleeMaxHit(npc, t, expr.meleeAttackType)
             }
         val scaled = if (expr.scale == 1.0) raw else (raw * expr.scale).toInt()
@@ -1252,7 +1254,8 @@ class EffectInterpreter internal constructor(
         meleeAttackType: MeleeAttackType? = null,
     ): Boolean =
         when (hitType) {
-            BossHitType.Melee -> deps.accuracy.rollMeleeAccuracy(npc, t, meleeAttackType, deps.random)
+            BossHitType.Melee ->
+                deps.accuracy.rollMeleeAccuracy(npc, t, meleeAttackType ?: npc.meleeAttackType(), deps.random)
             BossHitType.Ranged -> deps.accuracy.rollRangedAccuracy(npc, t, deps.random)
             BossHitType.Magic,
             BossHitType.Dragonfire,
