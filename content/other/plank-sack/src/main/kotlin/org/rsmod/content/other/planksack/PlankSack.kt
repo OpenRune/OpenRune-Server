@@ -1,5 +1,8 @@
 package org.rsmod.content.other.planksack
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import org.rsmod.api.analytics.VirtualStorageTracker
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 
@@ -36,6 +39,7 @@ object PlankSack {
         val added = minOf(amount, freeSpace(player))
         if (added > 0) {
             VarPlayerIntMapSetter.set(player, plank.varbit, stored(player, plank) + added)
+            VirtualStorageTracker.moved(player, STORE, plank.obj.asRSCM(RSCMType.OBJ), added)
         }
         return added.coerceAtLeast(0)
     }
@@ -44,7 +48,10 @@ object PlankSack {
         val removed = minOf(amount, stored(player, plank)).coerceAtLeast(0)
         if (removed > 0) {
             VarPlayerIntMapSetter.set(player, plank.varbit, stored(player, plank) - removed)
+            VirtualStorageTracker.moved(player, STORE, plank.obj.asRSCM(RSCMType.OBJ), -removed)
         }
         return removed
     }
+
+    private const val STORE = "plank_sack"
 }

@@ -243,6 +243,15 @@ data class Quest(
             access.mes("You've started a new quest: @q_mes@$displayName</col>")
         }
 
+        if (oldStage != newStage) {
+            org.rsmod.api.analytics.QuestProgressTracker.progress(
+                access.player,
+                key,
+                newStage,
+                !wasCompleted && newStage >= maxSteps,
+            )
+        }
+
         if (!wasCompleted && newStage >= maxSteps) {
             access.onCompleted()
             completedQuest(access, present)

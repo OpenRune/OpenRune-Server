@@ -3,6 +3,7 @@ package org.rsmod.content.skills.runecrafting.essencepouch
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import org.rsmod.api.analytics.VirtualStorageTracker
 import org.rsmod.api.player.stat.baseRunecraftingLvl
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
@@ -77,6 +78,8 @@ object EssencePouch {
         } else {
             arrayOf(intactItem)
         }
+
+        val storeName: String = "essence_pouch_${name.lowercase()}"
     }
 
     fun tierForInvObj(obj: InvObj): Tier? =
@@ -155,6 +158,10 @@ object EssencePouch {
             return 0
         }
         tier.setStoredAmount(player, storedAmount(player, tier) + toAdd)
+        val itemId = tier.readStoredEssenceType(player)
+        if (itemId != 0) {
+            VirtualStorageTracker.moved(player, tier.storeName, itemId, toAdd)
+        }
         return toAdd
     }
 
@@ -164,7 +171,11 @@ object EssencePouch {
             return 0
         }
         val take = minOf(amount, current)
+        val itemId = tier.readStoredEssenceType(player)
         tier.setStoredAmount(player, current - take)
+        if (itemId != 0) {
+            VirtualStorageTracker.moved(player, tier.storeName, itemId, -take)
+        }
         clearStoredEssenceTypeIfEmpty(player, tier)
         return take
     }
@@ -185,8 +196,13 @@ object EssencePouch {
     }
 
     fun clearStorage(player: Player, tier: Tier) {
+        val amount = storedAmount(player, tier)
+        val itemId = tier.readStoredEssenceType(player)
         tier.setStoredAmount(player, 0)
         tier.setStoredEssenceType(player, 0)
+        if (amount > 0 && itemId != 0) {
+            VirtualStorageTracker.moved(player, tier.storeName, itemId, -amount)
+        }
     }
 
     fun resetTier(player: Player, tier: Tier) {

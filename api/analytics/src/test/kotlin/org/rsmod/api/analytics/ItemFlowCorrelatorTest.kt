@@ -1,0 +1,87 @@
+package org.rsmod.api.analytics
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class ItemFlowCorrelatorTest {
+    @Test
+    fun `pairs bank deposits as transfers`() {
+        val correlator = ItemFlowCorrelator()
+        correlator.invChange(10, "inv:10:inv.inv", 995, -100, 3200, 3200, 0)
+        correlator.invChange(10, "inv:10:inv.bank", 995, 100, 3200, 3200, 0)
+        val events = correlator.flush()
+        assertEquals(1, events.size)
+        assertEquals("ITEM_MOVE", events[0].eventType)
+        assertEquals("BANK_DEPOSIT", events[0].movementType)
+        assertEquals("inv:10:inv.inv", events[0].sourceContainer)
+        assertEquals("inv:10:inv.bank", events[0].destinationContainer)
+        assertEquals(100, events[0].quantity)
+    }
+
+    @Test
+    fun `pairs player drops and pickups with ground containers`() {
+        val correlator = ItemFlowCorrelator()
+        correlator.groundSpawn(10, "ground:3200:3200:0", 526, 1, 3200, 3200, 0)
+        correlator.invChange(10, "inv:10:inv.inv", 526, -1, 3200, 3200, 0)
+        val dropped = correlator.flush()
+        assertEquals(1, dropped.size)
+        assertEquals("GROUND_DROP", dropped[0].movementType)
+
+        correlator.groundRemove("ground:3200:3200:0", 526, 1, "GROUND_PICKUP", 3200, 3200, 0)
+        correlator.invChange(11, "inv:11:inv.inv", 526, 1, 3200, 3200, 0)
+        val picked = correlator.flush()
+        assertEquals(1, picked.size)
+        assertEquals("GROUND_PICKUP", picked[0].movementType)
+        assertEquals("inv:11:inv.inv", picked[0].destinationContainer)
+    }
+
+    @Test
+    fun `records trades from offer containers`() {
+        val correlator = ItemFlowCorrelator()
+        correlator.invChange(20, "inv:20:inv.inv", 4151, 1, 1, 1, 0)
+        correlator.trade(10, 20, 4151, 1)
+        val events = correlator.flush()
+        assertEquals(1, events.size)
+        assertEquals("TRADE", events[0].movementType)
+        assertEquals("inv:10:inv.tradeoffer", events[0].sourceContainer)
+        assertEquals("inv:20:inv.inv", events[0].destinationContainer)
+    }
+
+    @Test
+    fun `pairs inventory losses with virtual storage gains`() {
+        val correlator = ItemFlowCorrelator()
+        correlator.invChange(10, "inv:10:inv.inv", 453, -12, 3200, 3200, 0)
+        correlator.invChange(10, "virt:10:coal_bag", 453, 12, 3200, 3200, 0)
+        val events = correlator.flush()
+        assertEquals(1, events.size)
+        assertEquals("ITEM_MOVE", events[0].eventType)
+        assertEquals("VIRTUAL_DEPOSIT", events[0].movementType)
+        assertEquals("inv:10:inv.inv", events[0].sourceContainer)
+        assertEquals("virt:10:coal_bag", events[0].destinationContainer)
+        assertEquals(12, events[0].quantity)
+    }
+
+    @Test
+    fun `pairs virtual storage losses with inventory gains`() {
+        val correlator = ItemFlowCorrelator()
+        correlator.invChange(10, "virt:10:rune_pouch", 556, -50, 1, 1, 0)
+        correlator.invChange(10, "inv:10:inv.inv", 556, 50, 1, 1, 0)
+        val events = correlator.flush()
+        assertEquals(1, events.size)
+        assertEquals("ITEM_MOVE", events[0].eventType)
+        assertEquals("VIRTUAL_WITHDRAWAL", events[0].movementType)
+        assertEquals("virt:10:rune_pouch", events[0].sourceContainer)
+        assertEquals("inv:10:inv.inv", events[0].destinationContainer)
+    }
+
+    @Test
+    fun `treats unmatched gains as creations`() {
+        val correlator = ItemFlowCorrelator()
+        correlator.invChange(10, "inv:10:inv.inv", 995, 50, 1, 1, 0)
+        val events = correlator.flush()
+        assertEquals(1, events.size)
+        assertEquals("CREATED", events[0].movementType)
+        assertTrue(events[0].sourceContainer == null)
+    }
+}

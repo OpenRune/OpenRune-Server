@@ -13,12 +13,12 @@ import org.rsmod.objtx.TransactionObj
 public data class InvDelta(val inv: Inventory, val obj: Int, val delta: Int)
 
 /**
- * Published after a transaction that changed one of the player's inventories is committed.
+ * Published after a committed transaction or a player-owned [Inventory.fillNulls].
  *
- * Only transactions are seen: items stored in virtual storage (a coal bag) and inventories rebuilt
- * on login or world type switch never appear. A transaction that is never committed publishes
- * nothing. Objs are compared by id, so noting or un-noting an item shows as one id lost and the
- * other gained.
+ * Transaction commits write the backing array, so they are reported by the commit interceptor.
+ * Direct slot assignments are left untracked until those paths become transactions. Login restore
+ * writes slots and is not treated as item creation. Objs are compared by id, so noting or
+ * un-noting an item shows as one id lost and the other gained.
  */
 public class PlayerInvChangedEvent(
     override val player: Player,
@@ -44,12 +44,40 @@ public class PlayerInvChangedEvent(
 
 internal var cachedEventBus: EventBus? = null
 
-private var publishing = false
+internal var publishing = false
 
 /**
  * Null unless something listens, and while a listener is itself running: a handler that adds items
  * does not publish again, so it cannot trigger itself.
  */
+internal fun Player.publishInventoryCleared(inventory: Inventory, removed: List<InvObj>) {
+    val bus = cachedEventBus ?: return
+    if (publishing || bus.unbound[PlayerInvChangedEvent::class.java] == null) {
+        return
+    }
+    val deltas = clearedDeltas(inventory, removed)
+    if (deltas.isEmpty()) {
+        return
+    }
+    publishing = true
+    try {
+        bus.publish(PlayerInvChangedEvent(this, deltas))
+    } finally {
+        publishing = false
+    }
+}
+
+internal fun clearedDeltas(inventory: Inventory, removed: List<InvObj>): List<InvDelta> {
+    if (removed.isEmpty()) {
+        return emptyList()
+    }
+    val totals = LinkedHashMap<Int, Int>()
+    for (obj in removed) {
+        totals[obj.id] = (totals[obj.id] ?: 0) - obj.count
+    }
+    return totals.map { (id, delta) -> InvDelta(inventory, id, delta) }
+}
+
 internal fun Player.invChangeInterceptor(): ((List<TransactionInventory<InvObj>>, () -> Unit) -> Unit)? {
     val bus = cachedEventBus ?: return null
     if (publishing || bus.unbound[PlayerInvChangedEvent::class.java] == null) {

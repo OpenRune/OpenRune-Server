@@ -1,5 +1,8 @@
 package org.rsmod.content.skills.smithing.coalbag
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import org.rsmod.api.analytics.VirtualStorageTracker
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.game.entity.Player
 
@@ -29,11 +32,13 @@ object CoalBag {
 
     fun addStored(player: Player, amount: Int) {
         player.storedCoal += amount
+        VirtualStorageTracker.moved(player, STORE, COAL_ID, amount)
     }
 
     fun removeStored(player: Player, amount: Int): Int {
         val removed = minOf(player.storedCoal, amount)
         player.storedCoal -= removed
+        VirtualStorageTracker.moved(player, STORE, COAL_ID, -removed)
         return removed
     }
 
@@ -45,4 +50,7 @@ object CoalBag {
         addStored(player, toAdd)
         return toAdd
     }
+
+    private const val STORE = "coal_bag"
+    private val COAL_ID = "obj.coal".asRSCM(RSCMType.OBJ)
 }

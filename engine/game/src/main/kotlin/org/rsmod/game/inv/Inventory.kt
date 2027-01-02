@@ -74,13 +74,14 @@ public class Inventory(public val type: InventoryServerType, public val objs: Ar
         objs.mapNotNull { if (it != null && predicate(it)) it else null }
 
     public fun fillNulls() {
+        val removed = ArrayList<InvObj>()
         for (i in objs.indices) {
-            if (objs[i] == null) {
-                continue
-            }
+            val previous = objs[i] ?: continue
             objs[i] = null
             modifiedSlots.set(i)
+            removed += previous
         }
+        notifyCleared(removed)
     }
 
     public fun hasModifiedSlots(): Boolean = !modifiedSlots.isEmpty
@@ -97,6 +98,14 @@ public class Inventory(public val type: InventoryServerType, public val objs: Ar
     public operator fun set(slot: Int, obj: InvObj?) {
         objs[slot] = obj
         modifiedSlots.set(slot)
+    }
+
+    private fun notifyCleared(removed: List<InvObj>) {
+        if (removed.isEmpty() || InventoryMutationObserverHolder.suppressed) {
+            return
+        }
+        val player = owner ?: return
+        InventoryMutationObserverHolder.instance?.onCleared(player, this, removed)
     }
 
     public operator fun contains(type: String): Boolean {

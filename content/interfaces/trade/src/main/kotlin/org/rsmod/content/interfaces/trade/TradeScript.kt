@@ -326,8 +326,16 @@ constructor(
         val rejected = accountManager.isSaverRejectingExchanges()
         val success = !rejected && received.err == null && given.err == null
         if (success) {
+            val givenItems = tradeOffer.filterNotNull()
+            val receivedItems = partner.tradeOffer.filterNotNull()
             received.commitAll()
             given.commitAll()
+            eventBus.publish(
+                org.rsmod.api.analytics.TradeCompletedEvent(this, partner, givenItems, receivedItems),
+            )
+            eventBus.publish(
+                org.rsmod.api.analytics.TradeCompletedEvent(partner, this, receivedItems, givenItems),
+            )
             mes("Accepted trade.", ChatType.Trade)
             partner.mes("Accepted trade.", ChatType.Trade)
         } else if (rejected) {

@@ -1,5 +1,7 @@
 package org.rsmod.api.inv.storage
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.game.entity.Player
@@ -59,7 +61,8 @@ constructor(private val hooks: Set<@JvmSuppressWildcards PlayerItemStorageHook>)
             if (!hook.shouldProcess(ctx)) {
                 continue
             }
-            val taken = hook.remove(ctx, remaining)
+            val taken = VirtualStorageTracking.withoutStoreTracking { hook.remove(ctx, remaining) }
+            record(ctx, hook, -taken)
             removed += taken
             remaining -= taken
             if (remaining <= 0) {
@@ -92,11 +95,20 @@ constructor(private val hooks: Set<@JvmSuppressWildcards PlayerItemStorageHook>)
             if (!hook.shouldProcess(ctx) || remaining <= 0) {
                 continue
             }
-            val added = hook.add(ctx, remaining)
+            val added = VirtualStorageTracking.withoutStoreTracking { hook.add(ctx, remaining) }
+            record(ctx, hook, added)
             stored += added
             remaining -= added
         }
 
         return stored
+    }
+
+    private fun record(ctx: PlayerItemStorageContext, hook: PlayerItemStorageHook, delta: Int) {
+        if (delta == 0) {
+            return
+        }
+        val store = hook.storeName(ctx) ?: return
+        VirtualStorageTracking.moved(ctx.player, store, ctx.itemInternal.asRSCM(RSCMType.OBJ), delta)
     }
 }

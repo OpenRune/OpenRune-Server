@@ -8,6 +8,7 @@ kotlin {
 }
 
 dependencies {
+    implementation(projects.api.analytics)
     implementation(projects.api.areaChecker)
     implementation(projects.api.combat.combatCommons)
     implementation(projects.api.combat.combatFormulas)

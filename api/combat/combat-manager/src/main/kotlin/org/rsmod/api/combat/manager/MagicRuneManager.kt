@@ -1,10 +1,13 @@
 package org.rsmod.api.combat.manager
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import kotlin.collections.any
 import kotlin.contracts.contract
+import org.rsmod.api.analytics.VirtualStorageTracker
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.area.checker.BlightedSupplyAreas
 import org.rsmod.api.combat.commons.magic.MagicSpell
@@ -216,6 +219,12 @@ constructor(
                     "$result (source=$source, validations=$validations)"
             }
             VarPlayerIntMapSetter.set(player, source.varbit, result)
+            VirtualStorageTracker.moved(
+                player,
+                "rune_pouch",
+                source.obj.asRSCM(RSCMType.OBJ),
+                -source.count,
+            )
         }
 
         if (record != null) {

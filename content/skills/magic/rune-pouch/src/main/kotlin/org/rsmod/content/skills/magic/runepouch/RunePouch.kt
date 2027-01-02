@@ -1,7 +1,9 @@
 package org.rsmod.content.skills.magic.runepouch
 
 import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import org.rsmod.api.analytics.VirtualStorageTracker
 import org.rsmod.api.enums.RuneEnums.rune_compact_ids
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
@@ -73,6 +75,7 @@ object RunePouch {
         val added = minOf(amount, CAPACITY - current)
         if (added > 0) {
             setSlot(player, target, rune, current + added)
+            VirtualStorageTracker.moved(player, STORE, rune.asRSCM(RSCMType.OBJ), added)
         }
         return added.coerceAtLeast(0)
     }
@@ -81,7 +84,16 @@ object RunePouch {
         val (rune, current) = slot(player, slot) ?: return 0
         val removed = minOf(amount, current)
         setSlot(player, slot, rune, current - removed)
+        VirtualStorageTracker.moved(player, STORE, rune.asRSCM(RSCMType.OBJ), -removed)
         return removed
+    }
+
+    fun clearSlot(player: Player, slot: Int) {
+        val held = slot(player, slot)
+        setSlot(player, slot, null, 0)
+        if (held != null) {
+            VirtualStorageTracker.moved(player, STORE, held.first.asRSCM(RSCMType.OBJ), -held.second)
+        }
     }
 
     fun swap(player: Player, from: Int, into: Int) {
@@ -90,4 +102,6 @@ object RunePouch {
         setSlot(player, from, b?.first, b?.second ?: 0)
         setSlot(player, into, a?.first, a?.second ?: 0)
     }
+
+    private const val STORE = "rune_pouch"
 }

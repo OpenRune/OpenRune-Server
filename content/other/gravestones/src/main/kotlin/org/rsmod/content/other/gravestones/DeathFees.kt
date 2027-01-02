@@ -1,5 +1,8 @@
 package org.rsmod.content.other.gravestones
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import org.rsmod.api.analytics.VirtualStorageTracker
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarp
@@ -8,7 +11,18 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
 
 /** Death's Coffer: coins credited for items sacrificed to Death, spent only on death fees. */
-var Player.deathCoffer by intVarp("varp.death_coffer")
+private var Player.deathCofferValue by intVarp("varp.death_coffer")
+
+var Player.deathCoffer: Int
+    get() = deathCofferValue
+    set(value) {
+        val before = deathCofferValue
+        deathCofferValue = value
+        val delta = value - before
+        if (delta != 0) {
+            VirtualStorageTracker.moved(this, DEATH_COFFER_STORE, COINS_ID, delta)
+        }
+    }
 
 private var Player.coinsLost by intVarp("varp.tracking_coins_lost")
 
@@ -84,3 +98,5 @@ fun deathFeeMessage(source: DeathFeeSource, fee: Int): String {
 }
 
 private const val COINS = "obj.coins"
+private const val DEATH_COFFER_STORE = "death_coffer"
+private val COINS_ID = COINS.asRSCM(RSCMType.OBJ)

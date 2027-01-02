@@ -10,6 +10,7 @@ import dev.openrune.types.varp.bits
 import kotlin.math.floor
 import kotlin.math.min
 import kotlin.random.Random
+import org.rsmod.api.analytics.SlayerTaskTracker
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.area.checker.isInWilderness
 import org.rsmod.api.config.SlayerTaskCredit
@@ -96,11 +97,16 @@ object SlayerTaskManager {
     }
 
     fun resetTask(access: ProtectedAccess) {
-        clearAssignedTask(access.player)
-        VarPlayerIntMapSetter.set(access.player, "varbit.slayer_master", 0)
+        resetTask(access.player)
     }
 
-    fun resetTask(player: Player) {
+    fun resetTask(player: Player, action: String = "skip") {
+        val taskId = player.vars["varp.slayer_target"]
+        val amount = player.vars["varp.slayer_count"]
+        val masterId = player.vars["varbit.slayer_master"]
+        if (taskId != 0) {
+            SlayerTaskTracker.changed(player, action, taskId, amount, masterId)
+        }
         clearAssignedTask(player)
         VarPlayerIntMapSetter.set(player, "varbit.slayer_master", 0)
     }
@@ -203,6 +209,13 @@ object SlayerTaskManager {
                 points = naturalPoints,
             )
         eventBus.publish(event)
+        SlayerTaskTracker.changed(
+            player,
+            "complete",
+            event.task?.id ?: player.vars["varp.slayer_target"],
+            event.amount,
+            master.masterId,
+        )
 
         val awarded = awardPoints(player, event.points)
         val message =
@@ -674,6 +687,7 @@ object SlayerTaskManager {
         }
 
         recordLastAssignment(player, master.masterId, task.task.id, assignedKonarArea, amount)
+        SlayerTaskTracker.changed(player, "assign", task.task.id, amount, master.masterId)
     }
 
     private fun recordLastAssignment(player: Player, masterId: Int, taskId: Int, konarAreaId: Int, count: Int) {

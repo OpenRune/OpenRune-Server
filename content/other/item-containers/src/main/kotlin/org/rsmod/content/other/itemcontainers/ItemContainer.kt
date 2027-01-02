@@ -1,7 +1,9 @@
 package org.rsmod.content.other.itemcontainers
 
 import dev.openrune.rscm.RSCM
+import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import org.rsmod.api.analytics.VirtualStorageTracker
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.table.ItemContainersRow
 import org.rsmod.game.entity.Player
@@ -27,6 +29,7 @@ data class ItemContainer(
         val added = minOf(amount, freeSpace(player, slot)).coerceAtLeast(0)
         if (added > 0) {
             VarPlayerIntMapSetter.set(player, slot.varbit, stored(player, slot) + added)
+            VirtualStorageTracker.moved(player, storeName(), slot.obj.asRSCM(RSCMType.OBJ), added)
         }
         return added
     }
@@ -35,9 +38,22 @@ data class ItemContainer(
         val removed = minOf(amount, stored(player, slot)).coerceAtLeast(0)
         if (removed > 0) {
             VarPlayerIntMapSetter.set(player, slot.varbit, stored(player, slot) - removed)
+            VirtualStorageTracker.moved(player, storeName(), slot.obj.asRSCM(RSCMType.OBJ), -removed)
         }
         return removed
     }
+
+    fun storeName(): String =
+        when (closed) {
+            "obj.gem_bag" -> "gem_bag"
+            "obj.gem_pouch" -> "gem_pouch"
+            "obj.gem_satchel" -> "gem_satchel"
+            "obj.gem_tote" -> "gem_tote"
+            "obj.gem_sack" -> "gem_sack"
+            "obj.slayer_herb_sack" -> "herb_sack"
+            "obj.slayer_herb_sack_silk" -> "herb_sack_silk"
+            else -> "item_container"
+        }
 
     companion object {
         fun from(row: ItemContainersRow): ItemContainer {
