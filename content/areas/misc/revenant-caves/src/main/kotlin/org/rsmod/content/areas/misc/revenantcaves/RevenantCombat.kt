@@ -4,7 +4,6 @@ import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
-import dev.openrune.types.hunt.HuntVis
 import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.npc.NpcAttackHook
 import org.rsmod.api.combat.commons.npc.meleeAttackType
@@ -14,11 +13,9 @@ import org.rsmod.api.combat.commons.player.queueCombatRetaliate
 import org.rsmod.api.combat.formulas.AccuracyFormulae
 import org.rsmod.api.combat.formulas.MaxHitFormulae
 import org.rsmod.api.config.refs.params
-import org.rsmod.api.hunt.PlayerSearch
 import org.rsmod.api.npc.vars.intVarn
 import org.rsmod.api.npc.vars.typePlayerUidVarn
 import org.rsmod.api.player.hit.modifier.PlayerHitModifier
-import org.rsmod.api.player.isValidTarget
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.player.vars.typeNpcUidVarp
@@ -41,7 +38,6 @@ constructor(
     private val maxHits: MaxHitFormulae,
     private val hitModifier: PlayerHitModifier,
     private val bracelet: EthereumBracelet,
-    private val players: PlayerSearch,
     private val worldRepo: WorldRepository,
     private val random: GameRandom,
     private val mapClock: MapClock,
@@ -128,28 +124,18 @@ constructor(
         anim(styleAnimation("param.revenant_magic_anim"))
         worldRepo.soundArea(this, "synth.firewave_cast_and_fire", radius = MAGIC_SOUND_RADIUS)
         val flight = launch(target, "spotanim.revenant_magic_travel", "projanim.revenant_magic")
-        val bystanders =
-            players.findAll(target.coords, maxDistance = 0, HuntVis.Off).filter {
-                it !== target && it.isValidTarget()
-            }
-        for (victim in (sequenceOf(target) + bystanders).take(MAX_MAGIC_TARGETS).toList()) {
-            strikeWithMagic(victim, flight)
-        }
-    }
-
-    private fun Npc.strikeWithMagic(victim: Player, flight: ProjAnim.Duration) {
-        if (!accuracy.rollMagicAccuracy(this, victim, random)) {
-            bracelet.shield(victim, damage = 0)
-            victim.queueCombatRetaliate(this)
-            victim.spotanim("spotanim.failedspell_impact", flight.clientDelay, IMPACT_HEIGHT)
-            victim.soundSynth("synth.spellfail", delay = flight.clientDelay)
-            victim.combatPlayDefendAnim(flight.clientDelay)
+        if (!accuracy.rollMagicAccuracy(this, target, random)) {
+            bracelet.shield(target, damage = 0)
+            target.queueCombatRetaliate(this)
+            target.spotanim("spotanim.failedspell_impact", flight.clientDelay, IMPACT_HEIGHT)
+            target.soundSynth("synth.spellfail", delay = flight.clientDelay)
+            target.combatPlayDefendAnim(flight.clientDelay)
             return
         }
-        victim.spotanim("spotanim.revenant_magic_impact", flight.clientDelay, IMPACT_HEIGHT)
-        victim.soundSynth("synth.firewave_hit", delay = flight.clientDelay)
-        val damage = rollDamage(accurate = true, maxHits.getMagicMaxHit(this, victim))
-        hit(victim, flight.serverDelay, HitType.Magic, damage, flight.clientDelay)
+        target.spotanim("spotanim.revenant_magic_impact", flight.clientDelay, IMPACT_HEIGHT)
+        target.soundSynth("synth.firewave_hit", delay = flight.clientDelay)
+        val damage = rollDamage(accurate = true, maxHits.getMagicMaxHit(this, target))
+        hit(target, flight.serverDelay, HitType.Magic, damage, flight.clientDelay)
     }
 
     private fun Npc.hit(
@@ -194,7 +180,6 @@ constructor(
         private const val MELEE_HIT_DELAY = 1
         private const val CLOSE_RANGED_HIT_DELAY = 2
         private const val RANGED_HIT_DELAY = 3
-        private const val MAX_MAGIC_TARGETS = 10
         private const val MAGIC_SOUND_RADIUS = 10
         private const val IMPACT_HEIGHT = 124
 

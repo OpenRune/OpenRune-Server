@@ -5,7 +5,6 @@ import org.rsmod.api.combat.commons.npc.NpcAttackHook
 import org.rsmod.api.death.NpcDropReceiveHook
 import org.rsmod.api.death.PlayerDeathContext
 import org.rsmod.api.death.PlayerDeathStorageHook
-import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.plugin.module.PluginModule
@@ -29,13 +28,5 @@ class EtherDeathHook @Inject constructor(private val bracelet: EthereumBracelet)
     override fun takeLost(
         carried: MutableList<InvObj>,
         context: PlayerDeathContext,
-    ): List<InvObj> {
-        // The death screen only assumes the Wilderness once its level 20 option is ticked.
-        val inWilderness = context.inWilderness || context.player.insideWilderness
-        return if (inWilderness) bracelet.takeLost(carried) else emptyList()
-    }
-
-    private companion object {
-        private val Player.insideWilderness by boolVarBit("varbit.inside_wilderness")
-    }
+    ): List<InvObj> = if (context.inWilderness) bracelet.takeLost(carried) else emptyList()
 }
