@@ -47,6 +47,25 @@ class RevenantCombatTest {
             }
         }
 
+    @Test
+    fun GameTestState.`a revenant runs out of heals until it respawns`() =
+        runInjectedGameTest(Deps::class, StylesModule, WeaponAttackStylesScript::class) { deps ->
+            val ork = spawnNpc(CoordGrid(3200, 3200), checkNotNull(ServerCacheManager.getNpc(ORK)))
+            player.teleport(CoordGrid(3205, 3201))
+            fun healsOften(): Int =
+                (1..50).count {
+                    ork.vars["varn.revenant_next_heal"] = 0
+                    ork.hitpoints = 1
+                    deps.combat.replacesAttack(ork, player)
+                    ork.hitpoints > 1
+                }
+
+            assertEquals(36, healsOften())
+            assertEquals(0, healsOften())
+            ork.setRespawnValues()
+            assertEquals(36, healsOften())
+        }
+
     private object StylesModule : AbstractModule() {
         override fun configure() {
             bind(AttackStyles::class.java).`in`(Scopes.SINGLETON)

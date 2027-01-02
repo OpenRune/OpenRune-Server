@@ -34,12 +34,13 @@ constructor(
         player: Player,
         context: PlayerDeathContext,
         handling: PlayerDeathHandling,
-    ): DeathDropResult =
-        selectDrops(
-            carried = sortedCarriedObjs(player),
-            rules = DeathDropRules(isUIM = context.isUIM, isPvpDeath = context.isPvpDeath),
-            handling = handling,
-        )
+        storageHooks: Collection<PlayerDeathStorageHook> = emptyList(),
+    ): DeathDropResult {
+        val carried = sortedCarriedObjs(player).toMutableList()
+        val lost = storageHooks.flatMap { it.takeLost(carried, context) }
+        val rules = DeathDropRules(isUIM = context.isUIM, isPvpDeath = context.isPvpDeath)
+        return withLost(selectDrops(carried, rules, handling), lost)
+    }
 
     public fun selectDrops(
         carried: List<InvObj>,

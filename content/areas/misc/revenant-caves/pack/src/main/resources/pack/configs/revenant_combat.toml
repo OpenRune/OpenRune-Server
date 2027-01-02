@@ -49,6 +49,9 @@ isMembers = true
 [[varn]]
 id = "varn.revenant_next_heal"
 
+[[varn]]
+id = "varn.revenant_heals"
+
 [[varp]]
 isServerOnly = true
 id = "varp.ethereum_absorbs_ether"

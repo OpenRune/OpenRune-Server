@@ -7,7 +7,7 @@ plugins {
 dependencies {
     api(projects.api.combat.combatCommons)
     implementation(projects.api.combat.combatFormulas)
-    implementation(projects.api.death)
+    api(projects.api.death)
     implementation(projects.api.hunt)
     implementation(projects.api.npc)
     implementation(projects.api.player)
@@ -16,6 +16,7 @@ dependencies {
     implementation(projects.api.repo)
 
     integrationImplementation(projects.api.combat.combatWeapon)
+    integrationImplementation(projects.api.death)
     integrationImplementation(projects.api.player)
     integrationImplementation(projects.api.repo)
     integrationImplementation(projects.engine.game)

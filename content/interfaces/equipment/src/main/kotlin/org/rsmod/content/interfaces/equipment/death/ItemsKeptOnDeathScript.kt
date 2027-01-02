@@ -10,6 +10,7 @@ import org.rsmod.api.death.PlayerDeathDrops
 import org.rsmod.api.death.PlayerDeathHandling
 import org.rsmod.api.death.PlayerDeathHandlingResolver
 import org.rsmod.api.death.PlayerDeathPreviewContext
+import org.rsmod.api.death.PlayerDeathStorageHook
 import org.rsmod.api.death.UntradeableHandling
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.isInCombat
@@ -37,6 +38,7 @@ constructor(
     private val marketPrices: MarketPrices,
     private val handlingResolver: PlayerDeathHandlingResolver,
     private val deathDrops: PlayerDeathDrops,
+    private val storageHooks: Set<PlayerDeathStorageHook>,
     private val areaChecker: AreaChecker,
 ) : PluginScript() {
     private var Player.inInstance by boolVarBit("varbit.player_in_instance")
@@ -135,7 +137,6 @@ constructor(
             "Death inventory can only fit `${lostInventory.size}` objs."
         }
 
-        val carried = inv.filterNotNull() + worn.filterNotNull()
         val wildernessLevel = if (settings.wildernessLvl > 0) settings.wildernessLvl else 0
         val context =
             PlayerDeathPreviewContext.create(
@@ -150,12 +151,7 @@ constructor(
             )
         val handling = handlingResolver.resolve(context)
 
-        val rules =
-            PlayerDeathDrops.DeathDropRules(
-                isUIM = context.isUIM,
-                isPvpDeath = context.isPvpDeath,
-            )
-        val result = deathDrops.selectDrops(carried, rules, handling)
+        val result = deathDrops.selectDrops(player, context, handling, storageHooks)
 
         val entries =
             markItems(result, handling, context).sortedByDescending { marketPriceSingle(it.obj) }

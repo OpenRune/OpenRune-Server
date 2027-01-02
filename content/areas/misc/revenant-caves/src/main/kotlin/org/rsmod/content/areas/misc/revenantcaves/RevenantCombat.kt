@@ -63,12 +63,16 @@ constructor(
         target.aggressiveNpc = uid
     }
 
-    // UNVERIFIED: the wiki says they heal a limited number of times; up to four were recorded.
     private fun Npc.wantsToHeal(): Boolean =
-        hitpoints * 2 < baseHitpointsLvl && nextHeal <= mapClock.cycle
+        hitpoints * 2 < baseHitpointsLvl && nextHeal <= mapClock.cycle && heals < maxHeals
+
+    // UNVERIFIED: which revenant heals how often. Jagex only names the range of 8 to 36 times.
+    private val Npc.maxHeals: Int
+        get() = type.combatLevel.coerceIn(HEALS)
 
     private fun Npc.heal(target: Player) {
         hitpoints = (hitpoints + HEAL_AMOUNT).coerceAtMost(baseHitpointsLvl)
+        heals++
         nextHeal = mapClock.cycle + HEAL_COOLDOWN
         actionDelay = mapClock.cycle + ATTACK_DELAY_AFTER_HEAL
         resetAnim()
@@ -184,6 +188,7 @@ constructor(
     private companion object {
         private const val HEAL_AMOUNT = 20
         private const val HEAL_COOLDOWN = 15
+        private val HEALS = 8..36
         private const val ATTACK_DELAY_AFTER_HEAL = 4
 
         private const val MELEE_HIT_DELAY = 1
@@ -194,6 +199,7 @@ constructor(
         private const val IMPACT_HEIGHT = 124
 
         private var Npc.nextHeal by intVarn("varn.revenant_next_heal")
+        private var Npc.heals by intVarn("varn.revenant_heals")
         private var Npc.lastAttack by intVarn("varn.lastattack")
         private var Npc.attackingPlayer by typePlayerUidVarn("varn.attacking_player")
         private var Player.lastCombat by intVarp("varp.lastcombat")

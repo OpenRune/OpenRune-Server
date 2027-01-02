@@ -5,7 +5,6 @@ import jakarta.inject.Inject
 import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.obj.charges.ObjChargeManager.Companion.isFailure
 import org.rsmod.api.player.output.mes
-import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.boolVarp
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
@@ -50,27 +49,15 @@ class EthereumBracelet @Inject constructor(private val charges: ObjChargeManager
     fun isBracelet(obj: InvObj?): Boolean = isCharged(obj) || isUncharged(obj)
 
     /**
-     * Empties everything that holds ether on a death in the Wilderness: a charged bracelet falls
-     * apart into the bracelet and its ether, and neither can be protected.
+     * Takes everything that holds ether out of [carried]: on a death in the Wilderness a charged
+     * bracelet falls apart into the bracelet and its ether, and neither can be protected.
      */
-    fun loseOnDeath(player: Player): List<InvObj> {
-        if (!player.insideWilderness) return emptyList()
-        var bracelets = 0
-        var ether = 0L
-        for (inventory in listOf(player.inv, player.worn)) {
-            for (slot in inventory.indices) {
-                val obj = inventory[slot] ?: continue
-                when {
-                    isCharged(obj) -> {
-                        bracelets++
-                        ether += ether(obj)
-                    }
-                    obj.isType(ETHER) -> ether += obj.count
-                    else -> continue
-                }
-                inventory[slot] = null
-            }
-        }
+    fun takeLost(carried: MutableList<InvObj>): List<InvObj> {
+        val (holders, others) = carried.partition { isCharged(it) || it.isType(ETHER) }
+        carried.clear()
+        carried += others
+        val bracelets = holders.count(::isCharged)
+        var ether = holders.sumOf { if (isCharged(it)) ether(it).toLong() else it.count.toLong() }
         return buildList {
             repeat(bracelets) { add(InvObj(UNCHARGED)) }
             while (ether > 0) {
@@ -95,6 +82,5 @@ class EthereumBracelet @Inject constructor(private val charges: ObjChargeManager
         private val HANDS = Wearpos.Hands.slot
 
         var Player.absorbsEther by boolVarp("varp.ethereum_absorbs_ether")
-        private val Player.insideWilderness by boolVarBit("varbit.inside_wilderness")
     }
 }
