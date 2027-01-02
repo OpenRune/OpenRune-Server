@@ -9,6 +9,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
@@ -327,6 +328,7 @@ constructor(
                 (player.preformTemperature + tool.row.heat).coerceIn(0, FoundryFormulas.SCALE)
         }
         if (xpTenths > 0) {
+            TrainingXpSource.note(player, "smithing:giants_foundry")
             player.statAdvance("stat.smithing", xpTenths / 10.0)
         }
         if (bonus) {
@@ -334,7 +336,7 @@ constructor(
         }
         when {
             mistake -> player.soundSynth(MISTAKE_SYNTH)
-            !bonus -> player.soundSynth(RSCM.getReverseMapping(RSCMType.SYNTH,tool.row.synth))
+            !bonus -> player.soundSynth(RSCM.getReverseMapping(RSCMType.SYNTH, tool.row.synth))
         }
         if (armed) {
             player.showSweetSpot(SWEETSPOT_NONE)

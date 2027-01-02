@@ -9,6 +9,7 @@ import org.rsmod.api.death.NpcDeathKillContext
 import org.rsmod.api.death.NpcDeathKillHook
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onIfOverlayButton
@@ -62,6 +63,7 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
         }
 
         val upgraded = player.deathChargeUpgraded
+        TrainingXpSource.note(player, "spell:${spell.obj.internalName}")
         statAdvance("stat.magic", spell.castXp)
         anim("seq.human_cast_selfimbue")
         spotanim(if (upgraded) UPGRADED_CAST_SPOTANIM else CAST_SPOTANIM)

@@ -1,6 +1,7 @@
 package org.rsmod.content.minigames.arceuuslibrary
 
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -34,6 +35,7 @@ class ArcaneKnowledgeScript : PluginScript() {
         if (invDel(inv, REWARD).failure) {
             return
         }
+        TrainingXpSource.note(player, "arceuus_library")
         statAdvance(stat, xp.toDouble())
         soundSynth("synth.turn_book_page")
         objbox(REWARD, OBJBOX_ZOOM, "You learn some secrets of $subject.")

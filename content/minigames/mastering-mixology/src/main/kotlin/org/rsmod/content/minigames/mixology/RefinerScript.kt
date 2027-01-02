@@ -11,6 +11,7 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLocU
@@ -71,6 +72,7 @@ internal fun Player.refineOne(recipes: Map<Int, Refinable>): RefineResult {
     if (!result.success) {
         return RefineResult.NoSpace
     }
+    TrainingXpSource.note(this, "herblore:mixology_refine")
     statAdvance("stat.herblore", Refining.REFINE_XP)
     return RefineResult.Refined
 }

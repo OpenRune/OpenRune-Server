@@ -2,6 +2,7 @@ package org.rsmod.content.other.special.weapons.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocCategoryU
@@ -54,6 +55,7 @@ class RatBoneWeaponCreation @Inject constructor(private val weapons: RatBoneWeap
         anim(weapon.anim)
         weapon.spotanim?.let { spotanim(it) }
         weapon.sound?.let { soundSynth(it) }
+        TrainingXpSource.note(player, "rat_bone_weapon")
         statAdvance(weapon.stat, XP)
         objbox(
             weapon.product,

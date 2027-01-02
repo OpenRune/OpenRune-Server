@@ -15,6 +15,7 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpLoc1
@@ -171,6 +172,7 @@ class DaddysHomeFurniture @Inject constructor(private val daddysHome: DaddysHome
             return
         }
         daddysHome.setFurnitureState(player, furniture, Furniture.BUILT)
+        TrainingXpSource.note(player, "construction:daddys_home")
         statAdvance("stat.construction", furniture.xp.toDouble())
     }
 

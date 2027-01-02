@@ -4,6 +4,8 @@ import org.rsmod.api.player.events.prayer.PrayerSkillAction
 import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
 import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
+import org.rsmod.api.player.stat.TrainingXpSources
 import org.rsmod.api.player.stat.basePrayerLvl
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.stat.skillCycles
@@ -102,8 +104,9 @@ class LibationBowlEvents : PluginScript() {
         }
         statSub("stat.prayer", constant = 2, percent = 0)
         val xp = count * wineXpPerShard
+        val offered = PrayerSkillAction.Offered("obj.blessed_bone_shard", count, xp, "libation_bowl")
+        TrainingXpSource.note(player, TrainingXpSources.of(offered))
         statAdvance("stat.prayer", xp)
-        val offered = PrayerSkillAction.Offered("obj.blessed_bone_shard", count, xp)
         publish(SkillingActionCompleteEvent(player, SkillingActionContext.Prayer(offered)))
 
         if (!canContinueLibationSacrifice(task)) {

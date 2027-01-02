@@ -8,6 +8,7 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.plugin.scripts.PluginScript
@@ -107,6 +108,7 @@ constructor(private val manager: InstanceManager, private val runs: GauntletRuns
         invDel(inv, dust, CRUSH_COUNT)
         invDel(inv, "obj.gauntlet_potion_unfinished", 1)
         invAdd(inv, "obj.gauntlet_potion_3", 1)
+        TrainingXpSource.note(player, "herblore:egniol")
         statAdvance("stat.herblore", EGNIOL_XP)
         spam("You mix the crystal dust into your potion.")
     }

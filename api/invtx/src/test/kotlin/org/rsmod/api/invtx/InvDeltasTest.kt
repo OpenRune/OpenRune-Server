@@ -38,6 +38,17 @@ class InvDeltasTest {
     }
 
     @Test
+    fun `vars-only changes are not quantity deltas`() {
+        val inventory = mockk<Inventory>()
+        val deltas = invDeltas(arrayOf(InvObj(ORE, 1, vars = 8)), arrayOf(TransactionObj(ORE, 1, vars = 3)))
+        assertTrue(deltas.isEmpty())
+        assertEquals(
+            listOf(InvVarsDelta(inventory, ORE, 8, 3)),
+            invVarsChanges(inventory, arrayOf(InvObj(ORE, 1, vars = 8)), arrayOf(TransactionObj(ORE, 1, vars = 3))),
+        )
+    }
+
+    @Test
     fun `moving or swapping within an inventory nets to nothing`() {
         val moved = invDeltas(arrayOf(inv(ORE, 1), null), arrayOf(null, tx(ORE, 1)))
         assertTrue(moved.isEmpty())

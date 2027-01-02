@@ -8,6 +8,7 @@ import dtx.core.ArgMap
 import dtx.core.RollResult
 import dtx.core.flatten
 import jakarta.inject.Inject
+import org.rsmod.api.analytics.MinigameTracker
 import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.rollCount
 import org.rsmod.api.player.output.runClientScript
@@ -64,6 +65,7 @@ constructor(private val random: GameRandom, private val dropRegistry: DropTableR
         player.set("varbit.pmoon_boss_hide_npc", 0)
         player.set(CHEST_COUNT_VARP, claimed + 1)
         mes("Your Lunar Chest count is: <col=ff0000>${claimed + 1}</col>.")
+        MinigameTracker.completed(player, "moons_of_peril", "lunar_chest")
         for (item in loot) {
             invAdd(chest, item.obj, item.count)
             CollectionLog.grant(player, item.obj, item.count)

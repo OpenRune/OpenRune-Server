@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.CombatEffects
 import org.rsmod.api.mechanics.toxins.impl.PlayerPoison
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -52,6 +53,7 @@ constructor(
         spam("You successfully loot the urn!")
         anim("seq.urn_search_success")
         val checked = state != URN_CLOSED
+        TrainingXpSource.note(player, "thieving:pyramid_urn")
         statAdvance(THIEVING, (room.urnXp - if (checked) room.snakeCheckXp else 0).toDouble())
         delay(LID_TICKS)
         soundSynth("synth.ntk_jar_open")
@@ -73,6 +75,7 @@ constructor(
         anim("seq.urn_search_reverse")
         soundSynth("synth.ntk_jar_with_snake")
         player.setUrnState(urn, URN_SNAKE)
+        TrainingXpSource.note(player, "thieving:pyramid_urn")
         statAdvance(THIEVING, room.snakeCheckXp.toDouble())
         mes("You find a snake. It stares at you menacingly.")
     }

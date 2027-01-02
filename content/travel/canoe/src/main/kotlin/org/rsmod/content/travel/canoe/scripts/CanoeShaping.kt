@@ -9,6 +9,7 @@ import org.rsmod.api.config.refs.params
 import org.rsmod.api.enums.CanoeShapingAxeEnums.canoe_shaping_axe_anims
 import org.rsmod.api.enums.CanoeShapingAxeEnums.canoe_shaping_axe_rates
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.woodcuttingLvl
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onIfModalButton
@@ -153,6 +154,7 @@ constructor(
 
             val xp = lcParam(ServerCacheManager.getObject(canoe.loc)!!, params.skill_xp) * xpMods.get(player, "stat.woodcutting")
             resetAnim()
+            TrainingXpSource.note(player, "woodcutting:canoe")
             statAdvance("stat.woodcutting", xp)
 
             // TODO(content): Degrade axe charges when applicable.

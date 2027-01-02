@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpLoc5
@@ -74,7 +75,10 @@ constructor(private val followers: PetFollowers, private val collision: Collisio
         exactMove(coords, end, delay1 = 0, delay2 = ticks * CLIENT_CYCLES, dir = facing(dx, dz))
         anim(if (affinity) push.affinitySeqGameval else push.seqGameval)
         mes(push.message, ChatType.Spam)
-        if (push.xp > 0 && !player.wheatStrengthXpOff) statAdvance(STRENGTH, push.xp.toDouble())
+        if (push.xp > 0 && !player.wheatStrengthXpOff) {
+            TrainingXpSource.note(player, "hunter:magical_wheat")
+            statAdvance(STRENGTH, push.xp.toDouble())
+        }
         delay(ticks)
         resetAnim()
     }

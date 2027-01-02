@@ -9,6 +9,7 @@ import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.events.LootSource
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLoc1
@@ -78,6 +79,7 @@ constructor(
         workOnSafe()
         locRepo.openSafe(safe)
         mes("You get some loot.", ChatType.Spam)
+        TrainingXpSource.note(player, "thieving:rogues_den_safe")
         statAdvance(THIEVING, EXPERIENCE)
         loot.give(player, LootSource.Loc(SAFE), table.roll(player, ArgMap()).toDropList())
         delay(1)

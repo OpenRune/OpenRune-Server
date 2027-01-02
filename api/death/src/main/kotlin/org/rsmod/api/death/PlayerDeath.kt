@@ -63,7 +63,9 @@ constructor(
         clearQueue("queue.death")
 
         val deathCoords = player.coords
+        val pvp = player.attr[DEATH_CAUSE_ATTR] is DeathCause.ByPlayer
         handleDeathDrops(player, deathCoords)
+        PlayerDeathTracker.death(player, deathCoords.x, deathCoords.z, deathCoords.level, pvp)
 
         midiSong("midi.silence")
         if (hooked == null || !respawnPoint.announceDeath(player)) {

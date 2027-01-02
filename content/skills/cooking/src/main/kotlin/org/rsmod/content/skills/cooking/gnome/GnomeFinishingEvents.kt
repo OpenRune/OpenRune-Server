@@ -2,6 +2,7 @@ package org.rsmod.content.skills.cooking.gnome
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.stats.xpmod.XpModifiers
@@ -41,7 +42,7 @@ class GnomeFinishingEvents @Inject constructor(private val xpMods: XpModifiers) 
         val garnish = dish.garnishGamevals.zip(dish.garnishCount, ::Material)
         if (!canMake(recipe) || !hasGarnish(garnish)) return
         if (!craftInSlot(slot, recipe.finished, garnish.usedUp())) return
-        advanceCooking(dish.finishXp)
+        advanceCooking(dish.finishXp, GnomeCuisine.recipe(dish.cuisine).finished.internalName)
         mesbox(dish.garnishText ?: return)
     }
 
@@ -51,7 +52,7 @@ class GnomeFinishingEvents @Inject constructor(private val xpMods: XpModifiers) 
         if (!hasGarnish(garnish + Material(GLASS))) return
         if (!craftInSlot(slot, cocktail.poured, garnish + Material(GLASS))) return
         invAdd(inv, COCKTAIL_SHAKER)
-        advanceCooking(cocktail.pourXp)
+        advanceCooking(cocktail.pourXp, cocktail.poured.internalName)
         // UNVERIFIED: whether pouring the two drinks that still need heating has a text.
         if (garnish.isNotEmpty()) mesbox(POURED)
     }
@@ -61,7 +62,7 @@ class GnomeFinishingEvents @Inject constructor(private val xpMods: XpModifiers) 
         val toppings = cocktail.toppingGamevals.map(::Material)
         if (!canMake(GnomeCuisine.recipe(cocktail.cuisine)) || !hasGarnish(toppings)) return
         if (!craftInSlot(slot, cocktail.topped ?: return, toppings)) return
-        advanceCooking(cocktail.topXp ?: 0)
+        advanceCooking(cocktail.topXp ?: 0, cocktail.topped!!.internalName)
     }
 
     // UNVERIFIED: the text for a missing garnish.
@@ -71,8 +72,11 @@ class GnomeFinishingEvents @Inject constructor(private val xpMods: XpModifiers) 
         return false
     }
 
-    private fun ProtectedAccess.advanceCooking(xp: Int) {
-        if (xp > 0) statAdvance("stat.cooking", xp * xpMods.get(player, "stat.cooking"))
+    private fun ProtectedAccess.advanceCooking(xp: Int, item: String) {
+        if (xp > 0) {
+            TrainingXpSource.note(player, "cooking:$item")
+            statAdvance("stat.cooking", xp * xpMods.get(player, "stat.cooking"))
+        }
     }
 
     private companion object {

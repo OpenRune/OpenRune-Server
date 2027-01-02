@@ -3,6 +3,7 @@ package org.rsmod.content.raids.toa.raid.encounter.het.puzzle
 import kotlin.math.abs
 import kotlin.math.sign
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onOpLoc1
@@ -114,6 +115,7 @@ class HetPuzzleScript : PluginScript() {
             anim(pickaxe.animation)
             val roll = random.of(0, HetPickaxeDamage.RANDOM_SPREAD)
             room.damageSeal(HetPickaxeDamage.minimum(player.miningLvl, pickaxe.tier) + roll)
+            TrainingXpSource.note(player, "mining:toa_het")
             statAdvance(MINING, SEAL_XP)
             delay(SWING_TICKS)
         }

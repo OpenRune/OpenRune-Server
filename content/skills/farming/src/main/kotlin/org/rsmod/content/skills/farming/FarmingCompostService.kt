@@ -7,6 +7,7 @@ import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
@@ -107,7 +108,10 @@ class FarmingCompostService @Inject constructor(
             val ticks = if (first) recipe.ticks else recipe.repeatTicks
             if (ticks > 0) delay(ticks)
             if (!upgrade(player, slot, bucket, reagentIndex, reagent, recipe)) return
-            if (recipe.xp > 0) statAdvance(STAT_FARMING, recipe.xp * xpMods.get(player, STAT_FARMING))
+            if (recipe.xp > 0) {
+                TrainingXpSource.note(player, "farming:compost")
+                statAdvance(STAT_FARMING, recipe.xp * xpMods.get(player, STAT_FARMING))
+            }
             when (recipe.kind) {
                 CompostUpgradeKind.POTION -> {
                     mes("You apply the supercompost potion to the bucket of compost.")
