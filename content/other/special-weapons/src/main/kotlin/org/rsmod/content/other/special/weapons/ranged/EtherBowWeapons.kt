@@ -49,6 +49,9 @@ class EtherBowWeapons @Inject constructor(private val ether: EtherCharges) : Wea
             return true
         }
 
+        override fun ProtectedAccess.canAttack(target: Player, attack: CombatAttack.Ranged) =
+            ether.canSpend(this, weapon)
+
         private fun ProtectedAccess.shoot(target: PathingEntity, attack: CombatAttack.Ranged) {
             if (!ether.spend(this, weapon)) {
                 manager.stopCombat(this)

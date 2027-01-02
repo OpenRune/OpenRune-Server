@@ -57,6 +57,8 @@ class EtherWeapon(
                     Components("obj.wild_cave_chainmace_uncharged", "obj.wbr_callisto_claws"),
             )
 
+        val CHAINMACES = listOf(VIGGORAS_CHAINMACE, URSINE_CHAINMACE)
+
         val THAMMARONS_SCEPTRE =
             EtherWeapon(
                 noun = "sceptre",

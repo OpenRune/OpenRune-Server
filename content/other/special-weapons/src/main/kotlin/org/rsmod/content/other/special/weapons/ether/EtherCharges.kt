@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import kotlin.math.max
 import org.rsmod.api.obj.charges.ObjChargeManager
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.righthand
 import org.rsmod.api.utils.format.formatAmount
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
@@ -17,7 +18,6 @@ class EtherCharges @Inject constructor(private val charges: ObjChargeManager) {
 
     fun room(obj: InvObj?): Int = MAX_USABLE - usable(obj)
 
-    /** Sets the ether of the weapon in [slot], which is charged for as long as it holds any. */
     fun store(inventory: Inventory, slot: Int, ether: Int) {
         val obj = inventory[slot] ?: return
         val form = EtherWeapon.formOf(obj) ?: return
@@ -26,29 +26,37 @@ class EtherCharges @Inject constructor(private val charges: ObjChargeManager) {
         charges.setValue(inventory, slot, ETHER_VAROBJ, ether)
     }
 
-    /** Takes all ether out of the weapon in [slot], if there is one, and returns how much. */
     fun drain(inventory: Inventory, slot: Int): Int {
         val ether = stored(inventory[slot].takeIf { EtherWeapon.formOf(it) != null })
         store(inventory, slot, 0)
         return ether
     }
 
-    /** Uses up the ether for one attack with the worn weapon, or returns `false` without any. */
+    fun canSpend(access: ProtectedAccess, weapon: EtherWeapon): Boolean {
+        if (usable(access.player.righthand) > 0) {
+            return true
+        }
+        // UNVERIFIED: the reminder. The chainmaces have had one since December 2025.
+        val reminder =
+            if (weapon in EtherWeapon.CHAINMACES) " Uncharge it to continue using it." else ""
+        access.mes("There is not enough revenant ether left powering your ${weapon.noun}.$reminder")
+        return false
+    }
+
     fun spend(access: ProtectedAccess, weapon: EtherWeapon): Boolean {
-        val slot = Wearpos.RightHand.slot
-        val worn = access.player.worn
-        val left = usable(worn[slot]) - 1
-        if (left < 0) {
-            // UNVERIFIED: the chainmaces got their own wording in December 2025.
-            access.mes("There is not enough revenant ether left powering your ${weapon.noun}.")
+        if (!canSpend(access, weapon)) {
             return false
         }
+        val worn = access.player.worn
+        val slot = Wearpos.RightHand.slot
+        val left = usable(worn[slot]) - 1
         store(worn, slot, DEPOSIT + left)
         access.warnWhenLow(left)
         return true
     }
 
     private fun ProtectedAccess.warnWhenLow(left: Int) {
+        // UNVERIFIED: quoted by players, not seen in a recording.
         when (left) {
             1_000,
             500 -> mes("Your weapon has ${left.formatAmount} charges remaining.")

@@ -92,6 +92,7 @@ constructor(private val ether: EtherCharges, private val objRepo: ObjRepository)
             return false
         }
         if (invDel(inv, ETHER, DEPOSIT).failure) {
+            // UNVERIFIED: quoted by players, not seen in a recording.
             mes("You require at least $DEPOSIT revenant ether to activate this weapon.")
             return false
         }

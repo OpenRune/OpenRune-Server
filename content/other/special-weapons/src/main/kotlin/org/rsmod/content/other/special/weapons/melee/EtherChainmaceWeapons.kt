@@ -15,7 +15,7 @@ import org.rsmod.game.entity.Player
 /** The chainmaces hit like any other weapon, but use up revenant ether once activated. */
 class EtherChainmaceWeapons @Inject constructor(private val ether: EtherCharges) : WeaponMap {
     override fun WeaponRepository.register(manager: WeaponAttackManager) {
-        for (weapon in listOf(EtherWeapon.VIGGORAS_CHAINMACE, EtherWeapon.URSINE_CHAINMACE)) {
+        for (weapon in EtherWeapon.CHAINMACES) {
             for (form in weapon.forms) {
                 register(form.charged, EtherChainmace(manager, ether, weapon))
             }
@@ -36,6 +36,9 @@ class EtherChainmaceWeapons @Inject constructor(private val ether: EtherCharges)
             target: Player,
             attack: CombatAttack.Melee,
         ): Boolean = outOfEther()
+
+        override fun ProtectedAccess.canAttack(target: Player, attack: CombatAttack.Melee) =
+            ether.canSpend(this, weapon)
 
         private fun ProtectedAccess.outOfEther(): Boolean {
             if (ether.spend(this, weapon)) return false
