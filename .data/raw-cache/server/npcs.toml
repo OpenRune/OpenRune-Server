@@ -4697,7 +4697,7 @@ inherit = "npc.smoke_devil_boss"
 [npc.params]
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=20
-"param.killcount_varp"="varp.kc_thermonuclear_smoke_devil"
+"param.killcount_varp"="varp.total_thermy_kills"
 
 [[npc]]
 id = "npc.sulphur_lizard"
@@ -11257,6 +11257,7 @@ inherit = "npc.dagcave_ranged_boss"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
+"param.killcount_varp"="varp.total_supreme_kills"
 
 [[npc]]
 id = "npc.dagcave_magic_boss"
@@ -11264,6 +11265,7 @@ inherit = "npc.dagcave_magic_boss"
 [npc.params]
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
+"param.killcount_varp"="varp.total_prime_kills"
 
 [[npc]]
 id = "npc.dagcave_melee_boss"
@@ -11272,6 +11274,7 @@ inherit = "npc.dagcave_melee_boss"
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=35
 "param.npc_attack_type"="category.attacktype_slash"
+"param.killcount_varp"="varp.total_rex_kills"
 
 [[npc]]
 id = "npc.warguild_bronze_armour"
