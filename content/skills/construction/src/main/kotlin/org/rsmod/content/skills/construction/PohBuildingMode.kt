@@ -14,6 +14,7 @@ import org.rsmod.api.player.events.interact.LocCategoryEvents
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.constructionLvl
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onOpLocCategory4
@@ -448,8 +449,12 @@ class PohBuildingMode @Inject constructor(
     private fun ProtectedAccess.awardBuildXp(furniture: FurnitureRow) {
         val xp = (PohDefinitions.buildXp(furniture) ?: 0).toDouble()
         if (xp <= 0.0) return
+        TrainingXpSource.note(player, "construction:${furniture.modelObjGameval}")
         statAdvance("stat.construction", xp)
-        if (isPlanting(furniture)) statAdvance("stat.farming", xp)
+        if (isPlanting(furniture)) {
+            TrainingXpSource.note(player, "farming:${furniture.modelObjGameval}")
+            statAdvance("stat.farming", xp)
+        }
     }
 
     private fun buildFurnitureDescription(

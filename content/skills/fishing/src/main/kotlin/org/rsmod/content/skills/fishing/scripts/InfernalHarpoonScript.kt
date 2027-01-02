@@ -2,6 +2,7 @@ package org.rsmod.content.skills.fishing.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.plugin.scripts.PluginScript
@@ -24,7 +25,9 @@ class InfernalHarpoonScript @Inject constructor() : PluginScript() {
         invDel(inv, SMOULDERING_STONE, 1)
         invDel(inv, DRAGON_HARPOON, 1)
         invAdd(inv, INFERNAL_HARPOON, 1)
+        TrainingXpSource.note(player, "cooking:obj.infernal_harpoon")
         statAdvance("stat.cooking", COOKING_XP)
+        TrainingXpSource.note(player, "fishing:obj.infernal_harpoon")
         statAdvance("stat.fishing", FISHING_XP)
         mes("You combine the smouldering stone with your dragon harpoon.")
     }

@@ -191,6 +191,7 @@ constructor(
             return
         }
         clear(trap)
+        noteHunterXp(MONKEY)
         statAdvance(HUNTER, XP)
         soundSynth(DeadfallScript.CHECK_SYNTH)
         // UNVERIFIED: message wording (the deadfall's line)

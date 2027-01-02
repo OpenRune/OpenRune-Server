@@ -7,6 +7,7 @@ import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onEvent
@@ -712,6 +713,7 @@ constructor(
             return
         }
         player.mudfootLampsUsed = (player.mudfootLampsUsed + 1).coerceAtMost(MAX_LAMPS_COUNTED)
+        TrainingXpSource.note(player, "lamp")
         statAdvance(stat.first, LAMP_XP)
         mesbox(
             "<col=0000ff>Your wish has been granted!</col><br>You have been awarded " +

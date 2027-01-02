@@ -9,7 +9,10 @@ import jakarta.inject.Singleton
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.random.GameRandom
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.entity.Player
+import org.rsmod.game.region.Region
+import org.rsmod.map.CoordGrid
 
 private const val ROOM_CHOICE_TITLE = "Select an Option"
 private const val ROOM_SHUFFLE_RANGE = 1_000_000
@@ -60,6 +63,13 @@ fun Player.roomCarries(symbol: String): Boolean {
     }
 }
 
+/** Freeing a region leaves its ground items behind, for the next room that gets the same place. */
+internal fun ObjRepository.clearRegion(region: Region) {
+    for (zone in region.toZoneList()) {
+        findAll(zone).toList().forEach { del(it) }
+    }
+}
+
 fun Player.roomTotalLevel(): Int = ROOM_TOTAL_LEVEL_STATS.sumOf { statBase(it) }
 
 const val ROOM_MAX_TOTAL_LEVEL = 2277
@@ -103,11 +113,11 @@ constructor(val rooms: EventRooms, val rewards: RandomEventRewards, val random: 
             .mapNotNull { (key, value) -> value?.let { key to it } }
             .sortedBy { it.first }
 
-    fun gift(player: Player, table: String) {
+    fun gift(player: Player, table: String, dropTile: CoordGrid = player.coords) {
         val item = rewards.pick(table)
         val symbol = rewards.symbol(item)
         val count = if (symbol == COINS) random.of(MIN_COINS, MAX_COINS) else 1
-        rewards.give(player, symbol, count)
+        rewards.give(player, symbol, count, dropTile = dropTile)
     }
 
     companion object {

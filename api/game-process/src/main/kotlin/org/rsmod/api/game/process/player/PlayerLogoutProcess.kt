@@ -105,6 +105,12 @@ constructor(
         if (!manualLogout) {
             return
         }
+        // A kick or a lost connection can queue the logout while this one is deferred.
+        if (pendingLogout || loggingOut) {
+            manualLogout = false
+            logoutDeferCycles = 0
+            return
+        }
         if (logoutDeferCycles == 0) {
             if (isLogoutBlocked()) {
                 manualLogout = false

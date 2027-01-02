@@ -11,6 +11,7 @@ import org.rsmod.api.death.NpcDeathDropHook
 import org.rsmod.api.player.events.prayer.PrayerSkillAction
 import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
 import org.rsmod.api.player.events.skilling.SkillingActionContext
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.stat.statBoost
 import org.rsmod.api.player.vars.boolVarBit
@@ -54,6 +55,7 @@ constructor(
         }
 
         val prayerXp = row.experience / 2
+        TrainingXpSource.note(player, "bonecrusher:$internal")
         player.statAdvance("stat.prayer", prayerXp)
 
         eventBus.publish(SkillingActionCompleteEvent(player = player, context =

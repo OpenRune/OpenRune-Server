@@ -6,6 +6,7 @@ import dev.openrune.types.NpcMode
 import dev.openrune.types.aconverted.SpotanimType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.analytics.MinigameTracker
 import org.rsmod.api.bosses.runtime.BossDeps
 import org.rsmod.api.bosses.runtime.repeatTick
 import org.rsmod.api.bosses.runtime.suppressAttacks
@@ -25,6 +26,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.content.slayer.core.SlayerTaskManager
 import org.rsmod.game.entity.Npc
@@ -339,6 +341,7 @@ constructor(
     private fun awardSlayerXp(run: FightCaveRun, npc: Npc) {
         val player = playerOf(run) ?: return
         if (!SlayerTaskManager.isOnJadTask(player)) return
+        TrainingXpSource.note(player, "npc:" + npc.visType.gameval)
         player.statAdvance("stat.slayer", SlayerTaskManager.slayerXpForKill(npc))
     }
 
@@ -465,6 +468,7 @@ constructor(
     private fun giveVictory(run: FightCaveRun, player: Player) {
         if (run.rewarded) return
         run.rewarded = true
+        MinigameTracker.completed(player, "fight_caves", "normal", elapsed(run))
         rewards.giveVictory(player, run.exit)
     }
 

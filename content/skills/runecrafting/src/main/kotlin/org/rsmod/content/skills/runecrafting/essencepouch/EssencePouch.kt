@@ -3,6 +3,7 @@ package org.rsmod.content.skills.runecrafting.essencepouch
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import org.rsmod.api.inv.storage.VirtualStorage
 import org.rsmod.api.player.stat.baseRunecraftingLvl
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
@@ -35,7 +36,7 @@ object EssencePouch {
         val degradable: Boolean,
         val intactItem: String,
         val degradedItem: String?,
-    ) {
+    ) : VirtualStorage {
         Small(
             levelReq = 1,
             maxCapacity = 3,
@@ -77,6 +78,10 @@ object EssencePouch {
         } else {
             arrayOf(intactItem)
         }
+
+        override val storeName: String = "essence_pouch_${name.lowercase()}"
+
+        override fun snapshot(player: Player): Map<Int, Int> = EssencePouch.snapshot(player, this)
     }
 
     fun tierForInvObj(obj: InvObj): Tier? =
@@ -135,6 +140,12 @@ object EssencePouch {
     }
 
     fun storedAmount(player: Player, tier: Tier): Int = tier.storedAmount(player)
+
+    fun snapshot(player: Player, tier: Tier): Map<Int, Int> {
+        val amount = storedAmount(player, tier)
+        val itemId = tier.readStoredEssenceType(player)
+        return if (amount > 0 && itemId != 0) mapOf(itemId to amount) else emptyMap()
+    }
 
     fun preferredEssenceType(player: Player, tier: Tier): String {
         storedEssenceTypeName(player, tier)?.let { return it }

@@ -174,8 +174,9 @@ constructor(
             startDialogue(npc) {
                 chatNpc(happy, "Every coffin is in its proper grave. Bless you! Take this as thanks.")
             }
-            outfits.grant(player, EventOutfits.ZOMBIE, ZOMBIE_PIECES)
+            if (rooms.roomOf(player) !== room) return
             rooms.leave(player)
+            outfits.grant(player, EventOutfits.ZOMBIE, ZOMBIE_PIECES)
             return
         }
         var leave = false

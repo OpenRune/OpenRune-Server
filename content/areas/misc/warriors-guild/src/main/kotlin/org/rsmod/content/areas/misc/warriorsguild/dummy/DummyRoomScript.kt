@@ -7,6 +7,7 @@ import org.rsmod.api.combat.commons.fx.playMeleeSwing
 import org.rsmod.api.combat.weapon.styles.AttackStyles
 import org.rsmod.api.combat.weapon.types.AttackTypes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.controller.ControllerRepository
 import org.rsmod.api.repo.loc.LocRepository
@@ -98,6 +99,7 @@ constructor(
         val rightStyle = dummy.attackStyle == 0 || dummy.attackStyle == style.id
         val rightType = dummy.attackType == 0 || dummy.attackType == type.id
         if (rightStyle && rightType) {
+            TrainingXpSource.note(player, "warriors_guild:dummy")
             statAdvance("stat.attack", ATTACK_XP)
             TokenLedger.credit(player, TOKENS)
             mes("You whack the dummy successfully!")

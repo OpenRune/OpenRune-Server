@@ -5,6 +5,7 @@ import dev.openrune.types.MesAnimType
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onOpNpcU
@@ -115,6 +116,7 @@ constructor(private val random: GameRandom, private val frozenWeapons: FrozenWea
         chatPlayer(neutral, "I found some essence whilst fighting the lesser nagua.")
         val count = player.inv.count(ESSENCE)
         if (count == 0 || access.invDel(access.inv, ESSENCE, count).failure) return
+        TrainingXpSource.note(access.player, "runecrafting:essence")
         access.statAdvance("stat.runecrafting", ESSENCE_XP * count)
         chatEyatlalli(neutral, "Thank you, iknil. I shall use it to reinforce the seal.")
     }

@@ -5,14 +5,15 @@ import dev.openrune.types.NpcMode
 import dev.openrune.types.enums.enum
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import java.util.Collections
+import java.util.WeakHashMap
 import kotlin.math.abs
 import org.rsmod.api.instances.InstanceAttributes
 import org.rsmod.api.player.protect.ProtectedAccess
-import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.region.RegionTemplate
-import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerLogoutRequest
 import org.rsmod.game.entity.Npc
@@ -24,8 +25,6 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
-
-private var Player.roomReturn by intVarp("varp.random_event_return")
 
 /**
  * The private room of a random event: a copy of its map square, with the tile the player came from.
@@ -39,6 +38,7 @@ constructor(
     private val regionRepo: RegionRepository,
     private val npcRepo: NpcRepository,
     private val collision: CollisionFlagMap,
+    private val objRepo: ObjRepository,
 ) : PluginScript() {
     class Room(val region: Region, val back: CoordGrid, val event: Int) {
         val npcs = ArrayList<Npc>()
@@ -46,24 +46,23 @@ constructor(
         var state: Any? = null
         var onExit: ((Player) -> Unit)? = null
 
+        /** Runs once, after the room has ended, with the tile for what the inventory cannot hold. */
+        var reward: ((Player, CoordGrid) -> Unit)? = null
+
         fun owns(npc: Npc): Boolean = npc in npcs
     }
 
-    private val rooms = HashMap<Player, Room>()
+    private val rooms = Collections.synchronizedMap(WeakHashMap<Player, Room>())
     private val tiles by lazy { enum<Int, CoordGrid>(TILES_ENUM).backing }
 
     override fun ScriptContext.startup() {
-        onPlayerLogin {
-            EventRooms.recoverCrashedRoom(player, player.roomReturn, collision)
-            player.roomReturn = 0
-        }
         onPlayerLogoutRequest { if (leaveRoom(player)) defer = EventRooms.LOGOUT_DEFER_CYCLES }
         onPlayerLogout { logout(player) }
     }
 
     fun roomOf(player: Player): Room? = rooms[player]
 
-    fun inRoom(player: Player): Boolean = player in rooms || player.roomReturn != 0
+    fun inRoom(player: Player): Boolean = player in rooms
 
     fun enter(player: Player, event: Int): Room? {
         val origin = tiles[event * 10 + ORIGIN] ?: return null
@@ -72,7 +71,7 @@ constructor(
         regionRepo.protect(region)
         val room = Room(region, player.coords, event)
         rooms.put(player, room)?.let(::free)
-        player.roomReturn = player.coords.packed
+        player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = room.back.packed
         PathingEntityCommon.telejump(player, collision, freeTile(room, arrival))
         return room
     }
@@ -83,19 +82,20 @@ constructor(
 
     private fun leaveRoom(player: Player): Boolean {
         val room = rooms.remove(player) ?: return false
-        player.roomReturn = 0
         room.onExit?.invoke(player)
+        player.attr.remove(InstanceAttributes.LOGIN_EXIT_COORD)
         PathingEntityCommon.telejump(player, collision, room.back)
         free(room)
+        room.reward?.invoke(player, room.back)
         return true
     }
 
     private fun logout(player: Player) {
         val room = rooms.remove(player) ?: return
-        player.roomReturn = 0
         room.onExit?.invoke(player)
         player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = room.back.packed
         free(room)
+        room.reward?.invoke(player, room.back)
     }
 
     fun spawn(room: Room, type: String, role: Int): Npc? {
@@ -122,12 +122,13 @@ constructor(
     private fun free(room: Room) {
         room.npcs.filter { it.isSlotAssigned }.forEach { npcRepo.del(it, Int.MAX_VALUE) }
         room.npcs.clear()
+        objRepo.clearRegion(room.region)
         regionRepo.unprotect(room.region)
     }
 
     private fun template(origin: CoordGrid): RegionTemplate =
         RegionTemplate.create {
-            copy(origin.x / ZONE_LENGTH, origin.z / ZONE_LENGTH, 0) {
+            copyAllLevels(origin.x / ZONE_LENGTH, origin.z / ZONE_LENGTH) {
                 regionZoneX = 4
                 regionZoneZ = 4
                 zoneWidth = 8
@@ -181,23 +182,35 @@ class EventOutfits @Inject constructor(private val rewards: RandomEventRewards) 
             player.worn.count(obj) > 0 ||
             (player.invMap[BANK]?.count(obj) ?: 0) > 0
 
-    fun grant(player: Player, set: Int, count: Int): Boolean = grant(player, pieces(set), count)
+    fun grant(
+        player: Player,
+        set: Int,
+        count: Int,
+        dropTile: CoordGrid = player.coords,
+    ): Boolean = grant(player, pieces(set), count, dropTile)
 
-    fun grant(player: Player, pieces: List<String>, count: Int): Boolean {
+    fun grant(
+        player: Player,
+        pieces: List<String>,
+        count: Int,
+        dropTile: CoordGrid = player.coords,
+    ): Boolean {
         val missing = pieces.filter { !owns(player, it) }
         if (missing.isEmpty()) {
-            rewards.give(player, GenieRandomEvent.LAMP)
+            rewards.give(player, GenieRandomEvent.LAMP, dropTile = dropTile)
             return false
         }
         for (piece in missing.take(count)) {
-            rewards.give(player, piece)
+            rewards.give(player, piece, dropTile = dropTile)
         }
         return true
     }
 
     companion object {
         const val PIECES_ENUM = "random_event_outfit_pieces"
+        const val LEDERHOSEN = 1
         const val CAMO = 2
+        const val MIME = 3
         const val ZOMBIE = 4
         private const val SET_SIZE = 10
         private const val BANK = "inv.bank"

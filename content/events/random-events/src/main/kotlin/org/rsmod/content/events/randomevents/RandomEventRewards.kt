@@ -14,6 +14,7 @@ import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.cert
+import org.rsmod.map.CoordGrid
 
 @Singleton
 class RandomEventRewards @Inject constructor(
@@ -51,9 +52,10 @@ class RandomEventRewards @Inject constructor(
         obj: String,
         count: Int = 1,
         announcement: String = "Your reward is",
+        dropTile: CoordGrid = player.coords,
     ) {
         val reward = if (count > 1) symbol(cert(obj)) else obj
-        player.invAddOrDrop(objRepo, reward, count, duration = FULL_INV_DROP_TICKS)
+        player.invAddOrDrop(objRepo, reward, count, FULL_INV_DROP_TICKS, dropTile)
         val name = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))?.name ?: obj
         player.mes("$announcement: <col=ff0000>$count</col> x <col=ff0000>$name</col>.")
     }

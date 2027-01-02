@@ -194,7 +194,10 @@ constructor(
         hunt.pose(IDLE_SEQ, clock.cycle + RUSTLE_TICKS)
         worldRepo.locAnim(bush, BUSH_SHAKE_SEQ)
         val bird = hunt.bird.resolve(npcList)
-        if (bird != null) throwSpear(hunt, bird) else if (hunt.trees.isNotEmpty()) statAdvance(HUNTER, PEEK_XP)
+        if (bird != null) throwSpear(hunt, bird) else if (hunt.trees.isNotEmpty()) {
+            noteHunterXp("npc.stymphike")
+            statAdvance(HUNTER, PEEK_XP)
+        }
     }
 
     private fun land(hunt: Hunt) {
@@ -248,6 +251,7 @@ constructor(
             // UNVERIFIED: an alerted bird flies off and leaves nothing (guess)
             bird.anim(TAKEOFF_SEQ)
             bird.lifecycleDelCycle = clock.cycle + TAKEOFF_TICKS
+            noteHunterXp(bird.visType.gameval)
             statAdvance(HUNTER, ALERTED_XP)
             return
         }
@@ -255,6 +259,7 @@ constructor(
         bird.lifecycleDelCycle = clock.cycle + DEATH_TICKS
         hunt.loot = Loot(clock.cycle + DEATH_TICKS, bush.coords)
         player.timer(TIMER, 1)
+        noteHunterXp(bird.visType.gameval)
         statAdvance(HUNTER, KILL_XP)
     }
 

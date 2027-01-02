@@ -6,6 +6,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlin.random.Random
 import org.rsmod.api.player.output.mes
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
@@ -122,6 +123,7 @@ constructor(
             xp += ore.xp
         }
         if (xp > 0.0) {
+            TrainingXpSource.note(player, "mining:motherlode_sack")
             player.statAdvance("stat.mining", xp * xpMods.get(player, "stat.mining"))
         }
         player.syncMotherlodeVars()

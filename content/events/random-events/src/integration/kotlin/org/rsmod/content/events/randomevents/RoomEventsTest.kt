@@ -72,7 +72,9 @@ class RoomEventsTest {
 
             assertTrue(room != null)
             assertTrue(player.coords != START)
+            assertEquals(START.packed, player.attr[InstanceAttributes.LOGIN_EXIT_COORD])
             assertTrue(deps.rooms.leave(player))
+            assertEquals(null, player.attr[InstanceAttributes.LOGIN_EXIT_COORD])
             assertFalse(deps.rooms.leave(player))
             assertEquals(START, player.coords)
         }
@@ -98,6 +100,18 @@ class RoomEventsTest {
 
             assertTrue(request.defer > 0)
             assertTrue(deps.rooms.room(player) == null)
+        }
+
+    @Test
+    fun GameTestState.`maze reward potential falls one percent per five ticks and scales the amount`() =
+        runRoomTest {
+            assertEquals(100, MazeRandomEvent.potential(0))
+            assertEquals(90, MazeRandomEvent.potential(50))
+            assertEquals(0, MazeRandomEvent.potential(500))
+            assertEquals(7590, MazeRandomEvent.amount(1, ROOM_MAX_TOTAL_LEVEL, 100))
+            assertEquals(4430, MazeRandomEvent.amount(1, 1772, 75))
+            assertEquals(27, MazeRandomEvent.amount(162, 1772, 75))
+            assertEquals(1, MazeRandomEvent.amount(180, 23, 1))
         }
 
     @Test

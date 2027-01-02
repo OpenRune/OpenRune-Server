@@ -4,6 +4,7 @@ import dev.openrune.ServerCacheManager
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.content.quest.manager.withLampSkill
 import org.rsmod.game.entity.Npc
@@ -23,7 +24,7 @@ constructor(private val events: RandomEvents, private val rewards: RandomEventRe
         listOf("Hello, $name?", "Ehem... $name?", "I'm waiting for you, $name!")
 
     override fun ScriptContext.eventStartup() {
-        onOpHeld1(LAMP) { rub() }
+        onOpHeld1(LAMP) { redeemLamp(LAMP, LAMP_XP_PER_LEVEL) }
     }
 
     override suspend fun ProtectedAccess.interact(npc: Npc) {
@@ -38,25 +39,24 @@ constructor(private val events: RandomEvents, private val rewards: RandomEventRe
         }
     }
 
-    private suspend fun ProtectedAccess.rub() {
-        withLampSkill("Choose the stat you wish to be advanced!") { stat ->
-            val xp = statBase(stat) * LAMP_XP_PER_LEVEL
-            if (invDel(inv, LAMP).failure) return@withLampSkill
-            statAdvance(stat, xp.toDouble(), rate = 1.0, globalRate = 1.0)
-            soundSynth(WISH_SOUND)
-            val skill =
-                ServerCacheManager.getStats(stat)
-                    ?.displayName
-                    ?.replaceFirstChar(Char::uppercaseChar)
-            mesbox("Your wish has been granted!<br>You have been awarded $xp $skill XP!")
-        }
-    }
-
     companion object {
         const val GENIE = "npc.macro_geni"
         const val GENIE_UNDERWATER = "npc.macro_geni_underwater"
         const val LAMP = "obj.macro_genilamp"
         const val WISH_SOUND = "synth.found_gem"
         const val LAMP_XP_PER_LEVEL = 10
+    }
+}
+
+internal suspend fun ProtectedAccess.redeemLamp(obj: String, xpPerLevel: Int) {
+    withLampSkill("Choose the stat you wish to be advanced!") { stat ->
+        val xp = statBase(stat) * xpPerLevel
+        if (invDel(inv, obj).failure) return@withLampSkill
+        TrainingXpSource.note(player, "lamp:genie")
+        statAdvance(stat, xp.toDouble(), rate = 1.0, globalRate = 1.0)
+        soundSynth(GenieRandomEvent.WISH_SOUND)
+        val skill =
+            ServerCacheManager.getStats(stat)?.displayName?.replaceFirstChar(Char::uppercaseChar)
+        mesbox("Your wish has been granted!<br>You have been awarded $xp $skill XP!")
     }
 }

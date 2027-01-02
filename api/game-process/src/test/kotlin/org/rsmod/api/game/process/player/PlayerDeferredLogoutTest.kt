@@ -55,6 +55,23 @@ class PlayerDeferredLogoutTest {
         verify(exactly = 1) { logoutProcessor.process(player) }
     }
 
+    @Test
+    fun `a kick during a deferred logout finishes the logout once`() {
+        events.subscribeUnbound(SessionStateEvent.LogoutRequest::class.java) { defer = 3 }
+        playerList[1] = player
+        player.manualLogout = true
+        process.process()
+
+        player.forceDisconnect = true
+        repeat(4) { process.process() }
+
+        assertFalse(player.manualLogout)
+        assertFalse(player.forceDisconnect)
+        assertTrue(player.loggingOut)
+        assertTrue(player.closeClient)
+        verify(exactly = 1) { logoutProcessor.process(player) }
+    }
+
     private companion object {
         /** Past both the combat and prevent-logout windows, so the logout is not blocked. */
         const val OUT_OF_COMBAT_CLOCK = 1000

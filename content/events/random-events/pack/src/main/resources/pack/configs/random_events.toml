@@ -56,11 +56,6 @@ valueType = "INT"
 "obj.uncut_emerald" = 2
 "obj.cosmic_talisman" = 1
 
-[[varp]]
-id = "varp.random_event_return"
-scope = "Perm"
-transmit = "Never"
-
 [[enum]]
 isServerOnly = true
 id = "enum.random_event_room_tiles"
@@ -75,9 +70,20 @@ valueType = "COORDGRID"
 14 = 40358577
 15 = 40440490
 16 = 40407731
+20 = 41947776
+21 = 42586794
+22 = 42619562
+23 = 42668717
+24 = 42537638
+25 = 42701479
+26 = 42586787
 30 = 51385024
 31 = 51827409
 32 = 51827415
+40 = 32510592
+41 = 32903836
+42 = 32952986
+43 = 32903834
 50 = 31462272
 51 = 31593355
 52 = 31609739
@@ -89,9 +95,17 @@ keyType = "OBJ"
 valueType = "INT"
 
 [enum.values]
+"obj.laderhosen_top" = 11
+"obj.laderhosen_legs" = 12
+"obj.laderhosen_hat" = 13
 "obj.drill_top" = 21
 "obj.drill_helm" = 22
 "obj.drill_bottoms" = 23
+"obj.macro_mime_mask" = 31
+"obj.macro_mime_top" = 32
+"obj.macro_mime_legs" = 33
+"obj.macro_mime_gloves" = 34
+"obj.macro_mime_boots" = 35
 "obj.macro_digger_shirt" = 41
 "obj.macro_digger_legs" = 42
 "obj.macro_digger_mask" = 43
@@ -191,11 +205,6 @@ valueType = "INT"
 "obj.macro_digger_pick_axe" = 4
 "obj.macro_digger_nuggets" = 4
 "obj.macro_digger_pot_empty" = 5
-
-[[varp]]
-id = "varp.random_event_room_origin"
-scope = "Perm"
-transmit = "Never"
 
 [[enum]]
 isServerOnly = true
@@ -305,3 +314,158 @@ valueType = "INT"
 
 [enum.values]
 "obj.baguette" = 1
+
+[[varp]]
+id = "varp.random_event_sandwich_offer"
+scope = "Temp"
+transmit = "Never"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_sandwich_foods"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.baguette" = 1
+"obj.triangle_sandwich" = 2
+"obj.square_sandwich" = 3
+"obj.roll" = 4
+"obj.meat_pie" = 5
+"obj.kebab" = 6
+"obj.chocolate_bar" = 7
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_mime_emote_anims"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+1 = "seq.emote_think"
+2 = "seq.emote_laugh"
+3 = "seq.emote_climbing_rope"
+4 = "seq.emote_glass_box"
+5 = "seq.emote_cry"
+6 = "seq.emote_dance"
+7 = "seq.emote_mime_lean"
+8 = "seq.emote_glass_wall"
+
+[[npc]]
+id = "npc.random_event_evil_bob_awake"
+inherit = "npc.macro_evil_bob_outside"
+
+[[npc]]
+isServerOnly = true
+id = "npc.macro_pheasant_model_1"
+inherit = "npc.macro_pheasant_model_1"
+[npc.params]
+"param.npc_com_xp_multiplier" = 0
+"param.defend_anim" = "seq.pheasent_defend"
+"param.death_anim" = "seq.pheasent_death"
+"param.defend_sound" = "synth.pheasant_hit"
+"param.death_sound" = "synth.pheasant_death"
+
+[[npc]]
+isServerOnly = true
+id = "npc.macro_pheasant_model_2"
+inherit = "npc.macro_pheasant_model_2"
+[npc.params]
+"param.npc_com_xp_multiplier" = 0
+"param.defend_anim" = "seq.pheasent_defend"
+"param.death_anim" = "seq.pheasent_death"
+"param.defend_sound" = "synth.pheasant_hit"
+"param.death_sound" = "synth.pheasant_death"
+
+[[npc]]
+isServerOnly = true
+id = "npc.macro_pheasant_model_3"
+inherit = "npc.macro_pheasant_model_3"
+[npc.params]
+"param.npc_com_xp_multiplier" = 0
+"param.defend_anim" = "seq.pheasent_defend"
+"param.death_anim" = "seq.pheasent_death"
+"param.defend_sound" = "synth.pheasant_hit"
+"param.death_sound" = "synth.pheasant_death"
+
+[[npc]]
+isServerOnly = true
+id = "npc.macro_pheasant_model_4"
+inherit = "npc.macro_pheasant_model_4"
+[npc.params]
+"param.npc_com_xp_multiplier" = 0
+"param.defend_anim" = "seq.pheasent_defend"
+"param.death_anim" = "seq.pheasent_death"
+"param.defend_sound" = "synth.pheasant_hit"
+"param.death_sound" = "synth.pheasant_death"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_maze_rewards"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.coins" = 1
+"obj.feather" = 2
+"obj.iron_arrow" = 3
+"obj.chaosrune" = 9
+"obj.steel_arrow" = 12
+"obj.deathrune" = 18
+"obj.coal" = 45
+"obj.mithril_ore" = 162
+"obj.naturerune" = 180
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_maze_chest"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.airrune" = 15
+"obj.waterrune" = 10
+"obj.earthrune" = 10
+"obj.firerune" = 10
+"obj.bronze_arrow" = 20
+"obj.bolt" = 10
+"obj.iron_arrow" = 15
+"obj.2dose1attack" = 1
+"obj.2dose1strength" = 1
+"obj.2dose1defense" = 1
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_prison_pete_rewards"
+keyType = "OBJ"
+valueType = "INT"
+
+[enum.values]
+"obj.unidentified_toadflax" = 6
+"obj.unidentified_snapdragon" = 4
+"obj.uncut_ruby" = 4
+"obj.uncut_diamond" = 3
+"obj.chaosrune" = 22
+"obj.lawrune" = 8
+"obj.ugthanki_kebab" = 2
+"obj.mithril_arrowheads" = 6
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_balloon_tiles"
+keyType = "INT"
+valueType = "COORDGRID"
+
+[enum.values]
+0 = 34115949
+1 = 34165101
+2 = 34214253
+3 = 34115952
+4 = 34165104
+5 = 34214256
+6 = 34115955
+7 = 34165107
+8 = 34214259
+9 = 34115958
+10 = 34165110
+11 = 34214262

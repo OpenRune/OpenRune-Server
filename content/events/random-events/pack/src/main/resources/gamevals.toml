@@ -1,8 +1,9 @@
-[gamevals.varp]
-random_event_return = 64715
-random_event_room_origin = 65421
-
 [gamevals.enum]
+random_event_mime_emote_anims = 64733
+random_event_maze_rewards = 64746
+random_event_maze_chest = 65458
+random_event_prison_pete_rewards = 64748
+random_event_balloon_tiles = 65455
 random_event_room_tiles = 64730
 random_event_outfit_pieces = 64731
 random_event_drill_exercise_orders = 64734
@@ -23,3 +24,6 @@ random_event_mystery_box = 64749
 
 [gamevals.timer]
 random_event_room = 64915
+
+[gamevals.npc]
+random_event_evil_bob_awake = 50416

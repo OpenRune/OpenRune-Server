@@ -7,6 +7,7 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.repo.obj.ObjRepository
@@ -410,6 +411,7 @@ constructor(private val objRepo: ObjRepository, private val scenes: DemonSlayerS
     private suspend fun ProtectedAccess.rubLamp() {
         withLampSkill(LAMP_TITLE, stats = LAMP_STATS) { stat ->
             if (invDel(inv, LAMP).failure) return@withLampSkill
+            TrainingXpSource.note(player, "lamp")
             statAdvance(stat, LAMP_XP)
             mes("Your wish has been granted!")
         }

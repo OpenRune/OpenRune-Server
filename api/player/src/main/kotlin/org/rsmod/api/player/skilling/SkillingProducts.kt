@@ -13,6 +13,8 @@ import org.rsmod.api.player.events.skilling.SkillingInput
 import org.rsmod.api.player.events.skilling.SkillingProduct
 import org.rsmod.api.player.events.skilling.SkillingProductPrepareEvent
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
+import org.rsmod.api.player.stat.TrainingXpSources
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
@@ -45,6 +47,7 @@ public fun ProtectedAccess.awardSkillingProduct(product: SkillingProduct): Skill
     }
 
     if (product.grantsExperience && product.experience > 0.0) {
+        TrainingXpSource.note(player, TrainingXpSources.of(product))
         statAdvance(product.skill, product.experience)
     }
 
@@ -70,6 +73,7 @@ public fun Player.awardSkillingProduct(
     }
 
     if (product.grantsExperience && product.experience > 0.0) {
+        TrainingXpSource.note(this, TrainingXpSources.of(product))
         statAdvance(product.skill, product.experience)
     }
 

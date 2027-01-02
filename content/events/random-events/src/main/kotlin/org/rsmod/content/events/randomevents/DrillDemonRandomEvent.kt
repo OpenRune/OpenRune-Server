@@ -137,8 +137,8 @@ constructor(
         val correct = exercise == drill.target
         drill.streak = if (correct) drill.streak + 1 else 0
         if (drill.streak >= GOAL) {
-            outfits.grant(player, EventOutfits.CAMO, 1)
             finish()
+            outfits.grant(player, EventOutfits.CAMO, 1)
             sergeant(
                 "Well I'll be, you actually did it, Private. Now take this and get out of my sight.",
             )

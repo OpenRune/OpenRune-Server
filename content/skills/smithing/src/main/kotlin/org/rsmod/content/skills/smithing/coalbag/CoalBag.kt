@@ -1,10 +1,12 @@
 package org.rsmod.content.skills.smithing.coalbag
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import org.rsmod.api.inv.storage.VirtualStorage
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.game.entity.Player
 
-object CoalBag {
-
+object CoalBag : VirtualStorage {
     private var Player.storedCoal by intVarBit("varbit.coal_bag_storage_count")
 
     fun isCoal(itemInternal: String): Boolean = itemInternal == "obj.coal"
@@ -23,6 +25,11 @@ object CoalBag {
         }
 
     fun storedAmount(player: Player): Int = player.storedCoal
+
+    override fun snapshot(player: Player): Map<Int, Int> {
+        val amount = storedAmount(player)
+        return if (amount > 0) mapOf(COAL_ID to amount) else emptyMap()
+    }
 
     fun freeSpace(player: Player): Int =
         (capacity(player) - storedAmount(player)).coerceAtLeast(0)
@@ -45,4 +52,6 @@ object CoalBag {
         addStored(player, toAdd)
         return toAdd
     }
+
+    private val COAL_ID = "obj.coal".asRSCM(RSCMType.OBJ)
 }

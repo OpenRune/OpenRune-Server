@@ -2,6 +2,7 @@ package org.rsmod.content.minigames.pyramidplunder
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.script.onAiTimer
 import org.rsmod.api.script.onOpLoc1
@@ -35,6 +36,7 @@ constructor(
         player.recordChestOpened(room.number)
         val safe = opensSafely()
         if (safe) {
+            TrainingXpSource.note(player, "thieving:pyramid_chest")
             statAdvance(THIEVING, room.chestXp.toDouble())
         } else {
             hurt((player.hitpoints / SCARAB_DAMAGE_DIVISOR).coerceAtLeast(1))

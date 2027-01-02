@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.plugin.scripts.PluginScript
@@ -28,6 +29,7 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
             return
         }
 
+        TrainingXpSource.note(player, "spell:${magicSpell.obj.internalName}")
         statAdvance("stat.magic", magicSpell.castXp)
         anim(spell.anim)
         spotanim(spell.spotanim)

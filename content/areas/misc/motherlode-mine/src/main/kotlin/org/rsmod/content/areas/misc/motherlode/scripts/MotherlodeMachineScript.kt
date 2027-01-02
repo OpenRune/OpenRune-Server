@@ -2,6 +2,7 @@ package org.rsmod.content.areas.misc.motherlode.scripts
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.smithingLvl
 import org.rsmod.api.script.onApLoc1
@@ -135,6 +136,7 @@ constructor(private val circuit: MotherlodeWaterCircuit) : PluginScript() {
                 continue
             }
             if (circuit.repairStrut(strut.coords)) {
+                TrainingXpSource.note(player, "smithing:motherlode_strut")
                 statAdvance("stat.smithing", player.smithingLvl * STRUT_XP_MULTIPLIER)
             }
         }

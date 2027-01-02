@@ -25,6 +25,7 @@ import org.rsmod.api.player.events.skilling.SkillingProductSource
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
@@ -520,6 +521,7 @@ constructor(
             if (flakes) invDel(inv, SPIRIT_FLAKES, 1)
             kept += rollExtra(product, flakes)
         }
+        noteHunterXp(fish.fish.internalName)
         statAdvance(HUNTER, fish.hunterXpTenths / 10.0 * xpMods.get(player, HUNTER))
         if (tench) {
             CollectionLog.grant(player, GOLDEN_TENCH)
@@ -540,6 +542,7 @@ constructor(
     }
 
     private fun ProtectedAccess.creditLost(product: SkillingProduct) {
+        TrainingXpSource.note(player, "fishing:${product.item}")
         statAdvance(product.skill, product.experience)
         publish(
             SkillingActionCompleteEvent(
@@ -608,6 +611,7 @@ constructor(
         player.clearWeakQueue(CUT_QUEUE)
         // UNVERIFIED: cutting shows no animation (guess).
         if (invReplace(inv, fish.fish.internalName, 1, FISH_OFFCUTS).failure) return
+        TrainingXpSource.note(player, "cooking:${fish.fish.internalName}")
         statAdvance(COOKING, fish.cookingXpTenths / 10.0 * xpMods.get(player, COOKING))
         // UNVERIFIED: the words of this line (guess).
         spam("You cut the fish into offcuts.")

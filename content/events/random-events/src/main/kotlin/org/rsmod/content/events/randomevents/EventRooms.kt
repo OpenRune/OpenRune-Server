@@ -3,18 +3,20 @@ package org.rsmod.content.events.randomevents
 import dev.openrune.types.NpcMode
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import java.util.Collections
+import java.util.WeakHashMap
 import kotlin.math.abs
 import org.rsmod.api.instances.InstanceAttributes
 import org.rsmod.api.player.output.mes
-import org.rsmod.api.player.vars.intVarp
-import org.rsmod.api.registry.region.RegionRegistry
+import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.repo.npc.NpcRepository
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.region.RegionTemplate
-import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerLogoutRequest
 import org.rsmod.api.script.onPlayerSoftTimer
+import org.rsmod.events.EventBus
 import org.rsmod.game.MapClock
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
@@ -28,12 +30,11 @@ import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
 
-private var Player.roomOrigin by intVarp("varp.random_event_room_origin")
-
 /**
  * The private rooms of the random events that fetch the player away. A room is a copy of a map
  * square (or, with a negative square, a real spot in the world) and remembers the tile the player
- * was fetched from. Leaving, running out of time and logging out all end up back on that tile.
+ * was fetched from. Leaving, running out of time and logging out all end up back on that tile. The
+ * login exit coord holds it from the start, so that a save made inside the room recovers there too.
  */
 @Singleton
 class EventRooms
@@ -43,6 +44,8 @@ constructor(
     private val npcRepo: NpcRepository,
     private val collision: CollisionFlagMap,
     private val mapClock: MapClock,
+    private val objRepo: ObjRepository,
+    private val eventBus: EventBus,
 ) {
     class Room(
         val kind: String,
@@ -56,10 +59,13 @@ constructor(
         var state: Any? = null
         var onExit: ((Player) -> Unit)? = null
         var onTick: ((Player) -> Unit)? = null
+
+        /** Runs once, after the room has ended, with the tile for what the inventory cannot hold. */
+        var reward: ((Player, CoordGrid) -> Unit)? = null
         val npcs = ArrayList<Npc>()
     }
 
-    private val rooms = HashMap<Player, Room>()
+    private val rooms = Collections.synchronizedMap(WeakHashMap<Player, Room>())
 
     fun room(player: Player): Room? = rooms[player]
 
@@ -96,7 +102,7 @@ constructor(
                 startCycle = mapClock.cycle,
             )
         rooms.put(player, room)?.let(::release)
-        player.roomOrigin = room.origin.packed
+        player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = room.origin.packed
         PathingEntityCommon.telejump(player, collision, nearestOpen(local(room, arrival)))
         player.softTimer(ROOM_TIMER, CHECK_TICKS)
         return room
@@ -110,8 +116,9 @@ constructor(
         val room = rooms.remove(player) ?: return false
         room.onExit?.invoke(player)
         release(room)
-        player.roomOrigin = 0
+        player.attr.remove(InstanceAttributes.LOGIN_EXIT_COORD)
         PathingEntityCommon.telejump(player, collision, room.origin)
+        room.reward?.invoke(player, room.origin)
         return true
     }
 
@@ -158,18 +165,13 @@ constructor(
     internal fun tick(player: Player) {
         val room = rooms[player] ?: return
         if (mapClock.cycle >= room.deadline) {
+            player.ifClose(eventBus)
             player.mes("Your time is up.")
             leave(player)
             return
         }
         player.softTimer(ROOM_TIMER, CHECK_TICKS)
         room.onTick?.invoke(player)
-    }
-
-    internal fun login(player: Player) {
-        if (player in rooms) return
-        recoverCrashedRoom(player, player.roomOrigin, collision)
-        player.roomOrigin = 0
     }
 
     /**
@@ -191,8 +193,8 @@ constructor(
         val room = rooms.remove(player) ?: return
         room.onExit?.invoke(player)
         release(room)
-        player.roomOrigin = 0
         player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = room.origin.packed
+        room.reward?.invoke(player, room.origin)
     }
 
     private fun release(room: Room) {
@@ -200,7 +202,10 @@ constructor(
             if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
         }
         room.npcs.clear()
-        room.region?.let(regionRepo::unprotect)
+        room.region?.let {
+            objRepo.clearRegion(it)
+            regionRepo.unprotect(it)
+        }
     }
 
     private fun isOpen(coords: CoordGrid): Boolean =
@@ -214,26 +219,12 @@ constructor(
         private const val SEARCH_RADIUS = 6
         private const val CHECK_TICKS = 5
         const val LOGOUT_DEFER_CYCLES = 3
-
-        /**
-         * A save from inside a room that never logged out cleanly (a crash) still stands in the
-         * instance area; [roomVar] still holds the tile the player was fetched from.
-         */
-        fun recoverCrashedRoom(player: Player, roomVar: Int, collision: CollisionFlagMap) {
-            if (roomVar == 0) return
-            val inInstance =
-                player.coords in RegionRegistry.workingAreaSmall ||
-                    player.coords in RegionRegistry.workingAreaLarge
-            if (!inInstance) return
-            PathingEntityCommon.telejump(player, collision, CoordGrid(roomVar))
-        }
-
         private const val BLOCKED_FLAGS = CollisionFlag.BLOCK_WALK or CollisionFlag.BLOCK_PLAYERS
 
         /** A whole map square, copied into the middle of the instance region. */
         fun square(squareX: Int, squareZ: Int): RegionTemplate =
             RegionTemplate.create {
-                copy(squareX * 8, squareZ * 8, 0) {
+                copyAllLevels(squareX * 8, squareZ * 8) {
                     regionZoneX = 4
                     regionZoneZ = 4
                     zoneWidth = 8
@@ -246,7 +237,6 @@ constructor(
 @Singleton
 class EventRoomsScript @Inject constructor(private val rooms: EventRooms) : PluginScript() {
     override fun ScriptContext.startup() {
-        onPlayerLogin { rooms.login(player) }
         onPlayerLogoutRequest { rooms.logoutRequest(this) }
         onPlayerLogout { rooms.logout(player) }
         onPlayerSoftTimer(EventRooms.ROOM_TIMER) { rooms.tick(player) }
