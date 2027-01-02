@@ -107,6 +107,6 @@ constructor(registry: BossInstanceRegistry, private val chest: MagicalChestRetri
         private const val FADE_OUT_TICKS = 4
         private const val FADE_IN_TICKS = 2
         private const val LEAVE_TICKS = 2
-        private const val DROPS_STAY_TICKS = 3000
+        private const val DROPS_STAY_TICKS = 18_000
     }
 }
