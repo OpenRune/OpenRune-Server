@@ -91,7 +91,6 @@ constructor(
             session to session.occupants.mapNotNull { it.resolve(playerList) }
         }
 
-    /** Sends [guest] out of the house of [session] on the next tick, if they are still in it. */
     fun expel(guest: Player, session: HouseSession) {
         guest.strongQueue(EXPEL_QUEUE, 1, session)
     }
@@ -198,7 +197,6 @@ constructor(
         finishHouseEntry()
     }
 
-    /** Builds the house of [owner] from their saves, whoever it is that wants to go in. */
     private fun buildHouse(owner: Player, buildingMode: Boolean, isHome: Boolean = true): Region? {
         val (styleBaseZoneX, styleLevel) = styleZoneInfo(houseStyle(owner))
         val landSourceZone = ZoneKey(styleBaseZoneX + 1, POH_TEMPLATE_BASE_ZONE_Z, styleLevel)
@@ -577,7 +575,6 @@ constructor(
         return withPortal ?: fallback
     }
 
-    /** Why nobody can visit [host] now, or null when they can. */
     fun visitRefusal(host: Player): String? =
         when {
             // UNVERIFIED: wording
@@ -590,7 +587,6 @@ constructor(
             else -> null
         }
 
-    /** Visits [host], whose house has to be at [from] if that is given. */
     suspend fun ProtectedAccess.visitHouse(host: Player, from: Int? = null) {
         val location = houseLocation(host)
         if (from != null && location != from) {

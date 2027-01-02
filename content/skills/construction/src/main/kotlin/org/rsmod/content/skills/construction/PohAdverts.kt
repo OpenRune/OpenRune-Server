@@ -15,7 +15,6 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 
-/** The houses their owners advertise on the noticeboards beside the house portals. */
 @Singleton
 class PohAdverts
 @Inject
@@ -30,7 +29,6 @@ constructor(
 
     fun isAdvertising(owner: Player): Boolean = owner.advertising
 
-    /** How long [owner] has to wait until they can advertise again. */
     fun minutesToWait(owner: Player): Int = owner.advertMinute + ADVERT_MINUTES - currentMinute()
 
     fun add(owner: Player) {
@@ -47,7 +45,6 @@ constructor(
         owner.mes("Your house is no longer being advertised.")
     }
 
-    /** Runs the next check of the advert of [owner], and sets the timer for the one after it. */
     fun check(owner: Player) {
         val step = AdvertStep.entries[owner.advertStep]
         val abandoned = pohInstance.hostSession(owner) == null || owner.pohHouseLocked
@@ -66,7 +63,6 @@ constructor(
         owner.softTimer(TIMER, AdvertStep.entries[owner.advertStep].delay)
     }
 
-    /** What the noticeboard shows of each advertised house, in the format its script reads. */
     fun lines(): List<String> = playerList.filter { it.advertising }.map(::line)
 
     private fun line(owner: Player): String {
@@ -93,7 +89,6 @@ constructor(
     private fun currentMinute(): Int =
         TimeUnit.SECONDS.toMinutes(Instant.now().epochSecond).toInt()
 
-    /** The checks of an advert in their order, with the ticks since the one before. */
     private enum class AdvertStep(val delay: Int, val warning: String? = null) {
         FirstWarning(delay = 1500, warning = "3 minutes"),
         SecondWarning(delay = 100, warning = "2 minutes"),

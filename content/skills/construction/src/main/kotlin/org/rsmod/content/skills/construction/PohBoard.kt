@@ -15,6 +15,7 @@ import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.script.onIfClose
 import org.rsmod.api.script.onIfModalButton
+import org.rsmod.api.script.onPlayerLogout
 import org.rsmod.api.script.onPlayerSoftTimer
 import org.rsmod.api.script.onProtectedEvent
 import org.rsmod.content.skills.construction.PohInstance.Companion.hasAnyRoom
@@ -23,7 +24,6 @@ import org.rsmod.game.entity.PlayerList
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** The noticeboards beside the house portals. */
 class PohBoard
 @Inject
 constructor(
@@ -36,6 +36,11 @@ constructor(
 
     private val hourglassAnim =
         ServerCacheManager.getAnim("seq.sandtimer_30secs".asRSCM(RSCMType.SEQ))
+
+    private val addLineScript =
+        "clientscript.[clientscript,poh_board_addline]".asRSCM(RSCMType.CLIENTSCRIPT)
+    private val validateNameScript =
+        "clientscript.[clientscript,poh_board_validate_name]".asRSCM(RSCMType.CLIENTSCRIPT)
 
     override fun ScriptContext.startup() {
         for (location in PohHouseLocations.all) {
@@ -66,14 +71,15 @@ constructor(
             player.ifSetAnim(HOURGLASS, hourglassAnim)
         }
         onPlayerSoftTimer(PohAdverts.TIMER) { adverts.check(player) }
+        onPlayerLogout { if (adverts.isAdvertising(player)) adverts.remove(player) }
     }
 
     private fun ProtectedAccess.openBoard(location: Int) {
         player.boardLocation = location
         ifOpenMainModal("interface.poh_board")
-        ifSetEvents("component.poh_board:button", 1..MAX_ADVERTS, IfEvent.Op1)
         player.sendAdverts()
         player.ifSetAnim(HOURGLASS, hourglassAnim)
+        ifSetEvents("component.poh_board:button", 1..MAX_ADVERTS, IfEvent.Op1)
         player.softTimer(REFRESH_TIMER, REFRESH_TICKS)
     }
 
@@ -84,13 +90,14 @@ constructor(
         }
         player.nextRefresh = mapClock + REFRESH_COOLDOWN_TICKS
         player.sendAdverts()
+        player.ifSetAnim(HOURGLASS, hourglassAnim)
     }
 
     /** The client only redraws the list when it was sent all of its lines, the empty ones too. */
     private fun Player.sendAdverts() {
         val lines = adverts.lines()
         for (index in 0 until MAX_ADVERTS) {
-            runClientScript(ADD_LINE_SCRIPT, index + 1, lines.getOrElse(index) { "" }, boardLocation)
+            runClientScript(addLineScript, index + 1, lines.getOrElse(index) { "" }, boardLocation)
         }
     }
 
@@ -138,7 +145,7 @@ constructor(
             mes("You haven't visited anyone yet.")
             return
         }
-        player.runClientScript(SEND_NAME_SCRIPT, name)
+        player.runClientScript(validateNameScript, name)
         visit(pauseNameDialog(), location)
     }
 
@@ -163,8 +170,5 @@ constructor(
         private const val REFRESH_COOLDOWN_TICKS = 100
 
         private const val HOURGLASS = "component.poh_board:hourglass"
-
-        private const val ADD_LINE_SCRIPT = 3110
-        private const val SEND_NAME_SCRIPT = 3126
     }
 }

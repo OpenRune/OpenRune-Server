@@ -607,7 +607,7 @@ class PohBuildingMode @Inject constructor(
             when {
                 HAMMERS.none(inv::contains) ||
                     CRYSTAL_SAW !in inv && SAWS.none(inv::contains) ->
-                    "You need a saw and hammer in order to make furniture."
+                    "You need a saw and a hammer in order to make furniture."
                 furniture.materialCost.any { PohNails.count(inv, it.t0.internalName) < it.t1 } ->
                     "You don't have all the required materials."
                 else -> null

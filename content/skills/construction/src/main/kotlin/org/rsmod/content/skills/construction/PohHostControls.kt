@@ -14,7 +14,6 @@ import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-/** What hosts can do about their visitors: lock the house, and kick a single guest. */
 class PohHostControls
 @Inject
 constructor(private val pohInstance: PohInstance, private val adverts: PohAdverts) :
@@ -44,12 +43,11 @@ constructor(private val pohInstance: PohInstance, private val adverts: PohAdvert
             return
         }
         player.pohHouseLocked = !player.pohHouseLocked
-        // UNVERIFIED: wording
         mesbox(
             if (player.pohHouseLocked) {
-                "Your house is now locked to visitors."
+                "Your house is now locked to all visitors."
             } else {
-                "Your house is now open to visitors."
+                "Visitors can now enter your house."
             }
         )
     }
