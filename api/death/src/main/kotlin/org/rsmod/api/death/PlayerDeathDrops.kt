@@ -37,9 +37,9 @@ constructor(
         storageHooks: Collection<PlayerDeathStorageHook> = emptyList(),
     ): DeathDropResult {
         val carried = sortedCarriedObjs(player).toMutableList()
-        val lost = storageHooks.flatMap { it.takeLost(carried, context) }
+        val dropped = storageHooks.flatMap { it.takeLost(carried, context) }
         val rules = DeathDropRules(isUIM = context.isUIM, isPvpDeath = context.isPvpDeath)
-        return withLost(selectDrops(carried, rules, handling), lost)
+        return selectDrops(carried, rules, handling).copy(dropped = dropped)
     }
 
     public fun selectDrops(
@@ -192,7 +192,7 @@ constructor(
             dropItem(player, item, dropAt, handling, player, reveal = Int.MAX_VALUE)
         }
 
-        for (item in dropped) {
+        for (item in dropped + result.dropped) {
             dropItem(player, item, dropAt, handling, handling.dropReceiver)
         }
 
@@ -340,6 +340,8 @@ constructor(
         val lostUntradeable: List<InvObj>,
         val deleted: List<InvObj>,
         val coinsForKiller: Long,
+        /** Falls to the ground even where a gravestone or retrieval service holds the rest. */
+        val dropped: List<InvObj> = emptyList(),
     ) {
         val kept: List<InvObj> = alwaysKept + protectedItems
     }

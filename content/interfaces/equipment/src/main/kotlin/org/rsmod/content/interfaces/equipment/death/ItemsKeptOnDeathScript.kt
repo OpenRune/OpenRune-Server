@@ -163,7 +163,11 @@ constructor(
         }
 
         val lost =
-            result.lostTradeable + result.lostUntradeable + result.supplyPile + result.deleted
+            result.lostTradeable +
+                result.lostUntradeable +
+                result.supplyPile +
+                result.dropped +
+                result.deleted
 
         return DeathInventory(
             kept = result.protectedItems.take(PROTECTED_SLOTS),
@@ -192,6 +196,9 @@ constructor(
         }
         // UNVERIFIED: Live recordings all have supply piles turned off.
         for (obj in result.supplyPile) {
+            add(MarkedObj(obj, InvObj(MARKER_DROPPED)))
+        }
+        for (obj in result.dropped) {
             add(MarkedObj(obj, InvObj(MARKER_DROPPED)))
         }
         for (obj in result.deleted) {

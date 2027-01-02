@@ -21,8 +21,9 @@ public interface PlayerDeathStorageHook {
 
     /**
      * Takes what can never be kept out of [carried], before the protected items are picked, and
-     * returns what is lost for it. The Items Kept on Death screen asks as well, so this must not
-     * touch the player's own inventories.
+     * returns what falls to the ground for it, even where a gravestone holds the other lost items.
+     * The Items Kept on Death screen asks as well, so this must not touch the player's own
+     * inventories.
      */
     public fun takeLost(carried: MutableList<InvObj>, context: PlayerDeathContext): List<InvObj> =
         emptyList()

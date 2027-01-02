@@ -51,6 +51,9 @@ class EthereumBracelet @Inject constructor(private val charges: ObjChargeManager
     /**
      * Takes everything that holds ether out of [carried]: on a death in the Wilderness a charged
      * bracelet falls apart into the bracelet and its ether, and neither can be protected.
+     *
+     * UNVERIFIED: that the bracelet falls to the ground like its ether when a monster kills the
+     * player outside the caves. The wiki only calls it "always lost" and the ether "dropped".
      */
     fun takeLost(carried: MutableList<InvObj>): List<InvObj> {
         val (holders, others) = carried.partition { isCharged(it) || it.isType(ETHER) }
