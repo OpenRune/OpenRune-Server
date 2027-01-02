@@ -13,11 +13,9 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
-import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.BARK
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.COINS
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.PLANS
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.ROCK
-import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.SCROLL
 import org.rsmod.content.quest.area.kandarin.grandtree.GrandTreeItems.TWIGS
 import org.rsmod.events.EventBus
 import org.rsmod.game.cheat.CheatCommandMap
