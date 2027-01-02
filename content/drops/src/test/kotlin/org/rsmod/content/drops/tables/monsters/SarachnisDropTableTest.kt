@@ -11,6 +11,7 @@ import org.rsmod.api.droptable.DropRollItem
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @ResourceLock("ServerCacheManager")
 class SarachnisDropTableTest {
@@ -20,7 +21,7 @@ class SarachnisDropTableTest {
             inv = invMap.getOrPut("inv.inv")
             listOf(MOON to moon, SUN to sun, TEMPLE to temple)
                 .filter { it.second > 0 }
-                .forEachIndexed { slot, (page, count) -> inv[slot] = InvObj(page, count) }
+                .forEachIndexed { slot, (page, count) -> inv.set(slot, InvObj(page, count))}
         }
 
     private fun loot(player: Player): List<DropRollItem> =

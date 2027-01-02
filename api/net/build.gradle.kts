@@ -58,6 +58,7 @@ dependencies {
     integrationImplementation(projects.api.account)
     integrationImplementation(projects.api.db)
     integrationImplementation(projects.api.invPlugin)
+    integrationImplementation(projects.api.invtx)
     integrationImplementation(projects.api.realm)
     integrationImplementation(projects.api.registry)
 }

@@ -16,6 +16,7 @@ import org.rsmod.content.areas.misc.revenantcaves.EthereumBracelet.Companion.MAX
 import org.rsmod.content.areas.misc.revenantcaves.EthereumBracelet.Companion.UNCHARGED
 import org.rsmod.content.areas.misc.revenantcaves.EthereumBracelet.Companion.absorbsEther
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -47,8 +48,8 @@ class EthereumBraceletTest {
     fun GameTestState.`charging moves all ether into the bracelet`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[1] = InvObj(ETHER, 40)
-            player.inv[SLOT] = InvObj(UNCHARGED)
+            player.inv.set(1, InvObj(ETHER, 40))
+            player.inv.set(SLOT, InvObj(UNCHARGED))
 
             charge(deps)
             charge(deps)
@@ -63,8 +64,8 @@ class EthereumBraceletTest {
     fun GameTestState.`ether that no longer fits stays in the inventory`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[1] = InvObj(ETHER, Int.MAX_VALUE)
-            player.inv[SLOT] = InvObj(UNCHARGED)
+            player.inv.set(1, InvObj(ETHER, Int.MAX_VALUE))
+            player.inv.set(SLOT, InvObj(UNCHARGED))
 
             charge(deps)
             charge(deps)
@@ -77,7 +78,7 @@ class EthereumBraceletTest {
     fun GameTestState.`uncharging twice returns the ether once`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[SLOT] = InvObj(UNCHARGED)
+            player.inv.set(SLOT, InvObj(UNCHARGED))
             deps.bracelet.fill(player.inv, SLOT, 500)
 
             uncharge(deps)
@@ -93,7 +94,7 @@ class EthereumBraceletTest {
         runInjectedGameTest(Deps::class) { deps ->
             player.observerUUID = OBSERVER
             player.fillInv()
-            player.inv[SLOT] = InvObj(UNCHARGED)
+            player.inv.set(SLOT, InvObj(UNCHARGED))
             deps.bracelet.fill(player.inv, SLOT, 500)
 
             uncharge(deps)
@@ -108,8 +109,8 @@ class EthereumBraceletTest {
         runInjectedGameTest(Deps::class) { deps ->
             player.observerUUID = OBSERVER
             player.clearInv()
-            player.inv[1] = InvObj(ETHER, Int.MAX_VALUE)
-            player.inv[SLOT] = InvObj(UNCHARGED)
+            player.inv.set(1, InvObj(ETHER, Int.MAX_VALUE))
+            player.inv.set(SLOT, InvObj(UNCHARGED))
             deps.bracelet.fill(player.inv, SLOT, 500)
 
             uncharge(deps)
@@ -122,7 +123,7 @@ class EthereumBraceletTest {
     fun GameTestState.`dismantling twice pays out once`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[SLOT] = InvObj(UNCHARGED)
+            player.inv.set(SLOT, InvObj(UNCHARGED))
 
             dismantle(deps)
             dismantle(deps)
@@ -135,7 +136,7 @@ class EthereumBraceletTest {
     fun GameTestState.`a charged bracelet can't be dismantled`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearInv()
-            player.inv[SLOT] = InvObj(UNCHARGED)
+            player.inv.set(SLOT, InvObj(UNCHARGED))
             deps.bracelet.fill(player.inv, SLOT, 500)
 
             dismantle(deps)
@@ -147,7 +148,7 @@ class EthereumBraceletTest {
     @Test
     fun GameTestState.`the worn bracelet absorbs all of a drop or nothing`() =
         runInjectedGameTest(Deps::class) { deps ->
-            player.worn[HANDS] = InvObj(UNCHARGED)
+            player.worn.set(HANDS, InvObj(UNCHARGED))
 
             assertFalse(deps.bracelet.absorb(player, 20))
             player.absorbsEther = true
@@ -162,7 +163,7 @@ class EthereumBraceletTest {
     @Test
     fun GameTestState.`an attack costs one ether and the last one leaves it uncharged`() =
         runInjectedGameTest(Deps::class) { deps ->
-            player.worn[HANDS] = InvObj(UNCHARGED)
+            player.worn.set(HANDS, InvObj(UNCHARGED))
             deps.bracelet.fill(player.worn, HANDS, 2)
 
             assertEquals(7, deps.bracelet.shield(player, 30))

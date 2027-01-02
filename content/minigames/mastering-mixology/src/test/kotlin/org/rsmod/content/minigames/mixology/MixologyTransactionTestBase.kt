@@ -20,6 +20,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -66,7 +67,7 @@ abstract class MixologyTransactionTestBase {
 
     protected fun Player.fillWith(obj: String, from: Int = 0) {
         for (slot in from until inv.objs.size) {
-            inv[slot] = InvObj(obj, 1)
+            inv.set(slot, InvObj(obj, 1))
         }
     }
 

@@ -6,6 +6,7 @@ import org.rsmod.content.interfaces.bank.BankTab
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 object BankTransforms {
     fun transform(player: Player, bank: Inventory, slot: Int, result: ItemServerType): Boolean {
@@ -23,12 +24,12 @@ object BankTransforms {
             val existing = checkNotNull(bank[target])
             val count = source.count.toLong() + if (existing.id == result.id) existing.count else 0
             if (count > Int.MAX_VALUE) return false
-            bank[target] = InvObj(result, count.toInt())
+            bank.set(target, InvObj(result, count.toInt()))
             removeSlot(player, bank, slot)
         } else {
             removeSlot(player, bank, slot)
             val last = bank.objs.indexOfLast { it != null }
-            bank[last + 1] = InvObj(result, source.count)
+            bank.set(last + 1, InvObj(result, source.count))
         }
         val customSlots = BankTab.tabs.sumOf { player.vars[it.sizeVarBit] }
         val mainSlots = bank.objs.indexOfLast { it != null } + 1 - customSlots
@@ -64,7 +65,7 @@ object BankTransforms {
             break
         }
         val last = bank.objs.indexOfLast { it != null }
-        for (next in slot until last) bank[next] = bank[next + 1]
-        bank[last] = null
+        for (next in slot until last) bank.set(next, bank[next + 1])
+        bank.set(last, null)
     }
 }

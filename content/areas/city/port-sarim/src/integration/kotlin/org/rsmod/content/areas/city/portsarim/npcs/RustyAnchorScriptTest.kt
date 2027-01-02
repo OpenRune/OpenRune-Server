@@ -13,6 +13,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class RustyAnchorScriptTest {
@@ -43,7 +44,7 @@ class RustyAnchorScriptTest {
     fun GameTestState.`a free slot receives beer for two coins`() =
         runGameTest(RustyAnchorScript::class) {
             prepareInventory(coins = Int.MAX_VALUE)
-            player.inv[player.inv.size - 1] = null
+            player.inv.set(player.inv.size - 1, null)
             orderBeer()
             resume("component.chat_right:continue")
             assertEquals(Int.MAX_VALUE - 2, player.inv.count("obj.coins"))
@@ -56,7 +57,7 @@ class RustyAnchorScriptTest {
         runGameTest(RustyAnchorScript::class) {
             prepareInventory(coins = 2)
             orderBeer()
-            player.inv[0] = null
+            player.inv.set(0, null)
             val before = player.inv.objs.toList()
             resume("component.chat_right:continue")
             assertEquals(before, player.inv.objs.toList())
@@ -66,7 +67,7 @@ class RustyAnchorScriptTest {
     private fun GameTestScope.prepareInventory(coins: Int) {
         player.clearInv()
         player.fillInv(InvObj("obj.kebab", 1))
-        player.inv[0] = InvObj("obj.coins", coins)
+        player.inv.set(0, InvObj("obj.coins", coins))
     }
 
     private fun GameTestScope.orderBeer() {

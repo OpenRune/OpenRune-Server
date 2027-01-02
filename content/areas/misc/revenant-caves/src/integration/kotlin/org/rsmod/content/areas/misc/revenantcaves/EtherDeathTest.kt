@@ -37,6 +37,7 @@ import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -88,12 +89,12 @@ class EtherDeathTest {
         player.placeAt(tile)
         player.observerUUID = 606L
         player.setVarBit("varbit.inside_wilderness", 1)
-        player.inv[0] = InvObj(UNCHARGED)
+        player.inv.set(0, InvObj(UNCHARGED))
         deps.bracelet.fill(player.inv, 0, 500)
-        player.worn[HANDS] = InvObj(UNCHARGED)
+        player.worn.set(HANDS, InvObj(UNCHARGED))
         deps.bracelet.fill(player.worn, HANDS, 40)
-        player.inv[1] = InvObj(ETHER, 100)
-        for (slot in 2..6) player.inv[slot] = InvObj("obj.abyssal_whip")
+        player.inv.set(1, InvObj(ETHER, 100))
+        for (slot in 2..6) player.inv.set(slot, InvObj("obj.abyssal_whip"))
 
         val context =
             PlayerDeathPreviewContext.create(

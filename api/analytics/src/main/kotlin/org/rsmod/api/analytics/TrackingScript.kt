@@ -83,7 +83,7 @@ constructor(
                 }
             VirtualStorageTracker.discover()
             VirtualStorageTracker.listener =
-                VirtualStorageListener { player, store, itemId, delta ->
+                VirtualStorageListener { player, store, itemId, delta, actionId ->
                     flows.invChange(
                         characterId = player.characterId,
                         container =
@@ -98,6 +98,7 @@ constructor(
                         z = player.coords.z,
                         plane = player.coords.level,
                         worldType = player.worldType.key,
+                        actionId = actionId,
                     )
                 }
             TrainingXpSource.listener =
@@ -443,6 +444,11 @@ constructor(
                     "teleportType" to teleportType,
                 ),
             )
+        }
+        onEvent<GameLifecycle.LateCycle> {
+            for (player in players.playerList) {
+                VirtualStorageTracker.flushDirty(player)
+            }
         }
         onEvent<GameLifecycle.EndCycle> {
             for (player in players.playerList) {

@@ -30,6 +30,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -68,10 +69,10 @@ class SlayerBraceletChargesTest {
         val hands = Wearpos.Hands.slot
         val player = Player().apply {
             this.client = client
-            worn = inventory("inv.worn").apply { this[hands] = bracelet }
+            worn = inventory("inv.worn").apply { this.set(hands, bracelet) }
             inv = inventory("inv.inv").apply {
-                for (slot in indices) this[slot] = InvObj("obj.spade")
-                this[0] = bracelet
+                for (slot in indices) this.set(slot, InvObj("obj.spade"))
+                this.set(0, bracelet)
             }
         }
         val inventoryBefore = player.inv.toList()

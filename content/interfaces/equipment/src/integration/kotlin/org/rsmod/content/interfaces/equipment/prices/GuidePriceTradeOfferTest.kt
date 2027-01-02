@@ -9,13 +9,14 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 // Transactions share a static slot buffer that is only safe on one thread, like the game loop.
 @Execution(ExecutionMode.SAME_THREAD)
 class GuidePriceTradeOfferTest {
     @Test
     fun GameTestState.`opening the checker returns a kept trade offer`() = checker { offer ->
-        offer[3] = InvObj(DAGGER)
+        offer.set(3, InvObj(DAGGER))
         openChecker()
         assertModalOpen(MAIN)
         assertTrue(offer.isEmpty())
@@ -25,17 +26,17 @@ class GuidePriceTradeOfferTest {
     @Test
     fun GameTestState.`the checker stays closed until a kept trade offer fits`() = checker { offer ->
         for (slot in 1 until player.inv.size) {
-            player.inv[slot] = InvObj(SWORD)
+            player.inv.set(slot, InvObj(SWORD))
         }
-        offer[0] = InvObj(DAGGER)
-        offer[1] = InvObj(DAGGER)
+        offer.set(0, InvObj(DAGGER))
+        offer.set(1, InvObj(DAGGER))
         openChecker()
         assertModalNotOpen(MAIN)
         assertMessageSent("You don't have enough inventory space to take back all of your trade offer.")
         assertEquals(1, player.inv.count(DAGGER))
         assertEquals(1, offer.count(DAGGER))
 
-        player.inv[1] = null
+        player.inv.set(1, null)
         openChecker()
         assertModalOpen(MAIN)
         assertTrue(offer.isEmpty())
@@ -45,15 +46,15 @@ class GuidePriceTradeOfferTest {
 
     @Test
     fun GameTestState.`closing the checker with no space keeps its items and the session`() = checker { offer ->
-        player.inv[0] = InvObj(DAGGER)
-        player.inv[1] = InvObj(DAGGER)
+        player.inv.set(0, InvObj(DAGGER))
+        player.inv.set(1, InvObj(DAGGER))
         openChecker()
         player.ifButton(ServerCacheManager.fromComponent("component.ge_pricechecker:all"))
         advance()
         assertEquals(2, offer.count(DAGGER))
 
         for (slot in player.inv.indices) {
-            player.inv[slot] = InvObj(SWORD)
+            player.inv.set(slot, InvObj(SWORD))
         }
         player.ui.closeModal = true
         advance()
@@ -62,8 +63,8 @@ class GuidePriceTradeOfferTest {
         assertEquals(2, offer.count(DAGGER))
         assertEquals(28, player.inv.count(SWORD))
 
-        player.inv[0] = null
-        player.inv[1] = null
+        player.inv.set(0, null)
+        player.inv.set(1, null)
         openChecker()
         assertModalOpen(MAIN)
         assertTrue(offer.isEmpty())

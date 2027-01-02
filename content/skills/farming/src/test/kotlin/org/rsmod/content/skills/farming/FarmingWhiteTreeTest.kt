@@ -22,6 +22,7 @@ import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -38,17 +39,17 @@ class FarmingWhiteTreeTest {
         val player = player()
         complete(player)
         tree.refresh(player, NOW)
-        for (slot in 0 until 28) player.inv[slot] = InvObj("obj.spade")
+        for (slot in 0 until 28) player.inv.set(slot, InvObj("obj.spade"))
         assertFalse(tree.pick(player, NOW))
         assertEquals(12, player.vars[FarmingWhiteTree.TREE])
         assertEquals(0, player.statMap.getFineXP(STAT_FARMING))
         assertEquals(0, player.inv.count(FarmingWhiteTree.FRUIT))
-        player.inv[0] = null
+        player.inv.set(0, null)
         assertTrue(tree.pick(player, NOW))
         assertEquals(11, player.vars[FarmingWhiteTree.TREE])
         assertEquals(1, player.inv.count(FarmingWhiteTree.FRUIT))
         assertEquals(120, player.statMap.getFineXP(STAT_FARMING))
-        for (slot in 1..3) player.inv[slot] = null
+        for (slot in 1..3) player.inv.set(slot, null)
         repeat(3) { assertTrue(tree.pick(player, NOW)) }
         assertFalse(tree.pick(player, NOW))
         assertEquals(8, player.vars[FarmingWhiteTree.TREE])

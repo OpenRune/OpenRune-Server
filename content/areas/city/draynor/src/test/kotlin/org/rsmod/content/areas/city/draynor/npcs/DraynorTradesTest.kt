@@ -42,6 +42,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -114,7 +115,7 @@ class DraynorTradesTest {
     fun `payment disappearing at final messagebox cannot grant rope`() {
         val f = Fixture(blue = false, coins = 100, leaves = 0, freeSlots = 1)
         f.beforeReceipt()
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         val before = f.snapshot()
         f.finish()
         assertEquals(before, f.snapshot())
@@ -124,7 +125,7 @@ class DraynorTradesTest {
     fun `space disappearing at final messagebox preserves payment`() {
         val f = Fixture(blue = false, coins = 100, leaves = 0, freeSlots = 1)
         f.beforeReceipt()
-        f.player.inv[27] = InvObj("obj.beer", 1)
+        f.player.inv.set(27, InvObj("obj.beer", 1))
         val before = f.snapshot()
         f.finish()
         assertEquals(before, f.snapshot())
@@ -134,7 +135,7 @@ class DraynorTradesTest {
     fun `payment disappearing during dialogue cannot grant a free rope`() {
         val f = Fixture(blue = false, coins = 100, leaves = 0, freeSlots = 1)
         f.beforeExchange()
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         val before = f.snapshot()
         f.finish()
         assertEquals(before, f.snapshot())
@@ -186,10 +187,10 @@ class DraynorTradesTest {
             with(DraynorVillageNpcs(Shops(events), disguises, mockk(), dragonSlayer, mockk())) {
                 ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
             }
-            player.inv[0] = InvObj("obj.coins", coins)
-            if (blue) player.inv[1] = InvObj("obj.woadleaf", leaves)
+            player.inv.set(0, InvObj("obj.coins", coins))
+            if (blue) player.inv.set(1, InvObj("obj.woadleaf", leaves))
             for (slot in (if (blue) 2 else 1) until 28 - freeSlots) {
-                player.inv[slot] = InvObj("obj.beer", 1)
+                player.inv.set(slot, InvObj("obj.beer", 1))
             }
             start()
         }

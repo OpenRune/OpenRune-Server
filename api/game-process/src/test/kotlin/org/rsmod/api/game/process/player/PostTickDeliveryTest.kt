@@ -19,6 +19,7 @@ import org.rsmod.game.obj.ObjEntity
 import org.rsmod.game.obj.ObjScope
 import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
+import org.rsmod.api.invtx.set
 
 class PostTickDeliveryTest {
     @Test
@@ -36,7 +37,7 @@ class PostTickDeliveryTest {
             }
         }
 
-        inventory[0] = InvObj("obj.bucket_milk")
+        inventory.set(0, InvObj("obj.bucket_milk"))
         player.afterInventoryUpdates { client.write(afterInventory) }
         f.tick()
         val relevantPackets = client.outgoing.filter {
@@ -62,7 +63,7 @@ class PostTickDeliveryTest {
             }
         }
 
-        inventory[0] = InvObj("obj.bucket_milk")
+        inventory.set(0, InvObj("obj.bucket_milk"))
         f.tick(expectedFailures = 1)
 
         val partial = f.clients.single().outgoing.filterIsInstance<UpdateInvPartial>().single()

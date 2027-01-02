@@ -35,6 +35,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -50,8 +51,8 @@ class VampyreSlayerInteractionTest {
 
     @Test fun `handing Harlow a beer swaps exactly one beer for one stake`() {
         val f = Fixture(stage = 1, metHarlow = true)
-        f.player.inv[0] = InvObj(BEER, 1)
-        f.player.inv[1] = InvObj(BEER, 1)
+        f.player.inv.set(0, InvObj(BEER, 1))
+        f.player.inv.set(1, InvObj(BEER, 1))
         f.talk()
         f.finish(listOf(1, 3))
         assertEquals(1, f.player.inv.count(BEER))
@@ -62,8 +63,8 @@ class VampyreSlayerInteractionTest {
 
     @Test fun `a full inventory still receives the stake in the beer's slot`() {
         val f = Fixture(stage = 1, metHarlow = true)
-        f.player.inv[0] = InvObj(BEER, 1)
-        for (slot in 1 until 28) f.player.inv[slot] = InvObj("obj.bronze_dagger", 1)
+        f.player.inv.set(0, InvObj(BEER, 1))
+        for (slot in 1 until 28) f.player.inv.set(slot, InvObj("obj.bronze_dagger", 1))
         f.talk()
         f.finish(listOf(1, 3))
         assertEquals(0, f.player.inv.count(BEER))
@@ -92,12 +93,12 @@ class VampyreSlayerInteractionTest {
 
     @Test fun `a full inventory leaves the lost stake pending`() {
         val f = Fixture(stage = 2)
-        for (slot in 0 until 28) f.player.inv[slot] = InvObj("obj.bronze_dagger", 1)
+        for (slot in 0 until 28) f.player.inv.set(slot, InvObj("obj.bronze_dagger", 1))
         f.talk()
         f.finish()
         assertEquals(0, f.player.inv.count(STAKE))
         assertEquals(28, f.player.inv.count("obj.bronze_dagger"))
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.talk()
         f.finish(listOf(4))
         assertEquals(1, f.player.inv.count(STAKE))

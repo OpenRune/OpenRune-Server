@@ -40,6 +40,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -47,36 +48,36 @@ class ToaRetrievalTest {
     @Test
     fun `stacks under the first tier are free`() {
         val f = Fixture(prices = mapOf(SHARK to 99_999))
-        f.chest[0] = InvObj(SHARK, 1)
+        f.chest.set(0, InvObj(SHARK, 1))
         assertEquals(0, f.fee())
     }
 
     @Test
     fun `each stack is charged by the tier its total value reaches`() {
         val f = Fixture(prices = mapOf(SHARK to 100_000, LOBSTER to 1_000_000, MANTA to 10_000_000))
-        f.chest[0] = InvObj(SHARK, 1)
+        f.chest.set(0, InvObj(SHARK, 1))
         assertEquals(1_000, f.fee())
-        f.chest[1] = InvObj(LOBSTER, 1)
+        f.chest.set(1, InvObj(LOBSTER, 1))
         assertEquals(11_000, f.fee())
-        f.chest[2] = InvObj(MANTA, 1)
+        f.chest.set(2, InvObj(MANTA, 1))
         assertEquals(111_000, f.fee())
     }
 
     @Test
     fun `stack value is price times count`() {
         val f = Fixture(prices = mapOf(SHARK to 1_000))
-        f.chest[0] = InvObj(SHARK, 99)
+        f.chest.set(0, InvObj(SHARK, 99))
         assertEquals(0, f.fee())
-        f.chest[0] = InvObj(SHARK, 100)
+        f.chest.set(0, InvObj(SHARK, 100))
         assertEquals(1_000, f.fee())
-        f.chest[0] = InvObj(SHARK, Int.MAX_VALUE)
+        f.chest.set(0, InvObj(SHARK, Int.MAX_VALUE))
         assertEquals(100_000, f.fee())
     }
 
     @Test
     fun `fee is capped`() {
         val f = Fixture(prices = mapOf(SHARK to 10_000_000))
-        for (slot in f.chest.indices) f.chest[slot] = InvObj(SHARK, 1)
+        for (slot in f.chest.indices) f.chest.set(slot, InvObj(SHARK, 1))
         assertEquals(500_000, f.fee())
     }
 
@@ -91,7 +92,7 @@ class ToaRetrievalTest {
                 PlayerGamemode.HARDCORE_IRONMAN to 500,
             )) {
             val f = Fixture(gamemode = mode, prices = prices)
-            f.chest[0] = InvObj(SHARK, 1)
+            f.chest.set(0, InvObj(SHARK, 1))
             assertEquals(expected, f.fee(), "gamemode $mode")
         }
     }
@@ -99,9 +100,9 @@ class ToaRetrievalTest {
     @Test
     fun `death keeps the three most valuable items and stores every other one`() {
         val f = Fixture(prices = mapOf(MANTA to 500, SHARK to 400, LOBSTER to 300, MONKFISH to 200))
-        f.player.inv[0] = InvObj(LOBSTER, 1)
-        f.player.worn[3] = InvObj(MANTA, 1)
-        f.player.inv[2] = InvObj(SHARK, 1)
+        f.player.inv.set(0, InvObj(LOBSTER, 1))
+        f.player.worn.set(3, InvObj(MANTA, 1))
+        f.player.inv.set(2, InvObj(SHARK, 1))
         f.give(f.player.inv, MONKFISH, 5)
 
         assertTrue(f.store(protectItem = false))
@@ -117,10 +118,10 @@ class ToaRetrievalTest {
     @Test
     fun `protect item keeps a fourth item`() {
         val f = Fixture(prices = mapOf(MANTA to 500, SHARK to 400, LOBSTER to 300, MONKFISH to 200))
-        f.player.inv[0] = InvObj(MANTA, 1)
-        f.player.inv[1] = InvObj(SHARK, 1)
-        f.player.inv[2] = InvObj(LOBSTER, 1)
-        f.player.inv[3] = InvObj(MONKFISH, 1)
+        f.player.inv.set(0, InvObj(MANTA, 1))
+        f.player.inv.set(1, InvObj(SHARK, 1))
+        f.player.inv.set(2, InvObj(LOBSTER, 1))
+        f.player.inv.set(3, InvObj(MONKFISH, 1))
 
         f.store(protectItem = true)
 
@@ -140,19 +141,19 @@ class ToaRetrievalTest {
     @Test
     fun `chest locks only when the stored items cost a fee`() {
         val cheap = Fixture(prices = mapOf(SHARK to 10))
-        cheap.player.inv[0] = InvObj(SHARK, 1)
-        cheap.player.inv[1] = InvObj(LOBSTER, 1)
-        cheap.player.inv[2] = InvObj(MONKFISH, 1)
-        cheap.player.inv[3] = InvObj(MANTA, 1)
+        cheap.player.inv.set(0, InvObj(SHARK, 1))
+        cheap.player.inv.set(1, InvObj(LOBSTER, 1))
+        cheap.player.inv.set(2, InvObj(MONKFISH, 1))
+        cheap.player.inv.set(3, InvObj(MANTA, 1))
         cheap.store(protectItem = false)
         assertTrue(cheap.chest.isNotEmpty())
         assertEquals(0, cheap.player.retrievalLocked)
 
         val rich = Fixture(prices = mapOf(SHARK to 200_000, LOBSTER to 300_000, MONKFISH to 400_000, MANTA to 500_000))
-        rich.player.inv[0] = InvObj(SHARK, 1)
-        rich.player.inv[1] = InvObj(LOBSTER, 1)
-        rich.player.inv[2] = InvObj(MONKFISH, 1)
-        rich.player.inv[3] = InvObj(MANTA, 1)
+        rich.player.inv.set(0, InvObj(SHARK, 1))
+        rich.player.inv.set(1, InvObj(LOBSTER, 1))
+        rich.player.inv.set(2, InvObj(MONKFISH, 1))
+        rich.player.inv.set(3, InvObj(MANTA, 1))
         rich.store(protectItem = false)
         assertEquals(1, rich.player.retrievalLocked)
     }
@@ -161,10 +162,10 @@ class ToaRetrievalTest {
     fun `a second death replaces the earlier chest instead of adding to it`() {
         val f = Fixture(prices = mapOf(MANTA to 500, SHARK to 400, LOBSTER to 300, MONKFISH to 200))
         f.give(f.chest, MONKFISH, 3)
-        f.player.inv[0] = InvObj(MANTA, 1)
-        f.player.inv[1] = InvObj(SHARK, 1)
-        f.player.inv[2] = InvObj(LOBSTER, 1)
-        f.player.inv[3] = InvObj(MONKFISH, 1)
+        f.player.inv.set(0, InvObj(MANTA, 1))
+        f.player.inv.set(1, InvObj(SHARK, 1))
+        f.player.inv.set(2, InvObj(LOBSTER, 1))
+        f.player.inv.set(3, InvObj(MONKFISH, 1))
 
         f.store(protectItem = false)
 
@@ -183,7 +184,7 @@ class ToaRetrievalTest {
     fun `storing and discarding the chest leaves the player's gravestone alone`() {
         val f = Fixture()
         val grave = f.player.invMap.getOrPut("inv.gravestone")
-        grave[0] = InvObj(CANNONBALL, 500)
+        grave.set(0, InvObj(CANNONBALL, 500))
         f.give(f.player.inv, MONKFISH, 5)
 
         f.store(protectItem = false)
@@ -198,9 +199,9 @@ class ToaRetrievalTest {
     @Test
     fun `taking everything moves each item once`() {
         val f = Fixture()
-        f.chest[0] = InvObj(SHARK, 1)
+        f.chest.set(0, InvObj(SHARK, 1))
         f.give(f.chest, LOBSTER, 3)
-        f.chest[9] = InvObj(CANNONBALL, 500)
+        f.chest.set(9, InvObj(CANNONBALL, 500))
 
         f.unlockOrTakeAll()
 
@@ -224,9 +225,9 @@ class ToaRetrievalTest {
     @Test
     fun `a full inventory leaves the chest untouched`() {
         val f = Fixture()
-        for (slot in f.player.inv.indices) f.player.inv[slot] = InvObj(MONKFISH, 1)
-        f.chest[0] = InvObj(SHARK, 2)
-        f.chest[1] = InvObj(LOBSTER, 1)
+        for (slot in f.player.inv.indices) f.player.inv.set(slot, InvObj(MONKFISH, 1))
+        f.chest.set(0, InvObj(SHARK, 2))
+        f.chest.set(1, InvObj(LOBSTER, 1))
 
         f.unlockOrTakeAll()
 
@@ -239,8 +240,8 @@ class ToaRetrievalTest {
     @Test
     fun `partial space moves what fits and keeps the remainder in the chest`() {
         val f = Fixture()
-        for (slot in 0 until f.player.inv.size - 2) f.player.inv[slot] = InvObj(MONKFISH, 1)
-        for (slot in 0 until 4) f.chest[slot] = InvObj(SHARK, 1)
+        for (slot in 0 until f.player.inv.size - 2) f.player.inv.set(slot, InvObj(MONKFISH, 1))
+        for (slot in 0 until 4) f.chest.set(slot, InvObj(SHARK, 1))
 
         f.unlockOrTakeAll()
 
@@ -252,8 +253,8 @@ class ToaRetrievalTest {
     @Test
     fun `a stack that would overflow stays in the chest`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(COINS, Int.MAX_VALUE)
-        f.chest[0] = InvObj(COINS, 5)
+        f.player.inv.set(0, InvObj(COINS, Int.MAX_VALUE))
+        f.chest.set(0, InvObj(COINS, 5))
 
         f.unlockOrTakeAll()
 
@@ -265,8 +266,8 @@ class ToaRetrievalTest {
     fun `unlocking takes the fee from the inventory first and then the bank`() {
         val f = Fixture(prices = mapOf(SHARK to 100_000))
         f.lockedChestWithShark()
-        f.player.inv[0] = InvObj(COINS, 400)
-        f.bank[0] = InvObj(COINS, 700)
+        f.player.inv.set(0, InvObj(COINS, 400))
+        f.bank.set(0, InvObj(COINS, 700))
 
         f.unlockOrTakeAll()
 
@@ -280,8 +281,8 @@ class ToaRetrievalTest {
     fun `unlocking from the inventory alone leaves the bank untouched`() {
         val f = Fixture(prices = mapOf(SHARK to 100_000))
         f.lockedChestWithShark()
-        f.player.inv[0] = InvObj(COINS, 1_500)
-        f.bank[0] = InvObj(COINS, 700)
+        f.player.inv.set(0, InvObj(COINS, 1_500))
+        f.bank.set(0, InvObj(COINS, 700))
 
         f.unlockOrTakeAll()
 
@@ -293,8 +294,8 @@ class ToaRetrievalTest {
     fun `unlocking without enough coins takes nothing`() {
         val f = Fixture(prices = mapOf(SHARK to 100_000))
         f.lockedChestWithShark()
-        f.player.inv[0] = InvObj(COINS, 400)
-        f.bank[0] = InvObj(COINS, 599)
+        f.player.inv.set(0, InvObj(COINS, 400))
+        f.bank.set(0, InvObj(COINS, 599))
 
         f.unlockOrTakeAll()
 
@@ -308,7 +309,7 @@ class ToaRetrievalTest {
     fun `a second click after unlocking takes items without charging again`() {
         val f = Fixture(prices = mapOf(SHARK to 100_000))
         f.lockedChestWithShark()
-        f.player.inv[0] = InvObj(COINS, 5_000)
+        f.player.inv.set(0, InvObj(COINS, 5_000))
 
         f.unlockOrTakeAll()
         f.unlockOrTakeAll()
@@ -332,12 +333,12 @@ class ToaRetrievalTest {
     @Test
     fun `taking by item moves every stack of that item and nothing else`() {
         val f = Fixture()
-        f.chest[0] = InvObj(SHARK, 1)
-        f.chest[2] = InvObj(LOBSTER, 1)
-        f.chest[3] = InvObj(LOBSTER, 1)
-        f.chest[4] = InvObj(SHARK, 1)
-        f.chest[5] = InvObj(SHARK, 1)
-        f.chest[6] = InvObj(SHARK, 1)
+        f.chest.set(0, InvObj(SHARK, 1))
+        f.chest.set(2, InvObj(LOBSTER, 1))
+        f.chest.set(3, InvObj(LOBSTER, 1))
+        f.chest.set(4, InvObj(SHARK, 1))
+        f.chest.set(5, InvObj(SHARK, 1))
+        f.chest.set(6, InvObj(SHARK, 1))
 
         f.itemOp(slot = 0, IfButtonOp.Op2)
 
@@ -350,7 +351,7 @@ class ToaRetrievalTest {
     @Test
     fun `taking by item from a slot that emptied does nothing`() {
         val f = Fixture()
-        f.chest[1] = InvObj(LOBSTER, 2)
+        f.chest.set(1, InvObj(LOBSTER, 2))
 
         f.itemOp(slot = 0, IfButtonOp.Op2)
 
@@ -361,9 +362,9 @@ class ToaRetrievalTest {
     @Test
     fun `taking by item with a full inventory keeps the stacks in the chest`() {
         val f = Fixture()
-        for (slot in f.player.inv.indices) f.player.inv[slot] = InvObj(MONKFISH, 1)
-        f.chest[0] = InvObj(SHARK, 1)
-        f.chest[1] = InvObj(SHARK, 1)
+        for (slot in f.player.inv.indices) f.player.inv.set(slot, InvObj(MONKFISH, 1))
+        f.chest.set(0, InvObj(SHARK, 1))
+        f.chest.set(1, InvObj(SHARK, 1))
 
         f.itemOp(slot = 0, IfButtonOp.Op2)
 
@@ -377,17 +378,17 @@ class ToaRetrievalTest {
         val inv = f.player.inv
         val plain = InvObj(AMULET, 1)
         val charged = plain.copy(vars = 1_000)
-        for (slot in 0 until inv.size - 2) inv[slot] = InvObj(MONKFISH, 1)
-        f.chest[0] = plain.copy(count = 3)
-        f.chest[1] = charged
+        for (slot in 0 until inv.size - 2) inv.set(slot, InvObj(MONKFISH, 1))
+        f.chest.set(0, plain.copy(count = 3))
+        f.chest.set(1, charged)
 
         f.itemOp(slot = 0, IfButtonOp.Op2)
 
         assertEquals(2, inv.count(AMULET))
         assertEquals(listOf(plain, charged), f.chest.filterNotNull { true })
 
-        inv[0] = null
-        inv[1] = null
+        inv.set(0, null)
+        inv.set(1, null)
         repeat(2) { f.itemOp(slot = 0, IfButtonOp.Op2) }
 
         assertTrue(f.chest.isEmpty())
@@ -399,7 +400,7 @@ class ToaRetrievalTest {
         val f = Fixture(prices = mapOf(SHARK to 100_000))
         f.loadOldSave(SHARK to 1, CANNONBALL to 500)
         f.player.retrievalLocked = 1
-        f.player.inv[0] = InvObj(COINS, 5_000)
+        f.player.inv.set(0, InvObj(COINS, 5_000))
 
         f.login()
 
@@ -421,7 +422,7 @@ class ToaRetrievalTest {
     fun `an old save's unlocked chest is migrated without another fee`() {
         val f = Fixture(prices = mapOf(SHARK to 100_000))
         f.loadOldSave(SHARK to 1, CANNONBALL to 500)
-        f.player.inv[0] = InvObj(COINS, 5_000)
+        f.player.inv.set(0, InvObj(COINS, 5_000))
 
         f.login()
         f.unlockOrTakeAll()
@@ -481,7 +482,7 @@ class ToaRetrievalTest {
         f.login()
 
         f.standGrave()
-        f.grave[0] = InvObj(CANNONBALL, 500)
+        f.grave.set(0, InvObj(CANNONBALL, 500))
         ToaRetrieval.discard(f.player)
         f.login()
 
@@ -573,7 +574,7 @@ class ToaRetrievalTest {
             for (slot in into.indices) {
                 if (remaining == 0) return
                 if (into[slot] != null) continue
-                into[slot] = InvObj(obj, 1)
+                into.set(slot, InvObj(obj, 1))
                 remaining--
             }
         }
@@ -596,7 +597,7 @@ class ToaRetrievalTest {
         }
 
         fun lockedChestWithShark() {
-            chest[0] = InvObj(SHARK, 1)
+            chest.set(0, InvObj(SHARK, 1))
             player.retrievalLocked = 1
         }
 

@@ -31,6 +31,7 @@ import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 private const val COORD_VARP = "varp.gravestone_coord"
 private const val NPC_VARP = "varp.gravestone_npc"
@@ -175,17 +176,17 @@ constructor(
             val type = getInvObj(obj)
             when {
                 SupplyItems.isFoodOrPotion(type) -> {
-                    grave[slot] = null
+                    grave.set(slot, null)
                     // The pile "will despawn after one hour". UNVERIFIED: that only the owner sees
                     // it, as with their other death drops.
                     objRepo.add(Obj.fromOwner(player, coords, obj), SUPPLY_DURATION)
                 }
                 GraveResources.isResource(type) -> {
-                    grave[slot] = null
+                    grave.set(slot, null)
                     toOffice += obj
                 }
                 !type.isStackable && obj.count > MAX_UNSTACKABLE -> {
-                    grave[slot] = obj.copy(count = MAX_UNSTACKABLE)
+                    grave.set(slot, obj.copy(count = MAX_UNSTACKABLE))
                     toOffice += obj.copy(count = obj.count - MAX_UNSTACKABLE)
                 }
             }

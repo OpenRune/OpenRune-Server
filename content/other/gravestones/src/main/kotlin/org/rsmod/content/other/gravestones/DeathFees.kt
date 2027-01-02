@@ -4,6 +4,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.analytics.DeathFeeTracker
 import org.rsmod.api.inv.storage.VirtualStorage
+import org.rsmod.api.inv.storage.mutate
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.intVarp
@@ -24,7 +25,7 @@ internal object DeathCoffer : VirtualStorage {
 var Player.deathCoffer: Int
     get() = deathCofferValue
     set(value) {
-        deathCofferValue = value
+        DeathCoffer.mutate(this) { deathCofferValue = value }
     }
 
 private var Player.coinsLost by intVarp("varp.tracking_coins_lost")

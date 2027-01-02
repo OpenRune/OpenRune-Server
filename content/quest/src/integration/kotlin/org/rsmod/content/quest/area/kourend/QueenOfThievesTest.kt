@@ -19,6 +19,7 @@ import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.ui.UserInterface
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class QueenOfThievesTest {
@@ -29,15 +30,15 @@ class QueenOfThievesTest {
             player.clearAllInvs()
             player.setVarBit(STAGE, 12)
             player.setVarBit("varbit.piscquest_queen_vis", 1)
-            for (slot in player.inv.indices) player.inv[slot] = InvObj("obj.bucket_empty")
-            player.inv[0] = null
+            for (slot in player.inv.indices) player.inv.set(slot, InvObj("obj.bucket_empty"))
+            player.inv.set(0, null)
 
             talkToQueen()
             assertEquals(13, player.vars[STAGE])
             assertEquals(2000, player.inv.count(COINS))
             assertEquals(0, player.inv.count(PAGE))
 
-            player.inv[1] = null
+            player.inv.set(1, null)
             repeat(3) { talkToQueen() }
             assertEquals(2000, player.inv.count(COINS))
             assertEquals(1, player.inv.count(PAGE))

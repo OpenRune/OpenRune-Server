@@ -40,6 +40,7 @@ import org.rsmod.content.raids.toa.raid.ToaRetrievalDeathHook
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 /* Obj transaction system is not thread-safe. */
 @Execution(ExecutionMode.SAME_THREAD)
@@ -129,8 +130,8 @@ class GravestonesTest {
             deps.graves.store(player, QUIET_DEATH, DeathGrave(), List(6) { food })
             assertEquals(listOf(food.copy(count = 6)), player.grave.filterNotNull { true })
             player.fillInv()
-            player.inv[3] = null
-            player.inv[9] = null
+            player.inv.set(3, null)
+            player.inv.set(9, null)
             openGrave()
 
             repeat(2) {
@@ -144,7 +145,7 @@ class GravestonesTest {
             }
 
             for (slot in 10..13) {
-                player.inv[slot] = null
+                player.inv.set(slot, null)
             }
             player.ifButton(component(FREE_BUTTON))
             advance()
@@ -162,7 +163,7 @@ class GravestonesTest {
             deps.graves.store(player, QUIET_DEATH, DeathGrave(), List(3) { charged })
             assertEquals(listOf(charged.copy(count = 3)), player.grave.filterNotNull { true })
             player.fillInv()
-            player.inv[3] = null
+            player.inv.set(3, null)
             openGrave()
 
             player.ifButton(component(FREE_BUTTON))
@@ -172,8 +173,8 @@ class GravestonesTest {
             assertEquals(listOf(charged.copy(count = 2)), player.grave.filterNotNull { true })
             assertMessageSent(NO_SPACE)
 
-            player.inv[4] = null
-            player.inv[5] = null
+            player.inv.set(4, null)
+            player.inv.set(5, null)
             player.ifButton(component(FREE_BUTTON))
             advance()
 
@@ -234,7 +235,7 @@ class GravestonesTest {
             val fee = deps.graves.fee(player)
             assertTrue(fee > 0)
             val bank = player.invMap.getOrPut("inv.bank")
-            bank[0] = InvObj("obj.coins", fee * 3)
+            bank.set(0, InvObj("obj.coins", fee * 3))
             openGrave()
 
             player.ifButton(component(PAY_BUTTON))
@@ -253,8 +254,8 @@ class GravestonesTest {
             deps.graves.store(player, DEATH, DeathGrave(), listOf(InvObj(pricey, 1)))
             val fee = deps.graves.fee(player)
             val bank = player.invMap.getOrPut("inv.bank")
-            bank[0] = InvObj("obj.coins", fee)
-            player.inv[0] = InvObj("obj.coins", fee + 5)
+            bank.set(0, InvObj("obj.coins", fee))
+            player.inv.set(0, InvObj("obj.coins", fee + 5))
             openGrave()
 
             player.ifButton(component(PAY_BUTTON))
@@ -271,7 +272,7 @@ class GravestonesTest {
             deps.graves.store(player, DEATH, DeathGrave(), listOf(InvObj(pricey, 1)))
             val fee = deps.graves.fee(player)
             player.deathCoffer = fee + 3
-            player.inv[0] = InvObj("obj.coins", fee)
+            player.inv.set(0, InvObj("obj.coins", fee))
             openGrave()
 
             player.ifButton(component(PAY_BUTTON))
@@ -288,7 +289,7 @@ class GravestonesTest {
             deps.graves.store(player, DEATH, DeathGrave(), listOf(InvObj(pricey, 1)))
             val fee = deps.graves.fee(player)
             val bank = player.invMap.getOrPut("inv.bank")
-            bank[0] = InvObj("obj.coins", fee - 1)
+            bank.set(0, InvObj("obj.coins", fee - 1))
             openGrave()
 
             player.ifButton(component(PAY_BUTTON))
@@ -304,8 +305,8 @@ class GravestonesTest {
         runGraveTest { deps ->
             val wearable = checkNotNull(ServerCacheManager.getItem("obj.leather_boots"))
             val wornSlot = wearable.wearpos1
-            player.inv[5] = InvObj(cheap, 1)
-            player.worn[wornSlot] = InvObj(wearable, 1)
+            player.inv.set(5, InvObj(cheap, 1))
+            player.worn.set(wornSlot, InvObj(wearable, 1))
             val lost = listOf(InvObj(cheap, 1), InvObj(wearable, 1))
             deps.graves.store(player, DEATH, DeathGrave(), lost)
             player.inv.fillNulls()
@@ -327,12 +328,12 @@ class GravestonesTest {
     fun GameTestState.`kept worn objs go back on first so grave objs regain their slots`() =
         runGraveTest { deps ->
             val boots = checkNotNull(ServerCacheManager.getItem("obj.leather_boots"))
-            player.inv[0] = InvObj(cheap, 1)
-            player.worn[boots.wearpos1] = InvObj(boots, 1)
+            player.inv.set(0, InvObj(cheap, 1))
+            player.worn.set(boots.wearpos1, InvObj(boots, 1))
             deps.graves.store(player, DEATH, DeathGrave(), listOf(InvObj(cheap, 1)))
             player.inv.fillNulls()
             player.worn.fillNulls()
-            player.inv[0] = InvObj(boots, 1)
+            player.inv.set(0, InvObj(boots, 1))
             player.setVarBit("varbit.settings_gravestone_autoequip", 1)
             openGrave()
 
@@ -346,9 +347,9 @@ class GravestonesTest {
     @Test
     fun GameTestState.`death drops send the lost objs to the grave, not the floor`() =
         runGraveTest { deps ->
-            player.inv[0] = InvObj(pricey, 1)
-            player.inv[1] = InvObj(cheap, 1)
-            player.inv[2] = InvObj(stack, 9)
+            player.inv.set(0, InvObj(pricey, 1))
+            player.inv.set(1, InvObj(cheap, 1))
+            player.inv.set(2, InvObj(stack, 9))
             val handling =
                 PlayerDeathHandling(
                     keepCount = 1,
@@ -379,9 +380,9 @@ class GravestonesTest {
             val staff = InvObj("obj.dramen_staff")
             val wornSlot = getInvObj(staff).wearpos1
             for (slot in player.inv.indices) {
-                player.inv[slot] = bond
+                player.inv.set(slot, bond)
             }
-            player.worn[wornSlot] = staff
+            player.worn.set(wornSlot, staff)
             val context = deathContext(inInstance = false)
             val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context))
 
@@ -401,9 +402,9 @@ class GravestonesTest {
             val staff = InvObj("obj.dramen_staff")
             val wornSlot = getInvObj(staff).wearpos1
             for (slot in player.inv.indices) {
-                player.inv[slot] = InvObj(staff)
+                player.inv.set(slot, InvObj(staff))
             }
-            player.worn[wornSlot] = staff
+            player.worn.set(wornSlot, staff)
             val context = deathContext(inInstance = true)
             val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context))
 
@@ -422,9 +423,9 @@ class GravestonesTest {
         runGraveTest { deps ->
             val staff = InvObj("obj.dramen_staff")
             for (slot in 1 until player.inv.size) {
-                player.inv[slot] = InvObj(staff)
+                player.inv.set(slot, InvObj(staff))
             }
-            player.worn[getInvObj(staff).wearpos1] = staff
+            player.worn.set(getInvObj(staff).wearpos1, staff)
             val context = deathContext(inInstance = true)
             val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context))
 
@@ -444,11 +445,11 @@ class GravestonesTest {
             val amulet = InvObj("obj.amulet_of_ghostspeak")
             val boots = InvObj("obj.leather_boots")
             for (slot in 1 until player.inv.size) {
-                player.inv[slot] = InvObj(staff)
+                player.inv.set(slot, InvObj(staff))
             }
-            player.worn[getInvObj(staff).wearpos1] = staff
-            player.worn[getInvObj(amulet).wearpos1] = amulet
-            player.worn[getInvObj(boots).wearpos1] = boots
+            player.worn.set(getInvObj(staff).wearpos1, staff)
+            player.worn.set(getInvObj(amulet).wearpos1, amulet)
+            player.worn.set(getInvObj(boots).wearpos1, boots)
             val context = deathContext(inInstance = true)
             val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context)).copy(keepCount = 0)
 
@@ -563,9 +564,9 @@ class GravestonesTest {
     @Test
     fun GameTestState.`a Wilderness PvM death deletes food instead of keeping it`() =
         runGraveTest { deps ->
-            player.inv[0] = InvObj(pricey, 1)
-            player.inv[1] = InvObj(cheap, 1)
-            player.inv[2] = InvObj(food, 1)
+            player.inv.set(0, InvObj(pricey, 1))
+            player.inv.set(1, InvObj(cheap, 1))
+            player.inv.set(2, InvObj(food, 1))
             val handling =
                 PlayerDeathHandling(
                     keepCount = 1,
@@ -668,7 +669,7 @@ class GravestonesTest {
                 )
             val objs = carried.flatMap { (obj, count) -> List(count) { InvObj(obj, 1) } }
             for ((slot, obj) in objs.withIndex()) {
-                player.inv[slot] = obj
+                player.inv.set(slot, obj)
             }
             val totals = {
                 val floor = deps.objs.findAll(DEATH).toList()
@@ -747,9 +748,9 @@ class GravestonesTest {
     /** Dies with a pricey obj, a cheap obj and a food; returns what the inv and grave hold. */
     private fun GameTestScope.standardDeath(deps: Deps, supplyPilesDisabled: Boolean): List<InvObj> {
         player.setVarBit("varbit.gravestone_supplypiles_disabled", if (supplyPilesDisabled) 1 else 0)
-        player.inv[0] = InvObj(pricey, 1)
-        player.inv[1] = InvObj(cheap, 1)
-        player.inv[2] = InvObj(food, 1)
+        player.inv.set(0, InvObj(pricey, 1))
+        player.inv.set(1, InvObj(cheap, 1))
+        player.inv.set(2, InvObj(food, 1))
         val context = deathContext(inInstance = false)
         val handling = checkNotNull(StandardPvmDeathHook().handleDeath(context)).copy(keepCount = 1)
         val result = deps.drops.selectDrops(player, context, handling)

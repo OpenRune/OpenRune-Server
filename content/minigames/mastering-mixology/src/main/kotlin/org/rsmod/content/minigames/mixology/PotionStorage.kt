@@ -8,6 +8,9 @@ import dev.openrune.types.enums.EnumTypeMap
 import dev.openrune.types.varp.VarpServerType
 import org.rsmod.api.enums.NamedEnums
 import org.rsmod.api.enums.PotionstoreEnums
+import org.rsmod.api.inv.storage.VirtualStorage
+import org.rsmod.api.inv.storage.VirtualStorageTracking
+import org.rsmod.api.inv.storage.mutate
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
@@ -39,8 +42,36 @@ internal enum class WithdrawResult {
     NoSpace,
 }
 
-internal class PotionStore(val potions: List<PotionStoreEntry>) {
+internal class PotionStore(val potions: List<PotionStoreEntry>) : VirtualStorage {
     val vial: Int = VIAL.asRSCM(RSCMType.OBJ)
+
+    override val storeName: String = "potion_store"
+
+    override fun snapshot(player: Player): Map<Int, Int> {
+        val totals = LinkedHashMap<Int, Int>()
+        val vials = player.storedVials()
+        if (vials > 0) {
+            totals[vial] = vials
+        }
+        for (potion in potions) {
+            val doses = player.storedDoses(potion)
+            if (doses <= 0) {
+                continue
+            }
+            val size = player.vialSize(potion)
+            val full = doses / size
+            val remainder = doses % size
+            if (full > 0) {
+                val obj = potion.obj(size)
+                totals[obj] = (totals[obj] ?: 0) + full
+            }
+            if (remainder > 0) {
+                val obj = potion.obj(remainder)
+                totals[obj] = (totals[obj] ?: 0) + 1
+            }
+        }
+        return totals
+    }
 
     private val byObj: Map<Int, Pair<PotionStoreEntry, Int>> =
         buildMap {
@@ -98,7 +129,7 @@ internal class PotionStore(val potions: List<PotionStoreEntry>) {
                         byDose = byDose,
                     )
                 }
-            return PotionStore(potions)
+            return PotionStore(potions).also(VirtualStorageTracking::register)
         }
 
         private fun <T : Any> EnumTypeMap<Int, T>.ordered(): List<T> =
@@ -145,20 +176,26 @@ internal fun Player.storePotion(
     if (uncerted.id == store.vial) {
         val amount = minOf(count, held, Int.MAX_VALUE - vials)
         if (amount <= 0 || !deleteObj(from, obj.id, amount, lockedSlots)) return false
-        setVials(vials + amount)
+        store.mutate(this) { setVials(vials + amount) }
         return true
     }
     val (potion, dose) = store.find(uncerted.id) ?: return false
     val doses = storedDoses(potion)
     val amount = minOf(count, held, (Int.MAX_VALUE - doses) / dose, Int.MAX_VALUE - vials)
     if (amount <= 0 || !deleteObj(from, obj.id, amount, lockedSlots)) return false
-    if (doses == 0) setVialSize(potion, dose)
-    VarPlayerIntMapSetter.set(this, potion.doses, doses + dose * amount)
-    setVials(vials + amount)
+    store.mutate(this) {
+        if (doses == 0) setVialSize(potion, dose)
+        VarPlayerIntMapSetter.set(this, potion.doses, doses + dose * amount)
+        setVials(vials + amount)
+    }
     return true
 }
 
-internal fun Player.withdrawPotion(potion: PotionStoreEntry, requested: Int): WithdrawResult {
+internal fun Player.withdrawPotion(
+    store: PotionStore,
+    potion: PotionStoreEntry,
+    requested: Int,
+): WithdrawResult {
     val doses = storedDoses(potion)
     if (doses <= 0 || requested <= 0) return WithdrawResult.NothingStored
     val vials = storedVials()
@@ -182,8 +219,10 @@ internal fun Player.withdrawPotion(potion: PotionStoreEntry, requested: Int): Wi
         }
     if (!result.success) return WithdrawResult.NoSpace
 
-    VarPlayerIntMapSetter.set(this, potion.doses, doses - fullCount * size - partial)
-    setVials(vials - count)
+    store.mutate(this) {
+        VarPlayerIntMapSetter.set(this, potion.doses, doses - fullCount * size - partial)
+        setVials(vials - count)
+    }
     val limitedBySpace = count == space && count < minOf(requested, available, vials)
     return if (limitedBySpace) WithdrawResult.PartlyWithdrawn else WithdrawResult.Withdrawn
 }

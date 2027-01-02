@@ -60,6 +60,7 @@ import org.rsmod.game.proj.ProjAnim
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Singleton
 class AerialFishingScript
@@ -158,9 +159,9 @@ constructor(
     private fun Player.wearGlove(glove: String?) {
         for (slot in worn.indices) {
             val held = worn[slot]
-            if (held.isType(BIRD_GLOVE) || held.isType(EMPTY_GLOVE)) worn[slot] = null
+            if (held.isType(BIRD_GLOVE) || held.isType(EMPTY_GLOVE)) worn.set(slot, null)
         }
-        if (glove != null) worn[Wearpos.RightHand.slot] = InvObj(glove)
+        if (glove != null) worn.set(Wearpos.RightHand.slot, InvObj(glove))
         rebuildAppearance()
     }
 

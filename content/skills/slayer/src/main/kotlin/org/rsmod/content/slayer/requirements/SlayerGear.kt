@@ -26,7 +26,7 @@ internal object SlayerGear {
                 }
         }
 
-    fun isProtected(worn: Array<InvObj?>, gear: SlayerGearRow): Boolean =
+    fun isProtected(worn: Iterable<InvObj?>, gear: SlayerGearRow): Boolean =
         worn.any { obj ->
             val type = getOrNull(obj) ?: return@any false
             type.id == gear.item?.id || (gear.group != null && type.contentGroup == gear.group)

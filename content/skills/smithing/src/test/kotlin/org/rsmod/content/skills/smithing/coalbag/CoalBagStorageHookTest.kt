@@ -25,6 +25,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.objtx.TransactionResult
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Isolated
 class CoalBagStorageHookTest {
@@ -51,7 +52,7 @@ class CoalBagStorageHookTest {
         assertEquals(0, player.inv.physicalCount(COAL))
         assertEquals(4, CoalBag.storedAmount(player))
 
-        player.inv[1] = InvObj(COAL)
+        player.inv.set(1, InvObj(COAL))
         assertEquals(TransactionResult.Ok(2, 2), player.invDel(player.inv, COAL, 2).single())
         assertEquals(0, player.inv.physicalCount(COAL))
         assertEquals(3, CoalBag.storedAmount(player))
@@ -60,7 +61,7 @@ class CoalBagStorageHookTest {
     @Test
     fun `discarding a deferred delete leaves loose and bagged coal untouched`() {
         val player = playerWithBag("obj.coal_bag")
-        player.inv[1] = InvObj(COAL)
+        player.inv.set(1, InvObj(COAL))
 
         val result = player.invDel(player.inv, COAL, 2, autoCommit = false)
 
@@ -72,7 +73,7 @@ class CoalBagStorageHookTest {
     @Test
     fun `only the first of two prepared deletes can spend the same loose coal`() {
         val player = playerWithBag("obj.coal_bag")
-        player.inv[1] = InvObj(COAL)
+        player.inv.set(1, InvObj(COAL))
 
         val first = player.invDel(player.inv, COAL, 2, autoCommit = false)
         val second = player.invDel(player.inv, COAL, 2, autoCommit = false)
@@ -96,7 +97,7 @@ class CoalBagStorageHookTest {
     @Test
     fun `a slot delete cannot cover a shortfall with bagged coal`() {
         val player = playerWithBag("obj.coal_bag")
-        player.inv[1] = InvObj(COAL)
+        player.inv.set(1, InvObj(COAL))
 
         assertTrue(player.invDel(player.inv, COAL, 2, slot = 1).failure)
         assertEquals(1, player.inv.physicalCount(COAL))
@@ -106,7 +107,7 @@ class CoalBagStorageHookTest {
     @Test
     fun `a shortfall preserves strict inputs and reports all non-strict removals`() {
         val player = playerWithBag("obj.coal_bag")
-        player.inv[1] = InvObj(COAL)
+        player.inv.set(1, InvObj(COAL))
 
         assertTrue(player.invDel(player.inv, COAL, 5).failure)
         assertEquals(1, player.inv.physicalCount(COAL))
@@ -136,8 +137,8 @@ class CoalBagStorageHookTest {
         assertEquals(1, bank.physicalCount(COAL))
         assertEquals(3, CoalBag.storedAmount(player))
 
-        bank[1] = player.inv[0]
-        player.inv[0] = null
+        bank.set(1, player.inv[0])
+        player.inv.set(0, null)
         assertEquals(0, player.inv.count(COAL))
         assertTrue(player.invDel(player.inv, COAL).failure)
         assertEquals(3, CoalBag.storedAmount(player))
@@ -146,9 +147,9 @@ class CoalBagStorageHookTest {
     @Test
     fun `a failed product leaves loose and stored coal untouched`() {
         val player = playerWithBag("obj.coal_bag")
-        player.inv[1] = InvObj(COAL)
+        player.inv.set(1, InvObj(COAL))
         val output = player.inventory("inv.worn")
-        for (slot in output.indices) output[slot] = InvObj(COAL)
+        for (slot in output.indices) output.set(slot, InvObj(COAL))
         val coal = COAL.asRSCM()
         val steelBar = "obj.steel_bar".asRSCM()
         val cost = listOf(InvCost(coal, 2, COAL))
@@ -166,7 +167,7 @@ class CoalBagStorageHookTest {
     private fun playerWithBag(bag: String): Player = Player().apply {
         inv = inventory("inv.inv")
         worn = inventory("inv.worn")
-        inv[0] = InvObj(bag)
+        inv.set(0, InvObj(bag))
         CoalBag.addStored(this, 3)
     }
 

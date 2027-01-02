@@ -78,6 +78,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.loc.LocLayerConstants
+import org.rsmod.api.invtx.set
 
 private var Player.flapEmote by boolVarBit("varbit.sos_emote_flap")
 private var Player.slapHeadEmote by boolVarBit("varbit.sos_emote_doh")
@@ -403,7 +404,7 @@ class StrongholdInteractionTest {
     @Test
     fun `the notes open as a book on the chapter list`() {
         val f = Fixture(CoordGrid(1860, 5239, 0))
-        f.player.inv[0] = InvObj("obj.sos_stronghold_book", 1)
+        f.player.inv.set(0, InvObj("obj.sos_stronghold_book", 1))
         f.startHeld("obj.sos_stronghold_book")
         assertTrue(f.player.ui.containsModal("interface.indexed_book"))
         val output = f.output()
@@ -417,7 +418,7 @@ class StrongholdInteractionTest {
     @Test
     fun `the notes turn pages and jump to chapters`() {
         val f = Fixture(CoordGrid(1860, 5239, 0))
-        f.player.inv[0] = InvObj("obj.sos_stronghold_book", 1)
+        f.player.inv.set(0, InvObj("obj.sos_stronghold_book", 1))
         f.startHeld("obj.sos_stronghold_book")
         f.press(StrongholdNotesBook.PageRight)
         assertTrue(f.output().contains("wring a word from him about"))
@@ -430,7 +431,7 @@ class StrongholdInteractionTest {
     @Test
     fun `the chapter index only shows on the first page`() {
         val f = Fixture(CoordGrid(1860, 5239, 0))
-        f.player.inv[0] = InvObj("obj.sos_stronghold_book", 1)
+        f.player.inv.set(0, InvObj("obj.sos_stronghold_book", 1))
         f.startHeld("obj.sos_stronghold_book")
         assertEquals("Description", f.lastText(StrongholdNotesBook.chapterLink(3)))
         assertFalse(f.lastHide(StrongholdNotesBook.chapterLink(3)))
@@ -448,7 +449,7 @@ class StrongholdInteractionTest {
     @Test
     fun `every spread replaces all of the previous spread`() {
         val f = Fixture(CoordGrid(1860, 5239, 0))
-        f.player.inv[0] = InvObj("obj.sos_stronghold_book", 1)
+        f.player.inv.set(0, InvObj("obj.sos_stronghold_book", 1))
         f.startHeld("obj.sos_stronghold_book")
         f.assertSpread(0)
         val last = StrongholdNotesBook.lastSpread

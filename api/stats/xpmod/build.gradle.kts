@@ -8,4 +8,5 @@ dependencies {
     implementation(projects.api.config)
     implementation(projects.engine.game)
     implementation(projects.engine.module)
+    integrationImplementation(projects.api.invtx)
 }

@@ -12,6 +12,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.stat.PlayerSkillXPTable
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class ShootingStarProgressTest {
@@ -104,7 +105,7 @@ class ShootingStarProgressTest {
             assertEquals(0, player.inv.count("obj.star_dust"))
             assertEquals(startingXp, player.statMap.getFineXP("stat.mining"))
 
-            player.inv[1] = InvObj("obj.star_dust", 10)
+            player.inv.set(1, InvObj("obj.star_dust", 10))
             player.opLoc1(loc)
             advanceUntil({ player.inv.count("obj.star_dust") > 10 }, timeoutTicks = 50)
             assertEquals(InvObj("obj.star_dust", 12), player.inv[1])
@@ -113,7 +114,7 @@ class ShootingStarProgressTest {
 
             val earnedXp = player.statMap.getFineXP("stat.mining")
             assertTrue(earnedXp > startingXp)
-            player.inv[1] = InvObj("obj.star_dust", Int.MAX_VALUE - 1)
+            player.inv.set(1, InvObj("obj.star_dust", Int.MAX_VALUE - 1))
             advanceUntil(
                 { fullMessage in client.mapOf(MessageGame::message) },
                 timeoutTicks = 50,
@@ -126,7 +127,7 @@ class ShootingStarProgressTest {
         miner.setBaseLevel("stat.mining", 99)
         miner.setCurrentLevel("stat.mining", 99)
         miner.statMap.setFineXP("stat.mining", PlayerSkillXPTable.getFineXPFromLevel(99))
-        miner.inv[0] = InvObj("obj.bronze_pickaxe", 1)
+        miner.inv.set(0, InvObj("obj.bronze_pickaxe", 1))
     }
 
     private fun GameTestScope.landDiscoveredStar(stars: ShootingStarManager): BoundLocInfo {

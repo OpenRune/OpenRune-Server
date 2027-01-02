@@ -26,6 +26,7 @@ import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
 import org.rsmod.game.map.Direction
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 class HetPuzzleEncounter(
     raid: ToaRaid,
@@ -299,6 +300,6 @@ private val MIRROR_ID: Int by lazy { HetObjs.MIRROR.asRSCM(RSCMType.OBJ) }
 
 internal fun Player.removeMirrors() {
     for (slot in inv.indices) {
-        if (inv[slot]?.id == MIRROR_ID) inv[slot] = null
+        if (inv[slot]?.id == MIRROR_ID) inv.set(slot, null)
     }
 }

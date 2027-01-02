@@ -11,6 +11,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -35,7 +36,7 @@ class RefinerTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `refining swaps one herb for its paste and pays xp once`() {
         val player = newPlayer()
-        player.inv[0] = InvObj(GUAM, 1)
+        player.inv.set(0, InvObj(GUAM, 1))
         assertEquals(RefineResult.Refined, player.refineOne(recipes))
         assertEquals(0, player.herbs())
         assertEquals(amountOf(GUAM), player.paste())
@@ -48,7 +49,7 @@ class RefinerTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `an unfinished herb potion refines to the same paste as its herb and keeps no vial`() {
         val player = newPlayer()
-        player.inv[0] = InvObj(GUAM_UNF, 1)
+        player.inv.set(0, InvObj(GUAM_UNF, 1))
         assertEquals(RefineResult.Refined, player.refineOne(recipes))
         assertEquals(amountOf(GUAM), player.paste())
         assertEquals(1, player.inv.occupiedSpace())
@@ -59,15 +60,15 @@ class RefinerTransactionTest : MixologyTransactionTestBase() {
         val player = newPlayer()
         val pasteType = recipes.getValue(GUAM.asRSCM(RSCMType.OBJ)).pasteObj
         val pasteName = MixologyPastes.ALL.first { it.obj.asRSCM(RSCMType.OBJ) == pasteType }.obj
-        player.inv[0] = InvObj(pasteName, Int.MAX_VALUE)
-        player.inv[1] = InvObj(GUAM, 1)
+        player.inv.set(0, InvObj(pasteName, Int.MAX_VALUE))
+        player.inv.set(1, InvObj(GUAM, 1))
         repeat(2) {
             assertEquals(RefineResult.NoSpace, player.refineOne(recipes))
             assertEquals(1, player.inv.count(GUAM))
             assertEquals(Int.MAX_VALUE, player.inv.count(pasteName))
             assertEquals(0, player.xp())
         }
-        player.inv[0] = InvObj(pasteName, Int.MAX_VALUE - amountOf(GUAM))
+        player.inv.set(0, InvObj(pasteName, Int.MAX_VALUE - amountOf(GUAM)))
         assertEquals(RefineResult.Refined, player.refineOne(recipes))
         assertEquals(Int.MAX_VALUE, player.inv.count(pasteName))
         assertEquals(0, player.inv.count(GUAM))
@@ -77,7 +78,7 @@ class RefinerTransactionTest : MixologyTransactionTestBase() {
     fun `a full inventory refines only into the slot the herb frees`() {
         val player = newPlayer()
         player.fillWith(DAGGER, from = 1)
-        player.inv[0] = InvObj(GUAM, 1)
+        player.inv.set(0, InvObj(GUAM, 1))
         assertEquals(RefineResult.Refined, player.refineOne(recipes))
         assertEquals(27, player.inv.count(DAGGER))
         assertEquals(amountOf(GUAM), player.paste())
@@ -87,9 +88,9 @@ class RefinerTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `every herb is accounted for across a long refine`() {
         val player = newPlayer()
-        player.inv[0] = InvObj(GUAM, 1)
-        player.inv[1] = InvObj(GUAM, 1)
-        player.inv[2] = InvObj(GUAM_UNF, 1)
+        player.inv.set(0, InvObj(GUAM, 1))
+        player.inv.set(1, InvObj(GUAM, 1))
+        player.inv.set(2, InvObj(GUAM_UNF, 1))
         var refined = 0
         while (player.refineOne(recipes) == RefineResult.Refined) {
             refined++
@@ -105,7 +106,7 @@ class RefinerTransactionTest : MixologyTransactionTestBase() {
         val player = newPlayer()
         val mox = MixologyPastes.MOX
         player.setMixologyVar(mox.availableVarbit, 2_990)
-        player.inv[0] = InvObj(mox.obj, 100)
+        player.inv.set(0, InvObj(mox.obj, 100))
         val result = player.depositPaste()
         assertTrue(result is DepositResult.Deposited)
         assertEquals(Refining.HOPPER_CAPACITY, player.hopper(mox))
@@ -118,7 +119,7 @@ class RefinerTransactionTest : MixologyTransactionTestBase() {
         val player = newPlayer()
         val aga = MixologyPastes.AGA
         player.setMixologyVar(aga.availableVarbit, Refining.HOPPER_CAPACITY)
-        player.inv[0] = InvObj(aga.obj, 400)
+        player.inv.set(0, InvObj(aga.obj, 400))
         repeat(2) {
             assertEquals(DepositResult.Full, player.depositPaste())
             assertEquals(Refining.HOPPER_CAPACITY, player.hopper(aga))
@@ -130,7 +131,7 @@ class RefinerTransactionTest : MixologyTransactionTestBase() {
     fun `a second deposit with nothing left is refused`() {
         val player = newPlayer()
         val lye = MixologyPastes.LYE
-        player.inv[0] = InvObj(lye.obj, 250)
+        player.inv.set(0, InvObj(lye.obj, 250))
         assertTrue(player.depositPaste() is DepositResult.Deposited)
         assertEquals(250, player.hopper(lye))
         assertEquals(DepositResult.NoPaste, player.depositPaste())
@@ -142,8 +143,8 @@ class RefinerTransactionTest : MixologyTransactionTestBase() {
     fun `a capped paste is skipped while the others still go in`() {
         val player = newPlayer()
         player.setMixologyVar(MixologyPastes.MOX.availableVarbit, Refining.HOPPER_CAPACITY)
-        player.inv[0] = InvObj(MixologyPastes.MOX.obj, 50)
-        player.inv[1] = InvObj(MixologyPastes.AGA.obj, 60)
+        player.inv.set(0, InvObj(MixologyPastes.MOX.obj, 50))
+        player.inv.set(1, InvObj(MixologyPastes.AGA.obj, 60))
         val result = player.depositPaste() as DepositResult.Deposited
         assertEquals(listOf(0, 60, 0), result.amounts)
         assertEquals(50, player.inv.count(MixologyPastes.MOX.obj))
@@ -154,7 +155,7 @@ class RefinerTransactionTest : MixologyTransactionTestBase() {
     @Test
     fun `refined paste deposited later is conserved between inventory and hopper`() {
         val player = newPlayer()
-        repeat(5) { player.inv[it] = InvObj(GUAM, 1) }
+        repeat(5) { player.inv.set(it, InvObj(GUAM, 1))}
         while (player.refineOne(recipes) == RefineResult.Refined) {
             continue
         }

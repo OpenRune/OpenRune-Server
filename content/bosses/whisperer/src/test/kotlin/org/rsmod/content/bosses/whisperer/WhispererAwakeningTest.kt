@@ -34,6 +34,7 @@ import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @ResourceLock("ServerCacheManager")
 class WhispererAwakeningTest {
@@ -59,8 +60,8 @@ class WhispererAwakeningTest {
                 processedMapClock = 100
                 inv = Inventory.create("inv.inv")
                 worn = Inventory.create("inv.worn")
-                inv[0] = InvObj(ORB, 1)
-                inv[1] = InvObj(ORB, 1)
+                inv.set(0, InvObj(ORB, 1))
+                inv.set(1, InvObj(ORB, 1))
             }
         val figure =
             Npc(ServerCacheManager.getNpc("npc.whisperer_spawn")!!, START.translate(-1, -3)).apply {
@@ -120,8 +121,8 @@ class WhispererAwakeningTest {
             val asked = coroutine.isAwaiting(ResumePauseButtonInput::class)
             assertEquals(disturb.answer != null, asked)
             if (disturb == Disturb.OrbsGoneDuringPrompt) {
-                player.inv[0] = null
-                player.inv[1] = null
+                player.inv.set(0, null)
+                player.inv.set(1, null)
             }
             val orbs = player.inv.count(ORB)
             disturb.answer?.let { answer ->

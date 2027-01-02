@@ -23,6 +23,7 @@ import org.rsmod.content.interfaces.bank.openBank
 import org.rsmod.content.interfaces.bank.scripts.BankInvScript
 import org.rsmod.content.interfaces.bank.scripts.BankOpenScript
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -52,7 +53,7 @@ class BankEquipmentTest {
         shieldSwapsKnife(Layout.Worn)
 
     private fun GameTestState.knifeIntoOffhand(layout: Layout) = bankTest {
-        player.inv[2] = InvObj(id(KNIFE), 1)
+        player.inv.set(2, InvObj(id(KNIFE), 1))
         extraOp(layout, 2)
         advance()
 
@@ -62,8 +63,8 @@ class BankEquipmentTest {
     }
 
     private fun GameTestState.shieldDisplaced(layout: Layout) = bankTest {
-        player.inv[7] = InvObj(id(KNIFE), 1)
-        player.worn[offhand] = InvObj(id(SHIELD), 1)
+        player.inv.set(7, InvObj(id(KNIFE), 1))
+        player.worn.set(offhand, InvObj(id(SHIELD), 1))
         extraOp(layout, 7)
         advance()
 
@@ -73,8 +74,8 @@ class BankEquipmentTest {
     }
 
     private fun GameTestState.shieldSwapsKnife(layout: Layout) = bankTest {
-        player.inv[4] = InvObj(id(SHIELD), 1)
-        player.worn[offhand] = InvObj(id(KNIFE), 1)
+        player.inv.set(4, InvObj(id(SHIELD), 1))
+        player.worn.set(offhand, InvObj(id(KNIFE), 1))
         extraOp(layout, 4)
         advance()
 
@@ -96,7 +97,7 @@ class BankEquipmentTest {
 
     private fun GameTestScope.fillWithSpades() {
         for (slot in 0 until player.inv.size) {
-            player.inv[slot] = InvObj(id(SPADE), 1)
+            player.inv.set(slot, InvObj(id(SPADE), 1))
         }
     }
 

@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.inv.storage.VirtualStorage
 import org.rsmod.api.inv.storage.VirtualStorageTracking
+import org.rsmod.api.inv.storage.mutate
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.table.ItemContainersRow
 import org.rsmod.game.entity.Player
@@ -39,21 +40,23 @@ data class ItemContainer(
     fun freeSpace(player: Player, slot: Slot): Int =
         (capacity - stored(player, slot)).coerceAtLeast(0)
 
-    fun add(player: Player, slot: Slot, amount: Int): Int {
-        val added = minOf(amount, freeSpace(player, slot)).coerceAtLeast(0)
-        if (added > 0) {
-            VarPlayerIntMapSetter.set(player, slot.varbit, stored(player, slot) + added)
+    fun add(player: Player, slot: Slot, amount: Int): Int =
+        mutate(player) {
+            val added = minOf(amount, freeSpace(player, slot)).coerceAtLeast(0)
+            if (added > 0) {
+                VarPlayerIntMapSetter.set(player, slot.varbit, stored(player, slot) + added)
+            }
+            added
         }
-        return added
-    }
 
-    fun remove(player: Player, slot: Slot, amount: Int): Int {
-        val removed = minOf(amount, stored(player, slot)).coerceAtLeast(0)
-        if (removed > 0) {
-            VarPlayerIntMapSetter.set(player, slot.varbit, stored(player, slot) - removed)
+    fun remove(player: Player, slot: Slot, amount: Int): Int =
+        mutate(player) {
+            val removed = minOf(amount, stored(player, slot)).coerceAtLeast(0)
+            if (removed > 0) {
+                VarPlayerIntMapSetter.set(player, slot.varbit, stored(player, slot) - removed)
+            }
+            removed
         }
-        return removed
-    }
 
     fun storeName(): String =
         when (closed) {

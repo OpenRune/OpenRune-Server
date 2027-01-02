@@ -16,6 +16,7 @@ import org.rsmod.content.skills.smithing.util.SmithingUtils
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -37,7 +38,7 @@ class SmithingSmeltXpTest {
     @Test
     fun `goldsmith gauntlets give the fractional alternate xp`() {
         val player = player()
-        player.worn[9] = InvObj("obj.gauntlets_of_goldsmithing", 1)
+        player.worn.set(9, InvObj("obj.gauntlets_of_goldsmithing", 1))
         repeat(5) { player.smelt("obj.gold_bar") }
         assertEquals(2_810, player.statMap.getFineXP("stat.smithing"))
     }
@@ -45,13 +46,13 @@ class SmithingSmeltXpTest {
     @Test
     fun `iced smiths gloves do not replace a catalyst`() {
         val player = player()
-        player.worn[9] = InvObj("obj.smithing_uniform_gloves_ice", 1)
+        player.worn.set(9, InvObj("obj.smithing_uniform_gloves_ice", 1))
         val bar = SmithingBarsRow.all().single { it.output.internalName == "obj.mithril_bar" }
 
         assertEquals(4, SmithingBonuses.effectiveCoalAmount(player.inv, bar))
         assertEquals(30.0, SmithingSmeltXp.resolve(player, player.inv, bar, false, XpModifiers(emptySet())))
 
-        player.inv[0] = InvObj("obj.smithing_catalyst", 1)
+        player.inv.set(0, InvObj("obj.smithing_catalyst", 1))
         assertEquals(2, SmithingBonuses.effectiveCoalAmount(player.inv, bar))
         assertEquals(60.0, SmithingSmeltXp.resolve(player, player.inv, bar, false, XpModifiers(emptySet())))
         assertTrue(SmithingBonuses.shouldConsumeSmithingCatalyst(player.inv, bar, true))
@@ -60,10 +61,10 @@ class SmithingSmeltXpTest {
     @Test
     fun `full uniform with iced gloves always speeds up anvil smithing`() {
         val player = player()
-        player.worn[4] = InvObj("obj.smithing_uniform_torso", 1)
-        player.worn[7] = InvObj("obj.smithing_uniform_legs", 1)
-        player.worn[9] = InvObj("obj.smithing_uniform_gloves_ice", 1)
-        player.worn[10] = InvObj("obj.smithing_uniform_boots", 1)
+        player.worn.set(4, InvObj("obj.smithing_uniform_torso", 1))
+        player.worn.set(7, InvObj("obj.smithing_uniform_legs", 1))
+        player.worn.set(9, InvObj("obj.smithing_uniform_gloves_ice", 1))
+        player.worn.set(10, InvObj("obj.smithing_uniform_boots", 1))
 
         assertEquals(4, SmithingUtils.anvilActionDelay(player))
     }

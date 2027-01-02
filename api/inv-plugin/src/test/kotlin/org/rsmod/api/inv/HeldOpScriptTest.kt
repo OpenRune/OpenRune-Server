@@ -24,6 +24,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.game.ui.Component
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 class HeldOpScriptTest {
     private val events = EventBus()
@@ -39,7 +40,7 @@ class HeldOpScriptTest {
         with(HeldOpScript(events, interactions, launcher)) {
             ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
         }
-        inventory[8] = replacement
+        inventory.set(8, replacement)
         inventory.clearModifiedSlots()
     }
 
@@ -66,7 +67,7 @@ class HeldOpScriptTest {
 
     @Test
     fun `drag to a destination that is no longer empty resends both slots without swapping`() {
-        inventory[12] = InvObj(original)
+        inventory.set(12, InvObj(original))
         inventory.clearModifiedSlots()
         drag(null, 12, replacement.id)
         assertRejectedDrag(8, 12)
@@ -75,8 +76,8 @@ class HeldOpScriptTest {
 
     @Test
     fun `drag from an empty source cannot move the destination item`() {
-        inventory[8] = null
-        inventory[12] = replacement
+        inventory.set(8, null)
+        inventory.set(12, replacement)
         inventory.clearModifiedSlots()
 
         drag(replacement.id, 12, null)

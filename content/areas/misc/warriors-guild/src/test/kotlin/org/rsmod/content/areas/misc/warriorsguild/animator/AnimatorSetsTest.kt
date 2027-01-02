@@ -14,6 +14,7 @@ import org.rsmod.content.areas.misc.warriorsguild.GuildTestFixture.player
 import org.rsmod.content.areas.misc.warriorsguild.lostArmour
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -21,7 +22,7 @@ class AnimatorSetsTest {
     @Test
     fun `taking a set removes exactly one of each piece and holds it`() {
         val player = player().withBlackSet()
-        player.inv[3] = InvObj("obj.black_platebody", 1)
+        player.inv.set(3, InvObj("obj.black_platebody", 1))
         val set = AnimatorSets.take(player)
         assertEquals(BLACK, set?.index)
         assertEquals(BLACK, player.lostArmour)
@@ -33,8 +34,8 @@ class AnimatorSetsTest {
     @Test
     fun `an incomplete set is not taken`() {
         val player = player()
-        player.inv[0] = InvObj("obj.black_full_helm", 1)
-        player.inv[1] = InvObj("obj.black_platebody", 1)
+        player.inv.set(0, InvObj("obj.black_full_helm", 1))
+        player.inv.set(1, InvObj("obj.black_platebody", 1))
         assertNull(AnimatorSets.take(player))
         assertEquals(0, player.lostArmour)
         assertEquals(1, player.inv.count("obj.black_full_helm"))
@@ -53,8 +54,8 @@ class AnimatorSetsTest {
     fun `returning with too little space keeps the hold and adds nothing`() {
         val player = player()
         player.fillInv()
-        player.inv[0] = null
-        player.inv[1] = null
+        player.inv.set(0, null)
+        player.inv.set(1, null)
         player.lostArmour = BLACK
         assertEquals(AnimatorSets.Return.NoSpace, AnimatorSets.returnHeld(player))
         assertEquals(BLACK, player.lostArmour)
@@ -82,9 +83,9 @@ class AnimatorSetsTest {
     }
 
     private fun Player.withBlackSet(): Player = apply {
-        inv[0] = InvObj("obj.black_full_helm", 1)
-        inv[1] = InvObj("obj.black_platebody", 1)
-        inv[2] = InvObj("obj.black_platelegs", 1)
+        inv.set(0, InvObj("obj.black_full_helm", 1))
+        inv.set(1, InvObj("obj.black_platebody", 1))
+        inv.set(2, InvObj("obj.black_platelegs", 1))
     }
 
     private fun Player.armourCount(): Int =

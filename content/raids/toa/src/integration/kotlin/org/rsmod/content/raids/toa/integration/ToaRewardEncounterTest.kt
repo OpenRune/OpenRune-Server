@@ -38,6 +38,7 @@ import org.rsmod.content.raids.toa.raid.loot.ToaTertiaries
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -129,8 +130,8 @@ class ToaRewardEncounterTest {
                     .toSet()
 
             player.clearInv()
-            player.inv[0] = InvObj(JEWELS[0], 1)
-            player.inv[1] = InvObj("obj.keris_partisan_sun", 1)
+            player.inv.set(0, InvObj(JEWELS[0], 1))
+            player.inv.set(1, InvObj("obj.keris_partisan_sun", 1))
             val missing = setOf("obj.eye_of_the_corruptor", "obj.jewel_of_amascut")
             assertEquals(missing + THREAD, replacements())
 

@@ -24,6 +24,7 @@ import org.rsmod.content.skills.shootingstars.ShootingStarManager
 import org.rsmod.game.area.AreaIndex
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class StarTeleportScriptTest {
@@ -151,7 +152,7 @@ class StarTeleportScriptTest {
 
     private fun GameTestScope.start(at: CoordGrid) {
         player.clearInv()
-        player.inv[0] = InvObj(TABLET, 2)
+        player.inv.set(0, InvObj(TABLET, 2))
         player.placeAt(at)
         allocZoneCollision(DEST)
         allocZoneCollision(WILD_DEST)

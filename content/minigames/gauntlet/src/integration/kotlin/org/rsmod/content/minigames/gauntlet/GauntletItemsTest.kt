@@ -10,6 +10,7 @@ import org.rsmod.api.player.interact.HeldUInteractions
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class GauntletItemsTest {
@@ -43,7 +44,7 @@ class GauntletItemsTest {
     fun GameTestState.`dust stacks in a full pack and repeated clicks cannot create more`() =
         runShardTest { shard, dust ->
             fillPack(shard, 20)
-            player.inv[2] = InvObj(dust, 50)
+            player.inv.set(2, InvObj(dust, 50))
 
             repeat(3) { crush(shard) }
 
@@ -57,7 +58,7 @@ class GauntletItemsTest {
     fun GameTestState.`dust stack overflow leaves every item unchanged`() =
         runShardTest { shard, dust ->
             fillPack(shard, 20)
-            player.inv[2] = InvObj(dust, Int.MAX_VALUE - 5)
+            player.inv.set(2, InvObj(dust, Int.MAX_VALUE - 5))
             val before = player.inv.objs.toList()
 
             crush(shard)
@@ -69,7 +70,7 @@ class GauntletItemsTest {
     fun GameTestState.`too few shards cannot produce dust`() =
         runShardTest { shard, dust ->
             fillPack(shard, 9)
-            player.inv[2] = null
+            player.inv.set(2, null)
             val before = player.inv.objs.toList()
 
             crush(shard)
@@ -82,7 +83,7 @@ class GauntletItemsTest {
     fun GameTestState.`component grinding overflow leaves every item unchanged`() =
         runItemTest(COMPONENTS) { component, shard ->
             fillPack(component, 1)
-            player.inv[2] = InvObj(shard, Int.MAX_VALUE - 5)
+            player.inv.set(2, InvObj(shard, Int.MAX_VALUE - 5))
             val before = player.inv.objs.toList()
 
             crush(component)
@@ -95,7 +96,7 @@ class GauntletItemsTest {
     fun GameTestState.`component grinding stacks eighty shards once in a full pack`() =
         runItemTest(COMPONENTS) { component, shard ->
             fillPack(component, 1)
-            player.inv[2] = InvObj(shard, 50)
+            player.inv.set(2, InvObj(shard, 50))
 
             crush(component)
             crush(component)
@@ -141,9 +142,9 @@ class GauntletItemsTest {
 
     private fun GameTestScope.fillPack(shard: String, count: Int) {
         player.clearInv()
-        player.inv[0] = InvObj("obj.gauntlet_pestle", 1)
-        player.inv[1] = InvObj(shard, count)
-        for (slot in 2 until player.inv.size) player.inv[slot] = InvObj("obj.bones", 1)
+        player.inv.set(0, InvObj("obj.gauntlet_pestle", 1))
+        player.inv.set(1, InvObj(shard, count))
+        for (slot in 2 until player.inv.size) player.inv.set(slot, InvObj("obj.bones", 1))
     }
 
     private fun GameTestScope.crush(shard: String) {

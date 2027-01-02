@@ -12,6 +12,7 @@ import org.rsmod.content.areas.misc.warriorsguild.GuildTestFixture.player
 import org.rsmod.content.areas.misc.warriorsguild.TokenLedger.Claim
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -47,7 +48,7 @@ class TokenLedgerTest {
     fun `full inventory with a token stack still takes the claim`() {
         val player = player()
         player.fillInv()
-        player.inv[0] = InvObj(TokenLedger.TOKEN, 100)
+        player.inv.set(0, InvObj(TokenLedger.TOKEN, 100))
         TokenLedger.credit(player, 12)
         assertEquals(Claim.Paid(12), TokenLedger.claim(player))
         assertEquals(112, player.tokens())
@@ -57,13 +58,13 @@ class TokenLedgerTest {
     @Test
     fun `claim that would overflow the stack is refused whole`() {
         val player = player()
-        player.inv[0] = InvObj(TokenLedger.TOKEN, Int.MAX_VALUE - 5)
+        player.inv.set(0, InvObj(TokenLedger.TOKEN, Int.MAX_VALUE - 5))
         TokenLedger.credit(player, 10)
         assertEquals(Claim.NoSpace, TokenLedger.claim(player))
         assertEquals(Int.MAX_VALUE - 5, player.tokens())
         assertEquals(10, player.tokensOwed)
 
-        player.inv[0] = InvObj(TokenLedger.TOKEN, Int.MAX_VALUE - 10)
+        player.inv.set(0, InvObj(TokenLedger.TOKEN, Int.MAX_VALUE - 10))
         assertEquals(Claim.Paid(10), TokenLedger.claim(player))
         assertEquals(Int.MAX_VALUE, player.tokens())
         assertEquals(0, player.tokensOwed)

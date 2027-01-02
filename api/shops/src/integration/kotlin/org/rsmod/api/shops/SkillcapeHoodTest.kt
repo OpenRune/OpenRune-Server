@@ -9,12 +9,13 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 class SkillcapeHoodTest {
     @Test
     fun GameTestState.`a bought cape comes with its hood`() =
         runGameTest(ShopScript::class, SkillcapeHoodScript::class) {
-            player.inv[0] = InvObj("obj.coins", 100_000)
+            player.inv.set(0, InvObj("obj.coins", 100_000))
             buyCape()
             assertEquals(1, player.inv.count("obj.skillcape_runecrafting"))
             assertEquals(1, player.inv.count("obj.skillcape_runecrafting_hood"))
@@ -31,8 +32,8 @@ class SkillcapeHoodTest {
         ) { ground ->
             player.observerUUID = 1L
             player.fillInv(InvObj("obj.spade"))
-            player.inv[0] = InvObj("obj.coins", 100_000)
-            player.inv[1] = null
+            player.inv.set(0, InvObj("obj.coins", 100_000))
+            player.inv.set(1, null)
             buyCape()
             assertEquals(1, player.inv.count("obj.skillcape_runecrafting"))
             assertEquals(0, player.inv.count("obj.skillcape_runecrafting_hood"))
@@ -43,7 +44,7 @@ class SkillcapeHoodTest {
     @Test
     fun GameTestState.`no hood without the cape`() =
         runGameTest(ShopScript::class, SkillcapeHoodScript::class) {
-            player.inv[0] = InvObj("obj.coins", 98_999)
+            player.inv.set(0, InvObj("obj.coins", 98_999))
             buyCape()
             assertEquals(98_999, player.inv.count("obj.coins"))
             assertEquals(1, player.inv.occupiedSpace())

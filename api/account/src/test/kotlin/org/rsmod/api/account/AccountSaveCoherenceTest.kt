@@ -47,6 +47,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.world.WorldType
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -85,11 +86,11 @@ class AccountSaveCoherenceTest {
         manager.save(player) {}
         assertTrue(requests.isEmpty())
         player.vars.backing.put(varpId, 1 shl 30)
-        player.worn[0] = null
+        player.worn.set(0, null)
         manager.capturePendingSaves()
         nested.add(2)
         player.vars.backing.put(varpId, 0)
-        player.worn[0] = InvObj("obj.bronze_sword", 1)
+        player.worn.set(0, InvObj("obj.bronze_sword", 1))
         player.worldType = WorldType.GRIDMASTER
 
         val request = requests.single()
@@ -152,7 +153,7 @@ class AccountSaveCoherenceTest {
         val request = requests.single()
         val writes = SqlWrites {
             player.vars.backing.put(varpId, 1 shl 30)
-            player.worn[0] = null
+            player.worn.set(0, null)
             player.statMap.setFineXP("stat.attack", 456)
         }
         persist(request, writes)
@@ -171,7 +172,7 @@ class AccountSaveCoherenceTest {
         assertEquals(1, requests.size)
         player.worn.clearModifiedSlots()
         player.vars.backing.put(varpId, 1 shl 30)
-        player.worn[0] = null
+        player.worn.set(0, null)
         PlayerPersistenceHints.notify(player)
         autosave.processEndOfTick(listOf(player))
         player.worn.clearModifiedSlots()
@@ -191,7 +192,7 @@ class AccountSaveCoherenceTest {
         val autosave = PlayerAutosaveOrchestrator(manager)
         autosave.processEndOfTick(listOf(player))
         assertEquals(1, requests.size)
-        player.worn[0] = null
+        player.worn.set(0, null)
         autosave.processEndOfTick(listOf(player))
         assertEquals(1, requests.size)
 
@@ -222,7 +223,7 @@ class AccountSaveCoherenceTest {
         manager.save(player) {}
         manager.capturePendingSaves()
         player.vars.backing.put(varpId, 1 shl 30)
-        player.worn[0] = null
+        player.worn.set(0, null)
         player.pendingLogout = true
         manager.save(player) {}
         manager.capturePendingSaves()
@@ -391,8 +392,8 @@ class AccountSaveCoherenceTest {
         processedMapClock = 1
         worldType = WorldType.MAIN
         worn = Inventory("inv.worn", 14)
-        worn[0] = InvObj("obj.bronze_sword", 1)
-        invMap["inv.worn"] = worn
+        worn.set(0, InvObj("obj.bronze_sword", 1))
+        invMap.set("inv.worn", worn)
         vars.backing.put(varpId, 0)
     }
 

@@ -46,11 +46,16 @@ internal fun Player.publishInventoryVarsChanged(
     }
 }
 
-internal fun Player.varsDeltas(inventories: List<TransactionInventory<InvObj>>): List<InvVarsDelta> {
-    val result = ArrayList<InvVarsDelta>()
+internal fun varsDeltas(
+    inventories: List<TransactionInventory<InvObj>>,
+): Map<Player, List<InvVarsDelta>> {
+    val result = LinkedHashMap<Player, MutableList<InvVarsDelta>>()
     for (transactionInv in inventories) {
-        val inv = invMap.values.firstOrNull { it.objs === transactionInv.output } ?: continue
-        result += invVarsChanges(inv, transactionInv.output, transactionInv.image)
+        val inv = transactionInv.source as? Inventory ?: continue
+        if (inv.type.dummyInv) continue
+        val player = inv.owner ?: continue
+        val deltas = result.getOrPut(player) { ArrayList() }
+        deltas += invVarsChanges(inv, transactionInv.output, transactionInv.image)
     }
     return result
 }

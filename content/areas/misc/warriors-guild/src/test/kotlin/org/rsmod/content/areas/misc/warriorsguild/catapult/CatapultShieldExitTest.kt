@@ -32,6 +32,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -71,7 +72,7 @@ class CatapultShieldExitTest {
     fun `an already removed shield restores tabs without delivering another shield`() {
         val f = Fixture()
         f.player.lefthand = null
-        f.player.inv[0] = InvObj(SHIELD)
+        f.player.inv.set(0, InvObj(SHIELD))
 
         f.tick()
         assertEquals(1, f.player.inv.count(SHIELD))

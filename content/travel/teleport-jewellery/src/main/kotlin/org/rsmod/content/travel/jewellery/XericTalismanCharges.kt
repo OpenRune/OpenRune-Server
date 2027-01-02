@@ -6,6 +6,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.utils.bits.getBits
 import org.rsmod.utils.bits.withBits
+import org.rsmod.api.invtx.set
 
 internal class XericTalismanCharges(
     private val chargedName: String,
@@ -37,8 +38,8 @@ internal class XericTalismanCharges(
         }
         val added = minOf(fangs, max - current)
         val total = current + added
-        inv[fangSlot] = if (added == fangs) null else InvObj(fangName, fangs - added)
-        inv[slot] = InvObj(chargedName, 1, talisman.vars.withBits(bits, total))
+        inv.set(fangSlot, if (added == fangs) null else InvObj(fangName, fangs - added))
+        inv.set(slot, InvObj(chargedName, 1, talisman.vars.withBits(bits, total)))
         return ChargeResult.Charged(total)
     }
 
@@ -60,8 +61,8 @@ internal class XericTalismanCharges(
         if (held.toLong() + count > Int.MAX_VALUE) {
             return UnchargeResult.NoSpace
         }
-        inv[target] = InvObj(fangName, held + count)
-        inv[slot] = InvObj(inertName, 1, talisman.vars.withBits(bits, 0))
+        inv.set(target, InvObj(fangName, held + count))
+        inv.set(slot, InvObj(inertName, 1, talisman.vars.withBits(bits, 0)))
         return UnchargeResult.Uncharged(count)
     }
 
@@ -75,12 +76,11 @@ internal class XericTalismanCharges(
             return null
         }
         val left = count - 1
-        inv[slot] =
-            if (left == 0) {
+        inv.set(slot, if (left == 0) {
                 InvObj(inertName, 1, talisman.vars.withBits(bits, 0))
             } else {
                 talisman.copy(vars = talisman.vars.withBits(bits, left))
-            }
+            })
         return left
     }
 
@@ -91,15 +91,15 @@ internal class XericTalismanCharges(
         }
         val fangSlot = inv.indexOfFirst { it?.id == fang }
         if (fangSlot < 0) {
-            inv[slot] = InvObj(fangName, shards)
+            inv.set(slot, InvObj(fangName, shards))
             return true
         }
         val held = inv.getValue(fangSlot).count
         if (held.toLong() + shards > Int.MAX_VALUE) {
             return false
         }
-        inv[fangSlot] = InvObj(fangName, held + shards)
-        inv[slot] = null
+        inv.set(fangSlot, InvObj(fangName, held + shards))
+        inv.set(slot, null)
         return true
     }
 }

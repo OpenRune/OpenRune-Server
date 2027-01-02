@@ -27,6 +27,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -36,7 +37,7 @@ class FarmingCompostTest {
     fun `all compost tiers double and return the input bucket form in a full inventory`() {
         for (form in FarmingCompostSupplies.BUCKETS) {
             val f = Fixture()
-            f.player.inv[0] = InvObj(FarmingBottomlessCompost.EMPTY)
+            f.player.inv.set(0, InvObj(FarmingBottomlessCompost.EMPTY))
             f.give(form.obj.internalName, 3)
             f.fillInventory()
             assertEquals(3, f.fill(3))
@@ -52,14 +53,14 @@ class FarmingCompostTest {
     fun `partial noted fill rolls back when its empty notes cannot fit or would overflow`() {
         for (overflow in listOf(false, true)) {
             val f = Fixture()
-            f.player.inv[0] = InvObj(FarmingBottomlessCompost.EMPTY)
-            f.player.inv[1] = InvObj("obj.cert_bucket_ultracompost", 10)
+            f.player.inv.set(0, InvObj(FarmingBottomlessCompost.EMPTY))
+            f.player.inv.set(1, InvObj("obj.cert_bucket_ultracompost", 10))
             f.fillInventory()
-            if (overflow) f.player.inv[2] = InvObj("obj.cert_bucket_empty", Int.MAX_VALUE)
+            if (overflow) f.player.inv.set(2, InvObj("obj.cert_bucket_empty", Int.MAX_VALUE))
             val before = f.player.inv.objs.copyOf()
             assertEquals(0, f.fill(1))
-            assertTrue(before.contentEquals(f.player.inv.objs))
-            f.player.inv[2] = null
+            assertTrue(f.player.inv.objs.contentEquals(before))
+            f.player.inv.set(2, null)
             assertEquals(1, f.fill(1))
             assertEquals(9, f.count("obj.cert_bucket_ultracompost"))
             assertEquals(1, f.count("obj.cert_bucket_empty"))
@@ -70,17 +71,17 @@ class FarmingCompostTest {
     @Test
     fun `capacity refuses the odd final use and rejects a different compost type`() {
         val f = Fixture()
-        f.player.inv[0] = FarmingBottomlessCompost.bucket(Compost.SUPER, 9999)
+        f.player.inv.set(0, FarmingBottomlessCompost.bucket(Compost.SUPER, 9999))
         f.give("obj.bucket_supercompost")
         assertEquals(0, f.fill(Int.MAX_VALUE))
         assertEquals(1, f.count("obj.bucket_supercompost"))
-        f.player.inv[0] = FarmingBottomlessCompost.bucket(Compost.SUPER, 9998)
+        f.player.inv.set(0, FarmingBottomlessCompost.bucket(Compost.SUPER, 9998))
         assertEquals(1, f.fill(Int.MAX_VALUE))
         assertEquals(BottomlessCompost(Compost.SUPER, 10000), f.contents())
         assertEquals(1, f.count("obj.bucket_empty"))
         f.give("obj.bucket_ultracompost")
         assertEquals(0, f.fill(1))
-        f.player.inv[0] = FarmingBottomlessCompost.bucket(Compost.SUPER, 2)
+        f.player.inv.set(0, FarmingBottomlessCompost.bucket(Compost.SUPER, 2))
         assertEquals(0, f.fill(1))
         assertEquals(1, f.count("obj.bucket_ultracompost"))
         assertEquals(BottomlessCompost(Compost.SUPER, 2), f.contents())
@@ -91,7 +92,7 @@ class FarmingCompostTest {
         for (form in FarmingCompostSupplies.BUCKETS.filter { it.noted }) {
             val f = Fixture()
             val empty = InvObj(FarmingBottomlessCompost.EMPTY)
-            f.player.inv[0] = empty
+            f.player.inv.set(0, empty)
             val sourceSlot = f.give(form.obj.internalName, Int.MAX_VALUE)
             val source = checkNotNull(f.player.inv[sourceSlot])
             val consumed = FarmingBottomlessCompost.capacity / FarmingBottomlessCompost.chargesPerBucket
@@ -101,7 +102,7 @@ class FarmingCompostTest {
             assertEquals(consumed, f.count(form.empty.internalName))
             val before = f.player.inv.objs.copyOf()
             assertEquals(0, f.compost.fill(f.player, 0, empty, sourceSlot, source, form, Int.MAX_VALUE))
-            assertTrue(before.contentEquals(f.player.inv.objs))
+            assertTrue(f.player.inv.objs.contentEquals(before))
         }
     }
 
@@ -109,22 +110,22 @@ class FarmingCompostTest {
     fun `same item id with different contents invalidates fill empty and delayed application`() {
         val f = Fixture()
         val selected = FarmingBottomlessCompost.bucket(Compost.NORMAL, 2)
-        f.player.inv[0] = selected
+        f.player.inv.set(0, selected)
         val sourceSlot = f.give("obj.bucket_compost")
         val source = checkNotNull(f.player.inv[sourceSlot])
         val form = checkNotNull(FarmingCompostSupplies.bucket("obj.bucket_compost"))
         f.start { with(f.compost) { apply(f.patch, FarmingBottomlessCompost.FILLED, 0) } }
         val replacement = FarmingBottomlessCompost.bucket(Compost.ULTRA, 7)
-        f.player.inv[0] = replacement
+        f.player.inv.set(0, replacement)
         val before = f.player.inv.objs.copyOf()
         f.finish()
         assertEquals(Compost.NONE, f.state().compost)
         assertEquals(0, f.xp())
         assertEquals(0, f.compost.fill(f.player, 0, selected, sourceSlot, source, form, 1))
         assertFalse(f.compost.empty(f.player, 0, selected))
-        assertTrue(before.contentEquals(f.player.inv.objs))
-        f.player.inv[0] = selected
-        f.player.inv[sourceSlot] = null
+        assertTrue(f.player.inv.objs.contentEquals(before))
+        f.player.inv.set(0, selected)
+        f.player.inv.set(sourceSlot, null)
         f.give("obj.cert_bucket_compost", 2)
         assertEquals(0, f.compost.fill(f.player, 0, selected, sourceSlot, source, form, 1))
         assertEquals(selected, f.player.inv[0])
@@ -136,15 +137,15 @@ class FarmingCompostTest {
     fun `vanished selected bucket or compost never consumes a different slot`() {
         val f = Fixture()
         val empty = InvObj(FarmingBottomlessCompost.EMPTY)
-        f.player.inv[0] = empty
+        f.player.inv.set(0, empty)
         val sourceSlot = f.give("obj.bucket_compost", 2)
         val source = checkNotNull(f.player.inv[sourceSlot])
         val form = checkNotNull(FarmingCompostSupplies.bucket("obj.bucket_compost"))
-        f.player.inv[sourceSlot] = InvObj("obj.spade")
+        f.player.inv.set(sourceSlot, InvObj("obj.spade"))
         assertEquals(0, f.compost.fill(f.player, 0, empty, sourceSlot, source, form, 1))
         assertEquals(1, f.count("obj.bucket_compost"))
-        f.player.inv[sourceSlot] = source
-        f.player.inv[0] = InvObj("obj.spade")
+        f.player.inv.set(sourceSlot, source)
+        f.player.inv.set(0, InvObj("obj.spade"))
         assertEquals(0, f.compost.fill(f.player, 0, empty, sourceSlot, source, form, 1))
         assertEquals(2, f.count("obj.bucket_compost"))
     }
@@ -192,7 +193,7 @@ class FarmingCompostTest {
             val bucket = f.give(recipe.bucket.internalName, 2)
             val ash = f.give(recipe.reagent.internalName, 6)
             f.start { with(f.compost) { upgrade(bucket, ash, recipe) } }
-            f.player.inv[if (removeBucket) bucket else ash] = InvObj("obj.spade")
+            f.player.inv.set(if (removeBucket) bucket else ash, InvObj("obj.spade"))
             f.finish()
             assertEquals(0, f.count("obj.bucket_ultracompost"))
             assertEquals(0, f.xp())
@@ -216,7 +217,7 @@ class FarmingCompostTest {
         val f = Fixture()
         val selected = f.give("obj.bucket_compost", 2)
         f.start { with(f.compost) { apply(f.patch, "obj.bucket_compost", selected) } }
-        f.player.inv[selected] = InvObj("obj.spade")
+        f.player.inv.set(selected, InvObj("obj.spade"))
         f.finish()
         assertEquals(Compost.NONE, f.state().compost)
         assertEquals(1, f.count("obj.bucket_compost"))
@@ -237,7 +238,7 @@ class FarmingCompostTest {
     @Test
     fun `bottomless last application returns an empty tradeable bucket and another patch consumes nothing`() {
         val f = Fixture()
-        f.player.inv[0] = FarmingBottomlessCompost.bucket(Compost.ULTRA, 1)
+        f.player.inv.set(0, FarmingBottomlessCompost.bucket(Compost.ULTRA, 1))
         f.start { with(f.compost) { apply(f.patch, FarmingBottomlessCompost.FILLED, 0) } }
         f.finish()
         assertEquals(Compost.ULTRA, f.state().compost)
@@ -253,8 +254,8 @@ class FarmingCompostTest {
         val f = Fixture()
         val first = FarmingBottomlessCompost.bucket(Compost.NORMAL, 9)
         val second = FarmingBottomlessCompost.bucket(Compost.ULTRA, 42)
-        f.player.inv[0] = first
-        f.player.inv[1] = second
+        f.player.inv.set(0, first)
+        f.player.inv.set(1, second)
         val bank = Inventory(checkNotNull(ServerCacheManager.getInventory("inv.bank".asRSCM())), arrayOfNulls(100))
         assertTrue(f.player.invTransfer(f.player.inv, 0, 1, bank).success)
         assertTrue(f.player.invTransfer(f.player.inv, 1, 1, bank).success)
@@ -274,16 +275,16 @@ class FarmingCompostTest {
     fun `ordinary emptying replaces only the selected bucket in a full inventory`() {
         val f = Fixture()
         val selected = InvObj("obj.bucket_compost")
-        f.player.inv[16] = selected
-        f.player.inv[3] = InvObj("obj.bucket_compost")
-        f.player.inv[1] = InvObj("obj.cert_bucket_empty", Int.MAX_VALUE)
+        f.player.inv.set(16, selected)
+        f.player.inv.set(3, InvObj("obj.bucket_compost"))
+        f.player.inv.set(1, InvObj("obj.cert_bucket_empty", Int.MAX_VALUE))
         f.fillInventory()
         val expected = f.player.inv.objs.copyOf()
         expected[16] = InvObj("obj.bucket_empty")
         assertTrue(f.compost.empty(f.player, 16, selected))
-        assertTrue(expected.contentEquals(f.player.inv.objs))
+        assertTrue(f.player.inv.objs.contentEquals(expected))
         assertFalse(f.compost.empty(f.player, 16, selected))
-        assertTrue(expected.contentEquals(f.player.inv.objs))
+        assertTrue(f.player.inv.objs.contentEquals(expected))
         assertEquals(0, f.xp())
     }
 
@@ -297,11 +298,11 @@ class FarmingCompostTest {
             InvObj("obj.cert_bucket_compost", Int.MAX_VALUE),
         )) {
             val f = Fixture()
-            f.player.inv[16] = replacement
-            f.player.inv[3] = selected
+            f.player.inv.set(16, replacement)
+            f.player.inv.set(3, selected)
             val before = f.player.inv.objs.copyOf()
             assertFalse(f.compost.empty(f.player, 16, selected))
-            assertTrue(before.contentEquals(f.player.inv.objs))
+            assertTrue(f.player.inv.objs.contentEquals(before))
             assertEquals(0, f.xp())
         }
     }
@@ -310,7 +311,7 @@ class FarmingCompostTest {
     fun `one physical compost funds exactly two patches then permits a new tier`() {
         for (form in FarmingCompostSupplies.BUCKETS) {
             val f = Fixture()
-            f.player.inv[0] = InvObj(FarmingBottomlessCompost.EMPTY)
+            f.player.inv.set(0, InvObj(FarmingBottomlessCompost.EMPTY))
             f.give(form.obj.internalName)
             assertEquals(1, f.fill(1))
             assertEquals(0, f.count(form.obj.internalName))
@@ -380,14 +381,14 @@ class FarmingCompostTest {
         fun count(obj: String): Int = player.inv.physicalCount(obj)
         fun slot(obj: String): Int = player.inv.objs.indexOfFirst { it?.id == obj.asRSCM() }
         fun fillInventory() {
-            for (slot in player.inv.indices) if (player.inv[slot] == null) player.inv[slot] = InvObj("obj.spade")
+            for (slot in player.inv.indices) if (player.inv[slot] == null) player.inv.set(slot, InvObj("obj.spade"))
         }
         fun give(obj: String, count: Int = 1): Int {
             val stackable = checkNotNull(ServerCacheManager.getItem(obj.asRSCM())).isStackable
             var first = -1
             repeat(if (stackable) 1 else count) {
                 val slot = player.inv.objs.indexOfFirst { it == null }
-                player.inv[slot] = InvObj(obj, if (stackable) count else 1)
+                player.inv.set(slot, InvObj(obj, if (stackable) count else 1))
                 if (first == -1) first = slot
             }
             return first

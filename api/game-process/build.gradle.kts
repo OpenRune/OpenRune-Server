@@ -18,6 +18,7 @@ dependencies {
     implementation(projects.api.controller)
     implementation(projects.api.dbGateway)
     implementation(projects.api.hunt)
+    implementation(projects.api.invtx)
     implementation(projects.api.invWeight)
     implementation(projects.api.npc)
     implementation(projects.api.player)

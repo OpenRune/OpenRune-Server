@@ -32,6 +32,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @OptIn(InternalApi::class)
 class HunterFixture(coords: CoordGrid = CoordGrid(3222, 3222, 0), val random: GameRandom = DefaultGameRandom(408L)) {
@@ -121,7 +122,7 @@ class HunterFixture(coords: CoordGrid = CoordGrid(3222, 3222, 0), val random: Ga
     }
 
     fun fill(inv: Inventory = player.inv, obj: String = "obj.bronze_dagger") {
-        for (slot in inv.indices) if (inv[slot] == null) inv[slot] = InvObj(obj, 1)
+        for (slot in inv.indices) if (inv[slot] == null) inv.set(slot, InvObj(obj, 1))
     }
 
     fun total(obj: String): Long =

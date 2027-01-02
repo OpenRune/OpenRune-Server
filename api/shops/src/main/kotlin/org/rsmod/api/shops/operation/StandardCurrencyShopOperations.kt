@@ -24,6 +24,7 @@ import org.rsmod.game.shop.Shop
 import org.rsmod.game.type.getInvObj
 import org.rsmod.game.type.uncert
 import org.rsmod.objtx.TransactionResult
+import org.rsmod.api.invtx.set
 
 private typealias CostCalculation = StandardGpCostCalculations
 
@@ -201,7 +202,7 @@ public open class StandardCurrencyShopOperations(
     private fun Inventory.resetDefaultStockItem(slot: Int, objType: ItemServerType) {
         val defaultStockIndices = type.stock?.indices ?: return
         if (slot in defaultStockIndices) {
-            this[slot] = InvObj(objType, count = 0)
+            this.set(slot, InvObj(objType, count = 0))
         }
     }
 

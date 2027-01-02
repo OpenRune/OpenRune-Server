@@ -22,6 +22,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.placeholder
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 private var Player.bankMainTab by intVarBit("varbit.bank_tab_main")
 
@@ -35,8 +36,8 @@ class HunterPouchTest {
     @Test
     fun `filling and emptying again and again keeps every meat`() {
         val f = HunterFixture(GUILD_TOP_FLOOR)
-        f.player.inv[0] = InvObj(POUCH, 1)
-        for (slot in 1..5) f.player.inv[slot] = InvObj(MEAT, 1)
+        f.player.inv.set(0, InvObj(POUCH, 1))
+        for (slot in 1..5) f.player.inv.set(slot, InvObj(MEAT, 1))
         repeat(2) {
             f.call(script, "fill", pouch)
             f.call(script, "fill", pouch)
@@ -52,7 +53,7 @@ class HunterPouchTest {
     @Test
     fun `a full pouch takes only up to its size`() {
         val f = HunterFixture()
-        f.player.inv[0] = InvObj(POUCH, 1)
+        f.player.inv.set(0, InvObj(POUCH, 1))
         f.fill(obj = MEAT)
         f.call(script, "fill", pouch)
         assertEquals(14, pouch.stored(f.player))
@@ -62,12 +63,12 @@ class HunterPouchTest {
     @Test
     fun `emptying into a full inventory moves only what fits`() {
         val f = HunterFixture(GUILD_TOP_FLOOR)
-        f.player.inv[0] = InvObj(POUCH, 1)
-        for (slot in 1..5) f.player.inv[slot] = InvObj(MEAT, 1)
+        f.player.inv.set(0, InvObj(POUCH, 1))
+        for (slot in 1..5) f.player.inv.set(slot, InvObj(MEAT, 1))
         f.call(script, "fill", pouch)
         f.fill()
-        f.player.inv[1] = null
-        f.player.inv[2] = null
+        f.player.inv.set(1, null)
+        f.player.inv.set(2, null)
         f.call(script, "empty", pouch)
         assertEquals(2, f.player.inv.count(MEAT))
         assertEquals(3, pouch.stored(f.player))
@@ -83,8 +84,8 @@ class HunterPouchTest {
     private fun withMeats(capacity: Int, vararg meats: String): HunterFixture {
         val f = HunterFixture()
         f.player.bankCapacity = capacity
-        f.player.inv[0] = InvObj(POUCH, 1)
-        meats.forEachIndexed { i, meat -> f.player.inv[i + 1] = InvObj(meat, 1) }
+        f.player.inv.set(0, InvObj(POUCH, 1))
+        meats.forEachIndexed { i, meat -> f.player.inv.set(i + 1, InvObj(meat, 1))}
         f.call(script, "fill", pouch)
         assertEquals(meats.size, pouch.stored(f.player))
         return f
@@ -93,11 +94,11 @@ class HunterPouchTest {
     @Test
     fun `a bank stack takes all of the meat or none`() {
         val f = withMeats(BANK_SIZE, MEAT, MEAT, MEAT)
-        f.bank[0] = InvObj(MEAT, Int.MAX_VALUE - 2)
+        f.bank.set(0, InvObj(MEAT, Int.MAX_VALUE - 2))
         repeat(2) { emptyIntoBank(f) }
         assertEquals(3, pouch.stored(f.player))
         assertEquals(Int.MAX_VALUE - 2, f.bank.count(MEAT))
-        f.bank[0] = InvObj(MEAT, Int.MAX_VALUE - 3)
+        f.bank.set(0, InvObj(MEAT, Int.MAX_VALUE - 3))
         repeat(2) { emptyIntoBank(f) }
         assertEquals(0, pouch.stored(f.player))
         assertEquals(Int.MAX_VALUE, f.bank.count(MEAT))
@@ -108,7 +109,7 @@ class HunterPouchTest {
         val f = withMeats(BANK_SIZE, MEAT, OTHER_MEAT)
         repeat(2) { emptyIntoBank(f) }
         assertEquals(2, f.player.bankMainTab)
-        f.player.inv[1] = InvObj(THIRD_MEAT, 1)
+        f.player.inv.set(1, InvObj(THIRD_MEAT, 1))
         f.call(script, "fill", pouch)
         emptyIntoBank(f)
         assertEquals(3, f.player.bankMainTab)
@@ -145,8 +146,8 @@ class HunterPouchTest {
     @Test
     fun `a full bank still takes a kind it has or keeps a placeholder of`() {
         val f = withMeats(2, MEAT, MEAT, OTHER_MEAT)
-        f.bank[0] = InvObj(MEAT, 5)
-        f.bank[1] = InvObj(placeholder(checkNotNull(ServerCacheManager.getItem(OTHER_MEAT.asRSCM()))).internalName, 0)
+        f.bank.set(0, InvObj(MEAT, 5))
+        f.bank.set(1, InvObj(placeholder(checkNotNull(ServerCacheManager.getItem(OTHER_MEAT.asRSCM()))).internalName, 0))
         f.player.bankMainTab = 2
         emptyIntoBank(f)
         assertEquals(InvObj(MEAT, 7), f.bank[0])
@@ -159,7 +160,7 @@ class HunterPouchTest {
     @Test
     fun `catches into an open pouch stop at its size`() {
         val f = HunterFixture()
-        f.player.inv[0] = InvObj(POUCH, 1)
+        f.player.inv.set(0, InvObj(POUCH, 1))
         val stored = (1..20).count { f.access.pouchHunted(MEAT) }
         assertEquals(14, stored)
         assertEquals(14, pouch.stored(f.player))
@@ -169,9 +170,9 @@ class HunterPouchTest {
     @Test
     fun `a catch after the pouch is closed or gone stores nothing`() {
         val f = HunterFixture()
-        f.player.inv[0] = InvObj(CLOSED_POUCH, 1)
+        f.player.inv.set(0, InvObj(CLOSED_POUCH, 1))
         assertFalse(f.access.pouchHunted(MEAT))
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         assertFalse(f.access.pouchHunted(MEAT))
         assertEquals(0L, f.total(MEAT))
     }
@@ -189,8 +190,8 @@ class HunterPouchTest {
     @Test
     fun `a pouch destroyed twice destroys one pouch and its contents`() {
         val f = HunterFixture()
-        f.player.inv[0] = InvObj(POUCH, 1)
-        f.player.inv[1] = InvObj(POUCH, 1)
+        f.player.inv.set(0, InvObj(POUCH, 1))
+        f.player.inv.set(1, InvObj(POUCH, 1))
         repeat(3) { f.access.pouchHunted(MEAT) }
         destroy(f)
         confirm(f)
@@ -203,11 +204,11 @@ class HunterPouchTest {
     @Test
     fun `a pouch moved during the prompt keeps its contents`() {
         val f = HunterFixture()
-        f.player.inv[0] = InvObj(POUCH, 1)
+        f.player.inv.set(0, InvObj(POUCH, 1))
         repeat(3) { f.access.pouchHunted(MEAT) }
         destroy(f)
-        f.player.inv[0] = null
-        f.player.inv[5] = InvObj(POUCH, 1)
+        f.player.inv.set(0, null)
+        f.player.inv.set(5, InvObj(POUCH, 1))
         confirm(f)
         assertEquals(1L, f.total(POUCH))
         assertEquals(3L, f.total(MEAT))

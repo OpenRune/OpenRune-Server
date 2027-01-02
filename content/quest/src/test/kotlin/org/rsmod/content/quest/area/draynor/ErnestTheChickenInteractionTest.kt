@@ -45,6 +45,7 @@ import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -58,13 +59,13 @@ class ErnestTheChickenInteractionTest {
         assertEquals(0, f.player.inv.count("obj.coins"))
         assertEquals(28, f.player.inv.count("obj.bronze_dagger"))
 
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.talk()
         f.finish()
         f.assertPending()
         assertEquals(0, f.player.inv.count("obj.coins"))
 
-        f.player.inv[1] = null
+        f.player.inv.set(1, null)
         f.talk()
         f.finish()
         f.assertReward(500)
@@ -77,15 +78,15 @@ class ErnestTheChickenInteractionTest {
 
     @Test fun `an overflowing coin stack refuses the reward without partial payment and allows retry`() {
         val f = Fixture(partsReceived = true)
-        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - 499)
+        f.player.inv.set(0, InvObj("obj.coins", Int.MAX_VALUE - 499))
         f.talk()
         f.finish()
         f.assertPending()
         assertEquals(Int.MAX_VALUE - 499, f.player.inv.count("obj.coins"))
 
         f.fillInventory()
-        f.player.inv[0] = InvObj("obj.coins", 1)
-        f.player.inv[1] = null
+        f.player.inv.set(0, InvObj("obj.coins", 1))
+        f.player.inv.set(1, null)
         f.talk()
         f.finish()
         f.assertReward(501)
@@ -102,7 +103,7 @@ class ErnestTheChickenInteractionTest {
         val f = Fixture(partsReceived = false)
         f.fillInventory()
         for ((slot, part) in listOf(3, 5, 6).zip(Parts)) {
-            f.player.inv[slot] = InvObj(part, 1)
+            f.player.inv.set(slot, InvObj(part, 1))
         }
         f.talk()
         f.finish()
@@ -130,8 +131,8 @@ class ErnestTheChickenInteractionTest {
             assertEquals(0, f.player.inv.count("obj.coins"))
             assertEquals(28, f.player.inv.count("obj.bronze_dagger"))
 
-            f.player.inv[0] = null
-            f.player.inv[1] = null
+            f.player.inv.set(0, null)
+            f.player.inv.set(1, null)
             f.talk()
             f.finish()
             f.assertReward(500)
@@ -168,7 +169,7 @@ class ErnestTheChickenInteractionTest {
         assertEquals(0, f.player.inv.count(LAMP))
         assertEquals(28, f.player.inv.count("obj.bronze_dagger"))
 
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.talk("npc.veronica")
         f.finish()
         assertEquals(1, f.player.inv.count(LAMP))
@@ -240,7 +241,7 @@ class ErnestTheChickenInteractionTest {
         }
 
         fun fillInventory() {
-            for (slot in 0 until 28) player.inv[slot] = InvObj("obj.bronze_dagger", 1)
+            for (slot in 0 until 28) player.inv.set(slot, InvObj("obj.bronze_dagger", 1))
         }
 
         fun talk(npcType: String = "npc.professor_oddenstein") = start {

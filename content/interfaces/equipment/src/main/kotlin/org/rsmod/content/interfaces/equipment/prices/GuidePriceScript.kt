@@ -256,7 +256,7 @@ constructor(
         val result = invMoveAll(from = tempInv, into = inv, autoCommit = false)
         val returnedAll =
             result.inventories.any {
-                it.output === tempInv.objs && it.image.all { obj -> obj == null }
+                tempInv.sharesSlots(it.output) && it.image.all { obj -> obj == null }
             }
         if (!result.success || !returnedAll) {
             mes("You don't have enough inventory space to take back your items.")

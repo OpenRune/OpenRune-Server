@@ -83,6 +83,7 @@ import org.rsmod.game.seq.EntitySeq
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -141,18 +142,18 @@ class DelrithFightTest {
         assertTrue(delrith.isSlotAssigned)
 
         val silverlight = f.player.inv[0]
-        f.player.inv[0] = null
-        f.player.worn[Wearpos.RightHand.slot] = silverlight
+        f.player.inv.set(0, null)
+        f.player.worn.set(Wearpos.RightHand.slot, silverlight)
         val silverlightHit = f.queueHit(delrith, 1)
         assertEquals(2, silverlightHit.damage)
-        f.player.worn[Wearpos.RightHand.slot] = null
-        f.player.inv[0] = silverlight
+        f.player.worn.set(Wearpos.RightHand.slot, null)
+        f.player.inv.set(0, silverlight)
         f.land(delrith, silverlightHit)
         assertEquals(1, delrith.hitpoints)
         assertTrue(delrith.isSlotAssigned)
 
-        f.player.inv[0] = null
-        f.player.worn[Wearpos.RightHand.slot] = silverlight
+        f.player.inv.set(0, null)
+        f.player.worn.set(Wearpos.RightHand.slot, silverlight)
         f.land(delrith, f.queueHit(delrith, 1))
         assertEquals(0, delrith.hitpoints)
         assertTrue(delrith.isVisType("npc.delrith"))
@@ -401,7 +402,7 @@ class DelrithFightTest {
             pendingFaceAngle = EntityFaceAngle.NULL
             inv = Inventory(InventoryServerType(size = 28, flags = 0), arrayOfNulls(28))
             worn = Inventory(InventoryServerType(size = 14, flags = 0), arrayOfNulls(14))
-            inv[0] = InvObj("obj.silverlight", 1)
+            inv.set(0, InvObj("obj.silverlight", 1))
         }
         val events = EventBus()
         val npcs = NpcList()

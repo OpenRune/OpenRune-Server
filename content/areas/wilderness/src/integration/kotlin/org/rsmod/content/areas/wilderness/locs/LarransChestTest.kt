@@ -13,6 +13,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class LarransChestTest {
@@ -25,7 +26,7 @@ class LarransChestTest {
         ) {
             val chest = placeMapLoc(CHEST, "loc.slayer_larran_chest_big_closed")
             player.placeAt(CHEST.translateZ(-1))
-            player.inv[0] = InvObj(KEY, 2)
+            player.inv.set(0, InvObj(KEY, 2))
 
             player.opLoc1(chest)
             player.opLoc1(chest)

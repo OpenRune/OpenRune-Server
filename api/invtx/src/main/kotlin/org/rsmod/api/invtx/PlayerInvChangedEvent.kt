@@ -7,6 +7,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.PlayerEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
+import org.rsmod.game.inv.InventoryMutationObserverHolder
 import org.rsmod.objtx.TransactionInventory
 import org.rsmod.objtx.TransactionObj
 
@@ -16,10 +17,9 @@ public data class InvDelta(val inv: Inventory, val obj: Int, val delta: Int)
  * Published after a committed transaction or a player-owned [Inventory.fillNulls].
  *
  * Transaction commits write the backing array, so they are reported by the commit interceptor.
- * Direct slot assignments that change id or count are left untracked until those paths become
- * transactions. Charge-only [InvObj.vars] updates publish [PlayerInvVarsChangedEvent]. Login restore
- * writes slots and is not treated as item creation. Objs are compared by id, so noting or
- * un-noting an item shows as one id lost and the other gained.
+ * Charge-only [InvObj.vars] updates publish [PlayerInvVarsChangedEvent]. Login restore writes slots
+ * and is not treated as item creation. Objs are compared by id, so noting or un-noting an item
+ * shows as one id lost and the other gained.
  */
 public class PlayerInvChangedEvent(
     override val player: Player,
@@ -92,44 +92,55 @@ internal fun clearedDeltas(inventory: Inventory, removed: List<InvObj>): List<In
     return totals.map { (id, delta) -> InvDelta(inventory, id, delta) }
 }
 
-internal fun Player.invChangeInterceptor(): ((List<TransactionInventory<InvObj>>, () -> Unit) -> Unit)? {
-    val bus = cachedEventBus ?: return null
-    val listenQty = bus.unbound[PlayerInvChangedEvent::class.java] != null
-    val listenVars = bus.unbound[PlayerInvVarsChangedEvent::class.java] != null
-    if (publishing || (!listenQty && !listenVars)) {
-        return null
-    }
-    return { inventories, commit ->
-        val deltas = if (listenQty) deltas(inventories) else emptyList()
-        val varsDeltas = if (listenVars) varsDeltas(inventories) else emptyList()
+internal fun trackInventoryCommit(
+    inventories: List<TransactionInventory<InvObj>>,
+    commit: () -> Unit,
+) {
+    val bus = cachedEventBus
+    val listenQty = bus?.unbound[PlayerInvChangedEvent::class.java] != null
+    val listenVars = bus?.unbound[PlayerInvVarsChangedEvent::class.java] != null
+    if (
+        bus == null ||
+            publishing ||
+            InventoryMutationObserverHolder.suppressed ||
+            (!listenQty && !listenVars)
+    ) {
         commit()
-        if (deltas.isNotEmpty()) {
-            publishing = true
-            try {
-                bus.publish(PlayerInvChangedEvent(this, deltas))
-            } finally {
-                publishing = false
+        return
+    }
+    val qtyByPlayer = if (listenQty) quantityDeltas(inventories) else emptyMap()
+    val varsByPlayer = if (listenVars) varsDeltas(inventories) else emptyMap()
+    commit()
+    publishing = true
+    try {
+        for ((player, deltas) in qtyByPlayer) {
+            if (deltas.isNotEmpty()) {
+                bus.publish(PlayerInvChangedEvent(player, deltas))
             }
         }
-        if (varsDeltas.isNotEmpty()) {
-            publishing = true
-            try {
-                bus.publish(PlayerInvVarsChangedEvent(this, varsDeltas))
-            } finally {
-                publishing = false
+        for ((player, deltas) in varsByPlayer) {
+            if (deltas.isNotEmpty()) {
+                bus.publish(PlayerInvVarsChangedEvent(player, deltas))
             }
         }
+    } finally {
+        publishing = false
     }
 }
 
-private fun Player.deltas(inventories: List<TransactionInventory<InvObj>>): List<InvDelta> {
-    val result = ArrayList<InvDelta>()
+private fun quantityDeltas(
+    inventories: List<TransactionInventory<InvObj>>,
+): Map<Player, List<InvDelta>> {
+    val result = LinkedHashMap<Player, MutableList<InvDelta>>()
     for (transactionInv in inventories) {
-        val inv = invMap.values.firstOrNull { it.objs === transactionInv.output } ?: continue
+        val inv = transactionInv.source as? Inventory ?: continue
+        if (inv.type.dummyInv) continue
+        val player = inv.owner ?: continue
         val totals = invDeltas(transactionInv.output, transactionInv.image)
+        val deltas = result.getOrPut(player) { ArrayList() }
         for (entry in totals.int2LongEntrySet()) {
             val delta = entry.longValue.coerceIn(Int.MIN_VALUE.toLong(), Int.MAX_VALUE.toLong())
-            result += InvDelta(inv, entry.intKey, delta.toInt())
+            deltas += InvDelta(inv, entry.intKey, delta.toInt())
         }
     }
     return result

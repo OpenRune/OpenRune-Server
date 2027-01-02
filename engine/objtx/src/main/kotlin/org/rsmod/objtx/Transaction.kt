@@ -76,6 +76,13 @@ public class Transaction<T>(
         execute(query)
     }
 
+    public fun overwrite(into: TransactionInventory<T>, slot: Int, obj: T?) {
+        execute {
+            into[slot] = input(obj)
+            TransactionResult.Ok(requested = 1, completed = 1)
+        }
+    }
+
     public fun execute(query: TransactionQuery) {
         val result = query.result()
         results += result

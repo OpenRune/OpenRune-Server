@@ -42,6 +42,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -168,9 +169,9 @@ class NulodionLostCannonTest {
             with(Nulodion(Shops(EventBus()), multicannon, questTalk)) {
                 ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup()
             }
-            player.inv[0] = InvObj("obj.coins", COINS)
+            player.inv.set(0, InvObj("obj.coins", COINS))
             for (slot in 1 until 28 - freeSlots) {
-                player.inv[slot] = InvObj("obj.bronze_dagger", 1)
+                player.inv.set(slot, InvObj("obj.bronze_dagger", 1))
             }
             VarPlayerIntMapSetter.set(player, "varp.dropcannon", stage)
             VarPlayerIntMapSetter.set(player, "varbit.mcannon_decayed", if (decayed) 1 else 0)

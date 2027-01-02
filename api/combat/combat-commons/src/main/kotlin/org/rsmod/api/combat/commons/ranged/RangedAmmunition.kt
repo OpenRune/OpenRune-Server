@@ -20,6 +20,7 @@ import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.type.getOrNull
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 public object RangedAmmunition {
     /** The percentage of fired ammunition that breaks on impact, whatever the player wears. */
@@ -170,11 +171,11 @@ public object RangedAmmunition {
         val oldCount = startObj.count
         check(oldCount >= detract) { "Unexpected low worn count: $oldCount (expected=$detract)" }
 
-        player.worn[wearpos.slot] = startObj.copy(count = oldCount - detract)
+        player.worn.set(wearpos.slot, startObj.copy(count = oldCount - detract))
 
         val outOfAmmo = oldCount - detract == 0
         if (outOfAmmo) {
-            player.worn[wearpos.slot] = null
+            player.worn.set(wearpos.slot, null)
 
             // Official behavior: manually unequipping the quiver slot triggers an appearance
             // rebuild, but running out of ammo does not.

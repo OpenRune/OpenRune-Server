@@ -17,6 +17,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.objtx.TransactionResult
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -36,7 +37,7 @@ class RickPurchaseTest {
     @Test
     fun `a full pack can buy several into an existing stack`() {
         val player = playerWithCoins(35_000)
-        player.inv[1] = InvObj("obj.tob_teleport", 1)
+        player.inv.set(1, InvObj("obj.tob_teleport", 1))
         fillPack(player)
 
         assertNull(player.buyRickCrystals(3))
@@ -72,7 +73,7 @@ class RickPurchaseTest {
     @Test
     fun `overflow leaves the entire payment and crystal stack unchanged`() {
         val player = playerWithCoins(20_000)
-        player.inv[1] = InvObj("obj.tob_teleport", Int.MAX_VALUE - 1)
+        player.inv.set(1, InvObj("obj.tob_teleport", Int.MAX_VALUE - 1))
         val before = player.inv.objs.toList()
 
         assertEquals(TransactionResult.NotEnoughSpace, player.buyRickCrystals(2))
@@ -86,7 +87,7 @@ class RickPurchaseTest {
         assertEquals(TransactionResult.InvalidCountRequest, player.buyRickCrystals(0))
         assertEquals(TransactionResult.InvalidCountRequest, player.buyRickCrystals(Int.MIN_VALUE))
         assertEquals(10_000, player.inv.physicalCount("obj.coins"))
-        player.inv[0] = null
+        player.inv.set(0, null)
 
         assertEquals(TransactionResult.NotEnoughObjCount, player.buyRickCrystals(1))
 
@@ -96,12 +97,12 @@ class RickPurchaseTest {
     @OptIn(InternalApi::class)
     private fun playerWithCoins(coins: Int): Player = Player().apply {
                 inv = Inventory("inv.inv")
-        inv[0] = InvObj("obj.coins", coins)
+        inv.set(0, InvObj("obj.coins", coins))
     }
 
     private fun fillPack(player: Player) {
         for (slot in player.inv.indices) {
-            if (player.inv[slot] == null) player.inv[slot] = InvObj("obj.spade")
+            if (player.inv[slot] == null) player.inv.set(slot, InvObj("obj.spade"))
         }
     }
 

@@ -31,6 +31,7 @@ import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -57,11 +58,11 @@ class WoodcuttingSideDropsScriptTest {
         bare.assertNoDrop()
         for (cape in listOf("obj.skillcape_woodcutting", "obj.skillcape_woodcutting_trimmed")) {
             val worn = Fixture(chance = 10)
-            worn.player.worn[0] = InvObj(cape)
+            worn.player.worn.set(0, InvObj(cape))
             worn.publish()
             worn.assertDrop()
             val miss = Fixture(chance = 11)
-            miss.player.worn[0] = InvObj(cape)
+            miss.player.worn.set(0, InvObj(cape))
             miss.publish()
             miss.assertNoDrop()
         }
@@ -111,7 +112,7 @@ class WoodcuttingSideDropsScriptTest {
             coords = CoordGrid(3200, 3200, 0)
             inv = Inventory("inv.inv", 28)
             worn = Inventory("inv.worn", 14)
-            inv[0] = InvObj("obj.bronze_dagger")
+            inv.set(0, InvObj("obj.bronze_dagger"))
         }
         private val events = EventBus()
 
@@ -134,7 +135,7 @@ class WoodcuttingSideDropsScriptTest {
         }
 
         fun dropped(table: Int): String {
-            if (table == 95) player.worn[0] = InvObj("obj.hunting_strung_rabbit_foot")
+            if (table == 95) player.worn.set(0, InvObj("obj.hunting_strung_rabbit_foot"))
             publish()
             val nest = slot<String>()
             verify(exactly = 1) { objects.add(capture(nest), any(), any(), any(), any(), any()) }

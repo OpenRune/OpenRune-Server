@@ -27,6 +27,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -35,11 +36,11 @@ class FarmingEquipmentTest {
     fun `bounty only rolls for an equipped amulet and allotment planting`() {
         val f = Fixture()
         val crop = FarmingCrops.all.first { it.kind == PatchKind.ALLOTMENT && it.seedsPerPlant == 3 }
-        f.player.inv[0] = InvObj(FarmingEquipment.BOUNTY)
+        f.player.inv.set(0, InvObj(FarmingEquipment.BOUNTY))
         assertEquals(3, f.equipment.seedCost(f.player, crop))
         assertEquals(0, f.random.calls)
-        f.player.inv[0] = null
-        f.player.worn[2] = InvObj(FarmingEquipment.BOUNTY)
+        f.player.inv.set(0, null)
+        f.player.worn.set(2, InvObj(FarmingEquipment.BOUNTY))
         val herb = FarmingCrops.all.first { it.kind == PatchKind.HERB }
         assertEquals(1, f.equipment.seedCost(f.player, herb))
         assertEquals(0, f.random.calls)
@@ -52,13 +53,13 @@ class FarmingEquipmentTest {
     fun `bounty charges survive swapping amulets and the tenth success destroys only the equipped one`() {
         val f = Fixture()
         val crop = FarmingCrops.all.first { it.kind == PatchKind.ALLOTMENT && it.seedsPerPlant == 3 }
-        f.player.worn[2] = InvObj(FarmingEquipment.BOUNTY)
-        f.player.inv[0] = InvObj(FarmingEquipment.BOUNTY)
+        f.player.worn.set(2, InvObj(FarmingEquipment.BOUNTY))
+        f.player.inv.set(0, InvObj(FarmingEquipment.BOUNTY))
         f.equipment.planted(f.player, crop, 3)
         assertEquals(10, f.equipment.bountyCharges(f.player))
         repeat(9) { f.equipment.planted(f.player, crop, 1) }
         assertEquals(1, f.equipment.bountyCharges(f.player))
-        f.player.worn[2] = InvObj(FarmingEquipment.BOUNTY)
+        f.player.worn.set(2, InvObj(FarmingEquipment.BOUNTY))
         assertEquals(1, f.equipment.bountyCharges(f.player))
         f.equipment.planted(f.player, crop, 1)
         assertEquals(null, f.player.worn[2])
@@ -72,8 +73,8 @@ class FarmingEquipmentTest {
         val script = FarmingEquipmentScript(f.equipment)
         val events = EventBus()
         with(script) { ScriptContext(events, CheatCommandMap(), EngineQueueCache()).startup() }
-        f.player.inv[0] = InvObj(FarmingEquipment.BOUNTY)
-        f.player.worn[2] = InvObj(FarmingEquipment.BOUNTY)
+        f.player.inv.set(0, InvObj(FarmingEquipment.BOUNTY))
+        f.player.worn.set(2, InvObj(FarmingEquipment.BOUNTY))
         VarPlayerIntMapSetter.set(f.player, FarmingEquipment.BOUNTY_USES, 9)
         val obj = InvObj(FarmingEquipment.BOUNTY)
         val type = checkNotNull(ServerCacheManager.getItem(obj.id))
@@ -96,11 +97,11 @@ class FarmingEquipmentTest {
         val f = Fixture()
         val herb = FarmingCrops.all.first { it.kind == PatchKind.HERB && it.magicSecateurs }
         val allotment = FarmingCrops.all.first { it.kind == PatchKind.ALLOTMENT }
-        f.player.inv[0] = InvObj("obj.skillcape_farming")
-        f.player.inv[1] = InvObj("obj.fairy_enchanted_secateurs")
+        f.player.inv.set(0, InvObj("obj.skillcape_farming"))
+        f.player.inv.set(1, InvObj("obj.fairy_enchanted_secateurs"))
         assertEquals(10, f.equipment.harvestItemPercent(f.player, herb))
-        f.player.worn[1] = f.player.inv[0]
-        f.player.inv[0] = null
+        f.player.worn.set(1, f.player.inv[0])
+        f.player.inv.set(0, null)
         assertEquals(15, f.equipment.harvestItemPercent(f.player, herb))
         assertEquals(10, f.equipment.harvestItemPercent(f.player, allotment))
         val flower = FarmingCrops.all.first { it.kind == PatchKind.FLOWER && !it.magicSecateurs }

@@ -13,6 +13,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class GadrinCapePurchaseTest {
@@ -20,7 +21,7 @@ class GadrinCapePurchaseTest {
     fun GameTestState.`only maxed Mining buys the untrimmed cape and hood`() =
         runGameTest(GadrinScript::class) {
             player.clearInv()
-            player.inv[0] = InvObj("obj.coins", 99_000)
+            player.inv.set(0, InvObj("obj.coins", 99_000))
             player.setBaseLevel("stat.smithing", 98)
             player.setCurrentLevel("stat.smithing", 99)
 
@@ -36,7 +37,7 @@ class GadrinCapePurchaseTest {
     fun GameTestState.`a second maxed skill buys the trimmed cape and hood once per confirmation`() =
         runGameTest(GadrinScript::class) {
             player.clearInv()
-            player.inv[0] = InvObj("obj.coins", 198_000)
+            player.inv.set(0, InvObj("obj.coins", 198_000))
             player.setBaseLevel("stat.smithing", 99)
             player.setCurrentLevel("stat.smithing", 98)
 
@@ -53,8 +54,8 @@ class GadrinCapePurchaseTest {
     fun GameTestState.`one free slot leaves the inventory unchanged even with exact payment`() =
         runGameTest(GadrinScript::class) {
             player.fillInv(InvObj("obj.kebab", 1))
-            player.inv[0] = InvObj("obj.coins", 99_000)
-            player.inv[player.inv.size - 1] = null
+            player.inv.set(0, InvObj("obj.coins", 99_000))
+            player.inv.set(player.inv.size - 1, null)
             val before = player.inv.objs.toList()
 
             buyCape()

@@ -8,6 +8,7 @@ public class TransactionInventory<T>(
     public val image: Array<TransactionObj?>,
     public val placeholders: Boolean = false,
     public val modifiedSlots: BitSet? = null,
+    public val source: Any? = null,
 ) {
     internal val stackAll: Boolean
         get() = stackType == AlwaysStack

@@ -21,6 +21,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 class RevenantSceptreCharging
 @Inject
@@ -118,7 +119,7 @@ constructor(private val charges: ObjChargeManager, private val objRepo: ObjRepos
         if (activating) {
             val inactive = inventory[invSlot]!!
             val obj = sceptre.all.first { inactive.isType(it) }
-            inventory[invSlot] = InvObj(sceptre.chargedFor(obj), vars = inactive.vars)
+            inventory.set(invSlot, InvObj(sceptre.chargedFor(obj), vars = inactive.vars))
             mes("You use ${RevenantSceptre.ACTIVATION_ETHER.formatAmount} ether to activate the weapon.")
             val extra = total - RevenantSceptre.ACTIVATION_ETHER
             mes("You add a further ${extra.formatAmount} revenant ether to your weapon, giving it a total of ${extra.formatAmount} charges.")
@@ -155,7 +156,7 @@ constructor(private val charges: ObjChargeManager, private val objRepo: ObjRepos
         }
         val ether = charges.getCharges(staff, ETHER_VAROBJ)
         val obj = sceptre.chargedForms.first { staff.isType(it) }
-        inventory[invSlot] = InvObj(sceptre.unchargedFor(obj), vars = staff.vars)
+        inventory.set(invSlot, InvObj(sceptre.unchargedFor(obj), vars = staff.vars))
         charges.setValue(inventory, invSlot, ETHER_VAROBJ, 0)
         invAddOrDrop(objRepo, ETHER, ether)
         mes("You uncharge your sceptre and receive ${ether.formatAmount} revenant ether.")
@@ -171,7 +172,7 @@ constructor(private val charges: ObjChargeManager, private val objRepo: ObjRepos
             return
         }
         val obj = sceptre.all.first { staff!!.isType(it) }
-        inventory[invSlot] = InvObj(sceptre.swapTarget(obj), vars = staff!!.vars)
+        inventory.set(invSlot, InvObj(sceptre.swapTarget(obj), vars = staff!!.vars))
         if (inventory === worn) {
             // UNVERIFIED: Appearance packet on a worn sceptre style change (cache variants).
             rebuildAppearance()

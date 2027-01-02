@@ -15,6 +15,7 @@ import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.placeholder
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -36,8 +37,8 @@ class ChuggingBarrelTransferTest : MixologyTransactionTestBase() {
 
     private fun banker(capacity: Int = 800): Player =
         newPlayer().apply {
-            invMap[ChuggingBarrel.INV] = inventory(ChuggingBarrel.INV, ChuggingBarrel.SLOTS)
-            invMap["inv.bank"] = inventory("inv.bank", 800)
+            invMap.set(ChuggingBarrel.INV, inventory(ChuggingBarrel.INV, ChuggingBarrel.SLOTS))
+            invMap.set("inv.bank", inventory("inv.bank", 800))
             VarPlayerIntMapSetter.set(this, "varbit.bank_capacity", capacity)
             VarPlayerIntMapSetter.set(this, "varbit.auto_smash_vials", 0)
         }
@@ -46,12 +47,12 @@ class ChuggingBarrelTransferTest : MixologyTransactionTestBase() {
 
     private fun Player.putInBank(name: String, count: Int) {
         val slot = bank().indexOfFirst { it == null }
-        bank()[slot] = InvObj(name, count)
+        bank().set(slot, InvObj(name, count))
         VarPlayerIntMapSetter.set(this, "varbit.bank_tab_main", vars["varbit.bank_tab_main"] + 1)
     }
 
     private fun Player.putInBarrel(slot: Int, family: PotionFamily, doses: Int) {
-        chuggingBarrel()[slot] = InvObj(checkNotNull(ServerCacheManager.getItem(family.oneDose)), doses)
+        chuggingBarrel().set(slot, InvObj(checkNotNull(ServerCacheManager.getItem(family.oneDose)), doses))
     }
 
     private fun Player.barrelDoses(family: PotionFamily): Int =
@@ -174,7 +175,7 @@ class ChuggingBarrelTransferTest : MixologyTransactionTestBase() {
         player.saveLoadout(0)
         assertEquals(LoadoutSlot(agility.oneDose, 8), player.loadoutSlot(0, 0))
 
-        player.chuggingBarrel()[0] = null
+        player.chuggingBarrel().set(0, null)
         player.putInBarrel(1, restore, 20)
         player.putInBank(AGILITY_4, 3)
         val short = player.loadLoadout(families, null, 0)

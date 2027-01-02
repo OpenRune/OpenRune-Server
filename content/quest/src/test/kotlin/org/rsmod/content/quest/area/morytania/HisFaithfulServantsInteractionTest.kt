@@ -36,6 +36,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -43,8 +44,8 @@ class HisFaithfulServantsInteractionTest {
     @Test
     fun `icon hand-in with one slot completes with lamp and reclaims map later`() {
         val f = Fixture()
-        for (slot in 0 until 27) f.player.inv[slot] = InvObj("obj.bones")
-        f.player.inv[27] = InvObj("obj.barrows_icon")
+        for (slot in 0 until 27) f.player.inv.set(slot, InvObj("obj.bones"))
+        f.player.inv.set(27, InvObj("obj.barrows_icon"))
 
         f.talk()
         f.finish()
@@ -55,7 +56,7 @@ class HisFaithfulServantsInteractionTest {
         assertEquals(1, f.player.inv.count("obj.hfs_reward_lamp"))
         assertEquals(0, f.player.inv.count("obj.barrows_map"))
 
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.talk()
         f.finish()
         f.assertRewards()
@@ -65,8 +66,8 @@ class HisFaithfulServantsInteractionTest {
     @Test
     fun `icon hand-in with two slots grants both rewards`() {
         val f = Fixture()
-        for (slot in 0 until 26) f.player.inv[slot] = InvObj("obj.bones")
-        f.player.inv[26] = InvObj("obj.barrows_icon")
+        for (slot in 0 until 26) f.player.inv.set(slot, InvObj("obj.bones"))
+        f.player.inv.set(26, InvObj("obj.barrows_icon"))
 
         f.talk()
         f.finish()
@@ -78,7 +79,7 @@ class HisFaithfulServantsInteractionTest {
     @Test
     fun `dusty lamp grants Prayer experience only once`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj("obj.barrows_icon")
+        f.player.inv.set(0, InvObj("obj.barrows_icon"))
         f.talk()
         f.finish()
         f.assertRewards()
@@ -93,7 +94,7 @@ class HisFaithfulServantsInteractionTest {
         assertEquals(20_000, f.player.statMap.getXP("stat.prayer"))
         assertEquals(0, f.player.inv.count("obj.hfs_reward_lamp"))
 
-        f.player.inv[0] = InvObj("obj.hfs_reward_lamp")
+        f.player.inv.set(0, InvObj("obj.hfs_reward_lamp"))
         f.rubLamp(0)
         f.finish(menuOption = 1)
         assertEquals(20_000, f.player.statMap.getXP("stat.prayer"))

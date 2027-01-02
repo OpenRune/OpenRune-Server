@@ -12,6 +12,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -20,7 +21,7 @@ class NulodionCannonSaleTest {
     fun GameTestState.`buying takes exactly the price and gives the whole set once`() =
         runGameTest {
             player.clearInv()
-            player.inv[0] = InvObj(COINS.asRSCM(RSCMType.OBJ), CANNON_PRICE + 25)
+            player.inv.set(0, InvObj(COINS.asRSCM(RSCMType.OBJ), CANNON_PRICE + 25))
             var bought = false
             player.withProtectedAccess { bought = buyCannonSet() }
             assertTrue(bought)
@@ -34,7 +35,7 @@ class NulodionCannonSaleTest {
     fun GameTestState.`paying the exact price frees the coin slot for a part`() =
         runGameTest {
             player.clearInv()
-            player.inv[0] = InvObj(COINS.asRSCM(RSCMType.OBJ), CANNON_PRICE)
+            player.inv.set(0, InvObj(COINS.asRSCM(RSCMType.OBJ), CANNON_PRICE))
             fillAllBut(freeSlots = CANNON_SET.size - 1)
             var bought = false
             player.withProtectedAccess { bought = buyCannonSet() }
@@ -49,7 +50,7 @@ class NulodionCannonSaleTest {
     fun GameTestState.`without room for the whole set nothing changes hands`() =
         runGameTest {
             player.clearInv()
-            player.inv[0] = InvObj(COINS.asRSCM(RSCMType.OBJ), CANNON_PRICE + 25)
+            player.inv.set(0, InvObj(COINS.asRSCM(RSCMType.OBJ), CANNON_PRICE + 25))
             fillAllBut(freeSlots = CANNON_SET.size - 1)
             var bought = true
             player.withProtectedAccess { bought = buyCannonSet() }
@@ -64,7 +65,7 @@ class NulodionCannonSaleTest {
     fun GameTestState.`one coin short leaves the coins and gives nothing`() =
         runGameTest {
             player.clearInv()
-            player.inv[0] = InvObj(COINS.asRSCM(RSCMType.OBJ), CANNON_PRICE - 1)
+            player.inv.set(0, InvObj(COINS.asRSCM(RSCMType.OBJ), CANNON_PRICE - 1))
             var bought = true
             player.withProtectedAccess { bought = buyCannonSet() }
             assertFalse(bought)
@@ -77,7 +78,7 @@ class NulodionCannonSaleTest {
     private fun GameTestScope.fillAllBut(freeSlots: Int) {
         val filler = InvObj(FILLER.asRSCM(RSCMType.OBJ), 1)
         for (slot in 1 until player.inv.size - freeSlots) {
-            player.inv[slot] = filler
+            player.inv.set(slot, filler)
         }
     }
 

@@ -35,6 +35,7 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -42,7 +43,7 @@ class DwarfCannonItemsTest {
     @Test
     fun `each repair uses exactly one railing and none can be used twice`() {
         val player = player()
-        player.inv[0] = InvObj(RAILING, 2)
+        player.inv.set(0, InvObj(RAILING, 2))
         assertTrue(DwarfCannonItems.useRailing(player))
         assertEquals(1, player.inv.count(RAILING))
         assertTrue(DwarfCannonItems.useRailing(player))
@@ -56,7 +57,7 @@ class DwarfCannonItemsTest {
         assertFalse(DwarfCannonItems.give(player, NOTES, MOULD))
         assertEquals(0, player.inv.count(NOTES))
         assertEquals(0, player.inv.count(MOULD))
-        player.inv[0] = null
+        player.inv.set(0, null)
         assertTrue(DwarfCannonItems.give(player, NOTES, MOULD))
         assertEquals(1, player.inv.count(NOTES))
         assertEquals(1, player.inv.count(MOULD))
@@ -74,7 +75,7 @@ class DwarfCannonItemsTest {
     fun `handing in one half of the ammo kit takes nothing`() {
         for (held in listOf(NOTES, MOULD)) {
             val player = player()
-            player.inv[0] = InvObj(held, 1)
+            player.inv.set(0, InvObj(held, 1))
             assertFalse(DwarfCannonItems.handInAmmoKit(player))
             assertEquals(1, player.inv.count(held))
         }
@@ -83,8 +84,8 @@ class DwarfCannonItemsTest {
     @Test
     fun `the ammo kit can only be handed in once`() {
         val player = player()
-        player.inv[0] = InvObj(NOTES, 1)
-        player.inv[1] = InvObj(MOULD, 1)
+        player.inv.set(0, InvObj(NOTES, 1))
+        player.inv.set(1, InvObj(MOULD, 1))
         assertTrue(DwarfCannonItems.handInAmmoKit(player))
         assertFalse(DwarfCannonItems.handInAmmoKit(player))
         assertEquals(0, player.inv.count(NOTES))
@@ -94,8 +95,8 @@ class DwarfCannonItemsTest {
     @Test
     fun `handing in remains takes every copy and nothing else`() {
         val player = player(freeSlots = 2)
-        player.inv[26] = InvObj(REMAINS, 1)
-        player.inv[27] = InvObj(REMAINS, 1)
+        player.inv.set(26, InvObj(REMAINS, 1))
+        player.inv.set(27, InvObj(REMAINS, 1))
         assertTrue(DwarfCannonItems.takeAll(player, REMAINS))
         assertFalse(DwarfCannonItems.takeAll(player, REMAINS))
         assertEquals(0, player.inv.count(REMAINS))
@@ -129,7 +130,7 @@ class DwarfCannonItemsTest {
         Player().apply {
             inv = Inventory("inv.inv", 28)
             worn = Inventory("inv.worn", 14)
-            for (slot in 0 until 28 - freeSlots) inv[slot] = InvObj(BONES, 1)
+            for (slot in 0 until 28 - freeSlots) inv.set(slot, InvObj(BONES, 1))
         }
 
     companion object {

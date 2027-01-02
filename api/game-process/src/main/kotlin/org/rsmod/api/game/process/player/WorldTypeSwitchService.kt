@@ -25,6 +25,7 @@ import org.rsmod.game.map.collision.isZoneValid
 import org.rsmod.game.world.WorldType
 import org.rsmod.map.CoordGrid
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 /**
  * Swaps an online player's save for another world type's without dropping their connection: write
@@ -263,7 +264,7 @@ constructor(
                 continue
             }
             for (slot in inventory.indices) {
-                inventory[slot] = null
+                inventory.set(slot, null)
             }
         }
         player.statMap.clear()

@@ -38,6 +38,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -56,7 +57,7 @@ class FoundryRewardTransactionsTest {
             assertFalse(f.offeredCommission)
             assertTrue(f.output().contains("enough room"))
         }
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.handIn()
         f.finish()
         f.assertReward(inBank = false)
@@ -69,13 +70,13 @@ class FoundryRewardTransactionsTest {
     fun `ultimate coin overflow is all or nothing including exact stack boundary`() {
         val f = Fixture(ultimate = true)
         val initial = Int.MAX_VALUE - COINS + 1
-        f.player.inv[0] = InvObj("obj.coins", initial)
+        f.player.inv.set(0, InvObj("obj.coins", initial))
         val before = f.swordState()
         f.handIn()
         f.finish()
         assertEquals(before, f.swordState())
         assertEquals(initial, f.player.inv.count("obj.coins"))
-        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE - COINS)
+        f.player.inv.set(0, InvObj("obj.coins", Int.MAX_VALUE - COINS))
         f.handIn()
         f.finish()
         f.assertReward(inBank = false, coins = Int.MAX_VALUE)
@@ -108,7 +109,7 @@ class FoundryRewardTransactionsTest {
         assertEquals(before, f.swordState())
         assertEquals(0, f.bank.count("obj.coins"))
         assertFalse(f.offeredCommission)
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.handIn()
         f.finish()
         f.assertReward(inBank = false)
@@ -120,15 +121,15 @@ class FoundryRewardTransactionsTest {
     @Test
     fun `overflowing bank and inventory stacks cannot partially pay either destination`() {
         val f = Fixture()
-        f.bank[0] = InvObj("obj.coins", Int.MAX_VALUE - COINS + 1)
-        f.player.inv[0] = InvObj("obj.coins", Int.MAX_VALUE)
+        f.bank.set(0, InvObj("obj.coins", Int.MAX_VALUE - COINS + 1))
+        f.player.inv.set(0, InvObj("obj.coins", Int.MAX_VALUE))
         val before = f.swordState()
         f.handIn()
         f.finish()
         assertEquals(before, f.swordState())
         assertEquals(Int.MAX_VALUE - COINS + 1, f.bank.count("obj.coins"))
         assertEquals(Int.MAX_VALUE, f.player.inv.count("obj.coins"))
-        f.bank[0] = InvObj("obj.coins", Int.MAX_VALUE - COINS)
+        f.bank.set(0, InvObj("obj.coins", Int.MAX_VALUE - COINS))
         f.handIn()
         f.finish()
         f.assertReward(inBank = true, coins = Int.MAX_VALUE)
@@ -140,7 +141,7 @@ class FoundryRewardTransactionsTest {
         val f = Fixture()
         f.handIn()
         assertFalse(f.coroutine.isIdle)
-        f.player.worn[Wearpos.RightHand.slot] = null
+        f.player.worn.set(Wearpos.RightHand.slot, null)
         val before = f.swordState()
         f.finish()
         assertEquals(before, f.swordState())
@@ -152,7 +153,7 @@ class FoundryRewardTransactionsTest {
     fun `ore pack replaces its own slot with exactly thirty ores and repeated click grants nothing`() {
         val f = Fixture()
         f.fill(f.player.inv)
-        f.player.inv[0] = InvObj(PACK, 1)
+        f.player.inv.set(0, InvObj(PACK, 1))
         f.openPack()
         assertEquals(0, f.player.inv.count(PACK))
         assertEquals(30, f.player.inv.count("obj.cert_coal"))
@@ -164,14 +165,14 @@ class FoundryRewardTransactionsTest {
     @Test
     fun `overflowing noted ore leaves pack and every rolled reward untouched`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(PACK, 1)
-        f.player.inv[1] = InvObj("obj.cert_coal", Int.MAX_VALUE)
+        f.player.inv.set(0, InvObj(PACK, 1))
+        f.player.inv.set(1, InvObj("obj.cert_coal", Int.MAX_VALUE))
         val before = f.player.inv.objs.toList()
         repeat(2) {
             f.openPack()
             assertEquals(before, f.player.inv.objs.toList())
         }
-        f.player.inv[1] = InvObj("obj.cert_coal", Int.MAX_VALUE - 30)
+        f.player.inv.set(1, InvObj("obj.cert_coal", Int.MAX_VALUE - 30))
         f.openPack()
         assertEquals(Int.MAX_VALUE, f.player.inv.count("obj.cert_coal"))
         assertEquals(0, f.player.inv.count(PACK))
@@ -184,7 +185,7 @@ class FoundryRewardTransactionsTest {
             .mapNotNull { (_, weight) -> weight }.max()
         every { f.random.of(any<Int>(), any<Int>()) } returnsMany listOf(1, firstWeight + 1)
         f.fill(f.player.inv)
-        f.player.inv[0] = InvObj(PACK, 1)
+        f.player.inv.set(0, InvObj(PACK, 1))
         val before = f.player.inv.objs.toList()
         f.openPack()
         assertEquals(before, f.player.inv.objs.toList())
@@ -206,8 +207,8 @@ class FoundryRewardTransactionsTest {
             .sortedByDescending { it.second }
         val secondNote = checkNotNull(ServerCacheManager.getItem(ores[1].first.certlink))
         every { f.random.of(any<Int>(), any<Int>()) } returnsMany listOf(1, ores[0].second + 1)
-        f.player.inv[0] = InvObj(PACK, 1)
-        f.player.inv[1] = InvObj(secondNote.internalName, Int.MAX_VALUE)
+        f.player.inv.set(0, InvObj(PACK, 1))
+        f.player.inv.set(1, InvObj(secondNote.internalName, Int.MAX_VALUE))
         val before = f.player.inv.objs.toList()
         f.openPack()
         assertEquals(before, f.player.inv.objs.toList())
@@ -235,7 +236,7 @@ class FoundryRewardTransactionsTest {
             inv = inventory("inv.inv", 28)
             worn = inventory("inv.worn", 14)
             invMap["inv.bank"] = inventory("inv.bank", 800)
-            worn[Wearpos.RightHand.slot] = InvObj(PREFORM, 1)
+            worn.set(Wearpos.RightHand.slot, InvObj(PREFORM, 1))
             commissionWord1 = 1
             commissionWord2 = 2
             commissionStart = 0
@@ -295,7 +296,7 @@ class FoundryRewardTransactionsTest {
         }
 
         fun fill(inv: Inventory) {
-            for (slot in inv.indices) inv[slot] = InvObj("obj.bronze_dagger", 1)
+            for (slot in inv.indices) inv.set(slot, InvObj("obj.bronze_dagger", 1))
         }
 
         fun swordState(): List<Any?> = listOf(
