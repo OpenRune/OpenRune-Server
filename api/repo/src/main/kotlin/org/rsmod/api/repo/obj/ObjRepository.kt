@@ -44,6 +44,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
                 throw IllegalStateException("Dummyitem cannot be added to registry: $obj")
             }
         }
+        GroundObjTracker.spawned(obj)
         return register
     }
 
@@ -93,11 +94,16 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
         return obj
     }
 
-    public fun del(obj: Obj, duration: Int = obj.respawnRate()): Boolean {
+    public fun del(
+        obj: Obj,
+        duration: Int = obj.respawnRate(),
+        actorCharacterId: Int? = null,
+    ): Boolean {
         val deleted = registry.del(obj)
         if (!deleted.isSuccess()) {
             return false
         }
+        GroundObjTracker.removed(obj, "GROUND_PICKUP", actorCharacterId)
         if (obj.canRespawn() && duration != Int.MAX_VALUE) {
             val respawnCycle = mapClock + duration
             val objDuration = ObjDelDuration(obj, respawnCycle)
@@ -172,6 +178,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
             }
             val result = registry.add(duration.obj)
             check(result.isSuccess()) { "Failed to respawn obj: $duration" }
+            GroundObjTracker.spawned(duration.obj)
             iterator.remove()
         }
     }
@@ -185,6 +192,7 @@ constructor(private val mapClock: MapClock, private val registry: ObjRegistry) {
             }
             if (duration.shouldTrigger()) {
                 registry.del(duration.obj)
+                GroundObjTracker.removed(duration.obj, "DESPAWNED")
                 iterator.remove()
             }
         }

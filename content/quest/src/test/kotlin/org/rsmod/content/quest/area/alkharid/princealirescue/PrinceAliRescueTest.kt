@@ -56,6 +56,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -65,8 +66,8 @@ class PrinceAliRescueTest {
         val f = Fixture(STAGE_ALI_ESCAPED)
         val player = f.player
         val coins = Int.MAX_VALUE - 100
-        player.inv[0] = InvObj(KEY)
-        player.inv[1] = InvObj("obj.coins", coins)
+        player.inv.set(0, InvObj(KEY))
+        player.inv.set(1, InvObj("obj.coins", coins))
 
         f.talk(NPC_HASSAN)
         assertEquals(STAGE_ALI_ESCAPED, f.quest.stage(player))
@@ -116,8 +117,8 @@ class PrinceAliRescueTest {
     @Test
     fun `Osman leaves the ingredients for the furnace and Leela supplies no unpaid key`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(KEY_PRINT, 1)
-        f.player.inv[1] = InvObj(BRONZE_BAR, 1)
+        f.player.inv.set(0, InvObj(KEY_PRINT, 1))
+        f.player.inv.set(1, InvObj(BRONZE_BAR, 1))
         f.talk(NPC_OSMAN)
         assertEquals(1, f.player.inv.count(KEY_PRINT))
         assertEquals(1, f.player.inv.count(BRONZE_BAR))
@@ -133,11 +134,11 @@ class PrinceAliRescueTest {
     @Test
     fun `furnace uses one print and bar even in a full inventory`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(KEY_PRINT, 1)
-        f.player.inv[1] = InvObj(KEY_PRINT, 1)
-        f.player.inv[2] = InvObj(BRONZE_BAR, 1)
-        f.player.inv[3] = InvObj(BRONZE_BAR, 1)
-        for (slot in 4 until 28) f.player.inv[slot] = InvObj(FILLER, 1)
+        f.player.inv.set(0, InvObj(KEY_PRINT, 1))
+        f.player.inv.set(1, InvObj(KEY_PRINT, 1))
+        f.player.inv.set(2, InvObj(BRONZE_BAR, 1))
+        f.player.inv.set(3, InvObj(BRONZE_BAR, 1))
+        for (slot in 4 until 28) f.player.inv.set(slot, InvObj(FILLER, 1))
         val xp = f.player.statMap.getFineXP("stat.crafting")
         assertTrue(f.quest.claims(f.player))
         f.run { with(f.quest) { smelt() } }
@@ -152,10 +153,10 @@ class PrinceAliRescueTest {
     @Test
     fun `materials removed during the furnace delay grant neither key nor XP`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(KEY_PRINT, 1)
-        f.player.inv[1] = InvObj(BRONZE_BAR, 1)
+        f.player.inv.set(0, InvObj(KEY_PRINT, 1))
+        f.player.inv.set(1, InvObj(BRONZE_BAR, 1))
         val xp = f.player.statMap.getFineXP("stat.crafting")
-        f.run(beforeFinish = { f.player.inv[1] = null }) { with(f.quest) { smelt() } }
+        f.run(beforeFinish = { f.player.inv.set(1, null)}) { with(f.quest) { smelt() } }
         assertEquals(1, f.player.inv.count(KEY_PRINT))
         assertEquals(0, f.player.inv.count(KEY))
         assertEquals(0, f.player.vars["varbit.prince_ali_key_obtained"])
@@ -166,13 +167,13 @@ class PrinceAliRescueTest {
     fun `an old paid order survives a full pack and redeems only once`() {
         val f = Fixture()
         VarPlayerIntMapSetter.set(f.player, "varbit.prince_ali_key_ordered", 1)
-        for (slot in 0 until 28) f.player.inv[slot] = InvObj(FILLER, 1)
+        for (slot in 0 until 28) f.player.inv.set(slot, InvObj(FILLER, 1))
         f.talk(NPC_LEELA)
         assertTrue(f.quest.keyOrdered(f.player))
         assertEquals(0, f.player.vars["varbit.prince_ali_key_obtained"])
         assertEquals(28, f.player.inv.count(FILLER))
         assertEquals(0, f.player.inv.count(KEY))
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.talk(NPC_LEELA)
         assertFalse(f.quest.keyOrdered(f.player))
         assertEquals(1, f.player.vars["varbit.prince_ali_key_obtained"])
@@ -205,7 +206,7 @@ class PrinceAliRescueTest {
             processedMapClock = 100
             inv = Inventory("inv.inv", 28)
             worn = Inventory("inv.worn", 14)
-            initialInventory.forEachIndexed { slot, obj -> inv[slot] = InvObj(obj) }
+            initialInventory.forEachIndexed { slot, obj -> inv.set(slot, InvObj(obj))}
         }
         val quest = PrinceAliRescueQuest()
 

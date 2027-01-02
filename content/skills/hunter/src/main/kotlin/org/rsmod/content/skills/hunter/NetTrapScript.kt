@@ -69,6 +69,7 @@ constructor(
     private val clock: MapClock,
     private val limits: HunterTrapLimits,
     private val npcList: NpcList,
+    private val rumours: HunterRumours,
     private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
     private val traps = HashMap<CoordGrid, NetTrap>()
@@ -255,6 +256,7 @@ constructor(
         invAddOrDrop(objRepo, loot)
         // UNVERIFIED: a net trap sends the loot tracker its catch (inferred from the recorded snares and falconry)
         lootTracker.track(player, LOOT_SOURCE, listOf(loot to 1))
+        noteHunterXp(trap.def.npc)
         statAdvance(HUNTER, trap.def.xp)
         // UNVERIFIED: a salamander that falls to the ground is a catch of Sherlock's challenge too (guess)
         publish(
@@ -267,6 +269,7 @@ constructor(
         trap.def.youngText?.let { mes(it, ChatType.Spam) }
         mes("You dismantle the trap.", ChatType.Spam)
         if (trap.def.youngText == null) mes("You've caught ${trap.def.article} ${trap.def.name}.", ChatType.Spam)
+        rumours.onCatch(player, trap.def.npc)
         return true
     }
 

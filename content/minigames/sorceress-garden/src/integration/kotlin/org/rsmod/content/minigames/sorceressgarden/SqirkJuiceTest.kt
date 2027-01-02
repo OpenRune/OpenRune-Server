@@ -18,6 +18,7 @@ import org.rsmod.content.quest.manager.QuestRequirementPolicy
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class SqirkJuiceTest {
@@ -106,7 +107,7 @@ class SqirkJuiceTest {
     private fun GameTestScope.carry(vararg supplies: Pair<String, Int>) {
         player.clearAllInvs()
         val objs = supplies.flatMap { (obj, count) -> List(count) { InvObj(obj) } }
-        for ((slot, obj) in objs.withIndex()) player.inv[slot] = obj
+        for ((slot, obj) in objs.withIndex()) player.inv.set(slot, obj)
     }
 
     private fun GameTestScope.useOnPestle(fruit: String) {

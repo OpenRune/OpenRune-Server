@@ -63,7 +63,9 @@ constructor(
         clearQueue("queue.death")
 
         val deathCoords = player.coords
+        val pvp = player.attr[DEATH_CAUSE_ATTR] is DeathCause.ByPlayer
         handleDeathDrops(player, deathCoords)
+        PlayerDeathTracker.death(player, deathCoords.x, deathCoords.z, deathCoords.level, pvp)
 
         midiSong("midi.silence")
         if (hooked == null || !respawnPoint.announceDeath(player)) {
@@ -109,7 +111,8 @@ constructor(
 
         if (!handling.safe) {
             val emptied = storageHooks.flatMap { it.empty(player, context.isPvpDeath) }
-            val result = drops.withLost(drops.selectDrops(player, context, handling), emptied)
+            val selected = drops.selectDrops(player, context, handling, storageHooks)
+            val result = drops.withLost(selected, emptied)
             drops.applyDrops(player, result, handling, deathCoords)
             drops.spawnRemains(deathCoords, handling)
         }

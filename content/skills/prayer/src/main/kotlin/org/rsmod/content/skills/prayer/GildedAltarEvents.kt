@@ -6,6 +6,8 @@ import org.rsmod.api.player.events.prayer.PrayerSkillAction
 import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
 import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
+import org.rsmod.api.player.stat.TrainingXpSources
 import org.rsmod.api.player.stat.skillCycles
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpLocU
@@ -82,8 +84,10 @@ class GildedAltarEvents @Inject constructor(
 
         // TODO: Lit incense burners raise this to 3.0 (one) or 3.5 (two).
         val xp = task.row.experience * if (task.chaos) 3.5 else 2.5
+        val place = if (task.chaos) "loc.chaosaltar" else task.altar.internalName
+        val offered = PrayerSkillAction.Offered(task.row.item.internalName, 1, xp, place)
+        TrainingXpSource.note(player, TrainingXpSources.of(offered))
         statAdvance("stat.prayer", xp)
-        val offered = PrayerSkillAction.Offered(task.row.item.internalName, 1, xp)
         publish(SkillingActionCompleteEvent(player, SkillingActionContext.Prayer(offered)))
 
         if (!task.chaos) {

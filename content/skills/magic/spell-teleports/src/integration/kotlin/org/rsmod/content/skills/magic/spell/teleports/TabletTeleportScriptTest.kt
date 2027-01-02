@@ -14,6 +14,7 @@ import org.rsmod.content.quest.manager.QuestRequirementPolicy
 import org.rsmod.content.quest.manager.QuestRequirements
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -37,7 +38,7 @@ class TabletTeleportScriptTest {
             val tablet = ServerCacheManager.getItem(VARROCK)!!
             player.teleport(start)
             player.clearInv()
-            player.inv[3] = InvObj(tablet.id, 5)
+            player.inv.set(3, InvObj(tablet.id, 5))
 
             with(script) { player.withProtectedAccess { breakTablet(tablet, slot = 3) } }
             assertEquals(1, player.vars["varbit.busy"])
@@ -67,7 +68,7 @@ class TabletTeleportScriptTest {
                 val tablet = ServerCacheManager.getItem(ARDOUGNE)!!
                 player.teleport(start)
                 player.clearInv()
-                player.inv[0] = InvObj(tablet.id, 1)
+                player.inv.set(0, InvObj(tablet.id, 1))
 
                 with(script) { player.withProtectedAccess { breakTablet(tablet, slot = 0) } }
                 advance(ticks = 5)

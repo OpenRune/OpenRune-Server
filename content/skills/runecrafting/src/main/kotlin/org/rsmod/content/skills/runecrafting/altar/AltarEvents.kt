@@ -16,6 +16,7 @@ import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.runecrafting.RunecraftingAltarsRow
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftOurania
 import org.rsmod.content.skills.runecrafting.action.RunecraftAction.craftRune
+import org.rsmod.content.skills.runecrafting.action.RunecraftAction.loadSunfireMultiplierLevels
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -24,6 +25,7 @@ class AltarEvents @Inject constructor(
     private val xpMods: XpModifiers,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
+        loadSunfireMultiplierLevels()
         val altars = RunecraftingAltarsRow.all()
         for (altar in altars) {
             registerRuins(altar)

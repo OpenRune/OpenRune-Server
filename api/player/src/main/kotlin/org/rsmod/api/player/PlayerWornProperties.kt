@@ -2,6 +2,7 @@ package org.rsmod.api.player
 
 import dev.openrune.util.Wearpos
 import kotlin.reflect.KProperty
+import org.rsmod.api.invtx.set
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 
@@ -63,7 +64,7 @@ private class WornDelegate(private val pos: Wearpos) {
     operator fun getValue(thisRef: Player, property: KProperty<*>): InvObj? = thisRef.worn[pos.slot]
 
     operator fun setValue(thisRef: Player, property: KProperty<*>, value: InvObj?) {
-        thisRef.worn[pos.slot] = value
+        thisRef.worn.set(pos.slot, value)
         thisRef.rebuildAppearance()
     }
 }

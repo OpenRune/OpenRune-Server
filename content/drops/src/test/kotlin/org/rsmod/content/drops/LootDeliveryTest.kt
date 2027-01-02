@@ -65,6 +65,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -118,7 +119,7 @@ class LootDeliveryTest {
     @Test
     fun `a stack that would overflow stays whole and the drop goes to the ground`() {
         val f = Fixture { items.forEach { it.destination = player.inv } }
-        f.player.inv[0] = InvObj(COINS_ID, Int.MAX_VALUE)
+        f.player.inv.set(0, InvObj(COINS_ID, Int.MAX_VALUE))
 
         f.kill(DropRollItem(COINS, 5))
 
@@ -441,7 +442,7 @@ class LootDeliveryTest {
 
         fun fillInv(leaveFree: Int = 0) {
             for (slot in 0 until player.inv.size - leaveFree) {
-                player.inv[slot] = InvObj(FILLER_ID, 1)
+                player.inv.set(slot, InvObj(FILLER_ID, 1))
             }
         }
     }

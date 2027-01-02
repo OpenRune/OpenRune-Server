@@ -16,6 +16,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Isolated
 class PohBossDisplaysTest {
@@ -25,7 +26,7 @@ class PohBossDisplaysTest {
 
     @Test
     fun `a jar of an undefeated boss stays in the backpack`() {
-        backpack[0] = InvObj(JAR)
+        backpack.set(0, InvObj(JAR))
 
         assertFalse(PohBossDisplays.storeJar(player, backpack, vorkath))
         assertEquals(1, backpack.count(JAR))
@@ -38,8 +39,8 @@ class PohBossDisplaysTest {
         assertFalse(PohBossDisplays.storeJar(player, backpack, vorkath))
         assertFalse(PohBossDisplays.isStored(player, vorkath))
 
-        backpack[0] = InvObj(JAR)
-        backpack[1] = InvObj(JAR)
+        backpack.set(0, InvObj(JAR))
+        backpack.set(1, InvObj(JAR))
         assertTrue(PohBossDisplays.storeJar(player, backpack, vorkath))
         assertFalse(PohBossDisplays.storeJar(player, backpack, vorkath))
         assertEquals(1, backpack.count(JAR))
@@ -48,15 +49,15 @@ class PohBossDisplaysTest {
     @Test
     fun `a jar stays in the display while the backpack is full`() {
         defeatVorkath()
-        backpack[0] = InvObj(JAR)
+        backpack.set(0, InvObj(JAR))
         assertTrue(PohBossDisplays.storeJar(player, backpack, vorkath))
-        for (slot in backpack.indices) backpack[slot] = InvObj(FILLER)
+        for (slot in backpack.indices) backpack.set(slot, InvObj(FILLER))
 
         assertFalse(PohBossDisplays.takeJar(player, backpack, vorkath))
         assertEquals(BACKPACK_SIZE, backpack.count(FILLER))
         assertTrue(PohBossDisplays.isStored(player, vorkath))
 
-        backpack[0] = null
+        backpack.set(0, null)
         assertTrue(PohBossDisplays.takeJar(player, backpack, vorkath))
         assertFalse(PohBossDisplays.takeJar(player, backpack, vorkath))
         assertEquals(1, backpack.count(JAR))

@@ -8,6 +8,7 @@ import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
 import org.rsmod.api.config.constants
 import org.rsmod.api.player.output.UpdateRun
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statSub
 import org.rsmod.api.player.vars.boolVarBit
@@ -71,6 +72,7 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
             min(maxEnergy, player.runEnergy + spent * VileVigour.ENERGY_PER_PRAYER_POINT)
         UpdateRun.energy(player, player.runEnergy)
 
+        TrainingXpSource.note(player, "spell:${spell.obj.internalName}")
         statAdvance("stat.magic", spell.castXp)
         anim(CAST_ANIM)
         spotanim(CAST_SPOTANIM)

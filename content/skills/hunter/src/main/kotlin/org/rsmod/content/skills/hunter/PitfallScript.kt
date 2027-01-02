@@ -71,6 +71,7 @@ constructor(
     private val random: GameRandom,
     private val clock: MapClock,
     private val npcList: NpcList,
+    private val rumours: HunterRumours,
     private val limits: HunterTrapLimits,
     private val hitModifier: StandardPlayerHitModifier,
     private val lootTracker: HunterLootTracker,
@@ -205,11 +206,13 @@ constructor(
         for ((obj, count) in loot) if (!pouchHunted(obj, count)) invAdd(inv, obj, count)
         // UNVERIFIED: a pit sends the loot tracker its catch (inferred from the recorded snares and falconry)
         lootTracker.track(player, LOOT_SOURCE, loot)
+        noteHunterXp(creature.npc)
         statAdvance(HUNTER, creature.xp.toDouble())
-        // UNVERIFIED: the sound (Leagues captures only)
-        soundSynth(DISMANTLE_SYNTH)
         // UNVERIFIED: the line (Leagues captures only; a guess for the larupia and the moonlight antelope)
         mes("You've caught ${creature.article} ${creature.name}!", ChatType.Spam)
+        rumours.onCatch(player, creature.npc)
+        // UNVERIFIED: the sound (Leagues captures only)
+        soundSynth(DISMANTLE_SYNTH)
     }
 
     private fun ProtectedAccess.rollLoot(creature: Creature): List<Pair<String, Int>> {

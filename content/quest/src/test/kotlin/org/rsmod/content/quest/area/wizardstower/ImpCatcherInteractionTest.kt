@@ -37,6 +37,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -66,7 +67,7 @@ class ImpCatcherInteractionTest {
 
     @Test fun `partial bead collections are not consumed`() {
         val f = Fixture(1)
-        f.player.inv[0] = InvObj(Beads[0], 1)
+        f.player.inv.set(0, InvObj(Beads[0], 1))
         f.talk()
         f.finish()
         assertEquals(1, f.player.inv.count(Beads[0]))
@@ -78,7 +79,7 @@ class ImpCatcherInteractionTest {
         for (mask in 0 until (1 shl Beads.size)) {
             val f = Fixture(1)
             Beads.forEachIndexed { index, bead ->
-                if (mask and (1 shl index) != 0) f.player.inv[index] = InvObj(bead, 1)
+                if (mask and (1 shl index) != 0) f.player.inv.set(index, InvObj(bead, 1))
             }
             val journal = f.script.questLog(f.access())
             assertTrue(journal.contains("I need to bring him"), "Missing objective for mask $mask")
@@ -115,7 +116,7 @@ class ImpCatcherInteractionTest {
     @Test fun `a full inventory still has space after the four beads are removed`() {
         val f = Fixture(1)
         f.beads()
-        for (slot in 4 until 28) f.player.inv[slot] = InvObj("obj.coins", 1)
+        for (slot in 4 until 28) f.player.inv.set(slot, InvObj("obj.coins", 1))
         f.talk()
         f.finish()
         f.assertReward()
@@ -152,7 +153,7 @@ class ImpCatcherInteractionTest {
         f.beads()
         f.talk()
         f.until { f.output().contains("You give four coloured beads") }
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.finish()
         Beads.drop(1).forEach { assertEquals(1, f.player.inv.count(it)) }
         assertEquals(1, f.script.quest.getQuestStage(f.player))
@@ -230,7 +231,7 @@ class ImpCatcherInteractionTest {
 
         fun beads(count: Int = 1) {
             var slot = 0
-            repeat(count) { Beads.forEach { player.inv[slot++] = InvObj(it, 1) } }
+            repeat(count) { Beads.forEach { player.inv.set(slot++, InvObj(it, 1))} }
         }
 
         fun talk(purchase: Boolean = false, grayzag: Boolean = false) {

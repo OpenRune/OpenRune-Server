@@ -29,6 +29,7 @@ import org.rsmod.content.quest.area.varrock.dragonslayer.DragonSlayerQuest.Compa
 import org.rsmod.game.hit.HitType
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class ElvargHeadDeliveryTest {
@@ -68,7 +69,7 @@ class ElvargHeadDeliveryTest {
     private fun GameTestState.checkHeadDelivery(freeSlot: Boolean) =
         runElvargTest {
             val filler = InvObj("obj.bones", 1)
-            for (slot in player.inv.indices) player.inv[slot] = filler
+            for (slot in player.inv.indices) player.inv.set(slot, filler)
             startDeath()
             advance(5)
             assertEquals(STAGE_CRANDOR, player.vars[PROGRESS])
@@ -81,7 +82,7 @@ class ElvargHeadDeliveryTest {
             assertEquals(1, player.vars[PROTECT_MAGIC])
             assertEquals(1, player.vars[MYSTIC_MIGHT])
             assertEquals(0, player.inv.count(ELVARGS_HEAD))
-            if (freeSlot) player.inv[0] = null
+            if (freeSlot) player.inv.set(0, null)
 
             advance()
             val expected = if (freeSlot) 1 else 0
@@ -96,7 +97,7 @@ class ElvargHeadDeliveryTest {
             assertEquals(expected, player.inv.count(ELVARGS_HEAD))
             assertEquals(0, client.countOf<SynthSound>())
             if (freeSlot) {
-                player.inv[1] = null
+                player.inv.set(1, null)
                 killElvarg()
                 advance()
                 assertEquals(0, player.vars[BUSY])

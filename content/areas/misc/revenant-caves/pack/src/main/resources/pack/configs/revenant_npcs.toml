@@ -1,0 +1,91 @@
+# UNVERIFIED: the range; the furthest recorded attack came from 13 tiles away.
+
+[[npc]]
+id = "npc.wild_cave_imp"
+inherit = "npc.wild_cave_imp"
+huntMode = "hunt.revenant"
+attackRange = 13
+
+[[npc]]
+id = "npc.wild_cave_goblin"
+inherit = "npc.wild_cave_goblin"
+huntMode = "hunt.revenant"
+attackRange = 13
+
+[[npc]]
+id = "npc.wild_cave_pyrefiend"
+inherit = "npc.wild_cave_pyrefiend"
+huntMode = "hunt.revenant"
+attackRange = 13
+[npc.params]
+"param.revenant_ranged_anim" = "seq.pyrefiend_casting"
+"param.revenant_magic_anim" = "seq.pyrefiend_casting"
+
+[[npc]]
+id = "npc.wild_cave_hobgoblin"
+inherit = "npc.wild_cave_hobgoblin"
+huntMode = "hunt.revenant"
+attackRange = 13
+
+[[npc]]
+id = "npc.wild_cave_cyclops"
+inherit = "npc.wild_cave_cyclops"
+huntMode = "hunt.revenant"
+attackRange = 13
+
+[[npc]]
+id = "npc.wild_cave_hellhound"
+inherit = "npc.wild_cave_hellhound"
+huntMode = "hunt.revenant"
+attackRange = 13
+[npc.params]
+"param.attack_anim" = "seq.dog_update_skeleton_hellhound_attack"
+"param.defend_anim" = "seq.dog_update_skeleton_hellhound_defend"
+"param.death_anim" = "seq.dog_update_wolf_death"
+
+[[npc]]
+id = "npc.wild_cave_demon"
+inherit = "npc.wild_cave_demon"
+huntMode = "hunt.revenant"
+attackRange = 13
+[npc.params]
+"param.death_anim" = "seq.demon_death"
+"param.revenant_ranged_anim" = "seq.demon_casting"
+"param.revenant_magic_anim" = "seq.demon_casting"
+
+[[npc]]
+id = "npc.wild_cave_ork"
+inherit = "npc.wild_cave_ork"
+huntMode = "hunt.revenant"
+attackRange = 13
+[npc.params]
+"param.attack_sound" = "synth.orc_attack"
+"param.revenant_ranged_anim" = "seq.godwars_spiritual_ork_ranger_ranged_attack"
+"param.revenant_magic_anim" = "seq.godwars_spiritual_ork_mage_magic_attack"
+
+[[npc]]
+id = "npc.wild_cave_darkbeast"
+inherit = "npc.wild_cave_darkbeast"
+huntMode = "hunt.revenant"
+attackRange = 13
+[npc.params]
+# UNVERIFIED: no recording shows it fighting, these belong to its other animations.
+"param.attack_anim" = "seq.dark_beast_update_attack"
+"param.defend_anim" = "seq.dark_beast_update_defend"
+"param.death_anim" = "seq.dark_beast_update_death"
+
+[[npc]]
+id = "npc.wild_cave_knight"
+inherit = "npc.wild_cave_knight"
+huntMode = "hunt.revenant"
+attackRange = 13
+[npc.params]
+# UNVERIFIED: no recording shows it fighting; these fit its sword and shield.
+"param.attack_anim" = "seq.human_sword_slash"
+"param.defend_anim" = "seq.human_shield_defence"
+
+[[npc]]
+id = "npc.wild_cave_dragon"
+inherit = "npc.wild_cave_dragon"
+huntMode = "hunt.revenant"
+attackRange = 13

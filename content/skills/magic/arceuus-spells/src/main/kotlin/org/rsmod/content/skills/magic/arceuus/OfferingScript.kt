@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.prayerLvl
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.script.onIfOverlayButton
@@ -83,7 +84,9 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
         queue(COOLDOWN_QUEUE, COOLDOWN_TICKS)
         anim(if (spellObjSymbol == DEMONIC_OFFERING_OBJ) DEMONIC_ANIM else SINISTER_ANIM)
         spotanim(if (spellObjSymbol == DEMONIC_OFFERING_OBJ) DEMONIC_SPOTANIM else SINISTER_SPOTANIM)
+        TrainingXpSource.note(player, "spell:${spell.obj.internalName}")
         statAdvance("stat.magic", spell.castXp)
+        TrainingXpSource.note(player, "offer:$spellObjSymbol")
         statAdvance("stat.prayer", xp)
         statHeal("stat.prayer", restore, 0)
     }

@@ -12,6 +12,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @OptIn(UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -59,10 +60,10 @@ class SwampCandleSaleTest {
 
     private fun GameTestScope.prepareInventory(coins: Int, full: Boolean) {
         player.clearInv()
-        player.inv[0] = InvObj("obj.coins".asRSCM(RSCMType.OBJ), coins)
+        player.inv.set(0, InvObj("obj.coins".asRSCM(RSCMType.OBJ), coins))
         if (full) {
             for (slot in 1 until player.inv.size) {
-                player.inv[slot] = InvObj("obj.beer".asRSCM(RSCMType.OBJ), 1)
+                player.inv.set(slot, InvObj("obj.beer".asRSCM(RSCMType.OBJ), 1))
             }
         }
     }

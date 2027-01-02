@@ -30,6 +30,7 @@ import org.rsmod.api.spells.attack.SpellAttackRegistry
 import org.rsmod.api.spells.attack.attack
 import org.rsmod.api.weapons.WeaponRegistry
 import org.rsmod.api.weapons.attack
+import org.rsmod.api.weapons.canAttack
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.getInvObj
 import org.rsmod.game.type.getOrNull
@@ -119,6 +120,10 @@ constructor(
         // a helper function that does so) to re-engage in combat after performing their attack.
         val specializedWeapon = weaponsReg.getMelee(attack.weapon)
         if (specializedWeapon != null) {
+            if (!specializedWeapon.canAttack(this, target, attack)) {
+                manager.stopCombat(player)
+                return
+            }
             val attackHandled = specializedWeapon.attack(this, target, attack)
             if (attackHandled) {
                 applyPkVars(target)
@@ -179,6 +184,10 @@ constructor(
         // a helper function that does so) to re-engage in combat after performing their attack.
         val specializedWeapon = weaponsReg.getRanged(attack.weapon)
         if (specializedWeapon != null) {
+            if (!specializedWeapon.canAttack(this, target, attack)) {
+                manager.stopCombat(player)
+                return
+            }
             val attackHandled = specializedWeapon.attack(this, target, attack)
             if (attackHandled) {
                 applyPkVars(target)
@@ -346,6 +355,10 @@ constructor(
         // a helper function that does so) to re-engage in combat after performing their attack.
         val specializedWeapon = weaponsReg.getMagic(attack.weapon)
         if (specializedWeapon != null) {
+            if (!specializedWeapon.canAttack(this, target, attack)) {
+                manager.stopCombat(player)
+                return
+            }
             val attackHandled = specializedWeapon.attack(this, target, attack)
             if (attackHandled) {
                 applyPkVars(target)

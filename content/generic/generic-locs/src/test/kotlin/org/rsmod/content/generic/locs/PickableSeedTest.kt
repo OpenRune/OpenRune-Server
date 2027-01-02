@@ -25,6 +25,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -46,12 +47,12 @@ class PickableSeedTest {
     fun `full inventory and seed stack overflow leave every item unchanged`() {
         val row = PickableObjectsRow.all().first { it.seed != null }
         val player = player()
-        for (slot in player.inv.indices) player.inv[slot] = InvObj("obj.spade")
+        for (slot in player.inv.indices) player.inv.set(slot, InvObj("obj.spade"))
         var before = player.inv.indices.map { player.inv[it] }
         assertFalse(player.collectPickable(row, seed = true))
         assertFalse(player.collectPickable(row, seed = false))
         assertEquals(before, player.inv.indices.map { player.inv[it] })
-        player.inv[0] = InvObj(requireNotNull(row.seed), Int.MAX_VALUE - 1)
+        player.inv.set(0, InvObj(requireNotNull(row.seed), Int.MAX_VALUE - 1))
         assertTrue(player.collectPickable(row, seed = true))
         assertEquals(Int.MAX_VALUE, player.inv.physicalCount(requireNotNull(row.seed).internalName))
         before = player.inv.indices.map { player.inv[it] }

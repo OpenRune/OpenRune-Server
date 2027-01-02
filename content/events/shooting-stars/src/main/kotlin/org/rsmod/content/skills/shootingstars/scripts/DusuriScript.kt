@@ -23,6 +23,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.isType
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 /**
  * Dusuri dialogue — matches
@@ -59,10 +60,10 @@ constructor(
         if (settings.starTeleportEnabled) {
             if (tabletSlot == null) {
                 val empty = inv.indices.firstOrNull { inv[it] == null } ?: return inv
-                inv[empty] = InvObj(STAR_TELEPORT.asRSCM(RSCMType.OBJ), 100)
+                inv.set(empty, InvObj(STAR_TELEPORT.asRSCM(RSCMType.OBJ), 100))
             }
         } else if (tabletSlot != null) {
-            inv[tabletSlot] = null
+            inv.set(tabletSlot, null)
         }
         return inv
     }

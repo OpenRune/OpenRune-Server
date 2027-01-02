@@ -45,6 +45,7 @@ import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -76,10 +77,10 @@ class BottomlessMilkBucketTest {
         val scripts = ScriptContext(events, CheatCommandMap(), EngineQueueCache())
         with(DairyCow(ObjChargeManager())) { scripts.startup() }
         for (slot in inv.indices) {
-            inv[slot] = InvObj("obj.bronze_axe")
+            inv.set(slot, InvObj("obj.bronze_axe"))
         }
-        inv[1] = milk
-        inv[2] = milk
+        inv.set(1, milk)
+        inv.set(2, milk)
         val click = HeldObjEvents.Op4(2, milk, type, inv)
 
         f.run {
@@ -93,7 +94,7 @@ class BottomlessMilkBucketTest {
         assertEquals(1, inv.count(MILK))
         assertEquals(inv.size - 2, inv.count("obj.bronze_axe"))
 
-        inv[0] = null
+        inv.set(0, null)
         f.run { events.publish(this, HeldObjEvents.Op4(1, milk, type, inv)) }
 
         assertEquals(null, inv[0])
@@ -105,9 +106,9 @@ class BottomlessMilkBucketTest {
     @Test
     fun `filling takes unnoted and noted milk together when one form runs short`() {
         val f = Fixture()
-        f.player.inv[0] = f.filled(5)
-        f.player.inv[1] = InvObj(MILK)
-        f.player.inv[2] = InvObj(MILK_NOTE, 4)
+        f.player.inv.set(0, f.filled(5))
+        f.player.inv.set(1, InvObj(MILK))
+        f.player.inv.set(2, InvObj(MILK_NOTE, 4))
         f.run { with(f.script) { fill(0, MILK) } }
         f.finish(count = 3)
         assertEquals(8, f.uses(0))
@@ -120,8 +121,8 @@ class BottomlessMilkBucketTest {
     @Test
     fun `declining the first fill keeps the milk`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj(EMPTY)
-        f.player.inv[1] = InvObj(MILK_NOTE, 10)
+        f.player.inv.set(0, InvObj(EMPTY))
+        f.player.inv.set(1, InvObj(MILK_NOTE, 10))
         f.run { with(f.script) { fill(0, MILK_NOTE) } }
         f.finish(count = 10, choices = listOf(NO))
         assertTrue(f.player.inv[0].isType(EMPTY))
@@ -132,10 +133,10 @@ class BottomlessMilkBucketTest {
     @Test
     fun `milk that vanishes during the prompt fills nothing`() {
         val f = Fixture()
-        f.player.inv[0] = f.filled(5)
-        f.player.inv[1] = InvObj(MILK_NOTE, 10)
+        f.player.inv.set(0, f.filled(5))
+        f.player.inv.set(1, InvObj(MILK_NOTE, 10))
         f.run { with(f.script) { fill(0, MILK_NOTE) } }
-        f.player.inv[1] = InvObj(MILK_NOTE, 3)
+        f.player.inv.set(1, InvObj(MILK_NOTE, 3))
         f.finish(count = 10)
         assertEquals(5, f.uses(0))
         assertEquals(3, f.player.inv.count(MILK_NOTE))
@@ -145,10 +146,10 @@ class BottomlessMilkBucketTest {
     @Test
     fun `a bucket that vanishes during the prompt keeps the milk`() {
         val f = Fixture()
-        f.player.inv[0] = f.filled(5)
-        f.player.inv[1] = InvObj(MILK_NOTE, 10)
+        f.player.inv.set(0, f.filled(5))
+        f.player.inv.set(1, InvObj(MILK_NOTE, 10))
         f.run { with(f.script) { fill(0, MILK_NOTE) } }
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.finish(count = 10)
         assertEquals(10, f.player.inv.count(MILK_NOTE))
         assertEquals(0, f.player.inv.count(BUCKET_NOTE))
@@ -157,8 +158,8 @@ class BottomlessMilkBucketTest {
     @Test
     fun `filling stops at ten thousand uses and leaves the rest`() {
         val f = Fixture()
-        f.player.inv[0] = f.filled(MAX_USES - 3)
-        f.player.inv[1] = InvObj(MILK_NOTE, 10)
+        f.player.inv.set(0, f.filled(MAX_USES - 3))
+        f.player.inv.set(1, InvObj(MILK_NOTE, 10))
         f.run { with(f.script) { fill(0, MILK_NOTE) } }
         f.finish(count = 10)
         assertEquals(MAX_USES, f.uses(0))
@@ -169,10 +170,10 @@ class BottomlessMilkBucketTest {
     @Test
     fun `a failed noted bucket return rolls back both forms of milk`() {
         val f = Fixture()
-        f.player.inv[0] = f.filled(5)
-        f.player.inv[1] = InvObj(MILK)
-        f.player.inv[2] = InvObj(MILK_NOTE, 10)
-        f.player.inv[3] = InvObj(BUCKET_NOTE, Int.MAX_VALUE)
+        f.player.inv.set(0, f.filled(5))
+        f.player.inv.set(1, InvObj(MILK))
+        f.player.inv.set(2, InvObj(MILK_NOTE, 10))
+        f.player.inv.set(3, InvObj(BUCKET_NOTE, Int.MAX_VALUE))
         f.run { with(f.script) { fill(0, MILK) } }
         f.finish(count = 3)
         assertEquals(5, f.uses(0))
@@ -185,7 +186,7 @@ class BottomlessMilkBucketTest {
     @Test
     fun `emptying requires confirmation and clears the milk type`() {
         val f = Fixture()
-        f.player.inv[0] = MilkSources.withType(f.filled(40), checkNotNull(MilkSources.typeOf(CHOCOLATEY)))
+        f.player.inv.set(0, MilkSources.withType(f.filled(40), checkNotNull(MilkSources.typeOf(CHOCOLATEY))))
         f.run { with(f.script) { empty(0) } }
         f.finish(choices = listOf(NO))
         assertEquals(40, f.uses(0))
@@ -194,7 +195,7 @@ class BottomlessMilkBucketTest {
         assertTrue(f.player.inv[0].isType(EMPTY))
         assertEquals(0, f.uses(0))
         assertEquals(0, f.player.inv[0]!!.vars)
-        f.player.inv[1] = InvObj(MILK)
+        f.player.inv.set(1, InvObj(MILK))
         f.run { with(f.script) { fill(0, MILK) } }
         f.finish(choices = listOf(YES))
         assertEquals(MilkSources.typeOf(MILK), MilkSources.typeIn(f.player.inv[0]))
@@ -203,7 +204,7 @@ class BottomlessMilkBucketTest {
     @Test
     fun `the last use empties the bucket and an empty one gives nothing`() {
         val f = Fixture()
-        f.player.inv[0] = f.filled(1)
+        f.player.inv.set(0, f.filled(1))
         assertTrue(MilkSources.pour(f.player.inv))
         assertTrue(f.player.inv[0].isType(EMPTY))
         assertEquals(0, f.uses(0))
@@ -213,8 +214,8 @@ class BottomlessMilkBucketTest {
     @Test
     fun `pouring from a slot takes one use from that bucket only`() {
         val f = Fixture()
-        f.player.inv[0] = f.filled(5)
-        f.player.inv[1] = f.filled(9)
+        f.player.inv.set(0, f.filled(5))
+        f.player.inv.set(1, f.filled(9))
         assertTrue(MilkSources.pourFrom(f.player.inv, 1))
         assertEquals(5, f.uses(0))
         assertEquals(8, f.uses(1))
@@ -223,8 +224,8 @@ class BottomlessMilkBucketTest {
     @Test
     fun `a bucket of regular milk takes no chocolatey milk`() {
         val f = Fixture()
-        f.player.inv[0] = f.filled(5)
-        f.player.inv[1] = InvObj(CHOCOLATEY)
+        f.player.inv.set(0, f.filled(5))
+        f.player.inv.set(1, InvObj(CHOCOLATEY))
         f.run { with(f.script) { fill(0, CHOCOLATEY) } }
         f.finish()
         f.run { with(f.script) { fill(0, null) } }
@@ -236,7 +237,7 @@ class BottomlessMilkBucketTest {
     @Test
     fun `chocolatey milk in the bucket is no bucket of milk`() {
         val f = Fixture()
-        f.player.inv[0] = MilkSources.withType(f.filled(5), checkNotNull(MilkSources.typeOf(CHOCOLATEY)))
+        f.player.inv.set(0, MilkSources.withType(f.filled(5), checkNotNull(MilkSources.typeOf(CHOCOLATEY))))
         assertEquals(false, MilkSources.has(f.player.inv))
         assertEquals(false, MilkSources.pour(f.player.inv))
         assertEquals(false, MilkSources.pourFrom(f.player.inv, 0))
@@ -270,7 +271,7 @@ class BottomlessMilkBucketTest {
 
         fun filled(uses: Int): InvObj {
             val inv = Inventory("inv.inv", 28)
-            inv[0] = InvObj(EMPTY)
+            inv.set(0, InvObj(EMPTY))
             ObjChargeManager().addCharges(inv, 0, uses, USES, MAX_USES)
             return checkNotNull(inv[0])
         }

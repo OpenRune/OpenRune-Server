@@ -9,6 +9,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.quest.area.kourend.taleoftherighteous.TaleOfTheRighteousQuest
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class TaleOfTheRighteousRewardTest {
@@ -16,7 +17,7 @@ class TaleOfTheRighteousRewardTest {
     fun GameTestState.`a reward that found no room is handed out once later on`() =
         runInjectedGameTest(Deps::class) { deps ->
             player.clearAllInvs()
-            for (slot in player.inv.indices) player.inv[slot] = InvObj("obj.bucket_empty")
+            for (slot in player.inv.indices) player.inv.set(slot, InvObj("obj.bucket_empty"))
             player.setVarBit(STAGE, 16)
 
             player.withProtectedAccess { deps.quest.complete(this) {} }
@@ -24,11 +25,11 @@ class TaleOfTheRighteousRewardTest {
             assertEquals(17, player.vars[STAGE])
             assertReward(coins = 0, pages = 0)
 
-            player.inv[0] = null
+            player.inv.set(0, null)
             claim(deps)
             assertReward(coins = 0, pages = 1)
 
-            player.inv[1] = null
+            player.inv.set(1, null)
             repeat(2) { claim(deps) }
             assertReward(coins = 8000, pages = 1)
         }
@@ -38,7 +39,7 @@ class TaleOfTheRighteousRewardTest {
         runInjectedGameTest(Deps::class) { deps ->
             player.clearAllInvs()
             player.setVarBit(STAGE, 17)
-            player.invMap.getOrPut("inv.bank")[0] = InvObj(PAGE)
+            player.invMap.getOrPut("inv.bank").set(0, InvObj(PAGE))
 
             repeat(2) { claim(deps) }
             assertReward(coins = 8000, pages = 0)

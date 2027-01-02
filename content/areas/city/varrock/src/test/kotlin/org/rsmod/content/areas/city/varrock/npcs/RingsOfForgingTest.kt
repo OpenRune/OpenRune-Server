@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -43,8 +44,8 @@ class RingsOfForgingTest : VarrockTradeTest() {
 
     private fun player(coins: Int, rubyRings: Int): Player =
         player().apply {
-            inv[0] = InvObj("obj.coins", coins)
-            for (slot in 1..rubyRings) inv[slot] = InvObj("obj.ruby_ring")
+            inv.set(0, InvObj("obj.coins", coins))
+            for (slot in 1..rubyRings) inv.set(slot, InvObj("obj.ruby_ring"))
         }
 
     private fun Player.assertHolds(coins: Int, rubyRings: Int, forgingRings: Int) {

@@ -21,6 +21,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -37,7 +38,7 @@ class HarlanItemsTest {
     @Test
     fun `runes stack onto runes already held`() {
         val player = player()
-        player.inv[0] = InvObj(MIND_RUNE, 5)
+        player.inv.set(0, InvObj(MIND_RUNE, 5))
         assertTrue(player.giveWeaponSet(MAGIC))
         assertEquals(45, player.inv.count(MIND_RUNE))
         assertEquals(1, player.inv.count(STAFF))
@@ -46,7 +47,7 @@ class HarlanItemsTest {
     @Test
     fun `room for only part of the set gives nothing`() {
         val player = player()
-        for (slot in 0 until INV_SIZE - 1) player.inv[slot] = InvObj(BONES, 1)
+        for (slot in 0 until INV_SIZE - 1) player.inv.set(slot, InvObj(BONES, 1))
         assertFalse(player.giveWeaponSet(MELEE))
         assertEquals(0, player.inv.count(SWORD))
         assertEquals(0, player.inv.count(SHIELD))
@@ -56,7 +57,7 @@ class HarlanItemsTest {
     @Test
     fun `a full inventory gives nothing`() {
         val player = player()
-        for (slot in 0 until INV_SIZE) player.inv[slot] = InvObj(BONES, 1)
+        for (slot in 0 until INV_SIZE) player.inv.set(slot, InvObj(BONES, 1))
         assertFalse(player.giveWeaponSet(RANGED))
         assertEquals(0, player.inv.count(BOW))
         assertEquals(0, player.inv.count(ARROW))
@@ -65,7 +66,7 @@ class HarlanItemsTest {
     @Test
     fun `a full arrow stack refuses the whole set instead of overflowing`() {
         val player = player()
-        player.inv[0] = InvObj(ARROW, Int.MAX_VALUE)
+        player.inv.set(0, InvObj(ARROW, Int.MAX_VALUE))
         assertFalse(player.giveWeaponSet(RANGED))
         assertEquals(Int.MAX_VALUE, player.inv.count(ARROW))
         assertEquals(0, player.inv.count(BOW))
@@ -83,7 +84,7 @@ class HarlanItemsTest {
     @Test
     fun `buying the cape swaps exactly the price for a cape and hood`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, DEFENCE_CAPE_PRICE + 5)
+        player.inv.set(0, InvObj(COINS, DEFENCE_CAPE_PRICE + 5))
         assertTrue(player.buyDefenceCape(trimmed = false))
         assertEquals(5, player.inv.count(COINS))
         assertEquals(1, player.inv.count(DEFENCE_CAPE))
@@ -93,7 +94,7 @@ class HarlanItemsTest {
     @Test
     fun `a trimmed purchase gives the trimmed cape`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, DEFENCE_CAPE_PRICE)
+        player.inv.set(0, InvObj(COINS, DEFENCE_CAPE_PRICE))
         assertTrue(player.buyDefenceCape(trimmed = true))
         assertEquals(0, player.inv.count(COINS))
         assertEquals(1, player.inv.count(DEFENCE_CAPE_TRIMMED))
@@ -103,8 +104,8 @@ class HarlanItemsTest {
     @Test
     fun `no room for the cape and hood keeps every coin`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, DEFENCE_CAPE_PRICE + 1)
-        for (slot in 1 until INV_SIZE - 1) player.inv[slot] = InvObj(BONES, 1)
+        player.inv.set(0, InvObj(COINS, DEFENCE_CAPE_PRICE + 1))
+        for (slot in 1 until INV_SIZE - 1) player.inv.set(slot, InvObj(BONES, 1))
         assertFalse(player.buyDefenceCape(trimmed = false))
         assertEquals(DEFENCE_CAPE_PRICE + 1, player.inv.count(COINS))
         assertEquals(0, player.inv.count(DEFENCE_CAPE))
@@ -114,7 +115,7 @@ class HarlanItemsTest {
     @Test
     fun `a coin short buys nothing`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, DEFENCE_CAPE_PRICE - 1)
+        player.inv.set(0, InvObj(COINS, DEFENCE_CAPE_PRICE - 1))
         assertFalse(player.buyDefenceCape(trimmed = false))
         assertEquals(DEFENCE_CAPE_PRICE - 1, player.inv.count(COINS))
         assertEquals(0, player.inv.count(DEFENCE_CAPE))
@@ -123,7 +124,7 @@ class HarlanItemsTest {
     @Test
     fun `a full coin stack pays exactly the price`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, Int.MAX_VALUE)
+        player.inv.set(0, InvObj(COINS, Int.MAX_VALUE))
         assertTrue(player.buyDefenceCape(trimmed = false))
         assertEquals(Int.MAX_VALUE - DEFENCE_CAPE_PRICE, player.inv.count(COINS))
     }
@@ -131,10 +132,10 @@ class HarlanItemsTest {
     @Test
     fun `a spare hood needs a free slot`() {
         val player = player()
-        for (slot in 0 until INV_SIZE) player.inv[slot] = InvObj(BONES, 1)
+        for (slot in 0 until INV_SIZE) player.inv.set(slot, InvObj(BONES, 1))
         assertFalse(player.giveDefenceHood())
         assertEquals(0, player.inv.count(DEFENCE_HOOD))
-        player.inv[0] = null
+        player.inv.set(0, null)
         assertTrue(player.giveDefenceHood())
         assertEquals(1, player.inv.count(DEFENCE_HOOD))
     }

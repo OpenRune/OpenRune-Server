@@ -33,6 +33,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -52,7 +53,7 @@ class FarmingNatureAmuletTest {
         assertEquals(other.varp.asRSCM(RSCMType.VARP), f.player.vars[BOUND_PATCH])
         assertEquals(f.player.vars[other.varp], f.player.vars[LAST_STATUS])
         assertEquals(patches, FarmingPatches.all.map { f.player.vars[it.varp] })
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.bind()
         assertEquals(other.varp.asRSCM(RSCMType.VARP), f.player.vars[BOUND_PATCH])
         assertEquals(f.player.vars[other.varp], f.player.vars[LAST_STATUS])
@@ -65,8 +66,8 @@ class FarmingNatureAmuletTest {
         f.replay(3999, 4000)
         assertEquals(Health.DISEASED, f.state().health)
         f.assertAlerts(1)
-        f.player.worn[2] = f.player.inv[0]
-        f.player.inv[0] = null
+        f.player.worn.set(2, f.player.inv[0])
+        f.player.inv.set(0, null)
         f.replay(4000, 4040)
         assertEquals(Health.DEAD, f.state().health)
         f.assertAlerts(1)
@@ -140,12 +141,12 @@ class FarmingNatureAmuletTest {
     fun `an absent amulet consumes the baseline without a backlog but the next transition still alerts`() {
         val f = Fixture()
         f.seedAndBind(f.growing)
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.replay(3999, 4000)
         assertEquals(Health.DISEASED, f.state().health)
         assertEquals(f.state().pack(), f.player.vars[LAST_STATUS])
         f.assertAlerts(0)
-        f.player.worn[2] = InvObj(FarmingNatureAmulet.AMULET)
+        f.player.worn.set(2, InvObj(FarmingNatureAmulet.AMULET))
         f.replay(4000, 4001)
         f.assertAlerts(0)
         f.replay(4001, 4040)
@@ -177,7 +178,7 @@ class FarmingNatureAmuletTest {
             }
             inv = Inventory("inv.inv", 28)
             worn = Inventory("inv.worn", 14)
-            inv[0] = InvObj(FarmingNatureAmulet.AMULET)
+            inv.set(0, InvObj(FarmingNatureAmulet.AMULET))
         }
         val patch = FarmingPatches.all.first {
             it.kind == crop.kind && !FarmingPatches.diseaseFree(player, it)

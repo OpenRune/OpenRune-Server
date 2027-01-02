@@ -19,6 +19,7 @@ dependencies {
     implementation(projects.api.parsers.json)
     implementation(projects.api.serverConfig)
     api(projects.engine.game)
+    testImplementation(projects.api.invtx)
     implementation(projects.engine.map)
     implementation(projects.engine.module)
     implementation(projects.server.services)

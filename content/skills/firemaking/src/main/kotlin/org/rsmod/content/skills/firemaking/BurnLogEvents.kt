@@ -11,6 +11,8 @@ import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.spam
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
+import org.rsmod.api.player.stat.TrainingXpSources
 import org.rsmod.api.player.stat.firemakingLvl
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.player.stat.skillCycles
@@ -270,13 +272,14 @@ public class BurnLogEvents @Inject constructor(
 
         val xpModifier = xpMods.get(player, "stat.firemaking")
         val xp = task.log.experience * task.method.xpMultiplier(task.log.input.internalName) * xpModifier
-        statAdvance("stat.firemaking", xp)
         val context =
             SkillingActionContext.Firemaking(
                 log = task.log.input.internalName,
                 experienceGranted = xp,
                 usedBow = task.method == BurnMethod.Bow,
             )
+        TrainingXpSource.note(player, TrainingXpSources.of(context))
+        statAdvance("stat.firemaking", xp)
         publish(SkillingActionCompleteEvent(player, context))
     }
 

@@ -2,6 +2,7 @@ package org.rsmod.content.generic.items.bones
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpObj3
@@ -19,11 +20,12 @@ class GroundBuryBonesScript @Inject constructor(private val objRepo: ObjReposito
     override fun ScriptContext.startup() {
         for (dbrow in GROUND_BONES) {
             val row = SkillPrayerRow.getRow(dbrow)
-            onOpObj3(row.item) { bury(it.obj, row.exp / 10.0) }
+            onOpObj3(row.item) { bury(it.obj, row) }
         }
     }
 
-    internal suspend fun ProtectedAccess.bury(obj: Obj, xp: Double) {
+    internal suspend fun ProtectedAccess.bury(obj: Obj, row: SkillPrayerRow) {
+        val xp = row.exp / 10.0
         if (!player.skipBuryWarning) {
             var choice = NO
             startDialogue {
@@ -48,6 +50,7 @@ class GroundBuryBonesScript @Inject constructor(private val objRepo: ObjReposito
         }
         anim("seq.human_pickupfloor")
         soundSynth("synth.bones_down")
+        TrainingXpSource.note(player, "bury:${row.item.internalName}")
         statAdvance("stat.prayer", xp)
     }
 

@@ -29,6 +29,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -143,7 +144,7 @@ class FishingContestItemsTest {
 
     private fun fullPlayer(vararg items: Pair<String, Int>) =
         player(*items).apply {
-            for (slot in items.size until 28) inv[slot] = InvObj(BONES, 1)
+            for (slot in items.size until 28) inv.set(slot, InvObj(BONES, 1))
         }
 
     @OptIn(InternalApi::class)
@@ -151,7 +152,7 @@ class FishingContestItemsTest {
         Player().apply {
             inv = Inventory("inv.inv", 28)
             worn = Inventory("inv.worn", 14)
-            items.forEachIndexed { slot, (item, count) -> inv[slot] = InvObj(item, count) }
+            items.forEachIndexed { slot, (item, count) -> inv.set(slot, InvObj(item, count))}
         }
 
     companion object {

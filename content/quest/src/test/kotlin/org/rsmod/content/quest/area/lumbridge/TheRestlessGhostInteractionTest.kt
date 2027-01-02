@@ -95,6 +95,7 @@ import org.rsmod.game.seq.EntitySeq
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -135,12 +136,12 @@ class TheRestlessGhostInteractionTest {
 
     @Test fun `the ghost cannot explain the skull without a worn amulet`() {
         val f = Fixture(TheRestlessGhostStage.HasAmulet)
-        f.player.inv[0] = InvObj("obj.amulet_of_ghostspeak", 1)
+        f.player.inv.set(0, InvObj("obj.amulet_of_ghostspeak", 1))
         f.talk("npc.ghostx")
         f.finish(listOf(1))
         assertEquals(TheRestlessGhostStage.HasAmulet, f.quest.getQuestStage(f.player))
-        f.player.worn[Wearpos.Front.slot] = f.player.inv[0]
-        f.player.inv[0] = null
+        f.player.worn.set(Wearpos.Front.slot, f.player.inv[0])
+        f.player.inv.set(0, null)
         f.talk("npc.ghostx")
         f.finish(listOf(1, 1))
         assertEquals(TheRestlessGhostStage.GhostSpoken, f.quest.getQuestStage(f.player))
@@ -170,7 +171,7 @@ class TheRestlessGhostInteractionTest {
 
     @Test fun `a full inventory cannot consume the altar skull or wake the skeleton`() {
         val f = Fixture(TheRestlessGhostStage.GhostSpoken)
-        for (slot in f.player.inv.objs.indices) f.player.inv[slot] = InvObj("obj.bucket_empty", 1)
+        for (slot in f.player.inv.objs.indices) f.player.inv.set(slot, InvObj("obj.bucket_empty", 1))
         f.searchAltar()
         f.finish()
         assertEquals(0, f.player.inv.count("obj.ghostskull"))
@@ -183,7 +184,7 @@ class TheRestlessGhostInteractionTest {
         val f = Fixture(TheRestlessGhostStage.GhostSpoken)
         f.searchAltar()
         f.finish()
-        for (slot in f.player.inv.objs.indices) f.player.inv[slot] = null
+        for (slot in f.player.inv.objs.indices) f.player.inv.set(slot, null)
         f.searchAltar()
         f.finish()
         assertEquals(1, f.player.inv.count("obj.ghostskull"))
@@ -344,7 +345,7 @@ class TheRestlessGhostInteractionTest {
         val f = Fixture(TheRestlessGhostStage.SkullFound)
         f.useSkull("loc.openghostcoffin")
         f.untilPlacement()
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.tick()
         assertEquals(TheRestlessGhostStage.SkullFound, f.quest.getQuestStage(f.player))
         assertEquals(0, f.player.vars["varbit.restless_ghost_coffin_var"])
@@ -528,7 +529,7 @@ class TheRestlessGhostInteractionTest {
         }
 
         fun useSkull(symbol: String) {
-            player.inv[0] = InvObj("obj.ghostskull", 1)
+            player.inv.set(0, InvObj("obj.ghostskull", 1))
             val event = LocTInteractions(events).opTrigger(player, loc(symbol, CoordGrid(3248, 3190)),
                 checkNotNull(ServerCacheManager.getItem("obj.ghostskull")),
                 ServerCacheManager.fromComponent("component.inventory:items"), 0)

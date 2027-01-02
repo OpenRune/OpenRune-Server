@@ -3,6 +3,7 @@ package org.rsmod.content.generic.locs.lockpick
 import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -61,6 +62,7 @@ class LockpickDoorScript : PluginScript() {
             return
         }
         mes("You manage to pick the lock.")
+        TrainingXpSource.note(player, "thieving:lockpick_door")
         statAdvance(THIEVING, door.xpTenths / 10.0)
         if (door.exit != WALK_THROUGH) {
             telejump(door.exit)

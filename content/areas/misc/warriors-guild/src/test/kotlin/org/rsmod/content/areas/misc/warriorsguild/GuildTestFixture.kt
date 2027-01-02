@@ -12,6 +12,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @OptIn(InternalApi::class)
 internal object GuildTestFixture {
@@ -47,7 +48,7 @@ internal object GuildTestFixture {
         }
 
     fun Player.fillInv(obj: String = "obj.bronze_dagger") {
-        for (slot in inv.indices) inv[slot] = InvObj(obj, 1)
+        for (slot in inv.indices) inv.set(slot, InvObj(obj, 1))
     }
 
     private fun inventory(name: String, size: Int) =

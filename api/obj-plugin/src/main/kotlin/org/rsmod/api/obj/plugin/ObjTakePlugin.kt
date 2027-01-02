@@ -60,7 +60,7 @@ constructor(
             mes(Constants.dm_take_invspace)
             return
         }
-        if (!repo.del(obj)) {
+        if (!repo.del(obj, actorCharacterId = characterId)) {
             mes(Constants.dm_take_taken)
             return
         }

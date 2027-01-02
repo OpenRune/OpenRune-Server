@@ -50,6 +50,7 @@ import org.rsmod.game.region.RegionListWorldEntity
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @ResourceLock("ServerCacheManager")
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -129,7 +130,7 @@ class PickablesTailoredBushTest {
 
     @Test
     fun `the tailored bush gives two berries and then runs dry until it is reset`() {
-        for (slot in 0 until 28) player.inv[slot] = null
+        for (slot in 0 until 28) player.inv.set(slot, null)
         setPicks(0)
         pick()
         pick()
@@ -147,7 +148,7 @@ class PickablesTailoredBushTest {
 
     @Test
     fun `the tailored bush keeps its berries while the inventory is full`() {
-        for (slot in 0 until 28) player.inv[slot] = InvObj("obj.coins", 1)
+        for (slot in 0 until 28) player.inv.set(slot, InvObj("obj.coins", 1))
         setPicks(0)
         pick()
         assertEquals(0, player.inv.count(BERRIES))

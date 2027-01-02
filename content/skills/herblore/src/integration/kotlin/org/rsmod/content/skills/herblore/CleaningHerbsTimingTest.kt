@@ -11,6 +11,7 @@ import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class CleaningHerbsTimingTest {
@@ -57,7 +58,7 @@ class CleaningHerbsTimingTest {
         player.setBaseLevel("stat.herblore", 58)
         player.setCurrentLevel("stat.herblore", 58)
         for (slot in 0..27) {
-            player.inv[slot] = InvObj(if (slot < 5) "obj.unidentified_huasca" else "obj.spade")
+            player.inv.set(slot, InvObj(if (slot < 5) "obj.unidentified_huasca" else "obj.spade"))
         }
     }
 

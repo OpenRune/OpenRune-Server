@@ -18,6 +18,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.player.PlayerUid
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.queue.WorldQueueList
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -46,8 +47,8 @@ class ImplingCatchTest {
     @Test
     fun `one impling caught twice fills one jar`() {
         hunter()
-        f.player.inv[0] = InvObj(ImplingScript.IMPLING_JAR, 1)
-        f.player.inv[1] = InvObj(ImplingScript.IMPLING_JAR, 1)
+        f.player.inv.set(0, InvObj(ImplingScript.IMPLING_JAR, 1))
+        f.player.inv.set(1, InvObj(ImplingScript.IMPLING_JAR, 1))
         catch()
         f.finish()
         f.player.actionDelay = 0
@@ -61,7 +62,7 @@ class ImplingCatchTest {
     @Test
     fun `a full inventory with a jar keeps the jarred impling in the jar's slot`() {
         hunter()
-        f.player.inv[0] = InvObj(ImplingScript.IMPLING_JAR, 1)
+        f.player.inv.set(0, InvObj(ImplingScript.IMPLING_JAR, 1))
         f.fill()
         catch()
         f.finish()
@@ -84,7 +85,7 @@ class ImplingCatchTest {
     fun `an impling freed from one player's jar is not caught by another`() {
         hunter()
         val row = ImplingTypesRow.getRow("dbrow.impling_type_baby")
-        f.player.inv[0] = InvObj(ImplingScript.IMPLING_JAR, 1)
+        f.player.inv.set(0, InvObj(ImplingScript.IMPLING_JAR, 1))
         every { npc.spawnOwner } returns PlayerUid(slot = 2, uuid = 409L)
         f.run(script, "catch", npc, row, true)
         assertEquals(0L, f.total(JAR))

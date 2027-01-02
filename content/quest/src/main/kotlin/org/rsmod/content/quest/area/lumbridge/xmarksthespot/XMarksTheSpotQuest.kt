@@ -8,6 +8,7 @@ import kotlin.math.max
 import kotlin.math.min
 import org.rsmod.api.player.hook.SpadeDigHook
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onPlayerLogin
@@ -240,6 +241,7 @@ class XMarksTheSpotQuest @Inject constructor(private val objRepo: ObjRepository)
             val skill = lampSkillLabels.getValue(stat.asRSCM(RSCMType.STAT))
             if (invDel(inv, LAMP).failure) return@withLampSkill
             player.lampUsed = true
+            TrainingXpSource.note(player, "lamp")
             statAdvance(stat, LAMP_XP.toDouble())
             mesbox(
                 "<col=0000ff>Your wish has been granted!</col><br>" +

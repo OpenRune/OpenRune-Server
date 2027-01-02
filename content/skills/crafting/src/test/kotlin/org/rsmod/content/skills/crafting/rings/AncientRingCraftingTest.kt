@@ -33,6 +33,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -86,10 +87,10 @@ class AncientRingCraftingTest {
 
         f.give(6, BLOOD_RUNE, 499)
         f.assertUnchanged { combineIcon(row) }
-        f.player.inv[7] = null
+        f.player.inv.set(7, null)
         f.assertUnchanged { craftRing(row) }
         f.give(7, CHROMIUM_INGOT)
-        f.player.inv[5] = null
+        f.player.inv.set(5, null)
         f.assertUnchanged { craftRing(row) }
     }
 
@@ -161,11 +162,11 @@ class AncientRingCraftingTest {
         fun count(obj: String) = player.inv.count(obj)
 
         fun give(slot: Int, obj: String, count: Int = 1) {
-            player.inv[slot] = InvObj(obj, count)
+            player.inv.set(slot, InvObj(obj, count))
         }
 
         fun remove(obj: String) {
-            player.inv[player.inv.indices.first { player.inv[it]?.id == obj.asRSCM() }] = null
+            player.inv.set(player.inv.indices.first { player.inv[it]?.id == obj.asRSCM() }, null)
         }
 
         fun fillWithSpades() {

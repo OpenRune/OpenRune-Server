@@ -9,6 +9,7 @@ import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -37,7 +38,7 @@ class StationInvTransactionTest : MixologyTransactionTestBase() {
         )
 
     private fun Player.give(slot: Int, obj: InvObj) {
-        inv[slot] = obj
+        inv.set(slot, obj)
     }
 
     @Test
@@ -84,7 +85,7 @@ class StationInvTransactionTest : MixologyTransactionTestBase() {
         val spec = MixologyStations.ALEMBIC
         val player = newPlayer()
         player.give(4, InvObj(aal, 1))
-        player.inv[4] = null
+        player.inv.set(4, null)
         val before = player.snapshot()
         assertEquals(StationInsert.NotCarrying, player.insertStationPotion(spec, slot = 4))
         assertEquals(before, player.snapshot())
@@ -167,7 +168,7 @@ class StationInvTransactionTest : MixologyTransactionTestBase() {
         assertEquals(1, player.countOf(aal.id))
         assertEquals(AAL, player.mixologyVar(spec.potionVarbit))
         assertEquals(12, player.mixologyVar(spec.progressVarbit))
-        player.inv[3] = null
+        player.inv.set(3, null)
         assertTrue(player.finishStationPotion(spec) is StationFinish.Finished)
         assertTrue(MixologyPotions.hasDigweed(player.inv[3]))
         assertEquals(0, player.countOf(aal.id))

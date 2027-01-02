@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.game.entity.Player
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -96,7 +97,7 @@ class VesselTransactionTest : MixologyTransactionTestBase() {
             assertEquals(VesselResult.NoSpace, player.takeFromVessel())
             assertEquals(before, player.snapshot())
         }
-        player.inv[0] = null
+        player.inv.set(0, null)
         assertTrue(player.takeFromVessel() is VesselResult.Taken)
         assertEquals(1, player.inv.count(aalName()))
         assertEquals(27, player.inv.count("obj.bronze_dagger"))

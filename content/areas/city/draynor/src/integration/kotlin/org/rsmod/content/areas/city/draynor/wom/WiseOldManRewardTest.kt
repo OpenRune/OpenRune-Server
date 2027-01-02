@@ -10,6 +10,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class WiseOldManRewardTest {
@@ -25,7 +26,7 @@ class WiseOldManRewardTest {
             assertTaskPending()
 
             interrupt()
-            player.inv[player.inv.size - 1] = null
+            player.inv.set(player.inv.size - 1, null)
             forceSapphire()
             offerPaste()
             confirmPaste()
@@ -59,7 +60,7 @@ class WiseOldManRewardTest {
     fun GameTestState.`coin reward overflow rolls back the paste payment`() =
         runGameTest(WiseOldMan::class) {
             prepare(paste = 5)
-            player.inv[1] = InvObj("obj.coins", Int.MAX_VALUE)
+            player.inv.set(1, InvObj("obj.coins", Int.MAX_VALUE))
             random.next = 8
             random.then = 990
             val before = player.inv.objs.toList()
@@ -76,7 +77,7 @@ class WiseOldManRewardTest {
                 prepare(paste)
                 forceSapphire()
                 offerPaste()
-                player.inv[0] = null
+                player.inv.set(0, null)
                 val before = player.inv.objs.toList()
                 confirmPaste()
                 assertEquals(before, player.inv.objs.toList())
@@ -102,7 +103,7 @@ class WiseOldManRewardTest {
             assertTaskPending()
 
             interrupt()
-            player.inv[player.inv.size - 1] = null
+            player.inv.set(player.inv.size - 1, null)
             random.next = 0
             random.then = 370
             offerPaste()
@@ -123,8 +124,8 @@ class WiseOldManRewardTest {
     fun GameTestState.`rune essence hand-ins take rune essence before pure essence`() =
         runGameTest(WiseOldMan::class) {
             player.clearInv()
-            for (slot in 0..2) player.inv[slot] = InvObj("obj.blankrune", 1)
-            for (slot in 3..8) player.inv[slot] = InvObj("obj.blankrune_high", 1)
+            for (slot in 0..2) player.inv.set(slot, InvObj("obj.blankrune", 1))
+            for (slot in 3..8) player.inv.set(slot, InvObj("obj.blankrune_high", 1))
             player.setVarBit("varbit.wom_task", RUNE_ESSENCE_TASK)
             player.setVarBit("varbit.wom_number", 12)
             offerPaste()
@@ -134,8 +135,8 @@ class WiseOldManRewardTest {
             assertEquals(3, player.vars["varbit.wom_number"])
 
             interrupt()
-            for (slot in 0..1) player.inv[slot] = InvObj("obj.blankrune", 1)
-            for (slot in 2..4) player.inv[slot] = InvObj("obj.blankrune_high", 1)
+            for (slot in 0..1) player.inv.set(slot, InvObj("obj.blankrune", 1))
+            for (slot in 2..4) player.inv.set(slot, InvObj("obj.blankrune_high", 1))
             forceSapphire()
             offerPaste()
             confirmPaste()
@@ -149,12 +150,12 @@ class WiseOldManRewardTest {
     fun GameTestState.`pure essence lost during a partial offer also keeps the rune essence`() =
         runGameTest(WiseOldMan::class) {
             player.clearInv()
-            for (slot in 0..2) player.inv[slot] = InvObj("obj.blankrune", 1)
-            for (slot in 3..8) player.inv[slot] = InvObj("obj.blankrune_high", 1)
+            for (slot in 0..2) player.inv.set(slot, InvObj("obj.blankrune", 1))
+            for (slot in 3..8) player.inv.set(slot, InvObj("obj.blankrune_high", 1))
             player.setVarBit("varbit.wom_task", RUNE_ESSENCE_TASK)
             player.setVarBit("varbit.wom_number", 12)
             offerPaste()
-            player.inv[3] = null
+            player.inv.set(3, null)
             val before = player.inv.objs.toList()
             confirmPaste()
             assertEquals(before, player.inv.objs.toList())
@@ -165,7 +166,7 @@ class WiseOldManRewardTest {
     private fun GameTestScope.prepare(paste: Int) {
         player.clearInv()
         player.fillInv(InvObj(FILLER, 1))
-        player.inv[0] = InvObj(PASTE, paste)
+        player.inv.set(0, InvObj(PASTE, paste))
         player.setVarBit("varbit.wom_task", SWAMP_PASTE_TASK)
         player.setVarBit("varbit.wom_number", 5)
     }

@@ -4,6 +4,7 @@ import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 internal const val CONTAINER_FULL = 100
 
@@ -18,11 +19,11 @@ internal fun Player.containerWater(): Int {
 
 internal fun Player.setContainerWater(slot: Int, water: Int) {
     val obj = inv[slot] ?: return
-    inv[slot] = InvObj(CrondisObjs.CONTAINER, obj.count, vars = water)
+    inv.set(slot, InvObj(CrondisObjs.CONTAINER, obj.count, vars = water))
 }
 
 internal fun Player.removeContainers() {
     for (slot in inv.indices) {
-        if (inv[slot]?.id == CONTAINER_ID) inv[slot] = null
+        if (inv[slot]?.id == CONTAINER_ID) inv.set(slot, null)
     }
 }

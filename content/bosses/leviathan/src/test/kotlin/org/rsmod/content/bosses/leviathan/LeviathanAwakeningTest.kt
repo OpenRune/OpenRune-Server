@@ -32,6 +32,7 @@ import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @ResourceLock("ServerCacheManager")
 class LeviathanAwakeningTest {
@@ -57,8 +58,8 @@ class LeviathanAwakeningTest {
                 processedMapClock = 100
                 inv = Inventory.create("inv.inv")
                 worn = Inventory.create("inv.worn")
-                inv[0] = InvObj(ORB, 1)
-                inv[1] = InvObj(ORB, 1)
+                inv.set(0, InvObj(ORB, 1))
+                inv.set(1, InvObj(ORB, 1))
             }
         val events = EventBus()
         val collision = CollisionFlagMap().apply { allocateIfAbsent(START.x, START.z, START.level) }
@@ -93,8 +94,8 @@ class LeviathanAwakeningTest {
                 }
             assertEquals(climb.answer != null, coroutine.isAwaiting(ResumePauseButtonInput::class))
             if (climb == Climb.OrbsGoneDuringPrompt) {
-                player.inv[0] = null
-                player.inv[1] = null
+                player.inv.set(0, null)
+                player.inv.set(1, null)
             }
             val orbs = player.inv.count(ORB)
             climb.answer?.let { answer ->

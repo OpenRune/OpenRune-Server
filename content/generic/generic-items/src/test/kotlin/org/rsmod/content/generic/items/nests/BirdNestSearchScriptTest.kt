@@ -31,6 +31,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -121,7 +122,7 @@ class BirdNestSearchScriptTest {
         val stale = checkNotNull(f.player.inv[0])
         f.open(0)
         f.open(0, stale)
-        f.player.inv[1] = null
+        f.player.inv.set(1, null)
         val before = f.totals()
         assertEquals(totals(EMPTY to 1, "obj.acorn" to 1, DAGGER to 1), before)
         repeat(6) { f.tick() }
@@ -174,7 +175,7 @@ class BirdNestSearchScriptTest {
         }
 
         fun put(slot: Int, name: String, count: Int = 1) {
-            player.inv[slot] = InvObj(name, count)
+            player.inv.set(slot, InvObj(name, count))
         }
 
         fun totals(): Map<Int, Int> {

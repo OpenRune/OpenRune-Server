@@ -68,9 +68,10 @@ public data class TransactionResultList<T>(
     private fun List<TransactionInventory<T>>.commitAll() = forEach { it.commit() }
 
     private fun TransactionInventory<T>.commit() {
-        for (i in output.indices) {
+        val outputSlots = liveOutput()
+        for (i in outputSlots.indices) {
             val converted = output(this[i])
-            output[i] = converted
+            outputSlots[i] = converted
         }
     }
 

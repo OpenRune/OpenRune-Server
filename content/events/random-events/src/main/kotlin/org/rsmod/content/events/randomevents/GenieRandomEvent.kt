@@ -14,6 +14,7 @@ import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.npc.owner.assignSpawnOwner
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
@@ -239,6 +240,7 @@ constructor(
         withLampSkill("Choose the stat you wish to be advanced!") { stat ->
             val xp = statBase(stat) * LAMP_XP_PER_LEVEL
             if (invDel(inv, LAMP).failure) return@withLampSkill
+            TrainingXpSource.note(player, "lamp:genie")
             statAdvance(stat, xp.toDouble(), rate = 1.0, globalRate = 1.0)
             soundSynth(WISH_SOUND)
             val skill =

@@ -51,6 +51,7 @@ constructor(
     private val playerRepo: PlayerRepository,
     private val worldQueues: WorldQueueList,
     private val areas: AreaChecker,
+    private val rumours: HunterRumours,
     private val lootTracker: HunterLootTracker,
 ) : PluginScript() {
     override fun ScriptContext.startup() {
@@ -101,14 +102,20 @@ constructor(
             if (!npc.isSlotAssigned) return@add
             if (npc.respawns) npcRepo.despawn(npc, row.respawnTicks) else npcRepo.del(npc, Int.MAX_VALUE)
         }
+        noteHunterXp(npc.visType.gameval)
         statAdvance(HUNTER, row.xp.toDouble())
         // UNVERIFIED: for moths, the black warlock and a catch into a jar (guess from the other jarless butterflies)
         lootTracker.track(player, LOOT_SOURCE, listOf(row.jar.internalName to 1))
         if (BUTTERFLY_JAR in inv && invReplace(inv, BUTTERFLY_JAR, 1, row.jar.internalName).success) {
             // UNVERIFIED: the words, and that a catch into a jar shows and sounds as the swing alone (guess)
             mes("You manage to catch the ${row.name}.", ChatType.Spam)
-            return
+        } else {
+            letGo(row)
         }
+        rumours.onCatch(player, row.creature.gameval)
+    }
+
+    private fun ProtectedAccess.letGo(row: HunterButterfliesRow) {
         player.applyEffect(row)
         restoreRunEnergy(row.runPercent)
         spotanim(row.caughtSpotanim, RELEASE_DELAY, RELEASE_HEIGHT)

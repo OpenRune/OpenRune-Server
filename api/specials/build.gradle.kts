@@ -27,5 +27,6 @@ dependencies {
     implementation(projects.engine.plugin)
 
     testImplementation(projects.api.gameProcess)
+    testImplementation(projects.api.invtx)
     testImplementation(projects.engine.annotations)
 }

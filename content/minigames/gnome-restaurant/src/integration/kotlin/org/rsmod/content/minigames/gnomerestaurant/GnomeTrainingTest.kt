@@ -9,6 +9,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class GnomeTrainingTest {
@@ -50,7 +51,7 @@ class GnomeTrainingTest {
             val aluft = npc("npc.aluft_gianne")
             val task = TrainingTask.TOAD_CRUNCHIES
             player.cookingTraining = task.making
-            player.inv[0] = InvObj(task.premade)
+            player.inv.set(0, InvObj(task.premade))
             talk(aluft)
             assertEquals(task.making, player.cookingTraining)
             assertEquals(1, carried(task.premade))
@@ -74,7 +75,7 @@ class GnomeTrainingTest {
             val aluft = npc("npc.aluft_gianne")
             val task = TrainingTask.TOAD_CRUNCHIES
             player.cookingTraining = task.making
-            player.inv[0] = InvObj(task.dish)
+            player.inv.set(0, InvObj(task.dish))
             open(aluft)
             converseUntil { player.cookingTraining == task.done }
             assertEquals(0, carried(task.dish))
@@ -102,7 +103,7 @@ class GnomeTrainingTest {
                 assertEquals(count, carried(supply))
             }
             player.clearInv()
-            player.inv[0] = InvObj(task.dish)
+            player.inv.set(0, InvObj(task.dish))
             talk(teacher)
             assertEquals(0, carried(task.dish))
         }

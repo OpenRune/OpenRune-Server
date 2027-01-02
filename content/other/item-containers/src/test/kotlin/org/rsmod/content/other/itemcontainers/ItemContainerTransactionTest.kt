@@ -32,6 +32,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -196,16 +197,16 @@ class ItemContainerTransactionTest {
         fun count(obj: String): Int = player.inv.count(obj)
 
         fun give(obj: String, count: Int = 1) {
-            repeat(count) { player.inv[player.inv.indices.first { player.inv[it] == null }] = InvObj(obj) }
+            repeat(count) { player.inv.set(player.inv.indices.first { player.inv[it] == null }, InvObj(obj)) }
         }
 
         fun remove(obj: String) {
-            player.inv[player.inv.indices.first { player.inv[it]?.id == obj.asRSCM() }] = null
+            player.inv.set(player.inv.indices.first { player.inv[it]?.id == obj.asRSCM() }, null)
         }
 
         fun fillWith(obj: String, freeSlots: Int) {
             val empty = player.inv.indices.filter { player.inv[it] == null }
-            empty.drop(freeSlots).forEach { player.inv[it] = InvObj(obj) }
+            empty.drop(freeSlots).forEach { player.inv.set(it, InvObj(obj))}
         }
 
         fun snapshot(): List<Pair<Int, Int>> =

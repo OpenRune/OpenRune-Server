@@ -3,6 +3,7 @@ package org.rsmod.content.minigames.gauntlet
 import dtx.core.ArgMap
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.analytics.MinigameTracker
 import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.instances.timer.formatInstanceKillTime
@@ -64,6 +65,12 @@ constructor(
         val name = if (corrupted) "Corrupted Gauntlet" else "Gauntlet"
         player.mes("Your $name completion count is: <col=ff0000>$count</col>.")
         if (corrupted) player.gauntletCorruptedCompletions = count else player.gauntletCompletions = count
+        MinigameTracker.completed(
+            player,
+            "gauntlet",
+            if (corrupted) "corrupted" else "normal",
+            completionTick - run.startedAt,
+        )
         store(player, if (corrupted) RewardTier.CORRUPTED else RewardTier.NORMAL)
     }
 

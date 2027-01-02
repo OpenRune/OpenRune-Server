@@ -12,6 +12,7 @@ import org.rsmod.api.player.ui.ifSetEvents
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class DiangoHolidayItemsTest {
@@ -28,7 +29,7 @@ class DiangoHolidayItemsTest {
             }.key
             check(index in 0..31)
             VarPlayerIntMapSetter.set(player, "varp.diango_holiday_items_1", 1 shl index)
-            player.worn[ears.wearpos1] = InvObj(ears, 1)
+            player.worn.set(ears.wearpos1, InvObj(ears, 1))
             player.ifOpenMainModal("interface.rareitems_diango", eventBus)
             player.ifSetEvents("component.rareitems_diango:items", index..index, IfEvent.Op1)
             val component = ServerCacheManager.fromComponent(

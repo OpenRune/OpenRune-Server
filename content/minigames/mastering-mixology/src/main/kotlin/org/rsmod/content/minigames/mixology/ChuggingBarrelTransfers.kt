@@ -1,6 +1,7 @@
 package org.rsmod.content.minigames.mixology
 
 import dev.openrune.ServerCacheManager
+import org.rsmod.api.inv.storage.mutate
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
@@ -13,6 +14,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.objtx.Transaction
 import org.rsmod.objtx.TransactionInventory
+import org.rsmod.api.invtx.set
 
 internal object BarrelLoadouts {
     const val COUNT = 4
@@ -162,7 +164,7 @@ internal fun Player.depositFromBarrel(
         if (moved <= 0) return 0
         val result = invTransaction(barrel) { delete(select(barrel), obj.id, moved, slot) }
         if (!result.success) return 0
-        VarPlayerIntMapSetter.set(this, entry.doses, stored + moved)
+        store.mutate(this) { VarPlayerIntMapSetter.set(this, entry.doses, stored + moved) }
         return moved
     }
 
@@ -310,18 +312,23 @@ internal fun Player.fillBarrel(
 
     val entry = store?.find(family.oneDose)?.first
     val moved =
-        if (entry != null) fillFromPotionStore(entry, family, room) else fillFromBank(families, family, room)
+        if (entry != null) fillFromPotionStore(store, entry, family, room) else fillFromBank(families, family, room)
     return if (moved > 0) FillResult(FillOutcome.Filled, moved) else FillResult(FillOutcome.NoneStored)
 }
 
-private fun Player.fillFromPotionStore(entry: PotionStoreEntry, family: PotionFamily, room: Int): Int {
+private fun Player.fillFromPotionStore(
+    store: PotionStore,
+    entry: PotionStoreEntry,
+    family: PotionFamily,
+    room: Int,
+): Int {
     val barrel = chuggingBarrel()
     val available = storedDoses(entry)
     val take = minOf(room, available)
     if (take <= 0) return 0
     val result = invTransaction(barrel) { add(select(barrel), family.oneDose, take) }
     if (!result.success) return 0
-    VarPlayerIntMapSetter.set(this, entry.doses, available - take)
+    store.mutate(this) { VarPlayerIntMapSetter.set(this, entry.doses, available - take) }
     return take
 }
 
@@ -425,8 +432,8 @@ internal fun Player.loadLoadout(
         val at = barrel.indices.firstOrNull { barrel[it]?.let { obj -> families.of(obj.id)?.family } === family }
         if (at != null && at != index) {
             val moving = barrel[at]
-            barrel[at] = barrel[index]
-            barrel[index] = moving
+            barrel.set(at, barrel[index])
+            barrel.set(index, moving)
         }
     }
     return short

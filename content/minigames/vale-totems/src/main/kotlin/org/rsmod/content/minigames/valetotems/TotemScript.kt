@@ -4,6 +4,7 @@ import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc3
@@ -105,8 +106,10 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
         anim("seq.human_pickupfloor")
         soundSynth("synth.rag_placelogs")
         site.build(player, wood)
+        TrainingXpSource.note(player, "fletching:vale_totem")
         statAdvance(FLETCHING, buildXp(wood))
         if (player.houseLocation != 0) {
+            TrainingXpSource.note(player, "construction:vale_totem")
             statAdvance(CONSTRUCTION, statBase(CONSTRUCTION).toDouble())
         }
         player.restoreRunEnergy(percent = 15)
@@ -156,6 +159,7 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
         soundSynth("synth.fletch_act_carve_totem", delay = 15)
         site.carve(player, spirit)
         mes("You carve ${spirit.article} into the totem.", ChatType.Spam)
+        TrainingXpSource.note(player, "fletching:vale_totem")
         statAdvance(FLETCHING, buildXp(wood))
         if (!site.isCarved(player)) {
             weakQueue("queue.vale_totems_carve", CARVE_TICKS, site)
@@ -205,6 +209,7 @@ class TotemScript @Inject constructor(private val sites: TotemSites) :
         if (site.wood(player) != wood || !site.isCarved(player)) return
         if (invDel(inv, item).failure) return
         site.addDecoration(player)
+        TrainingXpSource.note(player, "fletching:vale_totem")
         statAdvance(FLETCHING, decorateXp(site, wood))
         val finished = site.decorations(player) == TotemSite.MAX_DECORATIONS
         if (finished && player.hasFinishedMiniquest) {

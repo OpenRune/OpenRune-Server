@@ -8,6 +8,7 @@ import org.rsmod.api.droptable.DropTableRegistry
 import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.player.events.LootSource
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerSoftTimer
@@ -55,6 +56,7 @@ constructor(private val dropTables: DropTableRegistry, private val loot: LootDel
         mes("You manage to pick the lock.")
         val drops = table.roll(player, ArgMap()).toDropList()
         loot.give(player, LootSource.Loc(house.drawers.gameval), drops)
+        TrainingXpSource.note(player, "thieving:artefact_lock")
         statAdvance(THIEVING, LOCK_XP)
         player.artefactTask = ArtefactTask.DELIVER
         player.softTimer(CARRYING_TIMER, 1, afterInteractions = true)

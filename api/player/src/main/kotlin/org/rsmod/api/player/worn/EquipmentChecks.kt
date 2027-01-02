@@ -182,6 +182,9 @@ public object EquipmentChecks {
                 "obj.barrows_dharok_weapon_25",
             )
 
+    public fun isDamnedAmulet(obj: InvObj?): Boolean =
+        obj.isAnyType("obj.damned_amulet", "obj.damned_amulet_degraded")
+
     public fun isToragSet(helm: InvObj?, top: InvObj?, legs: InvObj?, weapon: InvObj?): Boolean =
         helm.isAnyType(
             "obj.barrows_torag_head",

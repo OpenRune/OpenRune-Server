@@ -18,6 +18,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.events.interact.LocUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessContextFactory
@@ -48,6 +49,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -145,6 +147,69 @@ class RunecraftActionTest {
         f.fill()
         val before = f.snapshot()
         f.air()
+        assertEquals(before, f.snapshot())
+        assertEquals(0, f.fineXp())
+    }
+
+    @Test
+    fun `sunfire runes double at 49 and triple at 98`() {
+        val perEssence =
+            listOf(48, 49, 97, 98).map { RunecraftAction.getBonusMultiplier(SUNFIRE, it) }
+        assertEquals(listOf(1.0, 2.0, 2.0, 3.0), perEssence)
+    }
+
+    @Test
+    fun `a sunfire essence takes a fire rune, a splinter and an extract for each of its runes`() {
+        val f = Fixture()
+        repeat(2) { f.give(EssencePouch.PURE_ESSENCE) }
+        f.give(FIRE, 5)
+        f.give(SPLINTER, 4)
+        f.give(TWISTED, 5)
+        f.sunfire()
+        assertEquals(2 * 3 + 5 * 60, f.count(SUNFIRE))
+        assertEquals(0, f.count(EssencePouch.PURE_ESSENCE))
+        assertEquals(3, f.count(FIRE))
+        assertEquals(2, f.count(SPLINTER))
+        assertEquals(0, f.count(TWISTED))
+        assertEquals(180, f.fineXp())
+    }
+
+    @Test
+    fun `sunfire crafting stops with the first reagent that runs out`() {
+        for (essence in listOf(EssencePouch.PURE_ESSENCE, EssencePouch.DAEYALT_ESSENCE)) {
+            for ((fire, splinters) in listOf(2 to 9, 9 to 2)) {
+                val f = Fixture()
+                repeat(5) { f.give(essence) }
+                f.give(FIRE, fire)
+                f.give(SPLINTER, splinters)
+                f.give(TWISTED, 9)
+                f.sunfire()
+                assertEquals(2 * 3 + 6 * 60, f.count(SUNFIRE))
+                assertEquals(3, f.count(essence))
+                assertEquals(fire - 2, f.count(FIRE))
+                assertEquals(splinters - 2, f.count(SPLINTER))
+                assertEquals(3, f.count(TWISTED))
+
+                val before = f.snapshot()
+                val xp = f.fineXp()
+                f.sunfire(mayWait = true)
+                assertEquals(before, f.snapshot())
+                assertEquals(xp, f.fineXp())
+            }
+        }
+    }
+
+    @Test
+    fun `sunfire runes that do not fit leave every ingredient alone`() {
+        val f = Fixture()
+        f.give(EssencePouch.PURE_ESSENCE)
+        f.give(FIRE, 3)
+        f.give(SPLINTER, 3)
+        f.give(TWISTED, 3)
+        f.give(SUNFIRE, Int.MAX_VALUE - 182)
+        f.fill()
+        val before = f.snapshot()
+        f.sunfire()
         assertEquals(before, f.snapshot())
         assertEquals(0, f.fineXp())
     }
@@ -297,7 +362,7 @@ class RunecraftActionTest {
         val mediumPouch = checkNotNull(Tier.Medium.degradedItem)
         val essence = EssencePouch.PURE_ESSENCE
         f.give(Tier.Small.intactItem)
-        f.run { bank[0] = InvObj(mediumPouch) }
+        f.run { bank.set(0, InvObj(mediumPouch))}
         EssencePouch.depositUpTo(player, Tier.Small, 3)
         EssencePouch.setStoredEssenceType(player, Tier.Small, essence)
         EssencePouch.depositUpTo(player, Tier.Medium, 3)
@@ -365,7 +430,7 @@ class RunecraftActionTest {
         EssencePouch.setStoredEssenceType(player, Tier.Giant, EssencePouch.DAEYALT_ESSENCE)
 
         f.run {
-            bank[0] = InvObj(checkNotNull(Tier.Large.degradedItem))
+            bank.set(0, InvObj(checkNotNull(Tier.Large.degradedItem)))
             repeat(2) {
                 EssencePouch.repairPouches(this, includeColossal = false)
 
@@ -401,6 +466,7 @@ class RunecraftActionTest {
         private val coroutine = GameCoroutine("runecraft-action-test")
         private val context = ProtectedAccessContextFactory.empty().copy(
             getEventBus = { EventBus() },
+            getAlignment = { TextAlignment() },
             getRandom = { object : GameRandom {
                 override fun of(maxExclusive: Int): Int = if (success) 0 else maxExclusive - 1
                 override fun of(minInclusive: Int, maxInclusive: Int): Int = if (success) minInclusive else maxInclusive
@@ -412,13 +478,16 @@ class RunecraftActionTest {
         fun fineXp() = player.statMap.getFineXP(STAT) - initialXp
         fun count(obj: String) = player.inv.physicalCount(obj)
         fun give(obj: String, count: Int = 1) {
-            player.inv[player.inv.indices.first { player.inv[it] == null }] = InvObj(obj, count)
+            player.inv.set(player.inv.indices.first { player.inv[it] == null }, InvObj(obj, count))
         }
         fun fill() {
-            player.inv.indices.filter { player.inv[it] == null }.forEach { player.inv[it] = InvObj("obj.spade") }
+            player.inv.indices.filter { player.inv[it] == null }.forEach { player.inv.set(it, InvObj("obj.spade"))}
         }
         fun snapshot() = player.inv.objs.map { it?.let { obj -> obj.id to obj.count } }
         fun air() = run { craftRune(RunecraftingRunesRow.getRow("dbrow.runecrafting_rune_air"), XP_MODS) }
+        fun sunfire(mayWait: Boolean = false) = run(mayWait) {
+            craftRune(RunecraftingRunesRow.getRow("dbrow.runecrafting_rune_sunfire"), XP_MODS)
+        }
         fun combo() = run {
             craftCombination(
                 ComboruneRecipeRow.getRow("dbrow.mist_from_wateraltar"),
@@ -428,7 +497,7 @@ class RunecraftActionTest {
             )
         }
 
-        fun run(action: suspend ProtectedAccess.() -> Unit) {
+        fun run(mayWait: Boolean = false, action: suspend ProtectedAccess.() -> Unit) {
             player.activeCoroutine = coroutine
             val access = ProtectedAccess(player, coroutine, context)
             var outcome: Result<Unit>? = null
@@ -442,6 +511,7 @@ class RunecraftActionTest {
                 player.processedMapClock = player.currentMapClock
                 coroutine.advance()
             }
+            if (mayWait && outcome == null) return
             checkNotNull(outcome) { "Unexpected gameplay suspension" }.getOrThrow()
         }
     }
@@ -458,6 +528,9 @@ class RunecraftActionTest {
     companion object {
         private const val STAT = "stat.runecrafting"
         private const val AIR = "obj.airrune"
+        private const val FIRE = "obj.firerune"
+        private const val SPLINTER = "obj.sunfiresplinter"
+        private const val SUNFIRE = "obj.sunfirerune"
         private const val WARPED = "obj.scar_extract_warped"
         private const val TWISTED = "obj.scar_extract_twisted"
         private val XP_MODS = XpModifiers(emptySet())
@@ -472,6 +545,7 @@ class RunecraftActionTest {
             val revision = Files.readAllLines(root.resolve("game.yml"))
                 .first { it.startsWith("revision:") }.substringAfter(':').trim().substringBefore('.').toInt()
             ServerCacheManager.init(revision).close()
+            RunecraftAction.loadSunfireMultiplierLevels()
             for ((owner, name) in listOf(
                 "org.rsmod.api.invtx.InvTransactionsScriptKt" to "cachedInventoryTransactions",
                 "org.rsmod.api.invtx.VirtualInvTransactionsKt" to "cachedPlayerItemStorage",

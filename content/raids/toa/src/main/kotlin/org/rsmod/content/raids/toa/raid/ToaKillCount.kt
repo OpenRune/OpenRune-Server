@@ -1,5 +1,6 @@
 package org.rsmod.content.raids.toa.raid
 
+import org.rsmod.api.analytics.MinigameTracker
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.vars.intVarp
 import org.rsmod.game.entity.Player
@@ -18,6 +19,7 @@ internal object ToaKillCount {
             }
         val name = "Tombs of Amascut${modeSuffix(mode)}"
         player.mes("Your completed $name count is: <col=ff0000>$count</col>.")
+        MinigameTracker.completed(player, "toa", mode.lowercase())
     }
 
     fun completions(player: Player, mode: String): Int =

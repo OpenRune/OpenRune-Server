@@ -72,6 +72,7 @@ import org.rsmod.objtx.TransactionResult
 import org.rsmod.objtx.isOk
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 /*
  * Note: This implementation prioritizes correctness in emulating the expected bank quirks over raw
@@ -133,12 +134,12 @@ constructor(
         val obj = bank[slot] ?: return resendSlot(bank, 0)
         val objType = getInvObj(obj)
         if (objType.isPlaceholder) {
-            bank[slot] = null
+            bank.set(slot, null)
             notifySlotUpdate(slot)
             return
         } else if (objType.isType("obj.bank_filler")) {
             if (op == IfButtonOp.Op7) {
-                bank[slot] = null
+                bank.set(slot, null)
                 soundSynth("synth.paper_turn")
                 notifySlotUpdate(slot)
             } else if (op == IfButtonOp.Op8) {
@@ -988,7 +989,7 @@ constructor(
         for (slot in slots) {
             val obj = bank[slot] ?: continue
             if (getInvObj(obj).isPlaceholder) {
-                bank[slot] = null
+                bank.set(slot, null)
                 removed++
             }
         }
@@ -1004,7 +1005,7 @@ constructor(
         for (slot in bank.indices) {
             val obj = bank[slot] ?: continue
             if (getInvObj(obj).isPlaceholder) {
-                bank[slot] = null
+                bank.set(slot, null)
 
                 val tab = BankTab.forSlot(this, slot)
                 tab?.let(tabUpdates::add)
@@ -1037,7 +1038,7 @@ constructor(
         for (slot in bank.indices) {
             val obj = bank[slot] ?: continue
             if (getInvObj(obj).isType("obj.bank_filler")) {
-                bank[slot] = null
+                bank.set(slot, null)
 
                 val tab = BankTab.forSlot(this, slot)
                 tab?.let(tabUpdates::add)
@@ -1152,7 +1153,7 @@ constructor(
             return
         }
 
-        bank[slot] = null
+        bank.set(slot, null)
         soundSynth("synth.firebreath")
         notifySlotUpdate(slot)
 
@@ -1287,7 +1288,7 @@ constructor(
             if (bank[slot] == null) {
                 // Give the filler vars to avoid any sort of merging through later transactions.
                 val filler = InvObj("obj.bank_filler", vars = 1)
-                bank[slot] = filler
+                bank.set(slot, filler)
                 lastFilledSlot = slot
                 completed++
             }

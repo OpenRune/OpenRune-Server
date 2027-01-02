@@ -12,6 +12,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.stat.PlayerSkillXPTable
 import org.rsmod.game.stat.PlayerStatMap
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -28,7 +29,7 @@ class LibationBowlEventsTest {
             player.setCurrentLevel(prayer, 2)
             player.setVarBit(charges, 400)
             player.clearInv()
-            player.inv[0] = InvObj(shards, 120)
+            player.inv.set(0, InvObj(shards, 120))
             val bowl = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), "loc.varlamore_libation_bowl_full")
             player.teleport(bowl.coords.translateX(-1))
 
@@ -70,8 +71,8 @@ class LibationBowlEventsTest {
             player.setCurrentLevel(prayer, startingPrayer)
             player.setVarBit(charges, 100)
             player.clearInv()
-            player.inv[0] = InvObj(shards, startingShards)
-            player.inv[1] = InvObj(wine)
+            player.inv.set(0, InvObj(shards, startingShards))
+            player.inv.set(1, InvObj(wine))
             val bowl = placeMapLoc(CoordGrid(0, 50, 50, 34, 31), "loc.varlamore_libation_bowl_full")
             player.teleport(bowl.coords.translateX(-1))
 
