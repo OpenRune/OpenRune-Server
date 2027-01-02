@@ -24,6 +24,7 @@ import org.rsmod.api.invtx.select
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onOpLoc1
@@ -276,6 +277,7 @@ constructor(
         }
         invAddOrDrop(objRepo, FEATHER, feathers)
         tracked += FEATHER to feathers
+        noteHunterXp(tier.item.internalName)
         statAdvance(HUNTER, tier.hunterXp.toDouble())
         mes(collectMessage(nests.size, feathers, tier.hunterXp), ChatType.Spam)
         lootTracker.track(player, rules.lootSource, tracked)
@@ -367,7 +369,10 @@ constructor(
                     add(target, tier.item.id, count = 1)
                 }
                 .success
-        if (made) statAdvance(CRAFTING, tier.recipe.xp.toDouble() / CraftingConstants.FINE_XP_DIVISOR)
+        if (made) {
+            TrainingXpSource.note(player, "crafting:birdhouse:${tier.item.internalName}")
+            statAdvance(CRAFTING, tier.recipe.xp.toDouble() / CraftingConstants.FINE_XP_DIVISOR)
+        }
         return made
     }
 

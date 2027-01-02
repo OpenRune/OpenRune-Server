@@ -67,7 +67,9 @@ public fun Player.invTakeFee(fee: Int, fromBank: Boolean): Boolean {
 
 public fun Player.invClear(inv: Inventory) {
     if (inv.isNotEmpty() && !denyProtectedAccess(inv)) {
+        val removed = inv.filterNotNull()
         inv.fillNulls()
+        cachedEventBus?.publish(InventoryClearedEvent(this, inv, removed))
     }
 }
 

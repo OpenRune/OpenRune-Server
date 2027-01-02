@@ -72,8 +72,8 @@ class EssencePouchScript : PluginScript() {
             return
         }
 
-        EssencePouch.depositUpTo(player, tier, amountToDeposit)
         EssencePouch.setStoredEssenceType(player, tier, essenceType)
+        EssencePouch.depositUpTo(player, tier, amountToDeposit)
 
         if (tier.degradable && !EssencePouch.playerHasDegradeProtection(player)) {
             val newCapacity =

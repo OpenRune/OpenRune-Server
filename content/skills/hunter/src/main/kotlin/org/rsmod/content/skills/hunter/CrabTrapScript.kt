@@ -16,6 +16,7 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.stat.statBase
@@ -116,6 +117,7 @@ constructor(
             }
         if (used.failure) return
         VarPlayerIntMapSetter.set(player, trap.varbit, BUILT)
+        TrainingXpSource.note(player, "construction:crab_trap")
         statAdvance(CONSTRUCTION, BUILD_XP)
     }
 
@@ -193,6 +195,7 @@ constructor(
         VarPlayerIntMapSetter.set(player, trap.varbit, BUILT)
         locRepo.del(trap.loc, Int.MAX_VALUE)
         locRepo.add(trap.loc, Int.MAX_VALUE)
+        noteHunterXp(catch)
         statAdvance(HUNTER, trap.site.xp.toDouble())
         lootTracker.track(player, trap.site.lootSource, listOf(catch to 1))
         weakQueue(REBAIT_QUEUE, REBAIT_TICKS, trap)

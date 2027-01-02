@@ -13,6 +13,7 @@ import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.basePrayerLvl
 import org.rsmod.api.player.vars.intVarBit
 import org.rsmod.api.player.vars.intVarp
@@ -214,6 +215,7 @@ constructor(
             chatPlayer(happy, "I've killed a creature that was under your bed.")
             chatNpc(happy, "Ah, thank you very much! Now I shall be able to sleep in peace.")
             chatNpc(happy, "Allow me to offer you an appropriate reward for your assistance...")
+            TrainingXpSource.note(access.player, "wise_old_man")
             access.statAdvance(HITPOINTS, access.random.of(280, 300).toDouble())
             player.womTask = WOM_TASK_NONE
             mesbox("The Wise Old Man waves his arms at you. You gain some Hitpoints xp.")
@@ -256,6 +258,7 @@ constructor(
             roll < prayerSlots -> {
                 val xp = if (hard) access.random.of(370, 430) else access.random.of(185, 215)
                 if (!exchangeAccepted(task, needed).success) return
+                TrainingXpSource.note(access.player, "wise_old_man")
                 access.statAdvance(PRAYER, xp.toDouble())
                 clearFetchTask()
                 chatNpc(happy, "Thank you, thank you! In thanks, I shall bestow on you a simple blessing.")

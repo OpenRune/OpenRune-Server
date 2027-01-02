@@ -3,11 +3,13 @@ package org.rsmod.api.net.rsprot.handlers
 import jakarta.inject.Inject
 import net.rsprot.protocol.game.incoming.messaging.MessagePrivate
 import net.rsprot.protocol.game.outgoing.social.MessagePrivateEcho
+import org.rsmod.api.analytics.ChatCapturedEvent
 import org.rsmod.api.db.gateway.GameDbManager
 import org.rsmod.api.db.gateway.model.fold
 import org.rsmod.api.net.central.CentralSocialResult
 import org.rsmod.api.net.central.CentralSocialService
 import org.rsmod.api.social.writeSocialMessage
+import org.rsmod.events.EventBus
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
 
@@ -19,6 +21,7 @@ constructor(
     private val playerList: PlayerList,
     private val db: GameDbManager,
     private val social: CentralSocialService,
+    private val eventBus: EventBus,
 ) : MessageHandler<MessagePrivate> {
     override fun handle(player: Player, message: MessagePrivate) {
         val uid = player.uid
@@ -32,6 +35,7 @@ constructor(
             player.writeSocialMessage("Private messaging is not available right now.")
             return
         }
+        eventBus.publish(ChatCapturedEvent(player, "private", text, targetName))
 
         db.request(
             request = {

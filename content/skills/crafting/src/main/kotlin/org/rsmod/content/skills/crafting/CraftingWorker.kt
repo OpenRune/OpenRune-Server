@@ -11,6 +11,7 @@ import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.skilling.SkillingAwardResult
 import org.rsmod.api.player.skilling.awardSkillingProduct
 import org.rsmod.api.player.skilling.consumeSkillingInputs
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.craftingLvl
 import org.rsmod.api.player.stat.skillCycles
 import org.rsmod.api.player.vars.intVarBit
@@ -271,7 +272,10 @@ suspend fun ProtectedAccess.craftOnce(product: CraftingProduct): Boolean {
         player.craftingThreadUses = threadUses - 1
     }
 
-    product.extraXp.forEach { advanceCraftingXp(it.stat, it.xp) }
+    product.extraXp.forEach {
+        TrainingXpSource.note(player, "crafting:${product.output}")
+        advanceCraftingXp(it.stat, it.xp)
+    }
     val resultDialogue = product.resultDialogue
     if (resultDialogue != null) {
         objbox(product.output, resultDialogue)
@@ -299,6 +303,7 @@ private fun ProtectedAccess.failCraft(product: CraftingProduct, failure: Craftin
         } else {
             consumeSkillingInputs(inputs).also { consumed ->
                 if (consumed) {
+                    TrainingXpSource.note(player, "crafting:${product.section.id}:failed")
                     advanceCraftingXp(CraftingConstants.STAT_CRAFTING, failure.xp)
                 }
             }

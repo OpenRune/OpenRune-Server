@@ -3,6 +3,7 @@ package org.rsmod.content.skills.cooking.gnome
 import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.cookingLvl
 import org.rsmod.api.player.stat.skillCycles
 import org.rsmod.api.repo.obj.ObjRepository
@@ -134,6 +135,7 @@ constructor(private val xpMods: XpModifiers, private val objRepo: ObjRepository)
         // UNVERIFIED: a mould that does not fit into the pack ends up on the ground.
         step.mould?.let { invAddOrDrop(objRepo, it.internalName) }
         if (succeeds && step.xp > 0) {
+            TrainingXpSource.note(player, "cooking:${result.internalName}")
             statAdvance("stat.cooking", step.xp * xpMods.get(player, "stat.cooking"))
         }
         return true

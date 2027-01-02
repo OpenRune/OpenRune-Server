@@ -205,6 +205,7 @@ constructor(
         for ((obj, count) in loot) if (!pouchHunted(obj, count)) invAdd(inv, obj, count)
         // UNVERIFIED: a pit sends the loot tracker its catch (inferred from the recorded snares and falconry)
         lootTracker.track(player, LOOT_SOURCE, loot)
+        noteHunterXp(creature.npc)
         statAdvance(HUNTER, creature.xp.toDouble())
         // UNVERIFIED: the sound (Leagues captures only)
         soundSynth(DISMANTLE_SYNTH)

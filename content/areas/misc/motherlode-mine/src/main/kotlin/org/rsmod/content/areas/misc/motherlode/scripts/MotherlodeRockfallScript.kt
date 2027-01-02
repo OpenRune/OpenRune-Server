@@ -9,6 +9,7 @@ import kotlin.random.Random
 import org.rsmod.api.player.hit.modifier.NoopPlayerHitModifier
 import org.rsmod.api.player.hit.queueHit
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.world.WorldRepository
@@ -59,6 +60,7 @@ constructor(
         if (!locRepo.del(loc, Int.MAX_VALUE)) {
             return
         }
+        TrainingXpSource.note(player, "mining:rockfall")
         statAdvance("stat.mining", ROCKFALL_XP * xpMods.get(player, "stat.mining"))
         worldQueues.add(Random.nextInt(RESPAWN_CYCLES.first, RESPAWN_CYCLES.last + 1)) {
             collapse(loc)

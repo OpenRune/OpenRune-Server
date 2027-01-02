@@ -10,6 +10,7 @@ import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.cookingLvl
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.script.onOpHeldU
@@ -249,6 +250,7 @@ class WineEvents @Inject constructor() : PluginScript() {
         processContainer(bankInv)
 
         if (successes > 0) {
+            TrainingXpSource.note(this, "cooking:obj.jug_wine")
             statAdvance("stat.cooking", 200.0 * successes)
         }
         if (failures > 0) {

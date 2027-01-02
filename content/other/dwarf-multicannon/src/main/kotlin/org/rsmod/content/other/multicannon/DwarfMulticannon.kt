@@ -42,6 +42,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.player.vars.boolVarp
@@ -429,6 +430,7 @@ constructor(
         target.queueHit(this, 1, HitType.Ranged, damage, npcHitModifier)
         val xp = rangedXp(damage, target.hitpoints)
         if (xp > 0) {
+            TrainingXpSource.note(this, "npc:${target.visType.gameval}")
             statAdvance("stat.ranged", xp)
         }
         val destroyer = target.type.id in destroyers || areas.inArea(GODWARS_DUNGEON, target.coords)

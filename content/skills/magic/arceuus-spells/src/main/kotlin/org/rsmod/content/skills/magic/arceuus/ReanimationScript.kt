@@ -14,6 +14,7 @@ import org.rsmod.api.player.output.UpdateInventory.resendSlot
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.protect.clearPendingAction
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.ui.IfOverlayButtonT
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.obj.ObjRepository
@@ -127,6 +128,7 @@ constructor(
 
         anim(CAST_ANIM)
         spotanim(CAST_SPOTANIM)
+        TrainingXpSource.note(player, "spell:${magicSpell.obj.internalName}")
         statAdvance("stat.magic", magicSpell.castXp)
         player.faceSquare(tile)
 

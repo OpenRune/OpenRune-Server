@@ -7,6 +7,7 @@ import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
 import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onEvent
 import org.rsmod.api.script.onOpLoc1
@@ -114,6 +115,7 @@ constructor(
             mesbox(node.full)
             return
         }
+        TrainingXpSource.note(player, "gauntlet:" + node.stat.removePrefix("stat."))
         statAdvance(node.stat, node.xp)
         rollShards(player, corrupted)
         run.charges[loc.coords] = remaining - 1

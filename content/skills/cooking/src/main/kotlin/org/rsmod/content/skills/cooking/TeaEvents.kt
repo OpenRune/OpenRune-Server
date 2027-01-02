@@ -5,6 +5,7 @@ import dev.openrune.types.ItemServerType
 import jakarta.inject.Inject
 import org.rsmod.api.player.events.interact.HeldUEvents
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.cookingLvl
 import org.rsmod.api.script.onOpContentMixedLocU
 import org.rsmod.api.script.onOpHeldU
@@ -97,6 +98,7 @@ class TeaEvents @Inject constructor(private val xpMods: XpModifiers) : PluginScr
         if (!invDel(inv, tea.water, 1, slot = slot).success) return
         invAdd(inv, tea.boiled, 1)
         spam("You boil the water and make ${tea.label}.")
+        TrainingXpSource.note(player, "cooking:${tea.boiled}")
         statAdvance("stat.cooking", tea.xp * xpMods.get(player, "stat.cooking"))
     }
 

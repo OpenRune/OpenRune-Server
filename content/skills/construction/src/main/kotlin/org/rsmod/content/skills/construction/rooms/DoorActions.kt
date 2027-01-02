@@ -4,6 +4,7 @@ import dev.openrune.types.ObjectServerType
 import jakarta.inject.Inject
 import org.rsmod.api.config.refs.params
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpLoc2
 import org.rsmod.api.script.onOpLoc3
@@ -73,6 +74,7 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
             return
         }
         mes("You manage to pick the lock.")
+        TrainingXpSource.note(player, "thieving:poh_door")
         statAdvance(THIEVING, door.experience.toDouble())
         open(loc, type)
     }
@@ -92,6 +94,7 @@ constructor(private val doors: PohDoors, private val pohInstance: PohInstance) :
             return
         }
         mes("You force the door open.")
+        TrainingXpSource.note(player, "construction:poh_door")
         statAdvance(STRENGTH, door.experience.toDouble())
         open(loc, type)
     }

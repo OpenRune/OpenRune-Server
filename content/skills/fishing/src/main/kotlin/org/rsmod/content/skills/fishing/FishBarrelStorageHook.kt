@@ -7,6 +7,8 @@ import org.rsmod.api.inv.storage.PlayerItemStorageHook
 
 @Singleton
 class FishBarrelStorageHook @Inject constructor() : PlayerItemStorageHook {
+    override fun storeName(ctx: PlayerItemStorageContext): String = "fish_barrel"
+
     override fun shouldProcess(ctx: PlayerItemStorageContext): Boolean =
         ctx.inventory === ctx.player.inv && FishBarrel.takesIncoming(ctx.player, ctx.itemInternal)
 
