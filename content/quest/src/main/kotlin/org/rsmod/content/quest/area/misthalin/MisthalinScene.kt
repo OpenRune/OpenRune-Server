@@ -28,6 +28,19 @@ internal const val SceneFadeDuration = 50
 
 private const val OVERLAPPING_EXIT_FADE_TICKS = 3
 
+/**
+ * How long a scene holds each fade, and the black screen between them, on its way in and out. With
+ * [keepEntryOverlay] the scene's body closes the entry fade's overlay itself.
+ */
+class SceneTiming(
+    val fadeOutTicks: Int = SceneFadeTicks,
+    val blackTicks: Int = 1,
+    val exitFadeOutTicks: Int = SceneFadeTicks,
+    val exitBlackTicks: Int = 0,
+    val exitFadeInTicks: Int = SceneFadeTicks,
+    val keepEntryOverlay: Boolean = false,
+)
+
 suspend fun ProtectedAccess.lockedScene(
     vantage: CoordGrid,
     faceAt: CoordGrid,
@@ -41,16 +54,18 @@ suspend fun ProtectedAccess.lockedScene(
     exitCut: Boolean = false,
     afterPositioning: suspend () -> Unit = {},
     overlapFades: Boolean = false,
+    timing: SceneTiming = SceneTiming(),
+    beforeExitReveal: () -> Unit = {},
     body: suspend ProtectedAccess.() -> Unit,
 ) {
     var finished = false
     try {
-        beginScene(vantage, faceAt, camera, underFade, fadeOutDuration, fadeInDuration, reveal, afterPositioning, overlapFades)
+        beginScene(vantage, faceAt, camera, underFade, fadeOutDuration, fadeInDuration, reveal, afterPositioning, overlapFades, timing)
         body()
         finished = true
     } finally {
         if (finished) {
-            endScene(returnTo, teardown, fadeOutDuration, fadeInDuration, exitCut, overlapFades)
+            endScene(returnTo, teardown, fadeOutDuration, fadeInDuration, exitCut, overlapFades, timing, beforeExitReveal)
         } else {
             try {
                 teardown()
@@ -76,6 +91,7 @@ internal suspend fun ProtectedAccess.beginScene(
     reveal: (suspend ProtectedAccess.() -> Unit)? = null,
     afterPositioning: suspend () -> Unit = {},
     overlapFades: Boolean = false,
+    timing: SceneTiming = SceneTiming(),
 ) {
     fadeOverlay(
         startColour = 0,
@@ -84,7 +100,7 @@ internal suspend fun ProtectedAccess.beginScene(
         endTransparency = 0,
         clientDuration = fadeOutDuration,
     )
-    if (!overlapFades) delay(2)
+    if (!overlapFades) delay(timing.fadeOutTicks)
 
     hideEntityOps()
     hideTopLevel()
@@ -120,7 +136,7 @@ internal suspend fun ProtectedAccess.beginScene(
 
     underFade()
 
-    if (!overlapFades) delay(1)
+    if (!overlapFades) delay(timing.blackTicks)
 
     if (reveal != null) {
         delay(SceneFadeTicks)
@@ -138,7 +154,7 @@ internal suspend fun ProtectedAccess.beginScene(
 
     if (!overlapFades) {
         delay(SceneFadeTicks)
-        closeFadeOverlayNow()
+        if (!timing.keepEntryOverlay) closeFadeOverlayNow()
     }
 }
 
@@ -150,6 +166,8 @@ internal suspend fun ProtectedAccess.endScene(
     fadeInDuration: Int = SceneFadeDuration,
     exitCut: Boolean = false,
     overlapFades: Boolean = false,
+    timing: SceneTiming = SceneTiming(),
+    beforeExitReveal: () -> Unit = {},
 ) {
     var teardownRan = false
     fun runTeardown() {
@@ -171,7 +189,7 @@ internal suspend fun ProtectedAccess.endScene(
             endTransparency = 0,
             clientDuration = if (exitCut) 0 else fadeOutDuration,
         )
-        if (!overlapFades) delay(if (exitCut) 1 else SceneFadeTicks)
+        if (!overlapFades) delay(if (exitCut) 1 else timing.exitFadeOutTicks)
 
         runTeardown()
 
@@ -181,9 +199,9 @@ internal suspend fun ProtectedAccess.endScene(
         rebuildAppearance()
         restoreSceneState(closeInterfaces = !overlapFades)
 
-        if (exitCut) {
-            delay(1)
-        }
+        val blackTicks = if (exitCut) 1 else timing.exitBlackTicks
+        if (blackTicks > 0) delay(blackTicks)
+        beforeExitReveal()
 
         fadeOverlay(
             startColour = 0,
@@ -193,7 +211,7 @@ internal suspend fun ProtectedAccess.endScene(
             clientDuration = fadeInDuration,
         )
 
-        delay(if (overlapFades) OVERLAPPING_EXIT_FADE_TICKS else SceneFadeTicks)
+        delay(if (overlapFades) OVERLAPPING_EXIT_FADE_TICKS else timing.exitFadeInTicks)
         if (!overlapFades) closeFadeOverlayNow()
     } catch (cancelled: Throwable) {
         runTeardown()
