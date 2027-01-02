@@ -6,7 +6,6 @@ import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.music.Music
 import org.rsmod.api.music.MusicRepository
-import org.rsmod.api.player.chatMesColorTag
 import org.rsmod.api.player.midiSong
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.runClientScript
@@ -34,11 +33,14 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     private var Player.lastMusicId by intVarBit("varbit.music_last_id")
     private var Player.currMusicId by intVarBit("varbit.music_curr_id")
     private var Player.currMusicArea by intVarBit("varbit.music_curr_area")
+    private var Player.currMusicScene by intVarBit("varbit.music_curr_scene")
+    private var Player.sceneEnded by boolVarBit("varbit.music_scene_ended")
 
     private var Player.musicClocks by intVarBit("varbit.music_curr_clocks")
     private var Player.musicDuration by intVarBit("varbit.music_curr_duration")
 
     private var Player.currentTrack by intVarp("varp.music_current_track")
+    private var Player.lastTrack by intVarp("varp.music_last_track")
     private var Player.musicPlaylist by intVarp("varp.music_playlist")
     private var Player.unlockMessageDisabled by boolVarBit("varbit.music_unlock_text_toggle")
 
@@ -50,6 +52,44 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     private fun unlockAndPlay(player: Player, music: Music) {
         unlock(player, music)
         play(player, music)
+    }
+
+    /**
+     * Plays [musicRow] and starts it over whenever it ends, until [exitScene]. Areas entered
+     * meanwhile wait for the scene to end. [beforeSong] runs between the now-playing update and the
+     * song.
+     */
+    public fun enterScene(player: Player, musicRow: MusicRow, beforeSong: () -> Unit = {}) {
+        val music = getUnlockableOrThrow(musicRow)
+        player.currMusicScene = music.id
+        player.sceneEnded = false
+        player.currentTrack = NO_TRACK
+        unlock(player, music)
+        play(player, music, beforeSong)
+    }
+
+    /** Lets the scene's track run out. The area keeps waiting for [exitScene]. */
+    public fun endScene(player: Player) {
+        player.sceneEnded = player.currMusicScene != 0
+    }
+
+    /** Hands the music back to the area. Without [fade] the next track starts right away. */
+    public fun exitScene(player: Player, fade: Boolean = true) {
+        val scene = player.currMusicScene
+        if (scene == 0) {
+            return
+        }
+        player.currMusicScene = 0
+        player.sceneEnded = false
+        player.musicPlaylist = MusicPlaylist(player.musicPlaylist).fromFirst().packed
+        if (!fade) {
+            player.currMusicId = 0
+        }
+        playNext(player)
+        if (player.currMusicId == 0 || player.currMusicId == scene) {
+            stop(player)
+            refreshNowPlaying(player)
+        }
     }
 
     public fun enable(player: Player) {
@@ -73,7 +113,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         play(player, music)
     }
 
-    private fun play(player: Player, music: Music) {
+    private fun play(player: Player, music: Music, beforeSong: () -> Unit = {}) {
         val currMusicId = player.currMusicId
 
         // Attempting to play music that is already playing does not restart the midi.
@@ -84,6 +124,8 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         }
         player.currMusicId = music.id
         player.currentTrack = music.rowId
+
+        beforeSong()
 
         val fadeSpeed = if (currMusicId == 0) 0 else MUSIC_PLAY_FADE
         player.midiSong(music.midi, fadeOutSpeed = fadeSpeed, fadeInDelay = fadeSpeed)
@@ -103,6 +145,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     public fun stop(player: Player) {
+        repo.forId(player.currMusicId)?.let { player.lastTrack = it.rowId }
         player.lastMusicId = player.currMusicId
         player.currMusicId = 0
         player.currentTrack = NO_TRACK
@@ -125,8 +168,8 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
             return
         }
         val unlockValue = player.vars[varp] or music.unlockBitflag
-        player.sendUnlockMessage(music)
         VarPlayerIntMapSetter.set(player, varp, unlockValue)
+        player.sendUnlockMessage(music)
     }
 
     public fun hasUnlocked(player: Player, musicRow: MusicRow): Boolean {
@@ -149,8 +192,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         if (unlockMessageDisabled) {
             return
         }
-        val color = chatMesColorTag(opaque = "e00a19", transparent = "ff3045")
-        mes("You have unlocked a new music track: $color${music.displayName}")
+        mes("You have unlocked a new music track: @mes_hl_red@${music.displayName}")
     }
 
     private fun getUnlockableOrThrow(row: MusicRow): Music {
@@ -190,6 +232,11 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
     }
 
     public fun playNext(player: Player) {
+        val scene = repo.forId(player.currMusicScene)
+        if (scene != null) {
+            if (!player.sceneEnded) play(player, scene)
+            return
+        }
         when (player.playMode) {
             MusicPlayMode.Area -> playNextArea(player)
             MusicPlayMode.Random -> playNextRandom(player)
@@ -248,7 +295,10 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
                 val classicMusic = repo.getClassicArea(area)
                 if (classicMusic != null) {
                     player.currMusicArea = area.asRSCM(RSCMType.AREA) + 1
-                    unlockAndPlay(player, classicMusic)
+                    unlock(player, classicMusic)
+                    if (player.currMusicScene == 0) {
+                        play(player, classicMusic)
+                    }
                 }
             }
         }
@@ -258,7 +308,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         for (music in musicList) {
             unlock(player, music)
         }
-        if (player.playMode == MusicPlayMode.Area) {
+        if (player.playMode == MusicPlayMode.Area && player.currMusicScene == 0) {
             playShuffled(player, musicList)
         }
     }
@@ -284,7 +334,7 @@ internal constructor(private val random: GameRandom, private val repo: MusicRepo
         }
         player.currMusicArea = 0
         player.musicPlaylist = 0
-        if (player.playMode == MusicPlayMode.Area) {
+        if (player.playMode == MusicPlayMode.Area && player.currMusicScene == 0) {
             stop(player)
             refreshNowPlaying(player)
         }

@@ -142,6 +142,45 @@ class MusicPlayerTest {
         assertTrue(muted.client.hasNone<MidiSongV2>())
     }
 
+    @Test
+    fun `a scene keeps its track until it ends and then hands over to the area`() {
+        val f = Fixture(MusicPlayMode.Area)
+        val (area, tracks) = f.musicArea()
+        val scene = f.unlockable.first { it !in tracks }
+
+        f.musicPlayer.enterScene(f.player, scene)
+        f.musicPlayer.enterArea(f.player, area)
+        assertEquals(f.idOf(scene), f.player.currMusicId)
+
+        f.musicPlayer.stop(f.player)
+        assertEquals(scene.rowId, f.player.vars["varp.music_last_track"])
+        f.musicPlayer.playNext(f.player)
+        assertEquals(f.idOf(scene), f.player.currMusicId)
+
+        f.musicPlayer.endScene(f.player)
+        f.musicPlayer.stop(f.player)
+        f.musicPlayer.playNext(f.player)
+        assertEquals(0, f.player.currMusicId)
+
+        f.musicPlayer.exitScene(f.player)
+        assertTrue(f.player.currMusicId in tracks.map(f::idOf))
+    }
+
+    @Test
+    fun `leaving a scene without an area falls silent in every mode`() {
+        for (mode in MusicPlayMode.entries) {
+            val f = Fixture(mode)
+            for (ended in listOf(false, true)) {
+                f.musicPlayer.enterScene(f.player, f.unlockable.first())
+                if (ended) f.musicPlayer.endScene(f.player)
+
+                f.musicPlayer.exitScene(f.player)
+
+                assertEquals(0, f.player.currMusicId, "$mode")
+            }
+        }
+    }
+
     private class Fixture(mode: MusicPlayMode) {
         val random = FixedRandom(0)
         val client = CaptureClient()

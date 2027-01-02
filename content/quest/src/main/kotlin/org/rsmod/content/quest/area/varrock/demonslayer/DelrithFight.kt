@@ -1,6 +1,8 @@
 package org.rsmod.content.quest.area.varrock.demonslayer
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcServerType
 import jakarta.inject.Inject
 import org.rsmod.annotations.InternalApi
@@ -9,11 +11,15 @@ import org.rsmod.api.death.NpcAttackValidateResult
 import org.rsmod.api.npc.hit.NpcHitpointsFloorHook
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.npc.opPlayer2
+import org.rsmod.api.player.cinematic.CameraMode
 import org.rsmod.api.player.cinematic.Cinematic
 import org.rsmod.api.player.cinematic.MinimapState
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.isValidTarget
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.output.CamShakeAxis
+import org.rsmod.api.player.output.ClientScripts.highlightingOff
+import org.rsmod.api.player.output.ClientScripts.highlightingOn
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.righthand
@@ -29,6 +35,7 @@ import org.rsmod.api.script.onOpNpc1
 import org.rsmod.api.script.onPlayerCoordsChanged
 import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.api.script.onPlayerLogout
+import org.rsmod.api.table.MusicRow
 import org.rsmod.content.quest.area.misthalin.SceneRegion
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest.Companion.SILVERLIGHT
 import org.rsmod.content.quest.area.varrock.demonslayer.DemonSlayerQuest.Companion.WORDS
@@ -44,6 +51,7 @@ import org.rsmod.game.hit.HitBuilder
 import org.rsmod.game.inv.isType
 import org.rsmod.game.loc.LocAngle
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.proj.ProjAnim
 import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.game.region.Region
 import org.rsmod.map.CoordGrid
@@ -66,6 +74,7 @@ constructor(
     private val aiPlayerInteractions: AiPlayerInteractions,
     private val playerList: PlayerList,
     private val worldQueues: WorldQueueList,
+    private val musicPlayer: MusicPlayer,
 ) : PluginScript() {
 
     private class Session(val player: Player, val region: Region) {
@@ -77,8 +86,10 @@ constructor(
     }
 
     private val sessions = HashMap<Long, Session>()
+    private lateinit var fightMusic: MusicRow
 
     override fun ScriptContext.startup() {
+        fightMusic = MusicRow.getRow("dbrow.music_delrith_summoning")
         onPlayerCoordsChanged { onMoved(player, lastKnownCoords) }
         onEvent<SessionStateEvent.PrepareLogin> { restoreLogin(player) }
         onPlayerLogin { scenes.releaseLeakedRegion(player) }
@@ -108,8 +119,7 @@ constructor(
             player.coords = CoordGrid(tile)
             player.demonSlayerReturnTile = 0
             VarPlayerIntMapSetter.set(player, SEEN_SUMMONING, 0)
-            Cinematic.setHideToplevel(player, hide = false)
-            VarPlayerIntMapSetter.set(player, "varbit.minimap_state", MinimapState.Normal.varValue)
+            restorePresentation(player)
         }
         if (inTriggerRing(player.coords)) player.lastKnownNormalCoord = player.coords
     }
@@ -143,14 +153,14 @@ constructor(
             coords.x in region.southWest.x..region.northEast.x &&
                 coords.z in region.southWest.z..region.northEast.z
         if (!inside) {
-            end(player)
+            abandon(player)
             return
         }
         val static = StoneCircle.toStatic(region, coords)
         if (static.chebyshev(StoneCircle.Table) <= EXIT_RADIUS) {
             return
         }
-        end(player)
+        abandon(player)
         launcher.launch(player) { telejump(static) }
     }
 
@@ -169,13 +179,19 @@ constructor(
         player.demonSlayerReturnTile = start.packed
         var finished = false
         try {
+            // A teleport inside the coords callback that launched this skips the region rebuild.
+            delay(1)
+            camModeClose()
             hideTopLevel()
-            closeTopLevelTabsLenient()
-            delay(REGION_BUILD_TICKS)
+            hideEntityOps()
+            hideHealthHud()
+            vars["varp.option_areasounds_override"] = SCENE_AREASOUNDS_VOLUME
+            vars["varp.areasounds_override"] = 1
+            maxDrawDistance(enabled = true)
             telejump(r[start])
+            // A hit still in flight from a wizard outside would close the dialogue and end the scene.
+            combatClearQueue()
             session.arrived = true
-            minimapHideMap()
-            midiSong("midi.delrith_summoning")
 
             val wizards = WIZARDS.map { (type, tile) -> spawn(session, type, r[tile]) }
             val denath = spawn(session, DENATH, r[DENATH_TILE])
@@ -183,27 +199,52 @@ constructor(
                 npc.faceSquare(r[StoneCircle.Table], 2, 2)
                 npc.anim("seq.qip_ds_dark_wizard_chanting")
             }
-            delay(1)
+            musicPlayer.enterScene(player, fightMusic) {
+                camShakeResetAll()
+                closeTopLevelTabsLenient(beforeSideTabs = ::syncDrawDistance)
+                highlightingOff(player)
+            }
+            minimapHideMap()
+            delay(2)
+            faceSquare(r[StoneCircle.Table])
+            camMoveTo(r[CoordGrid(3224, 3376)], 475, 232, 232)
+            camLookAt(r[StoneCircle.Table], 300, 232, 232)
+            camMoveTo(r[CoordGrid(3231, 3376)], 475, 1, 1)
             startDialogue {
                 chatNpcSpecific(DENATH_TITLE, DENATH, happy, "Arise, O mighty Delrith! Bring " +
                     "destruction to this soft, weak city!")
                 for (npc in wizards + denath) npc.say("Arise, Delrith!")
                 chatNpcSpecific("Dark wizards", "npc.qip_ds_young_dark_wizard2", happy, "Arise, Delrith!")
             }
-            mesboxNp("The wizards cast an evil spell...")
             val table = r[StoneCircle.Table]
             locRepo.add(table, "loc.qip_ds_stone_table_explosion", SCENE_TICKS, LocAngle.West,
                 LocShape.CentrepieceStraight)
             soundSynth("synth.summon_npc")
+            mesboxNp("The wizards cast an evil spell...")
+            camLookAt(table, 100, 232, 232)
+            camMoveTo(r[CoordGrid(3227, 3365)], 500, 232, 232)
             soundSynth("synth.ds_table_explosion")
             delay(1)
             locRepo.findAll(table).firstOrNull()?.let {
                 worldRepo.locAnim(it, "seq.qip_ds_table_explosion")
             }
             delay(1)
+            for ((x, landX) in ROCK_OFFSETS) for ((z, landZ) in ROCK_OFFSETS) {
+                worldRepo.projAnim(ProjAnim(
+                    spotanim = "spotanim.qip_ds_rock_flying_spotanim".asRSCM(RSCMType.SPOTANIM),
+                    startHeight = 0, endHeight = 0, startTime = 0, endTime = 30,
+                    angle = 0, progress = 0, sourceIndex = 0, targetIndex = 0,
+                    startCoord = table.translate(x, z),
+                    endCoord = table.translate(landX, landZ),
+                ))
+            }
             camShake(CamShakeAxis.LEFT_RIGHT, 15, 0, 0)
             delay(1)
             camShakeReset(CamShakeAxis.LEFT_RIGHT)
+            for ((_, landX) in ROCK_OFFSETS) for ((_, landZ) in ROCK_OFFSETS) {
+                spotanimMap(worldRepo, "spotanim.qip_ds_rock_blast_spotanim",
+                    table.translate(landX, landZ))
+            }
             delay(3)
             val delrith = spawn(session, DELRITH, table)
             session.delrith = delrith
@@ -212,57 +253,84 @@ constructor(
                 LocShape.CentrepieceStraight)
             soundSynth("synth.ds_break_table", delay = 10)
             soundSynth("synth.ds_delrith_appear")
+            camLookAt(table, 400, 1, 1)
             delay(5)
             locRepo.add(table, "loc.qip_ds_stone_table_destroyed", SCENE_TICKS, LocAngle.West,
                 LocShape.CentrepieceStraight)
             delrith.walk(r[DELRITH_STAND])
-            delay(3)
+            delay(2)
+            camMoveTo(r[CoordGrid(3226, 3375)], 500, 232, 232)
+            camLookAt(r[DELRITH_STAND], 300, 232, 232)
+            delay(1)
             for (npc in wizards + denath) {
                 npc.resetAnim()
                 npc.faceSquare(delrith.coords, 2, 2)
             }
+            delrith.faceSquare(denath.coords)
+            faceSquare(denath.coords)
             startDialogue {
                 chatNpcSpecific(DENATH_TITLE, DENATH, laugh, "Ha ha ha! At last you are free, my " +
                     "demonic brother! Rest now, and then have your revenge on this pitiful city!")
-                for (npc in wizards) npc.facePlayer(player)
+                for (npc in wizards) npc.faceSquare(player.coords)
+                delrith.facePlayer(player)
+                faceSquare(wizards.first().coords)
                 chatNpcSpecific("Dark wizard", WIZARDS.first().first, shocked, "Who's that?")
+                faceSquare(denath.coords)
                 chatNpcSpecific(DENATH_TITLE, DENATH, worried, "Noo! Not Silverlight! Delrith is " +
                     "not ready yet!")
+                denath.walk(r[DENATH_ESCAPE])
+                camMoveTo(r[CoordGrid(3226, 3383)], 1000, 1, 1)
                 chatNpcSpecific(DENATH_TITLE, DENATH, shifty, "I've got to get out of here...")
             }
             VarPlayerIntMapSetter.set(player, SEEN_SUMMONING, 1)
-            showTopLevel()
-            openTopLevelTabs()
-            minimapReset()
-            camReset()
-            denath.walk(r[DENATH_ESCAPE])
-            npcRepo.del(denath, DENATH_ESCAPE_TICKS)
-            session.npcs.remove(denath)
+            restoreSummoning()
             for (npc in wizards + delrith) {
+                npc.setHunt(npc.type.huntRange)
                 npc.defaultMode()
                 npc.opPlayer2(player, aiPlayerInteractions)
             }
             finished = true
         } finally {
             if (!finished) {
-                showTopLevel()
-                openTopLevelTabs()
-                minimapReset()
+                restoreSummoning()
                 camShakeResetAll()
-                camReset()
                 player.delay = player.processedMapClock
                 if (sessions[uuid] === session) {
                     telejump(start, TeleportType.Exempt)
-                    end(player)
+                    abandon(player)
                 }
             }
         }
+    }
+
+    private fun restorePresentation(player: Player) {
+        VarPlayerIntMapSetter.set(player, "varbit.minimap_state", MinimapState.Normal.varValue)
+        Cinematic.setCameraMode(player, CameraMode.Normal)
+        Cinematic.setHideToplevel(player, hide = false)
+        VarPlayerIntMapSetter.set(player, "varp.option_areasounds_override", 0)
+        VarPlayerIntMapSetter.set(player, "varp.areasounds_override", 0)
+        Cinematic.setHideHealthHud(player, hide = false)
+        Cinematic.setMaxDrawDistance(player, enabled = false)
+    }
+
+    private fun ProtectedAccess.restoreSummoning() {
+        showEntityOps()
+        restorePresentation(player)
+        ifOpenOverlay("interface.orbs", "component.toplevel_osrs_stretch:orbs")
+        openTopLevelTabs {
+            syncDrawDistance()
+            camUnlock(false)
+            camReset()
+        }
+        highlightingOn(player)
+        minimapReset()
     }
 
     private fun spawn(session: Session, type: String, coords: CoordGrid): Npc {
         val npc = Npc(type, coords)
         npcRepo.add(npc, SCENE_TICKS)
         npc.noneMode()
+        npc.pauseHunt()
         session.npcs += npc
         return npc
     }
@@ -348,6 +416,7 @@ constructor(
             // Keep the stage and rewards together across autosave, logout and cancellation.
             completed = quest.commitBanishing(this)
             telejump(BANISHMENT_EXIT, TeleportType.Exempt)
+            if (completed) musicPlayer.endScene(player) else musicPlayer.exitScene(player)
             if (completed && !continued) quest.presentBanishing(this)
         }
         if (!completed) return
@@ -366,7 +435,10 @@ constructor(
             player.questScrollClosesFade = true
             scrollOwnsFade = true
         } finally {
-            if (!scrollOwnsFade) closeFadeOverlayNow()
+            if (!scrollOwnsFade) {
+                closeFadeOverlayNow()
+                musicPlayer.exitScene(player)
+            }
         }
     }
 
@@ -388,6 +460,11 @@ constructor(
 
     private fun Session.wizards(): List<Npc> =
         npcs.filter { npc -> npc.isSlotAssigned && WIZARDS.any { npc.isType(it.first) } }
+
+    private fun abandon(player: Player) {
+        end(player)
+        musicPlayer.exitScene(player)
+    }
 
     private fun end(player: Player) {
         val session = player.uuid?.let(sessions::remove) ?: return
@@ -416,11 +493,10 @@ constructor(
         const val DEATH_QUEUE = "queue.death"
 
         const val TRIGGER_RADIUS = 6
-        const val REGION_BUILD_TICKS = 2
         const val EXIT_RADIUS = 14
         const val SCENE_TICKS = 3000
+        const val SCENE_AREASOUNDS_VOLUME = 25
         const val BANISH_TICKS = 16
-        const val DENATH_ESCAPE_TICKS = 6
         const val FADE_BLACK = 0
         const val FADE_CLEAR = 255
         const val EXIT_FADE_CYCLES = 15
@@ -434,8 +510,12 @@ constructor(
                 "npc.qip_ds_young_dark_wizard2" to CoordGrid(3229, 3371, 0),
                 "npc.qip_ds_young_dark_wizard3" to CoordGrid(3226, 3368, 0),
             )
+
+        /** Where a rock breaks off the table and where it lands, the same on both axes. */
+        val ROCK_OFFSETS = listOf(0 to -3, 1 to 4)
+
         val DENATH_TILE = CoordGrid(3229, 3368, 0)
-        val DENATH_ESCAPE = CoordGrid(3236, 3368, 0)
+        val DENATH_ESCAPE = CoordGrid(3239, 3368, 0)
         val DELRITH_STAND = CoordGrid(3227, 3367, 0)
 
         fun npcType(name: String) = checkNotNull(ServerCacheManager.getNpc(name))

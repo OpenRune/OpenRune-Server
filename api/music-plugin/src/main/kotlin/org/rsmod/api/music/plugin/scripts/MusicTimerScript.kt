@@ -44,10 +44,11 @@ public class MusicTimerScript @Inject constructor(private val musicPlayer: Music
             return
         }
 
-        // TODO(emulation): This is meant to have an extra 1-cycle delay before playing the next
-        //  music track. In total it should take 2 cycles when going from "stop midi" to playing
-        //  the next midi.
         if (currMusicId == 0) {
+            if (musicClock > 0) {
+                musicClock--
+                return
+            }
             musicPlayer.playNext(this)
             return
         }
@@ -57,7 +58,12 @@ public class MusicTimerScript @Inject constructor(private val musicPlayer: Music
         val endMusic = musicClock > musicDuration
         if (endMusic) {
             musicPlayer.stop(this)
+            musicClock = NEXT_TRACK_DELAY
             return
         }
+    }
+
+    private companion object {
+        const val NEXT_TRACK_DELAY = 1
     }
 }

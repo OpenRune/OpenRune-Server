@@ -29,6 +29,7 @@ import org.rsmod.api.game.process.player.PlayerMovementProcessor
 import org.rsmod.api.inv.LocUOpScript
 import org.rsmod.api.inv.storage.PlayerItemStorage
 import org.rsmod.api.invtx.InvTransactionsScript
+import org.rsmod.api.invtx.set
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.player.dialogue.align.TextAlignment
 import org.rsmod.api.player.events.PlayerTimerEvent
@@ -95,7 +96,6 @@ import org.rsmod.game.seq.EntitySeq
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 import org.rsmod.routefinder.collision.CollisionFlagMap
-import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -478,7 +478,7 @@ class TheRestlessGhostInteractionTest {
                 AiPlayerInteractions(events, PlayerList()))) { scripts.register() }
             with(TheRestlessGhostDialogue(quest)) { scripts.register() }
             with(QuestEvents()) { scripts.startup() }
-            with(QuestScrollScript(events)) { scripts.startup() }
+            with(QuestScrollScript(events, mockk(relaxed = true))) { scripts.startup() }
             val locU = LocUInteractions::class.java.getDeclaredConstructor(EventBus::class.java)
                 .apply { isAccessible = true }.newInstance(events)
             val bridge = LocUOpScript::class.java.getDeclaredConstructor(LocUInteractions::class.java)

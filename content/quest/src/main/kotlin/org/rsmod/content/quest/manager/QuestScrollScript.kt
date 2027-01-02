@@ -3,6 +3,7 @@ package org.rsmod.content.quest.manager
 import jakarta.inject.Inject
 import org.rsmod.api.attr.AttributeKey
 import org.rsmod.api.player.cinematic.Cinematic
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.ui.ifCloseChat
 import org.rsmod.api.player.ui.ifCloseSub
@@ -32,7 +33,9 @@ fun ProtectedAccess.afterQuestScroll(block: ScrollContinuation) {
     player.attr[SCROLL_CONTINUATION] = block
 }
 
-class QuestScrollScript @Inject constructor(private val eventBus: EventBus) : PluginScript() {
+class QuestScrollScript
+@Inject
+constructor(private val eventBus: EventBus, private val musicPlayer: MusicPlayer) : PluginScript() {
     override fun ScriptContext.startup() {
         onPlayerSoftTimer(QUEST_DIALOGUE_CLOSE_TIMER) {
             player.clearSoftTimer(QUEST_DIALOGUE_CLOSE_TIMER)
@@ -49,6 +52,7 @@ class QuestScrollScript @Inject constructor(private val eventBus: EventBus) : Pl
                 player.questScrollClosesFade = false
                 Cinematic.closeFadeOverlay(player, eventBus)
             }
+            musicPlayer.exitScene(player, fade = false)
         }
         onPlayerQueueWithArgs<ScrollContinuation>(SCROLL_CONTINUE_QUEUE) { it.args(this) }
     }

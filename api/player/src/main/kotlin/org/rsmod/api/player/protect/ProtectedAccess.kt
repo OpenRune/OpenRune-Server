@@ -39,14 +39,14 @@ import org.rsmod.api.invtx.invClear
 import org.rsmod.api.invtx.invCompress
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.invtx.invMoveAll
-import org.rsmod.api.invtx.set
-import org.rsmod.api.invtx.setAll
-import org.rsmod.api.invtx.setVars
 import org.rsmod.api.invtx.invSwap
 import org.rsmod.api.invtx.invTakeFee
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.invTransfer
 import org.rsmod.api.invtx.select
+import org.rsmod.api.invtx.set
+import org.rsmod.api.invtx.setAll
+import org.rsmod.api.invtx.setVars
 import org.rsmod.api.market.MarketPrices
 import org.rsmod.api.player.cinematic.CameraMode
 import org.rsmod.api.player.cinematic.Cinematic
@@ -3393,12 +3393,12 @@ public class ProtectedAccess(
         Cinematic.closeToplevelTabs(player, context.eventBus)
     }
 
-    public fun closeTopLevelTabsLenient() {
-        Cinematic.closeToplevelTabsLenient(player, context.eventBus)
+    public fun closeTopLevelTabsLenient(beforeSideTabs: () -> Unit = {}) {
+        Cinematic.closeToplevelTabsLenient(player, context.eventBus, beforeSideTabs)
     }
 
-    public fun openTopLevelTabs() {
-        Cinematic.openTopLevelTabs(player, context.eventBus)
+    public fun openTopLevelTabs(beforeSideTabs: () -> Unit = {}) {
+        Cinematic.openTopLevelTabs(player, context.eventBus, beforeSideTabs)
     }
 
     public fun fadeOverlay(
