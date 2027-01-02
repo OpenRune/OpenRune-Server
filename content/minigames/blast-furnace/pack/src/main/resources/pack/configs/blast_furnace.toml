@@ -1,0 +1,21 @@
+[[varp]]
+id = "varp.blast_furnace_session"
+scope = "Temp"
+transmit = "Never"
+
+[[varbit]]
+id = "varbit.blast_furnace_belt_ticks"
+varp = "varp.blast_furnace_session"
+startBit = 0
+endBit = 3
+
+[[varbit]]
+id = "varbit.blast_furnace_dispenser_ticks"
+varp = "varp.blast_furnace_session"
+startBit = 4
+endBit = 9
+
+[[varp]]
+id = "varp.blast_furnace_foreman_until"
+scope = "Temp"
+transmit = "Never"
