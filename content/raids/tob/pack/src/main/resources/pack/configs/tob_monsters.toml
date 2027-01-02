@@ -1,0 +1,347 @@
+[[npc]]
+id = "npc.tob_nylocas_incoming_melee"
+inherit = "npc.tob_nylocas_incoming_melee"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.tob_nylocas_incoming_melee_story"
+inherit = "npc.tob_nylocas_incoming_melee_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.tob_nylocas_fighting_melee"
+inherit = "npc.tob_nylocas_fighting_melee"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.tob_nylocas_fighting_melee_story"
+inherit = "npc.tob_nylocas_fighting_melee_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.tob_nylocas_big_incoming_melee"
+inherit = "npc.tob_nylocas_big_incoming_melee"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.tob_nylocas_big_incoming_melee_story"
+inherit = "npc.tob_nylocas_big_incoming_melee_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.tob_nylocas_big_fighting_melee"
+inherit = "npc.tob_nylocas_big_fighting_melee"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.tob_nylocas_big_fighting_melee_story"
+inherit = "npc.tob_nylocas_big_fighting_melee_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.nylocas_boss_melee"
+inherit = "npc.nylocas_boss_melee"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.nylocas_boss_melee_story"
+inherit = "npc.nylocas_boss_melee_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.verzik_nylocas_melee"
+inherit = "npc.verzik_nylocas_melee"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.verzik_nylocas_melee_story"
+inherit = "npc.verzik_nylocas_melee_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.tob_nylocas_incoming_ranged"
+inherit = "npc.tob_nylocas_incoming_ranged"
+[npc.params]
+"param.death_anim" = "seq.top_spider_ranged_death"
+
+[[npc]]
+id = "npc.tob_nylocas_incoming_ranged_story"
+inherit = "npc.tob_nylocas_incoming_ranged_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_ranged_death"
+
+[[npc]]
+id = "npc.tob_nylocas_fighting_ranged"
+inherit = "npc.tob_nylocas_fighting_ranged"
+[npc.params]
+"param.death_anim" = "seq.top_spider_ranged_death"
+
+[[npc]]
+id = "npc.tob_nylocas_fighting_ranged_story"
+inherit = "npc.tob_nylocas_fighting_ranged_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_ranged_death"
+
+[[npc]]
+id = "npc.tob_nylocas_big_incoming_ranged"
+inherit = "npc.tob_nylocas_big_incoming_ranged"
+[npc.params]
+"param.death_anim" = "seq.top_spider_ranged_death"
+
+[[npc]]
+id = "npc.tob_nylocas_big_incoming_ranged_story"
+inherit = "npc.tob_nylocas_big_incoming_ranged_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_ranged_death"
+
+[[npc]]
+id = "npc.tob_nylocas_big_fighting_ranged"
+inherit = "npc.tob_nylocas_big_fighting_ranged"
+[npc.params]
+"param.death_anim" = "seq.top_spider_ranged_death"
+
+[[npc]]
+id = "npc.tob_nylocas_big_fighting_ranged_story"
+inherit = "npc.tob_nylocas_big_fighting_ranged_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_ranged_death"
+
+[[npc]]
+id = "npc.nylocas_boss_ranged"
+inherit = "npc.nylocas_boss_ranged"
+[npc.params]
+"param.death_anim" = "seq.top_spider_ranged_death"
+
+[[npc]]
+id = "npc.nylocas_boss_ranged_story"
+inherit = "npc.nylocas_boss_ranged_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_ranged_death"
+
+[[npc]]
+id = "npc.verzik_nylocas_ranged"
+inherit = "npc.verzik_nylocas_ranged"
+[npc.params]
+"param.death_anim" = "seq.top_spider_ranged_death"
+
+[[npc]]
+id = "npc.verzik_nylocas_ranged_story"
+inherit = "npc.verzik_nylocas_ranged_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_ranged_death"
+
+[[npc]]
+id = "npc.tob_nylocas_incoming_magic"
+inherit = "npc.tob_nylocas_incoming_magic"
+[npc.params]
+"param.death_anim" = "seq.top_spider_magic_death"
+
+[[npc]]
+id = "npc.tob_nylocas_incoming_magic_story"
+inherit = "npc.tob_nylocas_incoming_magic_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_magic_death"
+
+[[npc]]
+id = "npc.tob_nylocas_fighting_magic"
+inherit = "npc.tob_nylocas_fighting_magic"
+[npc.params]
+"param.death_anim" = "seq.top_spider_magic_death"
+
+[[npc]]
+id = "npc.tob_nylocas_fighting_magic_story"
+inherit = "npc.tob_nylocas_fighting_magic_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_magic_death"
+
+[[npc]]
+id = "npc.tob_nylocas_big_incoming_magic"
+inherit = "npc.tob_nylocas_big_incoming_magic"
+[npc.params]
+"param.death_anim" = "seq.top_spider_magic_death"
+
+[[npc]]
+id = "npc.tob_nylocas_big_incoming_magic_story"
+inherit = "npc.tob_nylocas_big_incoming_magic_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_magic_death"
+
+[[npc]]
+id = "npc.tob_nylocas_big_fighting_magic"
+inherit = "npc.tob_nylocas_big_fighting_magic"
+[npc.params]
+"param.death_anim" = "seq.top_spider_magic_death"
+
+[[npc]]
+id = "npc.tob_nylocas_big_fighting_magic_story"
+inherit = "npc.tob_nylocas_big_fighting_magic_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_magic_death"
+
+[[npc]]
+id = "npc.nylocas_boss_magic"
+inherit = "npc.nylocas_boss_magic"
+[npc.params]
+"param.death_anim" = "seq.top_spider_magic_death"
+
+[[npc]]
+id = "npc.nylocas_boss_magic_story"
+inherit = "npc.nylocas_boss_magic_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_magic_death"
+
+[[npc]]
+id = "npc.verzik_nylocas_magic"
+inherit = "npc.verzik_nylocas_magic"
+[npc.params]
+"param.death_anim" = "seq.top_spider_magic_death"
+
+[[npc]]
+id = "npc.verzik_nylocas_magic_story"
+inherit = "npc.verzik_nylocas_magic_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_magic_death"
+
+[[npc]]
+id = "npc.nylocas_boss_spawning"
+inherit = "npc.nylocas_boss_spawning"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.nylocas_boss_spawning_story"
+inherit = "npc.nylocas_boss_spawning_story"
+[npc.params]
+"param.death_anim" = "seq.top_spider_melee_death"
+
+[[npc]]
+id = "npc.tob_xarpus_static"
+inherit = "npc.tob_xarpus_static"
+[npc.params]
+"param.death_anim" = "seq.tob_xarpus_death_b"
+
+[[npc]]
+id = "npc.tob_xarpus_static_story"
+inherit = "npc.tob_xarpus_static_story"
+[npc.params]
+"param.death_anim" = "seq.tob_xarpus_death_b"
+
+[[npc]]
+id = "npc.tob_xarpus_feeding"
+inherit = "npc.tob_xarpus_feeding"
+[npc.params]
+"param.death_anim" = "seq.tob_xarpus_death_b"
+
+[[npc]]
+id = "npc.tob_xarpus_feeding_story"
+inherit = "npc.tob_xarpus_feeding_story"
+[npc.params]
+"param.death_anim" = "seq.tob_xarpus_death_b"
+
+[[npc]]
+id = "npc.tob_xarpus_combat"
+inherit = "npc.tob_xarpus_combat"
+[npc.params]
+"param.death_anim" = "seq.tob_xarpus_death_b"
+
+[[npc]]
+id = "npc.tob_xarpus_combat_story"
+inherit = "npc.tob_xarpus_combat_story"
+[npc.params]
+"param.death_anim" = "seq.tob_xarpus_death_b"
+
+[[npc]]
+id = "npc.tob_sotetseg_noncombat"
+inherit = "npc.tob_sotetseg_noncombat"
+[npc.params]
+"param.death_anim" = "seq.tob_sotetseg_death"
+
+[[npc]]
+id = "npc.tob_sotetseg_noncombat_story"
+inherit = "npc.tob_sotetseg_noncombat_story"
+[npc.params]
+"param.death_anim" = "seq.tob_sotetseg_death"
+
+[[npc]]
+id = "npc.tob_sotetseg_combat"
+inherit = "npc.tob_sotetseg_combat"
+[npc.params]
+"param.death_anim" = "seq.tob_sotetseg_death"
+
+[[npc]]
+id = "npc.tob_sotetseg_combat_story"
+inherit = "npc.tob_sotetseg_combat_story"
+[npc.params]
+"param.death_anim" = "seq.tob_sotetseg_death"
+
+[[npc]]
+id = "npc.maiden_blood_slug"
+inherit = "npc.maiden_blood_slug"
+[npc.params]
+"param.death_anim" = "seq.tob_blood_spawn_death"
+
+[[npc]]
+id = "npc.maiden_blood_slug_story"
+inherit = "npc.maiden_blood_slug_story"
+[npc.params]
+"param.death_anim" = "seq.tob_blood_spawn_death"
+
+[[npc]]
+id = "npc.maiden_elemental"
+inherit = "npc.maiden_elemental"
+[npc.params]
+"param.death_anim" = "seq.elemental_death"
+
+[[npc]]
+id = "npc.maiden_elemental_story"
+inherit = "npc.maiden_elemental_story"
+[npc.params]
+"param.death_anim" = "seq.elemental_death"
+
+[[npc]]
+id = "npc.tob_verzik_phase2_bloodnylocas"
+inherit = "npc.tob_verzik_phase2_bloodnylocas"
+[npc.params]
+"param.death_anim" = "seq.elemental_death"
+
+[[npc]]
+id = "npc.tob_verzik_phase2_bloodnylocas_story"
+inherit = "npc.tob_verzik_phase2_bloodnylocas_story"
+[npc.params]
+"param.death_anim" = "seq.elemental_death"
+
+[[npc]]
+id = "npc.tob_verzik_phase2_armourednylocas"
+inherit = "npc.tob_verzik_phase2_armourednylocas"
+[npc.params]
+"param.death_anim" = "seq.tob_spider_tank_death"
+
+[[npc]]
+id = "npc.tob_verzik_phase2_armourednylocas_story"
+inherit = "npc.tob_verzik_phase2_armourednylocas_story"
+[npc.params]
+"param.death_anim" = "seq.tob_spider_tank_death"
+
+[[npc]]
+id = "npc.verzik_phase1"
+inherit = "npc.verzik_phase1"
+[npc.params]
+"param.defend_anim" = "seq.verzik_phase1_defend"
+
+[[npc]]
+id = "npc.verzik_phase1_story"
+inherit = "npc.verzik_phase1_story"
+[npc.params]
+"param.defend_anim" = "seq.verzik_phase1_defend"

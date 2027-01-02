@@ -1,0 +1,12 @@
+[[inventory]]
+id = "inv.tob_retrieval"
+size = 50
+scope = "Perm"
+stack = "Normal"
+protect = false
+
+[[varp]]
+isServerOnly = true
+id = "varp.tob_retrieval_locked"
+scope = "Perm"
+transmit = "Never"
