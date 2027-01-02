@@ -68,7 +68,7 @@ constructor(private val tree: GrandTreeQuest, private val worldRepo: WorldReposi
         soundSynth("synth.tanglevine_appear")
         delay(1)
         locAnim(worldRepo, roots, "seq.rootdoor_open")
-        delay(1)
+        delay(2)
         forcedWalk(near.translateZ(2 * side), crossTiles = 2)
         locAnim(worldRepo, roots, "seq.rootdoor_close")
     }

@@ -293,7 +293,9 @@ constructor(
         const val GATE_X = 2461
         const val OUTSIDE_Z = 3382
         const val INSIDE_Z = 3385
-        const val GATE_OPEN_TICKS = 4
+
+        // A timed loc is gone one tick before its duration is up.
+        const val GATE_OPEN_TICKS = 5
 
         const val CART_WALK_TICKS = 4
         const val CART_STAY_TICKS = 100

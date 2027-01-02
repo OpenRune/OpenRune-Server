@@ -272,7 +272,9 @@ constructor(
         const val LEFT_OPEN = "loc.inactivefencegate_l"
         const val RIGHT_OPEN = "loc.inactivefencegate_r"
         const val INVISIBLE_WALL = "loc.inviswall"
-        const val OPEN_TICKS = 2
+
+        // A timed loc is gone one tick before its duration is up.
+        const val OPEN_TICKS = 3
 
         val LEFT_TILE = CoordGrid(2945, 3041, 0)
         val RIGHT_TILE = CoordGrid(2945, 3042, 0)

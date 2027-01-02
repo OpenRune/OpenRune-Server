@@ -248,7 +248,9 @@ constructor(
         private const val GUARD_WALK_TICKS = 4
         private const val ARREST_TICKS = 5
         private const val CUPBOARD_TICKS = 100
-        private const val CHEST_TICKS = 4
+
+        // A timed loc is gone one tick before its duration is up.
+        private const val CHEST_TICKS = 5
 
         private val GUARD_ARRIVAL = CoordGrid(2477, 3462, 1)
         private val BESIDE_LADDER = CoordGrid(2477, 3463, 1)

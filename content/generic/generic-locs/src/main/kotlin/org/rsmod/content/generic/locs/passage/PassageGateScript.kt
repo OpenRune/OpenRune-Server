@@ -44,7 +44,8 @@ class PassageGateScript @Inject constructor(private val locRepo: LocRepository) 
     private class Leaf(val closed: String, val open: String, val lane: Int)
 
     private companion object {
-        const val OPEN_TICKS = 5
+        // A timed loc is gone one tick before its duration is up.
+        const val OPEN_TICKS = 6
 
         val LEAVES =
             listOf(

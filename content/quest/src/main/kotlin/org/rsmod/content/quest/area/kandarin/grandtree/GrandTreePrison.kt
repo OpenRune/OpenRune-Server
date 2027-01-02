@@ -230,7 +230,9 @@ constructor(
         private const val BARS_AP_RANGE = 2
         private const val KING_TICKS = 500
         private const val KING_WALK_TICKS = 4
-        private const val DOOR_OPEN_TICKS = 6
+
+        // A timed loc is gone one tick before its duration is up.
+        private const val DOOR_OPEN_TICKS = 7
 
         private val CELL_DOOR = CoordGrid(2465, 3496, 3)
         private val KING_ARRIVAL = CoordGrid(2467, 3495, 3)

@@ -1,5 +1,6 @@
 package org.rsmod.content.quest.area.kandarin.grandtree
 
+import dev.openrune.types.NpcMode
 import dev.openrune.types.hunt.HuntVis
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -15,6 +16,7 @@ import org.rsmod.content.quest.manager.menu
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.interact.InteractionOp
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
@@ -30,6 +32,7 @@ constructor(
     private val tree: GrandTreeQuest,
     private val npcSearch: NpcSearch,
     private val aiPlayerInteractions: AiPlayerInteractions,
+    private val worldQueues: WorldQueueList,
 ) : PluginScript(), PlayerNpcOpHook {
     override fun ScriptContext.startup() {
         for (form in ERRDO_FORMS) {
@@ -185,6 +188,7 @@ constructor(
             if (!landed) closeFadeOverlayNow()
         }
         closeFadeOverlayNow()
+        alertJogre()
         val errdo = npcSearch.find(CRASH_SITE, ERRDO, NEARBY, HuntVis.Off) ?: return
         startDialogue(errdo, faceFar = true) { surveyWreck() }
     }
@@ -197,6 +201,21 @@ constructor(
         if (player.combatLevel > jogre.type.combatLevel * 2) return false
         jogre.opPlayer2(player, aiPlayerInteractions)
         return true
+    }
+
+    /** A jogre further off notices the player and tags along for a moment without attacking. */
+    private fun ProtectedAccess.alertJogre() {
+        val jogre =
+            npcSearch
+                .findAll(CRASH_SITE, "npc.jogre", JOGRE_SIGHT, HuntVis.Off)
+                .filter { it.interaction == null && !it.isWithinDistance(CRASH_SITE, 1) }
+                .minByOrNull { it.coords.chebyshevDistance(CRASH_SITE) } ?: return
+        jogre.say("Ug!")
+        jogre.facePlayer(player)
+        jogre.mode = NpcMode.PlayerFollow
+        worldQueues.add(JOGRE_FOLLOW_TICKS) {
+            if (jogre.isSlotAssigned && jogre.mode == NpcMode.PlayerFollow) jogre.resetMode()
+        }
     }
 
     private suspend fun Dialogue.surveyWreck() {
@@ -265,6 +284,8 @@ constructor(
 
         const val NEARBY = 10
         const val JOGRE_RANGE = 3
+        const val JOGRE_SIGHT = 7
+        const val JOGRE_FOLLOW_TICKS = 5
 
         val TREE_TOP = CoordGrid(2464, 3501, 3)
         val CRASH_SITE = CoordGrid(2918, 3057, 0)
