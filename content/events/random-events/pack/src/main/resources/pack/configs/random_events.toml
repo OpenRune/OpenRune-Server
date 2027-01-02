@@ -5,56 +5,25 @@ transmit = "Never"
 
 [[enum]]
 isServerOnly = true
-id = "enum.random_event_dwarf_rewards"
-keyType = "OBJ"
-valueType = "INT"
-
-[enum.values]
-"obj.beer" = 1
-"obj.kebab" = 1
-
-[[enum]]
-isServerOnly = true
-id = "enum.random_event_rick_rewards"
-keyType = "OBJ"
-valueType = "INT"
-
-[enum.values]
-"obj.coins" = 8
-"obj.kebab" = 2
-"obj.spinach_roll" = 2
-"obj.uncut_sapphire" = 3
-"obj.uncut_emerald" = 2
-"obj.uncut_ruby" = 2
-"obj.uncut_diamond" = 1
-"obj.cosmic_talisman" = 1
-
-[[enum]]
-isServerOnly = true
 id = "enum.random_event_jekyll_potions"
-keyType = "OBJ"
-valueType = "INT"
+keyType = "INT"
+valueType = "OBJ"
 
 [enum.values]
-"obj.4dose2restore" = 1
-"obj.4dose2energy" = 1
-"obj.4dose2defense" = 1
-"obj.4dose2attack" = 1
-"obj.4doseantipoison" = 1
-"obj.2dose1strength" = 1
-
-[[enum]]
-isServerOnly = true
-id = "enum.random_event_old_man_gifts"
-keyType = "OBJ"
-valueType = "INT"
-
-[enum.values]
-"obj.lobster" = 3
-"obj.swordfish" = 3
-"obj.uncut_sapphire" = 2
-"obj.uncut_emerald" = 2
-"obj.cosmic_talisman" = 1
+1 = "obj.strength4"
+2 = "obj.4doseantipoison"
+3 = "obj.4dose1attack"
+4 = "obj.4dosestatrestore"
+5 = "obj.4dose1energy"
+6 = "obj.4dose1defense"
+7 = "obj.4dose1agility"
+8 = "obj.4dose2attack"
+9 = "obj.4dose2energy"
+10 = "obj.4dose2strength"
+11 = "obj.4dose2restore"
+12 = "obj.4dose2defense"
+13 = "obj.4dose1magic"
+14 = "obj.4dosestamina"
 
 [[enum]]
 isServerOnly = true
@@ -111,6 +80,11 @@ valueType = "INT"
 "obj.macro_digger_mask" = 43
 "obj.macro_digger_gloves" = 44
 "obj.macro_digger_boots" = 45
+"obj.beekeeper_hat" = 51
+"obj.beekeeper_top" = 52
+"obj.beekeeper_legs" = 53
+"obj.beekeeper_gloves" = 54
+"obj.beekeeper_boots" = 55
 
 [[enum]]
 isServerOnly = true
@@ -277,44 +251,6 @@ valueType = "COORDGRID"
 2 = 43961761
 3 = 52890959
 
-[[enum]]
-isServerOnly = true
-id = "enum.random_event_beekeeper_outfit"
-keyType = "OBJ"
-valueType = "INT"
-
-[enum.values]
-"obj.beekeeper_hat" = 1
-"obj.beekeeper_top" = 1
-"obj.beekeeper_legs" = 1
-"obj.beekeeper_gloves" = 1
-"obj.beekeeper_boots" = 1
-
-[[enum]]
-isServerOnly = true
-id = "enum.random_event_room_gifts"
-keyType = "OBJ"
-valueType = "INT"
-
-[enum.values]
-"obj.coins" = 8
-"obj.uncut_sapphire" = 3
-"obj.uncut_emerald" = 2
-"obj.uncut_ruby" = 2
-"obj.uncut_diamond" = 1
-"obj.cosmic_talisman" = 1
-"obj.keyhalf1" = 1
-"obj.keyhalf2" = 1
-
-[[enum]]
-isServerOnly = true
-id = "enum.random_event_mystery_box"
-keyType = "OBJ"
-valueType = "INT"
-
-[enum.values]
-"obj.baguette" = 1
-
 [[varp]]
 id = "varp.random_event_sandwich_offer"
 scope = "Temp"
@@ -327,13 +263,13 @@ keyType = "OBJ"
 valueType = "INT"
 
 [enum.values]
-"obj.baguette" = 1
-"obj.triangle_sandwich" = 2
-"obj.square_sandwich" = 3
-"obj.roll" = 4
-"obj.meat_pie" = 5
-"obj.kebab" = 6
-"obj.chocolate_bar" = 7
+"obj.baguette" = 10726
+"obj.triangle_sandwich" = 10732
+"obj.square_sandwich" = 10731
+"obj.roll" = 10727
+"obj.meat_pie" = 10730
+"obj.kebab" = 10729
+"obj.chocolate_bar" = 10728
 
 [[enum]]
 isServerOnly = true
@@ -418,40 +354,6 @@ valueType = "INT"
 
 [[enum]]
 isServerOnly = true
-id = "enum.random_event_maze_chest"
-keyType = "OBJ"
-valueType = "INT"
-
-[enum.values]
-"obj.airrune" = 15
-"obj.waterrune" = 10
-"obj.earthrune" = 10
-"obj.firerune" = 10
-"obj.bronze_arrow" = 20
-"obj.bolt" = 10
-"obj.iron_arrow" = 15
-"obj.2dose1attack" = 1
-"obj.2dose1strength" = 1
-"obj.2dose1defense" = 1
-
-[[enum]]
-isServerOnly = true
-id = "enum.random_event_prison_pete_rewards"
-keyType = "OBJ"
-valueType = "INT"
-
-[enum.values]
-"obj.unidentified_toadflax" = 6
-"obj.unidentified_snapdragon" = 4
-"obj.uncut_ruby" = 4
-"obj.uncut_diamond" = 3
-"obj.chaosrune" = 22
-"obj.lawrune" = 8
-"obj.ugthanki_kebab" = 2
-"obj.mithril_arrowheads" = 6
-
-[[enum]]
-isServerOnly = true
 id = "enum.random_event_balloon_tiles"
 keyType = "INT"
 valueType = "COORDGRID"
@@ -469,3 +371,94 @@ valueType = "COORDGRID"
 9 = 34115958
 10 = 34165110
 11 = 34214262
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_jekyll_herbs"
+keyType = "INT"
+valueType = "OBJ"
+
+[enum.values]
+1 = "obj.guam_leaf"
+2 = "obj.marentill"
+3 = "obj.tarromin"
+4 = "obj.harralander"
+5 = "obj.ranarr_weed"
+6 = "obj.toadflax"
+7 = "obj.irit_leaf"
+8 = "obj.avantoe"
+9 = "obj.kwuarm"
+10 = "obj.snapdragon"
+11 = "obj.cadantine"
+12 = "obj.lantadyme"
+13 = "obj.dwarf_weed"
+14 = "obj.torstol"
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_exam_cards"
+keyType = "INT"
+valueType = "INT"
+
+[enum.values]
+41209 = 1
+41204 = 1
+41193 = 1
+41206 = 1
+41163 = 1
+41173 = 1
+41177 = 2
+41176 = 2
+41146 = 2
+41198 = 2
+41150 = 2
+41211 = 2
+41152 = 3
+41162 = 3
+41175 = 3
+41219 = 3
+27097 = 3
+41225 = 3
+41186 = 4
+41179 = 4
+41220 = 4
+27104 = 4
+41160 = 4
+41161 = 5
+41202 = 5
+41214 = 5
+41230 = 5
+41156 = 5
+41194 = 6
+41212 = 6
+41197 = 6
+41210 = 6
+41213 = 6
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_exam_hints"
+keyType = "INT"
+valueType = "STRING"
+
+[enum.values]
+1 = "Catch of the day: pick the fish."
+2 = "Arm yourself: pick the weapons."
+3 = "You look thirsty: pick the drinks."
+4 = "Going for a walk: pick the footwear."
+5 = "Time for lunch: pick the food."
+6 = "Work to be done: pick the tools."
+
+[[enum]]
+isServerOnly = true
+id = "enum.random_event_exam_pupils"
+keyType = "NPC"
+valueType = "COORDGRID"
+
+[enum.values]
+"npc.pattern_goblin1_desk" = 30856101
+"npc.pattern_goblin2_desk" = 30856098
+"npc.pattern_giant_desk" = 30888869
+"npc.pattern_zombie_desk" = 30888866
+"npc.pattern_mummy_desk" = 30921634
+"npc.pattern_imp_dunce" = 30970778

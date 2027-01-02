@@ -1,49 +1,50 @@
 package org.rsmod.content.events.randomevents
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
-import dev.openrune.types.enums.enum
+import dtx.core.ArgMap
+import dtx.core.Rollable
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import org.rsmod.api.droptable.DropRollItem
+import org.rsmod.api.droptable.resolveObj
+import org.rsmod.api.droptable.rollCount
+import org.rsmod.api.droptable.toDropList
 import org.rsmod.api.invtx.invAddOrDrop
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.obj.ObjRepository
+import org.rsmod.content.interfaces.collectionlog.CollectionLog
 import org.rsmod.game.entity.Player
 import org.rsmod.game.type.cert
+import org.rsmod.game.type.uncert
 import org.rsmod.map.CoordGrid
 
 @Singleton
-class RandomEventRewards @Inject constructor(
-    private val objRepo: ObjRepository,
-    private val random: GameRandom,
-) {
-    fun table(name: String): List<Pair<ItemServerType, Int>> =
-        enum<ItemServerType, Int>(name).backing.mapNotNull { (item, weight) ->
-            weight?.let { item to it }
-        }
+class RandomEventRewards
+@Inject
+constructor(private val objRepo: ObjRepository, private val random: GameRandom) {
+    fun table(symbol: String): List<Pair<String, Int>> =
+        requireEnum<ItemServerType, Int>(symbol).map { (item, value) -> item.gameval to value }
 
-    fun pick(name: String): ItemServerType = pick(table(name))
-
-    fun pick(entries: List<Pair<ItemServerType, Int>>): ItemServerType {
-        var roll = random.of(entries.sumOf { it.second })
-        for ((item, weight) in entries) {
-            roll -= weight
-            if (roll < 0) return item
-        }
-        return entries.last().first
-    }
-
-    fun give(
+    /** Rolls [tables] in order until one of them hands something over, and returns what it was. */
+    fun roll(
         player: Player,
-        item: ItemServerType,
-        count: Int = 1,
+        vararg tables: Rollable<Player, DropRollItem>,
         announcement: String = "Your reward is",
-    ) {
-        give(player, symbol(item), count, announcement)
+        dropTile: CoordGrid = player.coords,
+    ): List<String> {
+        for (table in tables) {
+            val given = ArrayList<String>()
+            for (drop in table.roll(player, ArgMap()).toDropList()) {
+                if (drop.isNothing) continue
+                val obj = drop.resolveObj(player) ?: continue
+                hand(player, obj, obj, drop.rollCount(random), announcement, dropTile)
+                given += obj
+            }
+            if (given.isNotEmpty()) return given
+        }
+        return emptyList()
     }
 
     /** More than one of an item arrives noted: a large loose pile fits no inventory or tile. */
@@ -54,15 +55,31 @@ class RandomEventRewards @Inject constructor(
         announcement: String = "Your reward is",
         dropTile: CoordGrid = player.coords,
     ) {
-        val reward = if (count > 1) symbol(cert(obj)) else obj
-        player.invAddOrDrop(objRepo, reward, count, FULL_INV_DROP_TICKS, dropTile)
-        val name = ServerCacheManager.getItem(obj.asRSCM(RSCMType.OBJ))?.name ?: obj
-        player.mes("$announcement: <col=ff0000>$count</col> x <col=ff0000>$name</col>.")
+        val reward = if (count > 1) cert(obj).gameval else obj
+        hand(player, obj, reward, count, announcement, dropTile)
     }
 
-    fun symbol(item: ItemServerType): String = RSCM.getReverseMapping(RSCMType.OBJ, item.id)
-
-    private companion object {
-        const val FULL_INV_DROP_TICKS = 18_000
+    private fun hand(
+        player: Player,
+        obj: String,
+        reward: String,
+        count: Int,
+        announcement: String,
+        dropTile: CoordGrid,
+    ) {
+        val type = uncert(checkNotNull(ServerCacheManager.getItem(obj)) { "Unknown obj: $obj" })
+        val kept =
+            player.invAddOrDrop(
+                objRepo,
+                reward,
+                count,
+                RandomEvents.FULL_INV_DROP_TICKS,
+                dropTile,
+            )
+        val place = if (kept) "" else " - it has been placed <col=ff0000>on the ground</col>"
+        player.mes(
+            "$announcement: <col=ff0000>$count</col> x <col=ff0000>${type.name}</col>$place.",
+        )
+        CollectionLog.grant(player, type.id, count)
     }
 }

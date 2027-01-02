@@ -23,7 +23,6 @@ import org.rsmod.api.inv.storage.PlayerItemStorageModule
 import org.rsmod.api.net.rsprot.handlers.OpObjHandler
 import org.rsmod.api.npc.plugin.AiSpawnScript
 import org.rsmod.api.obj.plugin.ObjTakePlugin
-import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.isInCombat
 import org.rsmod.api.player.stat.hitpoints
 import org.rsmod.api.repo.obj.ObjRepository
@@ -213,19 +212,6 @@ class ForesterCombatTest {
         player.opNpc1(npc)
         advanceUntil({ player.ui.containsModal("interface.chat_left") }, timeoutTicks = 50)
         finishDialogue()
-    }
-
-    private fun GameTestScope.finishDialogue() {
-        repeat(20) {
-            if (player.activeCoroutine == null) {
-                player.ifClose()
-                return
-            }
-            if (!player.ui.containsModal("interface.chat_left")) return
-            val input = ResumePauseButtonInput("component.chat_left:continue", -1)
-            player.resumeActiveCoroutine(input)
-            advance(ticks = 1)
-        }
     }
 
     private fun GameTestScope.carcasses(): Int =

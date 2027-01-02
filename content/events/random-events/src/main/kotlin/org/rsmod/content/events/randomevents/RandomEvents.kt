@@ -8,6 +8,8 @@ import dev.openrune.types.aconverted.SpotanimType
 import dev.or2.central.account.Rights
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import java.util.Collections
+import java.util.WeakHashMap
 import org.rsmod.api.area.checker.AreaChecker
 import org.rsmod.api.config.Constants
 import org.rsmod.api.npc.owner.assignSpawnOwner
@@ -55,9 +57,9 @@ constructor(
     private val worldQueues: WorldQueueList,
 ) : PluginScript() {
     private val registry = LinkedHashMap<String, RandomEvent>()
-    private val active = HashMap<Player, Active>()
-    private val summons = HashMap<Player, RandomEvent>()
-    private val starLocs by lazy { ShootingStarStages.ALL.map { it.loc.asRSCM(RSCMType.LOC) }.toSet() }
+    private val active = Collections.synchronizedMap(WeakHashMap<Player, Active>())
+    private val summons = Collections.synchronizedMap(WeakHashMap<Player, RandomEvent>())
+    private lateinit var starLocs: Set<Int>
 
     fun register(event: RandomEvent) {
         registry[event.key] = event
@@ -68,6 +70,7 @@ constructor(
     fun activeNpc(player: Player): Npc? = active[player]?.npc
 
     override fun ScriptContext.startup() {
+        starLocs = ShootingStarStages.ALL.map { it.loc.asRSCM(RSCMType.LOC) }.toSet()
         if (config.gameplay.randomEvents) {
             onPlayerLogin { login(player) }
             onPlayerSoftTimer(SCHEDULE_TIMER) { check(player) }
@@ -87,18 +90,14 @@ constructor(
     suspend fun ProtectedAccess.talk(event: RandomEvent, npc: Npc) {
         val entry = active.entries.firstOrNull { it.value.npc === npc }
         if (entry == null || entry.key !== player) {
-            val pronoun = if (entry != null && isMale(entry.key)) "he" else "she"
-            startDialogue(npc) {
-                chatNpc(
-                    neutral,
-                    "Sorry, I'm trying to talk to someone else, but $pronoun seems to be ignoring me.",
-                )
-            }
+            val line = entry?.let { event.strangerLine(it.key) } ?: event.partingLine(player)
+            if (event.speaksWhenDone) startDialogue(npc) { chatNpc(neutral, line) } else mesbox(line)
             return
         }
         val current = entry.value
         if (current.handedOver || current.ignored || areas.inArea(NO_EVENTS_AREA, player.coords)) {
-            startDialogue(npc) { chatNpc(happy, "Have a nice day, ${title(player)}.") }
+            val line = event.partingLine(player)
+            if (event.speaksWhenDone) startDialogue(npc) { chatNpc(happy, line) } else mesbox(line)
             return
         }
         current.handedOver = true
@@ -116,7 +115,9 @@ constructor(
 
     fun title(player: Player): String = if (isMale(player)) "Master" else "Mistress"
 
-    private fun isMale(player: Player): Boolean = player.appearance.bodyType == Constants.bodytype_a
+    fun pronoun(player: Player): String = if (isMale(player)) "he" else "she"
+
+    fun isMale(player: Player): Boolean = player.appearance.bodyType == Constants.bodytype_a
 
     private fun login(player: Player) {
         val now = nowMinutes()
@@ -193,13 +194,13 @@ constructor(
         val npc = current.npc
         val tile = current.addTile
         npc.facePlayer(owner)
-        npc.anim(WAVE)
-        npc.say(current.event.greeting(addressName(owner, current.event)))
+        npc.anim(current.event.waveAnim)
+        npc.say(current.event.greeting(owner))
         if (current.underwater) {
             bubbles(tile)
         } else {
             smokePuff(tile)
-            worldRepo.soundArea(tile, ARRIVE_SOUND, radius = SOUND_RADIUS)
+            worldRepo.soundArea(tile, current.event.arriveSound, radius = SOUND_RADIUS)
             smokePuff(tile)
             worldRepo.soundArea(tile, PUFF_SOUND, radius = SOUND_RADIUS)
         }
@@ -217,6 +218,10 @@ constructor(
             return
         }
         val npc = current.npc
+        if (current.handedOver && current.event.staysDuringTalk && isTalking(owner, npc)) {
+            owner.softTimer(EVENT_TIMER, 1)
+            return
+        }
         if (current.handedOver || owner.transmog != null) {
             active.remove(owner)
             leave(current)
@@ -244,14 +249,16 @@ constructor(
             npc.teleport(collision, besideTile(owner.coords))
         }
         npc.facePlayer(owner)
-        npc.anim(WAVE)
-        npc.say(random.pick(current.event.callouts(addressName(owner, current.event))))
+        npc.anim(current.event.waveAnim)
+        npc.say(random.pick(current.event.callouts(owner)))
         current.calls++
         owner.softTimer(EVENT_TIMER, CALL_INTERVAL)
     }
 
-    private fun addressName(owner: Player, event: RandomEvent): String =
-        if (event.addressesWithTitle) "${title(owner)} ${owner.displayName}" else owner.displayName
+    private fun isTalking(owner: Player, npc: Npc): Boolean =
+        (owner.isDelayed || owner.ui.modals.isNotEmpty()) &&
+            npc.coords.level == owner.coords.level &&
+            npc.coords.chebyshevDistance(owner.coords) <= TALK_RANGE
 
     private fun leave(current: Active) {
         val npc = current.npc
@@ -336,11 +343,9 @@ constructor(
         const val BANK_CHEST = "content.bank_chest"
         const val SCHEDULE_TIMER = "timer.random_event"
         const val EVENT_TIMER = "timer.random_event_genie"
-        const val WAVE = "seq.emote_wave"
         const val SMOKE_PUFF = "spotanim.smokepuff"
         const val BUBBLES = "spotanim.100_pirate_underwater_bubbles_spotanim"
         const val UNDERWATER_SOUND = "synth.underwater_macro_bubbles"
-        const val ARRIVE_SOUND = "synth.genie_appear"
         const val PUFF_SOUND = "synth.smokepuff"
         const val FULL_INV_DROP_TICKS = 18_000
         const val LIFETIME_TICKS = 100
@@ -350,6 +355,7 @@ constructor(
         private const val BOOTH_RANGE = 7
         private const val CHEST_RANGE = 2
         private const val STAR_RANGE = 7
+        private const val TALK_RANGE = 5
         private const val IGNORED_LEAVE_TICKS = 3
         private const val CHECK_INTERVAL = 500
         const val MIN_EVENT_DELAY = 60

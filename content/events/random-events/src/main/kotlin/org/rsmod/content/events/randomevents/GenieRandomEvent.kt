@@ -1,6 +1,8 @@
 package org.rsmod.content.events.randomevents
 
 import dev.openrune.ServerCacheManager
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.protect.ProtectedAccess
@@ -8,6 +10,7 @@ import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.content.quest.manager.withLampSkill
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.ScriptContext
 
 @Singleton
@@ -15,13 +18,19 @@ class GenieRandomEvent
 @Inject
 constructor(private val events: RandomEvents, private val rewards: RandomEventRewards) :
     RandomEvent("genie", GENIE, GENIE_UNDERWATER, events) {
-    override val addressesWithTitle: Boolean
-        get() = true
+    override fun greeting(owner: Player): String = "Greetings, ${address(owner)}!"
 
-    override fun greeting(name: String): String = "Greetings, $name!"
+    override fun callouts(owner: Player): List<String> =
+        listOf(
+            "Hello, ${address(owner)}?",
+            "Ehem... ${address(owner)}?",
+            "I'm waiting for you, ${address(owner)}!",
+        )
 
-    override fun callouts(name: String): List<String> =
-        listOf("Hello, $name?", "Ehem... $name?", "I'm waiting for you, $name!")
+    private fun address(owner: Player): String = "${events.title(owner)} ${owner.displayName}"
+
+    override fun partingLine(player: Player): String =
+        "Have a nice day, ${events.title(player)}."
 
     override fun ScriptContext.eventStartup() {
         onOpHeld1(LAMP) { redeemLamp(LAMP, LAMP_XP_PER_LEVEL) }

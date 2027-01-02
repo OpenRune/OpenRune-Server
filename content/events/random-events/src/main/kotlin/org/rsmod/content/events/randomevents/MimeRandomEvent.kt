@@ -1,16 +1,14 @@
 package org.rsmod.content.events.randomevents
 
 import dev.openrune.definition.type.widget.IfEvent
-import dev.openrune.rscm.RSCM
-import dev.openrune.rscm.RSCMType
 import dev.openrune.types.NpcMode
 import dev.openrune.types.aconverted.interf.IfSubType
-import dev.openrune.types.enums.enum
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
@@ -20,6 +18,7 @@ import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.loc.LocShape
+import org.rsmod.game.queue.WorldQueueList
 import org.rsmod.map.CoordGrid
 import org.rsmod.plugin.scripts.ScriptContext
 
@@ -34,48 +33,39 @@ constructor(
     private val locRepo: LocRepository,
     private val worldRepo: WorldRepository,
     private val npcRepo: NpcRepository,
+    private val worldQueues: WorldQueueList,
+    private val protectedAccess: ProtectedAccessLauncher,
 ) : VisitRandomEvent("mime", INVITATION, events, rooms) {
     private class Performance(
         val mime: Npc,
         var explained: Boolean = false,
         var correct: Int = 0,
         var asking: Int = 0,
+        var turn: Int = 0,
     )
 
     /** Keyed by the interface button, one based. */
-    private val anims by lazy {
-        enum<Int, Int>(ANIMS_ENUM).backing.mapNotNull { (key, seq) ->
-            seq?.let { key to RSCM.getReverseMapping(RSCMType.SEQ, it) }
-        }.toMap()
-    }
+    private lateinit var anims: Map<Int, String>
 
-    override fun greeting(name: String): String = "Greetings, $name."
-
-    override fun callouts(name: String): List<String> =
-        listOf("A moment, $name.", "Do come along, $name.", "Hello, $name?")
+    override fun callouts(name: String): List<String> = oldManCallouts(name)
 
     override fun ScriptContext.eventStartup() {
+        anims = requireSeqs(ANIMS_ENUM)
         BUTTONS.forEachIndexed { index, button -> onIfModalButton(button) { copy(index + 1) } }
         onPlayerTimer(RESUME_TIMER) { resumePerformance() }
     }
 
     override suspend fun ProtectedAccess.interact(npc: Npc) {
-        var accepted = false
-        startDialogue(npc) {
-            chatNpc(
-                happy,
+        val accepted =
+            invite(
+                npc,
                 "Hey, ${player.displayName}, would you like to come and perform in a mime show?",
+                "Yeah, I'd love to do a mime show.",
+                "Sorry, I'm busy.",
             )
-            accepted = choice2("Yeah, I'd love to do a mime show.", true, "Sorry, I'm busy.", false)
-        }
         if (!accepted) return
-        val room = rooms.enter(player, EVENT)
-        val mime = room?.let(::spawnMime)
-        if (room == null || mime == null) {
-            rooms.leave(player)
-            mes("Nothing happens.")
-            return
-        }
+        val room = rooms.enter(player, EVENT) ?: return mes("Nothing happens.")
+        val mime = spawnMime(room)
         val show = Performance(mime)
         room.state = show
         room.onExit = {
@@ -85,13 +75,14 @@ constructor(
         player.bound = true
         standOnStage(room)
         player.timer(RESUME_TIMER, RESUME_TICKS)
+        mes("You need to copy the mime's performance, then you'll return to where you were.")
         delay(2)
         perform(room, show)
     }
 
     /** The map blocks every stage tile, so a search for a free one would end up in the audience. */
-    private fun spawnMime(room: EventVisits.Room): Npc? {
-        val mime = Npc(MIME, rooms.tile(room, EventVisits.HOST) ?: return null)
+    private fun spawnMime(room: EventVisits.Room): Npc {
+        val mime = Npc(MIME, rooms.tile(room, EventVisits.HOST))
         mime.mode = NpcMode.None
         npcRepo.add(mime, Int.MAX_VALUE)
         mime.respawns = false
@@ -100,7 +91,7 @@ constructor(
     }
 
     private fun ProtectedAccess.standOnStage(room: EventVisits.Room) {
-        val stage = rooms.tile(room, STAGE) ?: return
+        val stage = rooms.tile(room, STAGE)
         if (player.coords != stage) telejump(stage, TeleportType.Exempt)
     }
 
@@ -128,7 +119,18 @@ constructor(
         for (button in BUTTONS) {
             ifSetEvents(button, -1..-1, IfEvent.Op1)
         }
-        mes("Your turn! Click the emote that the mime just performed.")
+        val turn = ++show.turn
+        worldQueues.add(ANSWER_TICKS) { hurry(player, room, turn) }
+    }
+
+    /** The mime goes on with another emote when the player takes too long. */
+    private fun hurry(player: Player, room: EventVisits.Room, turn: Int) {
+        val show = room.state as? Performance ?: return
+        if (rooms.roomOf(player) !== room || show.turn != turn || show.asking == 0) return
+        protectedAccess.launch(player) {
+            ifCloseSub(EMOTES)
+            perform(room, show)
+        }
     }
 
     private suspend fun ProtectedAccess.explain() {
@@ -172,8 +174,16 @@ constructor(
         if (show.correct >= GOAL) {
             delay(2)
             if (rooms.roomOf(player) !== room) return
+            room.reward = { mimic, tile ->
+                outfits.grantOrTeach(
+                    mimic,
+                    EventOutfits.MIME,
+                    random.of(1, 2),
+                    EventOutfits.MIME_EMOTES,
+                    tile,
+                )
+            }
             rooms.leave(player)
-            outfits.grant(player, EventOutfits.MIME, random.of(1, 2))
             return
         }
         delay(9)
@@ -204,7 +214,7 @@ constructor(
     companion object {
         const val INVITATION = "npc.macro_mime_invitation"
         const val MIME = "npc.macro_mime"
-        const val ANIMS_ENUM = "random_event_mime_emote_anims"
+        const val ANIMS_ENUM = "enum.random_event_mime_emote_anims"
         const val EMOTES = "interface.macro_mime_emotes"
         const val CHATBOX_MODAL = "component.chatbox:chatmodal"
         const val HOST_NAME = "Mysterious Old Man"
@@ -218,6 +228,7 @@ constructor(
         const val STAGE = 3
         const val GOAL = 4
         const val RESUME_TICKS = 2
+        const val ANSWER_TICKS = 50
         val MIME_LAMP = CoordGrid(2010, 4761)
         val PLAYER_LAMP = CoordGrid(2007, 4761)
         val BUTTONS =

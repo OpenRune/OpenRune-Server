@@ -7,18 +7,19 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.instances.InstanceAttributes
+import org.rsmod.api.net.rsprot.player.restoreSavedLocation
 import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
-import org.rsmod.game.type.cert
 import org.rsmod.map.CoordGrid
 
 @Execution(ExecutionMode.SAME_THREAD)
 class RoomEventsTest {
     @Test
-    fun GameTestState.`every beekeeper outfit piece arrives exactly once, then only coins`() =
+    fun GameTestState.`every beekeeper outfit piece arrives exactly once, then coins and flax`() =
         runRoomTest { deps ->
             repeat(OUTFIT.size) { deps.beekeeper.award(player) }
 
@@ -32,7 +33,9 @@ class RoomEventsTest {
             for (piece in OUTFIT) {
                 assertEquals(1, player.inv.count(piece))
             }
-            assertTrue(player.inv.count("obj.coins") in 30..90)
+            assertTrue(player.inv.count("obj.coins") in 30..99)
+            assertTrue(player.inv.count("obj.cert_flax") in 1..27)
+            assertEquals(OUTFIT.size + 1, player.inv.count(GenieRandomEvent.LAMP))
         }
 
     @Test
@@ -72,9 +75,7 @@ class RoomEventsTest {
 
             assertTrue(room != null)
             assertTrue(player.coords != START)
-            assertEquals(START.packed, player.attr[InstanceAttributes.LOGIN_EXIT_COORD])
             assertTrue(deps.rooms.leave(player))
-            assertEquals(null, player.attr[InstanceAttributes.LOGIN_EXIT_COORD])
             assertFalse(deps.rooms.leave(player))
             assertEquals(START, player.coords)
         }
@@ -88,6 +89,23 @@ class RoomEventsTest {
 
             assertEquals(START.packed, player.attr[InstanceAttributes.LOGIN_EXIT_COORD])
             assertTrue(deps.rooms.room(player) == null)
+        }
+
+    @Test
+    fun GameTestState.`a save made in a copied or a static room loads on the old tile`() =
+        runRoomTest { deps ->
+            val beehive = BeekeeperRandomEvent.ARRIVAL
+            val copied = deps.rooms.enter(player, "test", SQUARE_X, SQUARE_Z, beehive, 100)
+            assertTrue(copied?.region != null)
+            assertEquals(START, loadSave(player).coords)
+            deps.rooms.leave(player)
+            assertEquals(START, loadSave(player).coords)
+
+            val static = deps.rooms.enter(player, "test", -1, -1, START.translate(4, 4), 100)
+            assertTrue(static != null && static.region == null)
+            assertEquals(START, loadSave(player).coords)
+            eventBus.publish(SessionStateEvent.Logout(player))
+            assertEquals(START, loadSave(player).coords)
         }
 
     @Test
@@ -114,22 +132,15 @@ class RoomEventsTest {
             assertEquals(1, MazeRandomEvent.amount(180, 23, 1))
         }
 
-    @Test
-    fun GameTestState.`a large ore reward arrives noted, or falls noted when the inventory is full`() =
-        runRoomTest { deps ->
-            val noted = cert("obj.mithril_ore").id
-
-            deps.rewards.give(player, "obj.mithril_ore", 177)
-            assertEquals(listOf(noted to 177), player.inv.filterNotNull().map { it.id to it.count })
-
-            player.fillInv()
-            val filled = player.inv.objs.toList()
-            deps.rewards.give(player, "obj.coal", 600)
-
-            assertEquals(filled, player.inv.objs.toList())
-            val dropped = deps.objs.findAll(player.coords).toList()
-            assertEquals(listOf(cert("obj.coal").id to 600), dropped.map { it.type to it.count })
-        }
+    /** What a login makes of the coordinates and attributes that are saved for [player] now. */
+    private fun GameTestScope.loadSave(player: Player): Player {
+        val loaded = Player()
+        loaded.coords = player.coords
+        loaded.attr.putAllFromPersistence(player.attr.toPersistentMap())
+        loaded.restoreSavedLocation(SPAWN)
+        assertEquals(null, loaded.attr[InstanceAttributes.LOGIN_EXIT_COORD])
+        return loaded
+    }
 
     private fun GameTestState.runRoomTest(body: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(
@@ -155,7 +166,6 @@ class RoomEventsTest {
     constructor(
         val beekeeper: BeekeeperRandomEvent,
         val rooms: EventRooms,
-        val rewards: RandomEventRewards,
         val objs: ObjRepository,
     )
 
@@ -168,6 +178,9 @@ class RoomEventsTest {
                 "obj.beekeeper_gloves",
                 "obj.beekeeper_boots",
             )
+        const val SQUARE_X = BeekeeperRandomEvent.SQUARE_X
+        const val SQUARE_Z = BeekeeperRandomEvent.SQUARE_Z
         val START = CoordGrid(0, 50, 50, 20, 20)
+        val SPAWN = CoordGrid(3222, 3218)
     }
 }

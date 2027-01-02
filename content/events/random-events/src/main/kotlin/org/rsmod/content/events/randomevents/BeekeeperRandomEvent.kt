@@ -6,6 +6,7 @@ import jakarta.inject.Singleton
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
+import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onIfModalButton
 import org.rsmod.api.script.onIfModalDrag
 import org.rsmod.api.script.onOpNpc1
@@ -17,17 +18,21 @@ import org.rsmod.plugin.scripts.ScriptContext
 @Singleton
 class BeekeeperRandomEvent
 @Inject
-constructor(events: RandomEvents, private val support: RoomSupport) :
-    RandomEvent("beekeeper", INVITATION, null, events) {
+constructor(
+    events: RandomEvents,
+    private val support: RoomSupport,
+    private val outfits: EventOutfits,
+    private val worldRepo: WorldRepository,
+) : RandomEvent("beekeeper", INVITATION, null, events) {
     private val eventRooms = support.rooms
 
-    override fun greeting(name: String): String = "Hello, $name! Could you spare a minute?"
+    override fun greeting(name: String): String = "I need your help, $name!"
 
     override fun callouts(name: String): List<String> =
-        listOf("Over here, $name!", "My hive, $name, please!", "Ehem... $name?")
+        listOf("I need your help, $name!", "Hello, $name?", "Please help me, $name.")
 
     override fun ScriptContext.eventStartup() {
-        onOpNpc1(KEEPER) { if (eventRooms.inRoom(player, KIND)) openHive() }
+        onOpNpc1(KEEPER) { talkKeeper(it.npc) }
         onIfModalButton(CONFIRM) { confirm() }
         for (from in STARTS + DESTINATIONS) {
             for (into in STARTS + DESTINATIONS) {
@@ -39,22 +44,25 @@ constructor(events: RandomEvents, private val support: RoomSupport) :
     }
 
     override suspend fun ProtectedAccess.interact(npc: Npc) {
-        var accepted = false
-        startDialogue(npc) {
-            chatNpc(
-                worried,
-                "Oh, ${player.displayName}, a bear has smashed up my beehive! Could you help me put " +
-                    "it back together? I'll take you to my field.",
+        val accepted =
+            invite(
+                npc,
+                "I'm sorry to bother you, ${player.displayName}, but I need some help with a bee " +
+                    "hive.",
+                "Ooh, a bee hive. I'll help you.",
+                "Buzz off!",
             )
-            accepted = choice2("Yes, I'll help.", true, "No, sorry.", false)
-            if (!accepted) chatNpc(sad, "Oh well. I'll manage somehow.")
-        }
         if (!accepted) return
         val room =
             eventRooms.enter(player, KIND, SQUARE_X, SQUARE_Z, ARRIVAL, TIME_LIMIT_TICKS)
                 ?: return mes("Nothing happens.")
         val keeper = eventRooms.spawn(room, KEEPER, KEEPER_TILE)
         room.state = ATTEMPTS
+        room.onExit = { visitor ->
+            VarPlayerIntMapSetter.set(visitor, ATTEMPTS_LEFT, 0)
+            VarPlayerIntMapSetter.set(visitor, END_CONDITION, 0)
+        }
+        VarPlayerIntMapSetter.set(player, ATTEMPTS_LEFT, ATTEMPTS + 1)
         delay(2)
         keeper.facePlayer(player)
         startDialogue(keeper) {
@@ -74,7 +82,21 @@ constructor(events: RandomEvents, private val support: RoomSupport) :
         openHive()
     }
 
+    private suspend fun ProtectedAccess.talkKeeper(keeper: Npc) {
+        val room = eventRooms.room(player)?.takeIf { it.kind == KIND } ?: return
+        if (room.reward != null) return
+        var leave = false
+        startDialogue(keeper) {
+            chatNpc(quiz, "Is something the matter?")
+            leave = choice2("Let me look at the hive again.", false, "I want to leave.", true)
+        }
+        if (eventRooms.room(player) !== room) return
+        if (leave) eventRooms.leave(player) else openHive()
+    }
+
     private fun ProtectedAccess.openHive() {
+        val room = eventRooms.room(player)?.takeIf { it.kind == KIND } ?: return
+        VarPlayerIntMapSetter.set(player, ATTEMPTS_LEFT, room.state as Int)
         val parts = support.shuffled((1..DESTINATIONS.size).toList())
         for ((index, slot) in STARTS.withIndex()) {
             setHivePart(slot, parts[index])
@@ -99,6 +121,10 @@ constructor(events: RandomEvents, private val support: RoomSupport) :
         val built = DESTINATIONS.map { player.vars[it.varbit] } == (1..DESTINATIONS.size).toList()
         ifClose()
         if (built) {
+            if (room.reward != null) return
+            room.reward = ::award
+            VarPlayerIntMapSetter.set(player, END_CONDITION, 1)
+            soundSynth(BUILD_SOUND)
             val keeper = room.npcs.first()
             startDialogue(keeper) {
                 chatNpc(happy, "That's perfect! I'll get some bees moved in immediately.")
@@ -107,7 +133,12 @@ constructor(events: RandomEvents, private val support: RoomSupport) :
                     "Now, I'm sure I must have something to offer you for all your help...",
                 )
             }
-            if (eventRooms.leave(player)) award(player)
+            if (eventRooms.room(player) !== room) return
+            spotanim(TELEPORT_SPOTANIM, height = TELEPORT_HEIGHT)
+            anim(TELEPORT_SEQ)
+            soundArea(worldRepo, player.coords, TELEPORT_SOUND)
+            delay(TELEPORT_TICKS)
+            if (eventRooms.room(player) === room) eventRooms.leave(player)
             return
         }
         val attempts = (room.state as Int) - 1
@@ -126,16 +157,16 @@ constructor(events: RandomEvents, private val support: RoomSupport) :
 
     private class Slot(val component: String, val varbit: String)
 
-    fun award(player: Player) {
-        val missing =
-            support.rewards.table(OUTFIT).map { support.rewards.symbol(it.first) }.filter {
-                !player.roomCarries(it)
-            }
+    fun award(player: Player, tile: CoordGrid = player.coords) {
+        val missing = outfits.missing(player, EventOutfits.BEEKEEPER)
         if (missing.isEmpty()) {
-            support.rewards.give(player, RoomSupport.COINS, support.random.of(MIN_COINS, MAX_COINS))
+            val coins = support.random.of(MIN_COINS, MAX_COINS)
+            support.rewards.give(player, RoomSupport.COINS, coins, dropTile = tile)
+            support.rewards.give(player, FLAX, support.random.of(1, MAX_FLAX), dropTile = tile)
         } else {
-            support.rewards.give(player, support.random.pick(missing))
+            support.rewards.give(player, support.random.pick(missing), dropTile = tile)
         }
+        support.rewards.give(player, GenieRandomEvent.LAMP, dropTile = tile)
     }
 
     companion object {
@@ -144,10 +175,19 @@ constructor(events: RandomEvents, private val support: RoomSupport) :
         const val KEEPER = "npc.macro_beekeeper"
         const val INTERFACE = "interface.beehive"
         const val CONFIRM = "component.beehive:confirm"
-        const val OUTFIT = "random_event_beekeeper_outfit"
+        const val FLAX = "obj.cert_flax"
+        const val MAX_FLAX = 27
+        private const val ATTEMPTS_LEFT = "varbit.beekeeper_attemptsremaining"
+        private const val END_CONDITION = "varbit.beekeeper_endcondition"
+        private const val BUILD_SOUND = "synth.poh_build_wood"
+        private const val TELEPORT_SPOTANIM = "spotanim.teleport_casting"
+        private const val TELEPORT_HEIGHT = 92
+        private const val TELEPORT_SEQ = "seq.human_castteleport"
+        private const val TELEPORT_SOUND = "synth.teleport_all"
+        private const val TELEPORT_TICKS = 3
         const val ATTEMPTS = 6
         const val MIN_COINS = 30
-        const val MAX_COINS = 90
+        const val MAX_COINS = 99
         const val SQUARE_X = 30
         const val SQUARE_Z = 78
         const val TIME_LIMIT_TICKS = 3000

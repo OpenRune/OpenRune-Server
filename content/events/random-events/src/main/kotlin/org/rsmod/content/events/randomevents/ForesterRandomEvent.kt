@@ -10,7 +10,6 @@ import org.rsmod.api.config.constants
 import org.rsmod.api.death.NpcAttackValidateHook
 import org.rsmod.api.death.NpcAttackValidateResult
 import org.rsmod.api.death.NpcDeath
-import org.rsmod.api.invtx.invDel
 import org.rsmod.api.npc.access.StandardNpcAccess
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
@@ -18,7 +17,6 @@ import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.script.onNpcQueue
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.script.onOpNpc1
-import org.rsmod.api.script.onPlayerLogin
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerList
@@ -41,12 +39,19 @@ constructor(
 ) : VisitRandomEvent("forester", INVITATION, events, rooms) {
     class Hunt(val tails: Int) {
         var delivered = false
+        var reward: String? = null
     }
 
-    override fun greeting(name: String): String = "Hey there, $name! Got a minute?"
-
     override fun callouts(name: String): List<String> =
-        listOf("Psst, $name!", "Over here, $name!", "I need a hand, $name!")
+        listOf(
+            "$name!",
+            "Hello? $name?",
+            "Talk to me, $name!",
+            "$name? Are you there?!",
+            "I'd like to talk to you, $name!",
+        )
+
+    override fun strangerLine(owner: Player): String = "I'm looking for ${owner.displayName}."
 
     override fun ScriptContext.eventStartup() {
         onOpNpc1(FORESTER) { talk(it.npc) }
@@ -57,17 +62,17 @@ constructor(
             // A pheasant that is hit does not fight back and keeps wandering.
             onNpcQueue(type, "queue.com_retaliate_player") {}
         }
-        onPlayerLogin { removeCarcasses(player) }
     }
 
     override suspend fun ProtectedAccess.interact(npc: Npc) {
-        startDialogue(npc) {
-            chatNpc(
-                happy,
-                "Ah, ${player.displayName}! I'm after a pheasant for my supper, and my legs aren't " +
-                    "what they were. Come to my clearing and bring me one.",
+        val accepted =
+            invite(
+                npc,
+                "Hey, ${player.displayName}, can you come and help me with some pheasants?",
+                "Okay, I'll help with your pheasants.",
+                "Sorry, I'm busy.",
             )
-        }
+        if (!accepted) return
         val room = rooms.enter(player, EVENT)
         if (room == null) {
             mes("Nothing happens.")
@@ -76,10 +81,10 @@ constructor(
         val tails = random.of(FEWEST_TAILS, PHEASANTS.size)
         val hunt = Hunt(tails)
         room.state = hunt
-        room.onExit = ::removeCarcasses
         room.reward = { visitor, tile ->
             if (hunt.delivered) {
-                outfits.grant(visitor, EventOutfits.LEDERHOSEN, LEDERHOSEN_PIECES, tile)
+                hunt.reward =
+                    outfits.grant(visitor, EventOutfits.LEDERHOSEN, 1, tile).firstOrNull()
             }
         }
         rooms.spawn(room, FORESTER, EventVisits.HOST)
@@ -88,15 +93,25 @@ constructor(
                 spawnPheasant(room, PHEASANTS[index], (index + flock) % PHEASANTS.size)
             }
         }
-        startDialogue { chatNpcSpecific("Freaky Forester", FORESTER, neutral, request(tails)) }
+        forester(request(tails))
     }
 
-    private fun request(tails: Int): String =
-        "Kill the pheasant with $tails tail feather${if (tails == 1) "" else "s"} and bring it " +
-            "to me. Only that one will do."
+    private suspend fun ProtectedAccess.forester(line: String) {
+        startDialogue { chatNpcSpecific("Freaky Forester", FORESTER, happy, line) }
+    }
+
+    private fun ProtectedAccess.request(tails: Int): String {
+        val task =
+            when (random.of(REQUEST_FORMS)) {
+                0 -> "Could you kill a pheasant with ${TAIL_WORDS.getValue(tails)} tails, please?"
+                1 -> "Can you kill the $tails-tailed pheasant please."
+                else -> "I need you to kill a pheasant that has $tails tails."
+            }
+        return "Hey there, ${player.displayName}. $task Bring me the raw pheasant when you're done."
+    }
 
     private fun spawnPheasant(room: EventVisits.Room, pheasant: String, spot: Int) {
-        val npc = rooms.spawn(room, pheasant, FIRST_PHEASANT_ROLE + spot) ?: return
+        val npc = rooms.spawn(room, pheasant, FIRST_PHEASANT_ROLE + spot)
         npc.mode = NpcMode.Wander
         npc.wanderRange = WANDER_RANGE
     }
@@ -116,6 +131,9 @@ constructor(
             if (!leave || rooms.roomOf(player) !== room) return
         }
         rooms.leave(player)
+        val reward = hunt.reward ?: return
+        val name = PIECE_NAMES[reward]?.let { "lederhosen $it" } ?: "lamp"
+        forester("You get a $name for your help, many thanks!")
     }
 
     private suspend fun StandardNpcAccess.pheasantDeath(pheasant: String) {
@@ -126,6 +144,10 @@ constructor(
         val carcass =
             if (PHEASANTS.indexOf(pheasant) + 1 == tails) GOOD_CARCASS else BAD_CARCASS
         objRepo.add(carcass, npc.coords, constants.lootdrop_duration, owner)
+        if (carcass == GOOD_CARCASS) {
+            val forester = room.npcs.firstOrNull { it.isType(FORESTER) }
+            forester?.say("Now bring me the raw pheasant.")
+        }
         rooms.despawn(room, npc)
         worldQueues.add(npc.type.respawnRate) {
             if (rooms.roomOf(owner) === room) {
@@ -138,21 +160,25 @@ constructor(
         val room = hostOf(npc) ?: return
         val hunt = room.state as? Hunt ?: return
         if (hunt.delivered) {
+            val extra = CARCASSES.any { it in inv }
             startDialogue(npc) {
-                chatNpc(happy, "I've got my supper, thanks to you. The portal will take you back.")
+                chatNpc(
+                    happy,
+                    if (extra) {
+                        "I don't need any more of those. You are free to exit the area now."
+                    } else {
+                        "Okay, ${player.displayName}, you can leave the area now."
+                    },
+                )
             }
             return
         }
-        if (inv.count(BAD_CARCASS) > 0) {
-            if (invDel(inv, BAD_CARCASS, 1).failure) return
+        if (GOOD_CARCASS !in inv) {
+            val wrong = invDel(inv, BAD_CARCASS, 1).success
             startDialogue(npc) {
-                chatNpc(sad, "That's not the pheasant I asked for.")
+                if (wrong) chatNpc(sad, "That's not the pheasant I asked for.")
                 chatNpc(neutral, request(hunt.tails))
             }
-            return
-        }
-        if (inv.count(GOOD_CARCASS) == 0) {
-            startDialogue(npc) { chatNpc(neutral, request(hunt.tails)) }
             return
         }
         if (invDel(inv, GOOD_CARCASS, 1).failure) return
@@ -160,20 +186,8 @@ constructor(
         startDialogue(npc) {
             chatNpc(
                 happy,
-                "Splendid! That'll make a fine supper. Leave through the portal and you'll get " +
-                    "something for your trouble.",
+                "Thanks, ${player.displayName}, you may use the portal to leave the area now.",
             )
-        }
-    }
-
-    private fun removeCarcasses(player: Player) {
-        for (carcass in CARCASSES) {
-            for (inv in listOfNotNull(player.inv, player.invMap[BANK])) {
-                val count = inv.count(carcass)
-                if (count > 0) {
-                    player.invDel(inv, carcass, count)
-                }
-            }
         }
     }
 
@@ -187,7 +201,14 @@ constructor(
         const val GOOD_CARCASS = "obj.raw_macro_pheasant_good"
         const val BAD_CARCASS = "obj.raw_macro_pheasant_bad"
         val CARCASSES = listOf(GOOD_CARCASS, BAD_CARCASS)
-        private const val BANK = "inv.bank"
+        private const val REQUEST_FORMS = 3
+        private val TAIL_WORDS = mapOf(2 to "two", 3 to "three", 4 to "four")
+        private val PIECE_NAMES =
+            mapOf(
+                "obj.laderhosen_hat" to "hat",
+                "obj.laderhosen_top" to "top",
+                "obj.laderhosen_legs" to "shorts",
+            )
         const val EVENT = 2
         val PHEASANTS =
             listOf(
@@ -197,7 +218,6 @@ constructor(
                 "npc.macro_pheasant_model_4",
             )
         private const val FIRST_PHEASANT_ROLE = 3
-        private const val LEDERHOSEN_PIECES = 1
     }
 }
 
@@ -209,21 +229,19 @@ class ForesterModule : PluginModule() {
 
 class PheasantAttackHook @Inject constructor(private val rooms: EventVisits) :
     NpcAttackValidateHook {
-    private val pheasants by lazy {
-        ForesterRandomEvent.PHEASANTS.map { it.asRSCM(RSCMType.NPC) }.toSet()
-    }
-
     override fun validate(player: Player, npc: Npc): NpcAttackValidateResult =
         when {
-            npc.type.id !in pheasants -> NpcAttackValidateResult.Pass
+            npc.type.gameval !in ForesterRandomEvent.PHEASANTS -> NpcAttackValidateResult.Pass
             rooms.roomOf(player)?.owns(npc) != true ->
                 NpcAttackValidateResult.Deny("That's not your pheasant.")
             ForesterRandomEvent.CARCASSES.any { player.inv.count(it) > 0 } ->
                 NpcAttackValidateResult.Deny(
-                    "You already carry a pheasant carcass. Take it to the Freaky Forester."
+                    "You already have a pheasant carcass. You don't need to kill another.",
                 )
             (rooms.roomOf(player)?.state as? ForesterRandomEvent.Hunt)?.delivered == true ->
-                NpcAttackValidateResult.Deny("The forester has his pheasant. Use the portal to leave.")
+                NpcAttackValidateResult.Deny(
+                    "You don't need to attack any more pheasants. You're allowed to leave.",
+                )
             else -> NpcAttackValidateResult.Pass
         }
 }

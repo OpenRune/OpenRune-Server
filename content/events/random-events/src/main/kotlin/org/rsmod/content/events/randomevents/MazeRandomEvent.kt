@@ -32,13 +32,12 @@ constructor(
     private class Run(var chestsOpened: Int = 0)
 
     private val eventRooms = support.rooms
+    private lateinit var prizes: List<Pair<String, Int>>
 
-    override fun greeting(name: String): String = "Ah, $name! I have a challenge for you."
-
-    override fun callouts(name: String): List<String> =
-        listOf("A moment, $name.", "Will you not hear me out, $name?", "Hello, $name?")
+    override fun callouts(name: String): List<String> = oldManCallouts(name)
 
     override fun ScriptContext.eventStartup() {
+        prizes = support.rewards.table(REWARDS)
         onOpLoc1(SHRINE) { touch() }
         onOpLoc1(CHEST) { openChest(it.loc) }
         onOpLoc1(EMPTY_CHEST) { mes("The chest is empty.") }
@@ -48,23 +47,20 @@ constructor(
     }
 
     override suspend fun ProtectedAccess.interact(npc: Npc) {
-        var accepted = false
-        startDialogue(npc) {
-            chatNpc(
-                neutral,
-                "${player.displayName}, would you try my maze? Reach the strange shrine in the " +
-                    "middle and you'll be rewarded. The longer you take, the less you get.",
+        val accepted =
+            invite(
+                npc,
+                "Hey, ${player.displayName}, would you like to come and solve a maze for me?",
+                "Sure, I like exploring mazes.",
+                "Sorry, I'm busy.",
             )
-            accepted = choice2("I'll try it.", true, "No thanks.", false)
-            if (!accepted) chatNpc(neutral, "Perhaps another time.")
-        }
         if (!accepted) return
         val start = support.random.pick(STARTS)
         val room =
             eventRooms.enter(player, KIND, SQUARE_X, SQUARE_Z, start, TIME_LIMIT_TICKS)
                 ?: return mes("Nothing happens.")
         showRewardLeft(player, room)
-        mes("Find the strange shrine in the middle of the maze. Your reward shrinks as time passes.")
+        mes("Reach the maze centre as fast as possible. The faster you are, the better your reward.")
     }
 
     fun showRewardLeft(player: Player, room: EventRooms.Room) {
@@ -92,8 +88,11 @@ constructor(
         locRepo.change(chest, EMPTY_CHEST, CHEST_TICKS)
         run.chestsOpened++
         player.rewardLeft = rewardLeft(room)
-        val (item, count) = support.random.pick(support.rewards.table(CHEST_LOOT))
-        support.rewards.give(player, item, count, "You find in the chest")
+        support.rewards.roll(
+            player,
+            RandomEventDropTables.MAZE_CHEST,
+            announcement = "You find in the chest",
+        )
     }
 
     /**
@@ -138,10 +137,9 @@ constructor(
     }
 
     private fun reward(player: Player, potential: Int) {
-        val table = support.rewards.table(REWARDS)
         val level = player.roomTotalLevel().coerceIn(1, ROOM_MAX_TOTAL_LEVEL)
         repeat(PICKS) {
-            val (item, divisor) = support.random.pick(table)
+            val (item, divisor) = support.random.pick(prizes)
             support.rewards.give(player, item, amount(divisor, level, potential))
         }
     }
@@ -152,14 +150,13 @@ constructor(
         const val SHRINE = "loc.macro_maze_complete"
         const val CHEST = "loc.macro_maze_chest"
         const val EMPTY_CHEST = "loc.macro_maze_chestempty"
-        const val CHEST_LOOT = "random_event_maze_chest"
         const val CHEST_SEQ = "seq.human_openchest"
         const val CHEST_SOUND = "synth.chest_open"
         const val CHEST_TICKS = 100
         const val OPEN_GATE = "loc.macro_maze_wallinactive"
         const val GATE_TICKS = 2
         const val GATE_SOUND = "synth.door_open"
-        const val REWARDS = "random_event_maze_rewards"
+        const val REWARDS = "enum.random_event_maze_rewards"
         const val TIMER_OVERLAY = "interface.mazetimer"
         const val OVERLAY_TARGET = "component.toplevel_osrs_stretch:overlay_hud"
         const val SQUARE_X = 45
@@ -175,6 +172,7 @@ constructor(
                 "loc.macro_maze_walllow_safe3",
                 "loc.macro_maze_walllow_safe4",
             )
+
         /** Tile offset across the wall, by loc angle: west, north, east, south. */
         private val WALL_SIDES = listOf(-1 to 0, 0 to 1, 1 to 0, 0 to -1)
         val STARTS =

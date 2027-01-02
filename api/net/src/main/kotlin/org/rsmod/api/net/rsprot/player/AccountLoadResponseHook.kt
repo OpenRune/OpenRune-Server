@@ -322,8 +322,6 @@ class AccountLoadResponseHook(
         pendingCentralRights = null
     }
 
-    public val LOGIN_EXIT_COORD: AttributeKey<Int> = AttributeKey(persistenceKey = "instance_exit_coord")
-
     /**
      * [firstVisitToWorldType] covers an existing character playing a world type for the first time:
      * the account and name are not new, but it has no save for that mode, so it starts from spawn
@@ -336,12 +334,7 @@ class AccountLoadResponseHook(
         }
         globalXpRate = config.globalXpRate
         if (!newAccount && !firstVisitToWorldType) {
-            val hasExit = attr[LOGIN_EXIT_COORD]
-            if (hasExit != null) {
-                coords = CoordGrid(hasExit)
-                attr.remove(LOGIN_EXIT_COORD)
-            }
-            recoverAbandonedInstance(config.spawnCoord)
+            restoreSavedLocation(config.spawnCoord)
             return
         }
 
@@ -614,6 +607,19 @@ class AccountLoadResponseHook(
         private fun LoginBlock<*>.toClientOs(): ClientOs =
             ClientOs.fromLoginBlock(hostPlatformStats.deviceName, hostPlatformStats.osType)
     }
+}
+
+private val LOGIN_EXIT_COORD: AttributeKey<Int> =
+    AttributeKey(persistenceKey = "instance_exit_coord")
+
+/** Moves a loaded player out of the instance they were saved in, to its exit when one is known. */
+public fun Player.restoreSavedLocation(spawn: CoordGrid) {
+    val exit = attr[LOGIN_EXIT_COORD]
+    if (exit != null) {
+        coords = CoordGrid(exit)
+        attr.remove(LOGIN_EXIT_COORD)
+    }
+    recoverAbandonedInstance(spawn)
 }
 
 internal fun Player.recoverAbandonedInstance(spawn: CoordGrid) {

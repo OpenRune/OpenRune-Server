@@ -13,14 +13,15 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.player.SessionStateEvent
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.map.zone.ZoneKey
 
 @Execution(ExecutionMode.SAME_THREAD)
 class VisitEventsTest {
     @Test
     fun GameTestState.`every missing outfit piece arrives exactly once`() = runVisitTest { deps ->
-        val given = deps.outfits.grant(player, PIECES, PIECES.size)
+        val given = deps.outfits.grant(player, EventOutfits.LEDERHOSEN, PIECES.size)
 
-        assertTrue(given)
+        assertEquals(PIECES, given)
         for (piece in PIECES) {
             assertEquals(1, player.inv.count(piece))
         }
@@ -34,9 +35,9 @@ class VisitEventsTest {
             player.invMap.getOrPut("inv.bank")[0] = InvObj(PIECES[1], 1)
             player.worn[0] = InvObj(PIECES[2], 1)
 
-            val given = deps.outfits.grant(player, PIECES, PIECES.size)
+            val given = deps.outfits.grant(player, EventOutfits.LEDERHOSEN, PIECES.size)
 
-            assertFalse(given)
+            assertEquals(listOf(LAMP), given)
             assertEquals(1, player.inv.count(PIECES[0]))
             assertEquals(0, player.inv.count(PIECES[1]))
             assertEquals(0, player.inv.count(PIECES[2]))
@@ -48,9 +49,9 @@ class VisitEventsTest {
         runVisitTest { deps ->
             player.inv[0] = InvObj(PIECES[0], 1)
 
-            val given = deps.outfits.grant(player, PIECES, 1)
+            val given = deps.outfits.grant(player, EventOutfits.LEDERHOSEN, 1)
 
-            assertTrue(given)
+            assertEquals(listOf(PIECES[1]), given)
             assertEquals(1, player.inv.count(PIECES[0]))
             assertEquals(1, player.inv.count(PIECES[1]))
             assertEquals(0, player.inv.count(PIECES[2]))
@@ -62,7 +63,7 @@ class VisitEventsTest {
         player.fillInv()
         val filled = player.inv.objs.toList()
 
-        deps.outfits.grant(player, PIECES, 1)
+        deps.outfits.grant(player, EventOutfits.LEDERHOSEN, 1)
 
         assertEquals(filled, player.inv.objs.toList())
         val dropped = deps.objs.findAll(player.coords).count { it.type == FIRST_PIECE }
@@ -120,7 +121,7 @@ class VisitEventsTest {
 
     private companion object {
         const val LAMP = GenieRandomEvent.LAMP
-        val PIECES = listOf("obj.laderhosen_hat", "obj.laderhosen_top", "obj.laderhosen_legs")
+        val PIECES = listOf("obj.laderhosen_top", "obj.laderhosen_legs", "obj.laderhosen_hat")
         val FIRST_PIECE by lazy { PIECES[0].asRSCM(RSCMType.OBJ) }
         val START = CoordGrid(0, 50, 50, 20, 20)
     }

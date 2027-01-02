@@ -25,10 +25,12 @@ class PuzzleEventsTest {
         click(BeekeeperRandomEvent.CONFIRM)
         click(BeekeeperRandomEvent.CONFIRM)
         repeat(2) { continueDialogue() }
+        advance(ticks = 6)
 
         assertTrue(deps.rooms.room(player) == null)
         assertEquals(START, player.coords)
         assertEquals(1, outfitPieces())
+        assertEquals(1, player.inv.count(GenieRandomEvent.LAMP))
     }
 
     @Test
@@ -47,6 +49,7 @@ class PuzzleEventsTest {
     fun GameTestState.`four right answers in a row give one prize`() = runPuzzleTest { deps ->
         accept(deps, "quiz_master", QuizMasterRandomEvent.INVITATION)
         advance(ticks = 5)
+        assertTrue(checkNotNull(deps.rooms.room(player)).region != null)
         repeat(3) { continueDialogue() }
         val quiz = checkNotNull(deps.rooms.room(player)).state as QuizMasterRandomEvent.Quiz
 
@@ -56,6 +59,7 @@ class PuzzleEventsTest {
             click(QuizMasterRandomEvent.BUTTONS, odd)
             continueDialogue()
         }
+        assertTrue(deps.rooms.room(player) != null)
         chooseOption(1)
 
         assertTrue(deps.rooms.room(player) == null)
@@ -66,7 +70,7 @@ class PuzzleEventsTest {
     fun GameTestState.`every pillory lock opened gives one gift`() = runPuzzleTest { deps ->
         accept(deps, "pillory", PilloryRandomEvent.GUARD)
         advance(ticks = 3)
-        player.activeCoroutine?.resumeWith(ResumePauseButtonInput(MESBOX_CONTINUE, -1))
+        finishDialogue()
         val pillory = checkNotNull(deps.rooms.room(player)).state as PilloryRandomEvent.Pillory
 
         repeat(PilloryRandomEvent.START_LOCKS) {
@@ -75,7 +79,30 @@ class PuzzleEventsTest {
         }
 
         assertTrue(deps.rooms.room(player) == null)
-        assertEquals(1, giftCount(deps))
+        assertEquals(1, player.inv.filterNotNull().size)
+    }
+
+    @Test
+    fun GameTestState.`three matched card sets pass the exam once`() = runPuzzleTest { deps ->
+        accept(deps, "surprise_exam", SurpriseExamRandomEvent.INVITATION)
+        advance(ticks = 3)
+        finishDialogue()
+        val exam = checkNotNull(deps.rooms.room(player)).state as SurpriseExamRandomEvent.Exam
+
+        repeat(SurpriseExamRandomEvent.QUESTIONS) { round ->
+            val answer = exam.question.answer
+            for (card in SurpriseExamRandomEvent.SELECTS.indices) {
+                if (answer and (1 shl card) != 0) click(SurpriseExamRandomEvent.SELECTS[card])
+            }
+            click(SurpriseExamRandomEvent.CONFIRM)
+            if (round < SurpriseExamRandomEvent.QUESTIONS - 1) continueDialogue()
+        }
+
+        assertTrue(exam.passed)
+        assertEquals(0, player.inv.count(SurpriseExamRandomEvent.BOOK))
+        assertTrue(deps.rooms.leave(player))
+        assertFalse(deps.rooms.leave(player))
+        assertEquals(1, player.inv.count(SurpriseExamRandomEvent.BOOK))
     }
 
     private fun GameTestScope.openHive(deps: Deps) {
@@ -87,7 +114,9 @@ class PuzzleEventsTest {
         val keeper = deps.rooms.spawn(room, BeekeeperRandomEvent.KEEPER, START.translate(1, 0))
         advance(ticks = 1)
         player.opNpc1(keeper)
-        advanceUntil({ player.ui.containsModal("interface.beehive") })
+        advanceUntil({ player.ui.containsModal("interface.chat_left") })
+        finishDialogue()
+        assertModalOpen("interface.beehive")
     }
 
     private fun GameTestScope.solveHive() {
@@ -116,11 +145,8 @@ class PuzzleEventsTest {
         advanceUntil({ player.ui.containsModal("interface.chat_left") })
         continueDialogue()
         chooseOption(1)
-        continueDialogueIfWaiting()
-    }
-
-    private fun GameTestScope.continueDialogueIfWaiting() {
-        if (player.ui.containsModal("interface.chat_right")) continueDialogue()
+        if (player.ui.containsModal("interface.chat_right")) answerDialogue()
+        advance(ticks = 1)
     }
 
     private fun GameTestScope.continueDialogue() {
@@ -143,11 +169,6 @@ class PuzzleEventsTest {
 
     private fun GameTestScope.outfitPieces(): Int = OUTFIT.sumOf { player.inv.count(it) }
 
-    private fun GameTestScope.giftCount(deps: Deps): Int =
-        deps.rewards.table(RoomSupport.GIFTS).count {
-            player.inv.count(deps.rewards.symbol(it.first)) > 0
-        }
-
     private fun GameTestState.runPuzzleTest(body: GameTestScope.(Deps) -> Unit) =
         runInjectedGameTest(
             Deps::class,
@@ -157,6 +178,7 @@ class PuzzleEventsTest {
             BeekeeperRandomEvent::class,
             QuizMasterRandomEvent::class,
             PilloryRandomEvent::class,
+            SurpriseExamRandomEvent::class,
         ) { deps ->
             player.placeAt(START)
             val areas =
@@ -182,16 +204,11 @@ class PuzzleEventsTest {
 
     class Deps
     @Inject
-    constructor(
-        val cheats: CheatCommandMap,
-        val rooms: EventRooms,
-        val rewards: RandomEventRewards,
-    )
+    constructor(val cheats: CheatCommandMap, val rooms: EventRooms)
 
     private companion object {
         const val CHAT_OPTIONS = "component.chatmenu:options"
         const val NPC_CONTINUE = "component.chat_left:continue"
-        const val MESBOX_CONTINUE = "component.messagebox:continue"
         const val TIME_LIMIT = 1000
         val START = CoordGrid(0, 50, 50, 20, 20)
         val OUTFIT =

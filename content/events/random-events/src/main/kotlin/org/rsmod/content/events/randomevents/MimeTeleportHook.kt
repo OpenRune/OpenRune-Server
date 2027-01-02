@@ -29,7 +29,8 @@ constructor(private val visits: EventVisits, private val rooms: EventRooms) :
 
     companion object {
         const val DENIAL = "You didn't come here to do that!"
-        private val ROOMS = setOf(EvilBobRandomEvent.KIND, MazeRandomEvent.KIND)
+        private val ROOMS =
+            setOf(EvilBobRandomEvent.KIND, MazeRandomEvent.KIND, SurpriseExamRandomEvent.KIND)
         private val VISITS =
             setOf(
                 FrogRandomEvent.EVENT,

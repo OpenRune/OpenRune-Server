@@ -1,17 +1,19 @@
 package org.rsmod.content.events.randomevents
 
 import dev.openrune.ServerCacheManager
-import dev.openrune.rscm.RSCM.asRSCM
-import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.random.GameRandom
 import org.rsmod.api.script.onOpNpc1
-import org.rsmod.api.script.onPlayerTimer
 import org.rsmod.game.entity.Npc
+import org.rsmod.game.entity.Player
 import org.rsmod.plugin.scripts.ScriptContext
 
+/**
+ * The cursed royal is helped on the spot. Frogland is only for players who ask the freed prince or
+ * princess to turn them into a frog as well.
+ */
 @Singleton
 class FrogRandomEvent
 @Inject
@@ -21,77 +23,84 @@ constructor(
     private val rewards: RandomEventRewards,
     private val random: GameRandom,
 ) : VisitRandomEvent("frog", INVITATION, events, rooms) {
-    private class Swamp(var freed: Boolean = false)
-
-    override fun greeting(name: String): String = "Ribbit! Ribbit, $name!"
+    override val staysDuringTalk: Boolean
+        get() = true
 
     override fun callouts(name: String): List<String> =
-        listOf("Ribbit, $name?", "Ribbit ribbit!", "Please, $name, ribbit!")
+        listOf("Help me, $name!", "Talk to me, $name! Please!", "Ribbit!", "$name, ribbit!")
+
+    override fun strangerLine(owner: Player): String = "Ribbit."
+
+    override fun partingLine(player: Player): String = "Ribbit."
 
     override fun ScriptContext.eventStartup() {
-        onOpNpc1(ROYAL) { royal(it.npc) }
-        onOpNpc1(DECOY) { decoy(it.npc) }
-        onPlayerTimer(LEAVE_TIMER) { leaveFreed() }
+        for (frog in listOf(ROYAL, DECOY)) {
+            onOpNpc1(frog) { leaveFrogland(it.npc) }
+        }
     }
 
     override suspend fun ProtectedAccess.interact(npc: Npc) {
+        var choice = NO_THANKS
         startDialogue(npc) {
             chatNpc(
                 sad,
-                "Ribbit... ${player.displayName}, I'm not really a frog! A wizard cursed me. " +
-                    "Please come to the swamp and find the royal frog among us.",
+                "${player.displayName}, please help me! I'm no ordinary frog. Only somebody kind " +
+                    "can break the spell that I'm under.",
             )
+            choice =
+                choice3(
+                    "Kiss the frog.",
+                    KISS,
+                    "Pat the frog on the head.",
+                    PAT,
+                    "Leave the frog alone.",
+                    NO_THANKS,
+                )
         }
-        val room = rooms.enter(player, EVENT)
-        if (room == null) {
-            mes("Nothing happens.")
-            return
+        if (choice == NO_THANKS) return
+        if (choice == KISS) kiss(npc)
+        transform(npc)
+        rewards.give(player, TOKEN)
+        var becomesFrog = false
+        startDialogue(npc) {
+            chatNpc(
+                happy,
+                "Thank you, ${player.displayName}! I'm myself again. Please take this token of " +
+                    "my gratitude.",
+            )
+            becomesFrog = choice2("Could you turn me into a frog?", true, "You're welcome.", false)
+            if (becomesFrog) {
+                chatPlayer(happy, "Could you turn me into a frog?")
+                chatNpc(laugh, "If that's what you want. Off to Frogland with you!")
+            } else {
+                chatPlayer(happy, "You're welcome.")
+            }
         }
-        val swamp = Swamp()
-        room.state = swamp
-        room.onExit = { it.clearTimer(LEAVE_TIMER) }
-        room.reward = { visitor, tile ->
-            if (swamp.freed) rewards.give(visitor, TOKEN, dropTile = tile)
-        }
+        if (becomesFrog) visitFrogland()
+    }
+
+    private suspend fun ProtectedAccess.visitFrogland() {
+        anim(BECOME_FROG_SEQ)
+        delay(CHANGE_TICKS)
+        val room = rooms.enter(player, EVENT) ?: return mes("Nothing happens.")
+        room.onExit = { it.transmog = null }
+        resetAnim()
+        transmog(PLAYER_FROG)
         rooms.spawn(room, ROYAL, EventVisits.HOST)
         for (role in DECOY_ROLES) {
             rooms.spawn(room, DECOY, role)
         }
+        mes("Talk to any of the frogs when you want to leave Frogland.")
     }
 
-    private suspend fun ProtectedAccess.royal(npc: Npc) {
+    private suspend fun ProtectedAccess.leaveFrogland(npc: Npc) {
         val room = hostOf(npc) ?: return
-        val swamp = room.state as? Swamp ?: return
+        var leave = false
         startDialogue(npc) {
-            chatNpc(sad, "Ribbit... only a kind soul can break this spell.")
-            val choice =
-                choice3("Kiss the frog", KISS, "Pat the frog", PAT, "Leave the swamp", LEAVE)
-            if (choice == LEAVE) {
-                chatPlayer(neutral, "I should be going.")
-                return@startDialogue
-            }
-            chatPlayer(happy, if (choice == KISS) "*Mwah*" else "*Pat pat*")
-            if (choice == KISS) kiss(npc)
-            transform(npc)
-            if (rooms.roomOf(player) !== room) return@startDialogue
-            swamp.freed = true
-            player.timer(LEAVE_TIMER, LEAVE_TICKS)
-            chatNpc(
-                happy,
-                "I'm free! Thank you, ${player.displayName}! Take this frog token. The clothes " +
-                    "shop in Varrock will trade it for a royal frog outfit or a frog mask.",
-            )
+            chatNpc(happy, "Ribbit! Have you had enough of being a frog?")
+            leave = choice2("Yes, turn me back.", true, "No, I like it here.", false)
         }
-        rooms.leave(player)
-    }
-
-    /**
-     * A freed royal has no options, so a walk click that closes their thanks must not strand the
-     * player. Normal timers wait while that dialogue is open.
-     */
-    private fun ProtectedAccess.leaveFreed() {
-        val swamp = rooms.roomOf(player)?.state as? Swamp ?: return
-        if (swamp.freed) rooms.leave(player)
+        if (leave && rooms.roomOf(player) === room) rooms.leave(player)
     }
 
     private suspend fun ProtectedAccess.kiss(npc: Npc) {
@@ -103,37 +112,27 @@ constructor(
     private suspend fun ProtectedAccess.transform(npc: Npc) {
         npc.anim(CHANGE_SEQ)
         delay(CHANGE_TICKS)
-        val form = random.pick(ROYAL_FORMS).asRSCM(RSCMType.NPC)
-        npc.transmog(checkNotNull(ServerCacheManager.getNpc(form)), Int.MAX_VALUE)
-    }
-
-    private suspend fun ProtectedAccess.decoy(npc: Npc) {
-        if (hostOf(npc) == null) return
-        var leave = false
-        startDialogue(npc) {
-            chatNpc(neutral, "Ribbit.")
-            leave = choice2("Keep looking", false, "Leave the swamp", true)
-        }
-        if (leave) rooms.leave(player)
+        val form = checkNotNull(ServerCacheManager.getNpc(random.pick(ROYAL_FORMS)))
+        npc.transmog(form, Int.MAX_VALUE)
     }
 
     companion object {
         const val INVITATION = "npc.macro_frog_crier"
         const val ROYAL = "npc.macro_frog_sulking"
         const val DECOY = "npc.macro_frog_noncombat"
+        const val PLAYER_FROG = "npc.macro_frog_generic"
         const val TOKEN = "obj.macro_frog_token"
-        const val LEAVE_TIMER = "timer.random_event_frog"
         const val EVENT = 1
         const val PLAYER_KISS_SEQ = "seq.human_frog_kiss"
         const val FROG_KISS_SEQ = "seq.giant_frog_kiss"
         const val CHANGE_SEQ = "seq.frog_change_into_human"
+        const val BECOME_FROG_SEQ = "seq.human_change_into_frog"
         val ROYAL_FORMS = listOf("npc.macro_frog_prin_he", "npc.macro_frog_prin_she")
-        private const val LEAVE_TICKS = 2
         private const val KISS_TICKS = 2
         private const val CHANGE_TICKS = 2
         private val DECOY_ROLES = 3..6
         private const val KISS = 1
         private const val PAT = 2
-        private const val LEAVE = 3
+        private const val NO_THANKS = 3
     }
 }

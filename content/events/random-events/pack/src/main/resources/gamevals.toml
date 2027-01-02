@@ -1,11 +1,7 @@
 [gamevals.enum]
-random_event_mime_emote_anims = 64733
-random_event_maze_rewards = 64746
-random_event_maze_chest = 65458
-random_event_prison_pete_rewards = 64748
-random_event_balloon_tiles = 65455
 random_event_room_tiles = 64730
 random_event_outfit_pieces = 64731
+random_event_mime_emote_anims = 64733
 random_event_drill_exercise_orders = 64734
 random_event_drill_exercise_anims = 64735
 random_event_drill_exercise_posts = 64736
@@ -17,13 +13,15 @@ random_event_quiz_models = 64753
 random_event_quiz_zooms = 64754
 random_event_pillory_lock_models = 64755
 random_event_pillory_key_models = 64756
+random_event_exam_cards = 64751
+random_event_exam_hints = 64752
 random_event_pillory_cages = 64744
-random_event_beekeeper_outfit = 64745
-random_event_room_gifts = 64747
-random_event_mystery_box = 64749
-
-[gamevals.timer]
-random_event_room = 64915
+random_event_maze_rewards = 64746
+random_event_balloon_tiles = 65455
+random_event_exam_pupils = 65456
 
 [gamevals.npc]
 random_event_evil_bob_awake = 50416
+
+[gamevals.timer]
+random_event_room = 64915

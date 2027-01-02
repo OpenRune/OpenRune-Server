@@ -7,10 +7,11 @@ import jakarta.inject.Inject
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
-import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.player.interact.LocUInteractions
+import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
+import org.rsmod.game.entity.Npc
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
@@ -41,6 +42,68 @@ class RoomEventBugsTest {
                 finishDialogue()
                 assertFalse(player.isDelayed)
             }
+        }
+
+    @Test
+    fun GameTestState.`four right exercises in a row pay one camo piece on a full inventory`() =
+        runBugTest { deps ->
+            start(deps.drill)
+            val room = checkNotNull(deps.visits.roomOf(player))
+            val mats =
+                DrillDemonRandomEvent.MATS.mapIndexed { index, mat ->
+                    placeRoomLoc(room, MAT_TILES[index], mat)
+                }
+            player.fillInv()
+            val filled = player.inv.objs.toList()
+
+            repeat(4) {
+                val mat = mats[deps.drill.wantedMat(player)]
+                player.placeAt(mat.coords)
+                advance(ticks = 1)
+                player.opLoc1(mat)
+                advanceUntil({ player.isDelayed })
+                advanceUntil({ player.ui.containsModal("interface.chat_left") })
+                finishDialogue()
+            }
+
+            assertFalse(deps.visits.inRoom(player))
+            assertEquals(START, player.coords)
+            assertEquals(filled, player.inv.objs.toList())
+            assertEquals(1, deps.ground(START, listOf("obj.drill_top")))
+            assertEquals(0, player.vars["varbit.macro_drilldemon_post_1"])
+        }
+
+    @Test
+    fun GameTestState.`five right coffins pay once on a full inventory and leave no coffin`() =
+        runBugTest { deps ->
+            start(deps.gravedigger)
+            val room = checkNotNull(deps.visits.roomOf(player))
+            val graves =
+                GravediggerRandomEvent.GRAVES.mapIndexed { index, grave ->
+                    placeRoomLoc(room, GRAVE_TILES[index], grave)
+                }
+            val leo = room.npcs.first { it.isType(GravediggerRandomEvent.LEO) }
+            graves.forEach { take(it) }
+            player.ifClose()
+            val homes = deps.gravedigger.homes(player)
+            for ((coffin, grave) in homes.withIndex()) {
+                val empty = emptied(graves[grave], GravediggerRandomEvent.EMPTY_GRAVES[grave])
+                bury(deps.locU, empty, GravediggerRandomEvent.COFFINS[coffin])
+            }
+            assertEquals(0, coffins())
+            player.fillInv()
+            val filled = player.inv.objs.toList()
+
+            player.withProtectedAccess { with(deps.gravedigger) { talk(leo) } }
+            finishDialogue()
+            advance(ticks = 2)
+
+            assertFalse(deps.visits.inRoom(player))
+            assertEquals(START, player.coords)
+            assertEquals(filled, player.inv.objs.toList())
+            val pieces = deps.ground(START, ZOMBIE_OUTFIT)
+            val emotes = EventOutfits.ZOMBIE_EMOTES.count { player.vars[it.varbit] == 1 }
+            assertTrue((pieces == 2 && emotes == 0) || (pieces == 0 && emotes == 1))
         }
 
     @Test
@@ -124,24 +187,6 @@ class RoomEventBugsTest {
     private fun npcType(symbol: String) =
         checkNotNull(ServerCacheManager.getNpc(symbol.asRSCM(RSCMType.NPC)))
 
-    private fun GameTestScope.finishDialogue() {
-        repeat(20) {
-            if (player.activeCoroutine == null) {
-                player.ifClose()
-                return
-            }
-            val component =
-                when {
-                    player.ui.containsModal("interface.chat_left") -> "component.chat_left:continue"
-                    player.ui.containsModal("interface.objectbox") ->
-                        "component.objectbox:universe"
-                    else -> return
-                }
-            player.resumeActiveCoroutine(ResumePauseButtonInput(component, -1))
-            advance(ticks = 1)
-        }
-    }
-
     private fun GameTestScope.coffins(): Int =
         GravediggerRandomEvent.COFFINS.sumOf { player.inv.count(it) }
 
@@ -161,8 +206,11 @@ class RoomEventBugsTest {
         player.ifClose()
     }
 
-    private fun GameTestScope.emptied(grave: BoundLocInfo): BoundLocInfo {
-        val empty = GravediggerRandomEvent.EMPTY_GRAVES[0].asRSCM(RSCMType.LOC)
+    private fun GameTestScope.emptied(
+        grave: BoundLocInfo,
+        into: String = GravediggerRandomEvent.EMPTY_GRAVES[0],
+    ): BoundLocInfo {
+        val empty = into.asRSCM(RSCMType.LOC)
         val type = checkNotNull(ServerCacheManager.getObject(empty))
         val spawned = findLocs(grave.coords).single { it.id == empty && it.coords == grave.coords }
         return BoundLocInfo(spawned, type)
@@ -205,10 +253,24 @@ class RoomEventBugsTest {
         val drill: DrillDemonRandomEvent,
         val gravedigger: GravediggerRandomEvent,
         val locU: LocUInteractions,
-    )
+        val objs: ObjRepository,
+    ) {
+        fun ground(tile: CoordGrid, symbols: List<String>): Int {
+            val ids = symbols.map { it.asRSCM(RSCMType.OBJ) }
+            return objs.findAll(tile).count { it.type in ids }
+        }
+    }
 
     private companion object {
         val START = CoordGrid(0, 50, 50, 20, 20)
+        val ZOMBIE_OUTFIT =
+            listOf(
+                "obj.macro_digger_shirt",
+                "obj.macro_digger_legs",
+                "obj.macro_digger_mask",
+                "obj.macro_digger_gloves",
+                "obj.macro_digger_boots",
+            )
         val MAT_TILES =
             listOf(
                 CoordGrid(3160, 4820, 0),

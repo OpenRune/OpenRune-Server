@@ -5,11 +5,17 @@ plugins {
 
 dependencies {
     implementation(projects.api.attr)
+    implementation(projects.api.dropTable)
+    implementation(projects.api.dropTablePlugin)
     implementation(projects.api.instances)
     implementation(projects.api.registry)
+    implementation(projects.content.drops)
     implementation(projects.content.events.shootingStars)
+    implementation(projects.content.interfaces.collectionLog)
     implementation(projects.content.quest)
     integrationImplementation(projects.api.attr)
+    integrationImplementation(projects.api.dropTable)
+    integrationImplementation(projects.api.dropTablePlugin)
     integrationImplementation(projects.api.instances)
     integrationImplementation(projects.api.combat.combatFormulas)
     integrationImplementation(projects.api.combat.combatManager)

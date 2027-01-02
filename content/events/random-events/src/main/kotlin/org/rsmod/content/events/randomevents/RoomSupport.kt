@@ -3,15 +3,12 @@ package org.rsmod.content.events.randomevents
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.InvScope
-import dev.openrune.types.enums.enum
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.random.GameRandom
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.game.entity.Player
-import org.rsmod.game.region.Region
 import org.rsmod.map.CoordGrid
 
 private const val ROOM_CHOICE_TITLE = "Select an Option"
@@ -63,13 +60,6 @@ fun Player.roomCarries(symbol: String): Boolean {
     }
 }
 
-/** Freeing a region leaves its ground items behind, for the next room that gets the same place. */
-internal fun ObjRepository.clearRegion(region: Region) {
-    for (zone in region.toZoneList()) {
-        findAll(zone).toList().forEach { del(it) }
-    }
-}
-
 fun Player.roomTotalLevel(): Int = ROOM_TOTAL_LEVEL_STATS.sumOf { statBase(it) }
 
 const val ROOM_MAX_TOTAL_LEVEL = 2277
@@ -107,23 +97,15 @@ class RoomSupport
 constructor(val rooms: EventRooms, val rewards: RandomEventRewards, val random: GameRandom) {
     fun <T> shuffled(list: Collection<T>): List<T> = list.sortedBy { random.of(ROOM_SHUFFLE_RANGE) }
 
-    fun numbered(name: String): List<Pair<Int, String>> =
-        enum<Int, String>(name)
-            .backing
-            .mapNotNull { (key, value) -> value?.let { key to it } }
-            .sortedBy { it.first }
-
-    fun gift(player: Player, table: String, dropTile: CoordGrid = player.coords) {
-        val item = rewards.pick(table)
-        val symbol = rewards.symbol(item)
-        val count = if (symbol == COINS) random.of(MIN_COINS, MAX_COINS) else 1
-        rewards.give(player, symbol, count, dropTile = dropTile)
+    fun gift(player: Player, dropTile: CoordGrid = player.coords) {
+        rewards.roll(player, RandomEventDropTables.GIFTS, dropTile = dropTile)
     }
+
+    /** The keys of a key to group enum, by their group. */
+    fun <K : Any> grouped(symbol: String): Map<Int, List<K>> =
+        requireEnum<K, Int>(symbol).entries.groupBy({ it.value }, { it.key })
 
     companion object {
         const val COINS = "obj.coins"
-        const val MIN_COINS = 20
-        const val MAX_COINS = 640
-        const val GIFTS = "random_event_room_gifts"
     }
 }

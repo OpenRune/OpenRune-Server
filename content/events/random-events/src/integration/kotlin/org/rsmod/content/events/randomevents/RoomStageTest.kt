@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.rsmod.api.player.hook.PlayerTeleportValidator
-import org.rsmod.api.player.input.ResumePauseButtonInput
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
@@ -29,7 +28,7 @@ class RoomStageTest {
         runStageTest { deps ->
             start(deps.mime)
             val room = checkNotNull(deps.visits.roomOf(player))
-            val stage = checkNotNull(deps.visits.tile(room, MimeRandomEvent.STAGE))
+            val stage = deps.visits.tile(room, MimeRandomEvent.STAGE)
             assertEquals(stage, player.coords)
             assertEquals(deps.visits.tile(room, EventVisits.HOST), room.npcs.single().coords)
             assertModalOpen("interface.chat_left")
@@ -38,7 +37,7 @@ class RoomStageTest {
             advance(ticks = 3)
             assertEquals(stage, player.coords)
             advanceUntil({ player.ui.containsModal("interface.chat_left") }, timeoutTicks = 10)
-            continueDialogue()
+            finishDialogue()
 
             advanceUntil({ deps.mime.askedEmote(player) != 0 }, timeoutTicks = 50)
             advance(ticks = 40)
@@ -66,8 +65,9 @@ class RoomStageTest {
     @Test
     fun GameTestState.`prison balloons wander and a popped one comes back`() =
         runStageTest { deps ->
+            placePrisonDoors()
             start(deps.pete)
-            continueDialogue()
+            finishDialogue()
             val room = checkNotNull(deps.rooms.room(player))
             val balloons = room.npcs.drop(1)
             assertEquals(12, balloons.size)
@@ -86,6 +86,7 @@ class RoomStageTest {
                 )
             player.opLoc1(BoundLocInfo(info, checkNotNull(ServerCacheManager.getObject(info.id))))
             advanceUntil({ deps.pete.wantedAnimal(player) != 0 }, timeoutTicks = 30)
+            finishDialogue()
             player.ifClose()
             player.withProtectedAccess { with(deps.pete) { pop(balloon) } }
             val pop = PrisonPeteRandomEvent.POP_ANIM.asRSCM(RSCMType.SEQ)
@@ -99,33 +100,33 @@ class RoomStageTest {
             assertTrue(balloon.wanderRange > 0)
         }
 
+    @Test
+    fun GameTestState.`the class sits at its desks on the blocked tiles of the map`() =
+        runStageTest { deps ->
+            start(deps.exam)
+            val room = checkNotNull(deps.rooms.room(player))
+            val seats = room.npcs.associate { it.type.gameval to deps.rooms.static(room, it.coords) }
+            assertEquals(
+                mapOf(
+                    "npc.pattern_teacher" to CoordGrid(1884, 5020),
+                    "npc.pattern_goblin1_desk" to CoordGrid(1883, 5029),
+                    "npc.pattern_goblin2_desk" to CoordGrid(1883, 5026),
+                    "npc.pattern_giant_desk" to CoordGrid(1885, 5029),
+                    "npc.pattern_zombie_desk" to CoordGrid(1885, 5026),
+                    "npc.pattern_mummy_desk" to CoordGrid(1887, 5026),
+                    "npc.pattern_imp_dunce" to CoordGrid(1890, 5018),
+                ),
+                seats,
+            )
+            assertTrue(room.npcs.all { it.wanderRange == 0 && it.isFacingLocked })
+        }
+
     private fun GameTestScope.start(event: RandomEvent) {
         val type = checkNotNull(ServerCacheManager.getNpc(event.npc.asRSCM(RSCMType.NPC)))
         val npc = spawnNpc(player.coords.translate(1, 0), type)
         player.withProtectedAccess { with(event) { interact(npc) } }
-        answer()
-        answer()
+        repeat(3) { answerDialogue() }
         advance(ticks = 3)
-    }
-
-    private fun GameTestScope.answer(): Boolean {
-        val button =
-            when {
-                player.ui.containsModal("interface.chatmenu") -> "component.chatmenu:options"
-                player.ui.containsModal("interface.chat_left") -> "component.chat_left:continue"
-                player.ui.containsModal("interface.chat_right") -> "component.chat_right:continue"
-                else -> return false
-            }
-        val sub = if (button == "component.chatmenu:options") 1 else -1
-        player.resumeActiveCoroutine(ResumePauseButtonInput(button, sub))
-        return true
-    }
-
-    private fun GameTestScope.continueDialogue() {
-        repeat(20) {
-            if (!answer()) return
-            advance(ticks = 1)
-        }
     }
 
     private fun GameTestState.runStageTest(body: GameTestScope.(Deps) -> Unit) =
@@ -137,9 +138,10 @@ class RoomStageTest {
             EventVisits::class,
             MimeRandomEvent::class,
             PrisonPeteRandomEvent::class,
+            SurpriseExamRandomEvent::class,
         ) { deps ->
             player.placeAt(START)
-            val squares = listOf(START.translate(-32, -32), MIME_SQUARE, PRISON_SQUARE)
+            val squares = listOf(START.translate(-32, -32), MIME_SQUARE, PRISON_SQUARE, EXAM_SQUARE)
             for (square in squares) {
                 for (x in 0 until 64 step 8) {
                     for (z in 0 until 64 step 8) {
@@ -162,6 +164,7 @@ class RoomStageTest {
         val visits: EventVisits,
         val mime: MimeRandomEvent,
         val pete: PrisonPeteRandomEvent,
+        val exam: SurpriseExamRandomEvent,
         val locs: LocRepository,
         val collision: CollisionFlagMap,
     )
@@ -176,11 +179,16 @@ class RoomStageTest {
         val START = CoordGrid(0, 50, 50, 20, 20)
         val MIME_SQUARE = CoordGrid(1984, 4736)
         val PRISON_SQUARE = CoordGrid(2048, 4416)
+        val EXAM_SQUARE = CoordGrid(1856, 4992)
         val LEVER_TILE = CoordGrid(2094, 4464)
 
-        /** The stage, which the real map blocks and the test map leaves open. */
+        /** The stage and the desks, which the real map blocks and the test map leaves open. */
         val BLOCKED_TILES =
-            box(2003..2016, 4761..4766)
+            box(2003..2016, 4761..4766) +
+                box(1884..1888, 5020..5024) +
+                box(1883..1888, 5026..5027) +
+                box(1883..1888, 5029..5030) +
+                CoordGrid(1890, 5018)
 
         fun box(xs: IntRange, zs: IntRange): List<CoordGrid> =
             xs.flatMap { x -> zs.map { z -> CoordGrid(x, z) } }

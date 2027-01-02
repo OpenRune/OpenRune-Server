@@ -10,7 +10,6 @@ import org.rsmod.api.instances.InstanceAttributes
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.ui.ifClose
 import org.rsmod.api.repo.npc.NpcRepository
-import org.rsmod.api.repo.obj.ObjRepository
 import org.rsmod.api.repo.region.RegionRepository
 import org.rsmod.api.repo.region.RegionTemplate
 import org.rsmod.api.script.onPlayerLogout
@@ -44,8 +43,9 @@ constructor(
     private val npcRepo: NpcRepository,
     private val collision: CollisionFlagMap,
     private val mapClock: MapClock,
-    private val objRepo: ObjRepository,
     private val eventBus: EventBus,
+    private val scenes: EventScenes,
+    private val belongings: EventBelongings,
 ) {
     class Room(
         val kind: String,
@@ -57,6 +57,7 @@ constructor(
         val startCycle: Int,
     ) {
         var state: Any? = null
+        internal var showing: EventScenes.Showing? = null
         var onExit: ((Player) -> Unit)? = null
         var onTick: ((Player) -> Unit)? = null
 
@@ -83,6 +84,7 @@ constructor(
         arrival: CoordGrid,
         timeLimitTicks: Int,
     ): Room? {
+        leave(player)
         val region =
             if (squareX < 0) {
                 null
@@ -101,10 +103,11 @@ constructor(
                 deadline = mapClock.cycle + timeLimitTicks,
                 startCycle = mapClock.cycle,
             )
-        rooms.put(player, room)?.let(::release)
+        rooms[player] = room
         player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = room.origin.packed
         PathingEntityCommon.telejump(player, collision, nearestOpen(local(room, arrival)))
         player.softTimer(ROOM_TIMER, CHECK_TICKS)
+        room.showing = scenes.enterRoom(player, kind)
         return room
     }
 
@@ -114,10 +117,10 @@ constructor(
      */
     fun leave(player: Player): Boolean {
         val room = rooms.remove(player) ?: return false
-        room.onExit?.invoke(player)
-        release(room)
+        close(player, room)
         player.attr.remove(InstanceAttributes.LOGIN_EXIT_COORD)
         PathingEntityCommon.telejump(player, collision, room.origin)
+        room.showing?.let { scenes.leave(player, it) }
         room.reward?.invoke(player, room.origin)
         return true
     }
@@ -191,19 +194,22 @@ constructor(
      */
     internal fun logout(player: Player) {
         val room = rooms.remove(player) ?: return
-        room.onExit?.invoke(player)
-        release(room)
+        close(player, room)
+        room.showing?.let { scenes.end(player, it) }
         player.attr[InstanceAttributes.LOGIN_EXIT_COORD] = room.origin.packed
         room.reward?.invoke(player, room.origin)
     }
 
-    private fun release(room: Room) {
+    private fun close(player: Player, room: Room) {
+        player.clearSoftTimer(ROOM_TIMER)
+        room.onExit?.invoke(player)
+        belongings.removeEventItems(player)
         for (npc in room.npcs) {
             if (npc.isSlotAssigned) npcRepo.del(npc, Int.MAX_VALUE)
         }
         room.npcs.clear()
         room.region?.let {
-            objRepo.clearRegion(it)
+            belongings.clearGround(player, it, room.origin)
             regionRepo.unprotect(it)
         }
     }

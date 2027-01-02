@@ -128,7 +128,35 @@ class RoomPuzzleEventsTest {
         }
 
     @Test
-    fun GameTestState.`prison pete rewards three right balloons in a row once`() =
+    fun GameTestState.`a chest prize that fell in the maze is on the old tile after the maze`() =
+        runPuzzleTest { deps ->
+            val squareX = MazeRandomEvent.SQUARE_X
+            val squareZ = MazeRandomEvent.SQUARE_Z
+            val arrival = MAZE_SQUARE.translate(20, 20)
+            val room =
+                checkNotNull(
+                    deps.rooms.enter(player, MazeRandomEvent.KIND, squareX, squareZ, arrival, 500),
+                )
+            deps.maze.showRewardLeft(player, room)
+            player.fillInv()
+            val filled = player.inv.objs.toList()
+            val chest = spawnLoc(deps, player.coords.translateX(1), MazeRandomEvent.CHEST)
+            player.opLoc1(chest)
+            advance(ticks = 4)
+            val prize = deps.objs.findAll(player.coords).single()
+            player.ifClose()
+
+            assertTrue(deps.rooms.leave(player))
+
+            assertEquals(START, player.coords)
+            assertEquals(filled, player.inv.objs.toList())
+            val kept = deps.objs.findAll(START).single()
+            assertEquals(prize.type to prize.count, kept.type to kept.count)
+            assertEquals(0, deps.objs.findAll(prize.coords).count())
+        }
+
+    @Test
+    fun GameTestState.`prison pete rewards three right keys in a row once, past the portals`() =
         runPuzzleTest { deps ->
             val room = enterPrison(deps)
             val balloons = room.npcs.drop(1)
@@ -142,16 +170,50 @@ class RoomPuzzleEventsTest {
             assertEquals(0, rewardCount())
 
             pullAndPop(deps, balloons, correct = true)
+            assertEquals(1, doorsOpen(deps, room))
             pullAndPop(deps, balloons, correct = false)
-            repeat(2) { pullAndPop(deps, balloons, correct = true) }
+            assertEquals(0, doorsOpen(deps, room))
+            repeat(3) { pullAndPop(deps, balloons, correct = true) }
+
+            assertEquals(3, doorsOpen(deps, room))
+            assertEquals(0, rewardCount())
             assertTrue(deps.rooms.inRoom(player, PrisonPeteRandomEvent.KIND))
 
-            pullAndPop(deps, balloons, correct = true)
+            player.ifClose()
+            player.placeAt(deps.rooms.local(room, CoordGrid(2102, 4466)))
+            advance(ticks = 10)
 
             assertFalse(deps.rooms.inRoom(player, PrisonPeteRandomEvent.KIND))
             assertEquals(START, player.coords)
             assertEquals(0, player.vars["varbit.prisonpete_multinpcs"])
+            assertEquals(0, player.inv.count(PrisonPeteRandomEvent.KEY))
             assertTrue(rewardCount() > 0)
+        }
+
+    @Test
+    fun GameTestState.`a prison key needs a free slot, blocks the next balloon and stays behind`() =
+        runPuzzleTest { deps ->
+            val room = enterPrison(deps)
+            val balloons = room.npcs.drop(1)
+            pullLever(deps)
+            player.fillInv()
+            click(deps, balloons[0])
+            assertEquals(0, player.inv.count(PrisonPeteRandomEvent.KEY))
+            assertFalse(balloons[0].hidden)
+
+            player.inv[0] = null
+            click(deps, balloons[0])
+            click(deps, balloons[1])
+            assertEquals(1, player.inv.count(PrisonPeteRandomEvent.KEY))
+            assertFalse(balloons[1].hidden)
+
+            player.inv[0] = null
+            click(deps, balloons[1])
+            assertEquals(1, player.inv.count(PrisonPeteRandomEvent.KEY))
+
+            assertTrue(deps.rooms.leave(player))
+            assertEquals(0, player.inv.count(PrisonPeteRandomEvent.KEY))
+            assertEquals(27, player.inv.filterNotNull().size)
         }
 
     @Test
@@ -163,6 +225,7 @@ class RoomPuzzleEventsTest {
             val arrival = player.coords
             val portal = spawnLoc(deps, arrival.translateX(1), "loc.macro_evil_bob_portal")
             settle()
+            player.setBaseLevel("stat.magic", 1)
 
             player.opLoc1(portal)
             advance(ticks = 3)
@@ -183,7 +246,12 @@ class RoomPuzzleEventsTest {
 
             assertFalse(deps.rooms.inRoom(player, EvilBobRandomEvent.KIND))
             assertEquals(START, player.coords)
-            assertTrue(rewardCount() > 0)
+            assertEquals(0, rewardCount())
+            assertEquals(650, player.statMap.getXP("stat.fishing"))
+
+            player.opLoc1(portal)
+            advance(ticks = 5)
+            assertEquals(650, player.statMap.getXP("stat.fishing"))
         }
 
     @Test
@@ -253,7 +321,7 @@ class RoomPuzzleEventsTest {
                 )
             }
             assertTrue(room.npcs.any { it.isType(EvilBobRandomEvent.SLEEPING_BOB) })
-            assertServantSpeaks()
+            assertModalOpen("interface.chat_left")
             settle()
 
             player.placeAt(servant.coords.translateX(1))
@@ -289,12 +357,15 @@ class RoomPuzzleEventsTest {
 
         assertFalse(deps.visits.inRoom(player))
         assertEquals(START, player.coords)
-        assertTrue(OUTFIT.sumOf { player.inv.count(it) } in 1..2)
+        val pieces = OUTFIT.sumOf { player.inv.count(it) }
+        val emotes = EventOutfits.MIME_EMOTES.count { player.vars[it.varbit] == 1 }
+        assertTrue((pieces in 1..2 && emotes == 0) || (pieces == 0 && emotes == 1))
     }
 
     private fun GameTestScope.castNet(deps: Deps) {
         val room = checkNotNull(deps.rooms.room(player))
         val spot = deps.rooms.local(room, FISHING_SPOT_TILE)
+        player.ifClose()
         player.withProtectedAccess { with(deps.bob) { fish(spot) } }
     }
 
@@ -324,28 +395,50 @@ class RoomPuzzleEventsTest {
     }
 
     private fun GameTestScope.enterPrison(deps: Deps): EventRooms.Room {
+        placePrisonDoors()
         summon(deps, "prison_pete", PrisonPeteRandomEvent.INVITATION)
         return checkNotNull(deps.rooms.room(player))
     }
 
-    private fun GameTestScope.pullAndPop(deps: Deps, balloons: List<Npc>, correct: Boolean) {
+    private fun doorsOpen(deps: Deps, room: EventRooms.Room): Int =
+        PrisonPeteRandomEvent.DOOR_TILES.count { tile ->
+            deps.locs.findExact(deps.rooms.local(room, tile), LocShape.CentrepieceStraight) == null
+        }
+
+    private fun GameTestScope.pullLever(deps: Deps) {
         val room = checkNotNull(deps.rooms.room(player))
         val lever =
             spawnLoc(deps, deps.rooms.local(room, LEVER_TILE), PrisonPeteRandomEvent.LEVER)
         player.opLoc1(lever)
         advanceUntil({ deps.pete.wantedAnimal(player) != 0 }, timeoutTicks = 50)
-        assertModalOpen(PrisonPeteRandomEvent.INTERFACE)
+        finishDialogue()
         player.ifClose()
+    }
+
+    private fun GameTestScope.pullAndPop(deps: Deps, balloons: List<Npc>, correct: Boolean) {
+        pullLever(deps)
         val wanted = deps.pete.wantedAnimal(player)
         val order = player.vars["varbit.prisonpete_multinpcs"]
-        val balloon = balloons.first { (deps.pete.animalOf(it, order) == wanted) == correct }
+        val balloon =
+            balloons.first {
+                !it.hidden && (deps.pete.animalOf(it, order) == wanted) == correct
+            }
         pop(deps, balloon)
+        assertEquals(1, player.inv.count(PrisonPeteRandomEvent.KEY))
+        player.withProtectedAccess { with(deps.pete) { returnKey() } }
+        advanceUntil({ player.inv.count(PrisonPeteRandomEvent.KEY) == 0 }, timeoutTicks = 50)
+        settle()
     }
 
     private fun GameTestScope.pop(deps: Deps, balloon: Npc) {
-        player.opNpc1(balloon)
-        advanceUntil({ player.ui.modals.isNotEmpty() }, timeoutTicks = 50)
+        click(deps, balloon)
         settle()
+    }
+
+    private fun GameTestScope.click(deps: Deps, balloon: Npc) {
+        player.ifClose()
+        player.withProtectedAccess { with(deps.pete) { pop(balloon) } }
+        advance(ticks = 2)
     }
 
     private fun GameTestScope.summon(deps: Deps, key: String, type: String) {
@@ -372,20 +465,8 @@ class RoomPuzzleEventsTest {
         }
     }
 
-    /** Answers every open dialogue box, taking the first option of a choice. */
     private fun GameTestScope.skipDialogue() {
-        repeat(20) {
-            val button =
-                when {
-                    player.ui.containsModal("interface.chatmenu") -> "component.chatmenu:options"
-                    player.ui.containsModal("interface.chat_left") -> "component.chat_left:continue"
-                    player.ui.containsModal("interface.chat_right") -> "component.chat_right:continue"
-                    else -> return
-                }
-            val sub = if (button == "component.chatmenu:options") 1 else -1
-            val coroutine = player.activeCoroutine?.takeIf { it.isSuspended } ?: return
-            coroutine.resumeWith(ResumePauseButtonInput(button, sub))
-        }
+        repeat(20) { if (!answerDialogue()) return }
     }
 
     private fun GameTestScope.rewardCount(): Int = player.inv.objs.count { it != null }
@@ -447,8 +528,14 @@ class RoomPuzzleEventsTest {
         val GATE_TILE = START.translateZ(1)
         val FISHING_SPOT_TILE = CoordGrid(2510, 4777)
         val LEVER_TILE = CoordGrid(2094, 4464)
+        val MAZE_SQUARE = CoordGrid(2880, 4544)
         val ROOM_SQUARES =
-            listOf(CoordGrid(2048, 4416), CoordGrid(2496, 4736), CoordGrid(1984, 4736))
+            listOf(
+                CoordGrid(2048, 4416),
+                CoordGrid(2496, 4736),
+                CoordGrid(1984, 4736),
+                MAZE_SQUARE,
+            )
         val OUTFIT =
             listOf(
                 "obj.macro_mime_mask",
