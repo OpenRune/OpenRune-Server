@@ -42,16 +42,22 @@ public object PathingEntityCommon {
     internal const val INTERNAL_NPC_LIMIT = 65535
 
     public fun telejump(entity: PathingEntity, collision: CollisionFlagMap, dest: CoordGrid) {
-        telemove(entity, collision, dest)
-        entity.pendingTelejump = true
-        entity.moveSpeed = MoveSpeed.Stationary
+        telejumpInternal(entity, collision, dest)
+        entity.teleportCount++
     }
 
     public fun teleport(entity: PathingEntity, collision: CollisionFlagMap, dest: CoordGrid) {
         telemove(entity, collision, dest)
         entity.pendingTeleport = true
+        entity.teleportCount++
         entity.moveSpeed = MoveSpeed.Walk
         entity.lastMovement = entity.currentMapClock
+    }
+
+    private fun telejumpInternal(entity: PathingEntity, collision: CollisionFlagMap, dest: CoordGrid) {
+        telemove(entity, collision, dest)
+        entity.pendingTelejump = true
+        entity.moveSpeed = MoveSpeed.Stationary
     }
 
     private fun telemove(entity: PathingEntity, collision: CollisionFlagMap, dest: CoordGrid) {
@@ -87,7 +93,7 @@ public object PathingEntityCommon {
         dir: Int,
         collision: CollisionFlagMap,
     ) {
-        telejump(entity, collision, end)
+        telejumpInternal(entity, collision, end)
         val delta1 = Translation.between(start, end)
         val delta2 = Translation.between(end, entity.coords)
         val exactMove =

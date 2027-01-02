@@ -114,6 +114,7 @@ public sealed class PathingEntity {
     public var lastProcessedCoord: CoordGrid = CoordGrid.NULL
     public var pendingTeleport: Boolean = false
     public var pendingTelejump: Boolean = false
+    public var teleportCount: Int = 0
     public var pendingStepCount: Int = 0
 
     public var pendingExactMove: EntityExactMove? = null

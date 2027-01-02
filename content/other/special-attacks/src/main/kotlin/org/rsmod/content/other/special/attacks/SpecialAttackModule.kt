@@ -3,6 +3,7 @@ package org.rsmod.content.other.special.attacks
 import org.rsmod.api.specials.SpecialAttackMap
 import org.rsmod.content.other.special.attacks.boost.StatBoostSpecialAttacks
 import org.rsmod.content.other.special.attacks.magic.PoweredStaffSpecialAttacks
+import org.rsmod.content.other.special.attacks.melee.AncientGodswordSpecialAttack
 import org.rsmod.content.other.special.attacks.melee.DragonLongswordSpecialAttack
 import org.rsmod.content.other.special.attacks.melee.HalberdSpecialAttack
 import org.rsmod.content.other.special.attacks.ranged.DarkBowSpecialAttack
@@ -16,6 +17,7 @@ class SpecialAttackModule : PluginModule() {
         addSetBinding<SpecialAttackMap>(ZaryteCrossbowSpecialAttack::class.java)
         addSetBinding<SpecialAttackMap>(DragonLongswordSpecialAttack::class.java)
         addSetBinding<SpecialAttackMap>(HalberdSpecialAttack::class.java)
+        addSetBinding<SpecialAttackMap>(AncientGodswordSpecialAttack::class.java)
         addSetBinding<SpecialAttackMap>(PoweredStaffSpecialAttacks::class.java)
     }
 }
