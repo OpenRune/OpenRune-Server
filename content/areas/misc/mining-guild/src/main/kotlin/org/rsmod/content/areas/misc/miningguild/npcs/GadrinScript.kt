@@ -3,11 +3,15 @@ package org.rsmod.content.areas.misc.miningguild.npcs
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import jakarta.inject.Inject
 import org.rsmod.api.invtx.add
 import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.midiJingle
+import org.rsmod.api.player.midiSong
+import org.rsmod.api.player.music.MusicPlayer
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.stat.baseMiningLvl
 import org.rsmod.api.player.stat.statBase
@@ -16,7 +20,7 @@ import org.rsmod.game.entity.Npc
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
 
-class GadrinScript : PluginScript() {
+class GadrinScript @Inject constructor(private val musicPlayer: MusicPlayer) : PluginScript() {
     override fun ScriptContext.startup() {
         onOpNpc1("npc.mguild_capeseller") { talk(it.npc) }
     }
@@ -127,7 +131,14 @@ class GadrinScript : PluginScript() {
                 add(inventory, "obj.skillcape_mining_hood".asRSCM(RSCMType.OBJ), 1)
             }
         if (result.success) {
-            chatNpc(happy, "Thanks very much, master miner.")
+            player.midiSong("midi.silence")
+            player.midiJingle("jingle.skillcape_jingle", lengthMillis = 11_100)
+            try {
+                chatNpc(happy, "Thanks very much, master miner.")
+            } finally {
+                // UNVERIFIED: when the music comes back.
+                musicPlayer.resume(player)
+            }
         }
     }
 
