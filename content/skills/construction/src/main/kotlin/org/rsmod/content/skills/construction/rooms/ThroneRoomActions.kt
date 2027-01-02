@@ -196,8 +196,13 @@ constructor(
         if (pohInstance.sessionOf(player) !== session) return
         telejump(player.coords.translateLevel(-1))
         delay(LANDING_TICKS)
-        anim("seq.human_fall_from_sky")
-        soundArea(worldRepo, player.coords, "synth.poh_pitfall_land_half")
+        if (floors.isInPool(player)) {
+            anim("seq.human_fall_from_sky_water")
+            spotanim("spotanim.dirtywatersplash", delay = 20)
+        } else {
+            anim("seq.human_fall_from_sky")
+            soundArea(worldRepo, player.coords, "synth.poh_pitfall_land_half")
+        }
         val floorSound = floors.oublietteFloor(player)?.let { LANDING_SOUNDS[it.modelObj.id] }
         soundArea(worldRepo, player.coords, floorSound ?: "synth.poh_pitfall_land_floor")
     }

@@ -143,6 +143,9 @@ constructor(
         return FurnitureRow.getRow(built)
     }
 
+    fun isInPool(player: Player): Boolean =
+        oublietteFloor(player)?.modelObjGameval == "obj.poh_oubliette_pool"
+
     fun tileUnder(floor: ThroneFloor, player: Player): LocInfo? =
         floor.tiles.firstOrNull { it.coords == player.coords }
 

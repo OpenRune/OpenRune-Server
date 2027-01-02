@@ -64,7 +64,7 @@ constructor(
     private suspend fun ProtectedAccess.pickLock(door: ConstructionCageDoorRow, loc: BoundLocInfo) {
         player.spam("You attempt to pick the lock...")
         anim(
-            if (standsInPool()) "seq.human_picklock_cagedoor_inwater"
+            if (throneFloors.isInPool(player)) "seq.human_picklock_cagedoor_inwater"
             else "seq.human_picklock_cagedoor"
         )
         delay(ATTEMPT_TICKS)
@@ -92,7 +92,7 @@ constructor(
         }
         player.spam("You attempt to force the lock...")
         anim(
-            if (standsInPool()) "seq.human_forcelock_cagedoor_inwater"
+            if (throneFloors.isInPool(player)) "seq.human_forcelock_cagedoor_inwater"
             else "seq.human_forcelock_cagedoor"
         )
         delay(ATTEMPT_TICKS)
@@ -109,9 +109,6 @@ constructor(
         statAdvance("stat.strength", lock.experience.toDouble())
         stepOut(door, loc)
     }
-
-    private fun ProtectedAccess.standsInPool(): Boolean =
-        throneFloors.oublietteFloor(player)?.modelObjGameval == "obj.poh_oubliette_pool"
 
     private suspend fun ProtectedAccess.stepOut(door: ConstructionCageDoorRow, loc: BoundLocInfo) {
         val closed = LocInfo(loc.layer, loc.coords, loc.entity)
