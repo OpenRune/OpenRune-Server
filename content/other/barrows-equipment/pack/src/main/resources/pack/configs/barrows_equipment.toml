@@ -1,0 +1,209 @@
+[[varp]]
+isServerOnly = true
+id = "varp.barrows_last_wear"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.barrows_ahrim_wear"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.barrows_dharok_wear"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.barrows_guthan_wear"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.barrows_karil_wear"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.barrows_torag_wear"
+scope = "Perm"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.barrows_verac_wear"
+scope = "Perm"
+transmit = "Never"
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_ahrim_head_wear"
+varp = "varp.barrows_ahrim_wear"
+startBit = 0
+endBit = 7
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_ahrim_weapon_wear"
+varp = "varp.barrows_ahrim_wear"
+startBit = 8
+endBit = 15
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_ahrim_body_wear"
+varp = "varp.barrows_ahrim_wear"
+startBit = 16
+endBit = 23
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_ahrim_legs_wear"
+varp = "varp.barrows_ahrim_wear"
+startBit = 24
+endBit = 31
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_dharok_head_wear"
+varp = "varp.barrows_dharok_wear"
+startBit = 0
+endBit = 7
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_dharok_weapon_wear"
+varp = "varp.barrows_dharok_wear"
+startBit = 8
+endBit = 15
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_dharok_body_wear"
+varp = "varp.barrows_dharok_wear"
+startBit = 16
+endBit = 23
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_dharok_legs_wear"
+varp = "varp.barrows_dharok_wear"
+startBit = 24
+endBit = 31
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_guthan_head_wear"
+varp = "varp.barrows_guthan_wear"
+startBit = 0
+endBit = 7
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_guthan_weapon_wear"
+varp = "varp.barrows_guthan_wear"
+startBit = 8
+endBit = 15
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_guthan_body_wear"
+varp = "varp.barrows_guthan_wear"
+startBit = 16
+endBit = 23
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_guthan_legs_wear"
+varp = "varp.barrows_guthan_wear"
+startBit = 24
+endBit = 31
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_karil_head_wear"
+varp = "varp.barrows_karil_wear"
+startBit = 0
+endBit = 7
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_karil_weapon_wear"
+varp = "varp.barrows_karil_wear"
+startBit = 8
+endBit = 15
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_karil_body_wear"
+varp = "varp.barrows_karil_wear"
+startBit = 16
+endBit = 23
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_karil_legs_wear"
+varp = "varp.barrows_karil_wear"
+startBit = 24
+endBit = 31
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_torag_head_wear"
+varp = "varp.barrows_torag_wear"
+startBit = 0
+endBit = 7
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_torag_weapon_wear"
+varp = "varp.barrows_torag_wear"
+startBit = 8
+endBit = 15
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_torag_body_wear"
+varp = "varp.barrows_torag_wear"
+startBit = 16
+endBit = 23
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_torag_legs_wear"
+varp = "varp.barrows_torag_wear"
+startBit = 24
+endBit = 31
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_verac_head_wear"
+varp = "varp.barrows_verac_wear"
+startBit = 0
+endBit = 7
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_verac_weapon_wear"
+varp = "varp.barrows_verac_wear"
+startBit = 8
+endBit = 15
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_verac_body_wear"
+varp = "varp.barrows_verac_wear"
+startBit = 16
+endBit = 23
+
+[[varbit]]
+isServerOnly = true
+id = "varbit.barrows_verac_legs_wear"
+varp = "varp.barrows_verac_wear"
+startBit = 24
+endBit = 31
