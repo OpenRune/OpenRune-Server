@@ -816,8 +816,8 @@ Runtime (`applyHit`), for each resolved player:
 1. Damage is rolled now.
 2. If rolled damage > 0 (with `onAccuracy`: if the accuracy roll passed) and `spotanim` is set, the
    spotanim and `spotanimSound` are sent now with client delay `spotanimDelay ?: 0`.
-3. `hazard`: `queueHit(npc, delay, ...)` and stop. Penetration, `missSpotanim`, `onHit` and
-   `lifesteal` are all ignored for hazard hits.
+3. `hazard`: `queueHit(npc, delay, ...)`, without retaliation, defend anim or penetration. The miss
+   spotanim, `onHit` and `lifesteal` work as in step 4.
 4. Otherwise `finishNpcHit(npc, delay, type, damage, modifier, penetration)` applies prayer,
    retaliation and the defend anim as a normal npc hit; the miss spotanim is sent if rolled damage
    is 0 (with `onAccuracy`: if the accuracy roll failed); `onHit`/`lifesteal` run on the tick the hit lands (skipped if the boss has died).

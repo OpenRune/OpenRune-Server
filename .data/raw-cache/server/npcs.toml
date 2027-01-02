@@ -2942,7 +2942,14 @@ respawnRate = 25
 [[npc]]
 id = "npc.grimy_lizard"
 inherit = "npc.grimy_lizard"
+huntMode = "hunt.cowardly"
+respawnRate = 25
+wanderRange = 10
+maxRange = 12
 [npc.params]
+"param.attack_anim"="seq.grimy_lizard_melee"
+"param.death_anim"="seq.grimy_lizard_death"
+"param.npc_attack_type"="category.attacktype_crush"
 "param.killcount_varp"="varp.kc_grimy_lizard"
 "param.killcount_notify"=false
 
@@ -3349,6 +3356,11 @@ respawnRate = 30
 "param.defend_anim"="seq.olaf2_brine_rat_defend"
 "param.death_anim"="seq.olaf2_brine_rat_death"
 "param.npc_attack_type"="category.attacktype_stab"
+
+[[npc]]
+id = "npc.pmoon_little_frog"
+inherit = "npc.pmoon_little_frog"
+wanderRange = 0
 
 [[npc]]
 id = "npc.pmoon_sulphur_nagua"
@@ -4376,6 +4388,7 @@ respawnRate = 15
 "param.attack_anim"="seq.kursk_attack"
 "param.death_anim"="seq.kursk_death"
 "param.defend_anim"="seq.kursk_parry"
+"param.leafy"=1
 
 [[npc]]
 id = "npc.slayer_kursk_2"
@@ -4387,6 +4400,7 @@ respawnRate = 15
 "param.attack_anim"="seq.kursk_attack"
 "param.death_anim"="seq.kursk_death"
 "param.defend_anim"="seq.kursk_parry"
+"param.leafy"=1
 
 [[npc]]
 id = "npc.slayer_lava_strykewyrm"
@@ -4664,6 +4678,7 @@ respawnRate = 15
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=2
+"param.leafy"=1
 
 [[npc]]
 id = "npc.slayer_turoth_child"
@@ -4677,6 +4692,7 @@ respawnRate = 15
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=2
+"param.leafy"=1
 
 [[npc]]
 id = "npc.slayer_turoth_dad"
@@ -4690,6 +4706,7 @@ respawnRate = 15
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=2
+"param.leafy"=1
 
 [[npc]]
 id = "npc.slayer_turoth_mum"
@@ -4703,6 +4720,7 @@ respawnRate = 15
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=2
+"param.leafy"=1
 
 [[npc]]
 id = "npc.smoke_devil"
@@ -5083,6 +5101,13 @@ inherit = "npc.superior_kurask"
 "param.defend_anim"="seq.harmless_island_jungle_horror_block"
 "param.death_anim"="seq.harmless_island_jungle_horror_death"
 "param.deathanim_delay"=2
+"param.leafy"=1
+
+[[npc]]
+id = "npc.league_superior_kurask"
+inherit = "npc.league_superior_kurask"
+[npc.params]
+"param.leafy"=1
 
 [[npc]]
 id = "npc.superior_lava_strykewyrm"
@@ -5168,6 +5193,13 @@ inherit = "npc.superior_turoth"
 "param.death_anim"="seq.turoth_death"
 "param.npc_attack_type"="category.attacktype_stab"
 "param.deathanim_delay"=2
+"param.leafy"=1
+
+[[npc]]
+id = "npc.league_superior_turoth"
+inherit = "npc.league_superior_turoth"
+[npc.params]
+"param.leafy"=1
 
 [[npc]]
 id = "npc.superior_warped_terrorbird"
@@ -5261,7 +5293,12 @@ inherit = "npc.varlamore_cockatrice_moon01"
 [[npc]]
 id = "npc.varlamore_wyrm_dark01"
 inherit = "npc.varlamore_wyrm_dark01"
+respawnRate = 15
+wanderRange = 10
+maxRange = 12
 [npc.params]
+"param.defend_sound"="synth.wyrm_hit"
+"param.death_sound"="synth.wyrm_death"
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_wyrmling"
@@ -5274,6 +5311,8 @@ inherit = "npc.varlamore_wyrm_dark01"
 id = "npc.varlamore_wyrm_light01"
 inherit = "npc.varlamore_wyrm_light01"
 [npc.params]
+"param.defend_sound"="synth.wyrm_hit"
+"param.death_sound"="synth.wyrm_death"
 "param.elemental_weakness_type"=2
 "param.elemental_weakness_percent"=50
 "param.killcount_varp"="varp.kc_wyrmling"
@@ -10137,6 +10176,7 @@ inherit = "npc.shade_level1"
 "param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+"param.shade"=1
 
 [[npc]]
 id = "npc.shadeshadow_level2"
@@ -10151,6 +10191,7 @@ inherit = "npc.shade_level2"
 "param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+"param.shade"=1
 
 [[npc]]
 id = "npc.shadeshadow_level3"
@@ -10165,6 +10206,7 @@ inherit = "npc.shade_level3"
 "param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+"param.shade"=1
 
 [[npc]]
 id = "npc.shadeshadow_level4"
@@ -10179,6 +10221,7 @@ inherit = "npc.shade_level4"
 "param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+"param.shade"=1
 
 [[npc]]
 id = "npc.shadeshadow_level5"
@@ -10193,6 +10236,7 @@ inherit = "npc.shade_level5"
 "param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+"param.shade"=1
 
 [[npc]]
 id = "npc.sarim_seagull_pier"
@@ -16761,6 +16805,7 @@ inherit = "npc.wild_cave_imp"
 "param.defend_anim"="seq.imp_block"
 "param.death_anim"="seq.imp_death"
 "param.npc_attack_type"="category.attacktype_stab"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.gargboss_dusk_phase2_attacking"
@@ -16831,6 +16876,7 @@ inherit = "npc.wild_cave_goblin"
 "param.defend_anim"="seq.slice_surface_goblin_defend"
 "param.death_anim"="seq.slice_surface_goblin_death"
 "param.deathanim_delay"=5
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_pyrefiend"
@@ -16842,6 +16888,7 @@ inherit = "npc.wild_cave_pyrefiend"
 "param.attack_anim"="seq.pyrefiend_attack"
 "param.defend_anim"="seq.pyrefiend_defend"
 "param.death_anim"="seq.pyrefiend_death"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_hobgoblin"
@@ -16854,6 +16901,7 @@ inherit = "npc.wild_cave_hobgoblin"
 "param.attack_anim"="seq.hobgoblin_attackunarmed"
 "param.defend_anim"="seq.hobgoblin_block"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_cyclops"
@@ -16865,6 +16913,7 @@ inherit = "npc.wild_cave_cyclops"
 "param.attack_anim"="seq.giant_update_basic_attack"
 "param.defend_anim"="seq.giant_update_basic_defend"
 "param.death_anim"="seq.giant_update_basic_death"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_hellhound"
@@ -16874,6 +16923,7 @@ inherit = "npc.wild_cave_hellhound"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.npc_attack_type"="category.attacktype_stab"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_demon"
@@ -16884,6 +16934,7 @@ inherit = "npc.wild_cave_demon"
 "param.elemental_weakness_percent"=30
 "param.attack_anim"="seq.demon_attack"
 "param.defend_anim"="seq.demon_block"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_ork"
@@ -16896,6 +16947,7 @@ inherit = "npc.wild_cave_ork"
 "param.defend_anim"="seq.ork_update_defend"
 "param.death_anim"="seq.godwars_ancient_ork_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_darkbeast"
@@ -16904,6 +16956,7 @@ inherit = "npc.wild_cave_darkbeast"
 "param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_knight"
@@ -16913,6 +16966,7 @@ inherit = "npc.wild_cave_knight"
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=30
 "param.npc_attack_type"="category.attacktype_slash"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.wild_cave_dragon"
@@ -16925,6 +16979,7 @@ inherit = "npc.wild_cave_dragon"
 "param.defend_anim"="seq.dragon_block"
 "param.death_anim"="seq.dragon_death"
 "param.npc_attack_type"="category.attacktype_slash"
+"param.revenant"=1
 
 [[npc]]
 id = "npc.baby_black_dragon_nohunt"
@@ -17943,6 +17998,7 @@ inherit = "npc.shade_level6"
 "param.undead"=1
 "param.elemental_weakness_type"=0
 "param.elemental_weakness_percent"=40
+"param.shade"=1
 
 [[npc]]
 id = "npc.shades_undead_zealot_1"
@@ -19788,6 +19844,7 @@ moveRestrict = "NoMove"
 wanderRange = 0
 [npc.params]
 "param.hitpoints_locked"=true
+"param.defend_sound"="synth.kalthite_queen_hit"
 "param.headbar_hidden"=true
 "param.boss_hp_bar_colour_back"=1048576
 "param.boss_hp_bar_colour_sliding"=4194304
@@ -19819,6 +19876,7 @@ moveRestrict = "NoMove"
 wanderRange = 0
 [npc.params]
 "param.hitpoints_locked"=true
+"param.defend_sound"="synth.varl_pm_boss_blue_hit_01"
 "param.headbar_hidden"=true
 "param.boss_hp_bar_colour_back"=1581088
 "param.boss_hp_bar_colour_sliding"=5798024
@@ -19840,6 +19898,7 @@ moveRestrict = "NoMove"
 wanderRange = 0
 [npc.params]
 "param.hitpoints_locked"=true
+"param.defend_sound"="synth.varl_pm_eclipse_damage_impact_01"
 "param.headbar_hidden"=true
 "param.boss_hp_bar_colour_back"=2101248
 "param.boss_hp_bar_colour_sliding"=8407048
@@ -19861,6 +19920,7 @@ moveRestrict = "NoMove"
 wanderRange = 0
 [npc.params]
 "param.hitpoints_locked"=true
+"param.defend_sound"="synth.varl_pm_eclipse_damage_impact_01"
 
 [[npc]]
 id = "npc.pmoon_boss_icicle_1"

@@ -140,6 +140,7 @@ import org.rsmod.api.player.ui.resetMessageboxChatState
 import org.rsmod.api.player.vars.VarPlayerIntMapDelegate
 import org.rsmod.api.player.vars.disarmRunAutoEnable
 import org.rsmod.api.player.vars.resyncVar
+import org.rsmod.api.player.vars.runLocked
 import org.rsmod.api.player.vars.setActiveMoveSpeed
 import org.rsmod.api.player.vars.varMoveSpeed
 import org.rsmod.api.player.worn.HeldEquipResult
@@ -307,6 +308,10 @@ public class ProtectedAccess(
     }
 
     public fun toggleRun() {
+        if (player.runLocked) {
+            player.resyncVar("varp.option_run")
+            return
+        }
         if (player.runEnergy < 100) {
             spam("You don't have enough energy left to run!")
             player.resyncVar("varp.option_run")
