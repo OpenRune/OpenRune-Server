@@ -997,3 +997,15 @@ isServerOnly = true
 id = "varp.mm_refine_origin"
 scope = "Temp"
 transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.admin_attack_speed"
+scope = "Temp"
+transmit = "Never"
+
+[[varp]]
+isServerOnly = true
+id = "varp.admin_invincible"
+scope = "Temp"
+transmit = "Never"

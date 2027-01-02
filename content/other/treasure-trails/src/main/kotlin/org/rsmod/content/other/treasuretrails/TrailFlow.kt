@@ -4,6 +4,7 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import dev.openrune.types.ItemServerType
 import java.util.concurrent.ConcurrentHashMap
+import org.rsmod.api.analytics.ClueTrailTracker
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.api.random.GameRandom
@@ -102,6 +103,7 @@ object TrailFlow {
     }
 
     fun ProtectedAccess.read(tier: TrailTierRow) {
+        ClueTrailTracker.opened(player, tier.difficulty)
         val step = startedStep(player, tier, random)
         VarPlayerIntMapSetter.set(
             player,

@@ -3,6 +3,7 @@ package org.rsmod.content.interfaces.collectionlog
 import dev.openrune.ServerCacheManager
 import dev.openrune.rscm.RSCM.asRSCM
 import dev.openrune.rscm.RSCMType
+import org.rsmod.api.analytics.CollectionLogTracker
 import org.rsmod.api.invtx.invAdd
 import org.rsmod.api.player.output.ClientScripts
 import org.rsmod.api.player.output.mes
@@ -44,6 +45,7 @@ public object CollectionLog {
         player.invAdd(player.collectionTransmit, objId, count)
         checkCategoryCompletion(player, objId)
         if (isNewItem) {
+            CollectionLogTracker.unlocked(player, objId, count)
             onNewItemObtained(player, objId)
         }
     }

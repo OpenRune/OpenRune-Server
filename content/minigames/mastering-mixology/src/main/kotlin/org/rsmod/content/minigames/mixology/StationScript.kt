@@ -16,6 +16,7 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.output.spotanimMapPrivate
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.stat
 import org.rsmod.api.player.stat.statAdvance
 import org.rsmod.api.random.GameRandom
@@ -288,6 +289,7 @@ constructor(
             }
         player.writeStationState(spec, state)
         if (fresh && started.xp > 0) {
+            TrainingXpSource.note(player, "herblore:mixology")
             player.statAdvance("stat.herblore", started.xp.toDouble())
         }
         player.stationActive = spec.activeId
@@ -338,6 +340,7 @@ constructor(
         val step = StationFormulas.tick(spec.kind, player.stationState(spec), total, clicked)
         player.writeStationState(spec, step.state)
         if (step.xp > 0) {
+            TrainingXpSource.note(player, "herblore:mixology")
             player.statAdvance("stat.herblore", step.xp.toDouble())
         }
         if (step.cue) {

@@ -5,6 +5,7 @@ import dev.openrune.rscm.RSCM
 import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.baseMiningLvl
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.skillCycles
@@ -135,6 +136,7 @@ constructor(
         }
         player.addHeldPayDirt(PayDirtOre.roll(player.miningLvl, random))
 
+        TrainingXpSource.note(player, "mining:obj.paydirt")
         statAdvance("stat.mining", PAYDIRT_XP * xpMods.get(player, "stat.mining"))
         spam("You manage to mine some pay-dirt.")
         soundSynth(PAYDIRT_SOUND)

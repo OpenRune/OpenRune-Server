@@ -40,10 +40,17 @@ internal constructor(
     private var saveChance = 0
     private var specialSaveChance = 0
     private var cyclesChange = 0
+    private var fixedCycles: Int? = null
     private var prepared = false
 
-    public fun adjustedCycles(baseCycles: Int): Int =
-        if (cyclesChange == 0) baseCycles else (baseCycles + cyclesChange).coerceAtLeast(1)
+    public fun adjustedCycles(baseCycles: Int): Int {
+        val fixed = fixedCycles
+        return when {
+            fixed != null -> fixed.coerceAtLeast(1)
+            cyclesChange == 0 -> baseCycles
+            else -> (baseCycles + cyclesChange).coerceAtLeast(1)
+        }
+    }
 
     public fun rollSave(random: GameRandom): Boolean =
         saveChance > 0 && random.of(maxExclusive = PERCENT) < saveChance
@@ -81,6 +88,7 @@ internal constructor(
             )
         events.publish(event)
         cyclesChange = event.cycles - baseCycles
+        fixedCycles = event.fixedCycles
         accuracyMultiplier = event.accuracyMultiplier
         accuracyRolls = event.accuracyRolls.coerceAtLeast(1)
         neverMiss = event.neverMiss

@@ -1,6 +1,7 @@
 package org.rsmod.content.quest.area.alkharid.princealirescue.npcs
 
 import org.rsmod.api.player.dialogue.Dialogue
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.vars.boolVarBit
 import org.rsmod.api.table.SorceressGardenRow
 import org.rsmod.content.quest.manager.menu
@@ -37,6 +38,7 @@ private suspend fun Dialogue.handInJuice() {
             experience += glasses * garden.juiceXp
         }
     }
+    TrainingXpSource.note(access.player, "thieving:osman_sqirks")
     access.statAdvance("stat.thieving", experience.toDouble())
     mesbox(
         "Osman imparts some Thieving advice to you ($experience Thieving experience points) as a " +

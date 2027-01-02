@@ -6,6 +6,7 @@ import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.player.stat.skillCycles
 import org.rsmod.api.player.stat.skillNeedsSpace
@@ -167,6 +168,7 @@ constructor(
         player.attr[SEEN_SHOOTING_STAR] = true
 
         val xp = ShootingStarStages.STARDUST_XP * xpMods.get(player, "stat.mining")
+        TrainingXpSource.note(player, "mining:obj.star_dust")
         statAdvance("stat.mining", xp)
         spam("You manage to mine some stardust.")
         soundSynth("synth.mine_ore")

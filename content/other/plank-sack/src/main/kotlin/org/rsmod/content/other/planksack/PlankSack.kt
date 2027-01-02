@@ -1,9 +1,12 @@
 package org.rsmod.content.other.planksack
 
+import dev.openrune.rscm.RSCM.asRSCM
+import dev.openrune.rscm.RSCMType
+import org.rsmod.api.inv.storage.VirtualStorage
 import org.rsmod.api.player.vars.VarPlayerIntMapSetter
 import org.rsmod.game.entity.Player
 
-object PlankSack {
+object PlankSack : VirtualStorage {
     const val SACK = "obj.plank_sack"
     const val CAPACITY = 28
 
@@ -29,6 +32,12 @@ object PlankSack {
     fun stored(player: Player, plank: Plank): Int = player.vars[plank.varbit]
 
     fun total(player: Player): Int = planks.sumOf { stored(player, it) }
+
+    override fun snapshot(player: Player): Map<Int, Int> =
+        planks.mapNotNull { plank ->
+            val amount = stored(player, plank)
+            if (amount > 0) plank.obj.asRSCM(RSCMType.OBJ) to amount else null
+        }.toMap()
 
     fun freeSpace(player: Player): Int = (CAPACITY - total(player)).coerceAtLeast(0)
 

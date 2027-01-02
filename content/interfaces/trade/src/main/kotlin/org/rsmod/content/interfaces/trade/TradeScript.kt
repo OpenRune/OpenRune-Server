@@ -7,6 +7,7 @@ import dev.openrune.types.aconverted.interf.IfButtonOp
 import jakarta.inject.Inject
 import org.rsmod.annotations.InternalApi
 import org.rsmod.api.account.AccountManager
+import org.rsmod.api.analytics.TradeCompletedEvent
 import org.rsmod.api.config.constants
 import org.rsmod.api.invtx.invMoveAll
 import org.rsmod.api.invtx.invTransaction
@@ -326,8 +327,16 @@ constructor(
         val rejected = accountManager.isSaverRejectingExchanges()
         val success = !rejected && received.err == null && given.err == null
         if (success) {
+            val givenItems = tradeOffer.filterNotNull()
+            val receivedItems = partner.tradeOffer.filterNotNull()
             received.commitAll()
             given.commitAll()
+            eventBus.publish(
+                TradeCompletedEvent(this, partner, givenItems, receivedItems),
+            )
+            eventBus.publish(
+                TradeCompletedEvent(partner, this, receivedItems, givenItems),
+            )
             mes("Accepted trade.", ChatType.Trade)
             partner.mes("Accepted trade.", ChatType.Trade)
         } else if (rejected) {

@@ -2,6 +2,7 @@ package org.rsmod.content.minigames.pyramidplunder
 
 import jakarta.inject.Inject
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpLoc1
 import org.rsmod.api.stats.levelmod.InvisibleLevels
@@ -76,6 +77,7 @@ constructor(
             return false
         }
         player.setDoorOpened(door, true)
+        TrainingXpSource.note(player, "thieving:pyramid_door")
         statAdvance(THIEVING, if (hasLockpick) room.doorXp / 2.0 else room.doorXp.toDouble())
         locAnim(worldRepo, loc, "seq.ntk_tomb_door")
         soundArea(worldRepo, loc.coords, "synth.coffin_open")

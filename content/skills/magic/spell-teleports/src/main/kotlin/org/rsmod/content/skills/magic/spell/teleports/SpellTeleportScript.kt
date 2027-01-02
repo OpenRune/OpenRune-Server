@@ -22,6 +22,7 @@ import org.rsmod.api.player.output.ChatType
 import org.rsmod.api.player.output.clearMapFlag
 import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.script.onPlayerQueueWithArgs
@@ -118,6 +119,7 @@ constructor(
         telejump(landingSquare(CoordGrid(task.destination), task.teleport.landingRadius))
         val endAnim = task.teleport.style.endAnim
         if (endAnim != null) anim(endAnim) else resetAnim()
+        TrainingXpSource.note(player, "spell:${spell.obj.internalName}")
         statAdvance("stat.magic", spell.castXp)
     }
 

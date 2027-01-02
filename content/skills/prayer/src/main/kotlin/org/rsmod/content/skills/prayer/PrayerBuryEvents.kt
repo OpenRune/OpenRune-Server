@@ -5,6 +5,8 @@ import org.rsmod.api.player.events.skilling.SkillingActionCompleteEvent
 import org.rsmod.api.player.events.skilling.SkillingActionContext
 import org.rsmod.api.player.output.soundSynth
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
+import org.rsmod.api.player.stat.TrainingXpSources
 import org.rsmod.api.script.onOpHeld1
 import org.rsmod.api.script.onPlayerQueueWithArgs
 import org.rsmod.api.table.prayer.SkillPrayerRow
@@ -67,15 +69,17 @@ class PrayerBuryEvents : PluginScript() {
 
         val message = if (task.row.ashes) "You scatter the ashes." else "You bury the bones."
         mes(message)
-        statAdvance("stat.prayer", task.row.experience)
-        publish(SkillingActionCompleteEvent(player = player, context =
-            SkillingActionContext.Prayer(PrayerSkillAction.BuryComplete(
+        val buried =
+            PrayerSkillAction.BuryComplete(
                 itemInternal = task.row.item.internalName,
                 ashes = task.row.ashes,
                 experienceGranted = task.row.experience,
-                catacombsBonePrayerRestore = task.row.prayerRestore
-            ))),
-        )
+                catacombsBonePrayerRestore = task.row.prayerRestore,
+            )
+        TrainingXpSource.note(player, TrainingXpSources.of(buried))
+        statAdvance("stat.prayer", task.row.experience)
+        publish(SkillingActionCompleteEvent(player = player, context =
+            SkillingActionContext.Prayer(buried)))
     }
 
     private data class BuryTask(

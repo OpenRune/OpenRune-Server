@@ -76,6 +76,9 @@ Conventions:
 - Content `-pack` sibling modules hold cache data (`src/main/resources`); script
   modules hold Kotlin. Pack modules are merged into the cache automatically.
 - Drop tables: TOML or Kotlin `@RegisterDropTable` DSL — see `docs/drops.md`.
+- Item and activity analytics: see **Analytics logging** below. New gameplay that
+  moves items, virtual storage, or records a tracked activity must stay on that
+  pipeline so Central can ingest it.
 - Quest journals: recordings first, then the OSRS wiki. If those have no journal
   text, the RS3 wiki sometimes does — e.g.
   [Transcript:Monk's Friend/Journal](https://runescape.wiki/w/Transcript:Monk%27s_Friend/Journal).
@@ -83,6 +86,114 @@ Conventions:
   in August 2007: for a quest that was already in at launch, use the RS3 journal only
   if RS3 has had no major rework since then. For a quest RS3 added later and OSRS
   ported afterwards, use the RS3 journal if that quest never had a major rework.
+
+## Analytics logging
+
+Provenance and activity events spool in `api/analytics` and POST to Central at
+`/internal/analytics/ingest`. Central lives in
+[OpenRune-Central-Server](https://github.com/OpenRune/OpenRune-Central-Server).
+Coverage of current item paths is in `docs/analytics-item-coverage.md`. Central's
+older moderation writer is documented in
+[activity-logs.md](https://github.com/OpenRune/OpenRune-Central-Server/blob/main/docs/activity-logs.md).
+
+Inventory and virtual-storage logging is automatic when mutations go through the
+inventory and storage layers:
+
+- Move items with `invAdd`, `invDel`, `invSwap`, `invTransfer`, `invClear`, and the
+  other `api/invtx` transactions. Those commits publish `PlayerInvChangedEvent`.
+- Clear a player-owned inventory with `fillNulls()`. That records the losses.
+- Charge-only `vars` updates on the same obj id publish `PlayerInvVarsChangedEvent`.
+- Virtual stores implement `VirtualStorage` with a `snapshot` reader. Tracking
+  diffs those snapshots each cycle. Object and enum stores are discovered at boot;
+  the store name defaults to the class name in snake_case.
+- Do not wrap content handlers in extra tracking calls when the mutation already
+  goes through those layers. Do not treat login restore as item creation; login
+  writes a snapshot instead.
+
+When new gameplay stores items outside a real inventory (varbits, attrs, a new
+pouch), add a `VirtualStorage` type with a snapshot reader. Object stores are
+picked up automatically. When a new activity is worth auditing (quest, minigame,
+staff action, currency sink) and no existing event covers it, add a tracker plus
+a `TrackingScript` record, then
+extend Central ingest/storage in OpenRune-Central-Server so the new `eventType`
+is accepted and queryable. Keep capture off the game thread: spool locally, never
+block a tick on HTTP. Item lots and the admin Analytics tab live on Central;
+do not add per-item UIDs to `InvObj`. The game posts gzip batches to Central
+`/internal/analytics/ingest`. That route ships with the Central build the world
+embeds; a Central jar without it answers HTTP 404.
+
+Direct slot writes (`inv[slot] = ...`) are still outside quantity tracking. Convert
+those paths to inventory transactions so the commit path records them.
+
+### XP sources
+
+Every `XP_GAIN` stores a training source. Combat stats (`attack`, `strength`,
+`defence`, `hitpoints`, `ranged`, `magic`, `slayer`) use the NPC being fought as
+`npc:<gameval>`. Skill XP uses the action that granted it. If neither is known,
+the source is `unknown`. Do not write the stat name as the source.
+
+Note the source on the same tick, immediately before the XP grant:
+
+```kotlin
+import org.rsmod.api.player.stat.TrainingXpSource
+import org.rsmod.api.player.stat.TrainingXpSources
+
+TrainingXpSource.note(player, "hunter:npc.crimson_swift")
+player.statAdvance("stat.hunter", xp)
+
+TrainingXpSource.note(player, TrainingXpSources.of(product))
+TrainingXpSource.note(player, TrainingXpSources.of(context))
+```
+
+Use a normal import. Do not write `org.rsmod.api.player.stat.TrainingXpSource.note`
+at the call site. Prefer `TrainingXpSources.of(...)` when the action already has a
+`SkillingProduct`, `SkillingActionContext`, or `PrayerSkillAction`. Otherwise write
+a stable source string with the full gameval in the source, listed as a real
+literal rather than built from a suffix or prefix:
+
+| Kind | Source |
+|---|---|
+| Combat / slayer on an NPC | `npc:npc.goblin` |
+| Hunter catch | `hunter:obj.bird_snare` or the creature gameval |
+| Construction furniture | `construction:<furniture>` |
+| Prayer bury / scatter / offer | `bury:obj.bones`, `scatter:obj.fiendish_ashes`, `offer:loc.chaosaltar:obj.dragon_bones` |
+| Mining / woodcutting / cooking | `mining:loc.ore:obj.copper_ore`, `woodcutting:loc.tree:obj.logs`, `cooking:obj.shrimp` |
+| Lamp, quest, or other one-off | `lamp`, `quest:<questKey>`, or another short literal |
+| Unknown | leave it; the tracker writes `unknown` |
+
+`SkillingProducts.awardSkillingProduct` and `SkillingActionCompleteEvent` already
+note a source. Add `TrainingXpSource.note` only on XP paths that skip those.
+Combat XP does not need a content-side note: `TrackingScript` snapshots the
+interacting or facing NPC when the XP is gained.
+
+### Activity trackers
+
+Call the existing tracker from the authoritative completion, unlock, or payment
+point. Do not invent a second event for the same action.
+
+| Tracker | When to call |
+|---|---|
+| `QuestProgressTracker` | quest stage change or completion |
+| `ClueTrailTracker` | clue opened or casket completed |
+| `SlayerTaskTracker` | assign, complete, skip, block, extend |
+| `CollectionLogTracker` | first time `CollectionLog.grant` unlocks an item |
+| `MinigameTracker.completed` | Fight Caves, Gauntlet, ToA, Moons, or a new minigame/raid finish |
+| `DeathFeeTracker.paid` | gravestone, Death's Office, or retrieval fee paid |
+| `DeathLossTracker.lost` | items deleted, dropped, or stored on death |
+| `TrainingXpSource.note` | XP grant whose source is not already noted |
+
+`MINIGAME_COMPLETE` takes a short activity id (`fight_caves`, `gauntlet`, `toa`),
+a mode (`normal`, `corrupted`, `expert`), and duration in ticks when you have it.
+Collection log tracking belongs in `CollectionLog.grant`, not in each drop table.
+Loot already publishes `PlayerLootEvents.Received`; keep delivering loot through
+`LootDelivery` so the source NPC, loc, or obj is recorded.
+
+When a new activity is worth auditing and no tracker covers it, add a tracker
+object in `api/analytics` (or `api/death` if it must stay off an analytics
+dependency), call it from the content completion point, record it in
+`TrackingScript`, and add a Central query plus an Analytics tab table. Reuse an
+existing `eventType` when the payload already fits. Keep capture off the game
+thread. After adding a source or event, update `docs/analytics-item-coverage.md`.
 
 ## State storage — attrs are a last resort
 
@@ -371,7 +482,10 @@ access gates), `instances.md`, `ironman.md`, `boss-hp-bar.md`, `quirks.md` (know
 deviations), `external-plugins.md` (loading/hot-loading plugins from outside this repo's build),
 `mcp.md` (game server MCP, osrs-mcp and client MCP: tools, dashboards, evidence order),
 `setup-commands.md` (admin commands for test gear and damage),
-`RELEASE_CI.md` (release zip CI). `PROGRESS.md` is generated by
+`analytics-item-coverage.md` (inventory, virtual storage, and activity analytics coverage),
+`RELEASE_CI.md` (release zip CI). Central activity logs and ingest live in
+[OpenRune-Central-Server](https://github.com/OpenRune/OpenRune-Central-Server).
+`PROGRESS.md` is generated by
 `tools/progress/content-progress.mjs` — never edit by hand.
 
 ## Dependencies

@@ -11,6 +11,7 @@ import org.rsmod.api.npc.hit.queueHit
 import org.rsmod.api.npc.interact.AiPlayerInteractions
 import org.rsmod.api.player.output.CamShakeAxis
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.miningLvl
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.repo.npc.NpcRepository
@@ -110,6 +111,7 @@ constructor(
         worldRepo.soundArea(guardian, "synth.bim_ancient_guardian_defend", delay = 60, radius = 10)
         SHAKE_AXES.forEach { shake(random.of(5, 8), it) }
         player.queue(SETTLE_QUEUE, SETTLE_TICKS)
+        TrainingXpSource.note(player, "mining:bim_pillar")
         statAdvance("stat.mining", PILLAR_XP)
         guardian.queueHit(
             delay = ROCKS_LAND_TICKS,

@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.manager.MagicRuneManager
 import org.rsmod.api.combat.manager.MagicRuneManager.Companion.isFailure
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.script.onIfOverlayButton
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.api.table.herblore.HerbloreCleaningRow
@@ -44,6 +45,7 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
         spotanim(CAST_SPOTANIM)
         delay(CAST_TICKS)
 
+        TrainingXpSource.note(player, "spell:${spell.obj.internalName}")
         statAdvance("stat.magic", spell.castXp)
         for (row in cleanable()) {
             clean(row)
@@ -65,6 +67,7 @@ constructor(private val spells: MagicSpellRegistry, private val runes: MagicRune
             invAdd(inv, row.input.internalName, count)
             return
         }
+        TrainingXpSource.note(player, "herblore:degrime:${row.output.internalName}")
         statAdvance("stat.herblore", row.xp / 20.0 * count)
     }
 

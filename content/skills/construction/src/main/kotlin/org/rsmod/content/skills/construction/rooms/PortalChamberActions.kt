@@ -5,6 +5,7 @@ import jakarta.inject.Inject
 import org.rsmod.api.combat.commons.magic.MagicSpell
 import org.rsmod.api.player.events.interact.LocEvents
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.magicLvl
 import org.rsmod.api.repo.loc.LocRepository
 import org.rsmod.api.script.onProtectedEvent
@@ -88,6 +89,7 @@ constructor(
         PohPortalDestinations.set(player, key, destination)
         showPortal(room, hotspot)
         if (spell != null) {
+            TrainingXpSource.note(player, "spell:${spell.obj.internalName}")
             statAdvance("stat.magic", spell.castXp * XP_CASTS)
         }
     }

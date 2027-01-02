@@ -8,6 +8,7 @@ import org.rsmod.api.death.NpcDeathKillHook
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.statBase
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.script.onEvent
@@ -367,6 +368,7 @@ constructor(
         startDialogue(npc) { eyatlalliFinish() }
         quest.completeQuest(this) {
             player.pmoonEyatlalliVis = true
+            TrainingXpSource.note(player, "quest:perilous_moons")
             for ((stat, xp) in XP_REWARDS) statAdvance(stat, xp)
         }
     }

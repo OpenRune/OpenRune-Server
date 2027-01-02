@@ -8,6 +8,7 @@ import org.rsmod.api.invtx.delete
 import org.rsmod.api.invtx.invTransaction
 import org.rsmod.api.invtx.select
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.farmingLvl
 import org.rsmod.api.script.onOpHeldU
 import org.rsmod.api.script.onOpLocU
@@ -63,7 +64,10 @@ class FarmingScarecrowScript @Inject constructor(private val xpMods: XpModifiers
             add(inventory, output.asRSCM(RSCMType.OBJ), 1)
         }
         if (result.failure) return
-        if (complete) statAdvance(STAT_FARMING, 25.0 * xpMods.get(player, STAT_FARMING))
+        if (complete) {
+            TrainingXpSource.note(player, "farming:scarecrow")
+            statAdvance(STAT_FARMING, 25.0 * xpMods.get(player, STAT_FARMING))
+        }
     }
 
     private companion object {

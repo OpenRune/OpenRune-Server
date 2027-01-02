@@ -4,6 +4,7 @@ import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import org.rsmod.api.player.hook.TeleportType
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 
 @Singleton
 class MazeExit @Inject constructor(private val sections: MazeSections) {
@@ -29,7 +30,9 @@ class MazeExit @Inject constructor(private val sections: MazeSections) {
             closeFadeOverlayNow()
 
             player.leaveMaze()
+            TrainingXpSource.note(player, "rogues_den")
             statAdvance(THIEVING, thieving / 10.0)
+            TrainingXpSource.note(player, "rogues_den")
             statAdvance(AGILITY, agility / 10.0)
 
             startDialogue {

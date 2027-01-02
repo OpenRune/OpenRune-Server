@@ -1,6 +1,7 @@
 package org.rsmod.content.areas.city.draynor
 
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.player.stat.agilityLvl
 import org.rsmod.api.script.onApLoc1
 import org.rsmod.game.loc.BoundLocInfo
@@ -34,6 +35,7 @@ class ChampionsGuildSteppingStone : PluginScript() {
         delay(HOP_TICKS)
 
         hop(dest, facing)
+        TrainingXpSource.note(player, "agility:stepping_stone")
         statAdvance(AGILITY, SUCCESS_XP)
         delay(HOP_TICKS)
 

@@ -21,6 +21,8 @@ import org.rsmod.api.player.output.mes
 import org.rsmod.api.player.protect.ProtectedAccess
 import org.rsmod.api.player.protect.ProtectedAccessLauncher
 import org.rsmod.api.player.protect.clearPendingAction
+import org.rsmod.api.player.stat.TrainingXpSource
+import org.rsmod.api.player.stat.TrainingXpSources
 import org.rsmod.api.player.stat.skillCycles
 import org.rsmod.api.player.ui.IfOverlayButtonT
 import org.rsmod.api.script.onEvent
@@ -157,8 +159,9 @@ constructor(
         player.spotanim(RSCM.getReverseMapping(RSCMType.SPOTANIM, alchemy.castingSpotanim), height = AlchemySpotanimHeight)
         soundSynth(alchemy.sound, delay = AlchemySoundDelay)
         runClientScript(ToplevelSidebuttonSwitch, SpellbookSideTab)
-        statAdvance("stat.magic", spell.castXp)
         val context = SkillingActionContext.Alchemy(targetObj, alchemy.high, coins)
+        TrainingXpSource.note(player, TrainingXpSources.of(context))
+        statAdvance("stat.magic", spell.castXp)
         publish(SkillingActionCompleteEvent(player, context))
     }
 

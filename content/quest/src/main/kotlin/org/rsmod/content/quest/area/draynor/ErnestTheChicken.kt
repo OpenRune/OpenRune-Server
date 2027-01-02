@@ -7,6 +7,7 @@ import dev.openrune.rscm.RSCMType
 import jakarta.inject.Inject
 import org.rsmod.api.player.dialogue.Dialogue
 import org.rsmod.api.player.protect.ProtectedAccess
+import org.rsmod.api.player.stat.TrainingXpSource
 import org.rsmod.api.repo.npc.NpcRepository
 import org.rsmod.api.repo.world.WorldRepository
 import org.rsmod.api.script.onOpHeld1
@@ -160,6 +161,7 @@ constructor(
         withLampSkill("Choose the stat you wish to be advanced!", minLevel = 1) { stat ->
             val name = lampSkillLabels.getValue(stat.asRSCM(RSCMType.STAT))
             if (!progress.spendLamp(this, slot)) return@withLampSkill
+            TrainingXpSource.note(player, "lamp")
             statAdvance(stat, LAMP_XP.toDouble())
             soundSynth("synth.found_gem")
             mesbox(
