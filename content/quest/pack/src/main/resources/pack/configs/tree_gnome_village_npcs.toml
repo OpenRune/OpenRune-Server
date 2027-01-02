@@ -1,0 +1,19 @@
+[[npc]]
+isServerOnly = true
+id = "npc.chantergnome"
+inherit = "npc.chantergnome"
+wanderRange = 0
+moveRestrict = "NoMove"
+respawnDir = "East"
+
+[[npc]]
+isServerOnly = true
+id = "npc.khazard_warlord_combat"
+inherit = "npc.khazard_warlord_combat"
+[npc.params]
+"param.attackrate" = 4
+"param.attack_anim" = "seq.human_blunt_pound"
+"param.defend_anim" = "seq.human_blunt_def"
+"param.death_anim" = "seq.human_death"
+"param.attack_sound" = "synth.warhammer_crush"
+"param.npc_attack_type" = "category.attacktype_crush"
