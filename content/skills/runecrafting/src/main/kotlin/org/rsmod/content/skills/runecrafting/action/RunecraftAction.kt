@@ -13,6 +13,7 @@ import org.rsmod.api.player.skilling.consumeSkillingInputs
 import org.rsmod.api.player.stat.baseRunecraftingLvl
 import org.rsmod.api.stats.xpmod.XpModifiers
 import org.rsmod.api.table.ComboruneRecipeRow
+import org.rsmod.api.table.SkillFeaturesRow
 import org.rsmod.api.table.runecrafting.RunecraftingRunesRow
 import org.rsmod.content.skills.runecrafting.essencepouch.EssencePouch
 import org.rsmod.content.skills.runecrafting.items.BindingNecklace.consumeChargeAfterCombo
@@ -439,6 +440,14 @@ object RunecraftAction {
         return eligible.randomOrNull() ?: RunecraftingRunesRow.all().first { it.output.internalName == "obj.airrune" }
     }
 
+    private val sunfireMultiplierLevels by lazy {
+        listOf(
+                "dbrow.skill_feature_runecraft_2sunfirerune",
+                "dbrow.skill_feature_runecraft_3sunfirerune",
+            )
+            .map { SkillFeaturesRow.getRow(it).skill[1] }
+    }
+
     private val ouraniaExcludedRunes =
         setOf(
             SUNFIRE_RUNE,
@@ -454,7 +463,7 @@ object RunecraftAction {
             "obj.waterrune" -> floor(level / 19.0) + 1
             "obj.earthrune" -> floor(level / 26.0) + 1
             "obj.firerune" -> floor(level / 35.0) + 1
-            SUNFIRE_RUNE -> floor(level / 49.0) + 1
+            SUNFIRE_RUNE -> 1.0 + sunfireMultiplierLevels.count { level >= it }
             "obj.bodyrune" -> floor(level / 46.0) + 1
             "obj.cosmicrune" -> floor(level / 59.0) + 1
             "obj.chaosrune" -> floor(level / 74.0) + 1
