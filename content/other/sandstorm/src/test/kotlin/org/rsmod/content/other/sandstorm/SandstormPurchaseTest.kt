@@ -25,6 +25,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -51,7 +52,7 @@ class SandstormPurchaseTest {
     @Test
     fun `a maximum noted sand stack leaves payment and stored balances unchanged`() {
         val (player, access) = fullInventory(coins = 50)
-        player.inv[1] = InvObj("obj.cert_bucket_sand", Int.MAX_VALUE)
+        player.inv.set(1, InvObj("obj.cert_bucket_sand", Int.MAX_VALUE))
 
         assertRejected(player, access)
     }
@@ -73,9 +74,9 @@ class SandstormPurchaseTest {
                 client = mockk(relaxed = true)
                 inv = Inventory("inv.inv", 28)
                 activeCoroutine = coroutine
-                inv[0] = InvObj("obj.coins", coins)
+                inv.set(0, InvObj("obj.coins", coins))
                 for (slot in 1 until inv.size) {
-                    inv[slot] = InvObj("obj.spade")
+                    inv.set(slot, InvObj("obj.spade"))
                 }
                 sandstormBucketsEmpty = 1
                 sandstormBucketsSand = 1

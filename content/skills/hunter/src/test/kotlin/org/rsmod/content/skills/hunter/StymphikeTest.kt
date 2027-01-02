@@ -30,6 +30,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.routefinder.collision.CollisionFlagMap
+import org.rsmod.api.invtx.set
 
 @OptIn(InternalApi::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -62,7 +63,7 @@ class StymphikeTest {
         hunt.bird = npc.uid
         if (hidden) hunt.bush = BoundLocInfo(f.player.coords, LocEntity(0), 0, 1, 1, 0)
         f.field<HashMap<PlayerUid, StymphikeScript.Hunt>>(script, "hunts")[f.player.uid] = hunt
-        f.player.inv[0] = InvObj(spear, 2)
+        f.player.inv.set(0, InvObj(spear, 2))
     }
 
     private fun settle() {

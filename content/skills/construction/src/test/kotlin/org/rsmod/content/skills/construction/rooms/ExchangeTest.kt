@@ -16,6 +16,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Isolated
 class ExchangeTest {
@@ -24,8 +25,8 @@ class ExchangeTest {
 
     @Test
     fun `a full backpack still swaps one thing for another, but only once`() {
-        for (slot in inv.indices) inv[slot] = InvObj(FILLER)
-        inv[5] = InvObj(CLAY)
+        for (slot in inv.indices) inv.set(slot, InvObj(FILLER))
+        inv.set(5, InvObj(CLAY))
 
         assertTrue(exchange(player, inv, listOf(some(CLAY)), listOf(some(TABLET))))
         assertFalse(exchange(player, inv, listOf(some(CLAY)), listOf(some(TABLET))))
@@ -35,9 +36,9 @@ class ExchangeTest {
 
     @Test
     fun `nothing changes when a part is missing or the result has no room`() {
-        inv[0] = InvObj(CLAY)
-        inv[1] = InvObj(TABLET, Int.MAX_VALUE)
-        for (slot in 2 until 28) inv[slot] = InvObj(FILLER)
+        inv.set(0, InvObj(CLAY))
+        inv.set(1, InvObj(TABLET, Int.MAX_VALUE))
+        for (slot in 2 until 28) inv.set(slot, InvObj(FILLER))
         val before = inv.objs.toList()
 
         assertFalse(exchange(player, inv, listOf(some(CLAY), some(KETTLE)), listOf(some(TABLET))))

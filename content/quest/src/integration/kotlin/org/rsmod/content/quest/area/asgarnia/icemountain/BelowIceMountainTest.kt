@@ -30,6 +30,7 @@ import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.game.loc.LocShape
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class BelowIceMountainTest {
@@ -141,7 +142,7 @@ class BelowIceMountainTest {
         assertEquals(BimStage.GUARDIAN_DEAD, player.bimStage)
         assertEquals(0, player.bimClaimedReward)
 
-        player.inv[5] = null
+        player.inv.set(5, null)
         searchBag(player)
         advance(3)
         assertEquals(BimStage.COMPLETE, player.bimStage)
@@ -173,7 +174,7 @@ class BelowIceMountainTest {
     fun GameTestState.`training charges once and runs the player across town`() = runQuest {
         player.atStage(BimStage.RECRUITING)
         player.coords = CoordGrid(3075, 3420)
-        player.inv[0] = InvObj("obj.coins", 25)
+        player.inv.set(0, InvObj("obj.coins", 25))
         var trained = false
         player.withProtectedAccess { trained = deps.workout.play(this, fee = 10) }
         var last = player.coords
@@ -206,13 +207,13 @@ class BelowIceMountainTest {
         val sandwich = listOf("obj.bread", "obj.cooked_meat")
 
         player.clearInv()
-        player.inv[0] = InvObj("obj.bread", 1)
+        player.inv.set(0, InvObj("obj.bread", 1))
         assertFalse(BimRecruiting.swap(player, sandwich, SANDWICH))
         assertEquals(1, player.inv.count("obj.bread"))
 
         player.fillInv(InvObj("obj.knife", 1))
-        player.inv[0] = InvObj("obj.bread", 1)
-        player.inv[1] = InvObj("obj.cooked_meat", 1)
+        player.inv.set(0, InvObj("obj.bread", 1))
+        player.inv.set(1, InvObj("obj.cooked_meat", 1))
         assertTrue(BimRecruiting.swap(player, sandwich, SANDWICH))
         assertEquals(0, player.inv.count("obj.bread"))
         assertEquals(0, player.inv.count("obj.cooked_meat"))
@@ -220,10 +221,10 @@ class BelowIceMountainTest {
         assertFalse(BimRecruiting.swap(player, sandwich, SANDWICH))
 
         player.fillInv(InvObj("obj.knife", 1))
-        player.inv[0] = InvObj("obj.coins", 2)
+        player.inv.set(0, InvObj("obj.coins", 2))
         assertFalse(BimRecruiting.swap(player, listOf("obj.coins"), "obj.cabbage"))
         assertEquals(2, player.inv.count("obj.coins"))
-        player.inv[0] = InvObj("obj.coins", 1)
+        player.inv.set(0, InvObj("obj.coins", 1))
         assertTrue(BimRecruiting.swap(player, listOf("obj.coins"), "obj.cabbage"))
         assertEquals(1, player.inv.count("obj.cabbage"))
     }
@@ -253,7 +254,7 @@ class BelowIceMountainTest {
         statMap.setCurrentLevel("stat.mining", 60.toByte())
         statMap.setBaseLevel("stat.hitpoints", 99.toByte())
         statMap.setCurrentLevel("stat.hitpoints", 99.toByte())
-        inv[27] = InvObj("obj.bronze_pickaxe", 1)
+        inv.set(27, InvObj("obj.bronze_pickaxe", 1))
     }
 
     private fun Player.death() =

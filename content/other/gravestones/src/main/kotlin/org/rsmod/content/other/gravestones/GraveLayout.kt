@@ -2,6 +2,7 @@ package org.rsmod.content.other.gravestones
 
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.Inventory
+import org.rsmod.api.invtx.set
 
 /**
  * Where each obj sat in the inventory and equipment when the player died, so looting the grave can
@@ -15,10 +16,10 @@ internal object GraveLayout {
     fun record(player: Player) {
         val layout = player.layout
         for (slot in 0 until INV_SLOTS) {
-            layout[slot] = player.inv[slot]
+            layout.set(slot, player.inv[slot])
         }
         for (slot in 0 until WORN_SLOTS) {
-            layout[INV_SLOTS + slot] = player.worn[slot]
+            layout.set(INV_SLOTS + slot, player.worn[slot])
         }
     }
 
@@ -38,11 +39,11 @@ internal object GraveLayout {
     fun wornObj(player: Player, slot: Int): Int? = player.layout[INV_SLOTS + slot]?.id
 
     fun consumeInv(player: Player, slot: Int) {
-        player.layout[slot] = null
+        player.layout.set(slot, null)
     }
 
     fun consumeWorn(player: Player, slot: Int) {
-        player.layout[INV_SLOTS + slot] = null
+        player.layout.set(INV_SLOTS + slot, null)
     }
 
     private val Player.layout: Inventory

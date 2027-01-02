@@ -86,7 +86,7 @@ class FishBarrelScript @Inject constructor() : PluginScript() {
         }
     }
 
-    private fun MutableMap<String, Int>.total(): Int = values.sum()
+    private fun Map<String, Int>.total(): Int = values.sum()
 
     private fun ProtectedAccess.fill() {
         val store = FishBarrel.contents(player)

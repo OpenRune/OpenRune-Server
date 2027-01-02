@@ -56,6 +56,7 @@ import org.rsmod.game.inv.isType
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.game.stat.PlayerSkillXPTable
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -70,7 +71,7 @@ class HerbloreProductionTest {
         f.player.statMap.setBaseLevel("stat.attack", 80)
         f.player.front = InvObj("obj.amulet_of_chemistry")
         VarPlayerIntMapSetter.set(f.player, AmuletOfChemistry.CHARGES_VARBIT, 1)
-        f.player.inv[0] = InvObj("obj.ranarrvial")
+        f.player.inv.set(0, InvObj("obj.ranarrvial"))
         val result = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
         assertTrue(result.extraDoseApplied)
         assertFalse(potion.brew(f.player, result.output, NO_SAVES))
@@ -79,7 +80,7 @@ class HerbloreProductionTest {
         assertEquals(1, f.player.inv.physicalCount("obj.ranarrvial"))
         assertTrue(pvpRangeScripts().isEmpty())
 
-        f.player.inv[1] = InvObj("obj.snape_grass")
+        f.player.inv.set(1, InvObj("obj.snape_grass"))
         assertTrue(potion.brew(f.player, result.output, NO_SAVES))
         val combatLevel = f.player.combatLevel
         assertTrue(combatLevel > 3)
@@ -92,8 +93,8 @@ class HerbloreProductionTest {
         assertEquals(listOf(refresh), pvpRangeScripts())
 
         f.player.front = InvObj("obj.amulet_of_chemistry")
-        f.player.inv[2] = InvObj("obj.ranarrvial")
-        f.player.inv[3] = InvObj("obj.snape_grass")
+        f.player.inv.set(2, InvObj("obj.ranarrvial"))
+        f.player.inv.set(3, InvObj("obj.snape_grass"))
         val replacement = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
         assertTrue(replacement.extraDoseApplied)
         assertFalse(replacement.crumbled)
@@ -109,12 +110,12 @@ class HerbloreProductionTest {
     fun `saved secondary is kept and missing secondary never consumes the unfinished potion`() {
         val f = Fixture()
         val potion = prayerPotion()
-        f.player.inv[0] = InvObj("obj.ranarrvial")
+        f.player.inv.set(0, InvObj("obj.ranarrvial"))
         assertFalse(potion.brew(f.player, potion.outputPotion.internalName, NO_SAVES))
         assertEquals(1, f.player.inv.physicalCount("obj.ranarrvial"))
         assertEquals(0, f.player.inv.physicalCount(potion.outputPotion.internalName))
 
-        f.player.inv[1] = InvObj("obj.snape_grass")
+        f.player.inv.set(1, InvObj("obj.snape_grass"))
         val saved = HerbloreGoggles.SavedSecondaries(single = "obj.snape_grass" to 1)
         assertTrue(potion.brew(f.player, potion.outputPotion.internalName, saved))
         assertEquals(0, f.player.inv.physicalCount("obj.ranarrvial"))
@@ -131,8 +132,8 @@ class HerbloreProductionTest {
         f.player.processedMapClock = 1
         val potion = prayerPotion()
         f.player.front = InvObj("obj.amulet_of_chemistry")
-        f.player.inv[0] = InvObj("obj.ranarrvial")
-        f.player.inv[1] = InvObj("obj.snape_grass")
+        f.player.inv.set(0, InvObj("obj.ranarrvial"))
+        f.player.inv.set(1, InvObj("obj.snape_grass"))
         assertEquals(AmuletOfChemistry.MAX_CHARGES, f.player.chemistryChargeCount())
         val result = AmuletOfChemistry.rollBrewOutput(f.player, AlwaysProc, potion)
         assertTrue(potion.brew(f.player, result.output, NO_SAVES))
@@ -188,8 +189,8 @@ class HerbloreProductionTest {
     @Test
     fun `huasca cleaning replaces a full inventory slot and awards fractional XP once`() {
         val f = Fixture()
-        for (slot in 0..27) f.player.inv[slot] = InvObj("obj.spade")
-        f.player.inv[0] = InvObj("obj.unidentified_huasca")
+        for (slot in 0..27) f.player.inv.set(slot, InvObj("obj.spade"))
+        f.player.inv.set(0, InvObj("obj.unidentified_huasca"))
         f.clean(0)
         f.clean(0, InvObj("obj.unidentified_huasca"))
         assertEquals(0, f.player.inv.physicalCount("obj.unidentified_huasca"))
@@ -203,10 +204,10 @@ class HerbloreProductionTest {
     @Test
     fun `vanished queued herb cannot produce another clean herb or XP`() {
         val f = Fixture()
-        f.player.inv[0] = InvObj("obj.unidentified_huasca")
-        f.player.inv[1] = InvObj("obj.unidentified_huasca")
+        f.player.inv.set(0, InvObj("obj.unidentified_huasca"))
+        f.player.inv.set(1, InvObj("obj.unidentified_huasca"))
         f.clean(0)
-        f.player.inv[1] = null
+        f.player.inv.set(1, null)
         f.processQueue()
         assertEquals(1, f.player.inv.physicalCount("obj.huasca"))
         assertEquals(0, f.player.inv.physicalCount("obj.unidentified_huasca"))
@@ -218,9 +219,9 @@ class HerbloreProductionTest {
     @Test
     fun `huasca unfinished and finished recipes conserve inputs with a full inventory`() {
         val f = Fixture()
-        for (slot in 0..27) f.player.inv[slot] = InvObj("obj.spade")
-        f.player.inv[0] = InvObj("obj.huasca")
-        f.player.inv[1] = InvObj("obj.vial_water")
+        for (slot in 0..27) f.player.inv.set(slot, InvObj("obj.spade"))
+        f.player.inv.set(0, InvObj("obj.huasca"))
+        f.player.inv.set(1, InvObj("obj.vial_water"))
         val unfinished = HerbloreUnfinishedRow.getRow("dbrow.herblore_huasca_unfinished")
         assertTrue(unfinished.mix(f.player))
         assertFalse(unfinished.mix(f.player))
@@ -228,7 +229,7 @@ class HerbloreProductionTest {
         assertEquals(0, f.player.inv.physicalCount("obj.vial_water"))
         assertEquals(1, f.player.inv.physicalCount("obj.huascavial"))
         val free = f.player.inv.indices.first { f.player.inv[it] == null }
-        f.player.inv[free] = InvObj("obj.aldarium", Int.MAX_VALUE)
+        f.player.inv.set(free, InvObj("obj.aldarium", Int.MAX_VALUE))
         val potion = HerbloreFinishedRow.getRow("dbrow.herblore_prayer_regeneration")
         assertTrue(potion.brew(f.player, potion.outputPotion.internalName, NO_SAVES))
         assertFalse(potion.brew(f.player, potion.outputPotion.internalName, NO_SAVES))
@@ -248,15 +249,15 @@ class HerbloreProductionTest {
     fun `vanished huasca ingredients leave all other inputs untouched`() {
         val f = Fixture()
         val unfinished = HerbloreUnfinishedRow.getRow("dbrow.herblore_huasca_unfinished")
-        f.player.inv[0] = InvObj("obj.vial_water")
+        f.player.inv.set(0, InvObj("obj.vial_water"))
         assertFalse(unfinished.mix(f.player))
         assertEquals(1, f.player.inv.physicalCount("obj.vial_water"))
         assertEquals(0, f.player.inv.physicalCount("obj.huascavial"))
-        f.player.inv[0] = InvObj("obj.huasca")
+        f.player.inv.set(0, InvObj("obj.huasca"))
         assertFalse(unfinished.mix(f.player))
         assertEquals(1, f.player.inv.physicalCount("obj.huasca"))
         assertEquals(0, f.player.inv.physicalCount("obj.huascavial"))
-        f.player.inv[0] = InvObj("obj.huascavial")
+        f.player.inv.set(0, InvObj("obj.huascavial"))
         val potion = HerbloreFinishedRow.getRow("dbrow.herblore_prayer_regeneration")
         assertFalse(potion.brew(f.player, potion.outputPotion.internalName, NO_SAVES))
         assertEquals(1, f.player.inv.physicalCount("obj.huascavial"))
@@ -269,9 +270,9 @@ class HerbloreProductionTest {
             val f = Fixture()
             val inv = f.player.inv
             f.fillWithSpades(28 - freeSlots)
-            inv[0] = InvObj("obj.swamp_tar", 16)
-            inv[1] = InvObj("obj.guam_leaf")
-            inv[2] = InvObj("obj.pestle_and_mortar")
+            inv.set(0, InvObj("obj.swamp_tar", 16))
+            inv.set(1, InvObj("obj.guam_leaf"))
+            inv.set(2, InvObj("obj.pestle_and_mortar"))
 
             f.use(0, 1)
             f.processQueue()
@@ -291,9 +292,9 @@ class HerbloreProductionTest {
             val f = Fixture()
             val inv = f.player.inv
             f.fillWithSpades()
-            inv[0] = InvObj("obj.swamp_tar", 16)
-            inv[1] = InvObj("obj.irit_leaf")
-            inv[2] = InvObj("obj.pestle_and_mortar")
+            inv.set(0, InvObj("obj.swamp_tar", 16))
+            inv.set(1, InvObj("obj.irit_leaf"))
+            inv.set(2, InvObj("obj.pestle_and_mortar"))
             val stat = "stat.herblore"
             f.player.statMap.setXP(stat, PlayerSkillXPTable.getXPFromLevel(level))
             f.player.statMap.setBaseLevel(stat, level.toByte())
@@ -323,10 +324,10 @@ class HerbloreProductionTest {
     fun `guam tar consumes the selected ground guam rather than a carried leaf`() {
         val f = Fixture()
         val inv = f.player.inv
-        inv[0] = InvObj("obj.swamp_tar", 15)
-        inv[1] = InvObj("obj.ground_guam")
-        inv[2] = InvObj("obj.guam_leaf")
-        inv[3] = InvObj("obj.pestle_and_mortar")
+        inv.set(0, InvObj("obj.swamp_tar", 15))
+        inv.set(1, InvObj("obj.ground_guam"))
+        inv.set(2, InvObj("obj.guam_leaf"))
+        inv.set(3, InvObj("obj.pestle_and_mortar"))
 
         f.use(0, 1)
         f.processQueue()
@@ -344,8 +345,8 @@ class HerbloreProductionTest {
         for (herb in listOf("obj.guam_leaf", "obj.ground_guam")) {
             val f = Fixture()
             val inv = f.player.inv
-            inv[0] = InvObj("obj.swamp_tar", 15)
-            inv[1] = InvObj(herb)
+            inv.set(0, InvObj("obj.swamp_tar", 15))
+            inv.set(1, InvObj(herb))
             val before = inv.indices.map { inv[it] }
 
             f.use(0, 1) {
@@ -375,13 +376,13 @@ class HerbloreProductionTest {
     fun `dropping the pestle and mortar before a repeat batch preserves the remaining inputs`() {
         val f = Fixture()
         val inv = f.player.inv
-        inv[0] = InvObj("obj.swamp_tar", 30)
-        inv[1] = InvObj("obj.guam_leaf")
-        inv[2] = InvObj("obj.guam_leaf")
-        inv[3] = InvObj("obj.pestle_and_mortar")
+        inv.set(0, InvObj("obj.swamp_tar", 30))
+        inv.set(1, InvObj("obj.guam_leaf"))
+        inv.set(2, InvObj("obj.guam_leaf"))
+        inv.set(3, InvObj("obj.pestle_and_mortar"))
         f.use(0, 1)
         f.processQueue()
-        inv[3] = null
+        inv.set(3, null)
         val before = inv.indices.map { inv[it] }
 
         f.processQueue()
@@ -396,8 +397,8 @@ class HerbloreProductionTest {
         val f = Fixture()
         val inv = f.player.inv
         f.fillWithSpades()
-        inv[0] = InvObj("obj.pestle_and_mortar")
-        inv[1] = InvObj("obj.unicorn_horn")
+        inv.set(0, InvObj("obj.pestle_and_mortar"))
+        inv.set(1, InvObj("obj.unicorn_horn"))
 
         f.use(0, 1)
         f.processQueue()
@@ -413,8 +414,8 @@ class HerbloreProductionTest {
         val f = Fixture()
         val inv = f.player.inv
         f.fillWithSpades()
-        inv[0] = InvObj("obj.2dose1attack")
-        inv[1] = InvObj("obj.brut_roe")
+        inv.set(0, InvObj("obj.2dose1attack"))
+        inv.set(1, InvObj("obj.brut_roe"))
 
         f.use(0, 1)
         f.use(0, 1)
@@ -433,9 +434,9 @@ class HerbloreProductionTest {
         val f = Fixture()
         val inv = f.player.inv
         VarPlayerIntMapSetter.set(f.player, "varbit.settings_barbarian_potion_makex", 1)
-        f.player.worn[Wearpos.Hat.slot] = InvObj("obj.mm_alchemist_hat")
-        inv[0] = InvObj("obj.2dosestatrestore")
-        inv[1] = InvObj("obj.brut_caviar")
+        f.player.worn.set(Wearpos.Hat.slot, InvObj("obj.mm_alchemist_hat"))
+        inv.set(0, InvObj("obj.2dosestatrestore"))
+        inv.set(1, InvObj("obj.brut_caviar"))
 
         f.use(0, 1) {
             assertTrue(f.player.ui.containsModal("interface.skillmulti"))
@@ -454,10 +455,10 @@ class HerbloreProductionTest {
         val f = Fixture()
         val inv = f.player.inv
         f.fillWithSpades()
-        inv[0] = InvObj("obj.swamp_tar", 16)
-        inv[1] = InvObj("obj.guam_leaf")
-        inv[2] = InvObj("obj.pestle_and_mortar")
-        inv[3] = InvObj("obj.salamander_tar_green", Int.MAX_VALUE)
+        inv.set(0, InvObj("obj.swamp_tar", 16))
+        inv.set(1, InvObj("obj.guam_leaf"))
+        inv.set(2, InvObj("obj.pestle_and_mortar"))
+        inv.set(3, InvObj("obj.salamander_tar_green", Int.MAX_VALUE))
         val before = inv.indices.map { inv[it] }
 
         f.use(0, 1)
@@ -498,8 +499,8 @@ class HerbloreProductionTest {
     fun `vanished secondary stops the queued brew without another sound or potion`() {
         val f = Fixture()
         f.startPrayerPotions(2)
-        f.player.inv[1] = null
-        f.player.inv[3] = null
+        f.player.inv.set(1, null)
+        f.player.inv.set(3, null)
         f.processQueue()
 
         assertEquals(1, f.messages.filterIsInstance<SynthSound>().size)
@@ -552,8 +553,8 @@ class HerbloreProductionTest {
             val unfinished = InvObj("obj.ranarrvial")
             val secondary = InvObj("obj.snape_grass")
             repeat(amount) {
-                player.inv[it * 2] = unfinished
-                player.inv[it * 2 + 1] = secondary
+                player.inv.set(it * 2, unfinished)
+                player.inv.set(it * 2 + 1, secondary)
             }
             val unfinishedType = checkNotNull(ServerCacheManager.getItem(unfinished.id))
             val secondaryType = checkNotNull(ServerCacheManager.getItem(secondary.id))
@@ -568,7 +569,7 @@ class HerbloreProductionTest {
         }
 
         fun fillWithSpades(count: Int = 28) {
-            repeat(count) { player.inv[it] = InvObj("obj.spade") }
+            repeat(count) { player.inv.set(it, InvObj("obj.spade"))}
         }
 
         fun use(first: Int, second: Int, resume: (() -> ResumePauseButtonInput)? = null) = run(resume) {

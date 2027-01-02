@@ -44,6 +44,7 @@ import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.game.queue.PlayerQueueList
 import org.rsmod.game.stat.PlayerSkillXPTable
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -161,7 +162,7 @@ class HeldCraftingTest {
     fun `special knife shortens only later cycles whether carried or worn`() {
         val (ordinaryFirst, ordinaryLater) = delays { give(0, KNIFE) }
         val (carriedFirst, carriedLater) = delays { give(0, SPECIAL) }
-        val (wornFirst, wornLater) = delays { give(0, KNIFE); player.worn[SHIELD_SLOT] = InvObj(SPECIAL) }
+        val (wornFirst, wornLater) = delays { give(0, KNIFE); player.worn.set(SHIELD_SLOT, InvObj(SPECIAL))}
         // Public cadence: first cycle 4 ticks for everyone; later cycles 4 ordinary, 3 special.
         assertEquals(4, ordinaryFirst)
         assertEquals(4, carriedFirst)
@@ -348,18 +349,18 @@ class HeldCraftingTest {
 
         fun give(slot: Int, obj: String, count: Int = 1) {
             if (count == 1) {
-                player.inv[slot] = InvObj(obj)
+                player.inv.set(slot, InvObj(obj))
             } else {
-                repeat(count) { player.inv[slot + it] = InvObj(obj) }
+                repeat(count) { player.inv.set(slot + it, InvObj(obj))}
             }
         }
 
         fun remove(obj: String) {
-            player.inv[player.inv.indices.first { player.inv[it]?.id == obj.asRSCM() }] = null
+            player.inv.set(player.inv.indices.first { player.inv[it]?.id == obj.asRSCM() }, null)
         }
 
         fun fillWithSpades() {
-            for (slot in player.inv.indices) player.inv[slot] = InvObj(SPADE)
+            for (slot in player.inv.indices) player.inv.set(slot, InvObj(SPADE))
         }
 
         fun snapshot() =

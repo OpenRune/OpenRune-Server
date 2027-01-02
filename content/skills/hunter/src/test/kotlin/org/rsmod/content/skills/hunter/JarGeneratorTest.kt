@@ -7,6 +7,7 @@ import org.junit.jupiter.api.parallel.Execution
 import org.junit.jupiter.api.parallel.ExecutionMode
 import org.junit.jupiter.api.parallel.ResourceLock
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -33,7 +34,7 @@ class JarGeneratorTest {
         val f = fixture(used = 97)
         f.fill()
         makeImplingJar(f)
-        f.player.inv[1] = null
+        f.player.inv.set(1, null)
         makeImplingJar(f)
         assertMade(f, jars = 1, generators = 0, used = 0)
     }
@@ -47,7 +48,7 @@ class JarGeneratorTest {
 
     private fun fixture(used: Int) =
         HunterFixture().apply {
-            player.inv[0] = InvObj(JarGeneratorScript.JAR_GENERATOR, 1)
+            player.inv.set(0, InvObj(JarGeneratorScript.JAR_GENERATOR, 1))
             player.jarGeneratorUsed = used
         }
 

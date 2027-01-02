@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 class TackleBoxDeathTest {
     @Test
@@ -45,9 +46,9 @@ class TackleBoxDeathTest {
         runGameTest {
             player.clearAllInvs()
             if (carryBox) {
-                player.inv[0] = InvObj("obj.tackle_box", 1)
+                player.inv.set(0, InvObj("obj.tackle_box", 1))
             }
-            box[0] = InvObj(BAIT, BAIT_COUNT)
+            box.set(0, InvObj(BAIT, BAIT_COUNT))
             body()
         }
 

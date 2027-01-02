@@ -245,7 +245,7 @@ public class Player(
     // The last coordinates the player has occupied, outside the region working area.
     public var lastKnownNormalCoord: CoordGrid = CoordGrid(0, 50, 50, 0, 0)
 
-    public val invMap: InventoryMap = InventoryMap()
+    public val invMap: InventoryMap = InventoryMap(owner = this)
     public val transmittedInvs: IntArraySet = IntArraySet()
     public val transmittedInvAddQueue: IntArraySet = IntArraySet()
     private var afterInventoryOutput: (() -> Unit)? = null

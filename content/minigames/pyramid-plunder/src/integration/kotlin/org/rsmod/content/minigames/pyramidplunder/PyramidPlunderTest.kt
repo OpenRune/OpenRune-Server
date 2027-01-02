@@ -16,6 +16,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class PyramidPlunderTest {
@@ -175,7 +176,7 @@ class PyramidPlunderTest {
     fun GameTestState.`checking an urn first pays the same experience in total`() =
         runPlunderTest { deps ->
             startRun(deps)
-            player.inv[0] = InvObj("obj.snake_flute", 1)
+            player.inv.set(0, InvObj("obj.snake_flute", 1))
             val urn = place("loc.ntk_urn_type1_multi_1")
             val before = player.statMap.getFineXP(THIEVING)
 
@@ -356,7 +357,7 @@ class PyramidPlunderTest {
         PlunderArtefacts.objs.sumOf { player.inv.count(it) }
 
     private fun GameTestScope.fillPack() {
-        for (slot in player.inv.indices) player.inv[slot] = InvObj("obj.bones", 1)
+        for (slot in player.inv.indices) player.inv.set(slot, InvObj("obj.bones", 1))
     }
 
     class Deps

@@ -14,6 +14,14 @@ public interface VirtualStorage {
     public fun snapshot(player: Player): Map<Int, Int>
 }
 
+/**
+ * Runs a store mutation and records the quantity change immediately. Var writes that skip this
+ * helper are recorded after the current player actions, and the end-of-cycle snapshot still
+ * catches anything left.
+ */
+public fun <T> VirtualStorage.mutate(player: Player, action: () -> T): T =
+    VirtualStorageTracking.mutate(player, action)
+
 public fun virtualStorageName(storage: Any): String {
     val simple = storage::class.simpleName ?: storage.javaClass.simpleName
     return buildString(simple.length + 4) {

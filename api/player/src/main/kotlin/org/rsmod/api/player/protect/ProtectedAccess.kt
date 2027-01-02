@@ -39,6 +39,9 @@ import org.rsmod.api.invtx.invClear
 import org.rsmod.api.invtx.invCompress
 import org.rsmod.api.invtx.invDel
 import org.rsmod.api.invtx.invMoveAll
+import org.rsmod.api.invtx.set
+import org.rsmod.api.invtx.setAll
+import org.rsmod.api.invtx.setVars
 import org.rsmod.api.invtx.invSwap
 import org.rsmod.api.invtx.invTakeFee
 import org.rsmod.api.invtx.invTransaction
@@ -1326,6 +1329,32 @@ public class ProtectedAccess(
             uncert = uncert,
             autoCommit = autoCommit,
         )
+    }
+
+    public fun set(
+        inv: Inventory,
+        slot: Int,
+        obj: InvObj?,
+        autoCommit: Boolean = true,
+    ): TransactionResultList<InvObj> {
+        return inv.set(slot, obj, autoCommit)
+    }
+
+    public fun setAll(
+        inv: Inventory,
+        updates: Iterable<Pair<Int, InvObj?>>,
+        autoCommit: Boolean = true,
+    ): TransactionResultList<InvObj> {
+        return inv.setAll(updates, autoCommit)
+    }
+
+    public fun setVars(
+        inv: Inventory,
+        slot: Int,
+        vars: Int,
+        autoCommit: Boolean = true,
+    ): TransactionResultList<InvObj> {
+        return inv.setVars(slot, vars, autoCommit)
     }
 
     public fun invCompress(inventory: Inventory): TransactionResultList<InvObj> {

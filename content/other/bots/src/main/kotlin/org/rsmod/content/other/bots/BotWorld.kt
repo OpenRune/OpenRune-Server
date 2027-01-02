@@ -29,6 +29,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.routefinder.collision.CollisionFlagMap
 import org.rsmod.routefinder.flag.CollisionFlag
+import org.rsmod.api.invtx.set
 
 /**
  * Owns the cosmetic bots. A bot is a [Player] kept out of the [PlayerList] - only its slot is
@@ -254,7 +255,7 @@ constructor(
         player.worn = Inventory(wornType, arrayOfNulls(WORN_SIZE))
         BotLooks.randomise(player.appearance, random)
         dress(player, style)
-        toolFor(activity)?.let { player.worn[Wearpos.RightHand.slot] = InvObj(it) }
+        toolFor(activity)?.let { player.worn.set(Wearpos.RightHand.slot, InvObj(it))}
         player.buildArea = BuildAreaUtils.calculateBuildArea(ZoneKey.from(home))
     }
 
@@ -283,7 +284,7 @@ constructor(
     private fun Player.equipOutfit(outfit: BotOutfitsRow) {
         for (item in outfit.items) {
             val wearpos = Wearpos[item.wearpos1] ?: continue
-            worn[wearpos.slot] = InvObj(item)
+            worn.set(wearpos.slot, InvObj(item))
         }
     }
 

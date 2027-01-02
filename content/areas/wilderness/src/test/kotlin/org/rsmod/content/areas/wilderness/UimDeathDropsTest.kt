@@ -40,6 +40,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.obj.Obj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @OptIn(InternalApi::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -228,9 +229,9 @@ class UimDeathDropsTest {
 
         init {
             for ((slot, obj) in CARRIED.entries.withIndex()) {
-                player.inv[slot] = InvObj(obj.key, obj.value)
+                player.inv.set(slot, InvObj(obj.key, obj.value))
             }
-            player.worn[3] = InvObj(WORN, 1)
+            player.worn.set(3, InvObj(WORN, 1))
         }
 
         /** Resolves the hooks in both orders, since they share a priority across modules. */

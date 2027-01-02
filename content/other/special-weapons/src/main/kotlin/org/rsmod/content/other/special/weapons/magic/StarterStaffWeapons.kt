@@ -11,6 +11,7 @@ import org.rsmod.api.weapons.WeaponMap
 import org.rsmod.api.weapons.WeaponRepository
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.entity.Player
+import org.rsmod.api.invtx.set
 
 class StarterStaffWeapons @Inject constructor(private val objCharges: ObjChargeManager) :
     WeaponMap {
@@ -75,7 +76,7 @@ class StarterStaffWeapons @Inject constructor(private val objCharges: ObjChargeM
             }
 
             if (used >= MAX_CASTS) {
-                player.worn[slot] = null
+                player.worn.set(slot, null)
                 // UNVERIFIED: Appearance packet on the last cast (existing depletion path).
                 rebuildAppearance()
                 manager.stopCombat(this)

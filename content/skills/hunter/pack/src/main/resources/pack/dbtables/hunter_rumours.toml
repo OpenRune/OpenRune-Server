@@ -1,0 +1,465 @@
+[[dbtable.hunter_rumours]]
+isServerOnly = true
+
+[columns]
+index = "INT"
+name = "STRING"
+creature = "NPC"
+level = "INT"
+part = "OBJ"
+part_text = "STRING"
+rate = "INT"
+pity = "INT"
+hunters = "DBROW"
+quest = { type = "STRING", default = "" }
+herblore_level = { type = "INT", default = 0 }
+pity_outfit = "INT"
+sailing_level = { type = "INT", default = 0 }
+quest_var = { type = "STRING", default = "" }
+quest_row = "DBROW"
+tracking = "DBROW"
+
+[[dbrow.hunter_rumour_tropical_wagtail]]
+index = 1
+name = "tropical wagtail"
+creature = "npc.multicoloured_bird"
+level = 19
+part = "obj.hg_tailfeather"
+part_text = "some of its tail feathers"
+rate = 20
+pity = 40
+hunters = ["dbrow.hunter_rumour_hunter_gilman"]
+pity_outfit = 38
+
+[[dbrow.hunter_rumour_wild_kebbit]]
+index = 2
+name = "wild kebbit"
+creature = "npc.huntingbeast_claws"
+level = 23
+part = "obj.hg_kebbittuft"
+part_text = "some of its fur"
+rate = 15
+pity = 30
+hunters = ["dbrow.hunter_rumour_hunter_gilman"]
+pity_outfit = 28
+
+[[dbrow.hunter_rumour_sapphire_glacialis]]
+index = 3
+name = "sapphire glacialis"
+creature = "npc.butterfly_glacialis"
+level = 25
+part = "obj.hg_butterflywing_blue"
+part_text = "one of its wings"
+rate = 40
+pity = 80
+hunters = ["dbrow.hunter_rumour_hunter_gilman"]
+pity_outfit = 76
+
+[[dbrow.hunter_rumour_swamp_lizard]]
+index = 4
+name = "swamp lizard"
+creature = "npc.salamander_green"
+level = 29
+part = "obj.hg_lizardclaw"
+part_text = "one of its claws"
+rate = 25
+pity = 50
+hunters = ["dbrow.hunter_rumour_hunter_gilman", "dbrow.hunter_rumour_hunter_cervus"]
+quest = "quest_priestinperil"
+pity_outfit = 46
+quest_var = "varp.priestperil"
+quest_row = "dbrow.quest_priestinperil"
+
+[[dbrow.hunter_rumour_spined_larupia]]
+index = 5
+name = "spined larupia"
+creature = "npc.hunting_jaguar"
+level = 31
+part = "obj.hg_larupia_ear"
+part_text = "one of its ears"
+rate = 15
+pity = 30
+hunters = ["dbrow.hunter_rumour_hunter_gilman", "dbrow.hunter_rumour_hunter_ornus"]
+pity_outfit = 28
+
+[[dbrow.hunter_rumour_barb_tailed_kebbit]]
+index = 6
+name = "barb-tailed kebbit"
+creature = "npc.huntingbeast_barbedtail"
+level = 33
+part = "obj.hg_kebbittuft"
+part_text = "some of its fur"
+rate = 15
+pity = 30
+hunters = ["dbrow.hunter_rumour_hunter_gilman"]
+pity_outfit = 28
+
+[[dbrow.hunter_rumour_snowy_knight]]
+index = 7
+name = "snowy knight"
+creature = "npc.butterfly_snowy"
+level = 35
+part = "obj.hg_butterflywing_white"
+part_text = "one of its wings"
+rate = 40
+pity = 80
+hunters = ["dbrow.hunter_rumour_hunter_gilman", "dbrow.hunter_rumour_hunter_ornus"]
+pity_outfit = 76
+
+[[dbrow.hunter_rumour_prickly_kebbit]]
+index = 8
+name = "prickly kebbit"
+creature = "npc.huntingbeast_spiky"
+level = 37
+part = "obj.hg_kebbittuft"
+part_text = "some of its fur"
+rate = 15
+pity = 30
+hunters = ["dbrow.hunter_rumour_hunter_gilman"]
+pity_outfit = 28
+
+[[dbrow.hunter_rumour_embertailed_jerboa]]
+index = 9
+name = "embertailed jerboa"
+creature = "npc.varlamore_hunterjerboa01"
+level = 39
+part = "obj.hg_jerboatail_large"
+part_text = "its tail"
+rate = 50
+pity = 100
+hunters = ["dbrow.hunter_rumour_hunter_gilman", "dbrow.hunter_rumour_hunter_ornus"]
+quest = "quest_eaglespeak"
+pity_outfit = 94
+quest_var = "varbit.eaglepeak_quest"
+quest_row = "dbrow.quest_eaglespeak"
+
+[[dbrow.hunter_rumour_horned_graahk]]
+index = 10
+name = "horned graahk"
+creature = "npc.hunting_leopard"
+level = 41
+part = "obj.hg_graahk_horn"
+part_text = "its horn"
+rate = 15
+pity = 30
+hunters = ["dbrow.hunter_rumour_hunter_gilman", "dbrow.hunter_rumour_hunter_cervus"]
+pity_outfit = 28
+
+[[dbrow.hunter_rumour_spotted_kebbit]]
+index = 11
+name = "spotted kebbit"
+creature = "npc.huntingbeast_speedy"
+level = 43
+part = "obj.hg_kebbittuft"
+part_text = "some of its fur"
+rate = 10
+pity = 20
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_cervus",
+    "dbrow.hunter_rumour_hunter_ornus",
+]
+pity_outfit = 18
+
+[[dbrow.hunter_rumour_black_warlock]]
+index = 12
+name = "black warlock"
+creature = "npc.butterfly_warlock"
+level = 45
+part = "obj.hg_butterflywing_black"
+part_text = "one of its wings"
+rate = 40
+pity = 80
+hunters = ["dbrow.hunter_rumour_hunter_gilman", "dbrow.hunter_rumour_hunter_cervus"]
+pity_outfit = 76
+
+[[dbrow.hunter_rumour_orange_salamander]]
+index = 13
+name = "orange salamander"
+creature = "npc.salamander_orange"
+level = 47
+part = "obj.hg_lizardclaw_orange"
+part_text = "one of its claws"
+rate = 25
+pity = 50
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_cervus",
+    "dbrow.hunter_rumour_hunter_ornus",
+    "dbrow.hunter_rumour_hunter_aco",
+]
+pity_outfit = 46
+
+[[dbrow.hunter_rumour_razor_backed_kebbit]]
+index = 14
+name = "razor-backed kebbit"
+level = 49
+part = "obj.hg_kebbittuft"
+part_text = "some of its fur"
+rate = 15
+pity = 30
+hunters = ["dbrow.hunter_rumour_hunter_gilman", "dbrow.hunter_rumour_hunter_cervus"]
+pity_outfit = 28
+tracking = "dbrow.hunter_tracking_razorback"
+
+[[dbrow.hunter_rumour_sabre_toothed_kebbit]]
+index = 15
+name = "sabre-toothed kebbit"
+creature = "npc.huntingbeast_sabreteeth"
+level = 51
+part = "obj.hg_kebbittuft"
+part_text = "some of its fur"
+rate = 15
+pity = 30
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_cervus",
+    "dbrow.hunter_rumour_hunter_ornus",
+    "dbrow.hunter_rumour_hunter_aco",
+    "dbrow.hunter_rumour_hunter_teco",
+]
+pity_outfit = 28
+
+[[dbrow.hunter_rumour_grey_chinchompa]]
+index = 16
+name = "grey chinchompa"
+creature = "npc.hunting_chinchompa"
+level = 53
+part = "obj.hg_chinchompatuft"
+part_text = "some of its fur"
+rate = 50
+pity = 100
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_cervus",
+    "dbrow.hunter_rumour_hunter_aco",
+    "dbrow.hunter_rumour_hunter_teco",
+]
+quest = "quest_eaglespeak"
+pity_outfit = 94
+quest_var = "varbit.eaglepeak_quest"
+quest_row = "dbrow.quest_eaglespeak"
+
+[[dbrow.hunter_rumour_sabre_toothed_kyatt]]
+index = 17
+name = "sabre-toothed kyatt"
+creature = "npc.hunting_snow_tiger"
+level = 55
+part = "obj.hg_kyatttooth"
+part_text = "one of its teeth"
+rate = 15
+pity = 30
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_ornus",
+    "dbrow.hunter_rumour_hunter_aco",
+    "dbrow.hunter_rumour_hunter_teco",
+]
+pity_outfit = 28
+
+[[dbrow.hunter_rumour_dark_kebbit]]
+index = 18
+name = "dark kebbit"
+creature = "npc.huntingbeast_silent"
+level = 57
+part = "obj.hg_kebbittuft"
+part_text = "some of its fur"
+rate = 10
+pity = 20
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_cervus",
+    "dbrow.hunter_rumour_hunter_aco",
+    "dbrow.hunter_rumour_hunter_teco",
+]
+pity_outfit = 18
+
+[[dbrow.hunter_rumour_pyre_fox]]
+index = 19
+name = "pyre fox"
+creature = "npc.varlamore_hunterfox01"
+level = 57
+part = "obj.hg_foxfluff"
+part_text = "some of its fur"
+rate = 15
+pity = 30
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_cervus",
+    "dbrow.hunter_rumour_hunter_ornus",
+]
+pity_outfit = 28
+
+[[dbrow.hunter_rumour_red_salamander]]
+index = 20
+name = "red salamander"
+creature = "npc.salamander_red"
+level = 59
+part = "obj.hg_lizardclaw_red"
+part_text = "one of its claws"
+rate = 25
+pity = 50
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_ornus",
+    "dbrow.hunter_rumour_hunter_aco",
+    "dbrow.hunter_rumour_hunter_teco",
+    "dbrow.hunter_rumour_hunter_wolf",
+]
+pity_outfit = 46
+
+[[dbrow.hunter_rumour_wyrmscraig_goat]]
+index = 21
+name = "Wyrmscraig goat"
+creature = "npc.goat_pit_goat"
+level = 60
+part = "obj.hg_goat_pit_hoof"
+part_text = "one of its hooves"
+rate = 48
+pity = 96
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_cervus",
+    "dbrow.hunter_rumour_hunter_teco",
+]
+quest = "quest_sheepherder"
+pity_outfit = 90
+sailing_level = 62
+quest_var = "varp.sheepherderquest"
+quest_row = "dbrow.quest_sheepherder"
+
+[[dbrow.hunter_rumour_carnivorous_chinchompa]]
+index = 22
+name = "red chinchompa"
+creature = "npc.hunting_chinchompa_big"
+level = 63
+part = "obj.hg_chinchompatuft_red"
+part_text = "some of its fur"
+rate = 50
+pity = 100
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_cervus",
+    "dbrow.hunter_rumour_hunter_ornus",
+    "dbrow.hunter_rumour_hunter_aco",
+    "dbrow.hunter_rumour_hunter_teco",
+    "dbrow.hunter_rumour_hunter_wolf",
+]
+quest = "quest_eaglespeak"
+pity_outfit = 94
+quest_var = "varbit.eaglepeak_quest"
+quest_row = "dbrow.quest_eaglespeak"
+
+[[dbrow.hunter_rumour_dashing_kebbit]]
+index = 23
+name = "dashing kebbit"
+creature = "npc.huntingbeast_speedy2"
+level = 69
+part = "obj.hg_kebbittuft"
+part_text = "some of its fur"
+rate = 10
+pity = 20
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_aco",
+    "dbrow.hunter_rumour_hunter_teco",
+    "dbrow.hunter_rumour_hunter_wolf",
+]
+pity_outfit = 18
+
+[[dbrow.hunter_rumour_sunlight_antelope]]
+index = 24
+name = "sunlight antelope"
+creature = "npc.sunlight_antelope"
+level = 72
+part = "obj.hg_antelopehoof_sun"
+part_text = "one of its hooves"
+rate = 15
+pity = 30
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_aco",
+    "dbrow.hunter_rumour_hunter_teco",
+    "dbrow.hunter_rumour_hunter_wolf",
+]
+pity_outfit = 28
+
+[[dbrow.hunter_rumour_sunlight_moth]]
+index = 25
+name = "sunlight moth"
+creature = "npc.moth_sunlight"
+level = 75
+part = "obj.hg_mothwing_sun"
+part_text = "one of its wings"
+rate = 40
+pity = 80
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_cervus",
+    "dbrow.hunter_rumour_hunter_teco",
+]
+pity_outfit = 76
+
+[[dbrow.hunter_rumour_tecu_salamander]]
+index = 26
+name = "tecu salamander"
+creature = "npc.salamander_mountain"
+level = 79
+part = "obj.hg_lizardclaw_mountain"
+part_text = "one of its claws"
+rate = 25
+pity = 50
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_aco",
+    "dbrow.hunter_rumour_hunter_wolf",
+]
+pity_outfit = 46
+
+[[dbrow.hunter_rumour_herbiboar]]
+index = 27
+name = "herbiboar"
+creature = "npc.fossil_herbiboar_visible"
+level = 80
+part = "obj.hg_herbytuft"
+part_text = "some of its fur"
+rate = 7
+pity = 14
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_teco",
+    "dbrow.hunter_rumour_hunter_wolf",
+]
+quest = "quest_bonevoyage"
+herblore_level = 31
+pity_outfit = 12
+quest_var = "varbit.fossilquest_progress"
+quest_row = "dbrow.quest_bonevoyage"
+
+[[dbrow.hunter_rumour_moonlight_moth]]
+index = 28
+name = "moonlight moth"
+creature = "npc.moth_moonlight"
+level = 85
+part = "obj.hg_mothwing_moon"
+part_text = "one of its wings"
+rate = 40
+pity = 80
+hunters = [
+    "dbrow.hunter_rumour_hunter_gilman",
+    "dbrow.hunter_rumour_hunter_aco",
+    "dbrow.hunter_rumour_hunter_wolf",
+]
+pity_outfit = 76
+
+[[dbrow.hunter_rumour_moonlight_antelope]]
+index = 29
+name = "moonlight antelope"
+creature = "npc.moonlight_antelope"
+level = 91
+part = "obj.hg_antelopehoof_moon"
+part_text = "one of its hooves"
+rate = 15
+pity = 30
+hunters = ["dbrow.hunter_rumour_hunter_gilman", "dbrow.hunter_rumour_hunter_wolf"]
+pity_outfit = 28

@@ -36,6 +36,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @OptIn(InternalApi::class, UncheckedType::class)
 @Execution(ExecutionMode.SAME_THREAD)
@@ -64,8 +65,8 @@ class BrutusDeathHookTest {
             observerUUID = 1
             inv = Inventory("inv.inv", 28)
             worn = Inventory("inv.worn", 14)
-            carried.forEachIndexed { slot, obj -> inv[slot] = obj }
-            worn[3] = equipped
+            carried.forEachIndexed { slot, obj -> inv.set(slot, obj)}
+            worn.set(3, equipped)
         }
 
     private val session = mockk<InstanceSession> { every { key } returns "cowboss" }

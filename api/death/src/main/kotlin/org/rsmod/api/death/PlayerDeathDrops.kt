@@ -18,6 +18,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.obj.Obj
 import org.rsmod.game.type.getInvObj
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Singleton
 public class PlayerDeathDrops
@@ -187,7 +188,7 @@ constructor(
                 }
             player.inv.fillNulls()
             for (slot in 0 until minOf(restored.size, player.inv.size)) {
-                player.inv[slot] = restored[slot]
+                player.inv.set(slot, restored[slot])
             }
         }
         DeathInventoryNet.publishNet(player, before)
@@ -286,7 +287,7 @@ constructor(
 
         for (slot in worn.indices) {
             if (!reserved[slot] && worn[slot] != null) {
-                worn[slot] = null
+                worn.set(slot, null)
             }
         }
         return kept

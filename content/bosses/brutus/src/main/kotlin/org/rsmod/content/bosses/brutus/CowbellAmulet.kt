@@ -31,6 +31,7 @@ import org.rsmod.map.CoordGrid
 import org.rsmod.map.zone.ZoneKey
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 class CowbellAmulet
 @Inject
@@ -91,7 +92,7 @@ constructor(
         if (left < 0) {
             return
         }
-        container[slot] = CowbellAmuletCharging.afterTeleport(amulet, left)
+        container.set(slot, CowbellAmuletCharging.afterTeleport(amulet, left))
         anim("seq.human_cowboss_teleport")
         spotanim(TELEPORT_SPOTANIM, slot = 1)
         soundSynth(TELEPORT_SYNTH, delay = TELEPORT_SYNTH_DELAY)

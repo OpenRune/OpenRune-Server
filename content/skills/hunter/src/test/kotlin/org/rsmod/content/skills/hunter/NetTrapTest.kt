@@ -15,6 +15,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.loc.LocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -33,6 +34,7 @@ class NetTrapTest {
             f.random,
             MapClock(100),
             HunterTrapLimits(),
+            mockk(relaxed = true),
             mockk(relaxed = true),
             mockk(relaxed = true),
         )
@@ -76,7 +78,7 @@ class NetTrapTest {
         f.finish()
         assertEquals(0L, f.total(NetTrapScript.NET_TRAP))
         assertEquals(1, traps.size)
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.run(script, "dismantle", trap)
         f.run(script, "dismantle", trap)
         assertEquals(1L, f.total(NetTrapScript.NET_TRAP))
@@ -84,7 +86,7 @@ class NetTrapTest {
 
     @Test
     fun `a net trap stack at max keeps the net and the catch`() {
-        f.player.inv[0] = InvObj(NetTrapScript.NET_TRAP, Int.MAX_VALUE)
+        f.player.inv.set(0, InvObj(NetTrapScript.NET_TRAP, Int.MAX_VALUE))
         val full = place(NetTrapScript.State.Full)
         f.run(script, "check", full)
         assertEquals(1, traps.size)
@@ -101,14 +103,14 @@ class NetTrapTest {
     fun `a net trap dropped while setting lays no trap, and a second set takes no second one`() {
         f.player.statMap.setBaseLevel("stat.hunter", 99)
         f.player.statMap.setCurrentLevel("stat.hunter", 99)
-        f.player.inv[0] = InvObj(NetTrapScript.NET_TRAP, 1)
+        f.player.inv.set(0, InvObj(NetTrapScript.NET_TRAP, 1))
         f.call(script, "set", tree, loc)
-        f.player.inv[0] = null
+        f.player.inv.set(0, null)
         f.finish()
         assertEquals(0, traps.size)
         assertEquals(0L, f.total(NetTrapScript.NET_TRAP))
-        f.player.inv[0] = InvObj(NetTrapScript.NET_TRAP, 1)
-        f.player.inv[1] = InvObj(NetTrapScript.NET_TRAP, 1)
+        f.player.inv.set(0, InvObj(NetTrapScript.NET_TRAP, 1))
+        f.player.inv.set(1, InvObj(NetTrapScript.NET_TRAP, 1))
         f.run(script, "set", tree, loc)
         f.run(script, "set", tree, loc)
         assertEquals(1, traps.size)
@@ -118,8 +120,8 @@ class NetTrapTest {
     @Test
     fun `a salamander released twice from one slot removes only it`() {
         val salamander = tree.loot.first().first
-        f.player.inv[0] = InvObj(salamander, 1)
-        f.player.inv[1] = InvObj(salamander, 1)
+        f.player.inv.set(0, InvObj(salamander, 1))
+        f.player.inv.set(1, InvObj(salamander, 1))
         f.call(script, "release", salamander, 0)
         f.call(script, "release", salamander, 0)
         assertEquals(1L, f.total(salamander))
@@ -131,14 +133,14 @@ class NetTrapTest {
     fun `making a net trap onto a full stack keeps the rope and net`() {
         f.player.statMap.setBaseLevel("stat.hunter", 99)
         f.player.statMap.setCurrentLevel("stat.hunter", 99)
-        f.player.inv[0] = InvObj(NetTrapScript.ROPE, 1)
-        f.player.inv[1] = InvObj(NetTrapScript.SMALL_NET, 1)
-        f.player.inv[2] = InvObj(NetTrapScript.NET_TRAP, Int.MAX_VALUE)
+        f.player.inv.set(0, InvObj(NetTrapScript.ROPE, 1))
+        f.player.inv.set(1, InvObj(NetTrapScript.SMALL_NET, 1))
+        f.player.inv.set(2, InvObj(NetTrapScript.NET_TRAP, Int.MAX_VALUE))
         f.call(script, "makeNetTrap")
         assertEquals(2L, f.total(NetTrapScript.ROPE) + f.total(NetTrapScript.SMALL_NET))
         assertEquals(Int.MAX_VALUE.toLong(), f.total(NetTrapScript.NET_TRAP))
         assertEquals(0, ground())
-        f.player.inv[2] = null
+        f.player.inv.set(2, null)
         f.call(script, "makeNetTrap")
         f.call(script, "makeNetTrap")
         assertEquals(0L, f.total(NetTrapScript.ROPE) + f.total(NetTrapScript.SMALL_NET))

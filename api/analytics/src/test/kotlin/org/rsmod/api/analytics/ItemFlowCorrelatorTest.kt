@@ -3,6 +3,7 @@ package org.rsmod.api.analytics
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.rsmod.api.inv.storage.ItemActionIds
 
 class ItemFlowCorrelatorTest {
     @Test
@@ -137,6 +138,20 @@ class ItemFlowCorrelatorTest {
         assertEquals("ITEM_TRANSFORM", events[0].eventType)
         assertEquals(1511, events[0].inputItemId)
         assertEquals(1512, events[0].itemId)
+    }
+
+    @Test
+    fun `unrelated actions cannot share a transformation`() {
+        val correlator = ItemFlowCorrelator()
+        val lossId = ItemActionIds.next()
+        val gainId = ItemActionIds.next()
+        correlator.invChange(10, "inv:10:inv.inv", 1511, -10, 1, 1, 0, actionId = lossId)
+        correlator.invChange(10, "virt:10:coal_bag", 453, 12, 1, 1, 0, actionId = gainId)
+        val events = correlator.flush()
+        assertEquals(2, events.size)
+        assertTrue(events.none { it.eventType == "ITEM_TRANSFORM" })
+        assertTrue(events.any { it.movementType == "DESTROYED" && it.itemId == 1511 })
+        assertTrue(events.any { it.movementType == "CREATED" && it.itemId == 453 })
     }
 
     @Test

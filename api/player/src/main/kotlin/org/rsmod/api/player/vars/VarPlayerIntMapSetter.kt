@@ -8,6 +8,7 @@ import dev.openrune.types.varp.bits
 import org.rsmod.api.player.output.VarpSync
 import org.rsmod.game.entity.Player
 import org.rsmod.game.entity.PlayerPersistenceHints
+import org.rsmod.game.entity.PlayerVarMutationObserverHolder
 import org.rsmod.game.vars.VarPlayerIntMap
 import org.rsmod.utils.bits.withBits
 
@@ -67,6 +68,7 @@ public object VarPlayerIntMapSetter {
 
         if (previous != value) {
             PlayerVarWatch.changed(player, varp.id, previous, value)
+            PlayerVarMutationObserverHolder.notify(player)
         }
     }
 

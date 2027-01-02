@@ -12,6 +12,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Npc
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class ArtefactTradeTest {
@@ -57,7 +58,7 @@ class ArtefactTradeTest {
     fun GameTestState.`simon never takes the sceptre`() =
         runTradeTest {
             carryArtefacts()
-            player.inv[5] = InvObj(SceptreCharges.UNCHARGED)
+            player.inv.set(5, InvObj(SceptreCharges.UNCHARGED))
 
             talkTo(SIMON)
             finishDialogue(1, 1)
@@ -69,8 +70,8 @@ class ArtefactTradeTest {
     @Test
     fun GameTestState.`handing simon an artefact sells only that one`() =
         runTradeTest {
-            player.inv[0] = InvObj(COMB)
-            player.inv[1] = InvObj(COMB)
+            player.inv.set(0, InvObj(COMB))
+            player.inv.set(1, InvObj(COMB))
 
             use(COMB, SIMON)
             finishDialogue(1)
@@ -82,8 +83,8 @@ class ArtefactTradeTest {
     @Test
     fun GameTestState.`a pile of coins that would overflow keeps the artefacts`() =
         runTradeTest {
-            player.inv[0] = InvObj(COMB)
-            player.inv[1] = InvObj(COINS, Int.MAX_VALUE - 10)
+            player.inv.set(0, InvObj(COMB))
+            player.inv.set(1, InvObj(COINS, Int.MAX_VALUE - 10))
             val before = player.inv.objs.toList()
 
             use(COMB, SIMON)
@@ -95,8 +96,8 @@ class ArtefactTradeTest {
     @Test
     fun GameTestState.`the guardian recharges the sceptre for six gold artefacts`() =
         runTradeTest {
-            player.inv[0] = InvObj(SceptreCharges.UNCHARGED)
-            player.inv[1] = InvObj(NOTES, 7)
+            player.inv.set(0, InvObj(SceptreCharges.UNCHARGED))
+            player.inv.set(1, InvObj(NOTES, 7))
 
             use(SceptreCharges.UNCHARGED, GUARDIAN)
             finishDialogue(1)
@@ -114,9 +115,9 @@ class ArtefactTradeTest {
         }
 
     private fun GameTestScope.carryArtefacts() {
-        player.inv[0] = InvObj(COMB)
-        player.inv[1] = InvObj("obj.ntk_scarab_gold")
-        player.inv[2] = InvObj(NOTES, 3)
+        player.inv.set(0, InvObj(COMB))
+        player.inv.set(1, InvObj("obj.ntk_scarab_gold"))
+        player.inv.set(2, InvObj(NOTES, 3))
     }
 
     private fun GameTestScope.talkTo(name: String) {

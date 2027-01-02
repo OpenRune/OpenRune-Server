@@ -16,6 +16,7 @@ import org.rsmod.api.testing.GameTestState
 import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class FruitCuttingTest {
@@ -52,7 +53,7 @@ class FruitCuttingTest {
         runGameTest(FruitCuttingEvents::class) {
             pack("obj.lime", fruit = 1, free = 3)
             choose("obj.lime")
-            player.inv[1] = null
+            player.inv.set(1, null)
             select("component.skillmulti:a", amount = 1)
             advance(ticks = 4)
             assertEquals(0, player.inv.count("obj.lime_slices"))
@@ -60,9 +61,9 @@ class FruitCuttingTest {
 
     private fun GameTestScope.pack(obj: String, fruit: Int, free: Int) {
         player.clearInv()
-        player.inv[0] = InvObj("obj.knife")
-        for (slot in 1..fruit) player.inv[slot] = InvObj(obj)
-        for (slot in fruit + 1 until player.inv.size - free) player.inv[slot] = InvObj("obj.spade")
+        player.inv.set(0, InvObj("obj.knife"))
+        for (slot in 1..fruit) player.inv.set(slot, InvObj(obj))
+        for (slot in fruit + 1 until player.inv.size - free) player.inv.set(slot, InvObj("obj.spade"))
     }
 
     private fun GameTestScope.cut(obj: String, button: String, amount: Int) {

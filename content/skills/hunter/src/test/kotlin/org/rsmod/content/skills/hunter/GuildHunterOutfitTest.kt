@@ -8,6 +8,7 @@ import org.junit.jupiter.api.parallel.ResourceLock
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -19,8 +20,8 @@ class GuildHunterOutfitTest {
     @CsvSource("0, 4, 0", "1, 0, 2", "3, 0, 16", "1, 2, 2", "1, 3, 7", "4, 0, 25")
     fun `the bonus counts what is worn and the set once it is owned`(worn: Int, carried: Int, tenths: Int) {
         val f = HunterFixture()
-        pieces.take(worn).forEachIndexed { slot, obj -> f.player.worn[slot] = InvObj(obj, 1) }
-        pieces.drop(worn).take(carried).forEachIndexed { slot, obj -> f.player.inv[slot] = InvObj(obj, 1) }
+        pieces.take(worn).forEachIndexed { slot, obj -> f.player.worn.set(slot, InvObj(obj, 1))}
+        pieces.drop(worn).take(carried).forEachIndexed { slot, obj -> f.player.inv.set(slot, InvObj(obj, 1))}
         assertEquals(tenths, GuildHunterOutfit.catchBonusTenths(f.player))
     }
 

@@ -17,6 +17,7 @@ import org.rsmod.game.entity.Player
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 private val Player.entranceRoped by boolVarBit("varbit.swamp_caves_roped_entrance")
 
@@ -28,15 +29,15 @@ class LumbridgeSwampLocsTest {
             val hole = placeMapLoc(HOLE, "loc.goblin_cave_entrance")
             player.placeAt(ABOVE)
             player.fillInv()
-            player.inv[0] = item("obj.tinderbox")
-            player.inv[1] = item("obj.lit_candle")
+            player.inv.set(0, item("obj.tinderbox"))
+            player.inv.set(1, item("obj.lit_candle"))
             player.opLoc1(hole)
             advance(4)
             assertEquals(ABOVE, player.coords)
             assertFalse(player.entranceRoped)
 
-            player.inv[2] = item(ROPE)
-            player.inv[3] = item(ROPE)
+            player.inv.set(2, item(ROPE))
+            player.inv.set(3, item(ROPE))
             player.opLoc1(hole)
             advance(4)
             assertEquals(ABOVE, player.coords)
@@ -55,7 +56,7 @@ class LumbridgeSwampLocsTest {
             useRope(uses, hole, slot = 2)
             advance(4)
             assertEquals(1, player.inv.count(ROPE))
-            player.inv[2] = null
+            player.inv.set(2, null)
 
             repeat(2) {
                 player.placeAt(ABOVE)
@@ -71,13 +72,13 @@ class LumbridgeSwampLocsTest {
         runInjectedGameTest(LocUInteractions::class, null, LumbridgeSwampLocs::class) { uses ->
             val hole = placeMapLoc(HOLE, "loc.goblin_cave_entrance")
             player.placeAt(ABOVE)
-            player.inv[2] = item(ROPE)
-            player.inv[3] = item(ROPE)
+            player.inv.set(2, item(ROPE))
+            player.inv.set(3, item(ROPE))
             player.lastMovement = player.processedMapClock - 1
 
             useRope(uses, hole, slot = 3)
             assertEquals(2, player.inv.count(ROPE))
-            player.inv[3] = null
+            player.inv.set(3, null)
             advance(4)
 
             assertFalse(player.entranceRoped)

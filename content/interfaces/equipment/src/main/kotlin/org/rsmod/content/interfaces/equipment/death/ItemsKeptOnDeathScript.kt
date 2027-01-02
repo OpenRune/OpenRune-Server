@@ -30,6 +30,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.type.getInvObj
 import org.rsmod.plugin.scripts.PluginScript
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 class ItemsKeptOnDeathScript
 @Inject
@@ -157,9 +158,9 @@ constructor(
             markItems(result, handling, context).sortedByDescending { marketPriceSingle(it.obj) }
         for (slot in dataInventory.indices) {
             val entry = entries.getOrNull(slot)
-            lostInventory[slot] = entry?.obj
+            lostInventory.set(slot, entry?.obj)
             // Live marks the empty slots as kept.
-            dataInventory[slot] = entry?.marker ?: InvObj(MARKER_KEPT)
+            dataInventory.set(slot, entry?.marker ?: InvObj(MARKER_KEPT))
         }
 
         val lost =

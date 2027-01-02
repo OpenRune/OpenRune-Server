@@ -14,6 +14,7 @@ import org.rsmod.api.combat.manager.MagicRuneManager.CastResult
 import org.rsmod.api.enums.HunterEnums.hunter_kit_contents
 import org.rsmod.api.spells.MagicSpellRegistry
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -31,7 +32,7 @@ class HunterKitTest {
             if (rune == null) {
                 CastResult.Failure.NotEnoughInvObj
             } else {
-                f.player.inv[RUNE_SLOT] = if (rune.count > 1) InvObj(RUNE, rune.count - 1) else null
+                f.player.inv.set(RUNE_SLOT, if (rune.count > 1) InvObj(RUNE, rune.count - 1) else null)
                 CastResult.Success.AllUnlimited
             }
         }
@@ -41,7 +42,7 @@ class HunterKitTest {
     @Test
     fun `casting twice makes one kit and takes the runes once`() {
         val f = HunterFixture()
-        f.player.inv[RUNE_SLOT] = InvObj(RUNE, 2)
+        f.player.inv.set(RUNE_SLOT, InvObj(RUNE, 2))
         val caster = caster(f)
         repeat(2) { f.run(caster, "cast") }
         assertEquals(1L, f.total(KIT))
@@ -51,7 +52,7 @@ class HunterKitTest {
     @Test
     fun `casting with a full inventory takes no runes`() {
         val f = HunterFixture()
-        f.player.inv[RUNE_SLOT] = InvObj(RUNE, 2)
+        f.player.inv.set(RUNE_SLOT, InvObj(RUNE, 2))
         f.fill()
         f.run(caster(f), "cast")
         assertEquals(0L, f.total(KIT))
@@ -61,7 +62,7 @@ class HunterKitTest {
     @Test
     fun `opening the kit twice gives its contents once`() {
         val f = HunterFixture()
-        f.player.inv[0] = InvObj(KIT, 1)
+        f.player.inv.set(0, InvObj(KIT, 1))
         repeat(2) { f.call(script, "open", 0) }
         assertEquals(0L, f.total(KIT))
         for (obj in contents) assertEquals(1L, f.total(obj), obj)
@@ -70,8 +71,8 @@ class HunterKitTest {
     @Test
     fun `a kit gone from the slot gives nothing`() {
         val f = HunterFixture()
-        f.player.inv[0] = InvObj(KIT, 1)
-        f.player.inv[0] = null
+        f.player.inv.set(0, InvObj(KIT, 1))
+        f.player.inv.set(0, null)
         f.call(script, "open", 0)
         for (obj in contents) assertEquals(0L, f.total(obj), obj)
     }

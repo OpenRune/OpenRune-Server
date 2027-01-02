@@ -34,6 +34,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.world.WorldType
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 // Transactions share a static slot buffer that is only safe on one thread, like the game loop.
 @Execution(ExecutionMode.SAME_THREAD)
@@ -155,8 +156,8 @@ class TradeScriptTest {
         amount: Int,
         state: GameTestState,
     ) = state.trade {
-        repeat(20) { player.inv[it + 4] = InvObj(DAGGER) }
-        player.inv[3] = InvObj(COINS, 20)
+        repeat(20) { player.inv.set(it + 4, InvObj(DAGGER))}
+        player.inv.set(3, InvObj(COINS, 20))
         open()
 
         offer(player, 3, op)
@@ -185,7 +186,7 @@ class TradeScriptTest {
     @CsvSource("0,0", "7,7", "20,20", "2147483647,20")
     fun `x amounts are capped to what is held`(entered: Int, moved: Int, state: GameTestState) =
         state.trade {
-            player.inv[0] = InvObj(COINS, 20)
+            player.inv.set(0, InvObj(COINS, 20))
             open()
             offer(player, 0, IfButtonOp.Op5)
             advance()
@@ -206,7 +207,7 @@ class TradeScriptTest {
 
     @Test
     fun GameTestState.`an x amount answered after the trade ended moves nothing`() = trade {
-        player.inv[0] = InvObj(COINS, 20)
+        player.inv.set(0, InvObj(COINS, 20))
         open()
         offer(player, 0, IfButtonOp.Op5)
         advance()
@@ -220,8 +221,8 @@ class TradeScriptTest {
 
     @Test
     fun GameTestState.`examine moves nothing on either offer`() = trade {
-        player.inv[0] = InvObj(COINS, 20)
-        player.inv[1] = InvObj(DAGGER)
+        player.inv.set(0, InvObj(COINS, 20))
+        player.inv.set(1, InvObj(DAGGER))
         open()
         offer(player, 0)
         advance()
@@ -238,7 +239,7 @@ class TradeScriptTest {
     @Test
     fun GameTestState.`untradeable objs cannot be offered`() = trade {
         val untradeable = firstObjType { !it.tradeable }.internalName
-        player.inv[0] = InvObj(untradeable)
+        player.inv.set(0, InvObj(untradeable))
         open()
         offer(player, 0)
         advance()
@@ -253,9 +254,9 @@ class TradeScriptTest {
         complete: Boolean,
         state: GameTestState,
     ) = state.trade {
-        player.inv[0] = InvObj(FRESH_HEAD)
-        player.inv[1] = InvObj(FRESH_HEAD)
-        player.inv[2] = InvObj(HEAD)
+        player.inv.set(0, InvObj(FRESH_HEAD))
+        player.inv.set(1, InvObj(FRESH_HEAD))
+        player.inv.set(2, InvObj(HEAD))
         open()
         offer(player, 0, IfButtonOp.Op4)
         advance()
@@ -280,7 +281,7 @@ class TradeScriptTest {
 
     @Test
     fun GameTestState.`changes show value, free slots and the mirrored offer`() = trade {
-        player.inv[0] = InvObj(COINS, 1500)
+        player.inv.set(0, InvObj(COINS, 1500))
         open()
         assertTrue("Bob has 28 free inventory slots." in player.texts())
 
@@ -304,8 +305,8 @@ class TradeScriptTest {
 
     @Test
     fun GameTestState.`waiting status is shown and any change resets both accepts`() = trade {
-        player.inv[0] = InvObj(COINS, 20)
-        other.inv[0] = InvObj(COINS, 20)
+        player.inv.set(0, InvObj(COINS, 20))
+        other.inv.set(0, InvObj(COINS, 20))
         open()
         for (changer in listOf(player, other)) {
             accept(player)
@@ -337,7 +338,7 @@ class TradeScriptTest {
     @Test
     fun GameTestState.`a change locks the partner's accept for five ticks`() = trade {
         other.delayDisabled = false
-        player.inv[0] = InvObj(COINS, 20)
+        player.inv.set(0, InvObj(COINS, 20))
         open()
         offer(player, 0)
         accept(player)
@@ -364,7 +365,7 @@ class TradeScriptTest {
         removeFirst: Boolean,
         state: GameTestState,
     ) = state.trade {
-        player.inv[0] = InvObj(COINS, 20)
+        player.inv.set(0, InvObj(COINS, 20))
         open()
         offer(player, 0, IfButtonOp.Op4)
         advance()
@@ -385,10 +386,10 @@ class TradeScriptTest {
     @Test
     fun GameTestState.`a full trade swaps stackable, noted and single objs once`() = trade {
         val note = InvObj("obj.cert_bronze_dagger", 50)
-        player.inv[0] = InvObj(COINS, 100)
-        player.inv[1] = note
-        other.inv[0] = InvObj(DAGGER)
-        other.inv[1] = InvObj(COINS, 5)
+        player.inv.set(0, InvObj(COINS, 100))
+        player.inv.set(1, note)
+        other.inv.set(0, InvObj(DAGGER))
+        other.inv.set(1, InvObj(COINS, 5))
         open()
         offer(player, 0, IfButtonOp.Op3)
         offer(player, 1, IfButtonOp.Op4)
@@ -419,7 +420,7 @@ class TradeScriptTest {
 
     @Test
     fun GameTestState.`both accepting each screen in the same tick trades once`() = trade {
-        player.inv[0] = InvObj(COINS, 100)
+        player.inv.set(0, InvObj(COINS, 100))
         open()
         offer(player, 0, IfButtonOp.Op4)
         advance()
@@ -454,7 +455,7 @@ class TradeScriptTest {
 
     @Test
     fun GameTestState.`offers that do not fit cannot be accepted by either side`() = trade {
-        player.inv[0] = InvObj(DAGGER)
+        player.inv.set(0, InvObj(DAGGER))
         other.fillInv(InvObj(SWORD))
         open()
         offer(player, 0)
@@ -464,8 +465,8 @@ class TradeScriptTest {
 
     @Test
     fun GameTestState.`offers overflowing a stack cannot be accepted by either side`() = trade {
-        player.inv[0] = InvObj(COINS, 1)
-        other.inv[0] = InvObj(COINS, Int.MAX_VALUE)
+        player.inv.set(0, InvObj(COINS, 1))
+        other.inv.set(0, InvObj(COINS, Int.MAX_VALUE))
         open()
         offer(player, 0)
         advance()
@@ -478,9 +479,9 @@ class TradeScriptTest {
         overflow: Boolean,
         state: GameTestState,
     ) = state.trade {
-        player.inv[0] = InvObj(COINS, 10)
-        player.inv[1] = InvObj(DAGGER)
-        other.inv[0] = InvObj(SWORD)
+        player.inv.set(0, InvObj(COINS, 10))
+        player.inv.set(1, InvObj(DAGGER))
+        other.inv.set(0, InvObj(SWORD))
         open()
         offer(player, 0, IfButtonOp.Op4)
         offer(player, 1)
@@ -488,9 +489,9 @@ class TradeScriptTest {
         advance()
         confirm()
         if (overflow) {
-            other.inv[5] = InvObj(COINS, Int.MAX_VALUE)
+            other.inv.set(5, InvObj(COINS, Int.MAX_VALUE))
         } else {
-            (1 until other.inv.size).forEach { other.inv[it] = InvObj("obj.logs") }
+            (1 until other.inv.size).forEach { other.inv.set(it, InvObj("obj.logs"))}
         }
         acceptConfirm(player)
         acceptConfirm(other)
@@ -507,14 +508,14 @@ class TradeScriptTest {
 
     @Test
     fun GameTestState.`an offer that no longer fits is kept and reclaimed once`() = trade {
-        player.inv[0] = InvObj(DAGGER)
-        player.inv[1] = InvObj(COINS, 5)
+        player.inv.set(0, InvObj(DAGGER))
+        player.inv.set(1, InvObj(COINS, 5))
         open()
         offer(player, 0)
         offer(player, 1, IfButtonOp.Op4)
         advance()
         player.fillInv(InvObj(SWORD))
-        player.inv[27] = null
+        player.inv.set(27, null)
         player.closeModal()
         advance()
         assertTrue(player.ui.modals.isEmpty())
@@ -527,7 +528,7 @@ class TradeScriptTest {
         assertMessageSent(NO_SPACE)
         assertEquals(emptyList<Any>(), other.messages())
 
-        player.inv[0] = null
+        player.inv.set(0, null)
         repeat(2) { eventBus.publish(SessionStateEvent.Login(player)) }
         assertTrue(player.tradeOffer.isEmpty())
         assertEquals(1, player.inv.count(DAGGER))
@@ -540,9 +541,9 @@ class TradeScriptTest {
         requestTrade(other, player)
         advance()
         other.fillInv(InvObj(SWORD))
-        other.inv[27] = null
-        other.tradeOffer[0] = InvObj(DAGGER)
-        other.tradeOffer[1] = InvObj(DAGGER)
+        other.inv.set(27, null)
+        other.tradeOffer.set(0, InvObj(DAGGER))
+        other.tradeOffer.set(1, InvObj(DAGGER))
         requestTrade(player, other)
         advance()
         assertMessageSent("Other player doesn't have enough inventory space for this trade.")
@@ -554,7 +555,7 @@ class TradeScriptTest {
         assertEquals(1, other.inv.count(DAGGER))
         assertEquals(1, other.tradeOffer.count(DAGGER))
 
-        other.inv[0] = null
+        other.inv.set(0, null)
         requestTrade(player, other)
         advance()
         assertModalOpen(MAIN)
@@ -585,8 +586,8 @@ class TradeScriptTest {
         runInjectedGameTest(AccountManager::class, null, TradeScript::class) { accounts ->
             setUpTraders()
             player.characterId = other.characterId + 1
-            player.inv[0] = InvObj(COINS, 100)
-            other.inv[0] = InvObj(DAGGER)
+            player.inv.set(0, InvObj(COINS, 100))
+            other.inv.set(0, InvObj(DAGGER))
             open()
             offer(player, 0, IfButtonOp.Op4)
             offer(other, 0)
@@ -627,10 +628,10 @@ class TradeScriptTest {
         exit: Exit,
         state: GameTestState,
     ) = state.trade {
-        player.inv[0] = InvObj(COINS, 100)
-        player.inv[1] = InvObj(DAGGER)
-        other.inv[0] = InvObj(COINS, 7)
-        other.inv[1] = InvObj(SWORD)
+        player.inv.set(0, InvObj(COINS, 100))
+        player.inv.set(1, InvObj(DAGGER))
+        other.inv.set(0, InvObj(COINS, 7))
+        other.inv.set(1, InvObj(SWORD))
         open()
         offer(player, 0, IfButtonOp.Op2)
         offer(player, 1)
@@ -672,8 +673,8 @@ class TradeScriptTest {
         partnerAccepts: Boolean,
         state: GameTestState,
     ) = state.trade {
-        player.inv[0] = InvObj(COINS, 100)
-        other.inv[0] = InvObj(DAGGER)
+        player.inv.set(0, InvObj(COINS, 100))
+        other.inv.set(0, InvObj(DAGGER))
         open()
         offer(player, 0, IfButtonOp.Op4)
         offer(other, 0)
@@ -722,7 +723,7 @@ class TradeScriptTest {
 
     @Test
     fun GameTestState.`the player left behind is told and can trade again`() = trade {
-        player.inv[0] = InvObj(COINS, 100)
+        player.inv.set(0, InvObj(COINS, 100))
         open()
         offer(player, 0)
         advance()
@@ -738,7 +739,7 @@ class TradeScriptTest {
 
     @Test
     fun GameTestState.`an offer saved mid-trade is returned on login`() = trade {
-        player.tradeOffer[4] = InvObj(COINS, 9)
+        player.tradeOffer.set(4, InvObj(COINS, 9))
         eventBus.publish(SessionStateEvent.Login(player))
         assertTrue(player.tradeOffer.isEmpty())
         assertEquals(9, player.inv.count(COINS))

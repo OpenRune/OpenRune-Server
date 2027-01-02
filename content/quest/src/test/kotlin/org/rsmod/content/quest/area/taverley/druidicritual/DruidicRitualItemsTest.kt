@@ -23,6 +23,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -30,8 +31,8 @@ class DruidicRitualItemsTest {
     @Test
     fun `dipping swaps exactly the clicked raw meat for its enchanted meat`() {
         val player = player()
-        player.inv[0] = InvObj(RAW_BEEF, 1)
-        player.inv[1] = InvObj(RAW_BEEF, 1)
+        player.inv.set(0, InvObj(RAW_BEEF, 1))
+        player.inv.set(1, InvObj(RAW_BEEF, 1))
         assertTrue(DruidicRitualItems.dip(player, item(RAW_BEEF), 1))
         assertEquals(RAW_BEEF.asRSCM(RSCMType.OBJ), player.inv[0]?.id)
         assertEquals(ENCHANTED_BEEF.asRSCM(RSCMType.OBJ), player.inv[1]?.id)
@@ -42,8 +43,8 @@ class DruidicRitualItemsTest {
     @Test
     fun `a meat that left the slot before the dip enchants nothing`() {
         val player = player()
-        player.inv[3] = InvObj(RAW_CHICKEN, 1)
-        player.inv[3] = null
+        player.inv.set(3, InvObj(RAW_CHICKEN, 1))
+        player.inv.set(3, null)
         assertFalse(DruidicRitualItems.dip(player, item(RAW_CHICKEN), 3))
         assertEquals(0, player.inv.count(ENCHANTED_CHICKEN))
     }
@@ -51,7 +52,7 @@ class DruidicRitualItemsTest {
     @Test
     fun `items that are not ritual meats are never swapped`() {
         val player = player()
-        player.inv[0] = InvObj(BONES, 1)
+        player.inv.set(0, InvObj(BONES, 1))
         assertFalse(DruidicRitualItems.dip(player, item(BONES), 0))
         assertEquals(1, player.inv.count(BONES))
     }
@@ -59,8 +60,8 @@ class DruidicRitualItemsTest {
     @Test
     fun `handing in takes one of each enchanted meat and leaves spares`() {
         val player = player()
-        ENCHANTED.forEachIndexed { slot, meat -> player.inv[slot] = InvObj(meat, 1) }
-        player.inv[4] = InvObj(ENCHANTED_BEEF, 1)
+        ENCHANTED.forEachIndexed { slot, meat -> player.inv.set(slot, InvObj(meat, 1))}
+        player.inv.set(4, InvObj(ENCHANTED_BEEF, 1))
         assertTrue(DruidicRitualItems.hasAllEnchanted(player))
         assertTrue(DruidicRitualItems.handIn(player))
         ENCHANTED.forEach { meat ->
@@ -71,7 +72,7 @@ class DruidicRitualItemsTest {
     @Test
     fun `a missing meat means nothing is taken`() {
         val player = player()
-        ENCHANTED.drop(1).forEachIndexed { slot, meat -> player.inv[slot] = InvObj(meat, 1) }
+        ENCHANTED.drop(1).forEachIndexed { slot, meat -> player.inv.set(slot, InvObj(meat, 1))}
         assertFalse(DruidicRitualItems.hasAllEnchanted(player))
         assertFalse(DruidicRitualItems.handIn(player))
         ENCHANTED.drop(1).forEach { meat -> assertEquals(1, player.inv.count(meat)) }
@@ -80,7 +81,7 @@ class DruidicRitualItemsTest {
     @Test
     fun `a repeated hand-in cannot take a second set`() {
         val player = player()
-        ENCHANTED.forEachIndexed { slot, meat -> player.inv[slot] = InvObj(meat, 1) }
+        ENCHANTED.forEachIndexed { slot, meat -> player.inv.set(slot, InvObj(meat, 1))}
         assertTrue(DruidicRitualItems.handIn(player))
         assertFalse(DruidicRitualItems.handIn(player))
         ENCHANTED.forEach { meat -> assertEquals(0, player.inv.count(meat)) }
@@ -89,7 +90,7 @@ class DruidicRitualItemsTest {
     @Test
     fun `buying the cape swaps the coins for a cape and hood`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, DruidicRitualItems.CAPE_PRICE + 5)
+        player.inv.set(0, InvObj(COINS, DruidicRitualItems.CAPE_PRICE + 5))
         assertTrue(DruidicRitualItems.buyCape(player))
         assertEquals(5, player.inv.count(COINS))
         assertEquals(1, player.inv.count(DruidicRitualItems.CAPE))
@@ -99,8 +100,8 @@ class DruidicRitualItemsTest {
     @Test
     fun `no room for both cape and hood keeps every coin`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, DruidicRitualItems.CAPE_PRICE + 1)
-        for (slot in 1 until INV_SIZE - 1) player.inv[slot] = InvObj(BONES, 1)
+        player.inv.set(0, InvObj(COINS, DruidicRitualItems.CAPE_PRICE + 1))
+        for (slot in 1 until INV_SIZE - 1) player.inv.set(slot, InvObj(BONES, 1))
         assertFalse(DruidicRitualItems.buyCape(player))
         assertEquals(DruidicRitualItems.CAPE_PRICE + 1, player.inv.count(COINS))
         assertEquals(0, player.inv.count(DruidicRitualItems.CAPE))
@@ -110,7 +111,7 @@ class DruidicRitualItemsTest {
     @Test
     fun `a coin short buys nothing`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, DruidicRitualItems.CAPE_PRICE - 1)
+        player.inv.set(0, InvObj(COINS, DruidicRitualItems.CAPE_PRICE - 1))
         assertFalse(DruidicRitualItems.buyCape(player))
         assertEquals(DruidicRitualItems.CAPE_PRICE - 1, player.inv.count(COINS))
         assertEquals(0, player.inv.count(DruidicRitualItems.CAPE))
@@ -119,7 +120,7 @@ class DruidicRitualItemsTest {
     @Test
     fun `a full coin stack still pays exactly the price`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, Int.MAX_VALUE)
+        player.inv.set(0, InvObj(COINS, Int.MAX_VALUE))
         assertTrue(DruidicRitualItems.buyCape(player))
         assertEquals(Int.MAX_VALUE - DruidicRitualItems.CAPE_PRICE, player.inv.count(COINS))
     }
@@ -127,10 +128,10 @@ class DruidicRitualItemsTest {
     @Test
     fun `the free hood needs a free slot`() {
         val player = player()
-        for (slot in 0 until INV_SIZE) player.inv[slot] = InvObj(BONES, 1)
+        for (slot in 0 until INV_SIZE) player.inv.set(slot, InvObj(BONES, 1))
         assertFalse(DruidicRitualItems.giveHood(player))
         assertEquals(0, player.inv.count(DruidicRitualItems.HOOD))
-        player.inv[0] = null
+        player.inv.set(0, null)
         assertTrue(DruidicRitualItems.giveHood(player))
         assertEquals(1, player.inv.count(DruidicRitualItems.HOOD))
     }

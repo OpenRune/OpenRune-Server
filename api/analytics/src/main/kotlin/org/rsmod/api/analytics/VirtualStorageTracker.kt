@@ -11,6 +11,7 @@ public fun interface VirtualStorageListener {
         store: String,
         itemId: Int,
         delta: Int,
+        actionId: Long,
     )
 }
 
@@ -23,8 +24,8 @@ public object VirtualStorageTracker {
                 if (value == null) {
                     null
                 } else {
-                    VirtualStorageMutationListener { player, store, itemId, delta ->
-                        value.onMoved(player, store, itemId, delta)
+                    VirtualStorageMutationListener { player, store, itemId, delta, actionId ->
+                        value.onMoved(player, store, itemId, delta, actionId)
                     }
                 }
         }
@@ -49,6 +50,10 @@ public object VirtualStorageTracker {
 
     public fun diff(player: Player) {
         VirtualStorageTracking.diff(player)
+    }
+
+    public fun flushDirty(player: Player) {
+        VirtualStorageTracking.flushDirty(player)
     }
 
     public fun forget(characterId: Int) {

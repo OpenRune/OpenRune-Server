@@ -49,6 +49,7 @@ import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.game.loc.LocEntity
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -361,7 +362,7 @@ class RunecraftActionTest {
         val mediumPouch = checkNotNull(Tier.Medium.degradedItem)
         val essence = EssencePouch.PURE_ESSENCE
         f.give(Tier.Small.intactItem)
-        f.run { bank[0] = InvObj(mediumPouch) }
+        f.run { bank.set(0, InvObj(mediumPouch))}
         EssencePouch.depositUpTo(player, Tier.Small, 3)
         EssencePouch.setStoredEssenceType(player, Tier.Small, essence)
         EssencePouch.depositUpTo(player, Tier.Medium, 3)
@@ -429,7 +430,7 @@ class RunecraftActionTest {
         EssencePouch.setStoredEssenceType(player, Tier.Giant, EssencePouch.DAEYALT_ESSENCE)
 
         f.run {
-            bank[0] = InvObj(checkNotNull(Tier.Large.degradedItem))
+            bank.set(0, InvObj(checkNotNull(Tier.Large.degradedItem)))
             repeat(2) {
                 EssencePouch.repairPouches(this, includeColossal = false)
 
@@ -477,10 +478,10 @@ class RunecraftActionTest {
         fun fineXp() = player.statMap.getFineXP(STAT) - initialXp
         fun count(obj: String) = player.inv.physicalCount(obj)
         fun give(obj: String, count: Int = 1) {
-            player.inv[player.inv.indices.first { player.inv[it] == null }] = InvObj(obj, count)
+            player.inv.set(player.inv.indices.first { player.inv[it] == null }, InvObj(obj, count))
         }
         fun fill() {
-            player.inv.indices.filter { player.inv[it] == null }.forEach { player.inv[it] = InvObj("obj.spade") }
+            player.inv.indices.filter { player.inv[it] == null }.forEach { player.inv.set(it, InvObj("obj.spade"))}
         }
         fun snapshot() = player.inv.objs.map { it?.let { obj -> obj.id to obj.count } }
         fun air() = run { craftRune(RunecraftingRunesRow.getRow("dbrow.runecrafting_rune_air"), XP_MODS) }

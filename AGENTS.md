@@ -96,23 +96,33 @@ Coverage of current item paths is in `docs/analytics-item-coverage.md`. Central'
 older moderation writer is documented in
 [activity-logs.md](https://github.com/OpenRune/OpenRune-Central-Server/blob/main/docs/activity-logs.md).
 
-Inventory and virtual-storage logging is automatic when mutations go through the
-inventory and storage layers:
+Inventory and virtual-storage logging is automatic. Every `api/invtx` commit
+records player-owned item changes; content must not add a second tracking call:
 
 - Move items with `invAdd`, `invDel`, `invSwap`, `invTransfer`, `invClear`, and the
   other `api/invtx` transactions. Those commits publish `PlayerInvChangedEvent`.
+- Slot writes go through those transactions. `inv[slot] = ...` and writes into
+  `inv.objs` do not compile. Use `inv.add` / `inv.del` / `inv.swap` for the common
+  cases, or `inv.set` / `inv.setAll` / `inv.setVars` when a specific slot must change.
+  Those helpers run through the same transaction commit path. Player-level
+  `invAdd` / `invDel` / `invSwap` still work and use the same path.
 - Clear a player-owned inventory with `fillNulls()`. That records the losses.
 - Charge-only `vars` updates on the same obj id publish `PlayerInvVarsChangedEvent`.
-- Virtual stores implement `VirtualStorage` with a `snapshot` reader. Tracking
-  diffs those snapshots each cycle. Object and enum stores are discovered at boot;
-  the store name defaults to the class name in snake_case.
+  Login restore uses `restoreSlot` and is not item creation.
+- Virtual stores implement `VirtualStorage` with a `snapshot` reader. Mutate them
+  through `storage.mutate(player) { ... }` so the quantity change is recorded
+  immediately. A later var write that skips `mutate` is recorded after the current
+  player actions. Tracking still diffs snapshots each cycle as a safety net. Object
+  and enum stores are discovered at boot; the store name defaults to the class
+  name in snake_case.
 - Do not wrap content handlers in extra tracking calls when the mutation already
   goes through those layers. Do not treat login restore as item creation; login
   writes a snapshot instead.
 
 When new gameplay stores items outside a real inventory (varbits, attrs, a new
-pouch), add a `VirtualStorage` type with a snapshot reader. Object stores are
-picked up automatically. When a new activity is worth auditing (quest, minigame,
+pouch), add a `VirtualStorage` type with a snapshot reader and mutate it through
+`storage.mutate(player) { ... }`. Keep the backing varbits or attrs private to
+that store. Object stores are picked up automatically. When a new activity is worth auditing (quest, minigame,
 staff action, currency sink) and no existing event covers it, add a tracker plus
 a `TrackingScript` record, then
 extend Central ingest/storage in OpenRune-Central-Server so the new `eventType`
@@ -122,8 +132,11 @@ do not add per-item UIDs to `InvObj`. The game posts gzip batches to Central
 `/internal/analytics/ingest`. That route ships with the Central build the world
 embeds; a Central jar without it answers HTTP 404.
 
-Direct slot writes (`inv[slot] = ...`) are still outside quantity tracking. Convert
-those paths to inventory transactions so the commit path records them.
+Inventory mutations go through `api/invtx` only. Do not assign `inv[slot]`, write
+`inv.objs`, or call `restoreSlot` from gameplay. Use `inv.add`, `inv.del`, `inv.swap`,
+`inv.set`, `inv.setAll`, `inv.setVars`, or the player helpers `invAdd`, `invDel`,
+`invSwap`, `invTransfer`, and `invClear`. Those APIs share the transaction commit
+path, which always records quantity and charge changes for player-owned inventories.
 
 ### XP sources
 

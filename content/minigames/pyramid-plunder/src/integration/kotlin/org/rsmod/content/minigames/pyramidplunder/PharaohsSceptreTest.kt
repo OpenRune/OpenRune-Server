@@ -15,6 +15,7 @@ import org.rsmod.game.interact.HeldOp
 import org.rsmod.game.inv.InvObj
 import org.rsmod.map.CoordGrid
 import org.rsmod.utils.bits.withBits
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class PharaohsSceptreTest {
@@ -32,11 +33,11 @@ class PharaohsSceptreTest {
     @Test
     fun GameTestState.`a recharge takes exactly the artefacts of one material`() =
         runSceptreTest { sceptres ->
-            player.inv[0] = InvObj(SceptreCharges.UNCHARGED)
-            player.inv[1] = InvObj("obj.ntk_seal_gold")
-            player.inv[2] = InvObj("obj.ntk_scarab_gold")
-            player.inv[3] = InvObj("obj.cert_ntk_statuette_gold", 10)
-            player.inv[4] = InvObj("obj.ntk_seal_stone")
+            player.inv.set(0, InvObj(SceptreCharges.UNCHARGED))
+            player.inv.set(1, InvObj("obj.ntk_seal_gold"))
+            player.inv.set(2, InvObj("obj.ntk_scarab_gold"))
+            player.inv.set(3, InvObj("obj.cert_ntk_statuette_gold", 10))
+            player.inv.set(4, InvObj("obj.ntk_seal_stone"))
 
             assertEquals(3, sceptres.recharge(player, sceptres.find(player)!!, gold()))
 
@@ -50,9 +51,9 @@ class PharaohsSceptreTest {
     @Test
     fun GameTestState.`too few artefacts are kept`() =
         runSceptreTest { sceptres ->
-            player.inv[0] = InvObj(SceptreCharges.UNCHARGED)
-            player.inv[1] = InvObj("obj.cert_ntk_seal_gold", 5)
-            player.inv[2] = InvObj("obj.cert_ntk_seal_stone", 50)
+            player.inv.set(0, InvObj(SceptreCharges.UNCHARGED))
+            player.inv.set(1, InvObj("obj.cert_ntk_seal_gold", 5))
+            player.inv.set(2, InvObj("obj.cert_ntk_seal_stone", 50))
             val before = player.inv.objs.toList()
 
             assertNull(sceptres.recharge(player, sceptres.find(player)!!, gold()))
@@ -63,8 +64,8 @@ class PharaohsSceptreTest {
     @Test
     fun GameTestState.`a full sceptre takes no artefacts`() =
         runSceptreTest { sceptres ->
-            player.inv[0] = charged(3)
-            player.inv[1] = InvObj("obj.cert_ntk_seal_gold", 6)
+            player.inv.set(0, charged(3))
+            player.inv.set(1, InvObj("obj.cert_ntk_seal_gold", 6))
             val before = player.inv.objs.toList()
 
             assertNull(sceptres.recharge(player, sceptres.find(player)!!, gold()))
@@ -75,9 +76,9 @@ class PharaohsSceptreTest {
     @Test
     fun GameTestState.`a sceptre with room is recharged before a full one`() =
         runSceptreTest { sceptres ->
-            player.inv[0] = charged(3)
-            player.worn[Wearpos.RightHand.slot] = charged(1)
-            player.inv[1] = InvObj("obj.cert_ntk_seal_gold", 6)
+            player.inv.set(0, charged(3))
+            player.worn.set(Wearpos.RightHand.slot, charged(1))
+            player.inv.set(1, InvObj("obj.cert_ntk_seal_gold", 6))
 
             assertEquals(2, sceptres.recharge(player, sceptres.find(player)!!, gold()))
 
@@ -88,7 +89,7 @@ class PharaohsSceptreTest {
     @Test
     fun GameTestState.`teleporting uses up a charge and the last one leaves it inert`() =
         runSceptreTest { sceptres ->
-            player.inv[0] = charged(2)
+            player.inv.set(0, charged(2))
 
             teleport(JALDRAOCHT)
             assertEquals(CoordGrid(3232, 2897), player.coords)
@@ -104,7 +105,7 @@ class PharaohsSceptreTest {
     @Test
     fun GameTestState.`jaltevas needs the obelisk`() =
         runSceptreTest {
-            player.inv[0] = charged(2)
+            player.inv.set(0, charged(2))
 
             teleport(JALTEVAS)
             assertEquals(START, player.coords)

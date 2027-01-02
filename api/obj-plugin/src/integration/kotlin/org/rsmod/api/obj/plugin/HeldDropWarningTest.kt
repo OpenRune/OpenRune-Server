@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.type.getInvObj
+import org.rsmod.api.invtx.set
 
 class HeldDropWarningTest {
     @Test
@@ -14,7 +15,7 @@ class HeldDropWarningTest {
             val type = getInvObj(InvObj("obj.naturerune"))
             val stack = InvObj(type, Int.MAX_VALUE / type.cost + 1)
             player.observerUUID = 1L
-            player.inv[0] = stack
+            player.inv.set(0, stack)
             player.setVarBit("varbit.option_dropwarning_on", 1)
             player.setVarBit("varbit.option_dropwarning_value", 1)
 

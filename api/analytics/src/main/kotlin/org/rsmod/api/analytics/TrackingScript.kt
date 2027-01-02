@@ -9,6 +9,7 @@ import org.rsmod.api.death.DeathLossTracker
 import org.rsmod.api.death.PlayerDeathListener
 import org.rsmod.api.death.PlayerDeathTracker
 import org.rsmod.api.game.process.GameLifecycle
+import org.rsmod.api.inv.storage.ItemActionIds
 import org.rsmod.api.invtx.PlayerInvChangedEvent
 import org.rsmod.api.invtx.PlayerInvVarsChangedEvent
 import org.rsmod.api.player.events.LootSource
@@ -53,9 +54,10 @@ constructor(
     private var cycles = 0
     private val flows = ItemFlowCorrelator()
     private val activity = CycleActivity()
-    private var nextActionId = 1L
 
     override fun ScriptContext.startup() {
+        // Has to read the boot classpath scan before the server releases it.
+        VirtualStorageTracker.discover()
         onEvent<GameLifecycle.Startup> {
             tracking.start()
             recordItemCosts()
@@ -81,9 +83,8 @@ constructor(
                         ),
                     )
                 }
-            VirtualStorageTracker.discover()
             VirtualStorageTracker.listener =
-                VirtualStorageListener { player, store, itemId, delta ->
+                VirtualStorageListener { player, store, itemId, delta, actionId ->
                     flows.invChange(
                         characterId = player.characterId,
                         container =
@@ -98,6 +99,7 @@ constructor(
                         z = player.coords.z,
                         plane = player.coords.level,
                         worldType = player.worldType.key,
+                        actionId = actionId,
                     )
                 }
             TrainingXpSource.listener =
@@ -444,6 +446,11 @@ constructor(
                 ),
             )
         }
+        onEvent<GameLifecycle.LateCycle> {
+            for (player in players.playerList) {
+                VirtualStorageTracker.flushDirty(player)
+            }
+        }
         onEvent<GameLifecycle.EndCycle> {
             for (player in players.playerList) {
                 VirtualStorageTracker.diff(player)
@@ -494,7 +501,7 @@ constructor(
 
     private fun recordInvDeltas(event: PlayerInvChangedEvent) {
         val player = event.player
-        val actionId = nextActionId++
+        val actionId = ItemActionIds.next()
         for (delta in event.deltas) {
             if (delta.delta == 0) continue
             flows.invChange(

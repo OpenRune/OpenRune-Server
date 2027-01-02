@@ -12,6 +12,7 @@ import org.rsmod.game.inv.Inventory
 import org.rsmod.game.inv.isType
 import org.rsmod.utils.bits.getBits
 import org.rsmod.utils.bits.withBits
+import org.rsmod.api.invtx.set
 
 /** The pharaoh's sceptre keeps its charges on the item and turns inert with the last one. */
 @Singleton
@@ -72,7 +73,7 @@ class SceptreCharges {
 
     private fun set(inv: Inventory, slot: Int, charges: Int) {
         val vars = checkNotNull(inv[slot]).vars.withBits(bits, charges)
-        inv[slot] = InvObj(if (charges == 0) UNCHARGED else CHARGED, 1, vars)
+        inv.set(slot, InvObj(if (charges == 0) UNCHARGED else CHARGED, 1, vars))
     }
 
     companion object {

@@ -7,6 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import org.rsmod.api.testing.GameTestState
 import org.rsmod.game.inv.InvObj
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class GuidePriceHeadTest {
@@ -17,8 +18,8 @@ class GuidePriceHeadTest {
         state: GameTestState,
     ) =
         state.runGameTest(GuidePriceScript::class) {
-            player.inv[0] = InvObj("obj.arceuus_corpse_bear_initial")
-            player.inv[1] = InvObj("obj.coins", 5)
+            player.inv.set(0, InvObj("obj.arceuus_corpse_bear_initial"))
+            player.inv.set(1, InvObj("obj.coins", 5))
             player.ifOpenOverlay("interface.wornitems", "component.toplevel_osrs_stretch:side4")
             player.ifButton(ServerCacheManager.fromComponent("component.wornitems:pricechecker"))
             advance()

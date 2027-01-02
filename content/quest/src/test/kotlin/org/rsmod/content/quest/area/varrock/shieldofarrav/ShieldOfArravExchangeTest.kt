@@ -21,6 +21,7 @@ import org.rsmod.game.inv.InvVirtualStorageHolder
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -28,7 +29,7 @@ class ShieldOfArravExchangeTest {
     @Test
     fun `a sale takes the coins and gives the item once`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, 1_200)
+        player.inv.set(0, InvObj(COINS, 1_200))
         val sale = listOf(COINS to 500) to listOf(WEAPON_STORE_KEY to 1)
 
         assertTrue(ShieldOfArravExchange.exchange(player, sale.first, sale.second))
@@ -40,7 +41,7 @@ class ShieldOfArravExchangeTest {
     @Test
     fun `a sale without enough coins changes nothing`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, 499)
+        player.inv.set(0, InvObj(COINS, 499))
 
         assertFalse(
             ShieldOfArravExchange.exchange(
@@ -57,8 +58,8 @@ class ShieldOfArravExchangeTest {
     @Test
     fun `a sale into a full inventory rolls back the coins`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, 2_000)
-        for (slot in 1 until INV_SIZE) player.inv[slot] = InvObj(BOOK, 1)
+        player.inv.set(0, InvObj(COINS, 2_000))
+        for (slot in 1 until INV_SIZE) player.inv.set(slot, InvObj(BOOK, 1))
 
         assertFalse(
             ShieldOfArravExchange.exchange(
@@ -75,8 +76,8 @@ class ShieldOfArravExchangeTest {
     @Test
     fun `selling everything for coins stops at the stack limit`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, Int.MAX_VALUE - 10)
-        player.inv[1] = InvObj(CROSSBOW, 1)
+        player.inv.set(0, InvObj(COINS, Int.MAX_VALUE - 10))
+        player.inv.set(1, InvObj(CROSSBOW, 1))
 
         assertFalse(
             ShieldOfArravExchange.exchange(
@@ -93,8 +94,8 @@ class ShieldOfArravExchangeTest {
     @Test
     fun `a half swap takes the coins and one spare half for the other half`() {
         val player = player()
-        player.inv[0] = InvObj(COINS, 600)
-        player.inv[1] = InvObj(BLACKARM_HALF, 2)
+        player.inv.set(0, InvObj(COINS, 600))
+        player.inv.set(1, InvObj(BLACKARM_HALF, 2))
         val take = listOf(COINS to 500, BLACKARM_HALF to 1)
         val give = listOf(PHOENIX_HALF to 1)
 
@@ -109,8 +110,8 @@ class ShieldOfArravExchangeTest {
     @Test
     fun `combining halves uses one of each stack`() {
         val player = player()
-        player.inv[0] = InvObj(PHOENIX_HALF, 2)
-        player.inv[1] = InvObj(BLACKARM_HALF, 1)
+        player.inv.set(0, InvObj(PHOENIX_HALF, 2))
+        player.inv.set(1, InvObj(BLACKARM_HALF, 1))
 
         assertTrue(
             ShieldOfArravExchange.exchange(
@@ -128,8 +129,8 @@ class ShieldOfArravExchangeTest {
     @Test
     fun `combining twice from one pair only makes one certificate`() {
         val player = player()
-        player.inv[0] = InvObj(PHOENIX_HALF, 1)
-        player.inv[1] = InvObj(BLACKARM_HALF, 1)
+        player.inv.set(0, InvObj(PHOENIX_HALF, 1))
+        player.inv.set(1, InvObj(BLACKARM_HALF, 1))
         val take = listOf(PHOENIX_HALF to 1, BLACKARM_HALF to 1)
         val give = listOf(CERTIFICATE to 1)
 
@@ -142,7 +143,7 @@ class ShieldOfArravExchangeTest {
     @Test
     fun `a shield half from storage replaces the banked copy`() {
         val player = player()
-        player.invMap.getOrPut("inv.bank")[0] = InvObj(BLACKARM_SHIELD, 1)
+        player.invMap.getOrPut("inv.bank").set(0, InvObj(BLACKARM_SHIELD, 1))
 
         assertTrue(ShieldOfArravExchange.takeFromStorage(player, BLACKARM_SHIELD))
 
@@ -153,8 +154,8 @@ class ShieldOfArravExchangeTest {
     @Test
     fun `a full inventory leaves the banked shield half alone`() {
         val player = player()
-        for (slot in 0 until INV_SIZE) player.inv[slot] = InvObj(BOOK, 1)
-        player.invMap.getOrPut("inv.bank")[0] = InvObj(PHOENIX_SHIELD, 1)
+        for (slot in 0 until INV_SIZE) player.inv.set(slot, InvObj(BOOK, 1))
+        player.invMap.getOrPut("inv.bank").set(0, InvObj(PHOENIX_SHIELD, 1))
 
         assertFalse(ShieldOfArravExchange.takeFromStorage(player, PHOENIX_SHIELD))
 

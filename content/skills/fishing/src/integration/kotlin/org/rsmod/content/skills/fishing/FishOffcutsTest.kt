@@ -11,6 +11,7 @@ import org.rsmod.content.skills.fishing.scripts.FishOffcutsScript
 import org.rsmod.content.skills.fishing.scripts.Fishing
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.stat.PlayerStatMap
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class FishOffcutsTest {
@@ -35,7 +36,7 @@ class FishOffcutsTest {
     fun GameTestState.`a full offcut stack leaves trout and experience unchanged`() =
         runGameTest(FishOffcutsScript::class) {
             fillInventory()
-            player.inv[2] = InvObj(OFFCUTS, Int.MAX_VALUE)
+            player.inv.set(2, InvObj(OFFCUTS, Int.MAX_VALUE))
             val before = player.inv.objs.toList()
             val xp = player.statMap.getFineXP(COOKING)
 
@@ -55,9 +56,9 @@ class FishOffcutsTest {
             player.setCurrentLevel("stat.fishing", 48)
             player.setCurrentLevel("stat.agility", 15)
             player.setCurrentLevel("stat.strength", 15)
-            player.inv[0] = InvObj("obj.brut_fishing_rod", 1)
-            player.inv[1] = InvObj(OFFCUTS, 1)
-            player.inv[2] = InvObj("obj.fishing_bait", 1)
+            player.inv.set(0, InvObj("obj.brut_fishing_rod", 1))
+            player.inv.set(1, InvObj(OFFCUTS, 1))
+            player.inv.set(2, InvObj("obj.fishing_bait", 1))
             val tile = player.coords.translateZ(1)
             allocZoneCollision(tile)
             val type = checkNotNull(ServerCacheManager.getNpc("npc.0_39_54_brut_fishing_spot"))
@@ -74,9 +75,9 @@ class FishOffcutsTest {
     private fun GameTestScope.fillInventory() {
         player.clearInv()
         player.xpRate = 1.0
-        player.inv[0] = InvObj(KNIFE, 1)
-        player.inv[1] = InvObj(TROUT, 1)
-        for (slot in 2 until player.inv.size) player.inv[slot] = InvObj("obj.bones", 1)
+        player.inv.set(0, InvObj(KNIFE, 1))
+        player.inv.set(1, InvObj(TROUT, 1))
+        for (slot in 2 until player.inv.size) player.inv.set(slot, InvObj("obj.bones", 1))
     }
 
     private fun GameTestScope.cutTrout() {

@@ -21,6 +21,7 @@ import org.rsmod.game.MapClock
 import org.rsmod.game.entity.NpcList
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.isType
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 @ResourceLock("ServerCacheManager")
@@ -58,7 +59,7 @@ class AerialFishingTest {
 
     @Test
     fun `one fish cut twice gives one offcut`() {
-        f.player.inv[0] = InvObj(fish.fish.internalName, 1)
+        f.player.inv.set(0, InvObj(fish.fish.internalName, 1))
         f.call(script, "cut", fish)
         f.call(script, "cut", fish)
         assertEquals(0L, f.total(fish.fish.internalName))
@@ -67,8 +68,8 @@ class AerialFishingTest {
 
     @Test
     fun `a full offcut stack keeps the fish`() {
-        f.player.inv[0] = InvObj(fish.fish.internalName, 1)
-        f.player.inv[1] = InvObj(AerialFishingScript.FISH_OFFCUTS, Int.MAX_VALUE)
+        f.player.inv.set(0, InvObj(fish.fish.internalName, 1))
+        f.player.inv.set(1, InvObj(AerialFishingScript.FISH_OFFCUTS, Int.MAX_VALUE))
         f.call(script, "cut", fish)
         assertEquals(1L, f.total(fish.fish.internalName))
         assertEquals(Int.MAX_VALUE.toLong(), f.total(AerialFishingScript.FISH_OFFCUTS))
@@ -76,7 +77,7 @@ class AerialFishingTest {
 
     @Test
     fun `a tench sold twice gives one hundred pearls`() {
-        f.player.inv[0] = InvObj(AerialFishingScript.GOLDEN_TENCH, 1)
+        f.player.inv.set(0, InvObj(AerialFishingScript.GOLDEN_TENCH, 1))
         f.call(script, "sellTench")
         f.call(script, "sellTench")
         assertEquals(0L, f.total(AerialFishingScript.GOLDEN_TENCH))
@@ -85,8 +86,8 @@ class AerialFishingTest {
 
     @Test
     fun `a full pearl stack keeps the tench`() {
-        f.player.inv[0] = InvObj(AerialFishingScript.GOLDEN_TENCH, 1)
-        f.player.inv[1] = InvObj(AerialFishingScript.PEARL, Int.MAX_VALUE - 10)
+        f.player.inv.set(0, InvObj(AerialFishingScript.GOLDEN_TENCH, 1))
+        f.player.inv.set(1, InvObj(AerialFishingScript.PEARL, Int.MAX_VALUE - 10))
         f.call(script, "sellTench")
         assertEquals(1L, f.total(AerialFishingScript.GOLDEN_TENCH))
         assertEquals(Int.MAX_VALUE - 10L, f.total(AerialFishingScript.PEARL))
@@ -95,7 +96,7 @@ class AerialFishingTest {
     @Test
     fun `each catch takes one king worm and gives its fish`() {
         levels()
-        f.player.inv[0] = InvObj(AerialFishingScript.KING_WORM, 100)
+        f.player.inv.set(0, InvObj(AerialFishingScript.KING_WORM, 100))
         repeat(20) { catchFish() }
         assertEquals(80L, f.total(AerialFishingScript.KING_WORM))
         assertEquals(20L, (fishes + AerialFishingScript.GOLDEN_TENCH).sumOf(::held))
@@ -105,7 +106,7 @@ class AerialFishingTest {
     @Test
     fun `a full inventory drops only pearls and tench, fish are lost`() {
         levels()
-        f.player.inv[0] = InvObj(AerialFishingScript.KING_WORM, 100)
+        f.player.inv.set(0, InvObj(AerialFishingScript.KING_WORM, 100))
         f.fill()
         repeat(20) { catchFish() }
         assertEquals(0L, fishes.sumOf { f.total(it) })
@@ -115,10 +116,10 @@ class AerialFishingTest {
     @Test
     fun `room for one fish takes the catch and no spirit flake`() {
         levels()
-        f.player.inv[0] = InvObj(AerialFishingScript.KING_WORM, 100)
-        f.player.inv[1] = InvObj(AerialFishingScript.SPIRIT_FLAKES, 100)
+        f.player.inv.set(0, InvObj(AerialFishingScript.KING_WORM, 100))
+        f.player.inv.set(1, InvObj(AerialFishingScript.SPIRIT_FLAKES, 100))
         f.fill()
-        f.player.inv[27] = null
+        f.player.inv.set(27, null)
         repeat(2) { catchFish() }
         assertEquals(1L, (fishes + AerialFishingScript.GOLDEN_TENCH).sumOf(::held))
         assertEquals(100L, f.total(AerialFishingScript.SPIRIT_FLAKES))
@@ -127,15 +128,15 @@ class AerialFishingTest {
     @Test
     fun `a blessing adds one fish to a catch for each time it says so`() {
         levels()
-        f.player.worn[Wearpos.Quiver.slot] = InvObj("obj.zeah_blessing_elite", 1)
-        f.player.inv[0] = InvObj(AerialFishingScript.KING_WORM, 200)
+        f.player.worn.set(Wearpos.Quiver.slot, InvObj("obj.zeah_blessing_elite", 1))
+        f.player.inv.set(0, InvObj(AerialFishingScript.KING_WORM, 200))
         var caught = 0L
         repeat(200) {
             catchFish()
             for (obj in fishes + AerialFishingScript.GOLDEN_TENCH) {
                 caught += held(obj)
                 for (slot in f.player.inv.indices) {
-                    if (f.player.inv[slot].isType(obj)) f.player.inv[slot] = null
+                    if (f.player.inv[slot].isType(obj)) f.player.inv.set(slot, null)
                 }
             }
         }
@@ -148,7 +149,7 @@ class AerialFishingTest {
     @Test
     fun `offcut bait is taken once every three or four catches`() {
         levels()
-        f.player.inv[0] = InvObj(AerialFishingScript.FISH_OFFCUTS, 100)
+        f.player.inv.set(0, InvObj(AerialFishingScript.FISH_OFFCUTS, 100))
         val lasted = mutableListOf(0)
         repeat(60) {
             val before = held(AerialFishingScript.FISH_OFFCUTS)
@@ -163,7 +164,7 @@ class AerialFishingTest {
 
     @Test
     fun `the whole-fish upgrade paid twice takes twenty pearls once`() {
-        f.player.inv[0] = InvObj(AerialFishingScript.PEARL, AerialFishingScript.WHOLE_FISH_COST * 2)
+        f.player.inv.set(0, InvObj(AerialFishingScript.PEARL, AerialFishingScript.WHOLE_FISH_COST * 2))
         f.call(script, "payWholeFish")
         f.call(script, "payWholeFish")
         assertEquals(AerialFishingScript.WHOLE_FISH_COST.toLong(), f.total(AerialFishingScript.PEARL))
@@ -172,7 +173,7 @@ class AerialFishingTest {
 
     @Test
     fun `pearls gone before the upgrade is paid unlock nothing`() {
-        f.player.inv[0] = InvObj(AerialFishingScript.PEARL, AerialFishingScript.WHOLE_FISH_COST - 1)
+        f.player.inv.set(0, InvObj(AerialFishingScript.PEARL, AerialFishingScript.WHOLE_FISH_COST - 1))
         f.call(script, "payWholeFish")
         assertEquals(AerialFishingScript.WHOLE_FISH_COST - 1L, f.total(AerialFishingScript.PEARL))
         assertEquals(0, f.player.vars[AerialFishingScript.WHOLE_FISH_PAID])
@@ -180,7 +181,7 @@ class AerialFishingTest {
 
     @Test
     fun `a hand item equipped before the bird is given blocks the glove`() {
-        f.player.worn[Wearpos.LeftHand.slot] = InvObj("obj.bronze_sq_shield", 1)
+        f.player.worn.set(Wearpos.LeftHand.slot, InvObj("obj.bronze_sq_shield", 1))
         f.call(script, "takeBird")
         assertEquals(0L, gloves())
         assertEquals(1L, f.total("obj.bronze_sq_shield"))
@@ -190,7 +191,7 @@ class AerialFishingTest {
     fun `a whole fish held is eaten for each fish or tench caught`() {
         levels()
         VarPlayerIntMapSetter.set(f.player, AerialFishingScript.WHOLE_FISH_TOGGLE, 1)
-        f.player.inv[0] = InvObj("obj.aerial_fishing_bluegill", 1)
+        f.player.inv.set(0, InvObj("obj.aerial_fishing_bluegill", 1))
         repeat(20) { catchFish() }
         assertEquals(1L, (fishes + AerialFishingScript.GOLDEN_TENCH).sumOf(::held))
     }
@@ -204,7 +205,7 @@ class AerialFishingTest {
         }
         VarPlayerIntMapSetter.set(f.player, AerialFishingScript.WHOLE_FISH_TOGGLE, 1)
         repeat(20) { catchFish() }
-        f.player.inv[0] = InvObj(AerialFishingScript.KING_WORM, 100)
+        f.player.inv.set(0, InvObj(AerialFishingScript.KING_WORM, 100))
         f.fill()
         repeat(20) { catchFish() }
         assertEquals(40, products.size)
@@ -218,7 +219,7 @@ class AerialFishingTest {
         assertEquals(1L, gloves())
         f.call(script, "returnGlove")
         assertEquals(0L, gloves())
-        f.player.worn[Wearpos.RightHand.slot] = InvObj(AerialFishingScript.EMPTY_GLOVE, 1)
+        f.player.worn.set(Wearpos.RightHand.slot, InvObj(AerialFishingScript.EMPTY_GLOVE, 1))
         f.call(script, "returnGlove")
         assertEquals(0L, gloves())
     }

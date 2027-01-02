@@ -21,6 +21,7 @@ import org.rsmod.api.testing.scope.GameTestScope
 import org.rsmod.content.drops.toml.ContentDropTableTomlResolver
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class ValeTotemsTest {
@@ -28,7 +29,7 @@ class ValeTotemsTest {
     fun GameTestState.`building takes one log, pays xp and construction xp only with a house`() =
         runTotemTest { valley ->
             val site = valley.sites.all[0]
-            player.inv[0] = InvObj("obj.oak_logs", 2)
+            player.inv.set(0, InvObj("obj.oak_logs", 2))
             player.runEnergy = 1000
 
             player.opLoc1(place(site))
@@ -47,7 +48,7 @@ class ValeTotemsTest {
         runTotemTest { valley ->
             val site = valley.sites.all[0]
             site.setOfferings(player, 15_000)
-            player.inv[0] = InvObj("obj.oak_logs")
+            player.inv.set(0, InvObj("obj.oak_logs"))
 
             player.opLoc1(place(site))
             advance(ticks = 5)
@@ -61,11 +62,11 @@ class ValeTotemsTest {
         runTotemTest { valley ->
             val site = valley.sites.all[0]
             carveTotem(site, "oak", right = 3)
-            player.inv[0] = InvObj("obj.oak_longbow")
-            player.inv[1] = InvObj("obj.unstrung_oak_shortbow")
-            player.inv[2] = InvObj("obj.willow_shortbow")
-            for (slot in 3..5) player.inv[slot] = InvObj("obj.oak_longbow")
-            player.inv[6] = InvObj("obj.unstrung_oak_shortbow")
+            player.inv.set(0, InvObj("obj.oak_longbow"))
+            player.inv.set(1, InvObj("obj.unstrung_oak_shortbow"))
+            player.inv.set(2, InvObj("obj.willow_shortbow"))
+            for (slot in 3..5) player.inv.set(slot, InvObj("obj.oak_longbow"))
+            player.inv.set(6, InvObj("obj.unstrung_oak_shortbow"))
 
             player.opLoc1(place(site))
             advance(ticks = 12)
@@ -82,8 +83,8 @@ class ValeTotemsTest {
         runTotemTest { valley ->
             val site = valley.sites.all[0]
             carveTotem(site, "oak", right = 3)
-            player.inv[0] = InvObj("obj.willow_shortbow")
-            player.inv[1] = InvObj("obj.oak_longbow")
+            player.inv.set(0, InvObj("obj.willow_shortbow"))
+            player.inv.set(1, InvObj("obj.oak_longbow"))
             val totem = place(site)
 
             useOn(totem, slot = 0)
@@ -98,7 +99,7 @@ class ValeTotemsTest {
         runTotemTest { valley ->
             val site = valley.sites.all[0]
             carveTotem(site, "oak", right = 1)
-            player.inv[0] = InvObj("obj.oak_shield")
+            player.inv.set(0, InvObj("obj.oak_shield"))
 
             player.opLoc1(place(site))
             advance(ticks = 5)
@@ -174,7 +175,7 @@ class ValeTotemsTest {
     @Test
     fun GameTestState.`every hundred offerings give a point and one roll`() =
         runTotemTest {
-            player.inv[0] = InvObj(OFFERINGS, 650)
+            player.inv.set(0, InvObj(OFFERINGS, 650))
 
             player.withProtectedAccess { opHeld2(0) }
             advance()

@@ -14,6 +14,7 @@ import org.rsmod.events.EventBus
 import org.rsmod.game.inv.InvObj
 import org.rsmod.game.loc.BoundLocInfo
 import org.rsmod.map.CoordGrid
+import org.rsmod.api.invtx.set
 
 @Execution(ExecutionMode.SAME_THREAD)
 class LanternItemsTest {
@@ -22,7 +23,7 @@ class LanternItemsTest {
         runInjectedGameTest(Deps::class, null, LampOilStill::class) { (events) ->
             val still = placeMapLoc(STILL, "loc.lamp_oil_still")
             carry("obj.bullseye_lantern_empty", null, "obj.oil_lamp_empty")
-            player.inv[1] = InvObj("obj.swamp_tar", 3)
+            player.inv.set(1, InvObj("obj.swamp_tar", 3))
 
             useOn(events, still, slot = 0)
             assertEquals("obj.bullseye_lantern_empty", held(0))
@@ -42,7 +43,7 @@ class LanternItemsTest {
         runInjectedGameTest(Deps::class, null, LampOilStill::class) { (events) ->
             val still = placeMapLoc(STILL, "loc.lamp_oil_still")
             carry("obj.butterfly_jar", "obj.butterfly_jar", "obj.ii_imp_repellent")
-            player.inv[3] = InvObj("obj.ii_imp_repellent")
+            player.inv.set(3, InvObj("obj.ii_imp_repellent"))
 
             useOn(events, still, slot = 2)
             assertEquals(1, player.inv.count("obj.vial_empty"))
@@ -78,7 +79,7 @@ class LanternItemsTest {
 
     private fun GameTestScope.carry(vararg objs: String?) {
         for (slot in player.inv.indices) {
-            player.inv[slot] = objs.getOrNull(slot)?.let { InvObj(it) }
+            player.inv.set(slot, objs.getOrNull(slot)?.let { InvObj(it) })
         }
     }
 

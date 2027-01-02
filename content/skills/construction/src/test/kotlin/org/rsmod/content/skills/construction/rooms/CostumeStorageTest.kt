@@ -21,6 +21,7 @@ import org.rsmod.game.inv.InvObj
 import org.rsmod.game.inv.Inventory
 import org.rsmod.game.queue.EngineQueueCache
 import org.rsmod.plugin.scripts.ScriptContext
+import org.rsmod.api.invtx.set
 
 @Isolated
 class CostumeStorageTest {
@@ -31,8 +32,8 @@ class CostumeStorageTest {
         val player = Player()
         val backpack = player.inventory("inv.inv", size = BACKPACK_SIZE)
         val storage = player.inventory(STORAGE, size = STORAGE_SIZE)
-        for (slot in 0 until BACKPACK_SIZE) backpack[slot] = InvObj(FILLER)
-        storage[0] = InvObj(PIECE)
+        for (slot in 0 until BACKPACK_SIZE) backpack.set(slot, InvObj(FILLER))
+        storage.set(0, InvObj(PIECE))
 
         val before = backpack.count(PIECE) + storage.count(PIECE)
         val moved = move(player, from = storage, into = backpack, obj = PIECE)
@@ -48,7 +49,7 @@ class CostumeStorageTest {
         val player = Player()
         val backpack = player.inventory("inv.inv", size = BACKPACK_SIZE)
         val storage = player.inventory(STORAGE, size = STORAGE_SIZE)
-        storage[0] = InvObj(PIECE)
+        storage.set(0, InvObj(PIECE))
 
         val before = backpack.count(PIECE) + storage.count(PIECE)
         val moved = move(player, from = storage, into = backpack, obj = PIECE)
@@ -64,8 +65,8 @@ class CostumeStorageTest {
         val player = Player()
         val backpack = player.inventory("inv.inv", size = BACKPACK_SIZE)
         val storage = player.inventory(STORAGE, size = STORAGE_SIZE)
-        for (slot in 0 until STORAGE_SIZE) storage[slot] = InvObj(FILLER)
-        backpack[0] = InvObj(PIECE)
+        for (slot in 0 until STORAGE_SIZE) storage.set(slot, InvObj(FILLER))
+        backpack.set(0, InvObj(PIECE))
 
         val before = backpack.count(PIECE) + storage.count(PIECE)
         val moved = move(player, from = backpack, into = storage, obj = PIECE)
@@ -84,8 +85,8 @@ class CostumeStorageTest {
         val player = Player()
         val backpack = player.inventory("inv.inv", size = BACKPACK_SIZE)
         val storage = player.inventory(STORAGE, size = STORAGE_SIZE)
-        for (slot in 0 until BACKPACK_SIZE) backpack[slot] = InvObj(FILLER)
-        storage[0] = InvObj(PIECE)
+        for (slot in 0 until BACKPACK_SIZE) backpack.set(slot, InvObj(FILLER))
+        storage.set(0, InvObj(PIECE))
 
         repeat(3) { move(player, from = storage, into = backpack, obj = PIECE) }
 
