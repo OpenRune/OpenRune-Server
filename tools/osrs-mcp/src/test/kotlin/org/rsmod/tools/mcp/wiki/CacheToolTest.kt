@@ -1,12 +1,25 @@
 package org.rsmod.tools.mcp.wiki
 
+import dev.openrune.definition.util.CacheVarLiteral
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class CacheToolTest {
     private val tool = CacheTool()
+
+    @Test
+    fun `indexing keeps the literals the game server already registered`() {
+        val projanim = CacheVarLiteral.registerExternal(253, '[', name = "PROJANIM")
+        val varbit = CacheVarLiteral.registerExternal(254, ']', name = "VARBIT")
+
+        tool.registerServerLiterals()
+
+        assertSame(projanim, CacheVarLiteral[253])
+        assertSame(varbit, CacheVarLiteral[254])
+    }
 
     @Test
     fun `search snapshot filters by query over indexed blob`() {

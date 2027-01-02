@@ -7840,6 +7840,7 @@ inherit = "obj.ogre_bow"
 weaponCategory="Bow"
 tradeable = false
 [item.params]
+"param.required_ammo"="category.ogre_arrows"
 "param.proj_type"="projanim.arrow"
 "param.equipment_sound"=2244
 "param.attackrate"=8
@@ -9235,6 +9236,7 @@ id = "obj.zogre_bow"
 inherit = "obj.zogre_bow"
 weaponCategory="Bow"
 [item.params]
+"param.required_ammo"="category.ogre_arrows"
 "param.proj_type"="projanim.arrow"
 "param.equipment_sound"=2244
 "param.attackrate"=5
@@ -25968,6 +25970,8 @@ inherit = "obj.barrows_verac_legs"
 id = "obj.zogre_brutal_bronze"
 inherit = "obj.zogre_brutal_bronze"
 [item.params]
+"param.proj_travel"="spotanim.blunt_arrow_travel"
+"param.proj_launch"="spotanim.blunt_arrow_launch"
 "param.equipment_sound"=2244
 
 
@@ -25975,6 +25979,8 @@ inherit = "obj.zogre_brutal_bronze"
 id = "obj.zogre_brutal_iron"
 inherit = "obj.zogre_brutal_iron"
 [item.params]
+"param.proj_travel"="spotanim.blunt_arrow_travel"
+"param.proj_launch"="spotanim.blunt_arrow_launch"
 "param.equipment_sound"=2244
 
 
@@ -25982,6 +25988,8 @@ inherit = "obj.zogre_brutal_iron"
 id = "obj.zogre_brutal_steel"
 inherit = "obj.zogre_brutal_steel"
 [item.params]
+"param.proj_travel"="spotanim.blunt_arrow_travel"
+"param.proj_launch"="spotanim.blunt_arrow_launch"
 "param.equipment_sound"=2244
 
 
@@ -25989,6 +25997,8 @@ inherit = "obj.zogre_brutal_steel"
 id = "obj.zogre_brutal_black"
 inherit = "obj.zogre_brutal_black"
 [item.params]
+"param.proj_travel"="spotanim.blunt_arrow_travel"
+"param.proj_launch"="spotanim.blunt_arrow_launch"
 "param.equipment_sound"=2244
 
 
@@ -25996,6 +26006,8 @@ inherit = "obj.zogre_brutal_black"
 id = "obj.zogre_brutal_mithril"
 inherit = "obj.zogre_brutal_mithril"
 [item.params]
+"param.proj_travel"="spotanim.blunt_arrow_travel"
+"param.proj_launch"="spotanim.blunt_arrow_launch"
 "param.equipment_sound"=2244
 
 
@@ -26003,6 +26015,8 @@ inherit = "obj.zogre_brutal_mithril"
 id = "obj.zogre_brutal_adamant"
 inherit = "obj.zogre_brutal_adamant"
 [item.params]
+"param.proj_travel"="spotanim.blunt_arrow_travel"
+"param.proj_launch"="spotanim.blunt_arrow_launch"
 "param.equipment_sound"=2244
 
 
@@ -26010,6 +26024,8 @@ inherit = "obj.zogre_brutal_adamant"
 id = "obj.zogre_brutal_rune"
 inherit = "obj.zogre_brutal_rune"
 [item.params]
+"param.proj_travel"="spotanim.blunt_arrow_travel"
+"param.proj_launch"="spotanim.blunt_arrow_launch"
 "param.equipment_sound"=2244
 
 
