@@ -146,7 +146,6 @@ constructor(
             resolveOnImpact = true,
         )
 
-    /** An accurate hit feeds her even when it rolls a zero. */
     private fun landedHit(type: BossHitType, leech: Int): Effect.Hit =
         hit {
             damage(Roll(0..MAX_HIT))
@@ -162,7 +161,7 @@ constructor(
 
         deps.extensionRegistry.register(WEB_BIND_EXT) { _, npc, target, _ ->
             deps.worldQueues.add(webFlightTicks(npc, target)) {
-                if (!isDefeated(npc) && target.isValidTarget()) bind(target)
+                if (!isDefeated(npc) && isInArena(npc, target)) bind(target)
             }
         }
 
@@ -182,7 +181,6 @@ constructor(
     private fun attacksThisTick(npc: Npc): Boolean =
         deps.mapClock.cycle >= deps.encounter(npc).lastAbilityTick + ATTACK_RATE
 
-    /** Rolled once every combat tick, next to her normal attack rather than in place of it. */
     private fun rollWeb(npc: Npc, target: Player) {
         if (isDefeated(npc)) return
         val fight = fightOf(npc)
@@ -255,7 +253,6 @@ constructor(
         return deps.random.pick(pool)
     }
 
-    /** Judged as a hit is rolled, so they appear on the swing and not when the hit lands. */
     private fun summonDueSpawns(npc: Npc, damage: Int) {
         val left = npc.hitpoints - damage
         if (left <= 0 || isDefeated(npc)) return
@@ -267,15 +264,16 @@ constructor(
         }
     }
 
-    private fun spawnMinions(npc: Npc) {
+    private fun isInArena(npc: Npc, player: Player): Boolean {
         val southWest = npc.spawnCoords.translate(ARENA_MIN_OFFSET, ARENA_MIN_OFFSET)
         val northEast = npc.spawnCoords.translate(ARENA_MAX_OFFSET, ARENA_MAX_OFFSET)
-        val players =
-            deps.playerList.filter {
-                it.isValidTarget() &&
-                    it.coords.level == npc.coords.level &&
-                    it.isWithinArea(southWest, northEast)
-            }
+        return player.isValidTarget() &&
+            player.coords.level == npc.coords.level &&
+            player.isWithinArea(southWest, northEast)
+    }
+
+    private fun spawnMinions(npc: Npc) {
+        val players = deps.playerList.filter { isInArena(npc, it) }
         val occupied = HashSet<CoordGrid>()
         addFootprint(occupied, npc.coords, npc.size)
         for (player in players) {
